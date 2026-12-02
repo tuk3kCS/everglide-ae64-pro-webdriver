@@ -4,6 +4,26 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
+      "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
+      "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
+      "name": "Experimental controller enhancement v0.11",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.11",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.11.0.0",
+      "date": "2026-12-02",
+      "bytes": 147808,
+      "sha256": "06e6a739c432908335dffad3663a1bcc63bd0aa7bbd6fac5992c3b2c0ce50749",
+      "boardId": "0030000A",
+      "payloadCrc32": "230c4ced",
+      "description": "Stage C checkpoint. Improves Xbox USB recovery and adds controller diagnostics, 250/500/1000 Hz session targets, and bounded digital transition buffering. Retains v0.10 mappings. Verified offline.",
+      "changelog": [
+        "Xbox USB persona recovery and held-key rearm.",
+        "250, 500 and 1000 Hz controller report targets and a completion-aware digital queue."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin",
       "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin",
       "name": "Experimental XInput + analog curves v0.10",

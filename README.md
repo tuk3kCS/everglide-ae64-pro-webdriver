@@ -20,7 +20,7 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 ### Controller emulation mode
 
-This project's experimental firmware adds native Xbox/XInput to the AE64 Pro. The bundled factory releases lack that interface. The four-point analog editor requires this project's v0.10 firmware. See the [firmware library](firmware/README.md) and [curve implementation report](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
+This project's experimental firmware adds native Xbox/XInput to the AE64 Pro. The bundled factory releases lack that interface. The four-point analog editor requires this project's v0.10 or later firmware. See the [firmware library](firmware/README.md) and [curve implementation report](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
 <img src="assets/showcase/gamepad.gif" alt="" width="96%" />
 </p>
@@ -56,7 +56,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Current custom firmware (XInput + analog curves v0.10) |
+| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Current custom firmware (v0.11 Stage C) |
 | --- | --- | --- |
 | Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
 | Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-The [firmware directory](firmware/README.md) contains five factory releases and experimental v0.10. The Firmware tab lists files from the generated catalog and accepts local binaries.
+The [firmware directory](firmware/README.md) contains five factory releases and the experimental v0.10 and v0.11 Stage C builds. The Firmware tab lists files from the generated catalog and accepts local binaries.
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.

@@ -1,0 +1,43 @@
+{
+  "version": "0.11",
+  "base_custom_version": "0.10",
+  "factory_app_version": "0.1.0.0",
+  "image": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
+  "image_bytes": 147808,
+  "image_sha256": "06e6a739c432908335dffad3663a1bcc63bd0aa7bbd6fac5992c3b2c0ce50749",
+  "offline_verified": true,
+  "flashed": false,
+  "hardware_verified": false,
+  "persistent_state_bytes": 3920,
+  "reserved_state_bytes": 4096,
+  "identity_marker": {
+    "command": "01 02",
+    "offset": 48,
+    "bytes_hex": "4145363401000b0000",
+    "display": "v0.11.0.0 custom based on v0.1.0.0"
+  },
+  "gamepad": {
+    "profile_slots": 4,
+    "analog_assignments": 10,
+    "points_per_assignment": 4,
+    "wire_signature": "AGC2",
+    "wire_bytes": 208,
+    "trailer_signature": "GPR2",
+    "trailer_offset": "0x1C00",
+    "trailer_bytes": 240,
+    "migration": "Existing v0.10 AGC2 records retain their format.",
+    "report_target_hz": [
+      250,
+      500,
+      1000
+    ],
+    "report_target_persistence": "powered session",
+    "digital_queue_depth": 8
+  },
+  "verification": {
+    "firmware_packets": 2640,
+    "gamepad_browser_firmware": "PASS: 67 codec/identity/atomic-transfer checks against compiled C staging engine."
+  },
+  "stage": "C",
+  "source_revision": "e2b1ab3"
+}
