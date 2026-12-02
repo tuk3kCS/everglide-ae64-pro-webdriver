@@ -21,6 +21,8 @@ window.AE64GamepadTemplate = `
   </label>
   <p id="usbDeviceHint">Changing this briefly reconnects the whole keyboard over USB. Firmware v0.8.1 saves this choice across power loss. Output mode “Gamepad off” mutes controller input.</p>
   <p id="usbDeviceStatus" role="status">Connect compatible custom firmware to change Xbox device visibility.</p>
+  <button id="readControllerDiagnostics" type="button" class="button ghost small" hidden>Read controller diagnostics</button>
+  <p id="controllerDiagnosticsStatus" role="status" hidden></p>
 </section>
 
 <section class="profilebar" aria-label="Profile settings">

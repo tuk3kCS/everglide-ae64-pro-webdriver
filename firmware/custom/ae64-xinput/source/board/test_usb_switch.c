@@ -138,15 +138,28 @@ int main(void) {
     request(0x27,true,3);q[15]=1;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT);
     /* Let the already accepted transition complete, then exercise ACK timeout. */
     finish(true);request(0x27,false,4);ram[0x8d2b0]++;tick(1501);request(0x26,false,0);CHECK(last_reply[15]==1&&last_reply[16]==1&&last_reply[17]==0);
+    request(0x28,false,0);CHECK(last_reply[9]==45&&last_reply[13]==1&&last_reply[15]==0&&last_reply[17]==3);
     /* A failed endpoint flush must retain descriptor bytes and restore native
      * write eligibility. There is no unbounded wait and no partial persona. */
-    ram[0x8d2b1]=ram[0x8d2b0];owned=NULL;
+    ram[0x8d2b1]=ram[0x8d2b0];
+    if(owned)complete();
     request(0x27,false,5);CHECK(last_reply[8]==0);tick(30);tick(1);
     uint8_t descriptor[18];memcpy(descriptor,board_device_descriptor(0),18);
     tick(250);CHECK(!(usb_registers[0x140/4]&1));
     CHECK(memcmp(descriptor,board_device_descriptor(0),18)==0&&ram[0x80584]==1);
+    unsigned recovered=writes;
     tick(750);CHECK((usb_registers[0x140/4]&1)&&ram[0x80584]==3);
+    CHECK(writes==recovered+1);complete();
     request(0x26,false,0);CHECK(last_reply[15]==1&&last_reply[16]==1&&last_reply[17]==0);
+    request(0x28,false,0);CHECK(last_reply[13]==1&&last_reply[15]==0&&last_reply[17]==4);
+    tick(1);CHECK(writes==recovered+2);complete();
+    request(0x28,false,0);CHECK(last_reply[31]!=0);
+    request(0x27,false,6);CHECK(last_reply[8]==0);
+    tick(30);tick(1);usb_registers[0x1b4/4]=0;tick(250);
+    request(0x28,false,0);CHECK(last_reply[16]==4&&last_reply[17]==1);
+    tick(10000);request(0x28,false,0);CHECK(last_reply[16]==0&&last_reply[17]==5);
+    event_callback(0,1);event_callback(0,7);
+    request(0x28,false,0);CHECK(last_reply[17]==2);
     persistence();
     printf("PASS: %u synthetic USB persona/persistent preference/reboot/profile/ACK/DMA/storage-failure checks; no hardware accessed.\n",checks);
     return 0;

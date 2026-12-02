@@ -7,7 +7,7 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27 });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28 });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   let sequence = 0;
@@ -69,7 +69,7 @@
     const bytes = await request(transport, CMD.INFO);
     if (bytes.length !== 20 || view(bytes).getUint32(0, true) !== BOARD || bytes[5] !== 24 || bytes[6] !== VERSION || bytes[7] !== 0 || view(bytes).getUint16(14, true) !== CONFIG_BYTES) throw new UnsupportedFirmwareError("The keyboard did not identify the supported AE64 gamepad firmware.");
     const data = view(bytes);
-    return { verified: true, protocolVersion: VERSION, boardId: BOARD, transports: { hid: Boolean(bytes[4] & 1), xinput: Boolean(bytes[4] & 2) }, persistent: Boolean(bytes[4] & 4), usbDeviceSwitch: Boolean(bytes[4] & 8), usbDevicePersistent: Boolean(bytes[4] & 16), curvePoints: Boolean(bytes[4] & 32), revision: data.getUint32(8, true), maxTravelUm: data.getUint16(12, true), configBytes: CONFIG_BYTES, crc32: data.getUint32(16, true) };
+    return { verified: true, protocolVersion: VERSION, boardId: BOARD, transports: { hid: Boolean(bytes[4] & 1), xinput: Boolean(bytes[4] & 2) }, persistent: Boolean(bytes[4] & 4), usbDeviceSwitch: Boolean(bytes[4] & 8), usbDevicePersistent: Boolean(bytes[4] & 16), curvePoints: Boolean(bytes[4] & 32), diagnostics: Boolean(bytes[4] & 64), revision: data.getUint32(8, true), maxTravelUm: data.getUint16(12, true), configBytes: CONFIG_BYTES, crc32: data.getUint32(16, true) };
   }
   function requireCurvePoints(caps) {
     if (!caps.curvePoints) throw new UnsupportedFirmwareError("Install AE64 Pro custom firmware v0.10 to read or write four-point gamepad profiles.");
@@ -88,6 +88,18 @@
   async function readUsbState(transport) {
     await requireUsbSwitch(transport);
     return decodeUsbState(await request(transport, CMD.USB_STATUS));
+  }
+  async function readDiagnostics(transport) {
+    const caps = await probe(transport);
+    if (!caps.diagnostics) throw new UnsupportedFirmwareError("Controller diagnostics require v0.11 firmware.");
+    const p = await request(transport, CMD.DIAGNOSTICS), data = view(p);
+    if (p.length !== 45 || p[0] !== 1 || p[2] > 2 || p.slice(3, 6).some((v) => v > 1) ||
+        p[6] > 4 || p[7] > 6 || p[8] > 1) throw new Error("Invalid controller diagnostics reply.");
+    const outcomes = ["Idle", "Pending", "USB configured", "ACK timed out", "Endpoint flush failed", "USB configuration timed out", "Storage failed"];
+    const names = ["evaluations", "invalidFrames", "submissions", "completions", "busy", "rejections", "unexpectedCompletions", "watchdogs", "revision"];
+    const counters = Object.fromEntries(names.map((name, index) => [name, data.getUint32(9 + index * 4, true)]));
+    return { profile: p[1], mode: MODES[p[2]], enabled: Boolean(p[3]), targetEnabled: Boolean(p[4]),
+      savedEnabled: Boolean(p[5]), phase: p[6], outcome: p[7], outcomeLabel: outcomes[p[7]], needsRelease: Boolean(p[8]), ...counters };
   }
   async function setUsbEnabled(transport, enabled, expectedRevision) {
     if (typeof enabled !== "boolean") throw new TypeError("Choose whether the Xbox USB device is enabled.");
@@ -184,7 +196,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

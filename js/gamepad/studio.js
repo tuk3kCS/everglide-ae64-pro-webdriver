@@ -108,6 +108,12 @@
       : "Changing this briefly reconnects the whole keyboard over USB. Older custom firmware keeps this choice until power is disconnected. Output mode “Gamepad off” mutes controller input.";
     toggle.checked = Boolean(usbState && (usbSwitchPending ? usbState.targetEnabled : usbState.enabled));
     toggle.disabled = busy || usbSwitchPending || !supported || !usbState || usbState.phase !== 0;
+    const diagnostics = $("readControllerDiagnostics"), diagnosticStatus = $("controllerDiagnosticsStatus");
+    if (diagnostics) {
+      diagnostics.hidden = !supported || !capabilities?.diagnostics;
+      diagnostics.disabled = busy || usbSwitchPending;
+      if (diagnostics.hidden && diagnosticStatus) diagnosticStatus.hidden = true;
+    }
     $("usbDeviceStatus").textContent = usbSwitchPending ? "USB reconnecting… Xbox device change is not confirmed yet."
       : usbSwitchError ? `Xbox device state unavailable: ${usbSwitchError}`
       : !supported ? transport?.connected ? "Requires custom firmware with Xbox USB device switching support." : "Connect compatible custom firmware to change Xbox device visibility."
@@ -267,7 +273,7 @@
         transport = getTransport(); capabilities = previousCaps;
         usbState = { enabled, targetEnabled: enabled, phase: 0, revision: Number.isInteger(result.revision) ? result.revision : revision };
         usbSwitchPending = false;
-        notify(`Xbox controller device ${enabled ? "enabled" : "disabled"} and verified after USB reconnect. This setting lasts until power is disconnected.`);
+        notify(`Xbox controller device ${enabled ? "enabled" : "disabled"} and verified after USB reconnect.${capabilities?.usbDevicePersistent ? " The preference is saved." : " This setting lasts until power is disconnected."}`);
       } else {
         const result = await window.AE64GamepadProtocol.setUsbEnabled(connection, enabled, revision);
         if (disposed) return;
@@ -428,6 +434,18 @@
   $("transportMode").addEventListener("change", () => change((next) => { next.transport = $("transportMode").value; }));
   $("connect").addEventListener("click", connect);
   $("usbDeviceEnabled").addEventListener("change", changeUsbDevice);
+  $("readControllerDiagnostics")?.addEventListener("click", async () => {
+    if (!capabilities?.diagnostics || busy || usbSwitchPending || !transport?.connected) return;
+    const connection = transport, status = $("controllerDiagnosticsStatus");
+    status.hidden = false;status.textContent = "Reading controller diagnostics…";
+    try {
+      const d = await window.AE64GamepadProtocol.readDiagnostics(connection);
+      if (disposed || transport !== connection) return;
+      status.textContent = `Profile ${d.profile + 1} · ${d.outcomeLabel} · Xbox device ${d.enabled ? "on" : "off"} · Next boot ${d.savedEnabled ? "on" : "off"} · ${d.submissions} submissions · ${d.completions} completion callbacks · ${d.busy} busy checks · ${d.rejections} rejected submissions · ${d.unexpectedCompletions} unexpected callbacks · ${d.invalidFrames} invalid frames in ${d.evaluations} evaluations · ${d.watchdogs} watchdog resets${d.needsRelease ? " · Waiting for release" : ""}`;
+    } catch (error) {
+      if (!disposed && transport === connection) status.textContent = error.message;
+    }
+  });
   if (options.sharedApply) $("apply").parentElement?.remove();
   else $("apply").addEventListener("click", async () => {
     if (!compatible() || busy || !window.AE64GamepadProtocol?.upload) return;

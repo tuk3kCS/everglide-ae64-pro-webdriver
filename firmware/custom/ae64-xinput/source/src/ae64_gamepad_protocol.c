@@ -55,7 +55,7 @@ bool gp_wire_decode(const uint8_t wire[GP_WIRE_BYTES],uint32_t revision,
 }
 bool gp_vendor_init(struct gp_vendor_context *ctx,const uint8_t initial[GP_WIRE_BYTES],uint32_t revision,
                     uint8_t caps,const uint16_t max_um[GP_KEY_COUNT],gp_install_fn install,void *user) {
-    if(!ctx||!initial||!max_um||(caps&~63u))return false;
+    if(!ctx||!initial||!max_um||(caps&~127u))return false;
     struct gp_physical_config config;uint8_t transport;
     if(!gp_wire_decode(initial,revision,max_um,&config,&transport))return false;
     if(config.mode!=GP_OFF&&!(caps&transport))return false;
@@ -98,8 +98,12 @@ static uint8_t process(struct gp_vendor_context *ctx,uint8_t command,const uint8
         if(!ctx->staging_active)return GP_VENDOR_CONFLICT;
         if(n<11||n>54||(size_t)u16(p+8)+n-10>GP_WIRE_BYTES)return GP_VENDOR_FORMAT;
         if(!token_equal(p,ctx->transaction))return GP_VENDOR_CONFLICT;
+        unsigned start=u16(p+8), count=(unsigned)n-10;
+        for(unsigned i=0;i<count;i++)
+            if(ctx->received[start+i] && ctx->staging[start+i]!=p[10+i])return GP_VENDOR_CONFLICT;
         ctx->last_activity_ms=ctx->now_ms;
-        unsigned start=u16(p+8);for(unsigned i=0;i<(unsigned)n-10;i++){ctx->staging[start+i]=p[10+i];ctx->received[start+i]=1;}return GP_VENDOR_OK;
+        for(unsigned i=0;i<count;i++){ctx->staging[start+i]=p[10+i];ctx->received[start+i]=1;}
+        return GP_VENDOR_OK;
     }
     if(command==0x23) {
         if(n!=16)return GP_VENDOR_FORMAT;

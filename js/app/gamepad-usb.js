@@ -16,7 +16,13 @@ async function changeGamepadUsbDevice(enabled) {
     if (!original.serial) throw new Error("The keyboard did not provide a unique USB identity. Its device state was not changed.");
     const current = await window.AE64GamepadProtocol.readUsbState(connection);
     if (current.phase !== 0) throw new Error("A USB device change is already pending. Reconnect and read its state again.");
-    if (current.enabled === enabled) return { enabled, verified: true, revision: current.revision };
+    const canDiagnose = typeof window.AE64GamepadProtocol.readDiagnostics === "function";
+    const prior = canDiagnose ? await window.AE64GamepadProtocol.readDiagnostics(connection).catch((error) => {
+      if (error.name !== "UnsupportedFirmwareError") throw error;
+      return null;
+    }) : null;
+    if (current.enabled === enabled && (!prior || prior.savedEnabled === enabled))
+      return { enabled, verified: true, revision: current.revision };
     await window.AE64GamepadProtocol.setUsbEnabled(connection, enabled, current.revision);
     await new Promise((resolve) => setTimeout(resolve, 400));
     await connection.close().catch(() => {});
@@ -30,6 +36,12 @@ async function changeGamepadUsbDevice(enabled) {
         try {
           window.AE64Firmware.checkIdentity(found.info, 0, original);
           const usb = await window.AE64GamepadProtocol.readUsbState(found.transport);
+          if (prior) {
+            const diagnostic = await window.AE64GamepadProtocol.readDiagnostics(found.transport);
+            if (diagnostic.revision === ((current.revision + 1) >>> 0) && diagnostic.outcome >= 3)
+              return { ...found, usb, diagnostic };
+            if (diagnostic.outcome !== 2) throw new Error("The host has not configured the requested USB persona.");
+          }
           if (usb.phase !== 0 || usb.enabled !== enabled || usb.targetEnabled !== enabled)
             throw new Error("The requested Xbox device state has not been confirmed.");
           return { ...found, usb };
@@ -48,6 +60,10 @@ async function changeGamepadUsbDevice(enabled) {
     }
     if (gamepadOverview.transport === connection && gamepadOverview.config)
       rememberGamepadProfile(gamepadOverview.config, found.transport);
+    if (found.diagnostic) {
+      const diagnostic = found.diagnostic;
+      throw new Error(`${diagnostic.outcomeLabel}. Active Xbox device: ${diagnostic.enabled ? "on" : "off"}. Next boot: ${diagnostic.savedEnabled ? "on" : "off"}.`);
+    }
     log("Xbox USB device visibility verified", { enabled, revision: found.usb.revision });
     return { enabled, verified: true, revision: found.usb.revision };
   } catch (error) {

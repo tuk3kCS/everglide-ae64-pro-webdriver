@@ -133,5 +133,14 @@ int main(void) {
 #else
     spam();aliases_and_context();sparse_matrix();fn_momentary();
 #endif
-    printf("PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, scoped timed/direct contexts, Fn1-3 origins and immediate RGB deadline; %u checks.\n",checks);return 0;
+    input_setup();
+    key(29,3000,true);board_scan_hook();
+    uint8_t mixed[GP_WIRE_BYTES];memcpy(mixed,wasd_wire,sizeof(mixed));mixed[5]=GP_MIXED;
+    CHECK(board_test_install(mixed));
+    unsigned before=appends;
+    board_key_context(rec(29));board_keyboard_press_hook(4,8);CHECK(appends==before);
+    key(29,0,false);process_model=NULL;board_key_process_hook();
+    key(29,3000,true);board_key_context(rec(29));board_keyboard_press_hook(4,8);
+    CHECK(appends==before+1);
+    printf("PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, held-key rearm, scoped timed/direct contexts, Fn1-3 origins and immediate RGB deadline; %u checks.\n",checks);return 0;
 }
