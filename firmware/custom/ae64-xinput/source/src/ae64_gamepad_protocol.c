@@ -55,7 +55,7 @@ bool gp_wire_decode(const uint8_t wire[GP_WIRE_BYTES],uint32_t revision,
 }
 bool gp_vendor_init(struct gp_vendor_context *ctx,const uint8_t initial[GP_WIRE_BYTES],uint32_t revision,
                     uint8_t caps,const uint16_t max_um[GP_KEY_COUNT],gp_install_fn install,void *user) {
-    if(!ctx||!initial||!max_um||(caps&~127u))return false;
+    if(!ctx||!initial||!max_um)return false;
     struct gp_physical_config config;uint8_t transport;
     if(!gp_wire_decode(initial,revision,max_um,&config,&transport))return false;
     if(config.mode!=GP_OFF&&!(caps&transport))return false;
@@ -92,23 +92,28 @@ static uint8_t process(struct gp_vendor_context *ctx,uint8_t command,const uint8
             ctx->last_activity_ms=ctx->now_ms;return GP_VENDOR_OK;
         }
         ctx->staging_active=true;ctx->staged_revision=u32(p);ctx->staged_crc=u32(p+4);copy(ctx->transaction,p+10,8);
-        ctx->last_activity_ms=ctx->now_ms;clear(ctx->received,GP_WIRE_BYTES);return GP_VENDOR_OK;
+        ctx->last_activity_ms=ctx->now_ms;clear(ctx->received,sizeof(ctx->received));return GP_VENDOR_OK;
     }
     if(command==0x22) {
         if(!ctx->staging_active)return GP_VENDOR_CONFLICT;
         if(n<11||n>54||(size_t)u16(p+8)+n-10>GP_WIRE_BYTES)return GP_VENDOR_FORMAT;
         if(!token_equal(p,ctx->transaction))return GP_VENDOR_CONFLICT;
         unsigned start=u16(p+8), count=(unsigned)n-10;
-        for(unsigned i=0;i<count;i++)
-            if(ctx->received[start+i] && ctx->staging[start+i]!=p[10+i])return GP_VENDOR_CONFLICT;
+        for(unsigned i=0;i<count;i++) {
+            unsigned at=start+i;
+            if((ctx->received[at/8]&(1u<<(at%8))) && ctx->staging[at]!=p[10+i])return GP_VENDOR_CONFLICT;
+        }
         ctx->last_activity_ms=ctx->now_ms;
-        for(unsigned i=0;i<count;i++){ctx->staging[start+i]=p[10+i];ctx->received[start+i]=1;}
+        for(unsigned i=0;i<count;i++) {
+            unsigned at=start+i;
+            ctx->staging[at]=p[10+i];ctx->received[at/8]|=(uint8_t)(1u<<(at%8));
+        }
         return GP_VENDOR_OK;
     }
     if(command==0x23) {
         if(n!=16)return GP_VENDOR_FORMAT;
         if(!ctx->staging_active||ctx->staged_revision!=ctx->revision||!token_equal(p,ctx->transaction)||u32(p+8)!=ctx->staged_crc||u32(p+12)!=ctx->revision)return GP_VENDOR_CONFLICT;
-        for(unsigned i=0;i<GP_WIRE_BYTES;i++)if(!ctx->received[i])return GP_VENDOR_INCOMPLETE;
+        for(unsigned i=0;i<GP_WIRE_BYTES;i++)if(!(ctx->received[i/8]&(1u<<(i%8))))return GP_VENDOR_INCOMPLETE;
         if(gp_crc32(ctx->staging,GP_WIRE_BYTES)!=ctx->staged_crc)return GP_VENDOR_CRC;
         struct gp_physical_config config;uint8_t transport;uint32_t revision=ctx->revision+1;
         if(!gp_wire_decode(ctx->staging,revision,ctx->max_travel_um,&config,&transport))return GP_VENDOR_CONFIG;

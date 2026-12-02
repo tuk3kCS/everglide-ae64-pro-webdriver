@@ -109,6 +109,12 @@
     toggle.checked = Boolean(usbState && (usbSwitchPending ? usbState.targetEnabled : usbState.enabled));
     toggle.disabled = busy || usbSwitchPending || !supported || !usbState || usbState.phase !== 0;
     const diagnostics = $("readControllerDiagnostics"), diagnosticStatus = $("controllerDiagnosticsStatus");
+    const tuning = $("controllerReportSettings");
+    if (tuning) {
+      tuning.hidden = !supported || !capabilities?.reportTuning;
+      tuning.classList.toggle("hidden", tuning.hidden);
+      $("setControllerReportRate").disabled = busy || usbSwitchPending;
+    }
     if (diagnostics) {
       diagnostics.hidden = !supported || !capabilities?.diagnostics;
       diagnostics.disabled = busy || usbSwitchPending;
@@ -442,8 +448,32 @@
       const d = await window.AE64GamepadProtocol.readDiagnostics(connection);
       if (disposed || transport !== connection) return;
       status.textContent = `Profile ${d.profile + 1} · ${d.outcomeLabel} · Xbox device ${d.enabled ? "on" : "off"} · Next boot ${d.savedEnabled ? "on" : "off"} · ${d.submissions} submissions · ${d.completions} completion callbacks · ${d.busy} busy checks · ${d.rejections} rejected submissions · ${d.unexpectedCompletions} unexpected callbacks · ${d.invalidFrames} invalid frames in ${d.evaluations} evaluations · ${d.watchdogs} watchdog resets${d.needsRelease ? " · Waiting for release" : ""}`;
+      if (capabilities.reportTuning) {
+        const tuning = await window.AE64GamepadProtocol.reportTuning(connection);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (disposed || transport !== connection || busy || usbSwitchPending) return;
+        const later = await window.AE64GamepadProtocol.reportTuning(connection);
+        if (disposed || transport !== connection || busy || usbSwitchPending) return;
+        const elapsed = (later.tick - tuning.tick) >>> 0;
+        const rate = elapsed ? Math.round(((later.completions - tuning.completions) >>> 0) * 1000 / elapsed) : null;
+        $("controllerReportRate").value = String(later.rate);
+        status.textContent += ` · ${later.rate} Hz target${rate === null ? "" : ` · ${rate} callbacks/s sampled`} · Queue ${later.depth}/8, peak ${later.highWater} · ${later.overflows} overflows · ${later.discarded} discarded · ${later.expirations} expiry resets`;
+      }
     } catch (error) {
       if (!disposed && transport === connection) status.textContent = error.message;
+    }
+  });
+  $("setControllerReportRate")?.addEventListener("click", async () => {
+    const rate = Number($("controllerReportRate").value);
+    if (!rate || !capabilities?.reportTuning || busy || usbSwitchPending || !transport?.connected) return;
+    stopLive(true);setBusy(true);updateCompatibility();
+    try {
+      const confirmed = await window.AE64GamepadProtocol.reportTuning(transport, rate);
+      if (!disposed) notify(`Controller report target set to ${confirmed.rate} Hz for this session.`);
+    } catch (error) {
+      if (!disposed) notify(error.message, true);
+    } finally {
+      setBusy(false);if (!disposed) updateCompatibility();
     }
   });
   if (options.sharedApply) $("apply").parentElement?.remove();

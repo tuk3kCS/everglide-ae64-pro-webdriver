@@ -36,6 +36,18 @@ async function main() {
   };
   const older = { raw: async (request) => { const reply = await limitedTransport.raw(request); reply[14] &= ~32; return reply; } };
   equal((await Protocol.probe(older)).curvePoints, false);
+  await assert.rejects(Protocol.reportTuning(older), Protocol.UnsupportedFirmwareError); checks++;
+  const tuned = { raw: async (packet) => {
+    if (packet[1] === Protocol.CMD.INFO) {
+      const reply = await limitedTransport.raw(packet);reply[14] |= 128;return reply;
+    }
+    assert.equal(packet[1], Protocol.CMD.REPORT_TUNING);
+    assert.deepEqual([...packet.slice(9, 11)], [1, 4]);
+    const reply = packet.slice();reply[9] = 24;reply.set([1, 4, 2, 5], 10);
+    makeView(reply).setUint32(26, 120, true);
+    return reply;
+  } };
+  equal(await Protocol.reportTuning(tuned, 250), { rate: 250, depth: 2, highWater: 5, overflows: 0, discarded: 0, expirations: 0, completions: 120, tick: 0 });
   await assert.rejects(Protocol.read(older), /v0\.10/); checks++;
   await assert.rejects(Protocol.upload(older, config), /v0\.10/); equal(writes, 0);
   const limits = await Protocol.readTravelLimits(limitedTransport, config);
@@ -110,6 +122,12 @@ async function main() {
       const begin = new Uint8Array(18); makeView(begin).setUint32(0, 8, true); makeView(begin).setUint32(4, Protocol.crc32(invalid), true); makeView(begin).setUint16(8, 208, true); begin.set(token, 10);
       const commit = new Uint8Array(16); commit.set(token); makeView(commit).setUint32(8, Protocol.crc32(invalid), true); makeView(commit).setUint32(12, 8, true);
       let r = await transport.raw(Protocol.packet(Protocol.CMD.BEGIN, begin)); equal(r[8], 0);
+      const repeated = new Uint8Array(11); repeated.set(token);makeView(repeated).setUint16(8, 4, true);repeated[10] = invalid[4];
+      r = await transport.raw(Protocol.packet(Protocol.CMD.WRITE, repeated));equal(r[8], 0);
+      r = await transport.raw(Protocol.packet(Protocol.CMD.WRITE, repeated));equal(r[8], 0);
+      const overlap = new Uint8Array(12);overlap.set(token);makeView(overlap).setUint16(8, 3, true);
+      overlap.set([invalid[3] ^ 1, invalid[4] ^ 1], 10);
+      r = await transport.raw(Protocol.packet(Protocol.CMD.WRITE, overlap));equal(r[8], 3);
       for (let o = 0; o < 208; o += 40) { const p = new Uint8Array(10 + Math.min(40, 208 - o)); p.set(token); makeView(p).setUint16(8, o, true); p.set(invalid.slice(o, o + 40), 10); r = await transport.raw(Protocol.packet(Protocol.CMD.WRITE, p)); equal(r[8], 0); }
       r = await transport.raw(Protocol.packet(Protocol.CMD.COMMIT, commit)); equal(r[8], 4);
       equal((await Protocol.read(transport)).bytes, Protocol.encode(config)); equal((await Protocol.probe(transport)).revision, 8);

@@ -25,12 +25,14 @@
   const CURVE_MAX = 255;
   const CURVE_PRESETS = Object.freeze([
     ["linear", "Linear", [[0, 20], [60, 60], [194, 195], [253, 255]]],
-    ["aggro", "Aggro", [[0, 33], [63, 114], [139, 231], [253, 255]]],
+    ["aggro", "Aggressive", [[0, 33], [63, 114], [139, 231], [253, 255]]],
     ["slow", "Slow", [[0, 23], [128, 63], [226, 145], [253, 255]]],
     ["smooth", "Smooth", [[0, 26], [78, 84], [199, 174], [253, 255]]],
     ["steep", "Steep", [[0, 26], [25, 132], [192, 135], [253, 255]]],
     ["instant", "Instant", [[0, 255], [2, 255], [192, 255], [255, 255]]],
     ["turbo", "Turbo", [[0, 255], [1, 255], [2, 255], [3, 255]]],
+    ["precision", "Precision", [[0, 0], [85, 45], [170, 130], [255, 255]]],
+    ["progressive", "Progressive", [[0, 0], [85, 28], [170, 113], [255, 255]]],
   ].map(([id, label, points]) => Object.freeze({ id, label, points: Object.freeze(points.map(Object.freeze)) })));
   const LEGACY_CURVES = {
     linear: [[0, 0], [85, 85], [170, 170], [255, 255]],

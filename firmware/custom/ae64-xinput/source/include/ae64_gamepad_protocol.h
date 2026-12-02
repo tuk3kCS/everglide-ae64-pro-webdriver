@@ -15,6 +15,7 @@
 #define GP_CAP_USB_PERSISTENT 16u
 #define GP_CAP_CURVE_POINTS 32u
 #define GP_CAP_DIAGNOSTICS 64u
+#define GP_CAP_REPORT_TUNING 128u
 #define GP_TRANSACTION_TIMEOUT_MS 5000u
 
 enum gp_vendor_status { GP_VENDOR_OK, GP_VENDOR_UNSUPPORTED, GP_VENDOR_FORMAT,
@@ -29,7 +30,7 @@ enum gp_vendor_status { GP_VENDOR_OK, GP_VENDOR_UNSUPPORTED, GP_VENDOR_FORMAT,
 typedef bool (*gp_install_fn)(void *user, const struct gp_physical_config *config,
                               uint8_t transport, const uint8_t wire[GP_WIRE_BYTES]);
 struct gp_vendor_context {
-    uint8_t active[GP_WIRE_BYTES], staging[GP_WIRE_BYTES], received[GP_WIRE_BYTES];
+    uint8_t active[GP_WIRE_BYTES], staging[GP_WIRE_BYTES], received[(GP_WIRE_BYTES+7)/8];
     uint16_t max_travel_um[GP_KEY_COUNT];
     uint32_t revision, staged_revision, staged_crc, now_ms, last_activity_ms;
     uint8_t transaction[8];

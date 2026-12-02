@@ -23,6 +23,16 @@ window.AE64GamepadTemplate = `
   <p id="usbDeviceStatus" role="status">Connect compatible custom firmware to change Xbox device visibility.</p>
   <button id="readControllerDiagnostics" type="button" class="button ghost small" hidden>Read controller diagnostics</button>
   <p id="controllerDiagnosticsStatus" role="status" hidden></p>
+  <div id="controllerReportSettings" class="hidden" hidden>
+    <label for="controllerReportRate">Controller report target</label>
+    <select id="controllerReportRate" data-keyboard-input="allow">
+      <option value="" disabled selected>Read current rate</option>
+      <option value="250">250 Hz</option>
+      <option value="500">500 Hz</option>
+      <option value="1000">1000 Hz</option>
+    </select>
+    <button id="setControllerReportRate" class="button ghost small" type="button">Set for this session</button>
+  </div>
 </section>
 
 <section class="profilebar" aria-label="Profile settings">

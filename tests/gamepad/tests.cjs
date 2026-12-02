@@ -10,8 +10,7 @@ const actual = layout.flatMap((row, uiRow) => row.map((key, col) => ({ label: ke
 assert.deepEqual(M.KEYS.map(({ label, width, row, col }) => ({ label, width, row, col })), JSON.parse(JSON.stringify(actual))); checks += 1;
 check(M.KEYS.length === 64 && M.CONTROLS.length === 24, "Exact physical layout and controller slots");
 const d = M.validate(M.defaults());
-check(M.CURVE_PRESETS.length === 7, "Seven Wootility presets");
-assert.deepEqual(M.CURVE_PRESETS.map((preset) => preset.label), ["Linear", "Aggro", "Slow", "Smooth", "Steep", "Instant", "Turbo"]); checks++;
+assert.deepEqual(M.CURVE_PRESETS.map((preset) => preset.label), ["Linear", "Aggressive", "Slow", "Smooth", "Steep", "Instant", "Turbo", "Precision", "Progressive"]); checks++;
 const custom = structuredClone(d);
 custom.bindings[0].curve = [[25, 75], [100, 200], [150, 10], [200, 120]];
 const shape = { ...M.validate(custom).bindings[0], startMm: 1, endMm: 3.55 };
@@ -71,7 +70,7 @@ const fresh = fixture();
   fresh.nodes.get("controlPicker").listeners.click({ target: { closest: () => ({ dataset: { control: "LT" } }) } });
   check(fresh.saved().bindings.find((binding) => binding.control === "LT").key === 15, "A fresh profile still accepts manual assignments");
   check(fresh.nodes.get("tuningControl").textContent === "LT", "An explicit controller choice opens its tuning");
-  check(fresh.nodes.get("curveSelector").innerHTML.match(/data-curve=/g).length === 7, "Editor renders seven presets");
+  check(fresh.nodes.get("curveSelector").innerHTML.match(/data-curve=/g).length === 9, "Editor renders all nine presets");
   fresh.nodes.get("curveSelector").listeners.click({ target: { closest: () => ({ dataset: { curve: "steep" } }) } });
   assert.deepEqual(fresh.saved().bindings[0].curve, M.CURVE_PRESETS[4].points); checks++;
   fresh.nodes.get("curvePoint").listeners.change({ target: { value: "2" } });

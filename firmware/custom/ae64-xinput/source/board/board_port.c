@@ -30,6 +30,9 @@
 #define CUSTOM_MINOR 11u
 enum usb_outcome { USB_IDLE, USB_PENDING, USB_CONFIGURED, USB_ACK_TIMEOUT,
                    USB_FLUSH_FAILED, USB_ENUMERATION_TIMEOUT, USB_STORAGE_FAILED };
+#define DIGITAL_QUEUE_CAPACITY 8u
+#define DIGITAL_QUEUE_AGE_MS 40u
+struct digital_transition { uint32_t captured_at; uint16_t buttons; uint8_t dpad; };
 static const uint8_t row_lengths[5]={14,14,13,14,9};
 /* Physical-key order from pinned 03:05 layout table at payload 0x1A734.
  * The bottom three sensor rows contain holes; logical indices remain 0..63. */
@@ -68,6 +71,10 @@ struct board_state {
     bool usb_was_suspended;
     uint32_t evaluations, invalid_frames, submissions, completions, busy_slots;
     uint32_t rejected_submissions, unexpected_completions, watchdogs;
+    struct digital_transition digital_queue[DIGITAL_QUEUE_CAPACITY];
+    uint32_t queue_overflows,discarded_transitions,expired_transitions;
+    uint8_t digital_head,digital_count,digital_high_water,report_interval;
+    bool queued_in_flight,neutral_pending,submitted_active;
     uint8_t profile;
     uint8_t key_context,fn_display_layer;
     uint8_t fn_origin[64];
@@ -106,9 +113,27 @@ static void copy(void *dst,const void *src,size_t n) {
     uint8_t *d=dst;const uint8_t *s=src;while(n--)*d++=*s++;
 }
 static void clear(void *dst,size_t n) { uint8_t *d=dst;while(n--)*d++=0; }
+static void discard_digital_queue(void) {
+    /* The pending DMA packet retains its own bytes and may still complete. */
+    state.discarded_transitions+=state.digital_count-(unsigned)state.queued_in_flight;
+    state.digital_count=0;state.digital_head=0;state.queued_in_flight=false;
+}
+static void capture_digital_transition(const struct gp_report *report,uint32_t now) {
+    if(report->buttons==state.report.buttons && report->dpad==state.report.dpad)return;
+    if(state.digital_count==DIGITAL_QUEUE_CAPACITY) {
+        state.queue_overflows++;discard_digital_queue();return;
+    }
+    unsigned tail=(state.digital_head+state.digital_count)%DIGITAL_QUEUE_CAPACITY;
+    state.digital_queue[tail]=(struct digital_transition){now,report->buttons,report->dpad};
+    if(++state.digital_count>state.digital_high_water)state.digital_high_water=state.digital_count;
+}
 static void reset_physical(void) {
+    uint32_t saved=irq_lock();
     state.physical_generation++;
+    discard_digital_queue();
+    state.neutral_pending=state.submitted_active;
     gp_physical_reset(&state.physical);state.report=(struct gp_report){0};
+    irq_unlock(saved);
 }
 static bool xbox_active(void) { return state.usb_enabled && state.usb_phase==0; }
 static void usb_persona(bool enabled) {
@@ -222,6 +247,24 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
     usb_put32(p+41,state.usb_revision);
     irq_unlock(saved);return true;
 }
+static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
+    if(q[0]!=0x10||q[1]!=0x29||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    clear(r,64);copy(r,q,8);
+    if(q[2]!=1||q[8]||q[9]>1) { r[8]=GP_VENDOR_FORMAT;return true; }
+    uint32_t saved=irq_lock();
+    if(q[9]) {
+        uint8_t interval=q[10];
+        if(interval!=1 && interval!=2 && interval!=4)r[8]=GP_VENDOR_FORMAT;
+        else if(state.usb_phase)r[8]=GP_VENDOR_CONFLICT;
+        else state.report_interval=interval;
+    }
+    if(!r[8]) {
+        uint8_t *p=r+10;r[9]=24;p[0]=1;p[1]=state.report_interval;p[2]=state.digital_count;p[3]=state.digital_high_water;
+        usb_put32(p+4,state.queue_overflows);usb_put32(p+8,state.discarded_transitions);usb_put32(p+12,state.expired_transitions);
+        usb_put32(p+16,state.completions);usb_put32(p+20,stock_tick());
+    }
+    irq_unlock(saved);return true;
+}
 static const uint8_t *fn_image(uint8_t profile) { return RAM(fn_storage_address(profile)); }
 static void fn_load_current(void) {
     uint8_t profile=load8(0x82ba8);
@@ -300,7 +343,7 @@ static void gp_load_current(void) {
     }
     uint32_t saved=irq_lock();
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
-    gp_vendor_init(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS,ceiling,install,0);
+    gp_vendor_init(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
     reset_physical();
     irq_unlock(saved);
 }
@@ -543,6 +586,10 @@ static void arm_out(void) {
 static void in_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
     (void)bus;(void)count;
     if(endpoint!=XUSB_IN || !state.xusb.in_flight) { state.unexpected_completions++;return; }
+    if(state.queued_in_flight) {
+        state.digital_head=(state.digital_head+1)%DIGITAL_QUEUE_CAPACITY;
+        state.digital_count--;state.queued_in_flight=false;
+    }
     state.completions++;ae64_xusb_in_complete(&state.xusb,endpoint);
 }
 static void out_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
@@ -556,6 +603,7 @@ static void event(uint8_t bus,uint8_t value) {
      */
     if(value==1 || value==4 || value==12) {
         state.suspended=false;state.out_armed=false;ae64_xusb_configured(&state.xusb,false);
+        state.submitted_active=false;
         reset_physical();
     } else if(value==5) {
         state.suspended=true;reset_physical();
@@ -591,6 +639,7 @@ const uint8_t *board_other_speed(uint8_t speed) {
 }
 int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8_t,uint8_t)) {
     clear(&state,sizeof(state));state.original_event=original_event;state.usb_base=base;
+    state.report_interval=1;
     state.key_context=GP_NONE;
     state.usb_preference_enabled=true;
     bool preference_found=false;
@@ -674,6 +723,10 @@ void board_scan_hook(void) {
     saved=irq_lock();
     if(generation==state.physical_generation) {
         state.evaluations++;if(!valid_frame)state.invalid_frames++;
+        if(!valid_frame || next.needs_release || state.physical.needs_release) {
+            discard_digital_queue();
+            if(!valid_frame || next.needs_release)state.neutral_pending=state.submitted_active;
+        } else capture_digital_transition(&report,frame.now_ms);
         state.physical=next;state.report=report;
     }
     irq_unlock(saved);
@@ -701,11 +754,29 @@ void board_schedule_hook(void) {
     now=stock_tick();
     usb_switch_tick(now);
     uint32_t saved=irq_lock();
-    if(gp_physical_watchdog(&state.physical,now,50,&state.report))state.watchdogs++;
-    if(xbox_active() && !state.suspended && state.xusb.configured && (uint32_t)(now-state.last_submit)>=1) {
+    if(gp_physical_watchdog(&state.physical,now,50,&state.report)) {
+        state.watchdogs++;discard_digital_queue();state.neutral_pending=state.submitted_active;
+    }
+    if(xbox_active() && !state.suspended && state.xusb.configured && (uint32_t)(now-state.last_submit)>=state.report_interval) {
         if(state.xusb.in_flight)state.busy_slots++;
-        else if(ae64_xusb_submit(&state.xusb,&state.report)) { state.last_submit=now;state.submissions++; }
-        else state.rejected_submissions++;
+        else {
+            struct gp_report report=state.report;
+            if(state.digital_count && (uint32_t)(now-state.digital_queue[state.digital_head].captured_at)>DIGITAL_QUEUE_AGE_MS) {
+                state.expired_transitions++;
+                discard_digital_queue();
+            }
+            if(state.neutral_pending)report=(struct gp_report){0};
+            else if(state.digital_count) {
+                report.buttons=state.digital_queue[state.digital_head].buttons;
+                report.dpad=state.digital_queue[state.digital_head].dpad;
+                state.queued_in_flight=true;
+            }
+            if(ae64_xusb_submit(&state.xusb,&report)) {
+                state.last_submit=now;state.submissions++;state.neutral_pending=false;
+                state.submitted_active=report.buttons||report.dpad||report.lt||report.rt||report.lx||report.ly||report.rx||report.ry;
+            }
+            else { state.queued_in_flight=false;state.rejected_submissions++; }
+        }
     }
     irq_unlock(saved);
 }
@@ -714,7 +785,9 @@ void board_dispatch_hook(void) {
         /* Vendor validation must not overwrite an input frame's maxima while
          * that frame is being evaluated with interrupts enabled. */
         const uint8_t *request=RAM(GP+0x65c);
-        if(controller_diagnostics(request,state.reply)) { stock_vendor_reply(state.reply);return; }
+        if(controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)) {
+            stock_vendor_reply(state.reply);return;
+        }
         read_maxima(state.vendor.max_travel_um);
         /* Reject legacy Main writes on this build. Strip writes and all
          * native lighting reads remain available. */
