@@ -23,6 +23,32 @@
     if (bytes.length !== BYTES) throw new RangeError("Invalid Fn lighting size.");
     return Array.from({ length: 126 }, (_, i) => "#" + Array.from(bytes.slice(i * 3, i * 3 + 3), (v) => v.toString(16).padStart(2, "0")).join(""));
   }
+  function pack565(r, g, b) {
+    return (Math.round(r * 31 / 255) << 11) | (Math.round(g * 63 / 255) << 5) | Math.round(b * 31 / 255);
+  }
+  function unpack565(value) {
+    const r = (value >> 11) & 31, g = (value >> 5) & 63, b = value & 31;
+    return "#" + [(r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)]
+      .map((channel) => channel.toString(16).padStart(2, "0")).join("");
+  }
+  function quantizeFn565Color(color) {
+    if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) throw new RangeError("Fn lighting requires six-digit HEX colors.");
+    return unpack565(pack565(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))));
+  }
+  function encodeFn565(colors) {
+    const source = encode(colors), bytes = new Uint8Array(180), data = view(bytes);
+    for (let row = 0; row < 6; row++) for (let col = 0; col < 15; col++) {
+      const offset = (row * 21 + col) * 3;
+      data.setUint16((row * 15 + col) * 2, pack565(source[offset], source[offset + 1], source[offset + 2]), true);
+    }
+    return bytes;
+  }
+  function decodeFn565(bytes) {
+    if (bytes.length !== 180) throw new RangeError("Invalid RGB565 Fn lighting size.");
+    const data = view(bytes);
+    return Array.from({ length: 126 }, (_, i) => i % 21 < 15
+      ? unpack565(data.getUint16((Math.floor(i / 21) * 15 + i % 21) * 2, true)) : "#000000");
+  }
   function encodeMain(matrix) {
     if (!Array.isArray(matrix) || matrix.length !== 126) throw new RangeError("Main lighting requires a 6 × 21 matrix.");
     const bytes = new Uint8Array(MAIN_BYTES);
@@ -102,7 +128,7 @@
       } finally { locks.delete(this.transport); }
     }
   }
-  const api = Object.freeze({ Client, UnsupportedFirmwareError, crc32, encode, decode, BYTES });
+  const api = Object.freeze({ Client, UnsupportedFirmwareError, crc32, encode, decode, encodeFn565, decodeFn565, quantizeFn565Color, BYTES });
   root.AE64FnRgb = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
