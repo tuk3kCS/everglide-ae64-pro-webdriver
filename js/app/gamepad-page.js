@@ -51,7 +51,7 @@ function bindGamepadPage() {
   if (typeof offerSavedGamepadDraft === "function") offerSavedGamepadDraft();
   document.querySelector("[data-gamepad-hardware]")?.addEventListener("click", () => document.querySelector("#gamepadHardware")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   document.querySelector("#openHardwareFirmware")?.addEventListener("click", () => {
-    firmwareView.selectedId = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin";
+    firmwareView.selectedId = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin";
     firmwareView.loadGeneration++; firmwareView.loading = false; firmwareView.prepared = null; firmwareView.selectionError = "";
     state.page = "firmware"; render();
   });

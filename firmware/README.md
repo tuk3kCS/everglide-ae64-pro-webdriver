@@ -31,7 +31,9 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-The latest experimental build is **v0.11 Stage C**. It retains existing v0.10 mappings and adds USB recovery, diagnostics, digital transition buffering, and selectable controller report targets. The [implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md) lists the remaining v0.11 work.
+The latest experimental build is **v0.12 RGB Memory Optimization**. It stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+
+**v0.11 Stage C** remains available for rollback. It adds USB recovery, diagnostics, digital transition buffering, and selectable controller report targets. The [implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md) lists the remaining controller work.
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 

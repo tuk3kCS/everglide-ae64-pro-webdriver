@@ -56,7 +56,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Current custom firmware (v0.11 Stage C) |
+| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Current custom firmware (v0.12) |
 | --- | --- | --- |
 | Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
 | Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-The [firmware directory](firmware/README.md) contains five factory releases and the experimental v0.10 and v0.11 Stage C builds. The Firmware tab lists files from the generated catalog and accepts local binaries.
+The [firmware directory](firmware/README.md) contains five factory releases and experimental v0.10, v0.11 Stage C, and v0.12 builds. v0.12 stores Fn colors in RGB565 and keeps Main colors in RGB888. The Firmware tab lists files from the generated catalog and accepts local binaries. For compatibility and rollback, see the [v0.12 report](docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.

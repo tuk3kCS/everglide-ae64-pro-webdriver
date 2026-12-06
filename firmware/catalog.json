@@ -4,6 +4,27 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
+      "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
+      "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
+      "name": "Experimental RGB memory optimization v0.12",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.12",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.12.0.0",
+      "date": "2026-12-06",
+      "bytes": 148480,
+      "sha256": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
+      "boardId": "0030000A",
+      "payloadCrc32": "4836e339",
+      "description": "Uses RGB565 for Fn1-Fn3, migrates legacy colors on the next profile save, and shares RGB and gamepad upload memory. Main RGB stays full color. Experimental, verified offline.",
+      "changelog": [
+        "Compact 90-LED Fn layers and lazy migration from v0.11.",
+        "Shared configuration staging reduces custom RAM use.",
+        "Export profiles with the updated driver before upgrading or rolling back."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
       "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
       "name": "Experimental controller enhancement v0.11",
