@@ -4,6 +4,9 @@
 #include "ae64_gamepad_protocol.h"
 #include "ae64_xusb.h"
 #include "ae64_fn_rgb.h"
+#ifndef AE64_CUSTOM_MINOR
+#define AE64_CUSTOM_MINOR 13u
+#endif
 struct stock_interface {
     int (*class_interface)(uint8_t, const struct ae64_usb_setup *, uint8_t **, uint32_t *);
     int (*class_endpoint)(uint8_t, const struct ae64_usb_setup *, uint8_t **, uint32_t *);

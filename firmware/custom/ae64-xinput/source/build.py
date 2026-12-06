@@ -61,7 +61,20 @@ def direct_stack_frames(elf,sections,symbols):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--zig',required=True,type=Path);p.add_argument('--stock',required=True,type=Path);p.add_argument('--out',required=True,type=Path)
+    p.add_argument('--profile',choices=('baseline','diagnostics','optimized'),default='baseline')
+    p.add_argument('--telemetry', action=argparse.BooleanOptionalAction)
+    p.add_argument('--fast-key-lookup', action=argparse.BooleanOptionalAction)
+    p.add_argument('--fast-physical-eval', action=argparse.BooleanOptionalAction)
+    p.add_argument('--gamepad-opt', choices=('Os','O2','O3'), default='Os')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
+    features=['-DAE64_CUSTOM_MINOR=13']
+    for enabled, default, macro in (
+        (a.telemetry,a.profile!='baseline','AE64_PERF_TELEMETRY'),
+        (a.fast_key_lookup,a.profile=='optimized','AE64_FAST_KEY_LOOKUP'),
+        (a.fast_physical_eval,a.profile=='optimized','AE64_FAST_PHYSICAL_EVAL'),
+    ):
+        if (default if enabled is None else enabled):
+            features.append('-D'+macro)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -70,7 +83,9 @@ def main():
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
-        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-msmall-data-limit=0','-mno-relax','-Os','-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        optimization=a.gamepad_opt if source.name in ('ae64_gamepad.c','ae64_gamepad_physical.c') else 'Os'
+        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-msmall-data-limit=0','-mno-relax','-'+optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        command[2:2]=features
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
     command=[zig,'build-exe','-target','riscv32-freestanding-none','-mcpu','generic_rv32+m+a+c','-O','ReleaseSmall','-fno-strip','-fentry=board_usb_initialize','--no-gc-sections','-T',str(root/'board/memory.ld'),'-femit-bin='+str(elf),*[str(x) for x in objects]]
     subprocess.run(command,check=True);commands.append(command)
@@ -123,13 +138,20 @@ def main():
     if payload[0x1be98:0x1bff8]!=stock[0x1ce98:0x1cff8]:raise ValueError('Startup flash helpers changed')
     payload.extend(b'\xff'*(-len(payload)%8))
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin';binary.write_bytes(header+payload)
+    binary=out/f'AE64-Pro-v0.13-{a.profile}.candidate';binary.write_bytes(header+payload)
     result={'status':'EXPERIMENTAL_UNTESTED_ON_HARDWARE','stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':subprocess.check_output([zig,'version'],text=True).strip(),'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
+    result['build_profile']=a.profile
+    result['feature_flags']=features
+    result['gamepad_optimization']='-'+a.gamepad_opt
+    result['logical_program_range']=[BASE,BASE+len(payload)]
+    result['flash_approved']=False
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     reserved_used=symbols['__state_end']['address']-0x8a960
     result['memory']={
         'section_bytes':{name:sum(s['bytes'] for s in sections if s['name']==name) for name in ('.text','.rodata','.data','.bss')},
+        'code_reservation_bytes':0x80060000-APPEND,
+        'ram_reservation_bytes':4096,
         'reservation_used_bytes':reserved_used,'reservation_remaining_bytes':4096-reserved_used,
         'structure_bytes':{label:symbols[symbol]['bytes'] for label,symbol in
                            [('board_state','state'),('fn_storage','fn_colors'),('fn_rgb_context','fn_protocol'),('config_workspace','config_upload')]},

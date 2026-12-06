@@ -1,0 +1,170 @@
+"""Independently audit an AE64 development image. Never opens a device."""
+import argparse
+import hashlib
+import json
+import struct
+import zlib
+from pathlib import Path
+
+HEADER = 4096
+BOARD = 0x0030000A
+APP = 0x80021000
+APP_CEILING = 0x80060000
+BASELINE_END = 0x80044400
+PATCH = 0x8003D000
+SRAM = (0x8A960, 0x8B960)
+POLICY = Path(__file__).with_name("flash-safety-policy.json")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inside(start, size, lo, hi):
+    return lo <= start <= hi and 0 <= size <= hi - start
+
+
+def block(data, start, size):
+    require(inside(start, size, 0, len(data)), "Truncated file range")
+    return data[start:start + size]
+
+
+def container(data):
+    magic, board, header, length, crc = struct.unpack("<5I", block(data, 0, 20))
+    require((magic, board, header) == (0xBEAF5AA5, BOARD, HEADER), "Wrong container or board")
+    require(length > 0 and len(data) == HEADER + length, "Incorrect payload length")
+    require(inside(APP, length, APP, APP_CEILING), "Payload crosses the application boundary")
+    payload = data[HEADER:]
+    require(zlib.crc32(payload) == crc, "Payload CRC mismatch")
+    return payload
+
+
+def elf_layout(data):
+    hdr = struct.unpack("<16sHHIIIIIHHHHHH", block(data, 0, 52))
+    ident, kind, machine, version, entry, phoff, shoff, flags, ehsize, phsize, phnum, shsize, shnum, shstr = hdr
+    require(ident[:7] == b"\x7fELF\x01\x01\x01" and (kind, machine, version) == (2, 243, 1)
+            and flags == 1, "Expected linked RV32IMAC ELF with ILP32 soft-float ABI")
+    require((ehsize, phsize, shsize) == (52, 32, 40) and shstr < shnum, "Unexpected ELF table layout")
+    phdrs = block(data, phoff, phsize * phnum)
+    shdrs = list(struct.iter_unpack("<10I", block(data, shoff, shsize * shnum)))
+    _, _, _, _, off, size, *_ = shdrs[shstr]
+    names = block(data, off, size)
+
+    def name(table, at):
+        require(at < len(table), "Invalid ELF string offset")
+        return table[at:table.index(0, at)].decode("ascii")
+
+    sections = {}
+    symbols = {}
+    for s in shdrs:
+        n, ty, sf, addr, off, size, link, _, _, entsize = s
+        if not size:
+            continue
+        require(ty not in (4, 9, 19), "ELF has unresolved relocations")
+        if sf & 2:
+            label = name(names, n)
+            expected = {".text": {(1, 6)}, ".rodata": {(1, 2), (1, 0x32)}, ".bss": {(8, 3)}}
+            require((ty, sf) in expected.get(label, set()) and label not in sections,
+                    "Unexpected allocated section or writable initialized data")
+            lo, hi = SRAM if ty == 8 else (PATCH, APP_CEILING)
+            require(inside(addr, size, lo, hi), "Allocated section exceeds its reservation")
+            sections[label] = (addr, off, size, b"" if ty == 8 else block(data, off, size))
+        if ty == 2:
+            require(link < shnum and entsize == 16, "Invalid symbol table")
+            st = shdrs[link]
+            names_local = block(data, st[4], st[5])
+            for sn, value, length, info, _, section in struct.iter_unpack("<IIIBBH", block(data, off, size)):
+                if sn and length and info & 15 == 2 and 0 < section < shnum:
+                    require(shdrs[section][2] == 6 and inside(value, length, shdrs[section][3],
+                            shdrs[section][3] + shdrs[section][5]), "Function outside executable section")
+                    symbols[name(names_local, sn)] = value
+    require(sections.keys() == {".text", ".rodata", ".bss"}, "Missing required ELF sections")
+    require(entry == symbols.get("board_usb_initialize"), "Unexpected ELF entry point")
+    ranges = sorted((addr, addr + size) for addr, _, size, _ in sections.values())
+    require(all(a[1] <= b[0] for a, b in zip(ranges, ranges[1:])), "Overlapping allocated sections")
+    seen = set()
+    for ty, off, va, pa, size, mem, perms, align in struct.iter_unpack("<8I", phdrs):
+        if ty != 1:
+            continue
+        require(size <= mem and va == pa and inside(va, mem, 0, 2**32), "Invalid loadable segment")
+        block(data, off, size)
+        if off == 0 and size == mem == phoff + len(phdrs) and perms == 4 and va + mem <= SRAM[0]:
+            # LLVM's read-only ELF-header mapping is metadata, not a programmed section.
+            continue
+        matches = [label for label, (addr, fileoff, length, contents) in sections.items()
+                   if (va, off, mem, size, perms) == (addr, fileoff, length, len(contents),
+                                                      {".text": 5, ".rodata": 4, ".bss": 6}[label])]
+        require(len(matches) == 1 and matches[0] not in seen, "Unexpected loadable segment")
+        seen.add(matches[0])
+    require(seen == sections.keys(), "Incomplete loadable segment coverage")
+    return sections, symbols
+
+
+def check_image(factory, baseline, candidate, elf, manifest):
+    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    require(sha(factory) == policy["factory_sha256"], "Wrong factory SHA-256")
+    require(sha(baseline) == policy["baseline_sha256"], "Wrong recovery baseline SHA-256")
+    original, known, payload = map(container, (factory, baseline, candidate))
+    require(APP + len(known) == BASELINE_END, "Inconsistent baseline footprint")
+    require(candidate[:12] == factory[:12] and candidate[20:HEADER] == factory[20:HEADER],
+            "Unauthorized container header changes")
+    sections, symbols = elf_layout(elf)
+    expected = bytearray(original)
+    for rule in policy["patches"]:
+        off = int(rule["offset"], 16)
+        raw = bytes.fromhex(rule["stock"])
+        require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")
+        if "literal" in rule:
+            patch = bytes.fromhex(rule["literal"])
+        elif "pointer" in rule:
+            patch = struct.pack("<I", symbols[rule["pointer"]])
+        else:
+            patch = block(payload, off, 4)
+            word, = struct.unpack("<I", patch)
+            delta = ((word >> 31) << 20) | (((word >> 12) & 255) << 12) | (((word >> 20) & 1) << 11) | (((word >> 21) & 1023) << 1)
+            if delta & (1 << 20):
+                delta -= 1 << 21
+            require(word & 127 == 0x6F and word >> 7 & 31 == rule["rd"]
+                    and APP + off + delta == symbols[rule["jal"]], f"Invalid JAL at {off:#x}")
+        expected[off:off + len(raw)] = patch
+    end = max(addr + size for addr, _, size, content in sections.values() if content)
+    require(APP + len(payload) == ((end + 7) & ~7), "Unexpected payload extent or padding")
+    expected.extend(b"\xff" * (len(payload) - len(expected)))
+    for addr, _, size, content in sections.values():
+        if content:
+            require(addr >= APP + len(original), "Extension overlaps original application")
+            expected[addr - APP:addr - APP + size] = content
+    require(expected == payload, "Unauthorized application change, padding, or ELF mismatch")
+    write_range = [APP, APP + len(payload)]
+    require(isinstance(manifest, dict) and manifest.get("image_sha256") == sha(candidate)
+            and manifest.get("image_bytes") == len(candidate)
+            and manifest.get("payload_bytes") == len(payload) and manifest.get("logical_program_range") == write_range,
+            "Write-range manifest differs from the actual container")
+    return {"logical_program_range": write_range, "baseline_logical_program_range": [APP, BASELINE_END],
+            "within_baseline_footprint": write_range[1] <= BASELINE_END,
+            "transferred_container_bytes": len(candidate), "payload_bytes": len(payload),
+            "erase_sectors": None, "erase_status": "Bootloader erase geometry and extent unverified",
+            "flash_approved": False, "sha256": sha(candidate)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("stock", "baseline", "image", "elf", "manifest"):
+        parser.add_argument("--" + arg, required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        result = check_image(args.stock.read_bytes(), args.baseline.read_bytes(), args.image.read_bytes(),
+                             args.elf.read_bytes(), json.loads(args.manifest.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, struct.error) as exc:
+        parser.exit(1, f"Image rejected: {exc}\n")
+    print(json.dumps(result, indent=2))
+    return 0 if result["within_baseline_footprint"] else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

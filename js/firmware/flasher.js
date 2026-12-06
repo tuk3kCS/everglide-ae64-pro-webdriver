@@ -2,7 +2,8 @@
 (function (root) {
   "use strict";
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
-  const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 262144;
+  const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 148480;
+  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13, 0, 0];
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
     let c = i; for (let n = 0; n < 8; n++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); return c >>> 0;
@@ -22,6 +23,10 @@
     if (d.getUint32(8, true) !== HEADER || d.getUint32(12, true) !== bytes.length - HEADER) throw new Error("Firmware header or payload length is damaged.");
     const crc = crc32(bytes.subarray(HEADER));
     if (d.getUint32(16, true) !== crc) throw new Error("Firmware checksum failed. Choose an intact binary file.");
+    for (let i = bytes.indexOf(DEVELOPMENT_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(DEVELOPMENT_MARKER[0], i + 1)) {
+      if (DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value))
+        throw new Error("v0.13 is a development image. Its recovery and erase boundaries still need hardware verification.");
+    }
     return Object.freeze({ boardId: BOARD, bytes: bytes.length, payloadBytes: bytes.length - HEADER, crc32: crc });
   }
   async function digest(bytes) {
