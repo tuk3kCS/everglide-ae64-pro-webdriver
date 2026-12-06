@@ -65,7 +65,8 @@ bool gp_vendor_init(struct gp_vendor_context *ctx,const uint8_t initial[GP_WIRE_
     for(unsigned i=0;i<GP_KEY_COUNT;i++)ctx->max_travel_um[i]=maximum_copy[i];
     ctx->revision=revision;ctx->capabilities=caps;ctx->install=install;ctx->user=user;ctx->initialized=true;return true;
 }
-static uint8_t process(struct gp_vendor_context *ctx,uint8_t command,const uint8_t *p,uint8_t n,uint8_t *reply,uint8_t *length) {
+_Static_assert(GP_WIRE_BYTES<=CONFIG_MAX_BYTES,"Gamepad transaction capacity");
+static uint8_t process(struct gp_vendor_context *ctx,struct config_workspace *w,uint32_t now,uint8_t command,const uint8_t *p,uint8_t n,uint8_t *reply,uint8_t *length) {
     if(!ctx||!ctx->initialized)return GP_VENDOR_BACKEND;
     *length=0;
     if(command==0x20) {
@@ -80,58 +81,56 @@ static uint8_t process(struct gp_vendor_context *ctx,uint8_t command,const uint8
     }
     if(command==0x24) {
         if(n!=8)return GP_VENDOR_FORMAT;
-        if(ctx->staging_active&&!token_equal(p,ctx->transaction))return GP_VENDOR_CONFLICT;
-        ctx->staging_active=false;return GP_VENDOR_OK;
+        if(w->owner!=CONFIG_NONE&&(w->owner!=CONFIG_GAMEPAD||!token_equal(p,ctx->transaction)))return GP_VENDOR_CONFLICT;
+        w->owner=CONFIG_NONE;return GP_VENDOR_OK;
     }
     if(!ctx->install)return GP_VENDOR_BACKEND;
     if(command==0x21) {
         if(n!=18||u16(p+8)!=GP_WIRE_BYTES||!token_nonzero(p+10))return GP_VENDOR_FORMAT;
         if(u32(p)!=ctx->revision)return GP_VENDOR_CONFLICT;
-        if(ctx->staging_active) {
+        if(w->owner==CONFIG_RGB)return GP_VENDOR_CONFLICT;
+        if(w->owner==CONFIG_GAMEPAD) {
             if(!token_equal(p+10,ctx->transaction)||u32(p+4)!=ctx->staged_crc||u32(p)!=ctx->staged_revision)return GP_VENDOR_CONFLICT;
-            ctx->last_activity_ms=ctx->now_ms;return GP_VENDOR_OK;
+            w->last_activity=now;return GP_VENDOR_OK;
         }
-        ctx->staging_active=true;ctx->staged_revision=u32(p);ctx->staged_crc=u32(p+4);copy(ctx->transaction,p+10,8);
-        ctx->last_activity_ms=ctx->now_ms;clear(ctx->received,sizeof(ctx->received));return GP_VENDOR_OK;
+        w->owner=CONFIG_GAMEPAD;ctx->staged_revision=u32(p);ctx->staged_crc=u32(p+4);copy(ctx->transaction,p+10,8);
+        w->last_activity=now;clear(w->received,sizeof(w->received));return GP_VENDOR_OK;
     }
     if(command==0x22) {
-        if(!ctx->staging_active)return GP_VENDOR_CONFLICT;
+        if(w->owner!=CONFIG_GAMEPAD)return GP_VENDOR_CONFLICT;
         if(n<11||n>54||(size_t)u16(p+8)+n-10>GP_WIRE_BYTES)return GP_VENDOR_FORMAT;
         if(!token_equal(p,ctx->transaction))return GP_VENDOR_CONFLICT;
         unsigned start=u16(p+8), count=(unsigned)n-10;
         for(unsigned i=0;i<count;i++) {
             unsigned at=start+i;
-            if((ctx->received[at/8]&(1u<<(at%8))) && ctx->staging[at]!=p[10+i])return GP_VENDOR_CONFLICT;
+            if((w->received[at/8]&(1u<<(at%8))) && w->data[at]!=p[10+i])return GP_VENDOR_CONFLICT;
         }
-        ctx->last_activity_ms=ctx->now_ms;
+        w->last_activity=now;
         for(unsigned i=0;i<count;i++) {
             unsigned at=start+i;
-            ctx->staging[at]=p[10+i];ctx->received[at/8]|=(uint8_t)(1u<<(at%8));
+            w->data[at]=p[10+i];w->received[at/8]|=(uint8_t)(1u<<(at%8));
         }
         return GP_VENDOR_OK;
     }
     if(command==0x23) {
         if(n!=16)return GP_VENDOR_FORMAT;
-        if(!ctx->staging_active||ctx->staged_revision!=ctx->revision||!token_equal(p,ctx->transaction)||u32(p+8)!=ctx->staged_crc||u32(p+12)!=ctx->revision)return GP_VENDOR_CONFLICT;
-        for(unsigned i=0;i<GP_WIRE_BYTES;i++)if(!(ctx->received[i/8]&(1u<<(i%8))))return GP_VENDOR_INCOMPLETE;
-        if(gp_crc32(ctx->staging,GP_WIRE_BYTES)!=ctx->staged_crc)return GP_VENDOR_CRC;
+        if(w->owner!=CONFIG_GAMEPAD||ctx->staged_revision!=ctx->revision||!token_equal(p,ctx->transaction)||u32(p+8)!=ctx->staged_crc||u32(p+12)!=ctx->revision)return GP_VENDOR_CONFLICT;
+        for(unsigned i=0;i<GP_WIRE_BYTES;i++)if(!(w->received[i/8]&(1u<<(i%8))))return GP_VENDOR_INCOMPLETE;
+        if(gp_crc32(w->data,GP_WIRE_BYTES)!=ctx->staged_crc)return GP_VENDOR_CRC;
         struct gp_physical_config config;uint8_t transport;uint32_t revision=ctx->revision+1;
-        if(!gp_wire_decode(ctx->staging,revision,ctx->max_travel_um,&config,&transport))return GP_VENDOR_CONFIG;
+        if(!gp_wire_decode(w->data,revision,ctx->max_travel_um,&config,&transport))return GP_VENDOR_CONFIG;
         if(config.mode!=GP_OFF&&!(ctx->capabilities&transport))return GP_VENDOR_BACKEND;
-        if(!ctx->install(ctx->user,&config,transport,ctx->staging))return GP_VENDOR_STORAGE;
-        copy(ctx->active,ctx->staging,GP_WIRE_BYTES);ctx->revision=revision;ctx->staging_active=false;
+        if(!ctx->install(ctx->user,&config,transport,w->data))return GP_VENDOR_STORAGE;
+        copy(ctx->active,w->data,GP_WIRE_BYTES);ctx->revision=revision;w->owner=CONFIG_NONE;
         p32(reply,revision);reply[4]=(ctx->capabilities&GP_CAP_PERSISTENT)?1:0;*length=5;return GP_VENDOR_OK;
     }
     return GP_VENDOR_UNSUPPORTED;
 }
-bool gp_vendor_handle(struct gp_vendor_context *ctx,const uint8_t request[64],uint8_t reply[64],uint32_t now_ms) {
+bool gp_vendor_handle(struct gp_vendor_context *ctx,struct config_workspace *w,const uint8_t request[64],uint8_t reply[64],uint32_t now_ms) {
     if(!request||!reply||request[0]!=0x10||request[1]<0x20||request[1]>0x25||!magic(request+4,"AGP1"))return false;
     uint8_t incoming[64];copy(incoming,request,64);clear(reply,64);copy(reply,incoming,8);
-    if(ctx) {
-        ctx->now_ms=now_ms;
-        if(ctx->staging_active&&(uint32_t)(now_ms-ctx->last_activity_ms)>GP_TRANSACTION_TIMEOUT_MS)ctx->staging_active=false;
-    }
+    config_expire(w,now_ms);
     if(incoming[2]!=1||incoming[8]||incoming[9]>54)reply[8]=GP_VENDOR_FORMAT;
-    else reply[8]=process(ctx,incoming[1],incoming+10,incoming[9],reply+10,reply+9);
+    else reply[8]=process(ctx,w,now_ms,incoming[1],incoming+10,incoming[9],reply+10,reply+9);
     if(reply[8]){reply[9]=0;clear(reply+10,54);}return true;
 }

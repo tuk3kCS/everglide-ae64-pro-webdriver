@@ -87,6 +87,7 @@ struct board_state {
 };
 static struct board_state state;
 static struct fn_rgb_context fn_protocol;
+static struct config_workspace config_upload;
 static struct fn_storage fn_colors;
 static bool fn_save_ok;
 static uint8_t main_rgb_loaded_profile;
@@ -209,9 +210,8 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
         if(get32(q+10)!=0x0030000au||q[14]>1||q[15])status=GP_VENDOR_FORMAT;
         else if(get32(q+16)!=state.usb_revision||state.usb_phase)status=GP_VENDOR_CONFLICT;
         else {
-            if(state.vendor.staging_active && (uint32_t)(now-state.vendor.last_activity_ms)>GP_TRANSACTION_TIMEOUT_MS)state.vendor.staging_active=false;
-            if(fn_protocol.active && (uint32_t)(now-fn_protocol.last_activity)>GP_TRANSACTION_TIMEOUT_MS)fn_protocol.active=false;
-            if(state.vendor.staging_active||fn_protocol.active)status=GP_VENDOR_CONFLICT;
+            config_expire(&config_upload,now);
+            if(config_upload.owner!=CONFIG_NONE)status=GP_VENDOR_CONFLICT;
             else if(state.usb_enabled!=(bool)q[14] || state.usb_preference_enabled!=(bool)q[14]) {
                 if(!state.initialized||!state.profile_valid||state.profile!=load8(0x82ba8))status=GP_VENDOR_CONFLICT;
                 else if(!save_profile(state.vendor.active,state.vendor.revision,(bool)q[14],state.usb_revision+1u)) {
@@ -343,6 +343,7 @@ static void gp_load_current(void) {
         gp_wire_decode(wire,revision,ceiling,&mapping,&transport);
     }
     uint32_t saved=irq_lock();
+    config_upload.owner=CONFIG_NONE;
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
     gp_vendor_init(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
     reset_physical();
@@ -804,10 +805,10 @@ void board_dispatch_hook(void) {
             clear(state.reply,64);copy(state.reply,request,8);state.reply[8]=GP_VENDOR_CONFLICT;
             stock_vendor_reply(state.reply);return;
         }
-        if(fn_rgb_handle(&fn_protocol,request,state.reply,stock_tick())) {
+        if(fn_rgb_handle(&fn_protocol,&config_upload,request,state.reply,stock_tick())) {
             stock_vendor_reply(state.reply);return;
         }
-        if(gp_vendor_handle(&state.vendor,request,state.reply,stock_tick())) {
+        if(gp_vendor_handle(&state.vendor,&config_upload,request,state.reply,stock_tick())) {
             /* Native reply function copies into its persistent vendor-report queue. */
             stock_vendor_reply(state.reply);return;
         }

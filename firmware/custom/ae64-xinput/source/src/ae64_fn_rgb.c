@@ -29,9 +29,9 @@ static uint32_t payload_crc(const struct fn_rgb_context *c,const struct rgb_meta
     }
     return ~crc;
 }
-static uint8_t process(struct fn_rgb_context *c,uint8_t cmd,const uint8_t *p,unsigned n,uint8_t *out,uint8_t *length,uint32_t now) {
+_Static_assert(MAIN_RGB_BYTES==CONFIG_MAX_BYTES && FN_RGB_BYTES<=CONFIG_MAX_BYTES,"RGB transaction capacity");
+static uint8_t process(struct fn_rgb_context *c,struct config_workspace *w,uint8_t cmd,const uint8_t *p,unsigned n,uint8_t *out,uint8_t *length,uint32_t now) {
     if(!c->metadata||!c->read_range)return GP_VENDOR_BACKEND;
-    if(c->active&&(uint32_t)(now-c->last_activity)>5000)c->active=false;
     struct rgb_metadata m;
     if(cmd==0x30||cmd==0x35) {
         if((cmd==0x30&&n!=2)||(cmd==0x35&&n!=9)||!selector(c,p[0],p[1]))return GP_VENDOR_FORMAT;
@@ -52,54 +52,55 @@ static uint8_t process(struct fn_rgb_context *c,uint8_t cmd,const uint8_t *p,uns
     }
     if(cmd==0x34) {
         if(n!=8)return GP_VENDOR_FORMAT;
-        if(c->active&&!same(p,c->token,8))return GP_VENDOR_CONFLICT;
-        c->active=false;return GP_VENDOR_OK;
+        if(w->owner!=CONFIG_NONE&&(w->owner!=CONFIG_RGB||!same(p,c->token,8)))return GP_VENDOR_CONFLICT;
+        w->owner=CONFIG_NONE;return GP_VENDOR_OK;
     }
     if(!c->install)return GP_VENDOR_BACKEND;
     if(cmd==0x31) {
         if(n!=20||!selector(c,p[0],p[1])||p[2]>1||(!p[1]&&!p[2])||p[3]!=(p[1]?1:0))return GP_VENDOR_FORMAT;
         uint8_t nonzero=0;for(unsigned i=12;i<20;i++)nonzero|=p[i];if(!nonzero)return GP_VENDOR_FORMAT;
-        if(c->active)return GP_VENDOR_CONFLICT;
+        if(w->owner!=CONFIG_NONE)return GP_VENDOR_CONFLICT;
         if(!get_metadata(c,p[0],p[1],&m))return GP_VENDOR_STORAGE;
         if(u32(p+4)!=m.revision)return GP_VENDOR_CONFLICT;
         c->profile=p[0];c->layer=p[1];c->enabled=p[2]!=0;c->revision=m.revision;c->checksum=u32(p+8);
-        copy(c->token,p+12,8);for(unsigned i=0;i<sizeof(c->received);i++)c->received[i]=0;
-        c->active=true;c->last_activity=now;return GP_VENDOR_OK;
+        copy(c->token,p+12,8);for(unsigned i=0;i<sizeof(w->received);i++)w->received[i]=0;
+        w->owner=CONFIG_RGB;w->last_activity=now;return GP_VENDOR_OK;
     }
     if(cmd==0x32) {
         if(n<11||n>54)return GP_VENDOR_FORMAT;
         unsigned offset=u16(p+8),count=n-10;
-        if(!c->active||!same(p,c->token,8))return GP_VENDOR_CONFLICT;
+        if(w->owner!=CONFIG_RGB||!same(p,c->token,8))return GP_VENDOR_CONFLICT;
         if(offset+count>bytes(c->layer))return GP_VENDOR_FORMAT;
         for(unsigned i=0;i<count;i++) {
             unsigned x=offset+i;
             /* Conflicting retransmits fail; exact duplicate chunks are safe. */
-            if((c->received[x/8]&(1u<<(x%8)))&&c->staging[x]!=p[10+i])return GP_VENDOR_CONFLICT;
+            if((w->received[x/8]&(1u<<(x%8)))&&w->data[x]!=p[10+i])return GP_VENDOR_CONFLICT;
         }
-        copy(c->staging+offset,p+10,count);
-        for(unsigned i=offset;i<offset+count;i++)c->received[i/8]|=(uint8_t)(1u<<(i%8));
-        c->last_activity=now;return GP_VENDOR_OK;
+        copy(w->data+offset,p+10,count);
+        for(unsigned i=offset;i<offset+count;i++)w->received[i/8]|=(uint8_t)(1u<<(i%8));
+        w->last_activity=now;return GP_VENDOR_OK;
     }
     if(cmd==0x33) {
         if(n!=8)return GP_VENDOR_FORMAT;
-        if(!c->active||!same(p,c->token,8))return GP_VENDOR_CONFLICT;
+        if(w->owner!=CONFIG_RGB||!same(p,c->token,8))return GP_VENDOR_CONFLICT;
         const unsigned length_bytes=bytes(c->layer);
-        for(unsigned i=0;i<length_bytes;i++)if(!(c->received[i/8]&(1u<<(i%8))))return GP_VENDOR_INCOMPLETE;
-        if(gp_crc32(c->staging,length_bytes)!=c->checksum)return GP_VENDOR_CRC;
+        for(unsigned i=0;i<length_bytes;i++)if(!(w->received[i/8]&(1u<<(i%8))))return GP_VENDOR_INCOMPLETE;
+        if(gp_crc32(w->data,length_bytes)!=c->checksum)return GP_VENDOR_CRC;
         if(!get_metadata(c,c->profile,c->layer,&m))return GP_VENDOR_STORAGE;
         if(m.revision!=c->revision)return GP_VENDOR_CONFLICT;
-        if(!c->install(c->user,c->profile,c->layer,c->staging,c->enabled,c->revision))return GP_VENDOR_STORAGE;
-        c->active=false;
+        if(!c->install(c->user,c->profile,c->layer,w->data,c->enabled,c->revision))return GP_VENDOR_STORAGE;
+        w->owner=CONFIG_NONE;
         if(!get_metadata(c,c->profile,c->layer,&m))return GP_VENDOR_STORAGE;
         put32(out,m.revision);*length=4;return GP_VENDOR_OK;
     }
     return GP_VENDOR_UNSUPPORTED;
 }
-bool fn_rgb_handle(struct fn_rgb_context *c,const uint8_t request[64],uint8_t reply[64],uint32_t now) {
+bool fn_rgb_handle(struct fn_rgb_context *c,struct config_workspace *w,const uint8_t request[64],uint8_t reply[64],uint32_t now) {
     if(request[0]!=0x10||request[1]<0x30||request[1]>0x35)return false;
+    config_expire(w,now);
     for(unsigned i=0;i<64;i++)reply[i]=0;
     copy(reply,request,4);reply[2]=1;copy(reply+4,(const uint8_t *)"FNR1",4);
     if(request[2]!=1||!same(request+4,(const uint8_t *)"FNR1",4)||request[8]||request[9]>54)reply[8]=GP_VENDOR_FORMAT;
-    else reply[8]=process(c,request[1],request+10,request[9],reply+10,reply+9,now);
+    else reply[8]=process(c,w,request[1],request+10,request[9],reply+10,reply+9,now);
     return true;
 }

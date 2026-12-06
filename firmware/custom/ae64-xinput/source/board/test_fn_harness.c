@@ -25,7 +25,7 @@ int main(void) {
     fn_rgb_init(&context,harness_read,read_range,harness_install,NULL,true);
     context.main_per_profile=true;
     while(fread(request,1,64,stdin)==64) {
-        if(!fn_rgb_handle(&context,request,reply,now++))return 2;
+        if(!fn_rgb_handle(&context,&workspace,request,reply,now++))return 2;
         if(fwrite(reply,1,64,stdout)!=64||fflush(stdout))return 3;
     }
     return 0;

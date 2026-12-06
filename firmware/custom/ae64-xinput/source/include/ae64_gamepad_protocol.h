@@ -2,6 +2,7 @@
 #ifndef AE64_GAMEPAD_PROTOCOL_H
 #define AE64_GAMEPAD_PROTOCOL_H
 #include "ae64_gamepad_physical.h"
+#include "ae64_config_workspace.h"
 
 #define GP_WIRE_BYTES 208u
 #define GP_WIRE_ANALOG_COUNT 10u
@@ -16,7 +17,6 @@
 #define GP_CAP_CURVE_POINTS 32u
 #define GP_CAP_DIAGNOSTICS 64u
 #define GP_CAP_REPORT_TUNING 128u
-#define GP_TRANSACTION_TIMEOUT_MS 5000u
 
 enum gp_vendor_status { GP_VENDOR_OK, GP_VENDOR_UNSUPPORTED, GP_VENDOR_FORMAT,
     GP_VENDOR_CONFLICT, GP_VENDOR_CONFIG, GP_VENDOR_INCOMPLETE, GP_VENDOR_CRC,
@@ -30,12 +30,12 @@ enum gp_vendor_status { GP_VENDOR_OK, GP_VENDOR_UNSUPPORTED, GP_VENDOR_FORMAT,
 typedef bool (*gp_install_fn)(void *user, const struct gp_physical_config *config,
                               uint8_t transport, const uint8_t wire[GP_WIRE_BYTES]);
 struct gp_vendor_context {
-    uint8_t active[GP_WIRE_BYTES], staging[GP_WIRE_BYTES], received[(GP_WIRE_BYTES+7)/8];
+    uint8_t active[GP_WIRE_BYTES];
     uint16_t max_travel_um[GP_KEY_COUNT];
-    uint32_t revision, staged_revision, staged_crc, now_ms, last_activity_ms;
+    uint32_t revision, staged_revision, staged_crc;
     uint8_t transaction[8];
     uint8_t capabilities;
-    bool initialized, staging_active;
+    bool initialized;
     gp_install_fn install;
     void *user;
 };
@@ -57,7 +57,7 @@ bool gp_vendor_init(struct gp_vendor_context *context, const uint8_t initial[GP_
  * INFO/READ work without an install callback. BEGIN/WRITE/COMMIT require one.
  * Call serialization and actual USB transfer lifetime belong to the board port.
  */
-bool gp_vendor_handle(struct gp_vendor_context *context,
+bool gp_vendor_handle(struct gp_vendor_context *context, struct config_workspace *workspace,
                       const uint8_t request[GP_VENDOR_BYTES],
                       uint8_t reply[GP_VENDOR_BYTES], uint32_t now_ms);
 #endif

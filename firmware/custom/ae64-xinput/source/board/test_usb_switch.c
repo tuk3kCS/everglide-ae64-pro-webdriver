@@ -97,9 +97,15 @@ int main(void) {
     /* USB removal must not interrupt an owned mapping/Fn upload or its CRC
      * validation/commit. Rejected switches leave each owner able to abort. */
     staging_request(false,0x21);CHECK(last_reply[8]==GP_VENDOR_OK);
+    staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    /* A failed foreign abort leaves the original owner intact. */
+    staging_request(false,0x21);CHECK(last_reply[8]==GP_VENDOR_OK);
     request(0x27,false,0);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
     staging_request(false,0x24);CHECK(last_reply[8]==GP_VENDOR_OK);
     staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
+    staging_request(false,0x21);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    staging_request(false,0x24);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
     request(0x27,false,0);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
     staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_OK);
     /* An abandoned upload cannot block the switch forever. */
@@ -107,6 +113,11 @@ int main(void) {
     now+=5001;request(0x27,true,0);CHECK(last_reply[8]==GP_VENDOR_OK && last_reply[17]==0 && revision()==0);
     staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
     now+=5001;request(0x27,true,0);CHECK(last_reply[8]==GP_VENDOR_OK && last_reply[17]==0 && revision()==0);
+    staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
+    now+=5001;staging_request(false,0x21);CHECK(last_reply[8]==GP_VENDOR_OK);
+    staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    now+=5001;staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
+    staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_OK);
     uint8_t *q=ram+0x8115c;
     request(0x27,false,0);CHECK(last_reply[8]==0 && last_reply[15]==1 && last_reply[16]==0 && last_reply[17]==1 && revision()==1);
     request(0x27,false,1);CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
@@ -160,6 +171,10 @@ int main(void) {
     tick(10000);request(0x28,false,0);CHECK(last_reply[16]==0&&last_reply[17]==5);
     event_callback(0,1);event_callback(0,7);
     request(0x28,false,0);CHECK(last_reply[17]==2);
+    staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
+    ram[0x82ba8]=1;board_fn_load_hook();
+    staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
+    staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_OK);
     persistence();
     printf("PASS: %u synthetic USB persona/persistent preference/reboot/profile/ACK/DMA/storage-failure checks; no hardware accessed.\n",checks);
     return 0;

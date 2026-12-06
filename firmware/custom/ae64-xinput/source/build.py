@@ -30,6 +30,35 @@ def elf_read(path):
                 sn,v,sz,info,other,ix=struct.unpack_from('<IIIBBH',b,p)
                 if sn and ix:symbols[name(table,sn)]={'address':v,'bytes':sz,'section':ix}
     return b,sections,symbols
+
+def direct_stack_frames(elf,sections,symbols):
+    """Find immediate stack allocations in linked RV32IMAC function entries."""
+    text=next(section for section in sections if section['name']=='.text')
+    frames={}
+    for name,symbol in symbols.items():
+        if not symbol['bytes'] or not text['address']<=symbol['address']<text['address']+text['bytes']:continue
+        start=text['offset']+symbol['address']-text['address']
+        end=min(start+symbol['bytes'],text['offset']+text['bytes'])
+        at=start;largest=0
+        while at+2<=end:
+            h=struct.unpack_from('<H',elf,at)[0]
+            if h&3==3:
+                if at+4>end:break
+                inst=struct.unpack_from('<I',elf,at)[0]
+                if inst&0xfffff==0x10113:
+                    imm=inst>>20;largest=max(largest,4096-imm if imm&2048 else 0)
+                at+=4
+            else:
+                if h&0xef83==0x6101:
+                    imm=((h>>12&1)<<9)|((h>>6&1)<<4)|((h>>5&1)<<6)|((h>>3&3)<<7)|((h>>2&1)<<5)
+                    largest=max(largest,1024-imm if imm&512 else 0)
+                elif h&0xef83==0x0101:
+                    imm=((h>>12&1)<<5)|(h>>2&31)
+                    largest=max(largest,64-imm if imm&32 else 0)
+                at+=2
+        if largest:frames[name]=largest
+    return dict(sorted(frames.items(),key=lambda item:(-item[1],item[0])))
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--zig',required=True,type=Path);p.add_argument('--stock',required=True,type=Path);p.add_argument('--out',required=True,type=Path)
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -98,6 +127,15 @@ def main():
     result={'status':'EXPERIMENTAL_UNTESTED_ON_HARDWARE','stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':subprocess.check_output([zig,'version'],text=True).strip(),'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
+    reserved_used=symbols['__state_end']['address']-0x8a960
+    result['memory']={
+        'section_bytes':{name:sum(s['bytes'] for s in sections if s['name']==name) for name in ('.text','.rodata','.data','.bss')},
+        'reservation_used_bytes':reserved_used,'reservation_remaining_bytes':4096-reserved_used,
+        'structure_bytes':{label:symbols[symbol]['bytes'] for label,symbol in
+                           [('board_state','state'),('fn_storage','fn_colors'),('fn_rgb_context','fn_protocol'),('config_workspace','config_upload')]},
+        'direct_stack_frame_bytes':direct_stack_frames(e,sections,symbols),
+        'stack_measurement':'Largest immediate stack allocation in each linked function. Excludes callers, callees and nested interrupts.',
+    }
     (out/'build-manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('Linked and packaged experimental image:',binary)
     print('Bytes:',binary.stat().st_size,'SHA256:',result['image_sha256'])

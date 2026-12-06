@@ -20,9 +20,10 @@ static bool install(void *u,uint8_t p,uint8_t l,const uint8_t *data,bool e,uint3
 }
 static void p32(uint8_t *p,uint32_t v) { for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(i*8)); }
 static uint8_t request[64],reply[64];static struct fn_rgb_context context;static uint32_t now;
+static struct config_workspace workspace;
 static unsigned command(unsigned cmd,const uint8_t *p,unsigned n) {
     memset(request,0,64);request[0]=0x10;request[1]=(uint8_t)cmd;request[2]=1;request[3]=19;memcpy(request+4,"FNR1",4);request[9]=(uint8_t)n;if(n)memcpy(request+10,p,n);
-    CHECK(fn_rgb_handle(&context,request,reply,now));CHECK(memcmp(reply,request,8)==0);return reply[8];
+    CHECK(fn_rgb_handle(&context,&workspace,request,reply,now));CHECK(memcmp(reply,request,8)==0);return reply[8];
 }
 static void begin(unsigned p,unsigned l,bool e,const uint8_t *colors,uint8_t token[8]) {
     uint8_t b[20]={(uint8_t)p,(uint8_t)l,e,1};p32(b+4,revision(p,l-1));p32(b+8,gp_crc32(colors,FN_RGB_BYTES));memcpy(b+12,token,8);
@@ -48,7 +49,7 @@ int main(void) {
     }
     CHECK(writes==12);begin(0,1,false,colors,token);now=5001;CHECK(command(0x33,token,8)==GP_VENDOR_CONFLICT);CHECK(writes==12);
     select[0]=4;CHECK(command(0x30,select,2)==GP_VENDOR_FORMAT);select[0]=0;select[1]=0;CHECK(command(0x30,select,2)==GP_VENDOR_FORMAT);
-    for(unsigned n=0;n<64;n++) { memset(request,0,64);request[0]=0x10;request[1]=0x31;request[2]=1;memcpy(request+4,"FNR1",4);request[9]=(uint8_t)n;CHECK(fn_rgb_handle(&context,request,reply,now));CHECK(reply[8]!=0); }
-    request[1]=0x20;CHECK(!fn_rgb_handle(&context,request,reply,now));
+    for(unsigned n=0;n<64;n++) { memset(request,0,64);request[0]=0x10;request[1]=0x31;request[2]=1;memcpy(request+4,"FNR1",4);request[9]=(uint8_t)n;CHECK(fn_rgb_handle(&context,&workspace,request,reply,now));CHECK(reply[8]!=0); }
+    request[1]=0x20;CHECK(!fn_rgb_handle(&context,&workspace,request,reply,now));
     printf("PASS: %u Fn RGB protocol checks; 12 isolated profiles and malformed transfers.\n",checks);return 0;
 }
