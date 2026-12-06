@@ -6,6 +6,7 @@
 #include "fn_storage.h"
 #include "gp_storage.h"
 #include "keyboard_policy.h"
+#include "ae64_rgb565.h"
 
 #define RECORD_BASE UINT32_C(0x82bb8)
 #define PERFORMANCE_BASE UINT32_C(0x865cc)
@@ -27,7 +28,7 @@
 #define USB_SOF (1u<<7)
 #define USB_VENDOR_IN (1u<<19)
 #define NATIVE_USB_STATE UINT32_C(0x80584)
-#define CUSTOM_MINOR 11u
+#define CUSTOM_MINOR 12u
 enum usb_outcome { USB_IDLE, USB_PENDING, USB_CONFIGURED, USB_ACK_TIMEOUT,
                    USB_FLUSH_FAILED, USB_ENUMERATION_TIMEOUT, USB_STORAGE_FAILED };
 #define DIGITAL_QUEUE_CAPACITY 8u
@@ -347,17 +348,17 @@ static void gp_load_current(void) {
     reset_physical();
     irq_unlock(saved);
 }
-static bool fn_read(void *user,uint8_t profile,uint8_t layer,uint8_t *colors,bool *enabled,uint32_t *revision) {
+static bool fn_read_metadata(void *user,uint8_t profile,uint8_t layer,struct rgb_metadata *metadata) {
     (void)user;
     if(layer==0&&profile<FN_RGB_PROFILES) {
-        *enabled=true;
-        if(!main_rgb_read(main_rgb_image(profile),profile,colors,revision)) {
-            main_rgb_legacy(colors);*revision=0;
-            for(unsigned i=3;i<MAIN_RGB_BYTES;i+=4)colors[i]=colors[i]==255?255:0;
+        if(!main_rgb_metadata(main_rgb_image(profile),profile,metadata)) {
+            *metadata=(struct rgb_metadata){.length=MAIN_RGB_BYTES,.enabled=true,.legacy=true};
+            if(load32(SHARED_RGB_FLASH)==UINT32_C(0x20250508)&&load32(SHARED_RGB_FLASH+4)==UINT32_C(0x20260929))
+                metadata->source=RAM(SHARED_RGB_FLASH+0x200u);
         }
         return true;
     }
-    return fn_storage_read_image(fn_image(profile),profile,layer,colors,enabled,revision);
+    return fn_storage_metadata(fn_image(profile),profile,layer,metadata);
 }
 static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *colors,bool enabled,uint32_t revision) {
     (void)user;
@@ -374,8 +375,13 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
     }
     fn_ensure_current();
     if(!fn_colors.loaded||fn_colors.revision!=revision)return false;
-    copy(fn_colors.data+(layer-1u)*FN_RGB_BYTES,colors,FN_RGB_BYTES);
     uint8_t bit=(uint8_t)(1u<<(layer-1u));
+    uint8_t *layer_colors=fn_colors.data+(layer-1u)*FN_RGB_BYTES;
+    if(enabled==((fn_colors.data[FN_STORAGE_COLORS]&bit)!=0)) {
+        unsigned i=0;while(i<FN_RGB_BYTES&&layer_colors[i]==colors[i])i++;
+        if(i==FN_RGB_BYTES)return true; /* A legacy record migrates on the next actual save. */
+    }
+    copy(layer_colors,colors,FN_RGB_BYTES);
     if(enabled)fn_colors.data[FN_STORAGE_COLORS]|=bit;
     else fn_colors.data[FN_STORAGE_COLORS]&=(uint8_t)~bit;
     fn_colors.revision++;
@@ -392,10 +398,8 @@ void board_fn_render_hook(void) {
     if(!fn_colors.loaded||!(load32(STOCK_FLAGS)&0x20u)||layer<1||layer>3||
        !(fn_colors.data[FN_STORAGE_COLORS]&(1u<<(layer-1u))))return;
     const uint8_t *colors=fn_colors.data+(layer-1u)*FN_RGB_BYTES;
-    for(unsigned row=0;row<6;row++)for(unsigned col=0;col<15;col++) {
-        const uint8_t *c=colors+(row*21u+col)*3u;
-        store32(0x8d084u+(row*15u+col)*4u,UINT32_C(0xff000000)|(uint32_t)c[0]<<16|(uint32_t)c[1]<<8|c[2]);
-    }
+    for(unsigned i=0;i<FN_RGB_LED_COUNT;i++)
+        store32(0x8d084u+i*4u,rgb565_to_native((uint16_t)(colors[2u*i]|(uint16_t)colors[2u*i+1]<<8)));
 }
 static uintptr_t record(unsigned row,unsigned column) { return RECORD_BASE+row*0x5e8u+column*0x48u; }
 static uintptr_t performance(unsigned row,unsigned column) { return PERFORMANCE_BASE+row*0xd2u+column*10u; }
@@ -656,7 +660,7 @@ int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8
      */
     for(unsigned i=0;i<64;i++)state.maximum[i]=10000;
     gp_load_current();
-    fn_rgb_init(&fn_protocol,fn_read,fn_install,0,true);
+    fn_rgb_init(&fn_protocol,fn_read_metadata,rgb_storage_read_range,fn_install,0,true);
     fn_protocol.main_per_profile=true;
     fn_load_current();main_rgb_load_current();
     const struct ae64_xusb_io io={usb_start,0,0,0};

@@ -7,8 +7,13 @@
 static unsigned checks,writes;static uint8_t db[4][3][FN_RGB_BYTES];static bool enabled[4][3];
 #define CHECK(x) do { checks++;if(!(x)){fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x);exit(1);} }while(0)
 static uint32_t revision(unsigned p,unsigned l) { return gp_crc32(db[p][l],FN_RGB_BYTES)^(enabled[p][l]?0xa514c9e3u:0); }
-static bool read_profile(void *u,uint8_t p,uint8_t l,uint8_t *out,bool *e,uint32_t *r) {
-    (void)u;CHECK(p<4&&l>=1&&l<=3);memcpy(out,db[p][l-1],FN_RGB_BYTES);*e=enabled[p][l-1];*r=revision(p,l-1);return true;
+static bool read_profile(void *u,uint8_t p,uint8_t l,struct rgb_metadata *m) {
+    (void)u;CHECK(p<4&&l>=1&&l<=3);
+    *m=(struct rgb_metadata){.source=db[p][l-1],.revision=revision(p,l-1),.enabled=enabled[p][l-1],.length=FN_RGB_BYTES,.encoding=1};
+    return true;
+}
+static void read_range(const struct rgb_metadata *m,unsigned offset,uint8_t *out,unsigned count) {
+    CHECK(offset+count<=m->length);memcpy(out,m->source+offset,count);
 }
 static bool install(void *u,uint8_t p,uint8_t l,const uint8_t *data,bool e,uint32_t r) {
     (void)u;if(revision(p,l-1)!=r)return false;memcpy(db[p][l-1],data,FN_RGB_BYTES);enabled[p][l-1]=e;writes++;return true;
@@ -20,11 +25,13 @@ static unsigned command(unsigned cmd,const uint8_t *p,unsigned n) {
     CHECK(fn_rgb_handle(&context,request,reply,now));CHECK(memcmp(reply,request,8)==0);return reply[8];
 }
 static void begin(unsigned p,unsigned l,bool e,const uint8_t *colors,uint8_t token[8]) {
-    uint8_t b[20]={0};b[0]=(uint8_t)p;b[1]=(uint8_t)l;b[2]=e;p32(b+4,revision(p,l-1));p32(b+8,gp_crc32(colors,FN_RGB_BYTES));memcpy(b+12,token,8);CHECK(command(0x31,b,20)==0);
+    uint8_t b[20]={(uint8_t)p,(uint8_t)l,e,1};p32(b+4,revision(p,l-1));p32(b+8,gp_crc32(colors,FN_RGB_BYTES));memcpy(b+12,token,8);
+    b[3]=0;CHECK(command(0x31,b,20)==GP_VENDOR_FORMAT);
+    b[3]=1;CHECK(command(0x31,b,20)==0);
 }
 int main(void) {
-    fn_rgb_init(&context,read_profile,install,NULL,true);uint8_t select[2]={0,1},token[8]={1,2,3,4,5,6,7,8},colors[FN_RGB_BYTES];
-    CHECK(command(0x30,select,2)==0&&reply[9]==20&&reply[18]==3);CHECK(writes==0);
+    fn_rgb_init(&context,read_profile,read_range,install,NULL,true);uint8_t select[2]={0,1},token[8]={1,2,3,4,5,6,7,8},colors[FN_RGB_BYTES];
+    CHECK(command(0x30,select,2)==0&&reply[9]==20&&reply[17]==15&&reply[18]==11);CHECK(writes==0);
     for(unsigned profile=0;profile<4;profile++)for(unsigned layer=1;layer<=3;layer++) {
         for(unsigned i=0;i<FN_RGB_BYTES;i++)colors[i]=(uint8_t)(i+profile*37+layer*13);
         begin(profile,layer,true,colors,token);CHECK(command(0x33,token,8)==GP_VENDOR_INCOMPLETE);

@@ -5,6 +5,16 @@ async function main() {
   assert.equal(F.crc32(Buffer.from("123456789")), 0xcbf43926);
   const colors = Array.from({ length: 126 }, (_, i) => "#" + [i, 255 - i, i ^ 0x73].map((v) => v.toString(16).padStart(2, "0")).join(""));
   assert.deepEqual(F.decode(F.encode(colors)), colors);
+  assert.equal(F.quantizeFn565Color("#050305"), "#080408");
+  const packed = F.encodeFn565(colors);
+  assert.equal(packed.length, 180);
+  assert.deepEqual(F.encodeFn565(F.decodeFn565(packed)), packed);
+  assert.equal(F.decodeFn565(packed)[20], "#000000");
+  for (let base = 0; base < 65536; base += 90) {
+    const bytes = new Uint8Array(180), view = new DataView(bytes.buffer);
+    for (let i = 0; i < 90; i++) view.setUint16(i * 2, (base + i) & 65535, true);
+    assert.deepEqual(F.encodeFn565(F.decodeFn565(bytes)), bytes);
+  }
   assert.throws(() => F.encode(Array(64).fill("#ff0000")), /126/);
   assert.throws(() => F.encode(Array(126).fill("#12345z")), /126/);
   await assert.rejects(new F.Client({ raw: async (q) => Uint8Array.from([16, 255, ...Array(62).fill(0)]) }).capabilities(), F.UnsupportedFirmwareError);
@@ -42,9 +52,11 @@ async function main() {
     for (let profile = 0; profile < 4; profile++) for (let layer = 1; layer <= 3; layer++) {
       activeProfile = profile;const before = await client.read(profile, layer);assert.equal(before.enabled, false);assert.deepEqual(before.colors, Array(126).fill("#000000"));
       const nextColors = colors.map((c, i) => i === profile * 3 + layer ? "#a1b2c3" : c);
-      const next = await client.write(profile, layer, { ...before, enabled: true, colors: nextColors });assert.equal(next.enabled, true);assert.deepEqual(next.colors, nextColors);
+      const next = await client.write(profile, layer, { ...before, enabled: true, colors: nextColors });
+      assert.equal(next.enabled, true);
+      assert.deepEqual(next.colors, caps.encoding ? F.decodeFn565(F.encodeFn565(nextColors)) : nextColors);
       const stale = sent.length;await assert.rejects(client.write(profile, layer, { ...before, enabled: true, colors }), /configuration changed/);
-      assert.deepEqual(sent.slice(stale).map((q) => q[1]), [0x31]);
+      assert.deepEqual(sent.slice(stale).map((q) => q[1]), [0x30, 0x31]);
     }
     activeProfile = 0;const original = await client.read(0, 1), off = await client.write(0, 1, { ...original, enabled: false });assert.equal(off.enabled, false);assert.deepEqual(off.colors, original.colors);
     const main = [];

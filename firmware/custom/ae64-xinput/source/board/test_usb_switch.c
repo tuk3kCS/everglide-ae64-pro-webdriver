@@ -21,7 +21,7 @@ static void staging_request(bool fn,uint8_t command) {
     if(command==0x21) {
         q[9]=18;q[10]=1;q[18]=208;q[20]=1;
     } else if(command==0x31) {
-        q[9]=20;q[11]=1;q[12]=1;q[22]=2;
+        q[9]=20;q[11]=1;q[12]=1;q[13]=1;q[22]=2;
     } else {
         q[9]=8;q[10]=fn?2:1;
     }

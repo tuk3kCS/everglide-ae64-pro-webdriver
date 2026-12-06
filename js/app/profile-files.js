@@ -398,7 +398,8 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
       const baseline = destination.custom.fnLighting[i];
       const key = slot + ":" + (i + 1);
       const draft = fnLightingNormalizeProfile({ ...baseline, revision: target.fnRevisions[i] });
-      if (!profileCoreEqual(fn, baseline)) Object.assign(draft, { ...fn, dirty: true });
+      const imported = fnLightingView.caps?.encoding === 1 ? { ...fn, colors: canonicalFnColors(fn.colors) } : fn;
+      if (!profileCoreEqual(imported, baseline)) Object.assign(draft, { ...imported, dirty: true });
       fnLightingView.drafts.set(key, draft);
     }
   }

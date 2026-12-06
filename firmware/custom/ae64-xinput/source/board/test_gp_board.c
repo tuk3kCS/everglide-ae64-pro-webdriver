@@ -37,7 +37,7 @@ int main(void) {
     wire[GP_WIRE_POINTS_OFFSET+2]=40;CHECK(upload(wire)==GP_VENDOR_CONFIG);
     memcpy(wire+GP_WIRE_POINTS_OFFSET,curve,sizeof(curve));read_wire(actual);CHECK(memcmp(actual,wire,208)==0);
     CHECK(profile_flash[0][0x16ab]==0x69&&profile_flash[0][0x16ac]==0xff);
-    CHECK(memcmp(profile_flash[0]+FN_STORAGE_OFFSET,"FNR1",4)==0&&memcmp(profile_flash[0]+GP_STORAGE_OFFSET,"GPR2",4)==0);
+    CHECK(memcmp(profile_flash[0]+FN_STORAGE_OFFSET,"FNR2",4)==0&&memcmp(profile_flash[0]+GP_STORAGE_OFFSET,"GPR2",4)==0);
     cold_boot();read_wire(actual);CHECK(memcmp(actual,wire,208)==0);
     for(unsigned k=0;k<64;k++)key(k,0,false);
     board_scan_hook();board_scan_hook();

@@ -3,7 +3,7 @@
 #define AE64_FN_STORAGE_H
 #include "ae64_fn_rgb.h"
 #define FN_STORAGE_COLORS (FN_RGB_LAYERS*FN_RGB_BYTES)
-#define FN_STORAGE_BYTES 1136u
+#define FN_STORAGE_BYTES 544u
 #define FN_STORAGE_HEADER 16u
 #define FN_STORAGE_OFFSET 0x1700u
 /* data ends in an enabled-layer bitmask and a zero reserved byte. */
@@ -20,6 +20,8 @@ void fn_storage_clear(struct fn_storage *,uint8_t profile);
 bool fn_storage_decode(struct fn_storage *,uint8_t profile,const uint8_t *image);
 bool fn_storage_read_image(const uint8_t *image,uint8_t profile,uint8_t layer,
                           uint8_t *colors,bool *enabled,uint32_t *revision);
+bool fn_storage_metadata(const uint8_t *image,uint8_t profile,uint8_t layer,struct rgb_metadata *);
+void rgb_storage_read_range(const struct rgb_metadata *,unsigned,uint8_t *,unsigned);
 /* Caller has already used the native save routine to erase the selected pair.
  * Must be called in the serialized configuration task, with normal IRQ state.
  * Programs colors first, then the validating header, and checks mapped readback.
@@ -28,6 +30,7 @@ bool fn_storage_append(const struct fn_storage *,fn_storage_program_fn,const uin
 
 #define MAIN_RGB_OFFSET 0x1d20u
 uintptr_t main_rgb_address(uint8_t profile);
+bool main_rgb_metadata(const uint8_t *image,uint8_t profile,struct rgb_metadata *);
 bool main_rgb_read(const uint8_t *image,uint8_t profile,uint8_t *colors,uint32_t *revision);
 bool main_rgb_append(uint8_t profile,const uint8_t *colors,uint32_t revision,
                      fn_storage_program_fn program,const uint8_t *mapped_image);

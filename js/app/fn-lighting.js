@@ -42,10 +42,12 @@ function isFnLightingTab(tab = state.lightingTab) { return /^fn[123]$/.test(tab)
 function fnLightingLayer() { return isFnLightingTab() ? Number(state.lightingTab.slice(2)) : 1; }
 function fnLightingProfile() { return Number(state.profile.profileIndex); }
 function fnLightingEditing() { return isFnLightingTab() && fnLightingAvailable(); }
+function validFnLightingCaps(caps) {
+  return caps?.verified && caps.profiles === 4 && caps.layers === 3 && caps.rows === 6 &&
+    (caps.encoding === 1 ? caps.cols === 15 : caps.cols === 21);
+}
 function fnLightingAvailable() {
-  return Boolean(connected() && fnLightingView.transport === state.transport &&
-    fnLightingView.caps?.verified && fnLightingView.caps.profiles === 4 &&
-    fnLightingView.caps.layers === 3 && fnLightingView.caps.rows === 6 && fnLightingView.caps.cols === 21);
+  return Boolean(connected() && fnLightingView.transport === state.transport && validFnLightingCaps(fnLightingView.caps));
 }
 function expectsProfileMainRgb() {
   const [major, minor] = String(state.hardware.info?.customFirmware || "").split(".").map(Number);
@@ -79,7 +81,7 @@ async function probeFnLighting(transport) {
   try {
     const client = new window.AE64FnRgb.Client(transport), caps = await client.capabilities();
     if (generation !== fnLightingView.generation || state.transport !== transport) return false;
-    if (!caps?.verified || caps.profiles !== 4 || caps.layers !== 3 || caps.rows !== 6 || caps.cols !== 21) return false;
+    if (!validFnLightingCaps(caps)) return false;
     fnLightingView.transport = transport; fnLightingView.client = client; fnLightingView.caps = caps;
     const suspended = fnLightingView.suspended;
     if (suspended && (suspended.serial ? suspended.serial === state.hardware.info?.serial : suspended.device && suspended.device === transport.device)) {
@@ -99,6 +101,10 @@ async function probeFnLighting(transport) {
 }
 function fnLightingDraftKey() { return `${fnLightingProfile()}:${fnLightingLayer()}`; }
 function fnLightingDraft() { return fnLightingView.drafts.get(fnLightingDraftKey()); }
+function canonicalFnColors(colors) {
+  const api = window.AE64FnRgb;
+  return fnLightingView.caps?.encoding === 1 ? api.decodeFn565(api.encodeFn565(colors)) : colors;
+}
 function fnLightingNormalizeProfile(value) {
   if (!value || typeof value.enabled !== "boolean" || !Array.isArray(value.colors) || value.colors.length !== 126)
     throw new Error("This Fn profile must contain an enabled setting and 126 RGB cells.");
@@ -208,6 +214,7 @@ function fnLightingPage() {
   return `<div class="fn-lighting-editor"><section class="panel">
     <div class="panel-head"><div><h2>Fn ${layer} colors · ${esc(profileName)}</h2><p>Select keys in the keyboard preview above, then set their color here.</p></div><span class="badge ${draft?.dirty ? "experimental" : ""}">${fnLightingView.busy ? "WORKING…" : draft?.dirty ? "UNSAVED CHANGES" : draft ? "READ FROM KEYBOARD" : "NOT READ"}</span></div>
     <p class="fn-lighting-storage">${persistent ? "Applied colors are saved on the keyboard and survive unplugging." : "Applied colors last for the current powered session. Export a backup to keep them."} Use the sidebar to switch the active profile.</p>
+    <p class="fn-lighting-storage">Fn lighting: ${fnLightingView.caps?.encoding === 1 ? "RGB565 · 16-bit color" : "RGB888 · 24-bit color"}</p>
     ${error ? `<p class="fn-lighting-error" role="alert">${esc(error)}</p>` : ""}
     <label class="switch-row"><span><b>Use custom colors for Fn ${layer}</b><small>When disabled, this layer uses the factory action-group colors. Black turns an individual key off.</small></span><input id="fnLightingEnabled" class="toggle" type="checkbox" ${draft?.enabled ? "checked" : ""} ${disabled ? "disabled" : ""}></label>
     <div class="panel-head"><div><h2>Selected key colors</h2><p>${selected} key${selected === 1 ? "" : "s"} selected in the preview. Apply writes this Fn layer to the active profile.</p></div><div class="apply-row"><button class="button ghost" id="fnLightingSelectAll" ${disabled ? "disabled" : ""}>Select all keys</button><button class="button ghost" id="fnLightingClearSelection" ${disabled ? "disabled" : ""}>Clear selection</button></div></div>
@@ -217,8 +224,10 @@ function fnLightingPage() {
   </section></div>`;
 }
 function fnLightingStageColor(value) {
-  const color = normalizeHex(value), draft = fnLightingDraft();
+  let color = normalizeHex(value);
+  const draft = fnLightingDraft();
   if (!color || !draft || fnLightingView.busy) return false;
+  if (fnLightingView.caps?.encoding === 1) color = window.AE64FnRgb.quantizeFn565Color(color);
   fnLightingView.color = color;
   for (const id of fnLightingView.selected) {
     const key = keys.find((candidate) => candidate.id === id);
@@ -234,6 +243,7 @@ function stageFnLightingBackup(value, layer) {
   const key = `${fnLightingProfile()}:${layer}`, previous = fnLightingView.drafts.get(key);
   if (!previous) throw new Error(`Wait for Fn ${layer} colors to load from the keyboard before importing.`);
   const draft = fnLightingNormalizeProfile(value);
+  draft.colors = canonicalFnColors(draft.colors);
   draft.originalColors = previous.originalColors;
   draft.originalEnabled = previous.originalEnabled;
   draft.revision = previous.revision;
@@ -263,7 +273,7 @@ function bindFnLightingPage() {
     downloadJson(`ae64-profile-${fnLightingProfile() + 1}-fn-${fnLightingLayer()}.json`, {
       format: "ae64-fn-rgb", version: 1, rows: 6, cols: 21,
       profile: fnLightingProfile(), layer: fnLightingLayer(),
-      enabled: draft.enabled, colors: draft.colors,
+      enabled: draft.enabled, colors: canonicalFnColors(draft.colors),
     });
   });
   on("#fnLightingImport", "click", () => document.querySelector("#fnLightingImportFile")?.click());

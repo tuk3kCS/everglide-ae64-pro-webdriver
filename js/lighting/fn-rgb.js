@@ -84,12 +84,13 @@
     async capabilities(profile = 0, layer = 1) {
       selector(profile, layer);
       const b = await request(this.transport, 0x30, [profile, layer]);
-      const validFlags = layer ? (b[8] & 2) && !(b[8] & ~3) && b[9] <= 1 : b[8] === 7 && b[9] === 1;
-      if (b.length !== 20 || view(b).getUint32(0, true) !== BOARD || b[4] !== 4 || b[5] !== 3 || b[6] !== 6 || b[7] !== (layer ? 21 : 15) || !validFlags || b[10] !== profile || b[11] !== layer) throw new UnsupportedFirmwareError();
-      return { verified: true, profiles: 4, layers: 3, rows: 6, cols: b[7], persistent: Boolean(b[8] & 1), enabled: Boolean(b[9]), profile, layer, revision: view(b).getUint32(12, true), crc32: view(b).getUint32(16, true) };
+      const compact = layer > 0 && Boolean(b[8] & 8);
+      const validFlags = layer ? (b[8] & 2) && !(b[8] & ~11) && b[9] <= 1 : b[8] === 7 && b[9] === 1;
+      if (b.length !== 20 || view(b).getUint32(0, true) !== BOARD || b[4] !== 4 || b[5] !== 3 || b[6] !== 6 || b[7] !== (layer && !compact ? 21 : 15) || !validFlags || b[10] !== profile || b[11] !== layer) throw new UnsupportedFirmwareError();
+      return { verified: true, profiles: 4, layers: 3, rows: 6, cols: b[7], encoding: compact ? 1 : 0, payloadBytes: layer ? compact ? 180 : BYTES : MAIN_BYTES, persistent: Boolean(b[8] & 1), enabled: Boolean(b[9]), profile, layer, revision: view(b).getUint32(12, true), crc32: view(b).getUint32(16, true) };
     }
     async read(profile, layer) {
-      const caps = await this.capabilities(profile, layer), bytes = new Uint8Array(layer ? BYTES : MAIN_BYTES);
+      const caps = await this.capabilities(profile, layer), bytes = new Uint8Array(caps.payloadBytes);
       for (let offset = 0; offset < bytes.length; offset += 48) {
         const count = Math.min(48, bytes.length - offset), p = new Uint8Array(9); p.set([profile, layer]); view(p).setUint32(2, caps.revision, true); view(p).setUint16(6, offset, true); p[8] = count;
         const b = await request(this.transport, 0x35, p);
@@ -97,11 +98,10 @@
         bytes.set(b.slice(6), offset);
       }
       if (crc32(bytes) !== caps.crc32) throw new Error("Fn lighting read-back checksum mismatch.");
-      return layer ? { ...caps, colors: decode(bytes) } : { ...caps, matrix: decodeMain(bytes) };
+      return layer ? { ...caps, colors: caps.encoding ? decodeFn565(bytes) : decode(bytes) } : { ...caps, matrix: decodeMain(bytes) };
     }
     async write(profile, layer, input) {
       selector(profile, layer);
-      const encoded = layer ? encode(input.colors) : encodeMain(input.matrix);
       if (typeof input.enabled !== "boolean" || !layer && !input.enabled || !Number.isInteger(input.revision) || input.revision < 0 || input.revision > 0xffffffff) throw new RangeError("Read this lighting profile before applying it.");
       if (locks.has(this.transport)) throw new Error("A Fn lighting transfer is already running.");
       locks.add(this.transport); let begun = false, committed = false;
@@ -110,8 +110,10 @@
         if (!root.crypto?.getRandomValues) throw new Error("Secure transaction identifiers are unavailable.");
         do { root.crypto.getRandomValues(token); } while (!token.some(Boolean));
         if (typeof this.transport.getCurrentConfig !== "function" || await this.transport.getCurrentConfig() !== profile) throw new Error("Switch the onboard keyboard profile to this profile before applying colors.");
-        if (!layer) await this.capabilities(profile, 0);
-        const begin = new Uint8Array(20); begin.set([profile, layer, Number(input.enabled), 0]); view(begin).setUint32(4, input.revision, true); view(begin).setUint32(8, crc32(encoded), true); begin.set(token, 12);
+        const caps = await this.capabilities(profile, layer);
+        const encodeColors = layer ? caps.encoding ? encodeFn565 : encode : encodeMain;
+        const encoded = encodeColors(layer ? input.colors : input.matrix);
+        const begin = new Uint8Array(20); begin.set([profile, layer, Number(input.enabled), caps.encoding]); view(begin).setUint32(4, input.revision, true); view(begin).setUint32(8, crc32(encoded), true); begin.set(token, 12);
         await request(this.transport, 0x31, begin); begun = true;
         for (let offset = 0; offset < encoded.length; offset += 44) {
           const chunk = encoded.slice(offset, offset + 44), p = new Uint8Array(10 + chunk.length); p.set(token); view(p).setUint16(8, offset, true); p.set(chunk, 10); await request(this.transport, 0x32, p);
@@ -119,8 +121,8 @@
         const reply = await request(this.transport, 0x33, token); committed = true;
         if (reply.length !== 4) throw new Error("Fn lighting save response was invalid. Read the keyboard before retrying.");
         const result = await this.read(profile, layer);
-        const verified = layer ? encode(result.colors) : encodeMain(result.matrix);
-        if (result.revision !== view(reply).getUint32(0, true) || result.enabled !== input.enabled || verified.some((value, index) => value !== encoded[index])) throw new Error("Lighting save read-back did not match. Read the keyboard before retrying.");
+        const verified = encodeColors(layer ? result.colors : result.matrix);
+        if (result.encoding !== caps.encoding || result.revision !== view(reply).getUint32(0, true) || result.enabled !== input.enabled || verified.some((value, index) => value !== encoded[index])) throw new Error("Lighting save read-back did not match. Read the keyboard before retrying.");
         return result;
       } catch (error) {
         if (begun && !committed) { try { await request(this.transport, 0x34, token); } catch (_) { /* Original error stays actionable. */ } }
