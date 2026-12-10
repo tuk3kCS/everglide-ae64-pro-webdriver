@@ -31,6 +31,8 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
+**v0.12-ex-extended** expands the read-only scan to six regions through the inferred upper flash boundary. See the [region map and procedure](custom/ae64-xinput/v0.12-ex-extended/README.md).
+
 **v0.12-experimental** adds a read-only application flash scan to the Web Driver's Diagnostics tab. See the [experiment and scan procedure](custom/ae64-xinput/v0.12-experimental/README.md).
 
 **v0.12 RGB Memory Optimization** stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).

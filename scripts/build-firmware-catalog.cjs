@@ -15,6 +15,13 @@ function generate() {
     const version = source.firmware_version || basename.match(/_v([0-9.]+)_/)?.[1] || "Custom";
     const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
     if (source.sha256 && sha256 !== source.sha256) throw new Error(`Factory image ${basename} differs from its original hash. Give custom builds their own filename.`);
+    if (basename === "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin") return {
+      id: relative, file: relative, name: "v0.12-ex-extended · Regional flash inventory", kind: "custom", experimental: true,
+      version: "0.12-ex-extended", appVersion: "0.1.0.0", customFirmware: "0.12.0.2", date: "2026-12-10",
+      bytes: info.bytes, sha256, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0"),
+      description: "Adds read-only page statistics for the updater backup, shared settings, gap, profiles, and upper flash. Run selected regions in Diagnostics.",
+      changelog: ["Six selectable regions totaling 224 pages. Low flash and the boot area are outside the scan.", "The original 64-page scanner remains supported."],
+    };
     if (basename === "AE64-Pro-XInput-FnRGB-v0.12-experimental.bin") return {
       id: relative, file: relative, name: "v0.12-experimental · Flash inventory", kind: "custom", experimental: true,
       version: "0.12-experimental", appVersion: "0.1.0.0", customFirmware: "0.12.0.1", date: "2026-12-10",

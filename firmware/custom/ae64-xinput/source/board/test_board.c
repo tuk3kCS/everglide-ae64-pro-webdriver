@@ -31,7 +31,7 @@ static void (*evaluation_model)(void);
 void board_test_evaluation_hook(void) { if(evaluation_model)evaluation_model(); }
 void *test_stock_ram(uintptr_t a) {
     if(a>=0xf300c000u && a<0xf300c400u)return (uint8_t *)usb_registers+(a-0xf300c000u);
-    if(a>=0x80020000u&&a<0x80060000u) {
+    if(inventory_address && a>=0x80020000u&&a<0x80100000u) {
         CHECK(a%sizeof(inventory_page)==0);inventory_address=a;inventory_reads++;
         return inventory_page;
     }
@@ -214,7 +214,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,12,0,1};
+    const uint8_t marker[]={'A','E','6','4',1,0,12,0,2};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
@@ -225,6 +225,7 @@ static uint32_t inventory_word(unsigned offset) {
 }
 static void inventory(void) {
     uint8_t *q=ram+0x8115c;
+    inventory_address=0x80020000u;
     memset(q,0,64);q[0]=0x10;q[1]=0x2a;q[2]=1;q[3]=56;memcpy(q+4,"FLS1",4);
     board_dispatch_hook();
     CHECK(memcmp(last_reply,q,8)==0&&last_reply[8]==0&&last_reply[9]==16&&inventory_reads==0);
@@ -242,7 +243,19 @@ static void inventory(void) {
     CHECK(last_reply[8]==0&&inventory_address==0x8005f000u&&inventory_word(19)==2);
     q[10]=64;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&last_reply[9]==0&&inventory_reads==3);
     q[9]=2;q[10]=0;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==3);
-    q[9]=1;q[2]=2;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==3);
+    q[9]=1;q[2]=3;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==3);
+    q[2]=2;q[9]=0;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==16&&inventory_word(18)==224&&inventory_reads==3);
+    const unsigned indices[]={64,127,128,132,143,144,159,160,223};
+    for(unsigned i=0;i<sizeof(indices)/sizeof(indices[0]);i++) {
+        q[9]=1;q[10]=(uint8_t)indices[i];board_dispatch_hook();
+        CHECK(last_reply[8]==0&&last_reply[9]==13&&last_reply[10]==indices[i]);
+        CHECK(inventory_address==0x80020000u+4096u*indices[i]);
+        CHECK(inventory_word(15)==2&&inventory_word(19)==0);
+    }
+    q[10]=224;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==12);
+    q[10]=255;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==12);
+    inventory_address=0;
 }
 int main(void) {
     fixture();descriptors();analog();digital();protocol();inventory();

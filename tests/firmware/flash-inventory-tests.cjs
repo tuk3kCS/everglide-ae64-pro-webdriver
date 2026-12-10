@@ -31,7 +31,8 @@ const transport = {
     assert.equal(matcher(reply), true);
     if (request[9] === 0) {
       reply[9] = 16;
-      [base, 4096, 64, imageEnd].forEach((value, i) => view.setUint32(10 + i * 4, value, true));
+      const geometry = request[2] === 2 ? [base, 4096, 224, base + 148968] : [base, 4096, 64, imageEnd];
+      geometry.forEach((value, i) => view.setUint32(10 + i * 4, value, true));
     } else {
       const page = request[10];
       reply[9] = 13;
@@ -95,7 +96,51 @@ async function main() {
   assert.equal(save.disabled, true);
   assert.equal(run("flashInventoryView.report.pages.length"), 1);
   assert.match(run("flashInventoryView.report.status"), /connection change/);
-  console.log("PASS: stock and custom gating, complete scan, partial export, cancellation, malformed packets and disconnect.");
+
+  state.transport = transport;
+  state.hardware.info.customFirmware = "0.12.0.2";
+  onPage = () => {};
+  run("updateFlashInventoryPanel()");
+  assert.equal(node("#flashInventoryRegionField").hidden, false);
+  requests.length = 0;
+  await start.handlers.click();
+  assert.equal(requests.length, 225);
+  assert.equal(requests.every((request) => request[2] === 2), true);
+  assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 224 }, (_, i) => i));
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(downloads.at(-1).file, "ae64-pro-extended-flash-inventory.json");
+  assert.equal(report.complete, true);
+  assert.equal(report.schema, 2);
+  assert.equal(report.regions.length, 6);
+  assert.equal(report.excludedRegions[0].start, 0x80000000);
+  assert.equal(report.excludedRegions[0].endExclusive, 0x80020000);
+  assert.equal(report.pages[64].tailBytes, 0);
+  assert.equal(report.pages[223].address, 0x800ff000);
+
+  const region = node("#flashInventoryRegion");
+  region.handlers.change({ target: { value: "gap" } });
+  requests.length = 0;
+  await start.handlers.click();
+  assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 12 }, (_, i) => 132 + i));
+  assert.match(node("#flashInventoryResults").innerHTML, /0x800A4000–0x800AFFFF/);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.regions.length, 1);
+  assert.equal(report.regions[0].id, "gap");
+  assert.equal(report.pages.every(({ tailBytes }) => tailBytes === 0), true);
+
+  region.handlers.change({ target: { value: "upper" } });
+  onPage = (page) => { if (page === 160) state.transport = null; };
+  await start.handlers.click();
+  assert.equal(save.disabled, false);
+  assert.match(status.textContent, /Previous connection.*0x800C0000/);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.complete, false);
+  assert.equal(report.pages.length, 0);
+  assert.equal(report.interruptedAt.address, 0x800c0000);
+  console.log("PASS: stock gating, both diagnostic protocols, six regions, partial export, cancellation, malformed packets and disconnect.");
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
