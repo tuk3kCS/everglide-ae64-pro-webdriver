@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const AE64Firmware = require("../../js/firmware/flasher.js");
 
 const nodes = new Map(), downloads = [], requests = [];
 const node = (selector) => {
@@ -15,7 +16,11 @@ const node = (selector) => {
 };
 const base = 0x80020000;
 const imageEnd = base + 148944;
+const readbackImageEnd = base + 149072;
+const readbackBytes = Buffer.alloc(224 * 4096);
+for (let i = 0; i < readbackBytes.length; i++) readbackBytes[i] = (i ^ (i >>> 8) ^ (i >>> 15)) & 255;
 let onPage = () => {};
+let onBlock = () => {};
 const transport = {
   connected: true,
   async raw(request, { beforeSend, matcher }) {
@@ -31,26 +36,47 @@ const transport = {
     assert.equal(matcher(reply), true);
     if (request[9] === 0) {
       reply[9] = 16;
-      const geometry = request[2] === 2 ? [base, 4096, 224, base + 148968] : [base, 4096, 64, imageEnd];
+      const geometry = request[2] === 3 ? [base, 4096, 224, readbackImageEnd] :
+        request[2] === 2 ? [base, 4096, 224, base + 148968] : [base, 4096, 64, imageEnd];
       geometry.forEach((value, i) => view.setUint32(10 + i * 4, value, true));
-    } else {
+    } else if (request[9] === 1) {
       const page = request[10];
       reply[9] = 13;
       reply[10] = page;
       view.setUint32(11, 0xf154670a, true);
-      if (page === 36) {
+      if (request[2] === 3) {
+        const bytes = readbackBytes.subarray(page * 4096, (page + 1) * 4096);
+        const appTail = page < 64 ? Math.min(4096, Math.max(0, base + (page + 1) * 4096 - readbackImageEnd)) : 0;
+        const nonblank = (data) => data.reduce((count, byte) => count + (byte !== 255), 0);
+        view.setUint32(11, AE64Firmware.crc32(bytes), true);
+        view.setUint32(15, nonblank(bytes), true);
+        view.setUint32(19, nonblank(bytes.subarray(4096 - appTail)), true);
+      } else if (page === 36) {
         view.setUint32(15, 3, true);
         view.setUint32(19, 1, true);
       }
       onPage(page, reply);
+    } else {
+      assert.equal(request[2], 3);
+      assert.equal(request[9], 2);
+      const [page, block] = request.slice(10), offset = page * 4096 + block * 52;
+      assert.ok(page < 224 && block <= 78);
+      const data = readbackBytes.subarray(offset, Math.min(offset + 52, (page + 1) * 4096));
+      reply[9] = data.length + 2;
+      reply[10] = page;
+      reply[11] = block;
+      reply.set(data, 12);
+      onBlock(page, block, reply);
     }
     return reply;
   },
 };
 const state = { page: "diagnostics", transport, hardware: { info: {} } };
 const context = vm.createContext({
+  window: { AE64Firmware }, Blob,
   state, connected: () => Boolean(state.transport?.connected), toolOperationBusy: () => false,
   document: { querySelector: node }, downloadJson: (file, report) => downloads.push({ file, report }),
+  downloadBlob: (file, blob) => downloads.push({ file, blob }),
 });
 const run = (code) => vm.runInContext(code, context);
 run(fs.readFileSync(path.join(__dirname, "../../js/app/flash-inventory.js"), "utf8"));
@@ -58,12 +84,14 @@ run(fs.readFileSync(path.join(__dirname, "../../js/app/flash-inventory.js"), "ut
 async function main() {
   const start = node("#flashInventoryStart"), stop = node("#flashInventoryStop");
   const save = node("#flashInventoryExport"), status = node("#flashInventoryStatus");
+  const readAll = node("#flashReadbackStart"), saveBinary = node("#flashReadbackExport");
   run("bindFlashInventory()");
   for (const firmware of [undefined, "0.12.0.0", "0.13.0.0"]) {
     state.hardware.info.customFirmware = firmware;
     run("updateFlashInventoryPanel()");
     assert.equal(start.disabled, true);
     await start.handlers.click();
+    await readAll.handlers.click();
   }
   assert.equal(requests.length, 0);
   state.hardware.info.customFirmware = "0.12.0.1";
@@ -102,6 +130,7 @@ async function main() {
   onPage = () => {};
   run("updateFlashInventoryPanel()");
   assert.equal(node("#flashInventoryRegionField").hidden, false);
+  assert.equal(readAll.disabled, true);
   requests.length = 0;
   await start.handlers.click();
   assert.equal(requests.length, 225);
@@ -140,7 +169,46 @@ async function main() {
   assert.equal(report.complete, false);
   assert.equal(report.pages.length, 0);
   assert.equal(report.interruptedAt.address, 0x800c0000);
-  console.log("PASS: stock gating, both diagnostic protocols, six regions, partial export, cancellation, malformed packets and disconnect.");
+
+  state.transport = transport;
+  state.hardware.info.customFirmware = "0.12.0.3";
+  onPage = () => {};
+  requests.length = 0;
+  run("updateFlashInventoryPanel()");
+  assert.equal(readAll.disabled, false);
+  assert.equal(saveBinary.disabled, true);
+  await readAll.handlers.click();
+  assert.equal(requests.length, 1 + 224 * 80);
+  assert.deepEqual(Array.from(requests[1].slice(9)), [1, 0]);
+  assert.deepEqual(Array.from(requests.at(-1).slice(9)), [2, 223, 78]);
+  assert.equal(saveBinary.disabled, false);
+  saveBinary.handlers.click();
+  const { file, blob } = downloads.at(-1);
+  assert.equal(file, "ae64-pro-flash-80020000-800fffff.bin");
+  assert.equal(blob.type, "application/octet-stream");
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()), readbackBytes);
+  assert.throws(() => AE64Firmware.inspect(readbackBytes), /outside the supported AE64 Pro application region/);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.complete, true);
+  assert.equal(report.readback.bytesVerified, 917504);
+  assert.equal(report.readback.start, 0x80020000);
+  assert.equal(report.readback.endExclusive, 0x80100000);
+  assert.match(status.textContent, /917,504 bytes verified/);
+
+  onBlock = (page, block, reply) => { if (page === 1 && block === 78) reply[12] ^= 1; };
+  await readAll.handlers.click();
+  assert.match(status.textContent, /did not match its checksum.*0x80021000/);
+  assert.equal(saveBinary.disabled, true);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.complete, false);
+  assert.equal(report.readback.bytesVerified, 4096);
+  onBlock = (page, block, reply) => { if (page === 0 && block === 2) reply[11] = 1; };
+  await readAll.handlers.click();
+  assert.match(status.textContent, /different flash block/);
+  assert.equal(saveBinary.disabled, true);
+  console.log("PASS: both inventory modes, regional controls, full 917504-byte readback, corruption rejection, cancellation and disconnect.");
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

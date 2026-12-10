@@ -229,7 +229,7 @@
       const boardId = ((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]) >>> 0;
       const firmware = Array.from(data.slice(8, 12)).join(".");
       const customFirmware = decodeCustomFirmware(data, boardId);
-      const diagnosticName = { "0.12.0.1": "v0.12-experimental", "0.12.0.2": "v0.12-ex-extended" }[customFirmware];
+      const diagnosticName = { "0.12.0.1": "v0.12-experimental", "0.12.0.2": "v0.12-ex-extended", "0.12.0.3": "v0.12-ex-readback" }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,
         boardIdHex: boardId.toString(16).padStart(8, "0"),

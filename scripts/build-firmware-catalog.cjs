@@ -15,6 +15,13 @@ function generate() {
     const version = source.firmware_version || basename.match(/_v([0-9.]+)_/)?.[1] || "Custom";
     const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
     if (source.sha256 && sha256 !== source.sha256) throw new Error(`Factory image ${basename} differs from its original hash. Give custom builds their own filename.`);
+    if (basename === "AE64-Pro-XInput-FnRGB-v0.12-ex-readback.bin") return {
+      id: relative, file: relative, name: "v0.12-ex-readback · Flash binary export", kind: "custom", experimental: true,
+      version: "0.12-ex-readback", appVersion: "0.1.0.0", customFirmware: "0.12.0.3", date: "2026-12-10",
+      bytes: info.bytes, sha256, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0"),
+      description: "Reads the bytes of all 224 pages from the regional scan and exports a locally verified 896 KiB binary in Diagnostics.",
+      changelog: ["Read-only binary export with per-page CRC-32 verification.", "Retains both prior flash inventory modes."],
+    };
     if (basename === "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin") return {
       id: relative, file: relative, name: "v0.12-ex-extended · Regional flash inventory", kind: "custom", experimental: true,
       version: "0.12-ex-extended", appVersion: "0.1.0.0", customFirmware: "0.12.0.2", date: "2026-12-10",

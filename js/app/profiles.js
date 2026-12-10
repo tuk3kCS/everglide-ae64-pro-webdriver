@@ -813,15 +813,15 @@ function openProfileRename() {
   input.focus();
 }
 
-function downloadJson(filename, value) {
-  const url = URL.createObjectURL(
-      new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
-    ),
-    link = document.createElement("a");
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
   link.href = url;
   link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+function downloadJson(filename, value) {
+  downloadBlob(filename, new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
 }
 function exportProfile() {
   if (connected() && typeof exportOnboardProfile === "function") return exportOnboardProfile();

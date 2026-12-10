@@ -266,14 +266,15 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
     }
     irq_unlock(saved);return true;
 }
-/* Version 1 retains the application-bank scan. Version 2 adds the rest of
- * the inferred 1 MiB XIP window above the boot area. The request selects a
- * page index, and the response contains aggregate statistics only. */
+/* Version 1 inventories the application bank. Versions 2 and 3 cover the
+ * extended range. Version 3 adds byte readback by fixed page and block index. */
 #define APP_FLASH_BASE 0x80020000u
 #define APP_FLASH_PAGE_SIZE 4096u
 #define APP_FLASH_PAGE_COUNT 64u
 #define INVENTORY_FLASH_LIMIT 0x80100000u
 #define INVENTORY_FLASH_PAGE_COUNT ((INVENTORY_FLASH_LIMIT-APP_FLASH_BASE)/APP_FLASH_PAGE_SIZE)
+#define INVENTORY_BLOCK_BYTES 52u
+#define INVENTORY_BLOCK_COUNT ((APP_FLASH_PAGE_SIZE+INVENTORY_BLOCK_BYTES-1u)/INVENTORY_BLOCK_BYTES)
 #ifdef AE64_HOST_TEST
 #define APP_PAYLOAD_END (APP_FLASH_BASE + 0x23400u)
 #else
@@ -283,8 +284,10 @@ extern const uint8_t __app_payload_end[];
 static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     if(q[0]!=0x10||q[1]!=0x2a||q[4]!='F'||q[5]!='L'||q[6]!='S'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
-    unsigned page_count=q[2]==2?INVENTORY_FLASH_PAGE_COUNT:APP_FLASH_PAGE_COUNT;
-    if((q[2]!=1&&q[2]!=2)||q[8]||q[9]>1||(q[9]&&q[10]>=page_count)) {
+    unsigned page_count=q[2]==1?APP_FLASH_PAGE_COUNT:INVENTORY_FLASH_PAGE_COUNT;
+    bool readback=q[2]==3&&q[9]==2;
+    if(q[2]<1||q[2]>3||q[8]||q[9]>(readback?2u:1u)||(q[9]&&q[10]>=page_count)||
+       (readback&&q[11]>=INVENTORY_BLOCK_COUNT)) {
         r[8]=GP_VENDOR_FORMAT;return true;
     }
     if(state.usb_phase || (config_upload.owner!=CONFIG_NONE &&
@@ -303,6 +306,14 @@ static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     unsigned index=q[10],nonblank=0,image_end=(unsigned)(APP_PAYLOAD_END-APP_FLASH_BASE);
     unsigned page_offset=index*APP_FLASH_PAGE_SIZE,nonblank_after_image=0;
     const uint8_t *page=RAM(APP_FLASH_BASE+page_offset);
+    if(readback) {
+        unsigned offset=(unsigned)q[11]*INVENTORY_BLOCK_BYTES;
+        unsigned length=APP_FLASH_PAGE_SIZE-offset;
+        if(length>INVENTORY_BLOCK_BYTES)length=INVENTORY_BLOCK_BYTES;
+        r[9]=(uint8_t)(2u+length);p[0]=q[10];p[1]=q[11];
+        copy(p+2,page+offset,length);
+        return true;
+    }
     for(unsigned i=0;i<APP_FLASH_PAGE_SIZE;i++) {
         if(page[i]==0xff)continue;
         nonblank++;
@@ -866,7 +877,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,2};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,3};
     stock_device_info();
     copy(RAM(GP+0x61c+48),identity,sizeof(identity));
 }

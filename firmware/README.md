@@ -31,6 +31,8 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
+**v0.12-ex-readback** exports the raw bytes of all 224 pages from the extended scan. See the [capture procedure and format](custom/ae64-xinput/v0.12-ex-readback/README.md).
+
 **v0.12-ex-extended** expands the read-only scan to six regions through the inferred upper flash boundary. See the [region map and procedure](custom/ae64-xinput/v0.12-ex-extended/README.md).
 
 **v0.12-experimental** adds a read-only application flash scan to the Web Driver's Diagnostics tab. See the [experiment and scan procedure](custom/ae64-xinput/v0.12-experimental/README.md).

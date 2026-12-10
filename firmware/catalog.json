@@ -24,6 +24,26 @@
       ]
     },
     {
+      "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-readback.bin",
+      "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-readback.bin",
+      "name": "v0.12-ex-readback · Flash binary export",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.12-ex-readback",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.12.0.3",
+      "date": "2026-12-10",
+      "bytes": 149072,
+      "sha256": "2c758c605939e843ca7a8f686b700eef99e2fdef5e85b738c664d8cbd142cd86",
+      "boardId": "0030000A",
+      "payloadCrc32": "089830b9",
+      "description": "Reads the bytes of all 224 pages from the regional scan and exports a locally verified 896 KiB binary in Diagnostics.",
+      "changelog": [
+        "Read-only binary export with per-page CRC-32 verification.",
+        "Retains both prior flash inventory modes."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin",
       "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin",
       "name": "v0.12-ex-extended · Regional flash inventory",
