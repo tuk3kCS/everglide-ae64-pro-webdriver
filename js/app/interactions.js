@@ -968,6 +968,7 @@ function bindPage() {
     );
   }
   if (state.page === "diagnostics") {
+    bindFlashInventory();
     document
       .querySelector("#readLayoutStyle")
       ?.addEventListener("click", readLayoutStyle);

@@ -31,7 +31,9 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-The latest experimental build is **v0.12 RGB Memory Optimization**. It stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+**v0.12-experimental** adds a read-only application flash scan to the Web Driver's Diagnostics tab. See the [experiment and scan procedure](custom/ae64-xinput/v0.12-experimental/README.md).
+
+**v0.12 RGB Memory Optimization** stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
 
 **v0.11 Stage C** remains available for rollback. It adds USB recovery, diagnostics, digital transition buffering, and selectable controller report targets. The [implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md) lists the remaining controller work.
 

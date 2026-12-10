@@ -233,7 +233,7 @@
         type: data[2], subType: data[3], boardId,
         boardIdHex: boardId.toString(16).padStart(8, "0"),
         firmware, customFirmware,
-        firmwareDisplay: customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware,
+        firmwareDisplay: customFirmware === "0.12.0.1" ? "v0.12-experimental" : customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware,
         pcb: Array.from(data.slice(12, 16)).join("-"),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
         timestamp: new TextDecoder().decode(data.slice(29, 41)).replace(/\0+$/g, ""),

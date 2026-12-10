@@ -15,6 +15,13 @@ function generate() {
     const version = source.firmware_version || basename.match(/_v([0-9.]+)_/)?.[1] || "Custom";
     const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
     if (source.sha256 && sha256 !== source.sha256) throw new Error(`Factory image ${basename} differs from its original hash. Give custom builds their own filename.`);
+    if (basename === "AE64-Pro-XInput-FnRGB-v0.12-experimental.bin") return {
+      id: relative, file: relative, name: "v0.12-experimental · Flash inventory", kind: "custom", experimental: true,
+      version: "0.12-experimental", appVersion: "0.1.0.0", customFirmware: "0.12.0.1", date: "2026-12-10",
+      bytes: info.bytes, sha256, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0"),
+      description: "Adds read-only page checksums and blank-byte counts for the application bank. Run the scan in Diagnostics. Verified offline.",
+      changelog: ["Based on v0.12 with the same RGB and gamepad storage formats.", "Reports bytes beyond the linked firmware image and exports scan results as JSON."],
+    };
     const custom = !source.sha256, fnVersion = basename.match(/^AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v(0\.(?:1[012]|[2345679]|8(?:\.1(?:\.1)?)?))\.bin$/)?.[1];
     const compactRgb = fnVersion === "0.12", controllerTransport = compactRgb || fnVersion === "0.11", fourPointCurves = controllerTransport || fnVersion === "0.10", fnRgb = Boolean(fnVersion), persistentGamepad = fourPointCurves || ["0.4", "0.5", "0.6", "0.7", "0.8", "0.8.1", "0.8.1.1", "0.9"].includes(fnVersion), usbSwitch = persistentGamepad || fnVersion === "0.3", xinput = fnRgb || basename === "AE64-Pro-XInput-EXPERIMENTAL-v0.1.bin";
     const appVersion = xinput ? "0.1.0.0" : String(version).replace(/^v/, "");

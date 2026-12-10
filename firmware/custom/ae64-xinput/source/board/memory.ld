@@ -9,6 +9,7 @@ SECTIONS {
     .text : { *(.text .text.*) } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
     .data : { *(.data .data.* .sdata .sdata.*) } > PATCH
+    __app_payload_end = ALIGN(ADDR(.rodata) + SIZEOF(.rodata), 8);
     .bss (NOLOAD) : { __state_start = .; *(.bss .bss.* .sbss .sbss.* COMMON) __state_end = .; } > STATE
     /DISCARD/ : { *(.comment .eh_frame .eh_frame_hdr .riscv.attributes) }
 }

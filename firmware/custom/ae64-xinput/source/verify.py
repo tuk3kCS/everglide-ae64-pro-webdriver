@@ -19,6 +19,7 @@ def main():
     check(hashlib.sha256(image).hexdigest()==manifest['image_sha256'],'Image hash')
     check(struct.unpack_from('<5I',image)==(0xbeaf5aa5,0x0030000a,4096,len(payload),zlib.crc32(payload)),'Container format/CRC')
     check(len(image)%8==0 and len(image)<=0x40000,'Image alignment/bank bound')
+    check(manifest['symbols']['__app_payload_end']['address']==m.BASE+len(payload),'Inventory image boundary')
     allowed=set(range(12,20))
     for patch in manifest['patches']:
         at=int(patch['container_offset'],16);before=bytes.fromhex(patch['before']);after=bytes.fromhex(patch['after'])

@@ -16,6 +16,9 @@ static void (*event_callback)(uint8_t,uint8_t);
 static bool fail_write;
 static const uint8_t *owned;
 static _Alignas(4) uint8_t profile_flash[4][0x2000],shared_rgb_flash[0x1000];
+static uint8_t inventory_page[4096];
+static uintptr_t inventory_address;
+static unsigned inventory_reads;
 static unsigned fn_renders,fn_saves;
 static bool fail_flash;
 static void (*scan_model)(void);
@@ -28,6 +31,10 @@ static void (*evaluation_model)(void);
 void board_test_evaluation_hook(void) { if(evaluation_model)evaluation_model(); }
 void *test_stock_ram(uintptr_t a) {
     if(a>=0xf300c000u && a<0xf300c400u)return (uint8_t *)usb_registers+(a-0xf300c000u);
+    if(a>=0x80020000u&&a<0x80060000u) {
+        CHECK(a%sizeof(inventory_page)==0);inventory_address=a;inventory_reads++;
+        return inventory_page;
+    }
     if(a>=0x800a2000u&&a<0x800a3000u)return shared_rgb_flash+(a-0x800a2000u);
     if(a>=0x800b2000u&&a<0x800c0000u) {
         unsigned profile=(unsigned)(a-0x800b2000u)/0x4000u,offset=(unsigned)(a-0x800b2000u)%0x4000u;
@@ -207,12 +214,37 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,12,0,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,12,0,1};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
 }
+static uint32_t inventory_word(unsigned offset) {
+    const uint8_t *p=last_reply+offset;
+    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+static void inventory(void) {
+    uint8_t *q=ram+0x8115c;
+    memset(q,0,64);q[0]=0x10;q[1]=0x2a;q[2]=1;q[3]=56;memcpy(q+4,"FLS1",4);
+    board_dispatch_hook();
+    CHECK(memcmp(last_reply,q,8)==0&&last_reply[8]==0&&last_reply[9]==16&&inventory_reads==0);
+    CHECK(inventory_word(10)==0x80020000u&&inventory_word(14)==4096&&inventory_word(18)==64);
+    CHECK(inventory_word(22)==0x80043400u);
+    memset(inventory_page,0xff,sizeof(inventory_page));
+    q[9]=1;q[10]=0;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==13&&last_reply[10]==0&&inventory_address==0x80020000u);
+    CHECK(inventory_word(11)==0xf154670au&&inventory_word(15)==0&&inventory_word(19)==0);
+    q[10]=0x23;inventory_page[0x3ff]=0;inventory_page[0x400]=0;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[10]==0x23&&inventory_address==0x80043000u);
+    CHECK(inventory_word(11)==gp_crc32(inventory_page,sizeof(inventory_page)));
+    CHECK(inventory_word(15)==2&&inventory_word(19)==1);
+    q[10]=63;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&inventory_address==0x8005f000u&&inventory_word(19)==2);
+    q[10]=64;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&last_reply[9]==0&&inventory_reads==3);
+    q[9]=2;q[10]=0;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==3);
+    q[9]=1;q[2]=2;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT&&inventory_reads==3);
+}
 int main(void) {
-    fixture();descriptors();analog();digital();protocol();
+    fixture();descriptors();analog();digital();protocol();inventory();
     printf("PASS: synthetic board integration, %u checks; no hardware exercised.\n",checks);return 0;
 }

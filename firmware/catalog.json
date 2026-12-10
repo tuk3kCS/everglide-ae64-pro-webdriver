@@ -4,6 +4,26 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
+      "id": "AE64-Pro-XInput-FnRGB-v0.12-experimental.bin",
+      "file": "AE64-Pro-XInput-FnRGB-v0.12-experimental.bin",
+      "name": "v0.12-experimental · Flash inventory",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.12-experimental",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.12.0.1",
+      "date": "2026-12-10",
+      "bytes": 148944,
+      "sha256": "f294dfc97c0f2a9deab9a8716fd28b8ea648fa5af353455716e4094d1ab3f630",
+      "boardId": "0030000A",
+      "payloadCrc32": "abed7eee",
+      "description": "Adds read-only page checksums and blank-byte counts for the application bank. Run the scan in Diagnostics. Verified offline.",
+      "changelog": [
+        "Based on v0.12 with the same RGB and gamepad storage formats.",
+        "Reports bytes beyond the linked firmware image and exports scan results as JSON."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "name": "Experimental RGB memory optimization v0.12",

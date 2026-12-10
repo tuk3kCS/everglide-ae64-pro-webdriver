@@ -266,6 +266,50 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
     }
     irq_unlock(saved);return true;
 }
+/* Fixed range established by the stock updater's application backup loop.
+ * Return page statistics only. The request never supplies a memory address. */
+#define APP_FLASH_BASE 0x80020000u
+#define APP_FLASH_PAGE_SIZE 4096u
+#define APP_FLASH_PAGE_COUNT 64u
+#ifdef AE64_HOST_TEST
+#define APP_PAYLOAD_END (APP_FLASH_BASE + 0x23400u)
+#else
+extern const uint8_t __app_payload_end[];
+#define APP_PAYLOAD_END ((uintptr_t)__app_payload_end)
+#endif
+static bool flash_inventory(const uint8_t *q,uint8_t *r) {
+    if(q[0]!=0x10||q[1]!=0x2a||q[4]!='F'||q[5]!='L'||q[6]!='S'||q[7]!='1')return false;
+    clear(r,64);copy(r,q,8);
+    if(q[2]!=1||q[8]||q[9]>1||(q[9]&&q[10]>=APP_FLASH_PAGE_COUNT)) {
+        r[8]=GP_VENDOR_FORMAT;return true;
+    }
+    if(state.usb_phase || (config_upload.owner!=CONFIG_NONE &&
+       (uint32_t)(stock_tick()-config_upload.last_activity)<=CONFIG_TIMEOUT_MS)) {
+        r[8]=GP_VENDOR_CONFLICT;return true;
+    }
+    uint8_t *p=r+10;
+    if(!q[9]) {
+        r[9]=16;
+        usb_put32(p,APP_FLASH_BASE);
+        usb_put32(p+4,APP_FLASH_PAGE_SIZE);
+        usb_put32(p+8,APP_FLASH_PAGE_COUNT);
+        usb_put32(p+12,(uint32_t)APP_PAYLOAD_END);
+        return true;
+    }
+    unsigned index=q[10],nonblank=0,image_end=(unsigned)(APP_PAYLOAD_END-APP_FLASH_BASE);
+    unsigned page_offset=index*APP_FLASH_PAGE_SIZE,nonblank_after_image=0;
+    const uint8_t *page=RAM(APP_FLASH_BASE+page_offset);
+    for(unsigned i=0;i<APP_FLASH_PAGE_SIZE;i++) {
+        if(page[i]==0xff)continue;
+        nonblank++;
+        if(page_offset+i>=image_end)nonblank_after_image++;
+    }
+    r[9]=13;p[0]=(uint8_t)index;
+    usb_put32(p+1,gp_crc32(page,APP_FLASH_PAGE_SIZE));
+    usb_put32(p+5,nonblank);
+    usb_put32(p+9,nonblank_after_image);
+    return true;
+}
 static const uint8_t *fn_image(uint8_t profile) { return RAM(fn_storage_address(profile)); }
 static void fn_load_current(void) {
     uint8_t profile=load8(0x82ba8);
@@ -790,7 +834,7 @@ void board_dispatch_hook(void) {
         /* Vendor validation must not overwrite an input frame's maxima while
          * that frame is being evaluated with interrupts enabled. */
         const uint8_t *request=RAM(GP+0x65c);
-        if(controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)) {
+        if(flash_inventory(request,state.reply)||controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)) {
             stock_vendor_reply(state.reply);return;
         }
         read_maxima(state.vendor.max_travel_um);
@@ -818,7 +862,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,0};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,1};
     stock_device_info();
     copy(RAM(GP+0x61c+48),identity,sizeof(identity));
 }

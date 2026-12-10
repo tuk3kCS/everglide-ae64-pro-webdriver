@@ -40,6 +40,9 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0 } = {}) {
   assert.equal(custom.serial, info.serial);
   assert.equal(custom.customFirmware, "0.8.1.1");
   assert.equal(custom.firmwareDisplay, "v0.8.1.1 custom based on v0.1.0.0");
+  const experimental = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 12, 0, 1] });
+  assert.equal(experimental.customFirmware, "0.12.0.1");
+  assert.equal(experimental.firmwareDisplay, "v0.12-experimental");
   assert.equal((await decode(mixed, { marker, runMode: 255 })).customFirmware, null);
   assert.equal((await decode(mixed, { marker, board: 0x0b })).customFirmware, null);
   marker[4] = 2;
