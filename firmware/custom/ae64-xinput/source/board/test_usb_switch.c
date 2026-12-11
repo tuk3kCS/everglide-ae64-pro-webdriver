@@ -1,9 +1,18 @@
 /* USB persona tests use synthetic RAM/registers only. */
 #define main base_board_tests
+#define stock_read fixture_stock_read
 #include "test_board.c"
 #undef main
+#undef stock_read
 #include "gp_storage.h"
 #include "fn_storage.h"
+static bool fail_read;
+static unsigned read_attempts;
+int stock_read(uint8_t bus,uint8_t endpoint,uint8_t *bytes,uint32_t length) {
+    read_attempts++;
+    if(fail_read)return -2;
+    return fixture_stock_read(bus,endpoint,bytes,length);
+}
 static void request(uint8_t command,bool enabled,uint32_t revision) {
     uint8_t *q=ram+0x8115c;memset(q,0,64);q[0]=0x10;q[1]=command;q[2]=1;q[3]=73;
     memcpy(q+4,"AGP1",4);
@@ -15,6 +24,102 @@ static void request(uint8_t command,bool enabled,uint32_t revision) {
 }
 static void tick(unsigned elapsed) { now+=elapsed;board_schedule_hook(); }
 static uint32_t revision(void) { return (uint32_t)last_reply[18]|(uint32_t)last_reply[19]<<8|(uint32_t)last_reply[20]<<16|(uint32_t)last_reply[21]<<24; }
+static unsigned transport_counter(unsigned offset) {
+    const uint8_t *p=last_reply+10+offset;
+    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+static void transport_diagnostics(void) {
+    request(0x2a,false,0);
+    CHECK(last_reply[8]==0&&last_reply[9]==32&&last_reply[10]==1);
+}
+static void missing_in_completion(void) {
+    const uint32_t native_in=1u<<17,xusb_in=1u<<21;
+    const unsigned prime=0x1b0/4,flush=0x1b4/4,status=0x1b8/4,latch=0x1bc/4;
+    fixture();event_callback(0,7);
+    now=UINT32_MAX-40;board_scan_hook();board_scan_hook();
+    key(15,3500,true);board_scan_hook();tick(1);
+    CHECK(owned&&last_packet[4]==255);
+    uint8_t active[20];memcpy(active,owned,sizeof(active));
+    unsigned sent=writes,scheduled=schedule_count;
+    usb_registers[prime]=xusb_in;
+    event_callback(0,4);event_callback(0,7);
+    tick(99);CHECK(writes==sent&&usb_registers[flush]==0&&!memcmp(owned,active,sizeof(active)));
+    tick(1);CHECK(writes==sent&&usb_registers[flush]==0&&board_test_report()->lt==0);
+    transport_diagnostics();CHECK(transport_counter(4)==1&&transport_counter(8)==0&&transport_counter(24)==100);
+    usb_registers[prime]=0;usb_registers[status]=native_in|xusb_in;
+    tick(1);CHECK(usb_registers[flush]==xusb_in&&schedule_count>scheduled);
+    ep_in->callback(0,0x85,20); /* A callback during flush does not release DMA. */
+    tick(19);CHECK(writes==sent&&!memcmp(owned,active,sizeof(active)));
+    transport_diagnostics();CHECK(last_reply[11]==3&&transport_counter(12)==1);
+    tick(1000);CHECK(writes==sent&&!memcmp(owned,active,sizeof(active)));
+    transport_diagnostics();CHECK(transport_counter(8)==1&&transport_counter(12)==1);
+    /* End the simulated late flush. The firmware must acknowledge only
+     * EP5 in the W1C write, then observe its cleared bit on a later pass. */
+    usb_registers[flush]=0;usb_registers[status]=native_in;usb_registers[latch]=native_in|xusb_in;
+    tick(1);CHECK(writes==sent&&usb_registers[latch]==xusb_in);
+    usb_registers[latch]=native_in;owned=NULL;
+    fail_write=true;tick(1);CHECK(writes==sent);
+    fail_write=false;tick(0);CHECK(writes==sent);tick(1);
+    CHECK(writes==sent+1&&owned&&last_packet[1]==20);
+    for(unsigned i=2;i<20;i++)CHECK(last_packet[i]==0);
+    tick(7);complete();
+    transport_diagnostics();CHECK(transport_counter(16)==7);
+}
+static void missing_completion_with_queued_buttons(void) {
+    fixture();event_callback(0,7);
+    uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof(wire));
+    wire[5]=GP_MIXED;wire[GP_WIRE_DIGITAL_OFFSET]=0;
+    CHECK(board_test_install(wire));board_scan_hook();board_scan_hook();
+    key(0,100,true);board_scan_hook();tick(1);CHECK(owned&&last_packet[3]==0x10);
+    now=40;key(0,0,false);board_scan_hook();
+    now=80;board_scan_hook();
+    request(0x29,false,0);CHECK(last_reply[12]==2); /* Press is still owned, release is queued. */
+    tick(21);CHECK(usb_registers[0x1b4/4]==(1u<<21));
+    request(0x29,false,0);CHECK(last_reply[12]==0);
+    /* Even with no active bit or completion latch, wait for explicit flush. */
+    usb_registers[0x1b4/4]=0;owned=NULL;tick(1);
+    CHECK(owned&&last_packet[3]==0);complete();
+}
+static void prime_timeout_with_late_completion(void) {
+    const uint32_t xusb_in=1u<<21;
+    fixture();event_callback(0,7);
+    tick(1);CHECK(owned);
+    unsigned sent=writes;
+    usb_registers[0x1b0/4]=xusb_in;
+    tick(100);tick(20);transport_diagnostics();
+    CHECK(last_reply[11]==4&&transport_counter(8)==0&&transport_counter(12)==1);
+    /* No FLUSH was issued, so an idle-looking status alone is insufficient. */
+    usb_registers[0x1b0/4]=0;tick(1);CHECK(writes==sent);
+    complete();tick(1);CHECK(writes==sent+1&&owned);complete();
+}
+static void reset_with_owned_transfers(void) {
+    const uint32_t xusb_in=1u<<21,xusb_out=1u<<5;
+    fixture();event_callback(0,7);tick(1);CHECK(owned);
+    unsigned sent=writes,armed=reads;
+    usb_registers[0x1b8/4]=xusb_in|xusb_out;
+    event_callback(0,5);event_callback(0,12);tick(250);
+    transport_diagnostics();CHECK(writes==sent&&reads==armed&&transport_counter(4)==0);
+    event_callback(0,1);event_callback(0,7);
+    /* SET_CONFIGURATION in the reset IRQ may precede an old completion. */
+    ep_in->callback(0,0x85,20);ep_out->callback(0,5,3);
+    tick(1);CHECK(writes==sent&&reads==armed&&owned);
+    transport_diagnostics();CHECK((last_reply[12]&7)==7);
+    owned=NULL;usb_registers[0x1b8/4]=0;
+    tick(1);CHECK(writes==sent+1&&reads==armed+1);
+    complete();
+}
+static void retry_out_submission(void) {
+    fixture();now=UINT32_MAX-3;
+    unsigned attempted=read_attempts,accepted=reads;
+    fail_read=true;event_callback(0,7);CHECK(read_attempts==attempted+1&&reads==accepted);
+    tick(7);CHECK(read_attempts==attempted+1);
+    fail_read=false;tick(1);CHECK(read_attempts==attempted+2&&reads==accepted+1);
+    transport_diagnostics();CHECK((last_reply[12]&10)==2&&transport_counter(20)==1);
+    ep_out->callback(0,4,3);CHECK(reads==accepted+1);
+    fail_read=true;ep_out->callback(0,5,3);CHECK(read_attempts==attempted+3&&reads==accepted+1);
+    event_callback(0,5);tick(8);CHECK(read_attempts==attempted+3);
+    fail_read=false;event_callback(0,6);CHECK(read_attempts==attempted+4&&reads==accepted+2);
+}
 static void staging_request(bool fn,uint8_t command) {
     uint8_t *q=ram+0x8115c;memset(q,0,64);q[0]=0x10;q[1]=command;q[2]=1;q[3]=75;
     memcpy(q+4,fn?"FNR1":"AGP1",4);
@@ -176,6 +281,11 @@ int main(void) {
     staging_request(true,0x31);CHECK(last_reply[8]==GP_VENDOR_OK);
     staging_request(true,0x34);CHECK(last_reply[8]==GP_VENDOR_OK);
     persistence();
-    printf("PASS: %u synthetic USB persona/persistent preference/reboot/profile/ACK/DMA/storage-failure checks; no hardware accessed.\n",checks);
+    missing_in_completion();
+    missing_completion_with_queued_buttons();
+    prime_timeout_with_late_completion();
+    reset_with_owned_transfers();
+    retry_out_submission();
+    printf("PASS: %u synthetic USB persona, recovery, DMA ownership, and OUT retry checks; no hardware accessed.\n",checks);
     return 0;
 }

@@ -1,6 +1,6 @@
 # AE64 Pro firmware research
 
-Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experimental builds.
+Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. For the new development branch, see the [v0.13 reliability candidate and verification](releases/V013_RELIABILITY.md).
 
 This directory incorporates the earlier firmware investigation into the web-driver repository:
 

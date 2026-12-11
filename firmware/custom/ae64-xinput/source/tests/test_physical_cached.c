@@ -41,6 +41,7 @@ static void same_context(const struct rig *r) {
     CHECK(a->revision==b->revision);CHECK(a->last_frame_ms==b->last_frame_ms);CHECK(a->mode==b->mode);
     CHECK(a->configured==b->configured);CHECK(a->needs_release==b->needs_release);CHECK(a->has_frame==b->has_frame);
     CHECK(a->bound_mask==b->bound_mask);CHECK(!memcmp(a->max_travel_um,b->max_travel_um,sizeof a->max_travel_um));
+    CHECK(a->rearmed_on_frame==b->rearmed_on_frame);
     CHECK(gp_report_equal(&a->report,&b->report));
 }
 static struct gp_physical_analog_key *binding(struct gp_physical_config *c,unsigned index) {

@@ -52,6 +52,12 @@ bool gp_vendor_init(struct gp_vendor_context *context, const uint8_t initial[GP_
                     uint32_t revision, uint8_t capabilities,
                     const uint16_t max_travel_um[GP_KEY_COUNT],
                     gp_install_fn install, void *user);
+/* Publish a wire image already accepted by gp_wire_decode and the capability
+ * check. The board calls this under its short publication lock. Source arrays
+ * must not overlap the destination. */
+void gp_vendor_publish(struct gp_vendor_context *context, const uint8_t wire[GP_WIRE_BYTES],
+                       uint32_t revision, uint8_t capabilities, const uint16_t maximum[GP_KEY_COUNT],
+                       gp_install_fn install, void *user);
 /* Returns false for frames outside AGP1 so the caller can preserve stock dispatch.
  * Both arrays must be 64 bytes; no USB, flash or EEPROM is accessed here.
  * INFO/READ work without an install callback. BEGIN/WRITE/COMMIT require one.

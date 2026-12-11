@@ -2,8 +2,9 @@
 #ifndef AE64_GP_STORAGE_H
 #define AE64_GP_STORAGE_H
 #include "ae64_gamepad_protocol.h"
+#include "stock_profile_abi.h"
 
-#define GP_STORAGE_PROFILES 4u
+#define GP_STORAGE_PROFILES STOCK_PROFILE_COUNT
 #define GP_STORAGE_OFFSET 0x1c00u
 #define GP_STORAGE_HEADER 32u
 #define GP_STORAGE_BYTES (GP_STORAGE_HEADER+GP_WIRE_BYTES)
@@ -17,6 +18,8 @@ uintptr_t gp_storage_address(uint8_t profile);
  * must still validate the restored mapping against actual switch limits. */
 bool gp_storage_read(const uint8_t *image,uint8_t profile,
                      uint8_t wire[GP_WIRE_BYTES],bool *usb_enabled,uint32_t *revision);
+/* The caller has already validated this wire image for the active mapping. */
+bool gp_storage_matches(const uint8_t *image,uint8_t profile,const uint8_t wire[GP_WIRE_BYTES]);
 /* Caller has erased/saved the active native keymap and preserved its Fn trailer.
  * No erase, profile switch, heap allocation or device operation happens here.
  * Payload is word-aligned and programmed first; the validating header is last.

@@ -123,28 +123,177 @@ static void keyboard_send(void) {
     if(drop_packet){drop_packet=false;return;}
     memcpy(host_held,keyboard_held,sizeof(host_held));host_frames++;
 }
-static void lost_release_reconciliation(void) {
-    for(unsigned boot=0;boot<2;boot++) {
+static void setup_keyboard_reports(bool boot) {
     setup_keyboard();schedule_model=keyboard_send;memset(host_held,0,sizeof(host_held));host_frames=0;
     ram[0x8d2d5]=(uint8_t)boot;
-    keyboard_held[41]=true;host_held[41]=true;host_held[29]=true;
-    ram[0x8081c]=(uint8_t)(boot?1:2);drop_packet=true;
-    board_schedule_hook();CHECK(host_held[29] && host_frames==0);
-    for(unsigned i=1;i<50;i++){now=i;board_schedule_hook();CHECK(host_frames==0);}
-    ram[0x8081c]=0x18;now=50;board_schedule_hook();
-    CHECK(!host_held[29] && host_held[41] && host_frames==1 && ram[0x8081c]==0x18);
-    for(unsigned i=51;i<100;i++){now=i;board_schedule_hook();CHECK(host_frames==1);}
-    now=100;board_schedule_hook();CHECK(host_frames==2);
-    event_callback(0,5);now=150;board_schedule_hook();CHECK(host_frames==2);
-    event_callback(0,6);board_schedule_hook();CHECK(host_frames==3);
-    ram[0x80584]=1;now=200;board_schedule_hook();CHECK(host_frames==3);
-    ram[0x80584]=3;board_schedule_hook();CHECK(host_frames==4);
-    wasd_wire[5]=GP_MIXED;CHECK(board_test_install(wasd_wire));now=250;board_schedule_hook();CHECK(host_frames==4);
-    wasd_wire[5]=GP_OFF;CHECK(board_test_install(wasd_wire));now=300;board_schedule_hook();CHECK(host_frames==4);
+    ram[0x8d2d1]=2; /* Native schedule active. */
+    drop_packet=false;
+}
+static void keyboard_schedule_at(uint32_t tick) {
+    now=tick;
+    board_schedule_hook();
+    if(owned)complete();
+}
+static void drop_native_release(unsigned key) {
+    /* The device has already removed the key, but the host held it when the
+     * native release ring entry was dropped. An unrelated key stays held. */
+    host_held[41]=true;keyboard_held[41]=true;host_held[key]=true;keyboard_held[key]=false;
+    ram[0x8081c]|=(ram[0x8d2d5]&1)?1:2;
+    ram[0x8d200]=0;
+    unsigned before=host_frames;
+    drop_packet=true;
+    keyboard_schedule_at(now);
+    CHECK(!drop_packet && host_held[key] && host_frames==before);
+}
+static void lost_release_reconciliation(void) {
+    for(unsigned boot=0;boot<2;boot++) {
+        setup_keyboard_reports(boot!=0);
+        drop_native_release(29);
+        while(now<49){keyboard_schedule_at(now+1);CHECK(host_frames==0);}
+        ram[0x8081c]=0x18;keyboard_schedule_at(50);
+        CHECK(!host_held[29] && host_held[41] && host_frames==1 && ram[0x8081c]==0x18);
+        while(now<99){keyboard_schedule_at(now+1);CHECK(host_frames==1);}
+        keyboard_schedule_at(100);CHECK(host_frames==2);
+        event_callback(0,5);keyboard_schedule_at(150);CHECK(host_frames==2);
+        event_callback(0,6);keyboard_schedule_at(150);CHECK(host_frames==3);
+        ram[0x80584]=1;keyboard_schedule_at(200);CHECK(host_frames==3);
+        ram[0x80584]=3;keyboard_schedule_at(200);CHECK(host_frames==4);
+    }
+}
+static void switch_mode(uint8_t mode) {
+    wasd_wire[5]=mode;
+    CHECK(board_test_install(wasd_wire));
+    board_scan_hook();
+}
+static void dropped_release_mode_transitions(void) {
+    const uint8_t modes[]={GP_CONTROLLER_ONLY,GP_MIXED,GP_OFF};
+    for(unsigned boot=0;boot<2;boot++)
+        for(unsigned from=0;from<3;from++)for(unsigned to=0;to<3;to++) {
+            if(from==to)continue;
+            for(unsigned after=0;after<2;after++) {
+                setup_keyboard_reports(boot!=0);
+                switch_mode(modes[from]);
+                keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+                if(!after)drop_native_release(29);
+                switch_mode(modes[to]);
+                keyboard_schedule_at(200);
+                if(after)drop_native_release(29);
+                unsigned before=host_frames;
+                keyboard_schedule_at(249);CHECK(host_frames==before);
+                keyboard_schedule_at(250);CHECK(!host_held[29] && host_held[41] && host_frames==before+1);
+                keyboard_schedule_at(300);CHECK(host_frames==before+2);
+                keyboard_schedule_at(350);
+                CHECK(host_frames==before+(modes[to]==GP_CONTROLLER_ONLY?3u:2u));
+            }
+        }
+}
+static void dropped_release_mapping_and_profile(void) {
+    for(unsigned after=0;after<2;after++) {
+        setup_keyboard_reports(false);
+        /* Removing a binding with the physical key still held must keep it
+         * gated until the native key processor consumes its release. */
+        normal_event(29,1,true);step();CHECK(!keyboard_held[29]);
+        if(!after)drop_native_release(29);
+        wasd_wire[32]=GP_NONE;switch_mode(GP_CONTROLLER_ONLY);
+        normal_event(29,1,true);step();CHECK(!keyboard_held[29]);
+        if(after)drop_native_release(29);
+        normal_event(29,11,false);step();board_key_process_hook();
+        keyboard_schedule_at(50);CHECK(!host_held[29]);
+        normal_event(29,1,true);step();CHECK(keyboard_held[29]);
+        normal_event(29,11,false);step();CHECK(!keyboard_held[29]);
+
+        /* Profile selection replaces the entire installed gamepad policy. */
+        if(!after)drop_native_release(29);
+        memset(profile_flash[1],0xff,sizeof(profile_flash[1]));
+        ram[0x82ba8]=1;board_fn_load_hook();board_scan_hook();
+        if(after)drop_native_release(29);
+        keyboard_schedule_at(100);CHECK(!host_held[29] && host_held[41]);
+        unsigned before=host_frames;
+        keyboard_schedule_at(150);keyboard_schedule_at(200);keyboard_schedule_at(250);
+        CHECK(host_frames==before+2 && host_held[41]);
+    }
+}
+static void dropped_release_transport_gates(void) {
+    for(unsigned boot=0;boot<2;boot++) {
+        setup_keyboard_reports(boot!=0);switch_mode(GP_OFF);
+        drop_native_release(29);
+        uintptr_t ring=boot?0x8d224:0x8d21c;
+        ram[ring]=1;
+        keyboard_schedule_at(50);CHECK(!host_frames && host_held[29]);
+        ram[ring+1]=1;
+        event_callback(0,5);
+        keyboard_schedule_at(250);CHECK(!host_frames && host_held[29]);
+        event_callback(0,6);
+        ram[0x8d2d1]=0;
+        keyboard_schedule_at(250);CHECK(!host_frames && host_held[29]);
+        ram[0x8d2d1]=2;
+        keyboard_schedule_at(250);CHECK(host_frames==1 && !host_held[29]);
+        drop_native_release(29); /* A release lost again just after resume. */
+        keyboard_schedule_at(300);CHECK(host_frames==2 && !host_held[29]);
+        keyboard_schedule_at(350);CHECK(host_frames==3);
+        keyboard_schedule_at(400);CHECK(host_frames==3);
+
+        /* Keep the same cadence as the native millisecond counter wraps. */
+        keyboard_schedule_at(UINT32_MAX-10u);
+        switch_mode(GP_MIXED);
+        drop_native_release(29);
+        keyboard_schedule_at(UINT32_MAX-10u);CHECK(host_frames==4 && !host_held[29]);
+        drop_native_release(29);
+        keyboard_schedule_at(38);CHECK(host_frames==4 && host_held[29]);
+        keyboard_schedule_at(39);CHECK(host_frames==5 && !host_held[29]);
+    }
+}
+static void dropped_release_around_resume(void) {
+    for(unsigned after=0;after<2;after++) {
+        setup_keyboard_reports(false);switch_mode(GP_MIXED);
+        keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+        unsigned before=host_frames;
+        keyboard_schedule_at(200);CHECK(host_frames==before);
+        if(!after)drop_native_release(29);
+        event_callback(0,5);
+        keyboard_schedule_at(500);CHECK(host_frames==before);
+        event_callback(0,6);
+        if(after)drop_native_release(29);
+        keyboard_schedule_at(550);CHECK(!host_held[29] && host_held[41]);
+        keyboard_schedule_at(600);keyboard_schedule_at(650);
+        CHECK(host_frames==before+3);
+    }
+}
+static void switch_persona(bool enabled,uint8_t revision) {
+    uint8_t *q=ram+0x8115c;
+    const uint8_t request[]={0x10,0x27,1,73,'A','G','P','1',0,10,10,0,0x30,0,enabled,0,revision,0,0,0};
+    memset(q,0,64);memcpy(q,request,sizeof(request));
+    board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_OK && last_reply[17]==1);
+    uint32_t started=now;
+    keyboard_schedule_at(started+30);keyboard_schedule_at(started+31);
+    CHECK(ram[0x80584]==1);
+    usb_registers[0x1b4/4]=0;
+    keyboard_schedule_at(started+281);
+    CHECK(board_configuration(1)[4]==(enabled?4:3));
+    event_callback(0,1);event_callback(0,7);
+    CHECK(ram[0x80584]==3);
+}
+static void dropped_release_around_persona(void) {
+    for(unsigned after=0;after<2;after++) {
+        memset(profile_flash,0xff,sizeof(profile_flash));
+        setup_keyboard_reports(false);switch_mode(GP_MIXED);
+        keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+        for(unsigned enabled=0;enabled<2;enabled++) {
+            if(!after)drop_native_release(29);
+            unsigned before=host_frames;
+            switch_persona(enabled!=0,(uint8_t)enabled);
+            CHECK(host_frames==before);
+            if(after)drop_native_release(29);
+            keyboard_schedule_at(now+50);CHECK(!host_held[29] && host_held[41] && host_frames==before+1);
+            keyboard_schedule_at(now+50);keyboard_schedule_at(now+50);keyboard_schedule_at(now+50);
+            CHECK(host_frames==before+3);
+        }
     }
 }
 int main(void) {
     existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();lost_release_reconciliation();
-    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, lost-packet reconciliation, cadence and suspend/USB guards; %u checks.\n",checks);
+    dropped_release_mode_transitions();dropped_release_mapping_and_profile();dropped_release_transport_gates();
+    dropped_release_around_resume();dropped_release_around_persona();
+    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, queue guards and wrap; %u checks.\n",checks);
     return 0;
 }

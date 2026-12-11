@@ -53,6 +53,15 @@ bool gp_wire_decode(const uint8_t wire[GP_WIRE_BYTES],uint32_t revision,
     if(!gp_physical_config_valid(&c,max_um))return false;
     *out=c;*transport=wire[6];return true;
 }
+void gp_vendor_publish(struct gp_vendor_context *ctx,const uint8_t wire[GP_WIRE_BYTES],
+                       uint32_t revision,uint8_t caps,const uint16_t maximum[GP_KEY_COUNT],
+                       gp_install_fn install,void *user) {
+    copy(ctx->active,wire,GP_WIRE_BYTES);
+    for(unsigned i=0;i<GP_KEY_COUNT;i++)ctx->max_travel_um[i]=maximum[i];
+    ctx->revision=revision;ctx->staged_revision=0;ctx->staged_crc=0;
+    clear(ctx->transaction,sizeof(ctx->transaction));
+    ctx->capabilities=caps;ctx->install=install;ctx->user=user;ctx->initialized=true;
+}
 bool gp_vendor_init(struct gp_vendor_context *ctx,const uint8_t initial[GP_WIRE_BYTES],uint32_t revision,
                     uint8_t caps,const uint16_t max_um[GP_KEY_COUNT],gp_install_fn install,void *user) {
     if(!ctx||!initial||!max_um)return false;
@@ -61,9 +70,8 @@ bool gp_vendor_init(struct gp_vendor_context *ctx,const uint8_t initial[GP_WIRE_
     if(config.mode!=GP_OFF&&!(caps&transport))return false;
     uint8_t initial_copy[GP_WIRE_BYTES];uint16_t maximum_copy[GP_KEY_COUNT];
     copy(initial_copy,initial,GP_WIRE_BYTES);for(unsigned i=0;i<GP_KEY_COUNT;i++)maximum_copy[i]=max_um[i];
-    *ctx=(struct gp_vendor_context){0};copy(ctx->active,initial_copy,GP_WIRE_BYTES);
-    for(unsigned i=0;i<GP_KEY_COUNT;i++)ctx->max_travel_um[i]=maximum_copy[i];
-    ctx->revision=revision;ctx->capabilities=caps;ctx->install=install;ctx->user=user;ctx->initialized=true;return true;
+    gp_vendor_publish(ctx,initial_copy,revision,caps,maximum_copy,install,user);
+    return true;
 }
 _Static_assert(GP_WIRE_BYTES<=CONFIG_MAX_BYTES,"Gamepad transaction capacity");
 static uint8_t process(struct gp_vendor_context *ctx,struct config_workspace *w,uint32_t now,uint8_t command,const uint8_t *p,uint8_t n,uint8_t *reply,uint8_t *length) {

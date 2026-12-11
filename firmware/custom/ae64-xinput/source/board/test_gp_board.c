@@ -34,6 +34,12 @@ int main(void) {
     const uint8_t curve[]={40,64,70,230,160,60,220,180};
     memcpy(wire+GP_WIRE_POINTS_OFFSET,curve,sizeof(curve));
     CHECK(upload(wire)==GP_VENDOR_OK);read_wire(actual);CHECK(memcmp(actual,wire,208)==0);
+    const unsigned configured_saves=fn_saves;
+    const uint32_t transaction_revision=revision();
+    CHECK(upload(wire)==GP_VENDOR_OK&&fn_saves==configured_saves&&revision()==transaction_revision+1u);
+    uint8_t persisted[GP_WIRE_BYTES];bool enabled;uint32_t disk_revision;
+    CHECK(gp_storage_read(profile_flash[0]+GP_STORAGE_OFFSET,0,persisted,&enabled,&disk_revision));
+    CHECK(disk_revision==transaction_revision&&memcmp(persisted,wire,sizeof(persisted))==0);
     wire[GP_WIRE_POINTS_OFFSET+2]=40;CHECK(upload(wire)==GP_VENDOR_CONFIG);
     memcpy(wire+GP_WIRE_POINTS_OFFSET,curve,sizeof(curve));read_wire(actual);CHECK(memcmp(actual,wire,208)==0);
     CHECK(profile_flash[0][0x16ab]==0x69&&profile_flash[0][0x16ac]==0xff);

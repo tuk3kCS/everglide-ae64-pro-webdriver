@@ -2,6 +2,7 @@
 #ifndef AE64_FN_STORAGE_H
 #define AE64_FN_STORAGE_H
 #include "ae64_fn_rgb.h"
+#include "stock_profile_abi.h"
 #define FN_STORAGE_COLORS (FN_RGB_LAYERS*FN_RGB_BYTES)
 #define FN_STORAGE_BYTES 544u
 #define FN_STORAGE_HEADER 16u

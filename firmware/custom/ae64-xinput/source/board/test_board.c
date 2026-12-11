@@ -18,6 +18,9 @@ static const uint8_t *owned;
 static _Alignas(4) uint8_t profile_flash[4][0x2000],shared_rgb_flash[0x1000];
 static unsigned fn_renders,fn_saves;
 static bool fail_flash;
+static bool flash_cut_simulation;
+static unsigned flash_program_budget;
+static unsigned fail_trailer_at,flash_program_attempts;
 static void (*scan_model)(void);
 static void (*schedule_model)(void);
 static void (*process_model)(void);
@@ -52,8 +55,14 @@ void stock_fn_save_original(void) {
 }
 void stock_flash_program(uintptr_t address,uint32_t length,const uint8_t *data) {
     CHECK(!(address&3)&&!(length&3)&&!((uintptr_t)data&3));
-    if(fail_flash)return;
-    uint8_t *destination=test_stock_ram(address);for(unsigned i=0;i<length;i++)destination[i]&=data[i];
+    flash_program_attempts++;
+    if(fail_flash||flash_program_attempts==fail_trailer_at)return;
+    if(flash_cut_simulation) {
+        if(length>flash_program_budget)length=flash_program_budget;
+        flash_program_budget-=length;
+    }
+    uint8_t *destination=test_stock_ram(address);
+    for(unsigned i=0;i<length;i++)destination[i]&=data[i];
 }
 void stock_scan(void) { scan_count++;if(scan_model)scan_model(); }
 void stock_schedule(void) { schedule_count++;if(schedule_model)schedule_model(); }
@@ -207,7 +216,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,12,0,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,13,0,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
