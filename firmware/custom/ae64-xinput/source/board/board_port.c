@@ -22,7 +22,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 1u /* v0.14.1 */
+#define CUSTOM_PATCH 2u /* v0.14.2 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -661,13 +661,14 @@ void board_keyboard_reset_hook(void) {
 }
 
 void board_fn_release_cleanup(void) {
-    /* Preserve ordinary physical owners in the working keyboard ledger. The
-     * previous ledger, NKRO cache, and report rings are owned by native compose
-     * and USB paths. Leave them alone so no empty report can slip between. */
+    /* Ordinary actions and Last Override SOCD both own working keyboard
+     * ledger entries. Keep those entries and leave report caches and queues
+     * to the stock composer and USB scheduler. */
     uint32_t saved=irq_lock();
-    const uint64_t held=state.held_keys&~keyboard_suppression();
-    state.held_keys=held;
-    state.socd_pressed=0; /* Native Fn cleanup cancels advanced actions. */
+    const uint64_t allowed=~keyboard_suppression();
+    state.held_keys&=allowed;
+    state.socd_pressed&=allowed;
+    const uint64_t held=state.held_keys|state.socd_pressed;
     volatile uint8_t *ledger=RAM(STOCK_KEYBOARD_LEDGER);
     const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t kept=0;
@@ -696,8 +697,8 @@ void board_fn_release_cleanup(void) {
     store8(KEYBOARD_REPORT_FLAGS+0x24u,0);
     store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)|0x1cu);
     irq_unlock(saved);
-    /* Preserve native cancellation of unrelated pending special actions.
-     * Only a locked ordinary key keeps its per-key processing state. */
+    /* Cancel unrelated special actions as before. Preserve record state
+     * for tracked ordinary and SOCD keys until their native release. */
     unsigned key=0;
     for(unsigned row=0;row<6;row++) {
         const unsigned slots=row?row_lengths[row-1]:0;
@@ -717,12 +718,26 @@ void board_fn_release_cleanup(void) {
 uint32_t board_key_action(uintptr_t address,uint32_t action) {
     if(!state.initialized)return action;
     uint64_t blocked=keyboard_suppression();
-    if(!blocked&&!state.held_keys&&!state.fn_tracking&&(action<0xf100u||action>0xf103u))return action;
+    if(!blocked&&!state.held_keys&&!state.socd_pressed&&!state.fn_tracking&&(action<0xf100u||action>0xf103u))return action;
     const uint8_t key=state.key_context;
     if(key>=64)return action;
     const uint64_t bit=UINT64_C(1)<<key;
     const uint8_t event=load8(address+9);
     if((state.held_keys&bit)&&(!(blocked&bit)||event==11u))return state.held_action[key];
+    if(state.socd_pressed&bit) {
+        /* Fn uses the generic lookup instead of Main's advanced table.
+         * End an existing SOCD action through its original handler without
+         * treating the current layer mapping as a second action. */
+        if(event==11u) {
+            const unsigned offset=(unsigned)(address-RECORD_BASE);
+            const unsigned row=offset/STOCK_RECORD_ROW_STRIDE;
+            const unsigned col=(offset%STOCK_RECORD_ROW_STRIDE)/STOCK_RECORD_COLUMN_STRIDE;
+            const uintptr_t settings=STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+
+                                     col*STOCK_ADVANCED_COLUMN_STRIDE;
+            board_socd_hook(address,settings,(row+1u)*(col+1u));
+        }
+        return 0;
+    }
     /* Leave scanner history intact, but do not dispatch a controller-only
      * source's packed Fn/media/mouse/macro action through the generic path. */
     if(blocked&bit) { state.fn_origin[key]=0;return 0; }

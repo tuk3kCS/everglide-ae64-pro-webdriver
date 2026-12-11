@@ -50,7 +50,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /Development builds|v0\.11/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.1"]);
+  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.2"]);
   for (const entry of releases) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), entry.id);

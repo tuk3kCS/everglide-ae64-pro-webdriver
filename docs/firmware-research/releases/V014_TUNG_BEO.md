@@ -59,3 +59,11 @@ The factory mode-6 handler at `0x80025EBA` could reassert the earlier key only w
 Boot and NKRO regressions cover the A/D sequence in both orders, releasing the losing key first, stale partner events, logical Rapid Trigger release, duplicate output owners, controller suppression and reset. The full firmware and sanitizer suites passed. Physical testing remains pending.
 
 The image is 149,912 bytes and uses 3,280 bytes of the existing custom RAM reservation. SHA-256 is `22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7`. [Hotfix image](../../../firmware/AE64-Pro-v0.14.1-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.1/verification.json)
+
+## v0.14.2 SOCD continuity across Fn
+
+v0.14.1 tracked the keys participating in Last Override SOCD, but its Fn-release cleanup cleared those participants and dropped their entries from the working keyboard ledger. This reproduced the reported loss of W when W/S was configured as a SOCD pair and the user tapped Fn.
+
+v0.14.2 retains active Last Override SOCD owners alongside ordinary keyboard owners during Fn cleanup. The native Main-layer SOCD path is unchanged. If Fn selects the generic key path while an existing SOCD key is still down, that path keeps the original action alive and routes its native logical release to the Last Override handler. Thus, releasing the winning direction while Fn is held can still restore the other direction if its logical latch is down. New presses continue to use the native layer selection. No new firmware patch site was needed.
+
+The combined boot and NKRO tests reproduce the v0.14.1 failure and verify W/S throughout Fn transitions, including the original Fn1/F1 chord and releasing a SOCD direction while Fn remains held. The image is 150,104 bytes. Custom RAM use is 3,280 bytes. SHA-256 is `2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964`. Physical validation remains pending. [Hotfix image](../../../firmware/AE64-Pro-v0.14.2-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.2/verification.json)

@@ -6,6 +6,7 @@ const repository = path.resolve(__dirname, ".."), directory = path.join(reposito
 const retiredImages = new Set([
   "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
   "AE64-Pro-v0.14-Tung-beo.bin",
+  "AE64-Pro-v0.14.1-Tung-beo.bin",
 ]);
 const releaseDetails = {
   "AE64-Pro-v0.13-reliability.bin": {
@@ -17,14 +18,14 @@ const releaseDetails = {
     description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
     changelog: ["Uses the native keyboard ledger to reconcile missed releases.", "Adds bounded XInput recovery and diagnostics."],
   },
-  "AE64-Pro-v0.14.1-Tung-beo.bin": {
-    name: "v0.14.1-Tung-beo",
-    version: "0.14.1",
-    customFirmware: "0.14.1.0",
-    sha256: "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7",
+  "AE64-Pro-v0.14.2-Tung-beo.bin": {
+    name: "v0.14.2-Tung-beo",
+    version: "0.14.2",
+    customFirmware: "0.14.2.0",
+    sha256: "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964",
     date: "2026-12-10",
     description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
-    changelog: ["Last Override SOCD restores the earlier direction when the winning key is released and its partner is still held.", "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
+    changelog: ["Held Last Override SOCD keys keep their output when an Fn layer is released.", "Last Override SOCD restores the earlier direction when the winning key is released and its partner is still held.", "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
   },
 };
 function list(dir) {

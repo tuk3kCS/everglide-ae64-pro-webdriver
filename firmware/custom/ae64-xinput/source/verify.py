@@ -165,7 +165,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12, v0.13, and v0.14.1. Archived v0.13.b still requires manual selection.',
+                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12, v0.13, and v0.14.2. Archived v0.13.b still requires manual selection.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

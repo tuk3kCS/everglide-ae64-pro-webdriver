@@ -140,12 +140,12 @@ async function main() {
   await fullBankResult.transport.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.1"]);
+  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.2"]);
   const originalRelease = releases.find((entry) => entry.version === "0.13");
   equal(originalRelease.sha256, F.RELEASED_V013.sha256);
-  const hotfixRelease = releases.find((entry) => entry.version === "0.14.1");
-  equal(hotfixRelease.name, "v0.14.1-Tung-beo");
-  equal(hotfixRelease.customFirmware, "0.14.1.0");
+  const hotfixRelease = releases.find((entry) => entry.version === "0.14.2");
+  equal(hotfixRelease.name, "v0.14.2-Tung-beo");
+  equal(hotfixRelease.customFirmware, "0.14.2.0");
   for (const release of releases) {
     const image = fs.readFileSync(path.join(root, "firmware", release.file));
     const keyboard = new Keyboard(), flash = await updater(keyboard);
@@ -249,6 +249,7 @@ async function main() {
   equal(deployedCatalog.development, undefined);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14-Tung-beo.bin")), false);
+  equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of catalog.firmwares) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
   const fixture = path.join(destination, "catalog-fixture");
   const privateCaptures = path.join(fixture, "stock firmware");
@@ -259,6 +260,7 @@ async function main() {
   fs.writeFileSync(path.join(fixture, "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin"), "retired image");
   const { list } = require("../../scripts/build-firmware-catalog.cjs");
   fs.writeFileSync(path.join(fixture, "AE64-Pro-v0.14-Tung-beo.bin"), "retired image");
+  fs.writeFileSync(path.join(fixture, "AE64-Pro-v0.14.1-Tung-beo.bin"), "retired image");
   equal(list(fixture), [packaged], "The catalog skips private readbacks and retired images.");
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });

@@ -5,8 +5,8 @@
 #include "stock_runtime_abi.h"
 
 enum {
-    W_KEY=16, A_KEY=29, SHIFT_KEY=41, ONE_KEY=1, AUX_KEY=17, ALIAS_KEY=32,
-    FN1_KEY=60, FN2_KEY=61, FN3_KEY=62, W_USAGE=0x1a, A_USAGE=4, F1_USAGE=0x3a,
+    W_KEY=16, A_KEY=29, S_KEY=30, SHIFT_KEY=41, ONE_KEY=1, AUX_KEY=17, ALIAS_KEY=32,
+    FN1_KEY=60, FN2_KEY=61, FN3_KEY=62, W_USAGE=0x1a, S_USAGE=0x16, A_USAGE=4, F1_USAGE=0x3a,
     F2_USAGE=0x3b, SHIFT_USAGE=0xe1, B_USAGE=5, C_USAGE=6,
     BOOT_REPORT=KEYBOARD_REPORT_FLAGS+1, NKRO_REPORT=KEYBOARD_REPORT_FLAGS+9,
     KEY_EVENT_DOWN=1, KEY_EVENT_HELD=2, KEY_EVENT_UP=11, NATIVE_MACRO_OWNER=240
@@ -583,6 +583,138 @@ static void socd_last_override(bool boot) {
     CHECK(native_socd_delegations==0);
 }
 
+/* Native Main dispatch prefers the advanced record. The same physical key
+ * reaches the generic layer lookup while a momentary Fn layer is active. */
+static void dispatch_socd_or_layer(void) {
+    board_key_context(rec(active_key));
+    if(ram[STOCK_FN_ACTIVE_LAYER]==0&&
+       ram[socd_settings(active_key)+STOCK_ADVANCED_TYPE]==STOCK_ADVANCED_SOCD&&
+       !board_key_has_lock()) {
+        dispatch_socd();
+    } else {
+        native_key_process_model();
+    }
+}
+
+static void setup_socd_fn(bool boot,uint8_t mode,bool xbox) {
+    setup_layer_fixture(boot,mode,xbox);
+    write_socd_member(W_KEY,S_KEY,W_USAGE,S_USAGE);
+    write_socd_member(S_KEY,W_KEY,S_USAGE,W_USAGE);
+    /* Use different Fn actions so a generic dispatch cannot accidentally
+     * release the correct SOCD usage by looking up the current mapping. */
+    layers[1][W_KEY]=B_USAGE;
+    layers[1][S_KEY]=C_USAGE;
+    layers[2][W_KEY]=0;
+    layers[3][S_KEY]=0;
+    process_model=dispatch_socd_or_layer;
+    socd_model=count_native_socd;
+    native_socd_delegations=0;
+}
+
+static void socd_held_across_fn(bool boot) {
+    setup_socd_fn(boot,GP_OFF,true);
+    press_w();
+    key_edge(FN1_KEY,true);
+    key_edge(ONE_KEY,true);
+    CHECK(host_has(W_USAGE)&&host_has(F1_USAGE)&&!host_has(B_USAGE));
+    key_edge(ONE_KEY,false);
+    key_edge(FN1_KEY,false);
+    CHECK(host_has(W_USAGE)&&!host_has(F1_USAGE)&&!host_has(S_USAGE));
+    for(unsigned layer=0;layer<3;layer++) {
+        const unsigned fn=FN1_KEY+layer;
+        key_edge(fn,true);
+        CHECK(ram[STOCK_FN_ACTIVE_LAYER]==layer+1&&host_has(W_USAGE));
+        edge_at_depth(W_KEY,KEY_EVENT_HELD,true,2500);
+        key_edge(fn,false);
+        CHECK(ram[STOCK_FN_ACTIVE_LAYER]==0&&host_has(W_USAGE));
+    }
+    CHECK(premature_w_frames==0&&native_w_appends==1&&native_socd_delegations==0);
+    release_w();
+    CHECK(!host_has(S_USAGE)&&ledger_count()==0);
+
+    /* The earlier member still participates even though only the current
+     * winner appears in the native working ledger during Fn cleanup. */
+    setup_socd_fn(boot,GP_OFF,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    key_edge(FN1_KEY,true);
+    key_edge(FN1_KEY,false);
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE)&&ledger_count()==1);
+    key_edge(S_KEY,false);
+    CHECK(host_has(W_USAGE)&&!host_has(S_USAGE)&&native_w_appends==2);
+    key_edge(W_KEY,false);
+    CHECK(ledger_count()==0);
+}
+
+static void socd_release_during_fn(bool boot) {
+    setup_socd_fn(boot,GP_OFF,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE));
+    key_edge(FN1_KEY,true);
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE));
+    ram[rec(W_KEY)+9]=0; /* W's useful history is its native logical latch. */
+    const unsigned before=report_count;
+    edge_at_depth(S_KEY,KEY_EVENT_UP,false,2500);
+    CHECK(host_has(W_USAGE)&&!host_has(S_USAGE)&&!host_has(C_USAGE));
+    CHECK(report_count==before+1);
+    expect_w=true;
+    key_edge(S_KEY,true); /* A new press on Fn1 uses its current binding. */
+    CHECK(host_has(W_USAGE)&&host_has(C_USAGE)&&!host_has(S_USAGE));
+    key_edge(S_KEY,false);
+    CHECK(host_has(W_USAGE)&&!host_has(C_USAGE));
+    CHECK(premature_w_frames==0);
+    release_w(); /* A logical release terminates the old SOCD action on Fn. */
+    CHECK(!host_has(B_USAGE)&&ledger_count()==0);
+    key_edge(W_KEY,true);
+    CHECK(!host_has(W_USAGE)&&host_has(B_USAGE));
+    key_edge(FN1_KEY,false);
+    CHECK(host_has(B_USAGE)&&!host_has(W_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(ledger_count()==0);
+
+    setup_socd_fn(boot,GP_MIXED,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    key_edge(FN2_KEY,true);
+    key_edge(W_KEY,false); /* Release the nonwinning SOCD source on Fn. */
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE)&&ledger_count()==1);
+    key_edge(FN2_KEY,false);
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE));
+    key_edge(S_KEY,false);
+    CHECK(!host_has(W_USAGE)&&!host_has(S_USAGE)&&ledger_count()==0);
+}
+
+static void socd_fn_policy_and_reset(bool boot) {
+    setup_socd_fn(boot,GP_CONTROLLER_ONLY,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    key_edge(FN1_KEY,true);
+    key_edge(S_KEY,false);
+    key_edge(FN1_KEY,false);
+    CHECK(!host_has(W_USAGE)&&!host_has(S_USAGE)&&ledger_count()==0);
+    key_edge(W_KEY,false);
+
+    setup_socd_fn(boot,GP_CONTROLLER_ONLY,false);
+    press_w(); /* A keyboard-only persona does not consume mapped W. */
+    key_edge(FN3_KEY,true);
+    key_edge(FN3_KEY,false);
+    CHECK(host_has(W_USAGE)&&!host_has(S_USAGE)&&premature_w_frames==0);
+    release_w();
+
+    setup_socd_fn(boot,GP_OFF,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    key_edge(FN1_KEY,true);
+    board_keyboard_reset_hook();
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+    queue_report();
+    key_edge(S_KEY,false); /* A pre-reset partner must not be resurrected. */
+    key_edge(FN1_KEY,false);
+    CHECK(!host_has(W_USAGE)&&!host_has(S_USAGE)&&ledger_count()==0);
+    key_edge(W_KEY,false);
+}
+
 int main(void) {
     for(unsigned boot=0;boot<2;boot++) {
         apex_sequence(boot!=0,true,false,false);
@@ -594,7 +726,10 @@ int main(void) {
         main_advanced_and_macros(boot!=0);
         modes_and_lifecycle(boot!=0);
         socd_last_override(boot!=0);
+        socd_held_across_fn(boot!=0);
+        socd_release_during_fn(boot!=0);
+        socd_fn_policy_and_reset(boot!=0);
     }
-    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, and Last Override A/D handoff in both directions. No hardware accessed.\n",checks);
+    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, Last Override A/D handoff in both directions, and W/S continuity across Fn. No hardware accessed.\n",checks);
     return 0;
 }
