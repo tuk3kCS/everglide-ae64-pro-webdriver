@@ -35,7 +35,7 @@ async function main() {
     getPerformance: async (position) => { queried.push([position.row, position.col]); return { axisRangeMax: 3310, calibrate: 1 }; },
   };
   const commands = [];
-  function storageTransport({ diagnostics, payload = [1, 0], status = 0 }) {
+  function diagnosticTransport({ diagnostics, payload = [1, 0], status = 0, opcode = Protocol.CMD.STORAGE_STATUS }) {
     return { raw: async (command) => {
       commands.push(command[1]);
       if (command[1] === Protocol.CMD.INFO) {
@@ -43,7 +43,7 @@ async function main() {
         if (diagnostics) reply[14] |= 64;
         return reply;
       }
-      assert.equal(command[1], 0x2e);
+      assert.equal(command[1], opcode);
       assert.equal(command[9], 0);
       const reply = command.slice();
       reply[8] = status;reply[9] = payload.length;reply.set(payload, 10);
@@ -51,12 +51,47 @@ async function main() {
     } };
   }
   equal(await Protocol.readStorageStatus(unsupported), null);
-  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: false })), null);
+  equal(await Protocol.readStorageStatus(diagnosticTransport({ diagnostics: false })), null);
   equal(commands.splice(0), [Protocol.CMD.INFO]);
-  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: true })), { schema: 1, available: false });
+  equal(await Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true })), { schema: 1, available: false });
   equal(commands.splice(0), [Protocol.CMD.INFO, 0x2e]);
-  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: true, status: 1 })), null);
-  await assert.rejects(Protocol.readStorageStatus(storageTransport({ diagnostics: true, payload: [1, 1] })), /Unsupported transactional storage status reply/);checks++;
+  equal(await Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true, status: 1 })), null);
+  await assert.rejects(Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true, payload: [1, 1] })), /Unsupported transactional storage status reply/);checks++;
+  commands.length = 0;
+  const runtimePayload = new Uint8Array(54);
+  runtimePayload.set([1, 255, 2, 5, 0, 255]);
+  const runtimeView = makeView(runtimePayload);
+  for (const [offset, value] of [[6, 1], [20, 65535], [42, 8001], [44, 4195]])
+    runtimeView.setUint16(offset, value, true);
+  for (const [offset, value] of [[8, 91], [12, 14], [16, 3], [22, 0x98b00], [26, 101], [30, 132],
+      [34, 7], [38, 9], [46, 0xf1234567], [50, 112]])
+    runtimeView.setUint32(offset, value, true);
+  const runtimeTransport = (options = {}) => diagnosticTransport({
+    diagnostics: true, opcode: Protocol.CMD.RUNTIME_DIAGNOSTICS, payload: runtimePayload, ...options,
+  });
+  equal(await Protocol.readRuntimeDiagnostics(unsupported), null);
+  equal(await Protocol.readRuntimeDiagnostics(runtimeTransport({ diagnostics: false })), null);
+  equal(commands.splice(0), [Protocol.CMD.INFO]);
+  equal(await Protocol.readRuntimeDiagnostics(runtimeTransport({ status: 1 })), null);
+  equal(commands.splice(0), [Protocol.CMD.INFO, 0x2f]);
+  equal(await Protocol.readRuntimeDiagnostics(runtimeTransport()), {
+    schema: 1, queues: { boot: { depth: 2, highWater: 5 }, nkro: null },
+    reconciliation: { periodic: 91, priority: 14, deferred: 3 },
+    timing: { maxScanMs: 1, maxSchedulerMs: 65535 }, minSampledSp: 0x98b00,
+    writeSubmissions: { boot: 101, nkro: 132 }, writeRejections: { boot: 7, nkro: 9 },
+    heap: { peakAccountedBytes: 8001, minimumUnaccountedBytes: 4195 },
+    fullLengthCompletions: { boot: 0xf1234567, nkro: 112 },
+  });
+  runtimePayload[1] = 0;
+  equal(await Protocol.readRuntimeDiagnostics(runtimeTransport()), {
+    schema: 1, queues: null, reconciliation: null, timing: null, minSampledSp: null,
+    writeSubmissions: null, writeRejections: null, heap: null, fullLengthCompletions: null,
+  });
+  runtimePayload[1] = 1;runtimePayload[2] = 6;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), /Invalid runtime diagnostics queue/);checks++;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport({ payload: runtimePayload.slice(0, 52) })), /Invalid runtime diagnostics reply/);checks++;
+  runtimePayload[0] = 2;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), /Invalid runtime diagnostics reply/);checks++;
   const older = { raw: async (request) => { const reply = await limitedTransport.raw(request); reply[14] &= ~32; return reply; } };
   equal((await Protocol.probe(older)).curvePoints, false);
   await assert.rejects(Protocol.reportTuning(older), Protocol.UnsupportedFirmwareError); checks++;

@@ -1,6 +1,7 @@
 /* Normal keyboard held-list regression; synthetic RAM only. SPDX-License-Identifier: MIT */
 #define AE64_ROLLOVER_ENTRY rollover_tests
 #include "test_rollover.c"
+#include "stock_runtime_abi.h"
 static bool keyboard_held[64];
 static int repeat_key;
 static unsigned keyboard_frames;
@@ -112,7 +113,14 @@ static void mode_passthrough(void) {
 static bool host_held[64],queued_held[64];
 static unsigned host_frames,drop_packets;
 static uint8_t host_modifiers,queued_modifiers;
-static bool host_a_usage,queued_a_usage;
+static bool host_a_usage,queued_a_usage,cleared_scratch;
+static void keyboard_compose(void) {
+    CHECK(ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]==0xffu);
+    const bool boot=(ram[0x8d2d5]&1)!=0;
+    ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]=boot?0u:3u;
+    cleared_scratch=false;
+    ram[KEYBOARD_REPORT_FLAGS]|=3u; /* Both native empty-state latches may wake. */
+}
 static void keyboard_send(void) {
     if(!(ram[0x8081c]&3))return;
     bool boot=(ram[0x8d2d5]&1)!=0;
@@ -132,13 +140,19 @@ static void keyboard_send(void) {
         queued_modifiers=modifiers;queued_a_usage=a_usage;
     }
     if(drop_packets){drop_packets--;return;}
-    host_modifiers=modifiers;host_a_usage=a_usage;
-    memcpy(host_held,keyboard_held,sizeof(host_held));host_frames++;
+    host_modifiers=cleared_scratch?0:modifiers;host_a_usage=!cleared_scratch&&a_usage;
+    if(cleared_scratch)memset(host_held,0,sizeof(host_held));
+    else memcpy(host_held,keyboard_held,sizeof(host_held));
+    host_frames++;
 }
 static void setup_keyboard_reports(bool boot) {
-    setup_keyboard();schedule_model=keyboard_send;memset(host_held,0,sizeof(host_held));host_frames=0;
+    setup_keyboard();schedule_model=keyboard_send;compose_model=keyboard_compose;
+    cleared_scratch=false;memset(host_held,0,sizeof(host_held));host_frames=0;
     ram[0x8d2d5]=(uint8_t)boot;
     ram[0x8d2d1]=2; /* Native schedule active. */
+    ram[0x8d280]=ram[0x8d281]=1;
+    ram[0x8d226]=ram[0x8d21e]=8;
+    keyboard_write_status=0;
     drop_packets=0;host_modifiers=0;host_a_usage=false;
 }
 static void keyboard_schedule_at(uint32_t tick) {
@@ -246,11 +260,10 @@ static void dropped_release_transport_gates(void) {
         keyboard_schedule_at(400);CHECK(host_frames==3);
 
         /* Keep the same cadence as the native millisecond counter wraps. */
-        keyboard_schedule_at(UINT32_MAX-10u);
+        keyboard_schedule_at(UINT32_MAX-10u);CHECK(host_frames==4);
         switch_mode(GP_MIXED);
         drop_native_release(29);
-        keyboard_schedule_at(UINT32_MAX-10u);CHECK(host_frames==4 && !host_held[29]);
-        drop_native_release(29);
+        keyboard_schedule_at(UINT32_MAX-10u);CHECK(host_frames==4 && host_held[29]);
         keyboard_schedule_at(38);CHECK(host_frames==4 && host_held[29]);
         keyboard_schedule_at(39);CHECK(host_frames==5 && !host_held[29]);
     }
@@ -322,6 +335,9 @@ static void consecutive_losses_preserve_modifier_ownership(void) {
         switch_mode(GP_CONTROLLER_ONLY);
         sync_keyboard();
         CHECK(ledger_count()==2&&!keyboard_held[29]&&keyboard_held[41]&&keyboard_held[54]);
+        /* Native composer runs before the scheduler. The fixture's
+         * sync_keyboard() already rebuilt the current report state. */
+        ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
         /* Switching to an unbound profile here removes gamepad suppression.
          * The pending keyboard delivery still needs reconciliation. */
         memset(profile_flash[1],0xff,sizeof(profile_flash[1]));
@@ -355,10 +371,123 @@ static void consecutive_losses_preserve_modifier_ownership(void) {
         CHECK(host_frames==before+2&&!host_held[41]&&host_held[54]&&host_modifiers==(1u<<5));
     }
 }
+static uint32_t runtime_u32(unsigned offset) {
+    const uint8_t *p=last_reply+10u+offset;
+    return p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+static void runtime_read(void) {
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    memset(q,0,64);q[0]=0x10;q[1]=0x2f;q[2]=1;memcpy(q+4,"AGP1",4);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==54&&last_reply[10]==1);
+}
+
+static void idle_lost_release_reconciliation(void) {
+    for(unsigned boot=0;boot<2;boot++) {
+        setup_keyboard_reports(boot!=0);switch_mode(GP_OFF);
+        keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+        CHECK(host_frames==3);
+        keyboard_schedule_at(200);
+        drop_native_release(29);
+        keyboard_schedule_at(399);CHECK(host_held[29]&&host_frames==3);
+
+        const uintptr_t ring=boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING;
+        const uint32_t own=1u<<(boot?17u:18u);
+        ram[ring]=1;
+        keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+        ram[ring+1]=ram[ring];
+        ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+        keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+        ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
+        ram[KEYBOARD_ENDPOINT_READY+(boot?0u:1u)]=0;
+        keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+        ram[KEYBOARD_ENDPOINT_READY+(boot?0u:1u)]=1;
+        const unsigned fences[]={USB_PRIME,USB_FLUSH,USB_ENDPOINT_STATUS,USB_COMPLETE};
+        for(unsigned i=0;i<4;i++) {
+            usb_registers[fences[i]/4u]=own;
+            keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+            CHECK(usb_registers[fences[i]/4u]==own);
+            usb_registers[fences[i]/4u]=0;
+        }
+        drop_packets=1;
+        keyboard_schedule_at(400);CHECK(!drop_packets&&host_held[29]&&host_frames==3);
+        keyboard_schedule_at(649);CHECK(host_held[29]&&host_frames==3);
+        /* Equal-ledger native composition can have cleared its scratch
+         * before returning. The retry must rebuild held unrelated owners. */
+        cleared_scratch=true;
+        keyboard_schedule_at(650);
+        CHECK(!host_held[29]&&host_held[41]&&host_frames==4);
+        runtime_read();
+        CHECK(last_reply[11]==0xb7u);
+        CHECK(last_reply[13u+(boot?0u:2u)]==1u);
+        CHECK(runtime_u32(8)==2&&runtime_u32(12)==3&&runtime_u32(16)==7);
+    }
+}
+
+static void switch_protocol_during_compose(void) {
+    keyboard_compose();
+    ram[0x8d2d5]^=1u;
+}
+static void refresh_during_protocol_switch(void) {
+    setup_keyboard_reports(false);switch_mode(GP_OFF);
+    keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+    compose_model=switch_protocol_during_compose;
+    ram[KEYBOARD_REPORT_FLAGS]=0x18;
+    keyboard_schedule_at(400);
+    CHECK(host_frames==3&&ram[KEYBOARD_REPORT_FLAGS]==0x18);
+    CHECK(ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]==0xffu&&ram[STOCK_KEYBOARD_LEDGER_DIRTY]);
+    /* The regular input task composes any new logical state before our next hook. */
+    compose_model=keyboard_compose;ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
+    keyboard_schedule_at(401);
+    CHECK(host_frames==4&&ram[KEYBOARD_REPORT_FLAGS]==0x18);
+}
+static void fake_scan_latency(void) { now+=3u; }
+static void fake_schedule_latency(void) { now+=2u; }
+static void diagnostic_stage_observations(void) {
+    setup_keyboard_reports(false);switch_mode(GP_OFF);
+    keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+    const uint8_t bytes[17]={1};
+    CHECK(board_keyboard_write(0,0x81,bytes,8)==0);
+    CHECK(board_keyboard_write(0,0x82,bytes,17)==0);
+    CHECK(board_keyboard_write(0,0x82,bytes,3)==0);
+    keyboard_write_status=-2;
+    CHECK(board_keyboard_write(0,0x82,bytes,17)==-2);
+    keyboard_write_status=0;
+    keyboard_schedule_at(199);CHECK(host_frames==3);
+    keyboard_schedule_at(200);CHECK(host_frames==4); /* Rejection rearms the fast policy. */
+    board_keyboard_complete(0,0x81,8);
+    board_keyboard_complete(0,0x82,17);
+    board_keyboard_complete(0,0x82,3); /* Consumer or mouse completion. */
+    board_keyboard_complete(0,0x82,16); /* Short completion. */
+    board_keyboard_complete(2,0x81,8);
+    CHECK(keyboard_completion_calls==5&&keyboard_completion_bus==2&&
+          keyboard_completion_endpoint==0x81&&keyboard_completion_length==8);
+    scan_model=fake_scan_latency;
+    now=UINT32_MAX-1u;
+    board_scan_hook();
+    schedule_model=fake_schedule_latency;
+    board_schedule_hook();
+    runtime_read();
+    CHECK(last_reply[16]==3&&last_reply[17]==0&&last_reply[30]==2&&last_reply[31]==0&&runtime_u32(22)==0);
+    CHECK(runtime_u32(26)==1&&runtime_u32(30)==1&&runtime_u32(34)==0&&runtime_u32(38)==1);
+    CHECK(runtime_u32(46)==1&&runtime_u32(50)==1);
+
+    const uint32_t heap=STOCK_HEAP_CONTROL,capacity=STOCK_HEAP_CAPACITY,used=804,peak=902;
+    memcpy(ram+STOCK_HEAP_MANAGER,&heap,4);
+    memcpy(ram+heap+0x24,&capacity,4);memcpy(ram+heap+0x28,&used,4);memcpy(ram+heap+0x2c,&peak,4);
+    runtime_read();
+    CHECK(last_reply[11]==0xf7u);
+    CHECK(runtime_u32(42)==(peak|((capacity-peak)<<16)));
+    memcpy(ram+heap+0x2c,&used,4);
+    memcpy(ram+heap+0x28,&peak,4); /* Reject inconsistent allocator accounting. */
+    runtime_read();
+    CHECK(last_reply[11]==0xb7u&&runtime_u32(42)==0);
+}
 int main(void) {
     existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();lost_release_reconciliation();
     dropped_release_mode_transitions();dropped_release_mapping_and_profile();dropped_release_transport_gates();
     dropped_release_around_resume();dropped_release_around_persona();consecutive_losses_preserve_modifier_ownership();
-    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, and wrap; %u checks.\n",checks);
+    idle_lost_release_reconciliation();refresh_during_protocol_switch();diagnostic_stage_observations();
+    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, wrap, post-budget reconciliation and runtime diagnostics; %u checks.\n",checks);
     return 0;
 }

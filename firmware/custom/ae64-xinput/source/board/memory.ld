@@ -16,7 +16,7 @@ SECTIONS {
                .text.board_key_press_action .text.board_key_release_trampoline
                .text.board_key_dispatch_trampoline .text.board_fn_release_trampoline
                .text.board_native_socd_release .text.board_advanced_config_copy
-               .text.board_keyboard_reset_hook .text.board_socd_hook
+               .text.board_keyboard_write .text.board_keyboard_complete .text.board_keyboard_reset_hook .text.board_socd_hook
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
                .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook))
@@ -43,6 +43,7 @@ stock_keyboard_press_continue = 0x800256F2;
 stock_keyboard_release_continue = 0x8002584E;
 stock_advanced_key_continue = 0x80026B2C;
 stock_schedule = 0x800263F4;
+stock_keyboard_compose = 0x80025994;
 stock_save3 = 0x80024C0E;
 stock_save12 = 0x80024BDE;
 stock_dispatch_continue = 0x8002E77A;
@@ -53,6 +54,7 @@ stock_add_endpoint = 0x800314CA;
 stock_usb_initialize = 0x800315DE;
 stock_usb_event = 0x8002F888;
 stock_write = 0x800302E4;
+stock_keyboard_complete = 0x8002F9B8;
 stock_read = 0x8003033E;
 stock_vendor_reply = 0x8002E4D8;
 /* GPTMR1: reload is clock_frequency/1000, ISR increments 0x8D2F4. */

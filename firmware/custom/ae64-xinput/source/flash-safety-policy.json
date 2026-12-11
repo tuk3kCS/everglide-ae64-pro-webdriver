@@ -4,6 +4,28 @@
   "baseline_sha256": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
   "patches": [
     {
+      "offset": "0x1bc04",
+      "stock": "b8f90280",
+      "pointer": "board_keyboard_complete"
+    },
+    {
+      "offset": "0x1bc0c",
+      "stock": "b8f90280",
+      "pointer": "board_keyboard_complete"
+    },
+    {
+      "offset": "0xeb36",
+      "stock": "ef00e07a",
+      "jal": "board_keyboard_write",
+      "rd": 1
+    },
+    {
+      "offset": "0xeb5c",
+      "stock": "ef008078",
+      "jal": "board_keyboard_write",
+      "rd": 1
+    },
+    {
       "offset": "0x4f1e",
       "stock": "eff0df95",
       "jal": "board_native_socd_release",

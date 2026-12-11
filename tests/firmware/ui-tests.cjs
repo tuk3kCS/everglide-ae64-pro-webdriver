@@ -31,7 +31,7 @@ const context = {
   },
 };
 context.window = context;vm.createContext(context);
-for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
+for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/runtime-diagnostics.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
 async function main() {
   await vm.runInContext("loadFirmwareCatalog()", context);
   assert.equal(starts.length, 0);assert.equal(fetches[0], "https://example.test/keyboard-driver/firmware/catalog.json");
@@ -169,6 +169,39 @@ async function main() {
   storageResult = null;
   await vm.runInContext("readStorageStatus()", context);
   assert.match(node("#storageStatus").textContent, /does not report transactional storage status/);
-  console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut and subpath URLs. No hardware accessed.");
+  let runtimeResult = {
+    schema: 1, queues: { boot: { depth: 2, highWater: 4 }, nkro: null },
+    reconciliation: { periodic: 9, priority: 3, deferred: 6 },
+    timing: { maxScanMs: 0, maxSchedulerMs: 65535 }, minSampledSp: 0x98b00,
+    writeSubmissions: { boot: 29, nkro: 17 }, writeRejections: { boot: 1, nkro: 2 },
+    heap: { peakAccountedBytes: 8000, minimumUnaccountedBytes: 4196 },
+    fullLengthCompletions: { boot: 21, nkro: null },
+  };
+  let runtimeReads = 0;
+  context.AE64GamepadProtocol.readRuntimeDiagnostics = async (connection) => {
+    assert.equal(connection, context.state.transport);runtimeReads++;return runtimeResult;
+  };
+  delete context.state.hardware.info.customFirmware;
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(runtimeReads, 0, "Factory device does not receive custom runtime diagnostics requests.");
+  context.state.hardware.info.customFirmware = "0.14.4.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(runtimeReads, 1);
+  const output = node("#runtimeDiagnostics");
+  assert.match(output.textContent, /Boot queue — 2 queued, 4 maximum observed/);
+  assert.match(output.textContent, /NKRO queue — unavailable/);
+  assert.match(output.textContent, /Accepted boot write submissions — 29/);
+  assert.match(output.textContent, /Rejected NKRO write submissions — 2/);
+  assert.match(output.textContent, /0 \/ ≥65535 ms \(1 ms resolution\)/);
+  assert.match(output.textContent, /Full-length boot completion events — 21/);
+  assert.match(output.textContent, /Full-length NKRO completion events — unavailable/);
+  assert.match(output.textContent, /They carry no report identity/);
+  assert.match(output.textContent, /Minimum sampled task stack pointer — 0x98b00/);
+  assert.match(output.textContent, /Native allocator minimum unaccounted capacity — 4196 bytes/);
+  assert.match(output.textContent, /Per-report delivery, dropped reports, transfer errors, and transfer duration — unavailable/);
+  runtimeResult = null;
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.match(output.textContent, /unavailable on this firmware/);
+  console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed.");
 }
 main().catch((e) => { console.error(e);process.exitCode = 1; });

@@ -10,6 +10,7 @@
 #include "ae64_rgb565.h"
 
 #define KEYBOARD_REFRESH_MS 50u
+#define KEYBOARD_IDLE_REFRESH_MS 250u
 #define KEYBOARD_RECONCILE_ATTEMPTS 3u
 #define XUSB_IN 0x85u
 #define XUSB_OUT 0x05u
@@ -22,7 +23,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 3u /* v0.14.3 */
+#define CUSTOM_PATCH 4u /* v0.14.4 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -72,6 +73,11 @@ struct board_state {
     /* HPM endpoint storage remains live through asynchronous completion. */
     _Alignas(64) uint8_t out[64];
     uint32_t last_submit,last_keyboard_refresh,physical_generation;
+    uint32_t keyboard_idle_refreshes,keyboard_fast_refreshes,keyboard_deferred;
+    uint32_t min_task_sp;
+    uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2];
+    uint16_t max_scan_ms,max_schedule_ms;
+    uint8_t keyboard_queue[2],keyboard_queue_peak[2];
     uintptr_t usb_base;
     uint32_t usb_revision,usb_saved_revision,usb_requested_at,usb_phase_at,usb_interrupt_mask;
     uint32_t usb_startup_at;
@@ -244,6 +250,7 @@ static void usb_switch_tick(uint32_t now) {
     }
 }
 static void usb_put32(uint8_t *p,uint32_t v) { for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i)); }
+static void usb_put16(uint8_t *p,uint16_t v) { p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8); }
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24; }
 static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
     if(q[0]!=0x10 || (q[1]!=0x26 && q[1]!=0x27) ||
@@ -286,11 +293,43 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+    if(q[1]==0x2f) {
+        r[9]=54;
+        p[1]=0xb7u|(state.min_task_sp?8u:0u);
+        for(unsigned i=0;i<2;i++) {
+            p[2u+2u*i]=state.keyboard_queue[i];
+            p[3u+2u*i]=state.keyboard_queue[i]==0xffu?0xffu:state.keyboard_queue_peak[i];
+        }
+        usb_put32(p+8,state.keyboard_idle_refreshes);
+        usb_put32(p+12,state.keyboard_fast_refreshes);
+        usb_put32(p+16,state.keyboard_deferred);
+        usb_put16(p+6,state.max_scan_ms);
+        usb_put16(p+20,state.max_schedule_ms);
+        usb_put32(p+22,state.min_task_sp);
+        usb_put32(p+26,state.keyboard_writes[0]);
+        usb_put32(p+30,state.keyboard_writes[1]);
+        usb_put32(p+34,state.keyboard_write_rejections[0]);
+        usb_put32(p+38,state.keyboard_write_rejections[1]);
+        usb_put32(p+46,state.keyboard_completions[0]);
+        usb_put32(p+50,state.keyboard_completions[1]);
+        if(load32(STOCK_HEAP_MANAGER)==STOCK_HEAP_CONTROL&&
+           load32(STOCK_HEAP_CONTROL+0x24u)==STOCK_HEAP_CAPACITY) {
+            const uint32_t used=load32(STOCK_HEAP_CONTROL+0x28u);
+            const uint32_t peak=load32(STOCK_HEAP_CONTROL+0x2cu);
+            if(used<=peak&&peak<=STOCK_HEAP_CAPACITY) {
+                const uint16_t minimum=(uint16_t)(STOCK_HEAP_CAPACITY-peak);
+                p[1]|=0x40u;
+                usb_put16(p+42,(uint16_t)peak);
+                usb_put16(p+44,minimum);
+            }
+        }
+        irq_unlock(saved);return true;
+    }
     if(q[1]==0x2e) {
         /* Schema 1, no device storage backend. All transaction statistics
          * are unavailable while physical flash ownership is unverified. */
@@ -613,6 +652,17 @@ void board_native_socd_release(uint32_t action,uint32_t owner) {
     state.key_context=previous;
 }
 
+static void native_socd_end(uintptr_t address,uint8_t key) {
+    const uint8_t previous=state.key_context;
+    state.native_socd&=~(UINT64_C(1)<<key);
+    state.key_context=key;
+    stock_key_release_action(state.held_action[key],key+1u);
+    state.key_context=previous;
+    /* Match the native event-11 path even when Fn bypasses its dispatcher. */
+    store16(address,load16(address)&(uint16_t)~0x80u);
+    store32(STOCK_FLAGS,load32(STOCK_FLAGS)|STOCK_FLAG_SCAN_EVENT);
+}
+
 static void socd_delegate(uintptr_t address,uintptr_t settings,uint32_t owner,uint8_t key,
                           uint8_t event,uint8_t strategy,uint64_t blocked) {
     const uint64_t bit=UINT64_C(1)<<key;
@@ -625,12 +675,15 @@ static void socd_delegate(uintptr_t address,uintptr_t settings,uint32_t owner,ui
     state.native_socd_release_owner=0;
     if(other_key<64&&other_key!=key) {
         if(event==1u&&strategy<2u)state.native_socd_release_owner=other_key+1u;
-        if((event==1u||event==2u)&&keyboard_action(load16(settings+STOCK_SOCD_ACTION))) {
-            state.socd_partner[key]=other_key;
-            state.native_socd|=bit;
+        if((event==1u||event==2u)&&!(state.native_socd&bit)) {
+            const uint16_t action=load16(settings+STOCK_SOCD_ACTION);
+            if(keyboard_action(action)) {
+                state.held_action[key]=action;
+                state.socd_partner[key]=other_key;
+                state.native_socd|=bit;
+            }
         }
     }
-    if(event==11u)state.native_socd&=~bit;
     stock_socd_action(address,settings,owner);
     state.native_socd_release_owner=previous_target;
     state.key_context=previous;
@@ -696,6 +749,10 @@ void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
         if(event==11u)socd_end(key,blocked);
         return;
     }
+    if(event==11u&&(state.native_socd&self)) {
+        native_socd_end(address,key);
+        return;
+    }
     const uint8_t strategy=load8(settings+STOCK_SOCD_STRATEGY);
     if(strategy!=0) {
         socd_delegate(address,settings,owner,key,event,strategy,blocked);
@@ -757,7 +814,11 @@ void board_key_press_action(uint32_t action,uint32_t owner) {
 
 bool board_key_has_lock(void) {
     const uint8_t key=state.key_context;
-    return state.initialized&&key<64&&((state.held_keys|state.socd_pressed)&(UINT64_C(1)<<key));
+    if(!state.initialized||key>=64)return false;
+    const uint64_t bit=UINT64_C(1)<<key;
+    /* Native strategies still drive their Main-layer down/hold decisions. */
+    return ((state.held_keys|state.socd_pressed)&bit) ||
+        ((state.native_socd&bit)&&load8(key_record(key)+9)==11u);
 }
 
 bool board_key_release_action(uintptr_t address,uint32_t owner) {
@@ -780,14 +841,14 @@ void board_keyboard_reset_hook(void) {
 }
 
 void board_fn_release_cleanup(void) {
-    /* Ordinary actions and Last Override SOCD both own working keyboard
-     * ledger entries. Keep those entries and leave report caches and queues
-     * to the stock composer and USB scheduler. */
+    /* Preserve tracked keyboard owners, including delegated SOCD. Report
+     * queues and their cache remain with the stock composer and scheduler. */
     uint32_t saved=irq_lock();
     const uint64_t blocked=keyboard_suppression();
     state.held_keys&=~blocked;
+    state.native_socd&=~blocked;
     socd_reconcile_suppression(blocked);
-    const uint64_t held=state.held_keys|state.socd_pressed;
+    const uint64_t held=state.held_keys|state.socd_pressed|state.native_socd;
     volatile uint8_t *ledger=RAM(STOCK_KEYBOARD_LEDGER);
     const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t kept=0;
@@ -837,7 +898,8 @@ void board_fn_release_cleanup(void) {
 uint32_t board_key_action(uintptr_t address,uint32_t action) {
     if(!state.initialized)return action;
     uint64_t blocked=keyboard_suppression();
-    if(!blocked&&!state.held_keys&&!state.socd_pressed&&!state.fn_tracking&&(action<0xf100u||action>0xf103u))return action;
+    if(!blocked&&!state.held_keys&&!state.socd_pressed&&!state.native_socd&&!state.fn_tracking&&
+       (action<0xf100u||action>0xf103u))return action;
     const uint8_t key=state.key_context;
     if(key>=64)return action;
     const uint64_t bit=UINT64_C(1)<<key;
@@ -846,6 +908,10 @@ uint32_t board_key_action(uintptr_t address,uint32_t action) {
     if(state.socd_pressed&bit) {
         /* A new layer or advanced setting cannot reinterpret a held key. */
         if(event==11u)socd_end(key,blocked);
+        return 0;
+    }
+    if(state.native_socd&bit) {
+        if(event==11u)native_socd_end(address,key);
         return 0;
     }
     /* Leave scanner history intact, but do not dispatch a controller-only
@@ -1159,6 +1225,7 @@ const uint8_t *board_other_speed(uint8_t speed) {
 }
 int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8_t,uint8_t)) {
     clear(&state,sizeof(state));state.original_event=original_event;state.usb_base=base;
+    state.keyboard_queue[0]=state.keyboard_queue[1]=0xffu;
     state.report_interval=1;
     state.key_context=GP_NONE;
     state.usb_preference_enabled=true;
@@ -1301,33 +1368,119 @@ __attribute__((noinline)) static void board_scan_evaluate(void) {
     }
     irq_unlock(saved);
 }
+static inline void observe_task_stack(void) {
+#ifndef AE64_HOST_TEST
+    uintptr_t sp;
+    __asm__ volatile("mv %0,sp" : "=r"(sp));
+    if(!state.min_task_sp||sp<state.min_task_sp)state.min_task_sp=sp;
+#endif
+}
+
 void board_scan_hook(void) {
+    const uint32_t started=stock_tick();
     stock_scan();
     if(!state.initialized)return;
+    const uint32_t elapsed=stock_tick()-started;
+    if(elapsed>state.max_scan_ms)state.max_scan_ms=elapsed>UINT16_MAX?UINT16_MAX:(uint16_t)elapsed;
+    observe_task_stack();
     if(state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     keyboard_policy_update();
     board_scan_evaluate();
 }
-static void keyboard_reconcile_tick(uint32_t now) {
-    if((uint32_t)(now-state.last_keyboard_refresh)<KEYBOARD_REFRESH_MS)return;
-    uint32_t saved=irq_lock();
-    if(!state.suspended && !state.usb_phase && load8(NATIVE_USB_STATE)==3 &&
-       (load32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY) &&
-       (state.keyboard_reconcile_attempts || controller_keyboard_policy() || state.keyboard_rearm)) {
-        /* 0x12962 has no full check. Only add a fresh native image once the
-         * selected ring drains, and let a pending native keyboard report run
-         * first. Keep the other report flags and all DMA storage untouched. */
-        bool boot=(load32(STOCK_KEYBOARD_PROTOCOL)&0x100u)!=0;
-        uint16_t ring=load16(boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING);
-        uint8_t flags=load8(KEYBOARD_REPORT_FLAGS),format=boot?1u:2u;
-        if((uint8_t)ring==(uint8_t)(ring>>8) && !(flags&format)) {
-            /* 0x54f8..0x5514 otherwise skips identical NKRO images using
-             * the last queued image, which is not a host acknowledgement. */
-            if(!boot)store8(KEYBOARD_NKRO_CACHE_VALID,0);
-            store8(KEYBOARD_REPORT_FLAGS,flags|format);
-            state.last_keyboard_refresh=now;
-            if(state.keyboard_reconcile_attempts)state.keyboard_reconcile_attempts--;
+int board_keyboard_write(uint8_t bus,uint8_t endpoint,const uint8_t *bytes,uint32_t length) {
+    const int status=stock_write(bus,endpoint,bytes,length);
+    /* EP2 also carries mouse, consumer and system packets. The native API
+     * return is distinct from dTD completion and applies only to this call. */
+    if(state.initialized&&bus==0&&((endpoint==0x81u&&length==8u)||(endpoint==0x82u&&length==17u))) {
+        const unsigned kind=endpoint-0x81u;
+        if(status==0)state.keyboard_writes[kind]++;
+        else {
+            state.keyboard_write_rejections[kind]++;
+            keyboard_reconcile_request();
         }
+    }
+    return status;
+}
+
+void board_keyboard_complete(uint8_t bus,uint8_t endpoint,uint32_t length) {
+    /* Invoked by the stock ISR after successful descriptor status checks.
+     * Report shape identifies the kind, while a late completion carries no
+     * queued report identity. Never retire a refresh on this signal. */
+    if(state.initialized&&bus==0&&((endpoint==0x81u&&length==8u)||(endpoint==0x82u&&length==17u)))
+        state.keyboard_completions[endpoint-0x81u]++;
+    stock_keyboard_complete(bus,endpoint,length);
+}
+
+static void keyboard_sample_queue(unsigned kind,uintptr_t ring) {
+    const uint32_t control=load32(ring);
+    const uint8_t write=(uint8_t)control, read=(uint8_t)(control>>8), capacity=(uint8_t)(control>>16);
+    if(!capacity||write>=capacity||read>=capacity) {
+        state.keyboard_queue[kind]=0xffu;
+        return;
+    }
+    const uint8_t occupied=write>=read?write-read:(unsigned)write+capacity-read;
+    state.keyboard_queue[kind]=occupied;
+    if(occupied>state.keyboard_queue_peak[kind])state.keyboard_queue_peak[kind]=occupied;
+}
+
+static bool keyboard_transport_idle(bool boot) {
+    const uint16_t ring=load16(boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING);
+    const uint32_t mask=1u<<(boot?17u:18u);
+    return (uint8_t)ring==(uint8_t)(ring>>8)&&load8(KEYBOARD_ENDPOINT_READY+(boot?0u:1u))&&
+        !((usb_transfer_activity(mask)|load32(state.usb_base+USB_COMPLETE))&mask);
+}
+
+static void keyboard_reconcile_tick(uint32_t now) {
+    const uint32_t age=now-state.last_keyboard_refresh;
+    if(age<KEYBOARD_REFRESH_MS)return;
+    uint32_t saved=irq_lock();
+    const bool fast=state.keyboard_reconcile_attempts||controller_keyboard_policy()||state.keyboard_rearm;
+    if(!(fast||age>=KEYBOARD_IDLE_REFRESH_MS)||state.suspended||state.usb_phase||
+       load8(NATIVE_USB_STATE)!=3||!(load32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY)) {
+        irq_unlock(saved);
+        return;
+    }
+    /* The native push has no full check. Yield to normal changes and avoid
+     * adding refreshes behind an in-flight buffer or a late completion. */
+    const uint32_t protocol=load32(STOCK_KEYBOARD_PROTOCOL)&0x100u;
+    const bool boot=protocol!=0;
+    const uint8_t format=boot?1u:2u;
+    if((load8(KEYBOARD_REPORT_FLAGS)&3u)||load8(STOCK_KEYBOARD_LEDGER_DIRTY)||
+       load32(STOCK_KEYBOARD_LEDGER_COUNT)>KEYBOARD_POLICY_CAPACITY||!keyboard_transport_idle(boot)) {
+        state.keyboard_deferred++;
+        irq_unlock(saved);
+        return;
+    }
+    const uint32_t generation=state.physical_generation;
+    irq_unlock(saved);
+
+    /* 0x25994 can clear working scratch then return early on an equal ledger.
+     * Invalidate the last compose mode to force regeneration from live owners.
+     * Scratch and the two comparison ledgers belong to this native task.
+     * Keep IRQs enabled around the original composer, as on its normal path. */
+    store8(STOCK_KEYBOARD_COMPOSED_PROTOCOL,0xffu);
+    stock_keyboard_compose();
+
+    saved=irq_lock();
+    if(generation==state.physical_generation&&!state.suspended&&!state.usb_phase&&
+       load8(NATIVE_USB_STATE)==3&&(load32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY)&&
+       (load32(STOCK_KEYBOARD_PROTOCOL)&0x100u)==protocol&&
+       !load8(STOCK_KEYBOARD_LEDGER_DIRTY)&&keyboard_transport_idle(boot)) {
+        if(!boot)store8(KEYBOARD_NKRO_CACHE_VALID,0);
+        /* The native empty-state latches may mark both formats. A refresh
+         * should only enqueue the format the host currently selected. */
+        store8(KEYBOARD_REPORT_FLAGS,(load8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u)|format);
+        state.last_keyboard_refresh=now;
+        if(fast)state.keyboard_fast_refreshes++;
+        else state.keyboard_idle_refreshes++;
+        if(state.keyboard_reconcile_attempts)state.keyboard_reconcile_attempts--;
+    } else {
+        /* The precheck left both working report flags clear. Discard this
+         * synthetic composition and let the normal pass rebuild current state. */
+        store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u);
+        store8(STOCK_KEYBOARD_COMPOSED_PROTOCOL,0xffu);
+        store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+        state.keyboard_deferred++;
     }
     irq_unlock(saved);
 }
@@ -1337,9 +1490,15 @@ void board_schedule_hook(void) {
         fn_transition();
         keyboard_reconcile_tick(now);
     }
+    const uint32_t started=stock_tick();
     stock_schedule();
     if(!state.initialized)return;
     now=stock_tick();
+    const uint32_t elapsed=now-started;
+    if(elapsed>state.max_schedule_ms)state.max_schedule_ms=elapsed>UINT16_MAX?UINT16_MAX:(uint16_t)elapsed;
+    observe_task_stack();
+    keyboard_sample_queue(0,KEYBOARD_BOOT_RING);
+    keyboard_sample_queue(1,KEYBOARD_NKRO_RING);
     uint32_t saved=irq_lock();
     usb_switch_tick(now);
     if(gp_physical_watchdog(&state.physical,now,50,&state.report)) {

@@ -14,6 +14,7 @@ static unsigned scan_count,schedule_count,dispatch_count,ep0_count,writes,reads,
 static const struct stock_endpoint *ep_in,*ep_out;
 static void (*event_callback)(uint8_t,uint8_t);
 static bool fail_write;
+static int keyboard_write_status;
 static const uint8_t *owned;
 static _Alignas(4) uint8_t profile_flash[4][0x2000],shared_rgb_flash[0x1000];
 static unsigned fn_renders,fn_saves;
@@ -23,6 +24,10 @@ static unsigned flash_program_budget;
 static unsigned fail_trailer_at,flash_program_attempts;
 static void (*scan_model)(void);
 static void (*schedule_model)(void);
+static void (*compose_model)(void);
+static unsigned keyboard_completion_calls;
+static uint8_t keyboard_completion_bus,keyboard_completion_endpoint;
+static uint32_t keyboard_completion_length;
 static void (*process_model)(void);
 static void (*press_model)(uint32_t,uint32_t);
 static void (*release_model)(uint32_t,uint32_t);
@@ -66,6 +71,11 @@ void stock_flash_program(uintptr_t address,uint32_t length,const uint8_t *data) 
 }
 void stock_scan(void) { scan_count++;if(scan_model)scan_model(); }
 void stock_schedule(void) { schedule_count++;if(schedule_model)schedule_model(); }
+void stock_keyboard_compose(void) { if(compose_model)compose_model(); }
+void stock_keyboard_complete(uint8_t bus,uint8_t endpoint,uint32_t length) {
+    keyboard_completion_calls++;
+    keyboard_completion_bus=bus;keyboard_completion_endpoint=endpoint;keyboard_completion_length=length;
+}
 void stock_key_process(void) { if(process_model)process_model(); }
 static void test_key_action(uint32_t action,uint32_t owner,void (*emit)(uint32_t,uint32_t)) {
     const unsigned kind=action&0xf000u;
@@ -110,6 +120,10 @@ int stock_usb_initialize(uint8_t b,uintptr_t base,void (*cb)(uint8_t,uint8_t)) {
 }
 void stock_usb_event(uint8_t b,uint8_t e) { CHECK(b==0);if(e==1)ram[0x80584]=1;else if(e==7||e==6)ram[0x80584]=3;events++; }
 int stock_write(uint8_t bus,uint8_t ep,const uint8_t *bytes,uint32_t n) {
+    if(ep==0x81u||ep==0x82u) {
+        CHECK(bus==0&&bytes&&n>0u);
+        return keyboard_write_status;
+    }
     CHECK(bus==0 && ep==0x85 && n==20);if(fail_write)return -2;
     CHECK(owned==NULL);owned=bytes;memcpy(last_packet,bytes,20);writes++;return 0;
 }
@@ -146,7 +160,7 @@ static void fixture(void) {
     CHECK(rec(63)==0x82bb8+5*0x5e8+14*0x48); /* Right arrow. */
     CHECK(perf(60)==0x865cc+5*0xd2+10*10);
     scan_model=NULL;
-    schedule_model=NULL;
+    schedule_model=NULL;compose_model=NULL;keyboard_completion_calls=0;
     process_model=NULL;press_model=NULL;release_model=NULL;advanced_model=NULL;evaluation_model=NULL;
     memset(ram,0,sizeof(ram));owned=NULL;now=0;
     memset(usb_registers,0,sizeof(usb_registers));usb_registers[0x140/4]=1;usb_registers[0x148/4]=0x157;
@@ -237,7 +251,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,14,3,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,14,4,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);

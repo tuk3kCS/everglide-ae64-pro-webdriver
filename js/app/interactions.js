@@ -990,6 +990,7 @@ function bindPage() {
   if (state.page === "diagnostics") {
     bindFlashInventory();
     document.querySelector("#readStorageStatus")?.addEventListener("click", readStorageStatus);
+    document.querySelector("#readRuntimeDiagnostics")?.addEventListener("click", readRuntimeDiagnostics);
     document
       .querySelector("#readLayoutStyle")
       ?.addEventListener("click", readLayoutStyle);

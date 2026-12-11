@@ -36,6 +36,7 @@ const APP_FILES = [
   "js/app/lighting-preview.js",
   "js/app/flash-inventory.js",
   "js/app/pages.js",
+  "js/app/runtime-diagnostics.js",
   "js/app/interactions.js",
   "js/app/device.js",
   "js/app/live.js",

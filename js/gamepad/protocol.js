@@ -7,7 +7,7 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   let sequence = 0;
@@ -115,6 +115,40 @@
       throw error;
     }
   }
+  async function readRuntimeDiagnostics(transport) {
+    let reply;
+    try {
+      if (!(await probe(transport)).diagnostics) return null;
+      reply = await request(transport, CMD.RUNTIME_DIAGNOSTICS);
+    } catch (error) {
+      if (error instanceof UnsupportedFirmwareError ||
+          (error instanceof KeyboardRejectedError && error.command === CMD.RUNTIME_DIAGNOSTICS && error.status === 1))
+        return null;
+      throw error;
+    }
+    const availability = reply[1];
+    if (reply.length !== 54 || reply[0] !== 1) throw new Error("Invalid runtime diagnostics reply.");
+    const data = view(reply);
+    const counter = (offset) => data.getUint32(offset, true);
+    const value16 = (offset) => data.getUint16(offset, true);
+    function queue(offset) {
+      const depth = reply[offset], highWater = reply[offset + 1];
+      if (depth === 255 || highWater === 255) return null;
+      if (depth > highWater) throw new Error("Invalid runtime diagnostics queue.");
+      return { depth, highWater };
+    }
+    return {
+      schema: 1,
+      queues: availability & 1 ? { boot: queue(2), nkro: queue(4) } : null,
+      reconciliation: availability & 2 ? { periodic: counter(8), priority: counter(12), deferred: counter(16) } : null,
+      timing: availability & 4 ? { maxScanMs: value16(6), maxSchedulerMs: value16(20) } : null,
+      minSampledSp: availability & 8 ? counter(22) : null,
+      writeSubmissions: availability & 16 ? { boot: counter(26), nkro: counter(30) } : null,
+      writeRejections: availability & 32 ? { boot: counter(34), nkro: counter(38) } : null,
+      heap: availability & 64 ? { peakAccountedBytes: value16(42), minimumUnaccountedBytes: value16(44) } : null,
+      fullLengthCompletions: availability & 128 ? { boot: counter(46), nkro: counter(50) } : null,
+    };
+  }
   async function reportTuning(transport, rate) {
     if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("Choose 250, 500, or 1000 Hz.");
     if (!(await probe(transport)).reportTuning) throw new UnsupportedFirmwareError("This firmware does not provide controller report tuning.");
@@ -220,7 +254,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
