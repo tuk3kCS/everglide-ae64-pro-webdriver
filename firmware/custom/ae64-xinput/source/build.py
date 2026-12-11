@@ -128,8 +128,12 @@ def main():
     hook(0x46ee,'9307c5ff','board_keyboard_press_hook',0)
     hook(0x484a,'eff24fbc','board_keyboard_release_hook',0)
     hook(0x5b28,'efe26f8e','board_advanced_key_hook',0)
-    hook(0x56bc,'93f72708','board_key_context_trampoline')
-    hook(0x573a,'03c51c01','board_timed_context_trampoline')
+    patch(0x560c,bytes.fromhex('3307e5037297269703570700'),bytes.fromhex('03d706001377070805cb21a0'),
+          'native first-pass record pointer and event-bit test')
+    patch(0x56ac,bytes.fromhex('b387ec0282566689850c'),bytes.fromhex('82566689850c1c4021a0'),
+          'native ordinary-pass record pointer and preserved traversal setup')
+    hook(0x56c4,'b307e902','board_key_context_active_trampoline')
+    hook(0x5744,'03c5cd03','board_timed_context_active_trampoline')
     hook(0x57f4,'83d90700','board_key_action_trampoline')
     hook(0x56e2,'631b070e','board_key_dispatch_trampoline')
     hook(0x58dc,'efe0dfe9','board_key_press_action')

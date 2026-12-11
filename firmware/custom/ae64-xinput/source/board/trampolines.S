@@ -94,35 +94,31 @@ stock_advanced_key_original:
     addi sp,sp,64
 .endm
 .balign 4
-.globl board_key_context_trampoline
-.type board_key_context_trampoline,@function
-board_key_context_trampoline:
-    andi a5,a5,0x82
-    beqz a5,1f
+.globl board_key_context_active_trampoline
+.type board_key_context_active_trampoline,@function
+board_key_context_active_trampoline:
+    /* Native 0x800266C0 already took the active edge. Replay the
+     * displaced address calculation after establishing this key's owner. */
     save_callers
     mv a0,s0
     jal ra,board_key_context
     restore_callers
-1:
+    mul a5,s2,a4
     ret
-.size board_key_context_trampoline, .-board_key_context_trampoline
+.size board_key_context_active_trampoline, .-board_key_context_active_trampoline
 .balign 4
-.globl board_timed_context_trampoline
-.type board_timed_context_trampoline,@function
-board_timed_context_trampoline:
-    lbu a0,0x11(s9)
-    addi a0,a0,-3
-    beqz a0,1f
-    addi a0,a0,3
-    ret
-1:
-    addi a0,a0,3
+.globl board_timed_context_active_trampoline
+.type board_timed_context_active_trampoline,@function
+board_timed_context_active_trampoline:
+    /* Native 0x80026740 admitted type 3. The timed cursor s11
+     * identifies the record independently of the ordinary pass. */
     save_callers
     mv a0,s11
     jal ra,board_key_context
     restore_callers
+    lbu a0,0x3c(s11)
     ret
-.size board_timed_context_trampoline, .-board_timed_context_trampoline
+.size board_timed_context_active_trampoline, .-board_timed_context_active_trampoline
 .balign 4
 .globl board_key_action_trampoline
 .type board_key_action_trampoline,@function

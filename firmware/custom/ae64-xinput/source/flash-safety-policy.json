@@ -110,15 +110,25 @@
       "rd": 0
     },
     {
-      "offset": "0x56bc",
-      "stock": "93f72708",
-      "jal": "board_key_context_trampoline",
+      "offset": "0x560c",
+      "stock": "3307e5037297269703570700",
+      "literal": "03d706001377070805cb21a0"
+    },
+    {
+      "offset": "0x56ac",
+      "stock": "b387ec0282566689850c",
+      "literal": "82566689850c1c4021a0"
+    },
+    {
+      "offset": "0x56c4",
+      "stock": "b307e902",
+      "jal": "board_key_context_active_trampoline",
       "rd": 1
     },
     {
-      "offset": "0x573a",
-      "stock": "03c51c01",
-      "jal": "board_timed_context_trampoline",
+      "offset": "0x5744",
+      "stock": "03c5cd03",
+      "jal": "board_timed_context_active_trampoline",
       "rd": 1
     },
     {

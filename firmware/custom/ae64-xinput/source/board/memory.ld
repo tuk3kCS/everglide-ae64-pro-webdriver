@@ -12,7 +12,7 @@ SECTIONS {
         KEEP(*(.text.board_usb_initialize .text.board_device_info
                .text.board_device_descriptor .text.board_configuration .text.board_other_speed
                .text.board_dispatch_hook .text.board_ep0_hook
-               .text.board_key_context_trampoline .text.board_timed_context_trampoline .text.board_key_action_trampoline
+               .text.board_key_context_active_trampoline .text.board_timed_context_active_trampoline .text.board_key_action_trampoline
                .text.board_key_press_action .text.board_key_release_trampoline
                .text.board_key_dispatch_trampoline .text.board_fn_release_trampoline
                .text.board_native_socd_release .text.board_advanced_config_copy

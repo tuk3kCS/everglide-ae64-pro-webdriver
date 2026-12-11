@@ -18,6 +18,13 @@ SAVE_ORDER = (1, 5, 6, 7, 28, 29, 30, 31, *range(10, 18))
 ACTION_SAVE_ORDER = (1, 7, 28, 29, 30, 31, 11, 13, 14, 16, 17)
 ACTION_DEAD = frozenset((5, 6, 10, 12, 15))
 ACTION_SITE = 0x800267F4
+ORDINARY_ACTIVE = "board_key_context_active_trampoline"
+TIMED_ACTIVE = "board_timed_context_active_trampoline"
+# Entry, call site, skipped continuation, exact native instructions leading to the call.
+ACTIVE_SITES = {
+    ORDINARY_ACTIVE: (0x800266BC, 0x800266C4, 0x80026888, "93f727086384071c"),
+    TIMED_ACTIVE: (0x8002673A, 0x80026744, 0x80026794, "03c51c018d47631af504"),
+}
 STOCK_NAME = "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin"
 STOCK_SHA256 = "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d"
 TRAMPOLINES = {
@@ -31,6 +38,8 @@ TRAMPOLINES = {
 FAST_PATH_STEPS = {
     "board_key_context_trampoline": 3,
     "board_timed_context_trampoline": 5,
+    ORDINARY_ACTIVE: 2,
+    TIMED_ACTIVE: 3,
     "board_key_dispatch_trampoline": 2,
 }
 VARIANTS = 32
@@ -98,6 +107,23 @@ class Elf32:
         raise ValueError("Instruction address outside backed ELF section: " + hex(address))
 
 
+class Program:
+    """Read selected native bytes from the container and helpers from its ELF."""
+
+    def __init__(self, elf, image):
+        self.elf, self.image = elf, image
+
+    def symbol(self, name):
+        return self.elf.symbol(name)
+
+    def read(self, address, length):
+        if 0x80021000 <= address < 0x8003D000:
+            offset = address - 0x80020000
+            require(offset + length <= len(self.image), "Native instruction outside the image")
+            return self.image[offset:offset + length]
+        return self.elf.read(address, length)
+
+
 class Machine:
     def __init__(self, elf, registers, memory, helper, helper_arguments, helper_result, frame_size):
         self.elf = elf
@@ -156,7 +182,11 @@ class Machine:
     def compressed(self, word, pc):
         quadrant, funct = word & 3, word >> 13
         rd, rs2 = (word >> 7) & 31, (word >> 2) & 31
-        if quadrant == 1 and funct == 0:  # C.ADDI / C.NOP
+        if quadrant == 0 and funct == 2:  # C.LW
+            source, dest = 8 + ((word >> 7) & 7), 8 + ((word >> 2) & 7)
+            offset = ((word >> 10) & 7) << 3 | ((word >> 6) & 1) << 2 | ((word >> 5) & 1) << 6
+            self.set(dest, self.get((self.reg[source] + offset) & MASK, 4))
+        elif quadrant == 1 and funct == 0:  # C.ADDI / C.NOP
             immediate = signed(((word >> 12) & 1) << 5 | ((word >> 2) & 31), 6)
             self.set(rd, self.reg[rd] + immediate)
         elif quadrant == 1 and funct == 2:  # C.LI
@@ -234,17 +264,21 @@ class Machine:
             self.put((self.reg[rs1] + delta) & MASK, self.reg[rs2])
         elif opcode == 0x33 and funct == 0 and word >> 25 == 0:  # ADD
             self.set(rd, self.reg[rs1] + self.reg[rs2])
+        elif opcode == 0x33 and funct == 0 and word >> 25 == 1:  # MUL
+            self.set(rd, self.reg[rs1] * self.reg[rs2])
         else:
             raise ValueError(f"Unsupported instruction {word:08x} at {pc:08x}")
 
-    def run(self, start, stop, size):
+    def run(self, start, stop, size, *, linked=None):
         self.pc = start
         while self.pc != stop:
             require(self.steps < 256, "Trampoline did not return")
             if self.pc == self.helper:
                 self.call_helper()
                 continue
-            require(start <= self.pc < start + size, "Control escaped trampoline: " + hex(self.pc))
+            require(start <= self.pc < start + size or
+                    (linked and linked[0] <= self.pc < linked[0] + linked[1]),
+                    "Control escaped trampoline: " + hex(self.pc))
             pc = self.pc
             half = int.from_bytes(self.elf.read(pc, 2), "little")
             length = 4 if half & 3 == 3 else 2
@@ -390,18 +424,72 @@ class NativeActionAudit:
         }
 
 
-def check_trampolines(elf_path, stock=None):
+def check_record_pointer_paths(elf, stock, image):
+    """Check both relocated loads for every native row/column and both flag outcomes."""
+    factory, patched = Program(elf, stock), Program(elf, image)
+    measurements = {"pending_flag_scan": set(), "ordinary_record_scan": set()}
+    for row in range(6):
+        for column in range(21):
+            address = 0x82BB8 + row * 0x5E8 + column * 0x48
+            for active in (False, True):
+                registers = [0] + [(0xF73BC231 * i) & MASK for i in range(1, 32)]
+                registers[2] = 0x94000
+                registers[8] = registers[13] = address  # s0 and a3, distinct native loops
+                registers[9] = 0x82BB8  # s1, native base
+                registers[10] = registers[25] = column  # a0 and s9
+                registers[28] = row * 0x5E8  # t3, first pass offset
+                registers[30] = 0x48  # t5, first pass stride
+                record = struct.pack("<I", 0xA5E36104 | (0x82 if active else 0))
+                memory = {address + i: byte for i, byte in enumerate(record)}
+                memory.update({registers[2] + 0x20 + i: byte for i, byte in
+                               enumerate(struct.pack("<I", row * 0x5E8))})
+                for name, start, stop in (
+                    ("pending_flag_scan", 0x8002660C, 0x8002661E if active else 0x80026644),
+                    ("ordinary_record_scan", 0x800266A8, 0x800266BC),
+                ):
+                    old, new = (Machine(program, registers, memory, "board_key_context", (), 0, 64)
+                                for program in (factory, patched))
+                    for machine in (old, new):
+                        machine.run(start, stop, 0x20)
+                        require(not machine.writes and not machine.calls, f"Unexpected record traversal side effect: {name}")
+                    require(old.reg == new.reg, f"{name} differs at row {row} column {column}")
+                    require(old.memory == new.memory, f"{name} altered input memory")
+                    measurements[name].add((old.steps, new.steps))
+    return {
+        "variants": 6 * 21 * 2 * 2,
+        "instruction_pairs": {name: sorted(pairs) for name, pairs in measurements.items()},
+        "scope": "Pinned factory and candidate instruction blocks at matching native joins, all registers and memory"
+    }
+
+
+def check_trampolines(elf_path, stock=None, image=None):
     elf = Elf32(elf_path)
     if stock is None:
         stock = (Path(__file__).resolve().parents[3] / STOCK_NAME).read_bytes()
     liveness = NativeActionAudit(stock).prove()
+    relocated = ORDINARY_ACTIVE in elf.symbols
+    require(relocated == (TIMED_ACTIVE in elf.symbols), "Partial keyboard context relocation")
+    trampolines = dict(TRAMPOLINES)
+    if relocated:
+        require(image is not None, "The relocated hooks require the actual candidate container")
+        program = Program(elf, image)
+        for previous, current in (("board_key_context_trampoline", ORDINARY_ACTIVE),
+                                  ("board_timed_context_trampoline", TIMED_ACTIVE)):
+            trampolines[current] = trampolines.pop(previous)
+            start, site, _, signature = ACTIVE_SITES[current]
+            require(program.read(start, site - start) == bytes.fromhex(signature), "Moved context condition changed")
+            call = int.from_bytes(program.read(site, 4), "little")
+            require(call & 0xFFF == 0x0EF and site + jal_delta(call) == elf.symbol(current)[0],
+                    "Moved context call does not link RA to the verified trampoline")
+    else:
+        program = elf
     results = []
-    for name, helper in TRAMPOLINES.items():
+    for name, helper in trampolines.items():
         address, size = elf.symbol(name)
         require(size > 0, "Missing trampoline extent: " + name)
         action = name == "board_key_action_trampoline"
         frame_size, save_order = (48, ACTION_SAVE_ORDER) if action else (64, SAVE_ORDER)
-        variant_count = VARIANTS * 2 if action else VARIANTS
+        variant_count = VARIANTS * 2 if action or name in ACTIVE_SITES else VARIANTS
         step_counts, encodings, continuations, stack_counts = [], set(), set(), set()
         calls, skipped, skipped_steps = 0, 0, []
         for variant in range(variant_count):
@@ -418,7 +506,8 @@ def check_trampolines(elf_path, stock=None):
             registers[25] = 0x97000 + variant * 0x20  # s9: timed settings record
             if name == "board_key_dispatch_trampoline":
                 registers[14] = (0, 1, 2, 3, 0, 0x80, 0x100, MASK)[variant % 8]
-            memory = {registers[2] + i: ((i + 96) * 37 + variant) & 255 for i in range(-96, 32)}
+            # Include the full 128-byte native parent frame and both guards.
+            memory = {registers[2] + i: ((i + 96) * 37 + variant) & 255 for i in range(-96, 136)}
             timed_byte = (0, 1, 2, 3, 4, 0x7F, 0x80, 0xFF)[variant % 8]
             memory[registers[25] + 0x11] = timed_byte
             halfword = (0, 1, 0x7FFF, 0x8000, 0xF101, 0xFFFF)[variant % 6]
@@ -426,6 +515,7 @@ def check_trampolines(elf_path, stock=None):
             saved = registers[:]
             helper_needed = True
             continuation = registers[1]
+            start, length, linked = address, size, None
             if name == "board_key_context_trampoline":
                 registers[15] = (0, 0x80, 0x82, 2, 4, 0xFFFFFF7D, MASK, 0x80000000)[variant % 8]
                 arguments = (registers[8],)
@@ -438,6 +528,30 @@ def check_trampolines(elf_path, stock=None):
                 expected[10] = timed_byte
                 saved[10] = timed_byte
                 helper_needed = timed_byte == 3
+                returned = 0xDEAD7654
+            elif name in ACTIVE_SITES:
+                start, site, inactive, _ = ACTIVE_SITES[name]
+                length, linked = site + 4 - start, (address, size)
+                if name == ORDINARY_ACTIVE:
+                    flags = (0, 0x80, 0x82, 2, 4, 0xFFFFFF7D, MASK, 0x80000000)
+                    registers[15] = flags[variant % len(flags)]
+                    masked = registers[15] & 0x82
+                    helper_needed = masked != 0
+                    arguments = (registers[8],)
+                    saved[15] = masked
+                    expected[15] = (registers[18] * registers[14]) & MASK if helper_needed else 0
+                else:
+                    lifecycle = (variant * 41) & 255
+                    memory[registers[27] + 0x3C] = lifecycle
+                    helper_needed = timed_byte == 3
+                    arguments = (registers[27],)
+                    saved[10] = timed_byte
+                    expected[10] = lifecycle if helper_needed else timed_byte
+                    saved[15] = expected[15] = 3
+                if helper_needed:
+                    continuation = saved[1] = expected[1] = site + 4
+                else:
+                    continuation = inactive
                 returned = 0xDEAD7654
             elif name == "board_key_action_trampoline":
                 registers[15] = 0x98000 + variant * 4
@@ -471,8 +585,8 @@ def check_trampolines(elf_path, stock=None):
                 arguments = ()
                 returned = 0xDEAD7654
                 continuation = 0x80026AB0  # Bypass all three stock reset calls.
-            machine = Machine(elf, registers, memory, helper, arguments, returned, frame_size)
-            machine.run(address, continuation, size)
+            machine = Machine(program, registers, memory, helper, arguments, returned, frame_size)
+            machine.run(start, continuation, length, linked=linked)
             continuations.add(continuation)
             require(machine.calls == ([arguments] if helper_needed else []), name + ": wrong helper/fast-path decision")
             require(machine.reg == expected, name + ": register preservation/result mismatch: " +
@@ -503,21 +617,26 @@ def check_trampolines(elf_path, stock=None):
                         "steps": [min(step_counts), max(step_counts)],
                         "save_frame_bytes": frame_size, "stack_stores_and_restores": sorted(stack_counts),
                         "distinct_encodings": len(encodings)})
-    return {"offline_only": True, "elf_sha256": hashlib.sha256(elf.data).hexdigest(),
+    evidence = {"offline_only": True, "elf_sha256": hashlib.sha256(elf.data).hexdigest(),
             "executed_linked_trampoline_variants": sum(result["variants"] for result in results),
             "helper_calls": sum(result["helper_calls"] for result in results),
             "skipped_helper_calls": sum(result["skipped_helper_calls"] for result in results),
             "results": results, "native_action_liveness": liveness,
             "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model and pinned native continuation liveness; no hardware or C helper execution"}
+    if relocated:
+        evidence["native_record_pointer_paths"] = check_record_pointer_paths(elf, stock, image)
+    return evidence
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--elf", required=True, type=Path)
     parser.add_argument("--stock", type=Path, help="Pinned factory container (defaults to the repository copy)")
+    parser.add_argument("--image", type=Path, help="Actual candidate container for relocated native calls")
     parser.add_argument("--json", type=Path, help="Optional output evidence path")
     args = parser.parse_args()
-    result = check_trampolines(args.elf, stock=args.stock.read_bytes() if args.stock else None)
+    result = check_trampolines(args.elf, stock=args.stock.read_bytes() if args.stock else None,
+                               image=args.image.read_bytes() if args.image else None)
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {result['executed_linked_trampoline_variants']} linked RV32 input-trampoline variants; {result['helper_calls']} ABI-clobbering helper calls, {result['skipped_helper_calls']} verified zero-stack fast paths; exact displaced results, arguments, stack guards, SP/RA preservation. Offline only.")
