@@ -33,12 +33,13 @@ class Transport(Replay):
         self.owners = {}
         self.result = "armed"
         self.mmio_reads = 0
-        self.dlm_writes = 0
+        self.dlm_reads = self.dlm_writes = 0
         self.irq_off = 0
         self.max_irq_off = 0
         self.min_stack = 0x97FE0
         self.next_register_values = {}
         self.cpu.hook_add(UC_HOOK_MEM_READ, self.on_read, begin=USB0, end=USB0 + 0xFFF)
+        self.cpu.hook_add(UC_HOOK_MEM_READ, self.on_read, begin=0x80000, end=0x97FFF)
         for address, slots, width, backing in zip(RING_CONTROL, RING_SLOTS, WIDTHS, RING_BACKING):
             self.words(address, (width << 24) | (slots << 16), backing)
         self.words(USB0 + 0x140, 1)
@@ -52,8 +53,9 @@ class Transport(Replay):
         self.cpu.mem_write(BUS + 32, b"\1")
         self.cpu.mem_write(BUS + 52, b"\1")
 
-    def on_read(self, _cpu, _access, _address, _size, _value, _data):
-        self.mmio_reads += 1
+    def on_read(self, _cpu, _access, address, _size, _value, _data):
+        self.mmio_reads += USB0 <= address < USB0 + 0x1000
+        self.dlm_reads += 0x80000 <= address < 0x98000
 
     def on_write(self, cpu, access, address, size, value, data):
         super().on_write(cpu, access, address, size, value, data)
@@ -91,16 +93,17 @@ class Transport(Replay):
         self.max_irq_off = max(self.max_irq_off, self.irq_off)
         self.min_stack = min(self.min_stack, cpu.reg_read(reg.UC_RISCV_REG_SP))
 
-    def execute(self, address, *args):
-        self.mmio_reads = self.dlm_writes = self.irq_off = self.max_irq_off = 0
+    def execute(self, address, *args, in_irq=False):
+        self.mmio_reads = self.dlm_reads = self.dlm_writes = self.irq_off = self.max_irq_off = 0
         self.min_stack = 0x97FE0
-        self.cpu.reg_write(reg.UC_RISCV_REG_MSTATUS, MIE)
+        mask = 0 if in_irq else MIE
+        self.cpu.reg_write(reg.UC_RISCV_REG_MSTATUS, mask)
         super().run(address, *args)
-        assert self.cpu.reg_read(reg.UC_RISCV_REG_MSTATUS) & MIE
+        assert self.cpu.reg_read(reg.UC_RISCV_REG_MSTATUS) & MIE == mask
         return {
             "instructions": self.instructions, "device_reads": self.mmio_reads,
             "device_writes": sum(USB0 <= address < USB0 + 0x1000 for address, _, _ in self.writes),
-            "dlm_writes": self.dlm_writes, "peak_critical_instructions": self.max_irq_off,
+            "dlm_reads": self.dlm_reads, "dlm_writes": self.dlm_writes, "peak_critical_instructions": self.max_irq_off,
             "stack_span_in_replay": 0x97FE0 - self.min_stack,
         }
 
@@ -125,8 +128,9 @@ class Transport(Replay):
         self.latch[STATUS] = 1
         self.latch[COMPLETE] |= mask
         self.latch_changed = True
-        self.execute(ISR, 0)
+        timing = self.execute(ISR, 0, in_irq=True)
         assert not self.latch[COMPLETE]
+        return timing
 
     def snapshot(self, addr):
         area = 0x97A00
@@ -150,7 +154,24 @@ def healthy(payload, managed):
     busy = machine.execute(service)
     assert machine.packets == [(0x81, first)]
     assert machine.cursor(0) == 1
-    return {"idle": idle, "boot_submit_armed": new, "boot_busy_with_next_queued": busy}
+    complete = machine.retire(0x81)
+    return {"idle": idle, "boot_submit_armed": new, "boot_busy_with_next_queued": busy,
+            "boot_completion_isr": complete}
+
+
+def publish(payload, target, managed):
+    machine = Transport(payload, managed)
+    control, buffer = RING_CONTROL[0], 0x97A00
+    first = b"\0\0\x1a" + bytes(5)
+    machine.cpu.mem_write(buffer, first)
+    normal = machine.execute(target, control, buffer)
+    assert machine.cpu.mem_read(control, 2) == b"\1\0"
+    assert machine.cpu.mem_read(RING_BACKING[0], 8) == first
+    machine.seed(0, *([first] * 15))
+    full = machine.execute(target, control, buffer)
+    cursor = bytes(machine.cpu.mem_read(control, 2))
+    assert cursor == (b"\x0f\0" if managed else b"\0\0")
+    return {"normal": normal, "full": full, "full_cursors": list(cursor)}
 
 
 def all_formats(payload, symbols):
@@ -221,7 +242,12 @@ def main():
     assert hashlib.sha256(baseline).hexdigest() == V016
     assert hashlib.sha256(candidate).hexdigest() == manifest["image_sha256"]
     candidate = candidate[4096:]
-    result = {"baseline": healthy(baseline[4096:], False), "managed": healthy(candidate, True)}
+    result = {"baseline_sha256": V016, "candidate_sha256": manifest["image_sha256"],
+              "baseline": healthy(baseline[4096:], False), "managed": healthy(candidate, True)}
+    result["queue_publication"] = {
+        "baseline": publish(baseline[4096:], 0x80033962, False),
+        "managed": publish(candidate, manifest["symbols"]["board_native_usb_push"]["address"], True),
+    }
     all_formats(candidate, manifest["symbols"])
     result["recovery"] = delayed_and_late(candidate, manifest["symbols"])
     result["scenarios_passed"] = ["boot healthy and busy", "boot + exact EP2 order",

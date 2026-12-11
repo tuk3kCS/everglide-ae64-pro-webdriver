@@ -18,6 +18,9 @@ CALLEE = (rv.UC_RISCV_REG_SP, rv.UC_RISCV_REG_GP, rv.UC_RISCV_REG_TP,
 BASELINE = "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7"
 
 
+V016 = "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da"
+
+
 class Fixture:
     def __init__(self, image, symbol=None, guard_symbol=None):
         self.machine = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
@@ -118,13 +121,22 @@ def main():
     parser.add_argument("candidate", type=Path)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--baseline-manifest", type=Path)
     args = parser.parse_args()
     original, candidate = args.baseline.read_bytes(), args.candidate.read_bytes()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     sha = lambda data: hashlib.sha256(data).hexdigest()
-    assert sha(original) == BASELINE and sha(candidate) == manifest["image_sha256"]
+    baseline_sha=sha(original)
+    assert sha(candidate) == manifest["image_sha256"]
     symbols = manifest["symbols"]
-    stock = Fixture(original)
+    if args.baseline_manifest:
+        control=json.loads(args.baseline_manifest.read_text(encoding="utf-8"))
+        assert baseline_sha == V016 == control["image_sha256"]
+        control_symbols=control["symbols"]
+        stock=Fixture(original, control_symbols["board_adc_lookup"], control_symbols["board_adc_report_consumer"])
+    else:
+        assert baseline_sha == BASELINE
+        stock=Fixture(original)
     optimized = Fixture(candidate, symbols["board_adc_lookup"], symbols.get("board_adc_report_consumer"))
     cases = {}
     def compare(group, coords, reference, sample, disabled=(), guards=(0, 0), selector_swap=None):
@@ -154,7 +166,7 @@ def main():
     for coords in ((2, 0, 0, 1), (0, 8, 0, 0), (0, 0, 4, 1),
                    (15, 15, 255, 0), (-1, 0, 0, 1), (0, 0, 65536, 0)):
         compare("invalid coordinates retain stock search", coords, 200, 1200)
-    report = {"baseline_sha256": BASELINE, "candidate_sha256": sha(candidate),
+    report = {"baseline_sha256": baseline_sha, "candidate_sha256": sha(candidate),
               "comparisons": sum(len(v[0]) for v in cases.values()),
               "model": "Linked RV32 through native lookup, event publication and ABI return. Advanced and report service observed at call entries.",
               "groups": {key: {"cases": len(before), "baseline": summary(before), "candidate": summary(after)}

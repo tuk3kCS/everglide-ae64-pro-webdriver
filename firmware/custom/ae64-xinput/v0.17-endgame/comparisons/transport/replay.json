@@ -1,9 +1,12 @@
 {
+  "baseline_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "candidate_sha256": "46d33538e9e1ccc58f0e9d36b482009263a70fb785f207b4ca847912fee70203",
   "baseline": {
     "idle": {
       "instructions": 109,
       "device_reads": 0,
       "device_writes": 0,
+      "dlm_reads": 22,
       "dlm_writes": 7,
       "peak_critical_instructions": 6,
       "stack_span_in_replay": 32
@@ -12,6 +15,7 @@
       "instructions": 628,
       "device_reads": 0,
       "device_writes": 1,
+      "dlm_reads": 95,
       "dlm_writes": 90,
       "peak_critical_instructions": 6,
       "stack_span_in_replay": 176
@@ -20,9 +24,19 @@
       "instructions": 108,
       "device_reads": 0,
       "device_writes": 0,
+      "dlm_reads": 23,
       "dlm_writes": 7,
       "peak_critical_instructions": 6,
       "stack_span_in_replay": 32
+    },
+    "boot_completion_isr": {
+      "instructions": 506,
+      "device_reads": 4,
+      "device_writes": 2,
+      "dlm_reads": 28,
+      "dlm_writes": 12,
+      "peak_critical_instructions": 506,
+      "stack_span_in_replay": 64
     }
   },
   "managed": {
@@ -30,6 +44,7 @@
       "instructions": 214,
       "device_reads": 0,
       "device_writes": 0,
+      "dlm_reads": 38,
       "dlm_writes": 36,
       "peak_critical_instructions": 9,
       "stack_span_in_replay": 112
@@ -38,6 +53,7 @@
       "instructions": 782,
       "device_reads": 15,
       "device_writes": 1,
+      "dlm_reads": 124,
       "dlm_writes": 90,
       "peak_critical_instructions": 196,
       "stack_span_in_replay": 144
@@ -46,9 +62,69 @@
       "instructions": 201,
       "device_reads": 0,
       "device_writes": 0,
+      "dlm_reads": 38,
       "dlm_writes": 35,
       "peak_critical_instructions": 9,
       "stack_span_in_replay": 112
+    },
+    "boot_completion_isr": {
+      "instructions": 261,
+      "device_reads": 5,
+      "device_writes": 3,
+      "dlm_reads": 51,
+      "dlm_writes": 36,
+      "peak_critical_instructions": 261,
+      "stack_span_in_replay": 144
+    }
+  },
+  "queue_publication": {
+    "baseline": {
+      "normal": {
+        "instructions": 86,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 22,
+        "dlm_writes": 9,
+        "peak_critical_instructions": 0,
+        "stack_span_in_replay": 0
+      },
+      "full": {
+        "instructions": 87,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 22,
+        "dlm_writes": 9,
+        "peak_critical_instructions": 0,
+        "stack_span_in_replay": 0
+      },
+      "full_cursors": [
+        0,
+        0
+      ]
+    },
+    "managed": {
+      "normal": {
+        "instructions": 214,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 35,
+        "dlm_writes": 29,
+        "peak_critical_instructions": 103,
+        "stack_span_in_replay": 80
+      },
+      "full": {
+        "instructions": 102,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 16,
+        "dlm_writes": 13,
+        "peak_critical_instructions": 58,
+        "stack_span_in_replay": 48
+      },
+      "full_cursors": [
+        15,
+        0
+      ]
     }
   },
   "recovery": {
@@ -56,6 +132,7 @@
       "instructions": 593,
       "device_reads": 15,
       "device_writes": 1,
+      "dlm_reads": 92,
       "dlm_writes": 74,
       "peak_critical_instructions": 123,
       "stack_span_in_replay": 112
@@ -64,6 +141,7 @@
       "instructions": 259,
       "device_reads": 5,
       "device_writes": 0,
+      "dlm_reads": 52,
       "dlm_writes": 40,
       "peak_critical_instructions": 77,
       "stack_span_in_replay": 112
