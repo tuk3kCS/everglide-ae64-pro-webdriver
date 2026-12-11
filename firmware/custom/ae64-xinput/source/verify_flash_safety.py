@@ -118,10 +118,14 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "Unauthorized container header changes")
     sections, symbols = elf_layout(elf)
     expected = bytearray(original)
+    scanner = manifest.get("native_scanner")
+    require(scanner in ("factory", "record-pointer"), "Missing or invalid native scanner mode")
     for rule in policy["patches"]:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
         require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")
+        if "native_scanner" in rule and rule["native_scanner"] != scanner:
+            continue
         if "literal" in rule:
             patch = bytes.fromhex(rule["literal"])
         elif "pointer" in rule:
@@ -134,6 +138,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 delta -= 1 << 21
             require(word & 127 == 0x6F and word >> 7 & 31 == rule["rd"]
                     and APP + off + delta == symbols[rule["jal"]], f"Invalid JAL at {off:#x}")
+        require(len(patch) == len(raw), "Patch size differs from stock signature")
         expected[off:off + len(raw)] = patch
     end = max(addr + size for addr, _, size, content in sections.values() if content)
     require(APP + len(payload) == ((end + 7) & ~7), "Unexpected payload extent or padding")
@@ -162,7 +167,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "covered_sectors_lower_bound": (program_end - bank + SECTOR_BYTES - 1) // SECTOR_BYTES,
             "erase_sectors": None,
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
-            "flash_approved": False, "sha256": sha(candidate)}
+            "native_scanner": scanner, "flash_approved": False, "sha256": sha(candidate)}
 
 
 def main():

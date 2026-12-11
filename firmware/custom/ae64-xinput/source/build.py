@@ -77,6 +77,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--zig',required=True,type=Path);p.add_argument('--stock',required=True,type=Path);p.add_argument('--out',required=True,type=Path)
     p.add_argument('--evaluator-opt',choices=('Os','O2','O3'),default='O2',
                    help='Optimization level for the physical evaluator translation unit only')
+    p.add_argument('--stock-scanner',action='store_true',help='Leave the native scanner bytes unchanged for comparison')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
@@ -114,6 +115,10 @@ def main():
         payload[offset:offset+len(expected)]=replacement
         patches.append({'payload_offset':hex(offset),'container_offset':hex(offset+4096),'before':expected.hex(),'after':replacement.hex(),'reason':reason})
     def hook(offset,signature,symbol,rd=1):patch(offset,bytes.fromhex(signature),jal(BASE+offset,symbols[symbol]['address'],rd),symbol)
+    if not a.stock_scanner:
+        # Reuse the incremented record pointer in s11. Keep both native branch destinations.
+        patch(0x5fd0,bytes.fromhex('130780043387e40292473e97'),bytes.fromhex('03a70d00058be308074a31a0'),
+              'native scanner record pointer and enable test')
     hook(0xa594,'ef90707d','board_fn_render_hook')
     hook(0xae5e,'ef827fd9','board_fn_load_hook',0)
     hook(0xaf9a,'ef825fc7','board_fn_save_hook',0)
@@ -172,9 +177,11 @@ def main():
     if max(frames.values())>MAX_DIRECT_FRAME:raise ValueError('Direct stack frame budget exceeded')
     if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-v0.14.6-Tung-beo-execution.candidate';binary.write_bytes(header+payload)
+    scanner_suffix='-stock-scanner' if a.stock_scanner else ''
+    binary=out/f'AE64-Pro-v0.14.6-Tung-beo-execution{scanner_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.6.0','release_name':'v0.14.6-Tung-beo','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
+    result['native_scanner']='factory' if a.stock_scanner else 'record-pointer'
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
     result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]

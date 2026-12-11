@@ -9,8 +9,9 @@ from verify_flash_safety import APP, APP_CEILING, BASELINE_END, HEADER, check_im
 
 
 def manifest(image):
+    scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer"
     return {"image_sha256": sha(image), "image_bytes": len(image), "payload_bytes": len(image) - HEADER,
-            "logical_program_range": [APP, APP + len(image) - HEADER]}
+            "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner}
 
 
 def recalc(image):
@@ -51,6 +52,7 @@ def main():
     bss = next(at for at in sections if field(at, 1) == 8 and field(at, 2) == 3)
     load = next(at for at in range(phoff, phoff + phnum * phsize, phsize)
                 if field(at, 0) == 1 and field(at, 6) == 5)
+    other_scanner = "factory" if checked["native_scanner"] == "record-pointer" else "record-pointer"
     cases = [
         ("wrong stock hash", "Wrong factory SHA-256", flip(stock, 17), image, elf, None),
         ("wrong board", "Wrong container or board", stock, flip(image, 4), elf, None),
@@ -61,6 +63,10 @@ def main():
          recalc(bytearray(image.ljust(HEADER + APP_CEILING - APP + 1, b"\xff"))), elf, None),
         ("unauthorized stock modification", "Unauthorized application change", stock,
          recalc(flip(image, HEADER + 32)), elf, None),
+        ("changed scanner branch", "Unauthorized application change", stock,
+         recalc(flip(image, HEADER + 0x5fd7)), elf, None),
+        ("wrong scanner mode", "Unauthorized application change", stock, image, elf,
+         {**manifest(image), "native_scanner": other_scanner}),
         ("out-of-policy jump target", "Invalid JAL", stock, recalc(flip(image, HEADER + 0x6e08 + 3)), elf, None),
         ("bad jump opcode", "Invalid JAL", stock, recalc(flip(image, HEADER + 0x6e08)), elf, None),
         ("ELF segment redirected", "Invalid loadable segment", stock, image, word(elf, load + 8, 0x80020000), None),
@@ -73,7 +79,8 @@ def main():
         ("out-of-range BSS", "Allocated section exceeds", stock, image, word(elf, bss + 12, 0x8b960), None),
         ("initialized writable data", "Unexpected allocated section", stock, image, word(elf, rodata + 8, 3), None),
         ("unexpected relocation", "unresolved relocations", stock, image, word(elf, rodata + 4, 4), None),
-        ("stale candidate manifest", "Write-range manifest differs", stock, image, elf, manifest(baseline)),
+        ("stale candidate manifest", "Write-range manifest differs", stock, image, elf,
+         {**manifest(baseline), "native_scanner": checked["native_scanner"]}),
     ]
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image))
