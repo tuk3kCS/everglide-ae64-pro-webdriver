@@ -22,6 +22,12 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 13u
+#define CUSTOM_PATCH 1u /* v0.13.a */
+#define USB_STARTUP_GRACE_MS 5000u
+enum usb_startup_state {
+    USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
+    USB_STARTUP_RETRY, USB_STARTUP_NORMAL, USB_STARTUP_KEYBOARD, USB_STARTUP_FAILED
+};
 enum usb_outcome { USB_IDLE, USB_PENDING, USB_CONFIGURED, USB_ACK_TIMEOUT,
                    USB_FLUSH_FAILED, USB_ENUMERATION_TIMEOUT, USB_STORAGE_FAILED };
 enum in_health { IN_READY, IN_WAIT_PRIME, IN_FLUSHING, IN_QUARANTINED_FLUSH, IN_QUARANTINED_PRIME };
@@ -65,6 +71,8 @@ struct board_state {
     uint32_t last_submit,last_keyboard_refresh,physical_generation;
     uintptr_t usb_base;
     uint32_t usb_revision,usb_requested_at,usb_phase_at,usb_interrupt_mask;
+    uint32_t usb_startup_at;
+    uint8_t usb_startup;
     uint8_t usb_phase;
     uint8_t usb_native_status;
     uint8_t usb_outcome;
@@ -160,8 +168,26 @@ static void usb_persona(bool enabled) {
     ae64_xusb_ms_compatible_id(&usb_config,state.compatible);
     if(!enabled) { clear(state.compatible,40);state.compatible[0]=16;state.compatible[5]=1;state.compatible[6]=4; }
 }
+static void usb_begin_detach(uint32_t now) {
+    /* HPM DCD disconnect sequence: first bring the PHY to full speed.
+     * The scheduler waits for SOF or a bounded fallback before detaching. */
+    store32(state.usb_base+USB_COMMAND,load32(state.usb_base+USB_COMMAND)&~1u);
+    store32(state.usb_base+USB_COMMAND,load32(state.usb_base+USB_COMMAND)|1u);
+    store32(state.usb_base+USB_STATUS,USB_SOF);
+    state.usb_phase=3;state.usb_phase_at=now;
+}
 static void usb_switch_tick(uint32_t now) {
-    if(state.usb_phase==1) {
+    if(state.usb_phase==0) {
+        if(state.usb_startup!=USB_STARTUP_WAIT_CONFIG || state.suspended ||
+           (uint32_t)(now-state.usb_startup_at)<USB_STARTUP_GRACE_MS)return;
+        /* The host attempted enumeration but never selected a configuration.
+         * This is a session-only persona change. Preserve the saved preference
+         * and use the same endpoint ownership fence as a manual switch. */
+        state.usb_startup=USB_STARTUP_RETRY;
+        state.usb_target=false;state.usb_outcome=USB_PENDING;
+        reset_physical();
+        usb_begin_detach(now);
+    } else if(state.usb_phase==1) {
         /* Replies are queued by stock_vendor_reply, then submitted asynchronously
          * on EP3. Never unplug the ACK while it is queued or owned by USB DMA. */
         if((uint32_t)(now-state.usb_requested_at)>1500) {
@@ -171,12 +197,7 @@ static void usb_switch_tick(uint32_t now) {
         if((uint32_t)(now-state.usb_requested_at)<30 ||
            load8(STOCK_VENDOR_RING_READ)!=load8(STOCK_VENDOR_RING_WRITE) ||
            ((load32(state.usb_base+USB_PRIME)|load32(state.usb_base+USB_ENDPOINT_STATUS))&USB_VENDOR_IN))return;
-        /* HPM DCD disconnect sequence: first bring the PHY to full speed.
-         * SOF is checked on later scheduler passes, with a bounded fallback. */
-        store32(state.usb_base+USB_COMMAND,load32(state.usb_base+USB_COMMAND)&~1u);
-        store32(state.usb_base+USB_COMMAND,load32(state.usb_base+USB_COMMAND)|1u);
-        store32(state.usb_base+USB_STATUS,USB_SOF);
-        state.usb_phase=3;state.usb_phase_at=now;
+        usb_begin_detach(now);
     } else if(state.usb_phase==3) {
         if(!(load32(state.usb_base+USB_STATUS)&USB_SOF) && (uint32_t)(now-state.usb_phase_at)<20)return;
         state.usb_interrupt_mask=load32(state.usb_base+USB_INTERRUPTS);
@@ -199,6 +220,7 @@ static void usb_switch_tick(uint32_t now) {
             state.usb_target=state.usb_enabled;store8(NATIVE_USB_STATE,state.usb_native_status);
             state.suspended=state.usb_was_suspended;
             state.usb_outcome=USB_FLUSH_FAILED;state.usb_phase=0;
+            if(state.usb_startup==USB_STARTUP_RETRY)state.usb_startup=USB_STARTUP_FAILED;
         } else {
             usb_persona(state.usb_target);
             /* Keep old XUSB ownership until native reset and completion drain. */
@@ -210,6 +232,7 @@ static void usb_switch_tick(uint32_t now) {
         store32(state.usb_base+USB_COMMAND,load32(state.usb_base+USB_COMMAND)|1u);
     } else if(state.usb_phase==4 && (uint32_t)(now-state.usb_phase_at)>=10000) {
         state.usb_outcome=USB_ENUMERATION_TIMEOUT;state.usb_phase=0;
+        if(state.usb_startup==USB_STARTUP_RETRY)state.usb_startup=USB_STARTUP_FAILED;
     }
 }
 static void usb_put32(uint8_t *p,uint32_t v) { for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i)); }
@@ -231,6 +254,8 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
                     state.usb_outcome=USB_STORAGE_FAILED;status=GP_VENDOR_STORAGE;
                 }
                 else {
+                    if(state.usb_startup==USB_STARTUP_WAIT_BUS||state.usb_startup==USB_STARTUP_WAIT_CONFIG)
+                        state.usb_startup=USB_STARTUP_OFF;
                     state.usb_preference_enabled=state.usb_target=(bool)q[14];state.usb_revision++;
                     state.usb_requested_at=stock_tick();state.usb_phase=1;state.usb_outcome=USB_PENDING;
                     reset_physical();
@@ -247,11 +272,15 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+    if(q[1]==0x2c) {
+        r[9]=2;p[1]=state.usb_startup;
+        irq_unlock(saved);return true;
+    }
     if(q[1]==0x2a) {
         uint32_t now=stock_tick();
         r[9]=32;p[1]=state.in_health;
@@ -741,6 +770,12 @@ static void usb_in_watchdog(uint32_t now) {
 static void event(uint8_t bus,uint8_t value) {
     if(value==1 || value==4 || value==5 || value==6 || value==7 || value==12)keyboard_reconcile_request();
     if(value==1) {
+        /* A bus reset is evidence of a host, unlike VBUS power alone.
+         * Repeated resets while awake share the original deadline. */
+        if(state.usb_startup==USB_STARTUP_WAIT_BUS ||
+           (state.usb_startup==USB_STARTUP_WAIT_CONFIG && state.suspended)) {
+            state.usb_startup=USB_STARTUP_WAIT_CONFIG;state.usb_startup_at=stock_tick();
+        }
         /* Native reset invokes this event before the controller flush.
          * Check the fence from the scheduler after the IRQ has returned. */
         state.suspended=false;state.xusb.configured=false;
@@ -753,9 +788,22 @@ static void event(uint8_t bus,uint8_t value) {
          * do not certify that DMA has stopped. Keep both transfer owners. */
         state.suspended=true;reset_physical();
     } else if(value==6) {
-        state.suspended=false;arm_out(stock_tick());
+        uint32_t now=stock_tick();
+        if(state.suspended&&state.usb_startup==USB_STARTUP_WAIT_CONFIG)state.usb_startup_at=now;
+        state.suspended=false;arm_out(now);
     } else if(value==7) {
         state.suspended=false;
+        if(state.usb_startup==USB_STARTUP_WAIT_BUS || state.usb_startup==USB_STARTUP_WAIT_CONFIG) {
+            state.usb_startup=USB_STARTUP_NORMAL;
+        } else if(state.usb_startup==USB_STARTUP_RETRY) {
+            if(state.usb_phase==3) {
+                /* The host completed configuration before physical detach. */
+                state.usb_startup=USB_STARTUP_NORMAL;
+                state.usb_target=state.usb_enabled;state.usb_phase=0;state.usb_outcome=USB_CONFIGURED;
+            } else if(state.usb_phase==4) {
+                state.usb_startup=USB_STARTUP_KEYBOARD;
+            }
+        }
         if(state.usb_phase==4 || state.usb_outcome==USB_ENUMERATION_TIMEOUT) {
             state.usb_phase=0;state.usb_outcome=USB_CONFIGURED;
         }
@@ -813,8 +861,11 @@ int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8
     state.endpoint_out=(struct stock_endpoint){XUSB_OUT,out_complete};
     stock_add_interface(bus,&state.interface);
     stock_add_endpoint(bus,&state.endpoint_in);stock_add_endpoint(bus,&state.endpoint_out);
+    state.usb_startup=state.usb_enabled?USB_STARTUP_WAIT_BUS:USB_STARTUP_OFF;
     state.initialized=true;
-    return stock_usb_initialize(bus,base,event);
+    int status=stock_usb_initialize(bus,base,event);
+    if(status)state.usb_startup=USB_STARTUP_OFF;
+    return status;
 }
 bool board_ep0_hook(uint8_t bus,const struct ae64_usb_setup *setup,uint8_t **data,uint32_t *length) {
     if(state.initialized && setup && data && length) {
@@ -1033,7 +1084,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,0};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,CUSTOM_PATCH,0};
     stock_device_info();
     copy(RAM(STOCK_VENDOR_REPLY+48u),identity,sizeof(identity));
 }

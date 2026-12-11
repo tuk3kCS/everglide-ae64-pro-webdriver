@@ -1,0 +1,145 @@
+{
+  "offline_only": true,
+  "host_runtime": "node-wasi",
+  "image_sha256": "c13569057cbce27944ec29daf310ab6d9d1b67c7fdbaaf1219d1a05b35a1c125",
+  "image_bytes": 147248,
+  "static_checks": "container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip",
+  "fn_tests": {
+    "rgb565": "PASS: RGB565 primary colors, nearest-value rounding and all 65536 canonical round trips.",
+    "fn-protocol": "PASS: 1240 Fn RGB protocol checks; 12 isolated profiles and malformed transfers.",
+    "vendor-malformed": "PASS: 100000 malformed vendor mutations (97058 recognized), guarded workspace, immutable request and no persistent callbacks.",
+    "fn-storage": "20676 Fn storage and legacy migration checks passed",
+    "gp-storage": "PASS: 1595539 persistent gamepad checks; all 4 profiles, enabled/disabled, every trailer bit, valid-CRC malformed fields, partial/failed programs, alignment and native/Fn/neighbor preservation.",
+    "gp-board": "PASS: 10730 persistent board checks; real commit/readback, cold reboot, hidden-Xbox commits, 3.31mm output, replay ownership, Fn/native saves, profile isolation and failed/corrupt records.",
+    "main-rgb": "PASS: synthetic board integration, 1712 checks; no hardware exercised.\nPASS: 28494 Main RGB board checks, 4 slots, migration, read-back, stale/wrong-profile/invalid write rejection, 21 interrupted or failed trailer saves, native and strip saves, clears, and corrupt-record fallback.",
+    "fn-board": "PASS: synthetic board integration, 1712 checks; no hardware exercised.\nPASS: 20802 Fn board checks; native fallback, ARGB frames, profile isolation, lazy migration, no-op saves and failed writes.",
+    "usb-switch": "PASS: 15471 synthetic USB startup fallback, persona, recovery, DMA ownership, and OUT retry checks; no hardware accessed.",
+    "rollover": "PASS: scanner event history; all WASD press/release orders, diagonals, opposites, depth updates, keyboard modes and profile guards; 446524 checks.",
+    "keyboard-release": "PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, queue guards and wrap; 157325 checks.",
+    "native-input": "PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, held-key rearm, scoped timed/direct contexts, Fn1-3 origins and immediate RGB deadline; 429686 checks.",
+    "scan-performance": "Idle mapped scans=10000; simulated native-RAM accesses=310000; forced input frames=0; forced records=0; changed event bytes=0.\nEmpty-mapping scans=10000; simulated native-RAM accesses=10000. Counts exclude native scanner cost and are not timing measurements.\nPASS: 2938921 scan-policy checks; all sparse addresses, early-return rearm guard, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.",
+    "ledger-policy": "PASS: 12434 working-ledger policy checks; aliases/modifiers, duplicate owners, macro ownership, all physical bits, capacity/guards and stable compaction. No hardware accessed.",
+    "physical-cache": "Cached physical evaluator: 3718632 checks / 163958 differential frames passed; context 208 -> 264 bytes (+56); no hardware accessed.",
+    "real-timing": "PASS: hardware-ms cadence at 250/500/1000 Hz targets, ordered digital taps, overflow, expiry, DMA ownership, watchdog and clock wrap; 7142 checks.",
+    "browser_firmware": "PASS: browser client \u2194 compiled C firmware, 423 real packets; four Main maps and 4\u00d73 Fn isolation, read-back, stale revisions and disable.",
+    "gamepad_browser_firmware": "PASS: 67 codec/identity/atomic-transfer checks against compiled C staging engine."
+  },
+  "board_test_stdout": "PASS: synthetic board integration, 1712 checks; no hardware exercised.",
+  "board_test_command": [
+    "C:\\Users\\Fat Dogggo\\Documents\\Codex\\2026-10-28\\https-www-xsyd-top-v2-app\\work\\toolchains\\zig-x86_64-windows-0.17.0\\zig.exe",
+    "cc",
+    "-target",
+    "wasm32-wasi",
+    "-UNDEBUG",
+    "-fsanitize=undefined",
+    "-fsanitize-trap=undefined",
+    "-DAE64_HOST_TEST",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\include",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_fn_rgb.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad_physical.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad_protocol.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_xusb.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\board\\board_port.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\board\\fn_storage.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\board\\gp_storage.c",
+    "C:\\Users\\Fat Dogggo\\.codex\\worktrees\\v0.13a-startup\\everglide-ae64-pro-webdriver\\firmware\\custom\\ae64-xinput\\source\\board\\test_board.c",
+    "-o",
+    "C:\\Users\\Fat Dogggo\\Documents\\ChatGPT\\AE64 Pro R2\\build-v0.13a-startup\\host-tests-ubsan\\board-tests.wasm"
+  ],
+  "flash_packets": 2630,
+  "hardware_boot": false,
+  "windows_xinput": false,
+  "bootloader_acceptance": false,
+  "flashed": false,
+  "range_regression_stdout": "PASS: synthetic board integration, 1712 checks; no hardware exercised.\nPASS: live 3.31mm range regression; default 3.50mm rejected, 3.00mm profile committed. 3276 checks.",
+  "sanitizer": "undefined",
+  "sanitizer_runtime": null,
+  "flash_audit": {
+    "logical_program_range": [
+      2147618816,
+      2147761968
+    ],
+    "baseline_logical_program_range": [
+      2147618816,
+      2147763200
+    ],
+    "within_baseline_footprint": true,
+    "within_captured_max_container": true,
+    "captured_max_container_bytes": 149416,
+    "transferred_container_bytes": 147248,
+    "payload_bytes": 143152,
+    "bootloader_program_block_bytes": 256,
+    "padded_container_program_range": [
+      2147614720,
+      2147762176
+    ],
+    "bootloader_erase_sector_bytes": 4096,
+    "covered_sectors_lower_bound": 36,
+    "erase_sectors": null,
+    "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
+    "flash_approved": false,
+    "sha256": "c13569057cbce27944ec29daf310ab6d9d1b67c7fdbaaf1219d1a05b35a1c125"
+  },
+  "flash_negative_tests": "PASS: 18 malformed-image rejections; pinned baseline and absent hardware flash approval.",
+  "web_driver_image_gate": "Accepts stock and released v0.12; rejects exact v0.13.a candidate.",
+  "trampoline_audit": {
+    "offline_only": true,
+    "elf_sha256": "5c0500d8b1a34f48cebded0d41f2f2e0a6cf1ad6ae2718beafef4b3e62bebfe1",
+    "executed_linked_trampoline_variants": 96,
+    "helper_calls": 52,
+    "skipped_helper_calls": 44,
+    "results": [
+      {
+        "trampoline": "board_key_context_trampoline",
+        "helper": "board_key_context",
+        "variants": 32,
+        "helper_calls": 16,
+        "skipped_helper_calls": 16,
+        "fast_path_steps": [
+          3
+        ],
+        "steps": [
+          3,
+          40
+        ],
+        "distinct_encodings": 40
+      },
+      {
+        "trampoline": "board_timed_context_trampoline",
+        "helper": "board_key_context",
+        "variants": 32,
+        "helper_calls": 4,
+        "skipped_helper_calls": 28,
+        "fast_path_steps": [
+          5
+        ],
+        "steps": [
+          5,
+          42
+        ],
+        "distinct_encodings": 42
+      },
+      {
+        "trampoline": "board_key_action_trampoline",
+        "helper": "board_key_action",
+        "variants": 32,
+        "helper_calls": 32,
+        "skipped_helper_calls": 0,
+        "fast_path_steps": [],
+        "steps": [
+          40,
+          40
+        ],
+        "distinct_encodings": 40
+      }
+    ],
+    "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model; no hardware or C helper execution"
+  }
+}

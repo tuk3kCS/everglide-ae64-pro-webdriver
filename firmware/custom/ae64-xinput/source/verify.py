@@ -42,7 +42,7 @@ const fs = require('node:fs');
 const [script, stock, baseline, candidate] = process.argv.slice(1);
 const flasher = require(script);
 for (const file of [stock, baseline]) assert.equal(flasher.inspect(fs.readFileSync(file)).boardId, flasher.BOARD);
-assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 is a development image/);"""
+assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 development image/);"""
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
                     str(baseline),str(a.image or out/manifest['image'])],check=True)
 
@@ -151,7 +151,7 @@ assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 is a d
     evidence.update(sanitizer=a.sanitizer,
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
-                    web_driver_image_gate='Accepts stock and released v0.12; rejects exact v0.13 candidate.',
+                    web_driver_image_gate='Accepts stock and released v0.12; rejects exact v0.13.a candidate.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

@@ -10,7 +10,7 @@ v0.10 adds four editable analog points per trigger and stick direction. The brow
 
 v0.9 saves a checksummed Main per-key RGB record in the existing keymap allocation for each onboard slot. Slots without a valid record inherit the old shared Main matrix. The driver displays **v0.9.0.0 custom based on v0.1.0.0** and checks the Main RGB capability before it writes. v0.8.1 introduced persistent Xbox USB visibility and restores it before USB initialization. See the [persistence report](../../../docs/firmware-research/gamepad/USB_PERSISTENCE_V081.md).
 
-`source/` on this branch builds the v0.13 reliability candidate. Version directories retain the linked ELF, build manifest, and verification evidence. The pinned stock base is v0.1.0.0, SHA-256 `3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d`. The physical readback evidence and diagnostic source references are summarized in the [v0.12 project state](../../../docs/firmware-research/PROJECT_STATE_V012.md).
+`source/` on this branch builds the v0.13.a USB startup candidate. [Candidate and verification](../../../docs/firmware-research/releases/V013A_USB_STARTUP.md) Version directories retain the linked ELF, build manifest, and verification evidence. The pinned stock base is v0.1.0.0, SHA-256 `3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d`. The physical readback evidence and diagnostic source references are summarized in the [v0.12 project state](../../../docs/firmware-research/PROJECT_STATE_V012.md).
 
 The [v0.9 storage map](../../../docs/firmware-research/hardware/AE64-Pro-v0.9-storage-map.svg) shows the flash banks, the four profile records, and the custom SRAM reservation.
 

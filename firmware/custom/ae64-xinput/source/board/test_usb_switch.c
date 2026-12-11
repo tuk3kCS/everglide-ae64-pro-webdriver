@@ -194,6 +194,86 @@ static void persistence(void) {
     reboot(1,false,0);
     profile_flash[3][GP_USB_STORAGE_OFFSET+12]^=1;reboot(1,true,UINT32_MAX);
 }
+static unsigned startup_state(void) {
+    request(0x2c,false,0);
+    CHECK(last_reply[8]==0&&last_reply[9]==2&&last_reply[10]==1);
+    return last_reply[11];
+}
+
+static void startup_falls_back_once(void) {
+    static uint8_t saved[sizeof(profile_flash)];
+    memset(profile_flash,0xff,sizeof(profile_flash));
+    CHECK(gp_usb_storage_append(0,true,23,stock_flash_program,profile_flash[0]+GP_USB_STORAGE_OFFSET));
+    fixture();
+    memcpy(saved,profile_flash,sizeof(saved));
+    const unsigned saves=fn_saves,programs=flash_program_attempts,sent=writes,armed=reads;
+    tick(60000); /* VBUS alone must not trigger a disconnect. */
+    CHECK(startup_state()==1&&board_configuration(1)[4]==4);
+    CHECK(usb_registers[0x1b4/4]==0&&reads==armed&&writes==sent);
+    now=UINT32_MAX-3000;
+    event_callback(0,1);
+    tick(4999);
+    CHECK(startup_state()==2&&usb_registers[0x1b4/4]==0);
+    event_callback(0,1); /* Retry deadline also survives repeated bus resets. */
+    tick(1);
+    CHECK(startup_state()==3&&(usb_registers[0x140/4]&1)&&board_configuration(1)[4]==4);
+    usb_registers[0x144/4]=0;
+    tick(19);CHECK(usb_registers[0x140/4]&1);
+    tick(1);CHECK(!(usb_registers[0x140/4]&1)&&usb_registers[0x1b4/4]==UINT32_MAX);
+    CHECK(board_configuration(1)[4]==4&&board_device_descriptor(0)[12]==13);
+    usb_registers[0x1b4/4]=0;
+    usb_registers[0x1b8/4]=1u<<16; /* Old native EP0 DMA is still active. */
+    tick(250);CHECK(!(usb_registers[0x140/4]&1)&&board_configuration(1)[4]==4);
+    usb_registers[0x1b8/4]=0;tick(1);
+    CHECK((usb_registers[0x140/4]&1)&&usb_registers[0x148/4]==0x157);
+    CHECK(board_configuration(1)[4]==3&&board_device_descriptor(0)[12]==14);
+    event_callback(0,1);event_callback(0,7);
+    CHECK(startup_state()==5);
+    request(0x26,false,0);CHECK(last_reply[15]==0&&last_reply[16]==0&&last_reply[17]==0&&revision()==23);
+    request(0x28,false,0);CHECK(last_reply[13]==0&&last_reply[15]==1);
+    event_callback(0,1);tick(30000);
+    CHECK(startup_state()==5&&board_configuration(1)[4]==3&&usb_registers[0x1b4/4]==0);
+    CHECK(reads==armed&&writes==sent&&fn_saves==saves&&flash_program_attempts==programs);
+    CHECK(!memcmp(saved,profile_flash,sizeof(saved)));
+    reboot(0,true,23); /* The next cold boot restores the persistent Xbox choice. */
+}
+
+static void startup_preserves_working_or_suspended_hosts(void) {
+    fixture();event_callback(0,1);tick(4999);event_callback(0,7);
+    request(0x26,false,0);CHECK(last_reply[15]==1);
+    tick(1);if(owned)complete();
+    event_callback(0,1);tick(10000);
+    CHECK(startup_state()==4&&usb_registers[0x1b4/4]==0&&board_configuration(1)[4]==4);
+
+    fixture();event_callback(0,1);tick(2000);event_callback(0,5);tick(15000);
+    CHECK(startup_state()==2&&usb_registers[0x1b4/4]==0);
+    event_callback(0,6);tick(4999);
+    CHECK(startup_state()==2);
+    tick(1);CHECK(startup_state()==3);
+    event_callback(0,7); /* Configuration wins before the actual detach. */
+    tick(1);if(owned)complete();
+    CHECK(startup_state()==4&&usb_registers[0x1b4/4]==0&&board_configuration(1)[4]==4);
+}
+
+static void startup_failures_stay_bounded(void) {
+    const unsigned saves=fn_saves,programs=flash_program_attempts;
+    fixture();event_callback(0,1);tick(5000);tick(1);
+    CHECK(!(usb_registers[0x140/4]&1));
+    tick(1000);CHECK(startup_state()==6&&(usb_registers[0x140/4]&1)&&board_configuration(1)[4]==4);
+    usb_registers[0x1b4/4]=0;event_callback(0,1);tick(40000);
+    CHECK(startup_state()==6&&usb_registers[0x1b4/4]==0);
+
+    fixture();event_callback(0,1);tick(5000);tick(1);
+    usb_registers[0x1b4/4]=0;tick(250);tick(10000);
+    CHECK(startup_state()==6&&(usb_registers[0x140/4]&1)&&board_configuration(1)[4]==3);
+    event_callback(0,1);tick(40000);
+    CHECK(startup_state()==6&&usb_registers[0x1b4/4]==0);
+    CHECK(fn_saves==saves&&flash_program_attempts==programs);
+
+    CHECK(gp_usb_storage_append(1,false,24,stock_flash_program,profile_flash[1]+GP_USB_STORAGE_OFFSET));
+    fixture();event_callback(0,1);tick(30000);
+    CHECK(startup_state()==0&&usb_registers[0x1b4/4]==0&&board_configuration(1)[4]==3);
+}
 int main(void) {
     fixture();descriptors();
     request(0x26,false,0);CHECK(last_reply[8]==0 && last_reply[9]==12 && last_reply[14]==1 && last_reply[15]==1 && revision()==0);
@@ -286,6 +366,9 @@ int main(void) {
     prime_timeout_with_late_completion();
     reset_with_owned_transfers();
     retry_out_submission();
-    printf("PASS: %u synthetic USB persona, recovery, DMA ownership, and OUT retry checks; no hardware accessed.\n",checks);
+    startup_falls_back_once();
+    startup_preserves_working_or_suspended_hosts();
+    startup_failures_stay_bounded();
+    printf("PASS: %u synthetic USB startup fallback, persona, recovery, DMA ownership, and OUT retry checks; no hardware accessed.\n",checks);
     return 0;
 }
