@@ -12,7 +12,22 @@ MIN_STATIC_HEADROOM=256
 MAX_DIRECT_FRAME=1024
 MAX_LINKED_CHAIN=2048
 MAX_CALLBACK_CHAIN=2432
+DEVELOPMENT_FEATURES=('adc-lookup','adc-filter','adc-observation','profile-cycle','adc-report-guard')
 def sha(b):return hashlib.sha256(b).hexdigest()
+
+def generate_adc_sensor_table(stock, destination):
+    selectors=struct.unpack_from('<126H',stock,4096+0x1a638)
+    inverse={}
+    for slot,selector in enumerate(selectors):
+        if selector==0xffff:continue
+        bank,mux,channel=selector>>12,(selector>>8)&15,selector&255
+        if bank>=2 or mux>=8 or channel>=4:raise ValueError('Factory ADC selector is out of range')
+        index=bank*32+mux*4+channel
+        if index in inverse:raise ValueError('Duplicate factory ADC selector')
+        inverse[index]=slot
+    if set(inverse)!=set(range(64)):raise ValueError('Incomplete factory ADC inventory')
+    destination.write_text('.byte '+', '.join(str(inverse[i]) for i in range(64))+'\n',encoding='ascii')
+
 def source_hashes(root):
     """Hash tracked build and test text independent of checkout line endings."""
     files=(*root.glob('*.py'),*root.glob('*.json'),*root.glob('*.cjs'),
@@ -28,6 +43,12 @@ def jal(pc,target,rd=1):
 def lui_addi(register,value):
     high=(value+0x800)>>12;low=value-(high<<12)
     return struct.pack('<II',(high<<12)|(register<<7)|0x37,((low&4095)<<20)|(register<<15)|(register<<7)|0x13)
+def runtime_tail(pc,target):
+    # AUIPC t1; JALR x0, t1. Use the relocated instruction-RAM PC.
+    delta=(target-pc+0x80000000)%0x100000000-0x80000000
+    high=(delta+0x800)>>12
+    low=delta-(high<<12)
+    return struct.pack('<II',(high&0xfffff)<<12|0x317,(low&4095)<<20|0x30067)
 def elf_read(path):
     b=path.read_bytes()
     if b[:6]!=bytes.fromhex('7f454c460101') or struct.unpack_from('<H',b,18)[0]!=243:raise ValueError('Expected RV32 LE ELF')
@@ -79,7 +100,12 @@ def main():
                    help='Optimization level for the physical evaluator translation unit only')
     p.add_argument('--stock-scanner',action='store_true',help='Leave the native scanner bytes unchanged for comparison')
     p.add_argument('--stock-rgb-encoder',action='store_true',help='Leave the native LED encoder unchanged for comparison')
+    p.add_argument('--features',nargs='*',choices=DEVELOPMENT_FEATURES,default=DEVELOPMENT_FEATURES,
+                   help='Build only the listed v0.16 changes for differential comparison')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
+    features=tuple(name for name in DEVELOPMENT_FEATURES if name in a.features)
+    variant=0 if features==DEVELOPMENT_FEATURES and not a.stock_scanner and not a.stock_rgb_encoder and a.evaluator_opt=='O2' else (
+        1+sum(1<<i for i,feature in enumerate(DEVELOPMENT_FEATURES) if feature in features))
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -91,12 +117,39 @@ def main():
         sources.append(root/'board/scanner_math.S')
     if not a.stock_rgb_encoder:
         sources.append(root/'board/led_encode.S')
+    if 'adc-lookup' in features:
+        generate_adc_sensor_table(stock,out/'adc_sensor_table.inc')
+        sources.append(root/'board/adc_lookup.S')
+    if 'adc-observation' in features:
+        sources.append(root/'board/adc_observation.S')
+    if 'profile-cycle' in features:
+        sources.append(root/'board/profile_cycle.S')
+    if 'adc-report-guard' in features:
+        sources.append(root/'board/adc_report_consumer.S')
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
         optimization='-'+a.evaluator_opt if source.name=='ae64_gamepad_physical.c' else '-Os'
         command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        if source.name=='adc_lookup.S':
+            command.extend(('-I',str(out)))
+        if source.name=='board_port.c':
+            command.append(f'-DAE64_V016_VARIANT={variant}')
+            if 'adc-observation' in features:command.append('-DAE64_ADC_OBSERVATION')
+            if 'profile-cycle' in features:command.append('-DAE64_PROFILE_CYCLE')
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
+    relocated={}
+    if 'adc-filter' in features:
+        obj=out/'adc_filter.o'
+        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c',
+                 '-mabi=ilp32','-mno-relax','-c',str(root/'board/adc_filter.S'),'-o',str(obj)]
+        subprocess.run(command,check=True);commands.append(command)
+        data,layout,_=elf_read(obj)
+        if any(s['type'] in (4,9) and s['name'].endswith(
+                ('.ae64_adc_filter_only','.ae64_adc_compare','.ae64_adc_update')) for s in layout):
+            raise ValueError('ADC instruction-RAM window has unresolved relocations')
+        relocated={s['name']:data[s['offset']:s['offset']+s['bytes']]
+                   for s in layout if s['name'].startswith('.ae64_adc_')}
     command=[zig,'build-exe','-target','riscv32-freestanding-none','-mcpu','generic_rv32+m+a+c','-O','ReleaseSmall','-fno-strip','-fentry=board_usb_initialize','--gc-sections','-T',str(root/'board/memory.ld'),'-femit-bin='+str(elf),*[str(x) for x in objects]]
     subprocess.run(command,check=True);commands.append(command)
     e,sections,symbols=elf_read(elf)
@@ -128,6 +181,31 @@ def main():
     hook(0xa594,'ef90707d','board_fn_render_hook')
     if not a.stock_rgb_encoder:
         hook(0xa4f0,'b316e800','board_led_encode',0)
+    if 'adc-lookup' in features:
+        hook(0x5d8a,'b7b70380','board_adc_lookup',0)
+    if 'adc-observation' in features:
+        for off, signature, name in (
+            (0x16e,'17530280e702a3ab','board_adc_observe_enter'),
+            (0x230,'17530280670043a3','board_adc_observe_publish'),
+        ):
+            patch(off,bytes.fromhex(signature),runtime_tail(off-0x4a,symbols[name]['address']),name)
+        hook(0x6cc6,'0357e103','board_adc_observe_traversal',0)
+    if 'profile-cycle' in features:
+        hook(0xd8b4,'efd05fc1','board_profile_deferred')
+        hook(0x6bf4,'efe07ffa','board_profile_scan_release')
+        patch(0x17994,bytes.fromhex('a64f0280'),struct.pack('<I',symbols['board_profile_cycle']['address']),
+              'board_profile_cycle')
+    if 'adc-report-guard' in features:
+        hook(0x5e58,'ef50900e','board_adc_report_consumer')
+        hook(0xbac6,'eff0bfc7','board_adc_report_consumer')
+    if relocated:
+        policy=json.loads((root/'flash-safety-policy.json').read_text(encoding='utf-8'))
+        rules=[r for r in policy['patches'] if r.get('feature')=='adc-filter']
+        if {r['source_section'] for r in rules}!=relocated.keys():raise ValueError('Incomplete ADC window layout')
+        for rule in rules:
+            replacement=relocated[rule['source_section']]
+            if replacement!=bytes.fromhex(rule['literal']):raise ValueError('ADC window differs from its audited bytecode')
+            patch(int(rule['offset'],16),bytes.fromhex(rule['stock']),replacement,rule['source_section'])
     hook(0xae5e,'ef827fd9','board_fn_load_hook',0)
     hook(0xaf9a,'ef825fc7','board_fn_save_hook',0)
     hook(0xb562,'eff0bfd3','board_rgb_save_shared')
@@ -191,11 +269,13 @@ def main():
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
     scanner_suffix='-stock-scanner' if a.stock_scanner else ''
     encoder_suffix='-stock-rgb' if a.stock_rgb_encoder else ''
-    binary=out/f'AE64-Pro-v0.15.1-native-rgb{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.15.1.0','release_name':'v0.15.1','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    feature_suffix='' if variant==0 else '-' + ('-'.join(features) or 'control')
+    binary=out/f'AE64-Pro-v0.16-input-pipeline{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.16.0.{variant}','release_name':'v0.16','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['native_scanner']='factory' if a.stock_scanner else 'record-pointer+positive-finite'
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
+    result['development_features']=list(features)
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
     result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]

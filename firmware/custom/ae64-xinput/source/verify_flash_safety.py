@@ -82,6 +82,11 @@ def elf_layout(data):
             st = shdrs[link]
             names_local = block(data, st[4], st[5])
             for sn, value, length, info, _, section in struct.iter_unpack("<IIIBBH", block(data, off, size)):
+                if sn and info & 15 == 1 and name(names_local, sn) == "adc_sensor_to_slot":
+                    require(length == 64 and 0 < section < shnum
+                            and name(names, shdrs[section][0]) == ".rodata",
+                            "ADC inverse table outside read-only flash")
+                    symbols["adc_sensor_to_slot"] = value
                 if sn and length and info & 15 == 2 and 0 < section < shnum:
                     require(shdrs[section][2] == 6 and inside(value, length, shdrs[section][3],
                             shdrs[section][3] + shdrs[section][5]), "Function outside executable section")
@@ -122,10 +127,27 @@ def check_image(factory, baseline, candidate, elf, manifest):
     require(scanner in ("factory", "record-pointer+positive-finite"), "Missing or invalid native scanner mode")
     encoder = manifest.get("native_rgb_encoder")
     require(encoder in ("factory", "lut4"), "Missing or invalid native RGB encoder")
+    features = manifest.get("development_features", [])
+    allowed_features = {rule["feature"] for rule in policy["patches"] if "feature" in rule}
+    require(isinstance(features, list) and all(isinstance(feature, str) and feature in allowed_features for feature in features)
+            and len(set(features)) == len(features), "Invalid v0.16 comparison features")
+    if "adc-lookup" in features:
+        selectors = struct.unpack_from("<126H", original, 0x1A638)
+        native_selectors = [bank << 12 | mux << 8 | channel
+                            for bank in range(2) for mux in range(8) for channel in range(4)]
+        require(sorted(s for s in selectors if s != 0xffff) == native_selectors,
+                "Invalid ADC selector inventory in factory image")
+        table = bytes(selectors.index(selector) for selector in native_selectors)
+        address, _, _, contents = sections[".rodata"]
+        require("adc_sensor_to_slot" in symbols
+                and block(contents, symbols["adc_sensor_to_slot"] - address, len(table)) == table,
+                "Linked ADC inverse table differs from factory selectors")
     for rule in policy["patches"]:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
         require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")
+        if "feature" in rule and rule["feature"] not in features:
+            continue
         if "native_scanner" in rule and rule["native_scanner"] != scanner:
             continue
         if "native_rgb_encoder" in rule and rule["native_rgb_encoder"] != encoder:
@@ -134,6 +156,16 @@ def check_image(factory, baseline, candidate, elf, manifest):
             patch = bytes.fromhex(rule["literal"])
         elif "pointer" in rule:
             patch = struct.pack("<I", symbols[rule["pointer"]])
+        elif "runtime_tail" in rule:
+            patch = block(payload, off, 8)
+            upper, lower = struct.unpack("<II", patch)
+            pc = int(rule["runtime_pc"], 16)
+            require(pc == off - 0x4a and upper & 0xfff == 0x317 and lower & 0xfffff == 0x30067,
+                    f"Invalid instruction-RAM transfer at {off:#x}")
+            displacement = struct.unpack("<i", struct.pack("<I", upper & 0xfffff000))[0]
+            low = lower >> 20
+            target = (pc + displacement + (low - 4096 if low & 2048 else low)) & 0xffffffff
+            require(target == symbols[rule["runtime_tail"]], f"Invalid instruction-RAM destination at {off:#x}")
         else:
             patch = block(payload, off, 4)
             word, = struct.unpack("<I", patch)
@@ -171,7 +203,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "covered_sectors_lower_bound": (program_end - bank + SECTOR_BYTES - 1) // SECTOR_BYTES,
             "erase_sectors": None,
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
-            "native_scanner": scanner, "native_rgb_encoder": encoder,
+            "native_scanner": scanner, "native_rgb_encoder": encoder, "development_features": features,
             "flash_approved": False, "sha256": sha(candidate)}
 
 

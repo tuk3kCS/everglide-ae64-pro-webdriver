@@ -94,6 +94,8 @@ REGISTER_NAMES = (
 ENTRY_POINTS = (
     'board_scan_hook', 'board_schedule_hook', 'board_dispatch_hook', 'board_fn_save_hook',
     'board_fn_load_hook', 'board_usb_initialize', 'in_complete', 'out_complete', 'event',
+    'board_advanced_key_hook', 'board_adc_lookup', 'board_adc_report_consumer',
+    'board_profile_deferred', 'board_profile_scan_release',
 )
 
 
@@ -173,6 +175,39 @@ def stock_stack_observations(stock, custom_entry_paths=None):
     }
 
 
+def adc_interrupt_observations(stock, paths, frames):
+    """Account for the verified frames active under the nested IRQ34 wrapper."""
+    image=stock[4096:]
+    signatures={
+        0x2c6:'1d71',                # IRQ wrapper -96
+        0x16e:'17530280e702a3ab',    # helper saves 64 via stock save12
+        0x190:'4111',                # helper locals -16
+        0x5d7a:'efd2dfe6',          # exceptional handler save11, effective -48
+        0x3be6:'39714153',          # allocate 64 and offset it by 16
+        0xb740:'ef82efcc',          # report consumer save3, -16
+        0xd982:'8566',              # native input thread creation a3 = 4,096
+    }
+    if any(image[off:off+len(bytes.fromhex(raw))]!=bytes.fromhex(raw) for off,raw in signatures.items()):
+        raise ValueError('Pinned IRQ34 stack signatures changed')
+    common=96+64+16
+    exceptional=common+48
+    advanced=paths.get('board_advanced_key_hook',{}).get('bytes',0)
+    guard=frames.get('board_adc_report_consumer',0)
+    return {
+        'input_thread_requested_stack_bytes':4096,
+        'wrapper_and_filter_fixed_bytes':common,
+        'exceptional_lookup_fixed_native_bytes':exceptional,
+        'exceptional_advanced_known_bytes':exceptional+advanced+16,
+        'exceptional_report_consumer_known_bytes':exceptional+guard+16,
+        'report_consumer_custom_frame_bytes':guard,
+        'observation_hook_frames_bytes':{
+            name:frames.get(name,0) for name in ('board_adc_observe_enter','board_adc_observe_publish','board_adc_observe_traversal')
+        },
+        'excludes': ['native descendants beyond identified prologues', 'concurrent and nested interrupts',
+                     'runtime stack selection and measured high-water marks'],
+    }
+
+
 def linked_stack(elf, sections, symbols, frames, *, stock=None):
     text = next(section for section in sections if section['name'] == '.text')
     origin = text['address']
@@ -227,5 +262,8 @@ def linked_stack(elf, sections, symbols, frames, *, stock=None):
         },
         'native_partial': (
             stock_stack_observations(stock, callback_paths['entry_paths']) if stock is not None else None
+        ),
+        'adc_interrupt_partial': (
+            adc_interrupt_observations(stock, callback_paths['entry_paths'], frames) if stock is not None else None
         ),
     }

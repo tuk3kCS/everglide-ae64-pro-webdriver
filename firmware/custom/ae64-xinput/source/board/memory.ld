@@ -22,7 +22,10 @@ SECTIONS {
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
                .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook
-               .text.scanner_math_positive_guard .text.board_led_encode))
+               .text.scanner_math_positive_guard .text.board_led_encode .text.board_adc_lookup
+               .text.board_adc_observe_enter .text.board_adc_observe_publish .text.board_adc_observe_traversal
+               .text.board_adc_report_consumer
+               .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release))
         *(.text .text.*)
     } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
@@ -35,6 +38,18 @@ ASSERT(__state_end<=0x8B960, "Patch state exceeds reserved stock heap memory")
 stock_scan = 0x80026ECE;
 stock_scanner_math_fallback = 0x8002738E;
 stock_scanner_math_positive = 0x800273C6;
+stock_adc_search_after_hook = 0x80026D8E;
+stock_adc_accept_sensor = 0x80026DDE;
+stock_adc_return = 0x80026E5C;
+stock_adc_helper_save = 0x80024BDE;
+stock_adc_helper_restore = 0x80024C1A;
+stock_adc_traversal_continue = 0x80027CCA;
+stock_adc_report_consumer = 0x8002C740;
+stock_profile_deferred = 0x8002C4C8;
+stock_profile_one = 0x80024D70;
+stock_profile_two = 0x80024DA8;
+stock_profile_three = 0x80024DE0;
+stock_profile_four = 0x80024E1A;
 stock_key_process = 0x800265B2;
 stock_key_press_action = 0x80025778;
 stock_key_release_action = 0x8002587A;

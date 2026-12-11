@@ -23,8 +23,15 @@
 #define XUSB_FLUSH_TIMEOUT_MS 20u
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
-#define CUSTOM_MINOR 15u
-#define CUSTOM_PATCH 1u /* v0.15.1 */
+#define CUSTOM_MINOR 16u
+#define CUSTOM_PATCH 0u /* v0.16 */
+#ifdef AE64_ADC_OBSERVATION
+#define ADC_SNAPSHOT_COMMAND 0x38u
+extern volatile uint32_t adc_helper_invocations,adc_filter_publications,adc_scanner_traversals;
+#endif
+#ifndef AE64_V016_VARIANT
+#define AE64_V016_VARIANT 0u
+#endif
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -41,6 +48,25 @@ enum scan_fault_reason {
     SCAN_MAXIMUM_INVALID, SCAN_TRAVEL_OUT_OF_RANGE, SCAN_WINDOW_OUT_OF_RANGE,
     SCAN_MAPPING_REJECTED,
 };
+#ifdef AE64_PROFILE_CYCLE
+/* This native word also carries report and service bits above the low byte. */
+#define STOCK_DEFERRED_FLAGS 0x8d2d4u
+#define STOCK_PROFILE_SWITCH_PENDING 0x80u
+#define STOCK_PROFILE_ACTION_BLOCK 0x84u
+#define PROFILE_CYCLE_LEASE_COMMAND 0x3du
+struct profile_cycle {
+    uint64_t held,released;
+    uint32_t lease_token,lease_at,native_write_at;
+    uint8_t lease_slot,expected_slot,pending;
+    bool native_write;
+};
+/* The four factory handlers only read the argument's event byte at +9. */
+void stock_profile_one(const uint8_t *record);
+void stock_profile_two(const uint8_t *record);
+void stock_profile_three(const uint8_t *record);
+void stock_profile_four(const uint8_t *record);
+void stock_profile_deferred(void);
+#endif
 static const struct ae64_xusb_config usb_config={3,XUSB_IN,XUSB_OUT,1,1,MS_VENDOR};
 
 struct board_state {
@@ -53,8 +79,8 @@ struct board_state {
     struct gp_report report;
     uint16_t travel[64], maximum[64];
     uint64_t bound_keys,previous_suppression;
-    /* Only startup and the native input task access these policy masks.
-     * USB callbacks request report reconciliation without editing policy. */
+    /* The input task publishes these masks under the short interrupt lock.
+     * Native ADC advanced dispatch can read them through the keyboard hooks. */
     uint64_t controller_suppression,keyboard_rearm;
     uint64_t held_keys,socd_pressed,socd_output,native_socd;
     uint64_t fn_origin_keys;
@@ -71,6 +97,9 @@ struct board_state {
     uint32_t last_submit,last_keyboard_refresh,physical_generation,physical_frame_tick;
     uint32_t keyboard_idle_refreshes,keyboard_fast_refreshes,keyboard_deferred;
     uint32_t min_task_sp, native_scan_invocations;
+#ifdef AE64_ADC_OBSERVATION
+    uint32_t adc_scan_overlaps;
+#endif
     uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2],native_keyboard_timeouts[2];
     uint16_t max_scan_ms,max_schedule_ms;
     uint8_t keyboard_queue[2],keyboard_queue_peak[2];
@@ -105,6 +134,9 @@ struct board_state {
     bool usb_enabled,usb_target,usb_preference_enabled;
     bool initialized,suspended,out_armed;
     void (*original_event)(uint8_t,uint8_t);
+#ifdef AE64_PROFILE_CYCLE
+    struct profile_cycle cycle;
+#endif
 };
 static struct board_state state;
 static struct fn_rgb_context fn_protocol;
@@ -291,11 +323,45 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f && q[1]!=0x36 && q[1]!=0x37)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+#ifdef AE64_ADC_OBSERVATION
+    const bool adc_request=q[1]==ADC_SNAPSHOT_COMMAND;
+#else
+    const bool adc_request=false;
+#endif
+    if(q[0]!=0x10||(!adc_request && q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f && q[1]!=0x36 && q[1]!=0x37)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+#ifdef AE64_ADC_OBSERVATION
+    if(adc_request) {
+        const uint32_t invocations=adc_helper_invocations,publications=adc_filter_publications,
+                       scans=state.native_scan_invocations,traversals=adc_scanner_traversals,
+                       overlap=state.adc_scan_overlaps,tick=stock_tick();
+        irq_unlock(saved);
+        r[9]=36;
+        p[1]=0x1fu; /* Counts 0–4 available. Physical acquisition bit 5 is clear. */
+        usb_put32(p+4,invocations);
+        usb_put32(p+8,publications);
+        usb_put32(p+12,scans);
+        usb_put32(p+16,traversals);
+        usb_put32(p+20,overlap);
+        usb_put32(p+24,tick);
+#ifndef AE64_HOST_TEST
+        /* Diagnostic only. Read high-low-high and retry once on rollover. */
+        for(unsigned attempt=0;attempt<2;attempt++) {
+            const uint32_t high=load32(0xe6000004u),low=load32(0xe6000000u);
+            if(high==load32(0xe6000004u)) {
+                p[1]|=0x40u;
+                usb_put32(p+28,low);
+                usb_put32(p+32,high);
+                break;
+            }
+        }
+#endif
+        return true;
+    }
+#endif
     if(q[1]==0x36) {
         const uint32_t scans=state.native_scan_invocations, tick=stock_tick();
         irq_unlock(saved);
@@ -600,6 +666,150 @@ static unsigned pop_lowest_key(uint64_t *keys) {
     *keys=pending&(pending-1u);
     return key;
 }
+#ifdef AE64_PROFILE_CYCLE
+static bool profile_cycle_input_blocked(void) {
+    return state.suspended || state.usb_phase || state.usb_reset_pending ||
+        (load32(STOCK_FLAGS)&STOCK_PROFILE_ACTION_BLOCK);
+}
+
+static void profile_cycle_expire(uint32_t now) {
+    if(state.cycle.lease_token&&(uint32_t)(now-state.cycle.lease_at)>CONFIG_TIMEOUT_MS)
+        state.cycle.lease_token=0;
+    if(state.cycle.native_write&&(uint32_t)(now-state.cycle.native_write_at)>CONFIG_TIMEOUT_MS)
+        state.cycle.native_write=false;
+}
+
+static bool profile_cycle_protected(void) {
+    const uint32_t now=stock_tick();
+    profile_cycle_expire(now);
+    config_expire(&config_upload,now);
+    /* The native deferred service clears these words only after its
+     * delayed saves. Changing slots could otherwise save to a new slot. */
+    return profile_cycle_input_blocked() || state.cycle.lease_token ||
+        state.cycle.native_write || config_upload.owner!=CONFIG_NONE ||
+        (load32(STOCK_DEFERRED_FLAGS)&0xffu) || load32(0x8d26cu) ||
+        load32(0x8d270u) || load32(0x8d274u) || load32(0x8d278u);
+}
+
+void board_profile_cycle(uintptr_t address) {
+    const uint8_t key=record_key(address);
+    if(!state.initialized||key>=GP_KEY_COUNT||load8(address+9u)!=1u ||
+       !(load8(address+STOCK_RECORD_LATCH)&1u))return;
+    const uint64_t bit=UINT64_C(1)<<key;
+    const uint32_t saved=irq_lock();
+    if(keyboard_suppression()&bit) {
+        irq_unlock(saved);return;
+    }
+    state.cycle.held|=bit;
+    irq_unlock(saved);
+    /* All native callers of the special dispatcher run in the key task.
+     * Consume a rejected press as well, so a held key cannot run later. */
+    const uint8_t active=load8(STOCK_ACTIVE_PROFILE);
+    if(active>=STOCK_PROFILE_COUNT||active!=state.profile||profile_cycle_protected())return;
+    if(!state.cycle.pending)state.cycle.expected_slot=active;
+    if(state.cycle.expected_slot==active&&state.cycle.pending<GP_KEY_COUNT)
+        state.cycle.pending++;
+}
+
+void board_profile_note_release(uintptr_t address) {
+    /* Reached only from the native scanner's event-11 publication.
+     * An idle byte, an ADC exceptional callback or a cleared latch is
+     * insufficient to finish a consumed press. */
+    if(!state.cycle.held)return;
+    const uint8_t key=record_key(address);
+    if(key<GP_KEY_COUNT)state.cycle.released|=state.cycle.held&(UINT64_C(1)<<key);
+}
+
+static void profile_cycle_mask_events(void) {
+    uint64_t pending=state.cycle.held;
+    while(pending) {
+        const uintptr_t address=key_record(pop_lowest_key(&pending));
+        /* Disable the source's event and both timed dispatch gates in the
+         * destination profile. Leave the scanner's latch and travel alone.
+         * The ADC callback can still publish +9, but the suppressed advanced
+         * entry cannot rearm the cleared dispatch flags or deadline. */
+        store8(address+9u,0);
+        store16(address,load16(address)&(uint16_t)~0x82u);
+        store32(address+0x34u,0);
+        store32(address+0x38u,0);
+    }
+}
+
+static void profile_cycle_rearm(void) {
+    if(!state.cycle.released)return;
+    const uint32_t saved=irq_lock();
+    state.cycle.held&=~state.cycle.released;
+    state.cycle.released=0;
+    irq_unlock(saved);
+}
+
+void board_profile_deferred(void) {
+    if(state.cycle.pending) {
+        const uint8_t active=load8(STOCK_ACTIVE_PROFILE);
+        if(active>=STOCK_PROFILE_COUNT||active!=state.profile||active!=state.cycle.expected_slot||
+           profile_cycle_protected())state.cycle.pending=0;
+        else {
+            const uint8_t next=(active+1u)&3u;
+            /* Only the event byte is consumed. The vendor service has already
+             * run in this iteration, and the normal deferred loader runs next. */
+            const uint8_t press[10]={0,0,0,0,0,0,0,0,0,1};
+            state.cycle.pending--;
+            state.cycle.expected_slot=next;
+            switch(next) {
+                case 0: stock_profile_one(press);break;
+                case 1: stock_profile_two(press);break;
+                case 2: stock_profile_three(press);break;
+                case 3: stock_profile_four(press);break;
+            }
+        }
+    }
+    stock_profile_deferred();
+}
+
+static bool profile_cycle_lease(const uint8_t *q,uint8_t *r) {
+    if(q[0]!=0x10||q[1]!=PROFILE_CYCLE_LEASE_COMMAND||
+       q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    clear(r,64);copy(r,q,8);
+    const uint8_t slot=q[10];
+    const uint32_t token=(uint32_t)q[11]|((uint32_t)q[12]<<8)|((uint32_t)q[13]<<16)|((uint32_t)q[14]<<24);
+    if(q[2]!=1||q[8]>1||q[9]!=5||slot>=STOCK_PROFILE_COUNT||!token) {
+        r[8]=GP_VENDOR_FORMAT;return true;
+    }
+    const uint32_t now=stock_tick();
+    profile_cycle_expire(now);
+    config_expire(&config_upload,now);
+    const bool mine=state.cycle.lease_token==token&&state.cycle.lease_slot==slot;
+    if(!q[8]) {
+        if(mine)state.cycle.lease_token=0;
+        else if(state.cycle.lease_token)r[8]=GP_VENDOR_CONFLICT;
+    } else if((!mine&&(state.cycle.lease_token||state.cycle.native_write||
+                       config_upload.owner!=CONFIG_NONE))||slot!=load8(STOCK_ACTIVE_PROFILE)||
+              slot!=state.profile||profile_cycle_input_blocked()||
+              (load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING))r[8]=GP_VENDOR_CONFLICT;
+    else {
+        state.cycle.lease_slot=slot;
+        state.cycle.lease_at=now;
+        state.cycle.lease_token=token;
+    }
+    return true;
+}
+
+static void profile_cycle_observe_native_write(const uint8_t *request) {
+    const unsigned family=request[0],command=request[1],sub=request[2];
+    if((family==2u&&(command==2u||(command==3u&&sub==4u))) ||
+       (family==3u&&(command==2u||command==4u)) ||
+       ((family==4u||family==6u)&&command==2u) ||
+       ((family==5u||family==7u)&&(command==2u||command==4u)) ||
+       (family==8u&&command==1u)) {
+        const uint32_t now=stock_tick();
+        profile_cycle_expire(now);
+        if(!state.cycle.lease_token) {
+            state.cycle.native_write_at=now;
+            state.cycle.native_write=true;
+        }
+    }
+}
+#endif
 void board_key_context(uintptr_t address) { state.key_context=record_key(address); }
 void board_keyboard_press_hook(uint32_t usage,uint32_t owner) {
     /* Native owner bytes collide between physical positions. Only the exact
@@ -1006,7 +1216,13 @@ static void fn_transition(void) {
     }
 }
 void board_key_process_hook(void) {
+#ifdef AE64_PROFILE_CYCLE
+    if(state.cycle.held)profile_cycle_mask_events();
+#endif
     state.key_context=GP_NONE;stock_key_process();state.key_context=GP_NONE;
+#ifdef AE64_PROFILE_CYCLE
+    profile_cycle_rearm();
+#endif
     if(state.initialized){
         /* Only input-task/profile code can set rearm bits. Keep the
          * native release observation and reconciliation request together. */
@@ -1058,10 +1274,13 @@ static void capture_keyboard_rearm(void) {
     irq_unlock(saved);
 }
 static inline uint64_t keyboard_suppression(void) {
-    /* The native scan, key processor, scheduler and vendor dispatcher run
-     * serially. Mapping/persona installation and rearm handling own all
-     * writes. USB callbacks can invalidate reports without accessing this. */
+    /* Input-task writes to these masks use the short interrupt lock. The
+     * ADC advanced-action callback can observe a mask under a nested IRQ. */
+#ifdef AE64_PROFILE_CYCLE
+    return state.controller_suppression|state.keyboard_rearm|state.cycle.held;
+#else
     return state.controller_suppression|state.keyboard_rearm;
+#endif
 }
 static inline void keyboard_reconcile_request_locked(void) {
     if(state.initialized)state.keyboard_reconcile_attempts=KEYBOARD_RECONCILE_ATTEMPTS;
@@ -1431,7 +1650,13 @@ static inline void observe_task_stack(void) {
 void board_scan_hook(void) {
     state.native_scan_invocations++;
     const uint32_t started=stock_tick();
+#ifdef AE64_ADC_OBSERVATION
+    const uint32_t publication=adc_filter_publications;
+#endif
     stock_scan();
+#ifdef AE64_ADC_OBSERVATION
+    if(adc_filter_publications!=publication)state.adc_scan_overlaps++;
+#endif
     if(!state.initialized)return;
     const uint32_t elapsed=stock_tick()-started;
     if(elapsed>state.max_scan_ms)state.max_scan_ms=elapsed>UINT16_MAX?UINT16_MAX:(uint16_t)elapsed;
@@ -1602,6 +1827,10 @@ void board_schedule_hook(void) {
 void board_dispatch_hook(void) {
     if(state.initialized) {
         const uint8_t *request=RAM(STOCK_VENDOR_REQUEST);
+#ifdef AE64_PROFILE_CYCLE
+        if(profile_cycle_lease(request,state.reply)) { stock_vendor_reply(state.reply);return; }
+        profile_cycle_observe_native_write(request);
+#endif
         if(controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)||
            controller_sensor_diagnostics(request,state.reply)) {
             stock_vendor_reply(state.reply);return;
@@ -1637,7 +1866,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,CUSTOM_PATCH,0};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,CUSTOM_PATCH,AE64_V016_VARIANT};
     stock_device_info();
     copy(RAM(STOCK_VENDOR_REPLY+48u),identity,sizeof(identity));
 }

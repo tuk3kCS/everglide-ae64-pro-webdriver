@@ -4,6 +4,89 @@
   "baseline_sha256": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
   "patches": [
     {
+      "offset": "0x5e58",
+      "stock": "ef50900e",
+      "jal": "board_adc_report_consumer",
+      "rd": 1,
+      "feature": "adc-report-guard"
+    },
+    {
+      "offset": "0xbac6",
+      "stock": "eff0bfc7",
+      "jal": "board_adc_report_consumer",
+      "rd": 1,
+      "feature": "adc-report-guard"
+    },
+    {
+      "offset": "0x16e",
+      "stock": "17530280e702a3ab",
+      "runtime_tail": "board_adc_observe_enter",
+      "runtime_pc": "0x124",
+      "feature": "adc-observation"
+    },
+    {
+      "offset": "0x1c0",
+      "stock": "3307b300931727003305fb00ce9783230500032e05009c430607135e2e00b3f717019e97b387c7411cc11c41529785058983c207c1832310f700e393f5fd0506630756003303cf0081450a0355bf631d080005480146131f3800edb7c1680148fd18914fa142fdb7",
+      "literal": "5a85ce85528693020510c164fd140041984193572400658f22971d8f18c109832310e600110591050906e31255fe2da8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055b700000000000000000000",
+      "source_section": ".ae64_adc_filter_only",
+      "feature": "adc-filter"
+    },
+    {
+      "offset": "0x230",
+      "stock": "17530280670043a3",
+      "runtime_tail": "board_adc_observe_publish",
+      "runtime_pc": "0x1e6",
+      "feature": "adc-observation"
+    },
+    {
+      "offset": "0x238",
+      "stock": "b3878b00139727004e9786071443d29783d70700b3f656019d8eb3878601",
+      "literal": "83a6090083570a00b3f656019d8eb387860131a000000000000000000000",
+      "source_section": ".ae64_adc_compare",
+      "feature": "adc-filter"
+    },
+    {
+      "offset": "0x270",
+      "stock": "33878b0093172700b306fb00ce978c4290429c4306070982b3f75701ae97918f9cc29c42529705048983c207c1832310f700",
+      "literal": "83250b0083a7090013d62500b3f75701ae97918f2320fb0089832310fa00110b9109090a050431a000000000000000000000",
+      "source_section": ".ae64_adc_update",
+      "feature": "adc-filter"
+    },
+    {
+      "offset": "0x5d8a",
+      "stock": "b7b70380",
+      "jal": "board_adc_lookup",
+      "rd": 0,
+      "feature": "adc-lookup"
+    },
+    {
+      "offset": "0x6bf4",
+      "stock": "efe07ffa",
+      "jal": "board_profile_scan_release",
+      "rd": 1,
+      "feature": "profile-cycle"
+    },
+    {
+      "offset": "0x6cc6",
+      "stock": "0357e103",
+      "jal": "board_adc_observe_traversal",
+      "rd": 0,
+      "feature": "adc-observation"
+    },
+    {
+      "offset": "0xd8b4",
+      "stock": "efd05fc1",
+      "jal": "board_profile_deferred",
+      "rd": 1,
+      "feature": "profile-cycle"
+    },
+    {
+      "offset": "0x17994",
+      "stock": "a64f0280",
+      "pointer": "board_profile_cycle",
+      "feature": "profile-cycle"
+    },
+    {
       "offset": "0xa4f0",
       "stock": "b316e800",
       "jal": "board_led_encode",

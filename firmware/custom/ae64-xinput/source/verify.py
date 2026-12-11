@@ -39,6 +39,7 @@ def main():
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142] = process.argv.slice(1);
 const flasher = require(script);
 (async () => {
@@ -57,6 +58,10 @@ const flasher = require(script);
     }
     await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
+    globalThis.location = new URL('http://127.0.0.1:4173/');
+    const exact = flasher.developmentDownloads.find(entry => entry.sha256 === createHash('sha256').update(image).digest('hex'));
+    if (exact) assert.equal((await flasher.prepareTest(image, exact.file)).entry.customFirmware, exact.customFirmware);
+    else await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
@@ -97,6 +102,15 @@ const flasher = require(script);
         if delta&(1<<20):delta-=1<<21
         return m.BASE+at+delta,(word>>7)&31
     hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56c4,'board_key_context_active_trampoline',1),(0x5744,'board_timed_context_active_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x4f1e,'board_native_socd_release',1),(0xc8ac,'board_advanced_config_copy',1),(0xb7e6,'board_keyboard_boot_timeout',1),(0xb80e,'board_keyboard_ep2_timeout',1),(0xeb36,'board_keyboard_write',1),(0xeb5c,'board_keyboard_write',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
+    if 'adc-lookup' in flash_audit['development_features']:
+        hooks.append((0x5d8a,'board_adc_lookup',0))
+    if 'adc-observation' in flash_audit['development_features']:
+        hooks.append((0x6cc6,'board_adc_observe_traversal',0))
+    if 'profile-cycle' in flash_audit['development_features']:
+        hooks.extend(((0x6bf4,'board_profile_scan_release',1),(0xd8b4,'board_profile_deferred',1)))
+        check(struct.unpack_from('<I',payload,0x17994)[0]==symbols['board_profile_cycle']['address'],'Profile Cycle handler pointer')
+    if 'adc-report-guard' in flash_audit['development_features']:
+        hooks.extend(((0x5e58,'board_adc_report_consumer',1),(0xbac6,'board_adc_report_consumer',1)))
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
     if flash_audit['native_rgb_encoder']=='lut4':
         check(decode_jal(0xa4f0)==(symbols['board_led_encode']['address'],0),'Native LED encoder leaf jump')
@@ -196,6 +210,18 @@ const flasher = require(script);
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
+    for name, define, source in (
+        ('adc-observation','AE64_ADC_OBSERVATION','test_adc_observation.c'),
+        ('profile-cycle','AE64_PROFILE_CYCLE','test_profile_cycle.c'),
+    ):
+        binary=work/(name+suffix)
+        sources=[*(root/'src').glob('*.c'),*(root/'board'/item for item in
+                  ('board_port.c','fn_storage.c','gp_storage.c',source))]
+        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-D'+define,
+                        '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
+                        *(str(item) for item in sources),'-o',str(binary)],check=True)
+        fn_tests[name]=subprocess.check_output(run_test(binary),text=True).strip()
+        print(fn_tests[name])
     runtime_test=work/('runtime-memory'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-Os','-Wall','-Wextra','-Werror','-fno-builtin',
                     '-Dmemcpy=ae64_runtime_memcpy','-Dmemset=ae64_runtime_memset','-Dmemmove=ae64_runtime_memmove',
@@ -235,7 +261,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and approved releases pass. Only the exact promoted v0.14.7 bytes pass the public custom release gate among the v0.14 development images checked.',
+                    web_driver_image_gate='Factory and approved releases pass. Development candidates require an exact localhost test allowlist match.',
                     trampoline_audit=trampoline_evidence,baseline_trampoline_variants=224)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
