@@ -6,7 +6,18 @@ MEMORY {
     STATE (rw) : ORIGIN = 0x0008A960, LENGTH = 0x1000
 }
 SECTIONS {
-    .text : { *(.text .text.*) } > PATCH
+    .text : {
+        /* Factory machine-code calls and descriptor pointers have no ELF
+         * relocations. Keep every external patch target explicitly. */
+        KEEP(*(.text.board_usb_initialize .text.board_device_info
+               .text.board_device_descriptor .text.board_configuration .text.board_other_speed
+               .text.board_dispatch_hook .text.board_ep0_hook
+               .text.board_key_context_trampoline .text.board_timed_context_trampoline .text.board_key_action_trampoline
+               .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
+               .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
+               .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook))
+        *(.text .text.*)
+    } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
     .data : { *(.data .data.* .sdata .sdata.*) } > PATCH
     .bss (NOLOAD) : { __state_start = .; *(.bss .bss.* .sbss .sbss.* COMMON) __state_end = .; } > STATE

@@ -121,6 +121,7 @@ bool gp_physical_update(struct gp_physical_context *context,
     if (!output)return false;
     neutral(output);
     if (!context)return false;
+    context->rearmed_on_frame=false;
     struct gp_config core;uint64_t bound,digital;
     if (!frame || !make_core(config,frame->max_travel_um,&core,&bound,&digital)) {
         gp_physical_reset(context);return false;
@@ -154,7 +155,7 @@ bool gp_physical_update(struct gp_physical_context *context,
             if (!gp_update(&context->analog,&core,normalized,frame->valid_mask,frame->now_ms,&ignored)) {
                 gp_physical_reset(context);return false;
             }
-            context->needs_release=false;
+            context->needs_release=false;context->rearmed_on_frame=true;
         }
         neutral(&context->report);return true;
     }
@@ -275,6 +276,7 @@ bool gp_physical_update_cached(struct gp_physical_context *context,
     if (!output)return false;
     neutral(output);
     if (!context)return false;
+    context->rearmed_on_frame=false;
     if (!frame || !config || !prepare_cache(context,config,frame->max_travel_um)) {
         gp_physical_reset(context);return false;
     }
@@ -300,7 +302,7 @@ bool gp_physical_update_cached(struct gp_physical_context *context,
     if (context->needs_release) {
         if (released(config,frame->travel_um,digital,frame->stock_pressed)) {
             struct gp_report ignored;cached_analog_update(context,config,normalized,frame->now_ms,&ignored);
-            context->needs_release=false;
+            context->needs_release=false;context->rearmed_on_frame=true;
         }
         neutral(&context->report);return true;
     }
@@ -311,5 +313,5 @@ bool gp_physical_watchdog(struct gp_physical_context *context,uint32_t now,uint3
                           struct gp_report *output) {
     if (!context || !output || !context->has_frame || (uint32_t)(now-context->last_frame_ms)<=age)return false;
     neutral(output);neutral(&context->report);gp_reset(&context->analog);
-    context->needs_release=true;context->has_frame=false;return true;
+    context->needs_release=true;context->has_frame=false;context->rearmed_on_frame=false;return true;
 }

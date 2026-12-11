@@ -5,7 +5,21 @@ from pathlib import Path
 STOCK_SHA='3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d'
 BASE=0x80021000
 APPEND=0x8003d000
+ACTIVE_END=0x80060000
+CANDIDATE_IMAGE_BUDGET=148480
+PATCH_RAM=(0x8a960,0x8b960)
+MIN_STATIC_HEADROOM=256
+MAX_DIRECT_FRAME=1024
+MAX_LINKED_CHAIN=2048
+MAX_CALLBACK_CHAIN=2432
 def sha(b):return hashlib.sha256(b).hexdigest()
+def source_hashes(root):
+    """Hash tracked build and test text independent of checkout line endings."""
+    files=(*root.glob('*.py'),*root.glob('*.json'),*root.glob('*.cjs'),
+           *(root/'include').glob('*.h'),*(root/'src').glob('*.c'),
+           *(root/'board').glob('*.h'),*(root/'board').glob('*.c'),
+           *(root/'board').glob('*.S'),*(root/'board').glob('*.ld'),*(root/'portable').glob('*.c'),*(root/'tests').glob('*.c'))
+    return {file.relative_to(root).as_posix():sha(file.read_bytes().replace(b'\r\n',b'\n')) for file in sorted(set(files))}
 def jal(pc,target,rd=1):
     d=target-pc
     if d%2 or not -(1<<20)<=d<(1<<20):raise ValueError('JAL out of range')
@@ -66,13 +80,15 @@ def main():
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
     zig=str(a.zig.resolve());elf=out/'ae64-xinput-experimental.elf'
+    compiler_version=subprocess.check_output([zig,'version'],text=True).strip()
+    if compiler_version!='0.17.0':raise ValueError('Use the pinned Zig 0.17.0 toolchain')
     sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/runtime.c',root/'board/trampolines.S']
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
-        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-msmall-data-limit=0','-mno-relax','-Os','-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax','-Os','-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
-    command=[zig,'build-exe','-target','riscv32-freestanding-none','-mcpu','generic_rv32+m+a+c','-O','ReleaseSmall','-fno-strip','-fentry=board_usb_initialize','--no-gc-sections','-T',str(root/'board/memory.ld'),'-femit-bin='+str(elf),*[str(x) for x in objects]]
+    command=[zig,'build-exe','-target','riscv32-freestanding-none','-mcpu','generic_rv32+m+a+c','-O','ReleaseSmall','-fno-strip','-fentry=board_usb_initialize','--gc-sections','-T',str(root/'board/memory.ld'),'-femit-bin='+str(elf),*[str(x) for x in objects]]
     subprocess.run(command,check=True);commands.append(command)
     e,sections,symbols=elf_read(elf)
     relocations=[x for x in sections if x['type'] in (4,9) and x['bytes']]
@@ -81,9 +97,10 @@ def main():
     for s in sections:
         if not s['flags']&2 or not s['bytes']:continue
         if s['type']==8:
-            if not 0x8a960<=s['address']<s['address']+s['bytes']<=0x8b960:raise ValueError('BSS outside reserved heap')
+            if not PATCH_RAM[0]<=s['address']<s['address']+s['bytes']<=PATCH_RAM[1]:raise ValueError('BSS outside reserved heap')
             continue
-        if not APPEND<=s['address']<s['address']+s['bytes']<=0x80060000:raise ValueError('Patch outside inferred application bank')
+        if s['name'] not in ('.text','.rodata') or not APPEND<=s['address']<s['address']+s['bytes']<=ACTIVE_END:
+            raise ValueError('Unsupported allocated section or patch outside the captured application bank')
         i=s['address']-BASE;end=i+s['bytes']
         if len(payload)<end:payload.extend(b'\xff'*(end-len(payload)))
         payload[i:end]=e[s['offset']:s['offset']+s['bytes']]
@@ -122,19 +139,40 @@ def main():
     # Original startup copies/helpers and all original offsets are retained.
     if payload[0x1be98:0x1bff8]!=stock[0x1ce98:0x1cff8]:raise ValueError('Startup flash helpers changed')
     payload.extend(b'\xff'*(-len(payload)%8))
+    if BASE+len(payload)>ACTIVE_END:raise ValueError('Padded image crosses the active bank')
+    if 4096+len(payload)>CANDIDATE_IMAGE_BUDGET:raise ValueError('Image exceeds the v0.12 release footprint')
+    reserved_used=symbols['__state_end']['address']-PATCH_RAM[0]
+    frames=direct_stack_frames(e,sections,symbols)
+    from audit_stack import linked_stack
+    stack=linked_stack(e,sections,symbols,frames,stock=stock)
+    callback_stack=stack['callback_expanded']
+    if callback_stack['unmatched_expected_sites']:
+        raise ValueError('Linked callback layout changed: '+str(callback_stack['unmatched_expected_sites']))
+    if callback_stack['largest_bytes']>MAX_CALLBACK_CHAIN:
+        raise ValueError('Linked custom callback stack chain budget exceeded')
+    if 4096-reserved_used<MIN_STATIC_HEADROOM:raise ValueError('Static RAM headroom budget exceeded')
+    if max(frames.values())>MAX_DIRECT_FRAME:raise ValueError('Direct stack frame budget exceeded')
+    if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin';binary.write_bytes(header+payload)
-    result={'status':'EXPERIMENTAL_UNTESTED_ON_HARDWARE','stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':subprocess.check_output([zig,'version'],text=True).strip(),'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    binary=out/'AE64-Pro-v0.13.b-reliability.candidate';binary.write_bytes(header+payload)
+    result={'status':'OFFLINE_CANDIDATE_NOT_FLASH_APPROVED','version':'0.13.2.0','release_name':'v0.13.b','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
-    reserved_used=symbols['__state_end']['address']-0x8a960
+    result['logical_program_range']=[BASE,BASE+len(payload)]
+    result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]
+    result['elf_sha256']=sha(e)
+    result['source_sha256']=source_hashes(root)
     result['memory']={
         'section_bytes':{name:sum(s['bytes'] for s in sections if s['name']==name) for name in ('.text','.rodata','.data','.bss')},
         'reservation_used_bytes':reserved_used,'reservation_remaining_bytes':4096-reserved_used,
         'structure_bytes':{label:symbols[symbol]['bytes'] for label,symbol in
                            [('board_state','state'),('fn_storage','fn_colors'),('fn_rgb_context','fn_protocol'),('config_workspace','config_upload')]},
-        'direct_stack_frame_bytes':direct_stack_frames(e,sections,symbols),
-        'stack_measurement':'Largest immediate stack allocation in each linked function. Excludes callers, callees and nested interrupts.',
+        'direct_stack_frame_bytes':frames,
+        'linked_known_custom_stack':stack,
+        'budgets':{'minimum_static_headroom_bytes':MIN_STATIC_HEADROOM,'direct_frame_bytes':MAX_DIRECT_FRAME,
+                   'linked_known_custom_chain_bytes':MAX_LINKED_CHAIN,'callback_chain_bytes':MAX_CALLBACK_CHAIN,
+                   'absolute_container_bytes':0x40000,
+                   'candidate_container_bytes':CANDIDATE_IMAGE_BUDGET},
     }
     (out/'build-manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('Linked and packaged experimental image:',binary)

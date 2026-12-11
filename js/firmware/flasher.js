@@ -15,6 +15,11 @@
     sha256: "c13569057cbce27944ec29daf310ab6d9d1b67c7fdbaaf1219d1a05b35a1c125",
     appVersion: "0.1.0.0", customFirmware: "0.13.1.0",
     description: "Manual hardware test of the one-time keyboard-only USB startup retry.",
+  }, {
+    kind: "development", name: "v0.13.b Reliability follow-up", releaseName: "v0.13.b", bytes: 147456,
+    sha256: "9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad",
+    appVersion: "0.1.0.0", customFirmware: "0.13.2.0",
+    description: "Manual hardware test for late Xbox endpoint recovery and USB diagnostics.",
   }].map(Object.freeze));
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -63,7 +68,7 @@
     const sha256 = await digest(bytes);
     const entry = TEST_IMAGES.find((candidate) => candidate.bytes === info.bytes && candidate.sha256 === sha256);
     if (!entry || !hasDevelopmentMarker(bytes))
-      throw new Error("This file differs from the verified v0.13 or v0.13.a test candidates.");
+      throw new Error("This file differs from the verified v0.13-series test candidates.");
     return { info, entry };
   }
   async function prepareTest(input, file) {

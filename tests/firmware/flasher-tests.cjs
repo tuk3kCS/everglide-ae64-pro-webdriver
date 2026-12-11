@@ -81,11 +81,17 @@ async function main() {
         path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), version: [0, 13, 0, 0] },
     { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
         path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), version: [0, 13, 1, 0] },
+    { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate"), version: [0, 13, 2, 0] },
   ];
   for (const { file, version } of candidates) {
     if (!fs.existsSync(file)) continue;
     const image = fs.readFileSync(file);
     assert.throws(() => F.inspect(image), /development image/);checks++;
+    const modified = Uint8Array.from(image);
+    modified[modified.length - 1] ^= 1;
+    new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(4096)), true);
+    await assert.rejects(F.prepareTest(modified, path.basename(file)), /differs from the verified v0\.13/);checks++;
     const candidate = await F.prepareTest(image, path.basename(file));
     const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
     candidateKeyboard.customVersion = version;
@@ -94,8 +100,9 @@ async function main() {
     equal(Buffer.concat(candidateKeyboard.chunks), image);
     await result.transport.close();
   }
-  if (candidates.every(({ file }) => fs.existsSync(file))) {
-    const [original, startup] = candidates.map(({ file }) => fs.readFileSync(file));
+  const previousCandidates = candidates.slice(0, 2);
+  if (previousCandidates.every(({ file }) => fs.existsSync(file))) {
+    const [original, startup] = previousCandidates.map(({ file }) => fs.readFileSync(file));
     const prepared = await F.prepareTest(original, "original.candidate");
     prepared.bytes = startup;
     const changed = new Keyboard(), attempt = await updater(changed);
@@ -186,6 +193,7 @@ async function main() {
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog.development, catalog.development);
   check(deployedCatalog.development.some((entry) => entry.id === "v0.13-reliability"));
+  check(deployedCatalog.development.some((entry) => entry.id === "v0.13b-reliability"));
   check(deployedCatalog.development.every((entry) => !entry.file && !catalog.firmwares.some((release) => release.id === entry.id)));
   for (const e of catalog.firmwares) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
   const fixture = path.join(destination, "catalog-fixture");

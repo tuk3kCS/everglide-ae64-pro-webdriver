@@ -1,13 +1,13 @@
 /* Native 8KB keymap-tail codec; no USB or erase operations. SPDX-License-Identifier: MIT */
 #include "gp_storage.h"
+#include "fn_storage.h"
 
 _Static_assert(GP_STORAGE_BYTES==240,"Gamepad trailer size");
-_Static_assert(GP_STORAGE_OFFSET>=0x1700u+16u+1136u,"Fn trailer overlap");
-_Static_assert(GP_STORAGE_OFFSET>=8u+0x16a4u,"Native keymap overlap");
-_Static_assert(GP_STORAGE_OFFSET+GP_STORAGE_BYTES<=0x2000u,"Native allocation boundary");
+_Static_assert(GP_STORAGE_OFFSET>=STOCK_KEYMAP_BYTES,"Native keymap overlap");
+_Static_assert(GP_STORAGE_OFFSET+GP_STORAGE_BYTES<=STOCK_KEYMAP_ERASE_BYTES,"Native allocation boundary");
 _Static_assert(!(GP_STORAGE_HEADER%4u)&&!(GP_WIRE_BYTES%4u),"Native program word alignment");
 _Static_assert(GP_USB_STORAGE_OFFSET>=GP_STORAGE_OFFSET+GP_STORAGE_BYTES,"USB preference overlap");
-_Static_assert(GP_USB_STORAGE_OFFSET+GP_USB_STORAGE_BYTES<=0x2000u,"USB preference allocation boundary");
+_Static_assert(GP_USB_STORAGE_OFFSET+GP_USB_STORAGE_BYTES<=STOCK_KEYMAP_ERASE_BYTES,"USB preference allocation boundary");
 
 static uint16_t u16(const uint8_t *p) { return (uint16_t)(p[0]|(uint16_t)p[1]<<8); }
 static uint32_t u32(const uint8_t *p) { return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24; }
@@ -16,7 +16,7 @@ static void copy(uint8_t *dst,const uint8_t *src,unsigned length) { while(length
 static bool same(const uint8_t *a,const uint8_t *b,unsigned length) { uint8_t different=0;while(length--)different|=*a++^*b++;return different==0; }
 
 uintptr_t gp_storage_address(uint8_t profile) {
-    return profile<GP_STORAGE_PROFILES?UINT32_C(0x800b2000)+(uintptr_t)profile*0x4000u+GP_STORAGE_OFFSET:0;
+    return profile<GP_STORAGE_PROFILES?stock_keymap_address(profile)+GP_STORAGE_OFFSET:0;
 }
 static uint32_t checksum(const uint8_t *header,const uint8_t *wire) {
     uint32_t crc=UINT32_MAX;
@@ -32,17 +32,22 @@ static bool wire_valid(const uint8_t *wire,uint32_t revision) {
     struct gp_physical_config mapping;uint8_t transport;
     return wire&&gp_wire_decode(wire,revision,maximum,&mapping,&transport);
 }
-static bool valid(const uint8_t *image,uint8_t profile) {
+static bool record_integrity(const uint8_t *image,uint8_t profile) {
     if(!image||profile>=GP_STORAGE_PROFILES||!same(image,(const uint8_t *)"GPR2",4))return false;
     if(image[4]!=2||image[5]!=profile||(image[6]&~1u)||image[7]||u16(image+8)!=GP_WIRE_BYTES||u16(image+10))return false;
     for(unsigned i=20;i<GP_STORAGE_HEADER;i++)if(image[i])return false;
-    if(u32(image+16)!=checksum(image,image+GP_STORAGE_HEADER))return false;
-    return wire_valid(image+GP_STORAGE_HEADER,u32(image+12));
+    return u32(image+16)==checksum(image,image+GP_STORAGE_HEADER);
+}
+static bool valid(const uint8_t *image,uint8_t profile) {
+    return record_integrity(image,profile)&&wire_valid(image+GP_STORAGE_HEADER,u32(image+12));
 }
 bool gp_storage_read(const uint8_t *image,uint8_t profile,uint8_t wire[GP_WIRE_BYTES],bool *usb_enabled,uint32_t *revision) {
     if(!wire||!usb_enabled||!revision||!valid(image,profile))return false;
     copy(wire,image+GP_STORAGE_HEADER,GP_WIRE_BYTES);
     *usb_enabled=(image[6]&1u)!=0;*revision=u32(image+12);return true;
+}
+bool gp_storage_matches(const uint8_t *image,uint8_t profile,const uint8_t wire[GP_WIRE_BYTES]) {
+    return record_integrity(image,profile)&&same(image+GP_STORAGE_HEADER,wire,GP_WIRE_BYTES);
 }
 bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool usb_enabled,uint32_t revision,
                        gp_storage_program_fn program,const uint8_t *mapped) {
@@ -58,7 +63,7 @@ bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool us
     return same(mapped,header,GP_STORAGE_HEADER)&&valid(mapped,profile);
 }
 uintptr_t gp_usb_storage_address(uint8_t profile) {
-    return profile<GP_STORAGE_PROFILES?UINT32_C(0x800b2000)+(uintptr_t)profile*0x4000u+GP_USB_STORAGE_OFFSET:0;
+    return profile<GP_STORAGE_PROFILES?stock_keymap_address(profile)+GP_USB_STORAGE_OFFSET:0;
 }
 bool gp_usb_storage_read(const uint8_t *image,uint8_t profile,bool *enabled,uint32_t *revision) {
     if(!image||!enabled||!revision||profile>=GP_STORAGE_PROFILES||

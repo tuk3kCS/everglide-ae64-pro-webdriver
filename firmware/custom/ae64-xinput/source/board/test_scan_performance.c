@@ -62,17 +62,134 @@ static void interrupt_evaluation(void) {
     evaluation_model=NULL;event_callback(0,(uint8_t)interrupt_event);
 }
 static void reset_during_evaluation(void) {
-    const unsigned events_to_test[]={5,1,4,12};
+    const unsigned events_to_test[]={5,1,12};
     for(unsigned i=0;i<sizeof(events_to_test)/sizeof(events_to_test[0]);i++) {
         fixture();event_callback(0,7);board_scan_hook();board_scan_hook();key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
         interrupt_event=events_to_test[i];evaluation_model=interrupt_evaluation;board_scan_hook();
         CHECK(neutral()); /* The pre-interrupt result must not republish. */
-        key(15,0,false);event_callback(0,interrupt_event==5?6:7);board_scan_hook();board_scan_hook();CHECK(neutral());
+        key(15,0,false);event_callback(0,interrupt_event==5?6:7);board_schedule_hook();
+        board_scan_hook();board_scan_hook();CHECK(neutral());
         key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
     }
 }
+static void watchdog_during_evaluation(void) {
+    evaluation_model=NULL;now+=51;board_schedule_hook();
+}
+static void watchdog_rejects_stale_frame(void) {
+    fixture();event_callback(0,7);board_scan_hook();
+    key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+    evaluation_model=watchdog_during_evaluation;board_scan_hook();CHECK(neutral());
+    board_scan_hook();CHECK(neutral());
+    key(15,0,false);board_scan_hook();CHECK(neutral());
+    key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+}
+static void all_sparse_record_addresses(void) {
+    fixture();event_callback(0,7);
+    uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof wire);wire[5]=GP_MIXED;
+    for(unsigned k=0;k<64;k++) {
+        wire[16]=(uint8_t)k;CHECK(board_test_install(wire));
+        board_scan_hook();CHECK(neutral());
+        key(k,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+        key(k,0,false);board_scan_hook();CHECK(neutral());
+    }
+}
+static void partial_native_pass(void) {
+    /* Native event shortens the scan before mapped trigger key 15. Its
+     * previous idle travel is still visible even when physically held. */
+    key(0,3500,true);ram[0x8d2d0]|=1;
+}
+static void complete_scan_with_trigger_held(void) { key(15,3500,true); }
+static void partial_scan_keeps_release_guard(void) {
+    fixture();event_callback(0,7);
+    scan_model=partial_native_pass;board_scan_hook();CHECK(neutral());
+    ram[0x8d2d0]&=(uint8_t)~1u; /* Native caller consumes pending event. */
+    scan_model=complete_scan_with_trigger_held;board_scan_hook();CHECK(neutral());
+    scan_model=NULL;
+    key(15,0,false);board_scan_hook();CHECK(neutral());
+    /* A steady-state event shortens the scan after writing the trigger's
+     * new travel. Preserve that press and its short subsequent release. */
+    ram[0x8d2d0]|=1;key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+    key(15,0,false);board_scan_hook();CHECK(neutral());
+}
+static bool early_button_down,early_button_changes,late_trigger_down;
+static void armed_partial_scan_model(void) {
+    key(0,early_button_down?3500:0,early_button_down);
+    /* A change at the first key defers the last key's next sample. */
+    if(early_button_changes) {
+        ram[0x8d2d0]|=1;
+        return;
+    }
+    key(63,late_trigger_down?3500:0,late_trigger_down);
+}
+static void armed_partial_pass_preserves_digital_edges(void) {
+    fixture();event_callback(0,7);
+    uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof wire);wire[5]=GP_MIXED;
+    wire[16]=63;wire[GP_WIRE_DIGITAL_OFFSET]=0;
+    CHECK(board_test_install(wire));board_scan_hook();CHECK(neutral());
+
+    scan_model=armed_partial_scan_model;
+    early_button_down=false;early_button_changes=false;
+    late_trigger_down=true;board_scan_hook();CHECK(board_test_report()->lt>0);
+
+    late_trigger_down=false;
+    early_button_down=true;early_button_changes=true;board_scan_hook();
+    CHECK(board_test_report()->buttons==1); /* No full pass required for the fresh native edge. */
+    CHECK(board_test_report()->lt>0); /* Characterize the still unread final key. */
+    ram[0x8d2d0]&=(uint8_t)~1u;
+    early_button_down=false;board_scan_hook();
+    CHECK(board_test_report()->buttons==0&&board_test_report()->lt>0);
+    ram[0x8d2d0]&=(uint8_t)~1u;
+    early_button_changes=false;board_scan_hook();CHECK(neutral());
+    scan_model=NULL;
+}
+static void sensor_diagnostics(uint8_t reason,uint8_t key_id,uint16_t consecutive) {
+    uint8_t *q=ram+0x8115c;memset(q,0,64);
+    q[0]=0x10;q[1]=0x2b;q[2]=1;memcpy(q+4,"AGP1",4);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==5&&last_reply[10]==1);
+    CHECK(last_reply[11]==reason&&last_reply[12]==key_id);
+    CHECK((last_reply[13]|last_reply[14]<<8)==consecutive);
+    q[1]=0x2d;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==9&&last_reply[10]==1);
+    CHECK(last_reply[12]==(consecutive?2:1));
+    CHECK(last_reply[13]==(consecutive?reason:0)&&last_reply[14]==(consecutive?key_id:GP_NONE));
+}
+static void calibration_faults_require_full_release(void) {
+    fixture();event_callback(0,7);board_scan_hook();
+    sensor_diagnostics(0,GP_NONE,0);
+    for(uint8_t fault=1;fault<=6;fault++) {
+        key(15,3500,true);key(17,3500,true);board_scan_hook();
+        CHECK(board_test_report()->lt>0&&board_test_report()->rt>0);
+        switch(fault) {
+            case 1:p16(rec(15),0);break;
+            case 2:p16(rec(15),9);break;
+            case 3:ram[perf(15)+8]=0;break;
+            case 4:p16(perf(15)+2,10001);break;
+            case 5:key(15,4001,true);break;
+            case 6:p16(perf(15)+2,3200);key(15,3100,true);break;
+        }
+        board_scan_hook();CHECK(neutral());sensor_diagnostics(fault,15,1);
+        for(unsigned i=1;i<260;i++)board_scan_hook();
+        CHECK(neutral());sensor_diagnostics(fault,15,260);
+        p16(rec(15),1);ram[perf(15)+8]=1;p16(perf(15)+2,4000);key(15,0,false);
+        board_scan_hook();CHECK(neutral());sensor_diagnostics(fault,15,0);
+        /* The previously healthy trigger is still held and prevents rearm. */
+        key(15,3500,true);board_scan_hook();CHECK(neutral());
+        key(15,0,false);key(17,0,false);board_scan_hook();CHECK(neutral());
+    }
+    key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+    event_callback(0,1); /* Bus reset discards current scan evidence. */
+    uint8_t *q=ram+0x8115c;
+    q[1]=0x2d;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==9&&last_reply[10]==1);
+    CHECK(last_reply[12]==0&&last_reply[13]==0&&last_reply[14]==GP_NONE);
+    q[1]=0x2b;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==5&&last_reply[10]==1);
+    CHECK(last_reply[11]==6&&last_reply[12]==15&&last_reply[13]==0&&last_reply[14]==0);
+}
 int main(void) {
-    quiet_scans();stock_fn_transitions();reset_during_evaluation();
-    printf("PASS: %u scan-policy/performance checks; unchanged idle event history, sparse physical Fn/default overlays and interrupt-generation discard. No physical latency claim.\n",checks);
+    quiet_scans();stock_fn_transitions();reset_during_evaluation();watchdog_rejects_stale_frame();
+    all_sparse_record_addresses();partial_scan_keeps_release_guard();armed_partial_pass_preserves_digital_edges();calibration_faults_require_full_release();
+    printf("PASS: %u scan-policy checks; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);
     return 0;
 }

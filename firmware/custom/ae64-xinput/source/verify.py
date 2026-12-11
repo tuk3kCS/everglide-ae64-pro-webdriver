@@ -1,5 +1,5 @@
 """Offline host integration tests and image audit. Does not open USB/HID devices."""
-import argparse,hashlib,importlib.util,json,struct,subprocess,sys,zlib
+import argparse,hashlib,importlib.util,json,os,struct,subprocess,sys,zlib
 from pathlib import Path
 
 def check(test,message):
@@ -8,13 +8,51 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--zig',required=True,type=Path);p.add_argument('--stock',required=True,type=Path);p.add_argument('--image-dir',required=True,type=Path);p.add_argument('--work',required=True,type=Path)
     p.add_argument('--wasi',action='store_true',help='Run portable C tests as wasm32-wasi under Node instead of native executables')
-    p.add_argument('--image',type=Path,help='Image path when the release binary is stored separately from its evidence directory')
+    p.add_argument('--image',type=Path,help='Image path when the candidate is stored separately from its evidence directory')
+    p.add_argument('--sanitizer',choices=('undefined','address'),help='Instrument host tests and write separate verification evidence')
+    p.add_argument('--asan-msvc-root',type=Path,help='Optional MSVC x64 AddressSanitizer runtime root for Zig on Windows')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.image_dir.resolve();work=a.work.resolve();work.mkdir(parents=True,exist_ok=True)
     host_target=['-target','wasm32-wasi'] if a.wasi else []
+    host_target+=['-UNDEBUG']
+    if a.sanitizer:
+        host_target+=['-fsanitize='+a.sanitizer]
+        if a.sanitizer=='undefined':host_target+=['-fsanitize-trap=undefined']
+    if a.asan_msvc_root:
+        check(a.sanitizer=='address' and not a.wasi,'MSVC ASan runtime requires native address verification')
+        asan_root=a.asan_msvc_root.resolve()
+        asan_libs=[asan_root/'lib/x64'/f'clang_rt.asan_{name}-x86_64.lib'
+                   for name in ('dynamic','dynamic_runtime_thunk')]
+        check(all(path.is_file() for path in asan_libs),'MSVC ASan runtime libraries are missing')
+        runtime=asan_root/'bin/Hostx64/x64'
+        check((runtime/'clang_rt.asan_dynamic-x86_64.dll').is_file(),'MSVC ASan runtime DLL is missing')
+        os.environ['PATH']=str(runtime)+os.pathsep+os.environ['PATH']
+        host_target.extend(str(lib) for lib in asan_libs)
     suffix='.wasm' if a.wasi else '.exe'
     def run_test(file):return ['node',str(root/'run-wasi.cjs'),str(file)] if a.wasi else [str(file)]
     spec=importlib.util.spec_from_file_location('patch_build',root/'build.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     manifest=json.loads((out/'build-manifest.json').read_text(encoding='utf-8'));stock=a.stock.read_bytes();image=(a.image or out/manifest['image']).read_bytes();payload=image[4096:]
+    from verify_flash_safety import check_image
+    baseline=root.parents[2]/'AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin'
+    linked=out/'ae64-xinput-experimental.elf'
+    check(hashlib.sha256(linked.read_bytes()).hexdigest()==manifest['elf_sha256'],'ELF hash')
+    check(manifest['source_sha256']==m.source_hashes(root),'Source manifest is stale or incomplete')
+    flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
+    driver_check="""const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const [script, stock, baseline, candidate] = process.argv.slice(1);
+const flasher = require(script);
+for (const file of [stock, baseline]) assert.equal(flasher.inspect(fs.readFileSync(file)).boardId, flasher.BOARD);
+assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 development image/);"""
+    subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
+                    str(baseline),str(a.image or out/manifest['image'])],check=True)
+
+    flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
+        '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
+        '--elf',str(linked)],text=True).strip()
+    print(flash_negative_tests)
+    stack_audit=subprocess.run([sys.executable,str(root/'test_audit_stack.py')],
+                              check=True,text=True,capture_output=True)
+    print(stack_audit.stderr.strip())
     check(hashlib.sha256(stock).hexdigest()==m.STOCK_SHA,'Stock hash')
     check(hashlib.sha256(image).hexdigest()==manifest['image_sha256'],'Image hash')
     check(struct.unpack_from('<5I',image)==(0xbeaf5aa5,0x0030000a,4096,len(payload),zlib.crc32(payload)),'Container format/CRC')
@@ -91,7 +129,7 @@ def main():
     rgb565_test=work/('rgb565'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),str(root/'board/test_rgb565.c'),'-o',str(rgb565_test)],check=True)
     fn_tests['rgb565']=subprocess.check_output(run_test(rgb565_test),text=True).strip();print(fn_tests['rgb565'])
-    for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
+    for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
         command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
         subprocess.run(command,check=True)
         result=subprocess.check_output(run_test(work/(name+suffix)),text=True).strip();print(result);fn_tests[name]=result
@@ -112,10 +150,15 @@ def main():
         address,length=struct.unpack_from('<IH',packet,2);check(address==len(rebuilt) and length<=56,'Flash packet offset/length');rebuilt+=packet[8:8+length];count+=1
     check(rebuilt==image,'Flash packet round trip')
     evidence={'offline_only':True,'host_runtime':'node-wasi' if a.wasi else 'native','image_sha256':manifest['image_sha256'],'image_bytes':len(image),'static_checks':'container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip','fn_tests':fn_tests,'board_test_stdout':test.stdout.strip(),'board_test_command':compile_command,'flash_packets':count,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}
-    (out/'verification.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
-    if range_stdout:
-        evidence['range_regression_stdout']=range_stdout.strip()
-        (out/'verification.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
+    if range_stdout:evidence['range_regression_stdout']=range_stdout.strip()
+    evidence.update(sanitizer=a.sanitizer,
+                    sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
+                    flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
+                    stack_audit_tests=stack_audit.stderr.strip(),
+                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12 and rejects v0.13.b.',
+                    trampoline_audit=trampoline_evidence)
+    filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
+    (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
     manifest['verified']['host_tests']=True;manifest['verified']['static_image_audit']=True
     (out/'build-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
     print('PASS: complete image audit;',count,'flash packets; no hardware accessed.')

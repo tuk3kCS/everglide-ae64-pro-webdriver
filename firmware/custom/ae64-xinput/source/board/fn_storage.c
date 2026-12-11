@@ -3,13 +3,14 @@
 #include "gp_storage.h"
 #include "ae64_rgb565.h"
 #define FN_LEGACY_STORAGE_BYTES (FN_LEGACY_BYTES*FN_RGB_LAYERS+2u)
+_Static_assert(FN_RGB_PROFILES==STOCK_PROFILE_COUNT,"Native/RGB profile count");
 _Static_assert(FN_RGB_BYTES==180 && FN_STORAGE_COLORS==540 && FN_STORAGE_COLORS+4==FN_STORAGE_BYTES,"Trailer payload size and layer offsets");
 _Static_assert((FN_STORAGE_OFFSET|FN_STORAGE_BYTES|FN_STORAGE_HEADER)%4u==0 && _Alignof(struct fn_storage)>=4,"Word-aligned Fn flash programming");
 _Static_assert(FN_STORAGE_OFFSET+FN_STORAGE_HEADER+FN_LEGACY_STORAGE_BYTES<=GP_STORAGE_OFFSET,"Fn records overlap gamepad storage");
 _Static_assert(GP_STORAGE_OFFSET+GP_STORAGE_BYTES<=GP_USB_STORAGE_OFFSET,"Gamepad record overlaps USB settings");
-_Static_assert(FN_STORAGE_OFFSET>=8+0x16a4,"Native keymap payload boundary");
+_Static_assert(FN_STORAGE_OFFSET>=STOCK_KEYMAP_BYTES,"Native keymap payload boundary");
 _Static_assert(MAIN_RGB_OFFSET>=GP_USB_STORAGE_OFFSET+GP_USB_STORAGE_BYTES,"Main RGB overlaps USB settings");
-_Static_assert(MAIN_RGB_OFFSET+16u+MAIN_RGB_BYTES<=0x2000u,"Main RGB exceeds profile allocation");
+_Static_assert(MAIN_RGB_OFFSET+16u+MAIN_RGB_BYTES<=STOCK_KEYMAP_ERASE_BYTES,"Main RGB exceeds profile allocation");
 _Static_assert(!(MAIN_RGB_OFFSET%4u)&&!(MAIN_RGB_BYTES%4u),"Main RGB word alignment");
 static uint32_t u32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
@@ -20,7 +21,7 @@ static bool same(const uint8_t *a,const uint8_t *b,unsigned n) {
     uint8_t difference=0;while(n--)difference|=*a++^*b++;return difference==0;
 }
 uintptr_t fn_storage_address(uint8_t profile) {
-    return profile<FN_RGB_PROFILES?UINT32_C(0x800b2000)+(uintptr_t)profile*0x4000u+FN_STORAGE_OFFSET:0;
+    return profile<FN_RGB_PROFILES?stock_keymap_address(profile)+FN_STORAGE_OFFSET:0;
 }
 void fn_storage_clear(struct fn_storage *s,uint8_t profile) {
     *s=(struct fn_storage){0};s->profile=profile;s->loaded=profile<FN_RGB_PROFILES;
