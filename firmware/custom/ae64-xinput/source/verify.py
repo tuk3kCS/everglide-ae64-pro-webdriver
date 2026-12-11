@@ -49,7 +49,7 @@ const flasher = require(script);
     for (const file of [candidate, retiredV013, archivedV013b]) {
         await assert.rejects(flasher.prepare(fs.readFileSync(file)), /not approved/);
     }
-    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.6.candidate'), /not approved/);
+    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.7.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
@@ -200,7 +200,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.6 candidate is excluded from the release flow and direct file checks outside localhost.',
+                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.7 candidate is excluded from the release flow and direct file checks outside localhost.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
