@@ -1,0 +1,216 @@
+{
+  "node_count": 2408,
+  "unverified_node_count": 0,
+  "raw_edge_count": 5513,
+  "non_object_edges": 0,
+  "missing_endpoint_edges": 0,
+  "dangling_endpoint_edges": 227,
+  "external_reference_edges": 118,
+  "self_loop_edges": 0,
+  "valid_candidate_edges": 5168,
+  "exact_duplicate_edges": 0,
+  "directed_unique_endpoint_pairs": 5014,
+  "directed_same_endpoint_collapsed_edges": 154,
+  "undirected_unique_endpoint_pairs": 4997,
+  "undirected_same_endpoint_collapsed_edges": 171,
+  "same_endpoint_group_count": 148,
+  "relation_variant_groups": 140,
+  "source_file_variant_groups": 0,
+  "source_location_variant_groups": 8,
+  "context_variant_groups": 0,
+  "post_build_graph_type": "Graph",
+  "post_build_node_count": 2494,
+  "post_build_edge_count": 5341,
+  "post_build_error": "",
+  "producer_suppression": {
+    "path": "C:\\Users\\Fat Dogggo\\AppData\\Roaming\\Python\\Python314\\site-packages\\graphify\\extract.py",
+    "total_sites": 13,
+    "sites": [
+      {
+        "line": 2094,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2792,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2794,
+        "name": "seen_doc_refs",
+        "tuple_arity": 0,
+        "sample": "seen_doc_refs: set[str] = set()"
+      },
+      {
+        "line": 3425,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 3572,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+      },
+      {
+        "line": 6074,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 6260,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 6368,
+        "name": "seen_bases",
+        "tuple_arity": 3,
+        "sample": "seen_bases: set[tuple[str, str, str]] = set()"
+      },
+      {
+        "line": 11477,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11585,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11664,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 12189,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 12190,
+        "name": "seen_edges",
+        "tuple_arity": 4,
+        "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+      }
+    ],
+    "error": ""
+  },
+  "examples": [
+    {
+      "source": "github_workflows_pages_build_steps",
+      "target": "github_workflows_pages_steps_name",
+      "edge_count": 5,
+      "relations": [
+        "contains"
+      ],
+      "source_files": [
+        ".github/workflows/pages.yml"
+      ],
+      "source_locations": [
+        "L24",
+        "L27",
+        "L30",
+        "L61",
+        "L87"
+      ],
+      "contexts": [
+        ""
+      ]
+    },
+    {
+      "source": "github_workflows_pages_build_steps",
+      "target": "github_workflows_pages_steps_uses",
+      "edge_count": 3,
+      "relations": [
+        "contains"
+      ],
+      "source_files": [
+        ".github/workflows/pages.yml"
+      ],
+      "source_locations": [
+        "L25",
+        "L28",
+        "L88"
+      ],
+      "contexts": [
+        ""
+      ]
+    },
+    {
+      "source": "v2_about_desktop",
+      "target": "v2_about_desktop_restoredesktop",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "v2/about/desktop.js"
+      ],
+      "source_locations": [
+        "L114",
+        "L128",
+        "L141"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    },
+    {
+      "source": "v2_remap_catalog_paintreloadedremapcatalog",
+      "target": "v2_remap_catalog_paintreloadedremapcatalog_search",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "v2/remap-catalog.js"
+      ],
+      "source_locations": [
+        "L104",
+        "L105",
+        "L99"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    },
+    {
+      "source": "github_workflows_pages_build_steps",
+      "target": "github_workflows_pages_steps_run",
+      "edge_count": 2,
+      "relations": [
+        "contains"
+      ],
+      "source_files": [
+        ".github/workflows/pages.yml"
+      ],
+      "source_locations": [
+        "L31",
+        "L63"
+      ],
+      "contexts": [
+        ""
+      ]
+    }
+  ]
+}
