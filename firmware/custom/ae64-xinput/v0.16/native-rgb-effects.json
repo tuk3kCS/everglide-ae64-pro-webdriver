@@ -1,0 +1,428 @@
+{
+  "baseline_sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+  "candidate_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "logical_record_latch_varied": true,
+  "native_effect_comparisons": 40,
+  "modes": {
+    "0": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 3960,
+          "before_compositor_instructions": 16450,
+          "after_compositor_instructions": 16450,
+          "effect_sha256": "dca8bb524fd5fcb96c1aa8022905574f5b612d09230194dafe03b52ebf22bad3"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 3960,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "dca8bb524fd5fcb96c1aa8022905574f5b612d09230194dafe03b52ebf22bad3"
+        }
+      ]
+    },
+    "1": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 173796,
+          "before_compositor_instructions": 16720,
+          "after_compositor_instructions": 16720,
+          "effect_sha256": "2754f1a67016cc0e9bf88627fbb9db56807f83d585e6f32c982d3d34d8ab568f"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 172524,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "2754f1a67016cc0e9bf88627fbb9db56807f83d585e6f32c982d3d34d8ab568f"
+        }
+      ]
+    },
+    "2": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 68158,
+          "before_compositor_instructions": 16423,
+          "after_compositor_instructions": 16423,
+          "effect_sha256": "5388f89f18210fb9468824a24fc3936c05472009e39bc0612db3098a2719b0bb"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 66886,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "5388f89f18210fb9468824a24fc3936c05472009e39bc0612db3098a2719b0bb"
+        }
+      ]
+    },
+    "3": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 82264,
+          "before_compositor_instructions": 16433,
+          "after_compositor_instructions": 16433,
+          "effect_sha256": "85fd8be2276fe2627b92c31ec277362a4d7bf2b37f71ac1c959e57c8ed5b9c93"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 80992,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "85fd8be2276fe2627b92c31ec277362a4d7bf2b37f71ac1c959e57c8ed5b9c93"
+        }
+      ]
+    },
+    "4": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 32062,
+          "before_compositor_instructions": 16630,
+          "after_compositor_instructions": 16630,
+          "effect_sha256": "44dbcefd6b60eec96311e82056946629cf3beab989b817c97347f4c1e1473633"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 31417,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "a675d89c417d3650829a68b2ce9dbca423c57a39609267423db9f39503780516"
+        }
+      ]
+    },
+    "5": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 41108,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "ca4b0e82f913a48919ecc845318d58d77ca5fbcd56c6519704987561c8767430"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 39668,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "13daacd4ccff5b6b69d23dbd344046fb78c6ba1f1dfd343a85e330b69f37dbd2"
+        }
+      ]
+    },
+    "6": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 50580,
+          "before_compositor_instructions": 16477,
+          "after_compositor_instructions": 16477,
+          "effect_sha256": "db53b0f0fd0d6eb16864542ff5a63f1f0eec1008d314a35318d1591907d13196"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 49965,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "db53b0f0fd0d6eb16864542ff5a63f1f0eec1008d314a35318d1591907d13196"
+        }
+      ]
+    },
+    "7": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 5912,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "4964c908f6c93f0394af6efe7f73b085e3327d48750b6076d7bbb24301b9e124"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 4739,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "4964c908f6c93f0394af6efe7f73b085e3327d48750b6076d7bbb24301b9e124"
+        }
+      ]
+    },
+    "8": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 168232,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "4d461a8b8e0ed7863219688f612cc498813876fb9e5913e0c3e742dcfea7d374"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 167467,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "dc7b063ae22c0cb2b1ff4ede02eaed928f05d91d8878277cdfb01035e156a936"
+        }
+      ]
+    },
+    "9": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 9407,
+          "before_compositor_instructions": 16314,
+          "after_compositor_instructions": 16314,
+          "effect_sha256": "f8a106575c819d3cf20cef2ab670082cc5279ce664525e08c0d74f2868c93042"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 8556,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "2590e70cd72ada3f2eb681ae6260a7952456dc97a531102d2ae497c4b7a7e268"
+        }
+      ]
+    },
+    "10": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 93426,
+          "before_compositor_instructions": 16647,
+          "after_compositor_instructions": 16647,
+          "effect_sha256": "6ee42f05f022969d28c31c7846801cc07f32e652912f343ec0468b30c5c2e592"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 93535,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "3b6c40e9647bc267901f586847b357e090c442de4644b3ab862f4be7dd8b4efc"
+        }
+      ]
+    },
+    "11": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 100920,
+          "before_compositor_instructions": 16761,
+          "after_compositor_instructions": 16761,
+          "effect_sha256": "3d43d8221c929ff48bcee3188d24b298d58ad606783dc804586efeebe9a86115"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 101413,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "4c9e24d75cb6de12286df50dfdf58d9d76cf4a36184eededb36999e4bfc0602f"
+        }
+      ]
+    },
+    "12": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 23347,
+          "before_compositor_instructions": 16716,
+          "after_compositor_instructions": 16716,
+          "effect_sha256": "407ae2f1957dc96388aa6a357fa1f2b8cf97e8042fde3030b81c2d86d3516581"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 13748,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "407ae2f1957dc96388aa6a357fa1f2b8cf97e8042fde3030b81c2d86d3516581"
+        }
+      ]
+    },
+    "13": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 34603,
+          "before_compositor_instructions": 16742,
+          "after_compositor_instructions": 16742,
+          "effect_sha256": "bbdb19e16cb5fd7332a9b258f7e6c7dc074ece41087fe189e0e11b12e9a6edcc"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 25391,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "bbdb19e16cb5fd7332a9b258f7e6c7dc074ece41087fe189e0e11b12e9a6edcc"
+        }
+      ]
+    },
+    "14": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 9338,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 8090,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        }
+      ]
+    },
+    "15": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 144086,
+          "before_compositor_instructions": 16919,
+          "after_compositor_instructions": 16919,
+          "effect_sha256": "468f057e59c8cc5c16e0b856da83773d110f35a33044d4cd7e61fd155c262bbf"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 158554,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "64d3eb074f1769308a42a4bc337c2f37682f53104ddce6eb205cf72f606a006b"
+        }
+      ]
+    },
+    "16": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 12550,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 5045,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        }
+      ]
+    },
+    "17": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 4645,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 3222,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        }
+      ]
+    },
+    "18": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 4668,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 3518,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        }
+      ]
+    },
+    "19": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 4558,
+          "before_compositor_instructions": 16926,
+          "after_compositor_instructions": 16926,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        },
+        {
+          "tick": 197,
+          "fn": true,
+          "stock_effect_instructions": 3895,
+          "before_compositor_instructions": 22382,
+          "after_compositor_instructions": 22382,
+          "effect_sha256": "d3df611a0ed2e328b050d285287637c60643ba96ec09e4aaefaad7f2cd114b77"
+        }
+      ]
+    }
+  }
+}

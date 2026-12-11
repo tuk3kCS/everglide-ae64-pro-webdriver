@@ -1,0 +1,65 @@
+{
+  "builds": [
+    {
+      "label": "v0.15.1 baseline",
+      "features": [],
+      "build_commit": "052eda145360329f374e70d3b219217aa06229ea",
+      "archive": "../v0.15.1/AE64-Pro-v0.15.1-native-rgb.candidate",
+      "sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+      "bytes": 157040,
+      "reproduced_with": "Zig 0.17.0 with source extracted from the pinned commit"
+    },
+    {
+      "label": "lookup",
+      "features": [
+        "adc-lookup"
+      ],
+      "archive": "comparisons/lookup/AE64-Pro-v0.16-input-pipeline-adc-lookup.candidate",
+      "sha256": "905b2d0824186a0578d0b6d0adfb1e1d0fc92508d2fd5f3cb4b2c44045e77311",
+      "bytes": 157256,
+      "sectors": 39
+    },
+    {
+      "label": "filter",
+      "features": [
+        "adc-filter"
+      ],
+      "archive": "comparisons/filter/AE64-Pro-v0.16-input-pipeline-adc-filter.candidate",
+      "sha256": "bfb236d9d72ca03a481baf92afeb1735a208bad565d5d96ae34dfb6e65be4e2a",
+      "bytes": 157040,
+      "sectors": 39
+    },
+    {
+      "label": "observation",
+      "features": [
+        "adc-observation"
+      ],
+      "archive": "comparisons/observation/AE64-Pro-v0.16-input-pipeline-adc-observation.candidate",
+      "sha256": "b820b805d0954d220150f383d773c8e12cd1e86b9dcd8c4afa9e2a974516ddb1",
+      "bytes": 157480,
+      "sectors": 39
+    },
+    {
+      "label": "report-guard",
+      "features": [
+        "adc-report-guard"
+      ],
+      "archive": "comparisons/report-guard/AE64-Pro-v0.16-input-pipeline-adc-report-guard.candidate",
+      "sha256": "5e913dde3adbdb3d27d003fb2606786480e91c666665679de14a715e547658a3",
+      "bytes": 157120,
+      "sectors": 39
+    },
+    {
+      "label": "profile",
+      "features": [
+        "profile-cycle"
+      ],
+      "archive": "comparisons/profile/AE64-Pro-v0.16-input-pipeline-profile-cycle.candidate",
+      "sha256": "a2c46afa758caebdbdea2fd0db9b11c6e87c9fb96301b529cfbf9a8463b1eb93",
+      "bytes": 159032,
+      "sectors": 39
+    }
+  ],
+  "scheduler": "Original completion-relative cadence in all builds. A physical comparison is required before selecting a changed scheduler.",
+  "baseline_scope": "Independent control source archived under the pinned v0.15.1 commit."
+}

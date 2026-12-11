@@ -1,0 +1,309 @@
+{
+  "baseline_sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+  "candidate_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "comparisons": 774,
+  "model": "Linked RV32 through native lookup, event publication and ABI return. Advanced and report service observed at call entries.",
+  "groups": {
+    "enabled sensor at reference limit": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 284,
+          "median": 855.5,
+          "max": 1583,
+          "mean": 890.19
+        },
+        "complete": {
+          "min": 368,
+          "median": 940.0,
+          "max": 1668,
+          "mean": 974.69
+        },
+        "visited_records": {
+          "min": 22,
+          "median": 67.5,
+          "max": 120,
+          "mean": 67.47
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 40,
+          "median": 40.0,
+          "max": 40,
+          "mean": 40
+        },
+        "complete": {
+          "min": 124,
+          "median": 124.5,
+          "max": 125,
+          "mean": 124.5
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    },
+    "enabled sensor above reference limit": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 284,
+          "median": 855.5,
+          "max": 1583,
+          "mean": 890.19
+        },
+        "complete": {
+          "min": 343,
+          "median": 914.5,
+          "max": 1642,
+          "mean": 949.19
+        },
+        "visited_records": {
+          "min": 22,
+          "median": 67.5,
+          "max": 120,
+          "mean": 67.47
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 40,
+          "median": 40.0,
+          "max": 40,
+          "mean": 40
+        },
+        "complete": {
+          "min": 99,
+          "median": 99.0,
+          "max": 99,
+          "mean": 99
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    },
+    "disabled mapped sensor": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 1654,
+          "median": 1654.0,
+          "max": 1654,
+          "mean": 1654
+        },
+        "complete": {
+          "min": 1697,
+          "median": 1697.0,
+          "max": 1697,
+          "mean": 1697
+        },
+        "visited_records": {
+          "min": 126,
+          "median": 126.0,
+          "max": 126,
+          "mean": 126
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 38,
+          "median": 38.0,
+          "max": 38,
+          "mean": 38
+        },
+        "complete": {
+          "min": 81,
+          "median": 81.0,
+          "max": 81,
+          "mean": 81
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    },
+    "first guard": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        },
+        "complete": {
+          "min": 42,
+          "median": 42.0,
+          "max": 42,
+          "mean": 42
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        },
+        "complete": {
+          "min": 42,
+          "median": 42.0,
+          "max": 42,
+          "mean": 42
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    },
+    "second guard": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 284,
+          "median": 855.5,
+          "max": 1583,
+          "mean": 890.19
+        },
+        "complete": {
+          "min": 330,
+          "median": 901.5,
+          "max": 1629,
+          "mean": 936.19
+        },
+        "visited_records": {
+          "min": 22,
+          "median": 67.5,
+          "max": 120,
+          "mean": 67.47
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 40,
+          "median": 40.0,
+          "max": 40,
+          "mean": 40
+        },
+        "complete": {
+          "min": 86,
+          "median": 86.0,
+          "max": 86,
+          "mean": 86
+        },
+        "visited_records": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    },
+    "factory selector mismatch fallback": {
+      "cases": 128,
+      "baseline": {
+        "search": {
+          "min": 26,
+          "median": 26.0,
+          "max": 26,
+          "mean": 26
+        },
+        "complete": {
+          "min": 110,
+          "median": 110.5,
+          "max": 111,
+          "mean": 110.5
+        },
+        "visited_records": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1,
+          "mean": 1
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 55,
+          "median": 55.0,
+          "max": 55,
+          "mean": 55
+        },
+        "complete": {
+          "min": 139,
+          "median": 139.5,
+          "max": 140,
+          "mean": 139.5
+        },
+        "visited_records": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1,
+          "mean": 1
+        }
+      }
+    },
+    "invalid coordinates retain stock search": {
+      "cases": 6,
+      "baseline": {
+        "search": {
+          "min": 26,
+          "median": 1606.0,
+          "max": 1662,
+          "mean": 1353.33
+        },
+        "complete": {
+          "min": 110,
+          "median": 1649.0,
+          "max": 1705,
+          "mean": 1403.17
+        },
+        "visited_records": {
+          "min": 1,
+          "median": 126.0,
+          "max": 126,
+          "mean": 105.17
+        }
+      },
+      "candidate": {
+        "search": {
+          "min": 31,
+          "median": 1612.0,
+          "max": 1671,
+          "mean": 1360
+        },
+        "complete": {
+          "min": 115,
+          "median": 1655.0,
+          "max": 1714,
+          "mean": 1409.83
+        },
+        "visited_records": {
+          "min": 1,
+          "median": 126.0,
+          "max": 126,
+          "mean": 105.17
+        }
+      }
+    }
+  }
+}

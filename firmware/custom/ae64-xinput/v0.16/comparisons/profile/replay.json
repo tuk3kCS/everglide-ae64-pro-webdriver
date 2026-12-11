@@ -1,0 +1,112 @@
+{
+  "candidate_sha256": "a2c46afa758caebdbdea2fd0db9b11c6e87c9fb96301b529cfbf9a8463b1eb93",
+  "offline_only": true,
+  "keyboard": {
+    "rotations": {
+      "visited_slots": [
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "user_cycle_instruction_counts": [
+        11588,
+        11590,
+        11590,
+        31819,
+        11588,
+        11590,
+        11590,
+        31819,
+        11588,
+        11590,
+        11590,
+        31819
+      ]
+    },
+    "two_keys": {
+      "two_pending_requests": [
+        1,
+        2
+      ],
+      "after_release_usages": [
+        4
+      ]
+    },
+    "layers_and_native_presets": {
+      "transparent_layers": [
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        3,
+        2,
+        0,
+        1
+      ]
+    }
+  },
+  "xinput-visible": {
+    "rotations": {
+      "visited_slots": [
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "user_cycle_instruction_counts": [
+        11588,
+        11590,
+        11590,
+        31819,
+        11588,
+        11590,
+        11590,
+        31819,
+        11588,
+        11590,
+        11590,
+        31819
+      ]
+    },
+    "two_keys": {
+      "two_pending_requests": [
+        1,
+        2
+      ],
+      "after_release_usages": [
+        4
+      ]
+    },
+    "layers_and_native_presets": {
+      "transparent_layers": [
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        3,
+        2,
+        0,
+        1
+      ]
+    }
+  }
+}

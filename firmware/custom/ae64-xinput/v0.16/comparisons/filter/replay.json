@@ -1,0 +1,153 @@
+{
+  "model": "Relocated RV32 vector through native mret with modeled MMIO, two vendor CSRs and the exceptional callback endpoint.",
+  "factory_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "baseline_sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+  "candidate_sha256": "bfb236d9d72ca03a481baf92afeb1735a208bad565d5d96ae34dfb6e65be4e2a",
+  "patched_windows": {
+    "filter_only": {
+      "payload_begin": "0x1c0",
+      "payload_end": "0x228",
+      "runtime_begin": "0x176",
+      "stock": "3307b300931727003305fb00ce9783230500032e05009c430607135e2e00b3f717019e97b387c7411cc11c41529785058983c207c1832310f700e393f5fd0506630756003303cf0081450a0355bf631d080005480146131f3800edb7c1680148fd18914fa142fdb7",
+      "optimized": "5a85ce85528693020510c164fd140041984193572400658f22971d8f18c109832310e600110591050906e31255fe2da8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055b700000000000000000000"
+    },
+    "compare": {
+      "payload_begin": "0x238",
+      "payload_end": "0x256",
+      "runtime_begin": "0x1ee",
+      "stock": "b3878b00139727004e9786071443d29783d70700b3f656019d8eb3878601",
+      "optimized": "83a6090083570a00b3f656019d8eb387860131a000000000000000000000"
+    },
+    "update": {
+      "payload_begin": "0x270",
+      "payload_end": "0x2a2",
+      "runtime_begin": "0x226",
+      "stock": "33878b0093172700b306fb00ce978c4290429c4306070982b3f75701ae97918f9cc29c42529705048983c207c1832310f700",
+      "optimized": "83250b0083a7090013d62500b3f75701ae97918f2320fb0089832310fa00110b9109090a050431a000000000000000000000"
+    }
+  },
+  "fixtures": [
+    {
+      "fixture": "normal_stable",
+      "instructions_before": 2377,
+      "instructions_after": 1737,
+      "notifications": 0,
+      "helper_instructions_before": 2313,
+      "helper_instructions_after": 1673,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        0,
+        17,
+        63
+      ]
+    },
+    {
+      "fixture": "filter_only",
+      "instructions_before": 1575,
+      "instructions_after": 960,
+      "notifications": 0,
+      "helper_instructions_before": 1511,
+      "helper_instructions_after": 896,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 64,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        0,
+        17,
+        63
+      ]
+    },
+    {
+      "fixture": "filter_only_max_countdown",
+      "instructions_before": 1575,
+      "instructions_after": 960,
+      "notifications": 0,
+      "helper_instructions_before": 1511,
+      "helper_instructions_after": 896,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 64,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "threshold_and_metadata",
+      "instructions_before": 2569,
+      "instructions_after": 1929,
+      "notifications": 24,
+      "helper_instructions_before": 2505,
+      "helper_instructions_after": 1865,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "dma_changes_after_detection",
+      "instructions_before": 2569,
+      "instructions_after": 1929,
+      "notifications": 24,
+      "helper_instructions_before": 2505,
+      "helper_instructions_after": 1865,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        1,
+        32,
+        62
+      ]
+    },
+    {
+      "fixture": "all_64_direction_0",
+      "instructions_before": 2889,
+      "instructions_after": 2249,
+      "notifications": 64,
+      "helper_instructions_before": 2825,
+      "helper_instructions_after": 2185,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "all_64_direction_1",
+      "instructions_before": 2889,
+      "instructions_after": 2249,
+      "notifications": 64,
+      "helper_instructions_before": 2825,
+      "helper_instructions_after": 2185,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 64,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    }
+  ],
+  "exhaustive": {
+    "sequential_history_frames": 32,
+    "normal_raw_values": 65536,
+    "filter_only_raw_values": 65536,
+    "normal_max_instructions_before": 2377,
+    "normal_max_instructions_after": 1737,
+    "filter_only_max_instructions_before": 1575,
+    "filter_only_max_instructions_after": 960
+  },
+  "optimized_filter": true,
+  "publication_counters": {},
+  "physical_timing_measured": false
+}

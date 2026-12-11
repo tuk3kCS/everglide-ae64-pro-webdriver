@@ -1,0 +1,149 @@
+{
+  "model": "Relocated RV32 vector through native mret with modeled MMIO, two vendor CSRs and the exceptional callback endpoint.",
+  "factory_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "baseline_sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+  "candidate_sha256": "b820b805d0954d220150f383d773c8e12cd1e86b9dcd8c4afa9e2a974516ddb1",
+  "patched_windows": {
+    "board_adc_observe_enter": {
+      "payload_begin": "0x16e",
+      "payload_end": "0x176",
+      "runtime_begin": "0x124",
+      "stock": "17530280e702a3ab",
+      "optimized": "1703048067004380"
+    },
+    "board_adc_observe_publish": {
+      "payload_begin": "0x230",
+      "payload_end": "0x238",
+      "runtime_begin": "0x1e6",
+      "stock": "17530280670043a3",
+      "optimized": "17f3038067000376"
+    }
+  },
+  "fixtures": [
+    {
+      "fixture": "normal_stable",
+      "instructions_before": 2377,
+      "instructions_after": 2393,
+      "notifications": 0,
+      "helper_instructions_before": 2313,
+      "helper_instructions_after": 2329,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        0,
+        17,
+        63
+      ]
+    },
+    {
+      "fixture": "filter_only",
+      "instructions_before": 1575,
+      "instructions_after": 1591,
+      "notifications": 0,
+      "helper_instructions_before": 1511,
+      "helper_instructions_after": 1527,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 64,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        0,
+        17,
+        63
+      ]
+    },
+    {
+      "fixture": "filter_only_max_countdown",
+      "instructions_before": 1575,
+      "instructions_after": 1591,
+      "notifications": 0,
+      "helper_instructions_before": 1511,
+      "helper_instructions_after": 1527,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 64,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "threshold_and_metadata",
+      "instructions_before": 2569,
+      "instructions_after": 2585,
+      "notifications": 24,
+      "helper_instructions_before": 2505,
+      "helper_instructions_after": 2521,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "dma_changes_after_detection",
+      "instructions_before": 2569,
+      "instructions_after": 2585,
+      "notifications": 24,
+      "helper_instructions_before": 2505,
+      "helper_instructions_after": 2521,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": [
+        1,
+        32,
+        62
+      ]
+    },
+    {
+      "fixture": "all_64_direction_0",
+      "instructions_before": 2889,
+      "instructions_after": 2905,
+      "notifications": 64,
+      "helper_instructions_before": 2825,
+      "helper_instructions_after": 2841,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    },
+    {
+      "fixture": "all_64_direction_1",
+      "instructions_before": 2889,
+      "instructions_after": 2905,
+      "notifications": 64,
+      "helper_instructions_before": 2825,
+      "helper_instructions_after": 2841,
+      "longest_masked_instructions": 32,
+      "accumulator_reads_before": 192,
+      "accumulator_reads_after": 192,
+      "raw_reads": 128,
+      "stack_bytes": 176,
+      "interrupt_observation_points": []
+    }
+  ],
+  "exhaustive": {
+    "sequential_history_frames": 32,
+    "normal_raw_values": 65536,
+    "filter_only_raw_values": 65536,
+    "normal_max_instructions_before": 2377,
+    "normal_max_instructions_after": 2393,
+    "filter_only_max_instructions_before": 1575,
+    "filter_only_max_instructions_after": 1591
+  },
+  "optimized_filter": false,
+  "publication_counters": {
+    "adc_helper_invocations": "0x8b6f0",
+    "adc_filter_publications": "0x8b6f4"
+  },
+  "physical_timing_measured": false
+}
