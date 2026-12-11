@@ -40,6 +40,7 @@ static unsigned fn_action,fn_event;
 static uint32_t resolved;
 static void native_fn(void) {
     unsigned address=rec(60);ram[address+9]=(uint8_t)fn_event;
+    board_key_context(address);
     resolved=board_key_action(address,fn_action);
     if(resolved<0xf100u||resolved>0xf103u)return;
     unsigned layer=resolved&3u;

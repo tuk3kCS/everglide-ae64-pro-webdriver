@@ -47,23 +47,15 @@ async function main() {
   vm.runInContext("bindFirmwarePage()", context);
   node("#reviewFirmware").listeners.click();assert.equal(node("#firmwareReviewDialog").open, true);assert.equal(starts.length, 0);
   node("#cancelFirmwareReview").listeners.click();assert.equal(starts.length, 0);
-  // A development entry is visible and selectable for details, with no flash image to fetch.
-  assert.match(markup, /<optgroup label="Development builds">.*v0\.13 Reliability · manual test/);
-  const beforeCandidate = fetches.length;
-  await vm.runInContext("selectCatalogFirmware('v0.13-reliability')", context);
-  assert.equal(fetches.length, beforeCandidate);
-  assert.equal(vm.runInContext("firmwareView.prepared", context), null);
-  const candidateMarkup = vm.runInContext("firmwarePage()", context);
-  assert.match(candidateMarkup, /AE64-Pro-v0\.13-reliability\.candidate/);
-  assert.match(candidateMarkup, /id="reviewFirmware" disabled/);
-  assert.doesNotMatch(candidateMarkup, /id="startFirmwareUpdate"/);
-  assert.match(markup, /v0\.13\.a USB startup fallback · manual test/);
-  await vm.runInContext("selectCatalogFirmware('v0.13a-startup')", context);
-  assert.equal(fetches.length, beforeCandidate);
-  const startupMarkup = vm.runInContext("firmwarePage()", context);
-  assert.match(startupMarkup, /AE64-Pro-v0\.13\.a-startup\.candidate/);
-  assert.match(startupMarkup, /Load the .candidate with/);
-  assert.match(startupMarkup, /id="reviewFirmware" disabled/);
+  // Public releases use the normal catalog path and are selectable for review.
+  assert.doesNotMatch(markup, /Development builds|v0\.11/);
+  const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
+  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14"]);
+  for (const entry of releases) {
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), entry.id);
+    assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
+  }
   await vm.runInContext("selectCatalogFirmware(stockId)", context);
   // The hardware shortcut must replace the prior stock selection, not keep it.
   context.driverStorage = {};
@@ -134,14 +126,8 @@ async function main() {
     if (!fs.existsSync(file)) continue;
     const before = starts.length;
     await chooseLocal(localFile(fs.readFileSync(file), path.basename(file)));
-    const selectedTest = catalog.development.find((entry) => entry.name.startsWith(releaseName + " "));
-    assert.equal(vm.runInContext("firmwareView.selectedId", context), selectedTest.id);
-    await vm.runInContext("selectCatalogFirmware(stockId)", context);
-    const beforeReselect = fetches.length;
-    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(selectedTest.id)})`, context);
-    assert.equal(fetches.length, beforeReselect);
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), "local");
     const testMarkup = vm.runInContext("firmwarePage()", context);
-    assert.match(testMarkup, /· file loaded/);
     assert.doesNotMatch(testMarkup, /id="reviewFirmware" disabled/);
     assert.ok(testMarkup.includes(`Hardware test for ${releaseName}</h3>`));
     assert.ok(testMarkup.includes(`Flash ${releaseName} test firmware`));

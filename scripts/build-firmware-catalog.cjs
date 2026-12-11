@@ -3,6 +3,27 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
 const repository = path.resolve(__dirname, ".."), directory = path.join(repository, "firmware");
+const retiredImage = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin";
+const releaseDetails = {
+  "AE64-Pro-v0.13-reliability.bin": {
+    name: "v0.13 Reliability",
+    version: "0.13",
+    customFirmware: F.RELEASED_V013.customFirmware,
+    sha256: F.RELEASED_V013.sha256,
+    date: "2026-12-10",
+    description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
+    changelog: ["Uses the native keyboard ledger to reconcile missed releases.", "Adds bounded XInput recovery and diagnostics."],
+  },
+  "AE64-Pro-v0.14-Tung-beo.bin": {
+    name: "v0.14-Tung-beo",
+    version: "0.14",
+    customFirmware: "0.14.0.0",
+    sha256: "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b",
+    date: "2026-12-10",
+    description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
+    changelog: ["Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
+  },
+};
 function list(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(dir, entry.name);
@@ -10,7 +31,7 @@ function list(dir) {
       // Physical readbacks can contain the owner's onboard settings.
       return entry.name.toLowerCase() === "stock firmware" ? [] : list(file);
     }
-    return entry.isFile() && entry.name.toLowerCase().endsWith(".bin") ? [file] : [];
+    return entry.isFile() && entry.name !== retiredImage && entry.name.toLowerCase().endsWith(".bin") ? [file] : [];
   });
 }
 function generate() {
@@ -18,15 +39,17 @@ function generate() {
   const records = original.firmwares || original.firmware || original.files || [];
   const known = Array.isArray(records) ? records : [];
   const firmwares = list(directory).map((file) => {
-    const bytes = new Uint8Array(fs.readFileSync(file)), info = F.inspect(bytes), basename = path.basename(file);
+    const bytes = fs.readFileSync(file), basename = path.basename(file);
+    const sha256 = crypto.createHash("sha256").update(bytes).digest("hex"), info = F.inspect(bytes, sha256);
+    const release = releaseDetails[basename];
+    if (release?.sha256 && release.sha256 !== sha256) throw new Error(`Release image ${basename} differs from its original hash.`);
     const source = known.find((r) => r.firmware_name === basename) || {};
     const relative = path.relative(directory, file).split(path.sep).join("/");
     const version = source.firmware_version || basename.match(/_v([0-9.]+)_/)?.[1] || "Custom";
-    const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
     if (source.sha256 && sha256 !== source.sha256) throw new Error(`Factory image ${basename} differs from its original hash. Give custom builds their own filename.`);
     const custom = !source.sha256, fnVersion = basename.match(/^AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v(0\.(?:1[012]|[2345679]|8(?:\.1(?:\.1)?)?))\.bin$/)?.[1];
     const compactRgb = fnVersion === "0.12", controllerTransport = compactRgb || fnVersion === "0.11", fourPointCurves = controllerTransport || fnVersion === "0.10", fnRgb = Boolean(fnVersion), persistentGamepad = fourPointCurves || ["0.4", "0.5", "0.6", "0.7", "0.8", "0.8.1", "0.8.1.1", "0.9"].includes(fnVersion), usbSwitch = persistentGamepad || fnVersion === "0.3", xinput = fnRgb || basename === "AE64-Pro-XInput-EXPERIMENTAL-v0.1.bin";
-    const appVersion = xinput ? "0.1.0.0" : String(version).replace(/^v/, "");
+    const appVersion = xinput || release ? "0.1.0.0" : String(version).replace(/^v/, "");
     return {
       id: relative, file: relative, name: compactRgb ? "Experimental RGB memory optimization v0.12" : controllerTransport ? "Experimental controller enhancement v0.11" : fourPointCurves ? "Experimental XInput + analog curves v0.10" : fnVersion === "0.9" ? "Experimental XInput + per-profile RGB v0.9" : fnRgb ? `Experimental XInput + Fn RGB v${fnVersion}${persistentGamepad ? " · saved mappings" : usbSwitch ? " · USB device switch" : ""}` : xinput ? "Experimental XInput v0.1" : custom ? basename : `Factory ${String(version).startsWith("v") ? version : "v" + version}`,
       kind: custom ? "custom" : "stock", experimental: custom, version: fnVersion || version,
@@ -37,29 +60,10 @@ function generate() {
       payloadCrc32: info.crc32.toString(16).padStart(8, "0"),
       description: compactRgb ? "Uses RGB565 for Fn1-Fn3, migrates legacy colors on the next profile save, and shares RGB and gamepad upload memory. Main RGB stays full color. Experimental, verified offline." : controllerTransport ? "Stage C checkpoint. Improves Xbox USB recovery and adds controller diagnostics, 250/500/1000 Hz session targets, and bounded digital transition buffering. Retains v0.10 mappings. Verified offline." : fourPointCurves ? "Saves four-point analog curves for each trigger and stick direction. Existing onboard gamepad mappings start fresh. Verified offline." : fnVersion === "0.9" ? "Stores Main per-key RGB separately in each of the four onboard profiles. Retains saved Fn colors, gamepad mappings, and the USB visibility setting. Verified offline." : fnVersion === "0.8.1.1" ? "Reports its custom build number separately from factory version v0.1.0.0. Based on v0.8.1 and verified offline." : fnVersion === "0.8.1" ? "Saves Xbox device visibility across unplugging and power loss, restores it before USB enumeration, and preserves saved mappings and Fn colors. Based on v0.8. The maintainer reported no issues in their latest physical keyboard tests." : fnVersion === "0.8" ? "Reduces repeated scan work, caches validated controller math, keeps interrupts enabled during evaluation, and corrects sparse physical matrix/Fn detection. Retains exact-source normal-key blocking, saved mappings and Fn colors. Offline verified; physical latency remains to be tested." : fnVersion === "0.7" ? "Blocks mapped physical keys at native keyboard append, retains momentary Fn press origins, requests prompt Fn lighting frames, and uses the hardware millisecond clock. Saves mappings and Fn colors; new build verified offline only." : fnVersion === "0.6" ? "Explicit keyboard releases prevent mapped keys remaining held in normal keyboard output. Suppression stays active through sensor faults and USB switching; limited keyboard-state resends recover missed releases. Retains the simultaneous-input fix, saved mappings and Fn colors. Offline verified; not hardware-flashed in this work." : fnVersion === "0.5" ? "Fixes controller-only scanner starvation so simultaneous keys, diagonals and releases keep updating. Retains saved per-profile mappings, Fn colors and the USB visibility switch. Offline verified; this new build has not been hardware-flashed." : persistentGamepad ? "Persistent per-profile gamepad mappings, empty safe startup, and USB configuration replay guards. Fn colors retained; Xbox device visibility stays session-only. Offline verified; not hardware-flashed in this work." : usbSwitch ? "XInput + persistent Fn colors with a guarded Xbox USB device switch. Disabling removes the controller interface after USB reconnect; choice and mappings last until power loss. Offline verified; hardware testing remains required." : fnRgb ? "Native Xbox/XInput plus persistent per-key static Fn colors across 4 profiles × 3 layers. Gamepad mappings remain session-only. New build has not been tested on hardware." : xinput ? "Native Xbox/XInput controller with configurable analog keys. Experimental; mappings are session-only." : custom ? "Locally supplied custom AE64 Pro firmware. Review its documentation before flashing." : "Untouched manufacturer application for AE64 Pro.",
       changelog: compactRgb ? ["Compact 90-LED Fn layers and lazy migration from v0.11.", "Shared configuration staging reduces custom RAM use.", "Export profiles with the updated driver before upgrading or rolling back."] : controllerTransport ? ["Xbox USB persona recovery and held-key rearm.", "250, 500 and 1000 Hz controller report targets and a completion-aware digital queue."] : fourPointCurves ? ["Seven presets and editable four-point curves for each trigger and stick direction.", "Gamepad mappings use a new format. Export earlier mappings before flashing.", "Per-profile Main RGB, Fn colors and Xbox USB visibility settings are retained."] : source.remark ? [String(source.remark)] : [],
+      ...release,
     };
   }).sort((a, b) => Number(b.experimental) - Number(a.experimental) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
-  // Development entries are informational. Only firmwares are packaged for flashing.
-  const development = [{
-    id: "v0.13b-reliability",
-    customFirmware: "0.13.2.0",
-    name: "v0.13.b Reliability follow-up",
-    description: "Recovers the Xbox endpoint after a late USB PRIME clear and adds session traffic diagnostics. Verified offline.",
-    testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13.b-reliability.candidate. Review and confirm the manual test when the keyboard is connected.",
-  }, {
-    id: "v0.13a-startup",
-    customFirmware: "0.13.1.0",
-    name: "v0.13.a USB startup fallback",
-    description: "Retries USB startup once as a keyboard with the Xbox interface hidden.",
-    testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13.a-startup.candidate. Review and confirm the manual test when the keyboard is connected.",
-  }, {
-    id: "v0.13-reliability",
-    customFirmware: "0.13.0.0",
-    name: "v0.13 Reliability",
-    description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
-    testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13-reliability.candidate. Review and confirm the test flash when the keyboard is connected.",
-  }];
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, development };
+  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares };
   const output = path.join(directory, "catalog.json");fs.writeFileSync(output, JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Firmware catalog: ${firmwares.length} verified images.`);return catalog;
 }

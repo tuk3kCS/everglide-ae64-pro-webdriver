@@ -67,6 +67,19 @@ void stock_flash_program(uintptr_t address,uint32_t length,const uint8_t *data) 
 void stock_scan(void) { scan_count++;if(scan_model)scan_model(); }
 void stock_schedule(void) { schedule_count++;if(schedule_model)schedule_model(); }
 void stock_key_process(void) { if(process_model)process_model(); }
+static void test_key_action(uint32_t action,uint32_t owner,void (*emit)(uint32_t,uint32_t)) {
+    const unsigned kind=action&0xf000u;
+    if(action<4u||(kind!=0&&kind!=0x1000u))return;
+    if(kind==0x1000u)for(unsigned i=0;i<4;i++)
+        if(action&(1u<<(8u+i)))emit(0xe0u+i,owner);
+    unsigned usage=action&0xffu;
+    if((usage>=4u&&usage<=0x73u)||(usage>=0x87u&&usage<=0x98u)||(usage>=0xe0u&&usage<=0xe7u))emit(usage,owner);
+}
+void stock_key_press_action(uint32_t action,uint32_t owner) { test_key_action(action,owner,board_keyboard_press_hook); }
+void stock_key_release_action(uint32_t action,uint32_t owner) { test_key_action(action,owner,board_keyboard_release_hook); }
+void stock_keyboard_reset_original(void) {
+    memset(ram+0x805e8,0,0x220);memset(ram+0x8d1f8,0,8);
+}
 void stock_keyboard_press_original(uint32_t usage,uint32_t owner) { if(press_model)press_model(usage,owner); }
 void stock_keyboard_release_original(uint32_t usage,uint32_t owner) { if(release_model)release_model(usage,owner); }
 void stock_advanced_key_original(uintptr_t address,uintptr_t settings,uint32_t owner) { if(advanced_model)advanced_model(address,settings,owner); }
@@ -216,7 +229,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,13,2,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,14,0,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);

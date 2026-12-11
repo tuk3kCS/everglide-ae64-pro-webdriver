@@ -3,12 +3,14 @@
   "use strict";
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 256 * 1024;
-  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13]; // All 0.13 patch levels are development builds.
-  // Development builds enter only through the explicit local-file test flow.
-  const TEST_IMAGES = Object.freeze([{
-    kind: "development", name: "v0.13 Reliability", releaseName: "v0.13", bytes: 146856,
-    sha256: "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
+  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13];
+  const RELEASED_V013 = Object.freeze({
+    bytes: 146856, sha256: "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
     appVersion: "0.1.0.0", customFirmware: "0.13.0.0",
+  });
+  // Archived builds remain available through the explicit local-file test flow.
+  const TEST_IMAGES = Object.freeze([{
+    ...RELEASED_V013, kind: "development", name: "v0.13 Reliability", releaseName: "v0.13",
     description: "Manual hardware test of the v0.13 reliability build.",
   }, {
     kind: "development", name: "v0.13.a USB startup fallback", releaseName: "v0.13.a", bytes: 147248,
@@ -48,24 +50,37 @@
     }
     return false;
   }
-  function inspect(input) {
+  function requireRelease(bytes, sha256) {
+    if (hasDevelopmentMarker(bytes) && (bytes.length !== RELEASED_V013.bytes || sha256 !== RELEASED_V013.sha256))
+      throw new Error("This is a v0.13 development image. Only an explicitly approved .candidate can be loaded for manual testing.");
+  }
+  // The catalog generator supplies a SHA-256 it computed from this input.
+  // Browser preparation and transfer both compute their own SHA-256.
+  function inspect(input, sha256) {
     const bytes = bytesOf(input), info = inspectContainer(bytes);
-    if (hasDevelopmentMarker(bytes)) throw new Error("This is a v0.13 development image. Only an explicitly approved .candidate can be loaded for manual testing.");
+    requireRelease(bytes, sha256);
     return info;
   }
   async function digest(bytes) {
     if (!root.crypto?.subtle) throw new Error("Secure file checks require HTTPS or localhost.");
     return Array.from(new Uint8Array(await root.crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
   }
+  async function inspectHashedImage(bytes) {
+    return { info: inspectContainer(bytes), sha256: await digest(bytes) };
+  }
+  async function inspectRelease(bytes) {
+    const result = await inspectHashedImage(bytes);
+    requireRelease(bytes, result.sha256);
+    return result;
+  }
   async function prepare(input, entry = {}) {
-    const bytes = bytesOf(input).slice(), info = inspect(bytes), sha256 = await digest(bytes);
+    const bytes = bytesOf(input).slice(), { info, sha256 } = await inspectRelease(bytes);
     if (entry.bytes !== undefined && entry.bytes !== info.bytes) throw new Error("Firmware size differs from its catalog entry.");
     if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("Firmware hash differs from its catalog entry. Reload the firmware list.");
     return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry } };
   }
   async function inspectTestImage(bytes) {
-    const info = inspectContainer(bytes);
-    const sha256 = await digest(bytes);
+    const { info, sha256 } = await inspectHashedImage(bytes);
     const entry = TEST_IMAGES.find((candidate) => candidate.bytes === info.bytes && candidate.sha256 === sha256);
     if (!entry || !hasDevelopmentMarker(bytes))
       throw new Error("This file differs from the verified v0.13-series test candidates.");
@@ -117,8 +132,7 @@
       try {
         // Revalidate a private copy immediately before any device operation.
         const manual = prepared.entry.kind === "development" ? await inspectTestImage(image) : null;
-        const info = manual?.info ?? inspect(image);
-        const sha256 = manual?.entry.sha256 ?? await digest(image);
+        const { info, sha256 } = manual ? { info: manual.info, sha256: manual.entry.sha256 } : await inspectRelease(image);
         if (sha256 !== prepared.sha256) throw new Error("The selected image changed after validation.");
         const expected = manual?.entry ?? prepared.entry;
         if (!active?.connected) throw new Error("Connect the intended keyboard or its bootloader first.");
@@ -177,7 +191,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, crc32, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, crc32, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -1,6 +1,6 @@
 # AE64 Pro firmware research
 
-Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See the [v0.13.b reliability candidate and verification](releases/V013B_RELIABILITY.md) for the latest development build.
+Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See [v0.14-Tung-beo](releases/V014_TUNG_BEO.md) for the Fn held-key debugging build and [v0.13.b](releases/V013B_RELIABILITY.md) for the preceding reliability work.
 
 This directory incorporates the earlier firmware investigation into the web-driver repository:
 

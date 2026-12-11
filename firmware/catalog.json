@@ -4,6 +4,46 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
+      "id": "AE64-Pro-v0.14-Tung-beo.bin",
+      "file": "AE64-Pro-v0.14-Tung-beo.bin",
+      "name": "v0.14-Tung-beo",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.14",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.14.0.0",
+      "date": "2026-12-10",
+      "bytes": 149048,
+      "sha256": "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b",
+      "boardId": "0030000A",
+      "payloadCrc32": "bb8b8541",
+      "description": "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
+      "changelog": [
+        "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.",
+        "New presses use the active layer."
+      ]
+    },
+    {
+      "id": "AE64-Pro-v0.13-reliability.bin",
+      "file": "AE64-Pro-v0.13-reliability.bin",
+      "name": "v0.13 Reliability",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.13",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.13.0.0",
+      "date": "2026-12-10",
+      "bytes": 146856,
+      "sha256": "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
+      "boardId": "0030000A",
+      "payloadCrc32": "69a9c755",
+      "description": "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
+      "changelog": [
+        "Uses the native keyboard ledger to reconcile missed releases.",
+        "Adds bounded XInput recovery and diagnostics."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "name": "Experimental RGB memory optimization v0.12",
@@ -22,26 +62,6 @@
         "Compact 90-LED Fn layers and lazy migration from v0.11.",
         "Shared configuration staging reduces custom RAM use.",
         "Export profiles with the updated driver before upgrading or rolling back."
-      ]
-    },
-    {
-      "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
-      "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
-      "name": "Experimental controller enhancement v0.11",
-      "kind": "custom",
-      "experimental": true,
-      "version": "0.11",
-      "appVersion": "0.1.0.0",
-      "customFirmware": "0.11.0.0",
-      "date": "2026-12-02",
-      "bytes": 147808,
-      "sha256": "06e6a739c432908335dffad3663a1bcc63bd0aa7bbd6fac5992c3b2c0ce50749",
-      "boardId": "0030000A",
-      "payloadCrc32": "230c4ced",
-      "description": "Stage C checkpoint. Improves Xbox USB recovery and adds controller diagnostics, 250/500/1000 Hz session targets, and bounded digital transition buffering. Retains v0.10 mappings. Verified offline.",
-      "changelog": [
-        "Xbox USB persona recovery and held-key rearm.",
-        "250, 500 and 1000 Hz controller report targets and a completion-aware digital queue."
       ]
     },
     {
@@ -144,29 +164,6 @@
       "payloadCrc32": "872a56bd",
       "description": "Untouched manufacturer application for AE64 Pro.",
       "changelog": []
-    }
-  ],
-  "development": [
-    {
-      "id": "v0.13b-reliability",
-      "customFirmware": "0.13.2.0",
-      "name": "v0.13.b Reliability follow-up",
-      "description": "Recovers the Xbox endpoint after a late USB PRIME clear and adds session traffic diagnostics. Verified offline.",
-      "testInstructions": "Use Choose local firmware to load AE64-Pro-v0.13.b-reliability.candidate. Review and confirm the manual test when the keyboard is connected."
-    },
-    {
-      "id": "v0.13a-startup",
-      "customFirmware": "0.13.1.0",
-      "name": "v0.13.a USB startup fallback",
-      "description": "Retries USB startup once as a keyboard with the Xbox interface hidden.",
-      "testInstructions": "Use Choose local firmware to load AE64-Pro-v0.13.a-startup.candidate. Review and confirm the manual test when the keyboard is connected."
-    },
-    {
-      "id": "v0.13-reliability",
-      "customFirmware": "0.13.0.0",
-      "name": "v0.13 Reliability",
-      "description": "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
-      "testInstructions": "Use Choose local firmware to load AE64-Pro-v0.13-reliability.candidate. Review and confirm the test flash when the keyboard is connected."
     }
   ]
 }

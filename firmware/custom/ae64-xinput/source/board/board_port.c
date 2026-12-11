@@ -21,8 +21,8 @@
 #define XUSB_FLUSH_TIMEOUT_MS 20u
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
-#define CUSTOM_MINOR 13u
-#define CUSTOM_PATCH 2u /* v0.13.b */
+#define CUSTOM_MINOR 14u
+#define CUSTOM_PATCH 0u
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -60,6 +60,8 @@ struct board_state {
     uint16_t travel[64], maximum[64];
     uint64_t bound_keys,previous_suppression;
     uint64_t last_keyboard_policy,keyboard_rearm;
+    uint64_t held_keys;
+    uint16_t held_action[64];
     struct stock_interface interface;
     struct stock_endpoint endpoint_in,endpoint_out;
     uint8_t configuration[CONFIG_LENGTH], other[CONFIG_LENGTH];
@@ -130,6 +132,7 @@ static uint8_t load8(uintptr_t a) { return *(volatile uint8_t *)RAM(a); }
 static uint16_t load16(uintptr_t a) { return *(volatile uint16_t *)RAM(a); }
 static uint32_t load32(uintptr_t a) { return *(volatile uint32_t *)RAM(a); }
 static void store8(uintptr_t a,uint8_t v) { *(volatile uint8_t *)RAM(a)=v; }
+static void store16(uintptr_t a,uint16_t v) { *(volatile uint16_t *)RAM(a)=v; }
 static void store32(uintptr_t a,uint32_t v) { *(volatile uint32_t *)RAM(a)=v; }
 static void copy(void *dst,const void *src,size_t n) {
     uint8_t *d=dst;const uint8_t *s=src;while(n--)*d++=*s++;
@@ -439,6 +442,15 @@ static void gp_load_current(void) {
     }
     uint32_t saved=irq_lock();
     config_upload.owner=CONFIG_NONE;
+    if(state.initialized&&profile!=state.profile&&state.held_keys) {
+        const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
+        const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,state.held_keys);
+        if(kept!=count) {
+            store32(STOCK_KEYBOARD_LEDGER_COUNT,kept);
+            store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+        }
+        state.held_keys=0;
+    }
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
     gp_vendor_publish(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
     reset_physical();
@@ -541,15 +553,116 @@ void board_advanced_key_hook(uintptr_t address,uintptr_t settings,uint32_t owner
         stock_advanced_key_original(address,settings,owner);
     state.key_context=previous;
 }
+static bool keyboard_action(uint32_t action) {
+    const uint8_t usage=(uint8_t)action;
+    const uint32_t kind=action&0xf000u;
+    const bool emits_usage=(usage>=4u&&usage<=0x73u) ||
+        (usage>=0x87u&&usage<=0x98u) || (usage>=0xe0u&&usage<=0xe7u);
+    return (kind==0&&emits_usage) || (kind==0x1000u&&(emits_usage||(action&0xf00u)));
+}
+
+void board_key_press_action(uint32_t action,uint32_t owner) {
+    const uint8_t key=state.key_context;
+    /* This call site is the final native event-1 dispatch after transparent
+     * resolution and the native press veto. Other native callers stay intact. */
+    if(state.initialized&&key<64&&keyboard_action(action)) {
+        const uint64_t bit=UINT64_C(1)<<key;
+        if(!(keyboard_suppression()&bit)) {
+            state.held_action[key]=(uint16_t)action;
+            state.held_keys|=bit;
+        }
+    }
+    stock_key_press_action(action,owner);
+}
+
+bool board_key_has_lock(void) {
+    const uint8_t key=state.key_context;
+    return state.initialized&&key<64&&(state.held_keys&(UINT64_C(1)<<key));
+}
+
+bool board_key_release_action(uintptr_t address,uint32_t owner) {
+    const uint8_t key=state.key_context;
+    if(!state.initialized||key>=64||address!=key_record(key))return false;
+    const uint64_t bit=UINT64_C(1)<<key;
+    if(!(state.held_keys&bit))return false;
+    state.held_keys&=~bit;
+    stock_key_release_action(state.held_action[key],owner);
+    return true;
+}
+
+void board_keyboard_reset_hook(void) {
+    /* This native routine clears both full ledgers on lifecycle/emergency
+     * paths. Keep software action ownership in the same lifetime. */
+    state.held_keys=0;
+    stock_keyboard_reset_original();
+}
+
+void board_fn_release_cleanup(void) {
+    /* Preserve ordinary physical owners in the working keyboard ledger. The
+     * previous ledger, NKRO cache, and report rings are owned by native compose
+     * and USB paths. Leave them alone so no empty report can slip between. */
+    uint32_t saved=irq_lock();
+    const uint64_t held=state.held_keys&~keyboard_suppression();
+    state.held_keys=held;
+    volatile uint8_t *ledger=RAM(STOCK_KEYBOARD_LEDGER);
+    const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
+    uint32_t kept=0;
+    if(count<=KEYBOARD_POLICY_CAPACITY) {
+        for(uint32_t i=0;i<count;i++) {
+            const uint8_t owner=ledger[i*2u+1u];
+            if(owner<1u||owner>64u||!(held&(UINT64_C(1)<<(owner-1u))))continue;
+            if(kept!=i) {
+                ledger[kept*2u]=ledger[i*2u];
+                ledger[kept*2u+1u]=owner;
+            }
+            kept++;
+        }
+    }
+    if(kept!=count) {
+        store32(STOCK_KEYBOARD_LEDGER_COUNT,kept);
+        store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+    }
+    /* Retain the stock mouse/media/system release, without requesting a
+     * keyboard report from its reset scratch. Skip the report ID bytes. */
+    store8(KEYBOARD_REPORT_FLAGS+0x1bu,0);
+    store8(KEYBOARD_REPORT_FLAGS+0x1cu,0);
+    store16(KEYBOARD_REPORT_FLAGS+0x1eu,0);
+    store8(KEYBOARD_REPORT_FLAGS+0x21u,0);
+    store16(KEYBOARD_REPORT_FLAGS+0x22u,0);
+    store8(KEYBOARD_REPORT_FLAGS+0x24u,0);
+    store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)|0x1cu);
+    irq_unlock(saved);
+    /* Preserve native cancellation of unrelated pending special actions.
+     * Only a locked ordinary key keeps its per-key processing state. */
+    unsigned key=0;
+    for(unsigned row=0;row<6;row++) {
+        const unsigned slots=row?row_lengths[row-1]:0;
+        unsigned slot=0;
+        for(unsigned col=0;col<21;col++) {
+            if(slot<slots&&matrix_columns[row-1][slot]==col) {
+                ++slot;
+                if(held&(UINT64_C(1)<<key++))continue;
+            }
+            const uintptr_t address=record(row,col);
+            store32(address+0x34u,0);
+            store16(address,load16(address)&(uint16_t)~2u);
+        }
+    }
+}
+
 uint32_t board_key_action(uintptr_t address,uint32_t action) {
     if(!state.initialized)return action;
     uint64_t blocked=keyboard_suppression();
-    if(!blocked && !state.fn_tracking && (action<0xf100u || action>0xf103u))return action;
-    uint8_t key=record_key(address);if(key>=64)return action;
+    if(!blocked&&!state.held_keys&&!state.fn_tracking&&(action<0xf100u||action>0xf103u))return action;
+    const uint8_t key=state.key_context;
+    if(key>=64)return action;
+    const uint64_t bit=UINT64_C(1)<<key;
+    const uint8_t event=load8(address+9);
+    if((state.held_keys&bit)&&(!(blocked&bit)||event==11u))return state.held_action[key];
     /* Leave scanner history intact, but do not dispatch a controller-only
      * source's packed Fn/media/mouse/macro action through the generic path. */
-    if(blocked&(UINT64_C(1)<<key)) { state.fn_origin[key]=0;return 0; }
-    uint8_t event=load8(address+9),origin=state.fn_origin[key];
+    if(blocked&bit) { state.fn_origin[key]=0;return 0; }
+    const uint8_t origin=state.fn_origin[key];
     if(origin) {
         /* Resolve release against the Fn action that was actually pressed,
          * even if the active layer now assigns this same key another action.
@@ -661,6 +774,7 @@ static void keyboard_policy_update(void) {
      * and DMA-owned buffers are separate. Drain a newly suppressed source
      * once, regardless of its current layer/usage/event byte. */
     uint32_t saved=irq_lock();
+    state.held_keys&=~added;
     uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t remaining=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,added);
     if(remaining!=count) {

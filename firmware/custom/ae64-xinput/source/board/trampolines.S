@@ -135,3 +135,57 @@ board_key_action_trampoline:
     restore_callers
     ret
 .size board_key_action_trampoline, .-board_key_action_trampoline
+
+.balign 4
+.globl stock_keyboard_reset_original
+.type stock_keyboard_reset_original,@function
+stock_keyboard_reset_original:
+    jal t0, stock_save3
+    j stock_keyboard_reset_continue
+.size stock_keyboard_reset_original, .-stock_keyboard_reset_original
+
+/* A locked ordinary key can cross back to Main even when Main has an
+ * advanced action at the same position. Keep the original dispatch class. */
+.balign 4
+.globl board_key_dispatch_trampoline
+.type board_key_dispatch_trampoline,@function
+board_key_dispatch_trampoline:
+    bnez a4,2f
+    save_callers
+    call board_key_has_lock
+    beqz a0,1f
+    restore_callers
+2:
+    j stock_key_dispatch_generic
+1:
+    restore_callers
+    ret
+.size board_key_dispatch_trampoline, .-board_key_dispatch_trampoline
+
+/* The release branch has already validated native logical event 11. */
+.balign 4
+.globl board_key_release_trampoline
+.type board_key_release_trampoline,@function
+board_key_release_trampoline:
+    save_callers
+    mv a0,s0
+    lw a1,0x50(sp)
+    call board_key_release_action
+    beqz a0,1f
+    restore_callers
+    j stock_key_release_done
+1:
+    restore_callers
+    addi s5,zero,0x48
+    ret
+.size board_key_release_trampoline, .-board_key_release_trampoline
+
+.balign 4
+.globl board_fn_release_trampoline
+.type board_fn_release_trampoline,@function
+board_fn_release_trampoline:
+    save_callers
+    call board_fn_release_cleanup
+    restore_callers
+    j stock_fn_release_continue
+.size board_fn_release_trampoline, .-board_fn_release_trampoline

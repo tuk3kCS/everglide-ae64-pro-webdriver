@@ -1,7 +1,7 @@
 """Interpret linked RV32 input trampolines offline; never opens a device.
 
 This deliberately small, fail-closed RV32I/C interpreter executes the actual
-linked instruction bytes. Calls into the two C helpers are replaced by an ABI
+linked instruction bytes. Calls into C helpers are replaced by an ABI
 model that records arguments and destroys every caller-saved register. It checks
 the assembly boundary, not the helpers' behavior or execution on the keyboard.
 """
@@ -19,7 +19,16 @@ TRAMPOLINES = {
     "board_key_context_trampoline": "board_key_context",
     "board_timed_context_trampoline": "board_key_context",
     "board_key_action_trampoline": "board_key_action",
+    "board_key_dispatch_trampoline": "board_key_has_lock",
+    "board_key_release_trampoline": "board_key_release_action",
+    "board_fn_release_trampoline": "board_fn_release_cleanup",
 }
+FAST_PATH_STEPS = {
+    "board_key_context_trampoline": 3,
+    "board_timed_context_trampoline": 5,
+    "board_key_dispatch_trampoline": 2,
+}
+VARIANTS = 32
 
 
 def require(condition, message):
@@ -225,15 +234,21 @@ def check_trampolines(elf_path):
     for name, helper in TRAMPOLINES.items():
         address, size = elf.symbol(name)
         require(size > 0, "Missing trampoline extent: " + name)
-        step_counts, encodings = [], set()
+        step_counts, encodings, continuations = [], set(), set()
         calls, skipped, skipped_steps = 0, 0, []
-        for variant in range(32):
+        for variant in range(VARIANTS):
             registers = [0] + [((0x13579BDF * i) ^ (variant * 0x1020304)) & MASK for i in range(1, 32)]
-            registers[1] = 0xABCDEE00
+            registers[1] = {
+                "board_key_dispatch_trampoline": 0x800266E6,
+                "board_key_release_trampoline": 0x800269BE,
+                "board_fn_release_trampoline": 0x80026AA6,
+            }.get(name, 0xABCDEE00)
             registers[2] = 0x94000 + variant * 0x100
             registers[8] = 0x82BB8 + 2 * 0x5E8 + 3 * 0x48  # s0: exact physical record
             registers[27] = 0x82BB8 + 4 * 0x5E8 + 7 * 0x48  # s11: timed sweep record
             registers[25] = 0x97000 + variant * 0x20  # s9: timed settings record
+            if name == "board_key_dispatch_trampoline":
+                registers[14] = (0, 1, 2, 3, 0, 0x80, 0x100, MASK)[variant % 8]
             memory = {registers[2] + i: ((i + 96) * 37 + variant) & 255 for i in range(-96, 32)}
             timed_byte = (0, 1, 2, 3, 4, 0x7F, 0x80, 0xFF)[variant % 8]
             memory[registers[25] + 0x11] = timed_byte
@@ -241,6 +256,7 @@ def check_trampolines(elf_path):
             expected = registers[:]
             saved = registers[:]
             helper_needed = True
+            continuation = registers[1]
             if name == "board_key_context_trampoline":
                 registers[15] = (0, 0x80, 0x82, 2, 4, 0xFFFFFF7D, MASK, 0x80000000)[variant % 8]
                 arguments = (registers[8],)
@@ -254,7 +270,7 @@ def check_trampolines(elf_path):
                 saved[10] = timed_byte
                 helper_needed = timed_byte == 3
                 returned = 0xDEAD7654
-            else:
+            elif name == "board_key_action_trampoline":
                 registers[15] = 0x98000 + variant * 4
                 expected[15] = registers[15]
                 saved[15] = registers[15]
@@ -263,8 +279,29 @@ def check_trampolines(elf_path):
                 arguments = (registers[8], halfword)
                 returned = halfword if variant % 2 else (0, 0xF101, 0xF103, 0xFFFF)[variant % 4]
                 expected[19] = returned  # s3 replaces the displaced LHU result
+            elif name == "board_key_dispatch_trampoline":
+                arguments = ()
+                layer = registers[14]
+                helper_needed = layer == 0
+                returned = (variant >> 3) & 1
+                if layer or returned:
+                    continuation = 0x800267D8  # Generic dispatch on Fn or cached ordinary action.
+            elif name == "board_key_release_trampoline":
+                # The native owner word is above the trampoline's save frame.
+                owner = sum(memory[registers[2] + 0x10 + i] << (8 * i) for i in range(4))
+                arguments = (registers[8], owner)
+                returned = variant & 1
+                if returned:
+                    continuation = 0x800269E4  # Stock post-release record cleanup.
+                else:
+                    expected[21] = 0x48  # Reproduce displaced ADDI s5, x0, 0x48.
+            else:  # board_fn_release_trampoline
+                arguments = ()
+                returned = 0xDEAD7654
+                continuation = 0x80026AB0  # Bypass all three stock reset calls.
             machine = Machine(elf, registers, memory, helper, arguments, returned)
-            machine.run(address, registers[1], size)
+            machine.run(address, continuation, size)
+            continuations.add(continuation)
             require(machine.calls == ([arguments] if helper_needed else []), name + ": wrong helper/fast-path decision")
             require(machine.reg == expected, name + ": register preservation/result mismatch: " +
                     repr([(i, hex(a), hex(b)) for i, (a, b) in enumerate(zip(machine.reg, expected)) if a != b]))
@@ -278,17 +315,18 @@ def check_trampolines(elf_path):
                 skipped_steps.append(machine.steps)
                 # This guards the reason for the optimization: idle records
                 # must not pay for caller spills, C dispatch, or stack traffic.
-                require(machine.steps <= (3 if name == "board_key_context_trampoline" else 5), name + ": idle path too expensive")
+                require(machine.steps <= FAST_PATH_STEPS[name], name + ": fast path too expensive")
             require(all(machine.memory[position] == value for position, value in memory.items()
                         if not registers[2] - 64 <= position < registers[2]), name + ": stack/input guard changed")
             step_counts.append(machine.steps)
             encodings.update(machine.encodings)
-        results.append({"trampoline": name, "helper": helper, "variants": 32,
+        results.append({"trampoline": name, "helper": helper, "variants": VARIANTS,
+                        "continuations": [hex(pc) for pc in sorted(continuations)],
                         "helper_calls": calls, "skipped_helper_calls": skipped,
                         "fast_path_steps": sorted(set(skipped_steps)),
                         "steps": [min(step_counts), max(step_counts)], "distinct_encodings": len(encodings)})
     return {"offline_only": True, "elf_sha256": hashlib.sha256(elf.data).hexdigest(),
-            "executed_linked_trampoline_variants": 96,
+            "executed_linked_trampoline_variants": sum(result["variants"] for result in results),
             "helper_calls": sum(result["helper_calls"] for result in results),
             "skipped_helper_calls": sum(result["skipped_helper_calls"] for result in results),
             "results": results,
@@ -303,7 +341,7 @@ def main():
     result = check_trampolines(args.elf)
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS: 96 linked RV32 input-trampoline variants; {result['helper_calls']} ABI-clobbering helper calls, {result['skipped_helper_calls']} verified zero-stack fast paths; exact displaced results, arguments, stack guards, SP/RA preservation. Offline only.")
+    print(f"PASS: {result['executed_linked_trampoline_variants']} linked RV32 input-trampoline variants; {result['helper_calls']} ABI-clobbering helper calls, {result['skipped_helper_calls']} verified zero-stack fast paths; exact displaced results, arguments, stack guards, SP/RA preservation. Offline only.")
 
 
 if __name__ == "__main__":

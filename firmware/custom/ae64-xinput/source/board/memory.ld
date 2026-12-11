@@ -13,6 +13,9 @@ SECTIONS {
                .text.board_device_descriptor .text.board_configuration .text.board_other_speed
                .text.board_dispatch_hook .text.board_ep0_hook
                .text.board_key_context_trampoline .text.board_timed_context_trampoline .text.board_key_action_trampoline
+               .text.board_key_press_action .text.board_key_release_trampoline
+               .text.board_key_dispatch_trampoline .text.board_fn_release_trampoline
+               .text.board_keyboard_reset_hook
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
                .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook))
@@ -27,6 +30,12 @@ ASSERT(SIZEOF(.data)==0, "Writable initializers require explicit startup copying
 ASSERT(__state_end<=0x8B960, "Patch state exceeds reserved stock heap memory")
 stock_scan = 0x80026ECE;
 stock_key_process = 0x800265B2;
+stock_key_press_action = 0x80025778;
+stock_key_release_action = 0x8002587A;
+stock_key_dispatch_generic = 0x800267D8;
+stock_key_release_done = 0x800269E4;
+stock_fn_release_continue = 0x80026AB0;
+stock_keyboard_reset_continue = 0x8002593C;
 stock_keyboard_press_continue = 0x800256F2;
 stock_keyboard_release_continue = 0x8002584E;
 stock_advanced_key_continue = 0x80026B2C;

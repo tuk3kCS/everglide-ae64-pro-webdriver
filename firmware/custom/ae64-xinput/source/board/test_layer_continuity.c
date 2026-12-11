@@ -1,0 +1,499 @@
+/* Fn continuity, pinned stock report shape and native dispatch model. SPDX-License-Identifier: MIT */
+#define AE64_ROLLOVER_ENTRY rollover_tests
+#include "test_rollover.c"
+#include "gp_storage.h"
+#include "stock_runtime_abi.h"
+
+enum {
+    W_KEY=16, A_KEY=29, SHIFT_KEY=41, ONE_KEY=1, AUX_KEY=17, ALIAS_KEY=32,
+    FN1_KEY=60, FN2_KEY=61, FN3_KEY=62, W_USAGE=0x1a, A_USAGE=4, F1_USAGE=0x3a,
+    F2_USAGE=0x3b, SHIFT_USAGE=0xe1, B_USAGE=5, C_USAGE=6,
+    BOOT_REPORT=KEYBOARD_REPORT_FLAGS+1, NKRO_REPORT=KEYBOARD_REPORT_FLAGS+9,
+    KEY_EVENT_DOWN=1, KEY_EVENT_HELD=2, KEY_EVENT_UP=11, NATIVE_MACRO_OWNER=240
+};
+
+static uint16_t layers[4][64];
+static bool use_stock_cleanup, boot_report, suspend_wire, expect_w;
+static bool main_advanced[64];
+static unsigned active_key, report_count, premature_w_frames, native_w_appends;
+static unsigned advanced_presses, advanced_releases, macro_starts, macro_stops;
+static uint8_t host_report[17];
+
+static uint32_t ledger_count(void) {
+    uint32_t count;
+    memcpy(&count,ram+STOCK_KEYBOARD_LEDGER_COUNT,sizeof(count));
+    return count;
+}
+
+static void set_ledger_count(uint32_t count) {
+    memcpy(ram+STOCK_KEYBOARD_LEDGER_COUNT,&count,sizeof(count));
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+}
+
+static void append_usage(uint32_t usage,uint32_t owner) {
+    uint8_t *ledger=ram+STOCK_KEYBOARD_LEDGER;
+    const uint32_t count=ledger_count();
+    if(usage==W_USAGE&&owner==W_KEY+1)native_w_appends++;
+    for(uint32_t i=0;i<count;i++)if(ledger[2*i]==usage&&ledger[2*i+1]==owner)return;
+    CHECK(count<128);
+    ledger[2*count]=(uint8_t)usage;
+    ledger[2*count+1]=(uint8_t)owner;
+    set_ledger_count(count+1);
+}
+
+static void remove_usage(uint32_t usage,uint32_t owner) {
+    uint8_t *ledger=ram+STOCK_KEYBOARD_LEDGER;
+    const uint32_t count=ledger_count();
+    for(uint32_t i=0;i<count;i++)if(ledger[2*i]==usage&&ledger[2*i+1]==owner) {
+        memmove(ledger+2*i,ledger+2*(i+1),2*(count-i-1));
+        set_ledger_count(count-1);
+        return;
+    }
+}
+
+static bool report_has_usage(const uint8_t *report,uint8_t usage) {
+    if(usage>=0xe0&&usage<=0xe7)return (report[boot_report?0:16]&(1u<<(usage-0xe0)))!=0;
+    if(boot_report) {
+        for(unsigned i=2;i<8;i++)if(report[i]==usage)return true;
+        return false;
+    }
+    if(usage<4||usage>0x70)return false;
+    const unsigned bit=usage-4;
+    return (report[1+bit/8]&(1u<<(bit%8)))!=0;
+}
+
+static bool host_has(uint8_t usage) { return report_has_usage(host_report,usage); }
+
+/* Model composer 0x80025994 and scheduler 0x800263F4 separately. Fn's stock
+ * reset can queue the zeroed working bytes without visiting the composer. */
+static void compose_keyboards(void) {
+    uint8_t *boot=ram+BOOT_REPORT, *nkro=ram+NKRO_REPORT;
+    memset(boot,0,8);
+    memset(nkro,0,17);
+    nkro[0]=1;
+    unsigned next_boot=2;
+    for(uint32_t i=0;i<ledger_count();i++) {
+        const unsigned usage=ram[STOCK_KEYBOARD_LEDGER+2*i];
+        if(usage>=0xe0&&usage<=0xe7) {
+            boot[0]|=(uint8_t)(1u<<(usage-0xe0));
+            nkro[16]=boot[0];
+        } else if(usage>=4&&usage<=0x70) {
+            if(boot_report&&!report_has_usage(boot,(uint8_t)usage)) {
+                CHECK(next_boot<8);
+                boot[next_boot++]=(uint8_t)usage;
+            }
+            const unsigned bit=usage-4;
+            nkro[1+bit/8]|=(uint8_t)(1u<<(bit%8));
+        }
+    }
+}
+
+static void native_report_schedule(void) {
+    const uint8_t format=boot_report?1:2;
+    if(ram[STOCK_KEYBOARD_LEDGER_DIRTY]) {
+        compose_keyboards();
+        ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
+        ram[KEYBOARD_REPORT_FLAGS]|=format;
+    }
+    if(suspend_wire||!(ram[KEYBOARD_REPORT_FLAGS]&format))return;
+    ram[KEYBOARD_REPORT_FLAGS]&=(uint8_t)~format;
+    const uint8_t *next=ram+(boot_report?BOOT_REPORT:NKRO_REPORT);
+    const unsigned length=boot_report?8:17;
+    if(!boot_report) {
+        CHECK(next[0]==1);
+        if(ram[KEYBOARD_NKRO_CACHE_VALID]&&!memcmp(host_report,next,length))return;
+        ram[KEYBOARD_NKRO_CACHE_VALID]=1;
+    }
+    memcpy(host_report,next,length);
+    report_count++;
+    if(expect_w&&!report_has_usage(next,W_USAGE))premature_w_frames++;
+}
+
+static void stock_fn_cleanup_model(void) {
+    /* 0x80025938 clears both ledgers and count. 0x80025584 resets the
+     * working keyboard reports/cache and sets all five report flags. */
+    stock_keyboard_reset_original();
+    memset(ram+BOOT_REPORT,0,8);
+    memset(ram+NKRO_REPORT+1,0,16);
+    ram[NKRO_REPORT]=1;
+    ram[KEYBOARD_NKRO_CACHE_VALID]=0;
+    ram[KEYBOARD_REPORT_FLAGS]|=0x1f;
+    for(unsigned row=0;row<6;row++)for(unsigned col=0;col<21;col++) {
+        const unsigned r=RECORD_BASE+row*STOCK_RECORD_ROW_STRIDE+col*STOCK_RECORD_COLUMN_STRIDE;
+        memset(ram+r+0x34,0,4);
+        ram[r]&=(uint8_t)~2u;
+    }
+}
+
+static void native_adv_model(uintptr_t address,uintptr_t settings,uint32_t owner) {
+    (void)settings;
+    const unsigned event=ram[address+9];
+    /* A native advanced action may emit several usages for one key. Its
+     * direct calls bypass the ordinary press-time lock by design. */
+    if(event==KEY_EVENT_DOWN) {
+        advanced_presses++;
+        stock_key_press_action(B_USAGE,owner);
+        stock_key_press_action(C_USAGE,owner);
+    } else if(event==KEY_EVENT_UP) {
+        advanced_releases++;
+        stock_key_release_action(B_USAGE,owner);
+        stock_key_release_action(C_USAGE,owner);
+    }
+}
+
+static void native_macro_model(uintptr_t r,uint32_t event) {
+    /* Model the observable state/owner of a pending native macro. Native
+     * Fn release still cancels it and clears its nonordinary ledger entry. */
+    board_key_context(0);
+    if(event==KEY_EVENT_DOWN) {
+        macro_starts++;
+        ram[r+0x34]=1;ram[r]|=2;
+        board_keyboard_press_hook(F2_USAGE,NATIVE_MACRO_OWNER);
+    } else if(event==KEY_EVENT_UP) {
+        macro_stops++;
+        ram[r+0x34]=0;ram[r]&=(uint8_t)~2u;
+        board_keyboard_release_hook(F2_USAGE,NATIVE_MACRO_OWNER);
+    }
+}
+
+static void native_key_process_model(void) {
+    const uintptr_t r=rec(active_key);
+    const unsigned token=8; /* Intentionally collide all native owner tokens. */
+    const unsigned layer=ram[STOCK_FN_ACTIVE_LAYER];
+    board_key_context(r);
+    if(layer==0&&main_advanced[active_key]&&(use_stock_cleanup||!board_key_has_lock())) {
+        board_advanced_key_hook(r,perf(active_key),token);
+        return;
+    }
+    uint16_t action=(uint16_t)board_key_action(r,layers[layer][active_key]);
+    for(unsigned lower=layer;action==1&&lower;)action=layers[--lower][active_key];
+    if(action<=1)return;
+    const unsigned event=ram[r+9];
+    if(action>=0xf101&&action<=0xf103) {
+        const unsigned fn=action&3u;
+        if(event==KEY_EVENT_DOWN) {
+            ram[STOCK_FN_HELD_BASE+fn]=1;
+            ram[STOCK_FN_ACTIVE_LAYER]=(uint8_t)fn;
+            ram[STOCK_FLAGS]|=STOCK_FLAG_FN_ACTIVE;
+        } else if(event==0) {
+            ram[STOCK_FN_HELD_BASE+fn]=0;
+            ram[STOCK_FN_ACTIVE_LAYER]=0;
+            for(unsigned remaining=3;remaining>0;remaining--)if(ram[STOCK_FN_HELD_BASE+remaining]) {
+                ram[STOCK_FN_ACTIVE_LAYER]=(uint8_t)remaining;
+                break;
+            }
+            if(use_stock_cleanup)stock_fn_cleanup_model();else board_fn_release_cleanup();
+            ram[STOCK_FLAGS]&=(uint8_t)~STOCK_FLAG_FN_ACTIVE;
+        }
+        return;
+    }
+    if((action&0xf000)==0x4000) {
+        native_macro_model(r,event);
+        return;
+    }
+    if(event==KEY_EVENT_DOWN) {
+        if(use_stock_cleanup)stock_key_press_action(action,token);else board_key_press_action(action,token);
+        ram[r]&=(uint8_t)~2u;
+    } else if(event==KEY_EVENT_UP) {
+        if(!use_stock_cleanup&&board_key_release_action(r,token))return;
+        /* The unpatched release branch searches the current layer and all
+         * lower layers. Transparent entries never dispatch an action. */
+        for(int lower=(int)layer;lower>=0;lower--) {
+            const uint16_t candidate=layers[lower][active_key];
+            if(candidate>1)stock_key_release_action(candidate,token);
+        }
+    }
+}
+
+static void set_mode(uint8_t mode) {
+    wasd_wire[5]=mode;
+    CHECK(board_test_install(wasd_wire));
+    board_scan_hook();
+}
+
+static void setup_layer_fixture(bool boot,uint8_t mode,bool xbox) {
+    memset(profile_flash,0xff,sizeof(profile_flash));
+    if(!xbox)CHECK(gp_usb_storage_append(0,false,1,stock_flash_program,profile_flash[0]+GP_USB_STORAGE_OFFSET));
+    setup_wasd();
+    set_mode(mode);
+    CHECK(board_configuration(1)[4]==(xbox?4:3));
+    event_callback(0,7);
+    board_scan_hook();
+    board_scan_hook();
+    scan_model=NULL;
+    memset(layers,0,sizeof(layers));
+    memset(main_advanced,0,sizeof(main_advanced));
+    for(unsigned layer=1;layer<=3;layer++)for(unsigned k=0;k<64;k++)layers[layer][k]=1;
+    layers[0][W_KEY]=W_USAGE;
+    layers[0][A_KEY]=A_USAGE;
+    layers[0][SHIFT_KEY]=SHIFT_USAGE;
+    layers[0][ONE_KEY]=0x1e;
+    layers[1][ONE_KEY]=F1_USAGE;
+    layers[0][FN1_KEY]=0xf101;
+    layers[0][FN2_KEY]=0xf102;
+    layers[0][FN3_KEY]=0xf103;
+    layers[1][FN2_KEY]=0xf102;
+    layers[1][FN3_KEY]=0xf103;
+    layers[2][FN1_KEY]=0xf101;
+    layers[2][FN3_KEY]=0xf103;
+    memset(host_report,0,sizeof(host_report));
+    ram[NKRO_REPORT]=1;
+    ram[0x8d2d5]=(uint8_t)boot;
+    ram[0x8d2d1]=2;
+    boot_report=boot;
+    use_stock_cleanup=suspend_wire=expect_w=false;
+    report_count=premature_w_frames=native_w_appends=0;
+    advanced_presses=advanced_releases=macro_starts=macro_stops=0;
+    process_model=native_key_process_model;
+    press_model=append_usage;
+    release_model=remove_usage;
+    schedule_model=native_report_schedule;
+    advanced_model=native_adv_model;
+}
+
+static void queue_report(void) {
+    now++;
+    board_schedule_hook();
+    if(owned)complete();
+}
+
+static void edge_at_depth(unsigned k,uint8_t event,bool down,unsigned depth) {
+    key(k,depth,down);
+    ram[rec(k)+9]=event;
+    active_key=k;
+    board_scan_hook();
+    board_key_process_hook();
+    queue_report();
+}
+
+static void key_edge(unsigned k,bool down) {
+    edge_at_depth(k,down?KEY_EVENT_DOWN:KEY_EVENT_UP,down,down?3200:0);
+}
+
+static void press_w(void) {
+    key_edge(W_KEY,true);
+    CHECK(host_has(W_USAGE));
+    expect_w=true;
+}
+
+static void release_w(void) {
+    expect_w=false;
+    key_edge(W_KEY,false);
+    CHECK(!host_has(W_USAGE));
+}
+
+static void apex_sequence(bool boot,bool legacy,bool chord,bool fn_first) {
+    setup_layer_fixture(boot,GP_OFF,true);
+    use_stock_cleanup=legacy;
+    press_w();
+    if(chord) {
+        key_edge(A_KEY,true);
+        key_edge(SHIFT_KEY,true);
+        CHECK(host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+    }
+    key_edge(FN1_KEY,true);
+    CHECK(ram[STOCK_FN_ACTIVE_LAYER]==1);
+    key_edge(ONE_KEY,true);
+    CHECK(host_has(W_USAGE)&&host_has(F1_USAGE));
+    if(fn_first) {
+        key_edge(FN1_KEY,false);
+        CHECK(host_has(F1_USAGE));
+        key_edge(ONE_KEY,false);
+    } else {
+        key_edge(ONE_KEY,false);
+        CHECK(!host_has(F1_USAGE));
+        key_edge(FN1_KEY,false);
+    }
+    CHECK(ram[STOCK_FN_ACTIVE_LAYER]==0);
+    if(legacy) {
+        CHECK(!host_has(W_USAGE)&&premature_w_frames>0);
+    } else {
+        CHECK(host_has(W_USAGE)&&!host_has(F1_USAGE));
+        CHECK(host_has(A_USAGE)==chord&&host_has(SHIFT_USAGE)==chord);
+        CHECK(premature_w_frames==0&&native_w_appends==1);
+        release_w();
+        if(chord) {
+            CHECK(host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+            key_edge(A_KEY,false);
+            key_edge(SHIFT_KEY,false);
+            CHECK(!host_has(A_USAGE)&&!host_has(SHIFT_USAGE));
+        }
+    }
+}
+
+static void layers_and_rapid_trigger(bool boot) {
+    setup_layer_fixture(boot,GP_OFF,true);
+    /* The newly selected map never replaces W until its native event 11. */
+    layers[1][W_KEY]=B_USAGE;
+    layers[2][W_KEY]=C_USAGE;
+    layers[3][W_KEY]=0;
+    press_w();
+    key_edge(FN1_KEY,true);
+    key_edge(FN2_KEY,true);
+    key_edge(FN3_KEY,true);
+    CHECK(ram[STOCK_FN_ACTIVE_LAYER]==3&&host_has(W_USAGE));
+    key_edge(FN3_KEY,false);
+    CHECK(ram[STOCK_FN_ACTIVE_LAYER]==2&&host_has(W_USAGE));
+    key_edge(FN2_KEY,false);
+    CHECK(ram[STOCK_FN_ACTIVE_LAYER]==1&&host_has(W_USAGE));
+    const unsigned before=report_count;
+    edge_at_depth(W_KEY,KEY_EVENT_HELD,true,2300);
+    CHECK(host_has(W_USAGE)&&!host_has(B_USAGE)&&report_count==before);
+    expect_w=false;
+    edge_at_depth(W_KEY,KEY_EVENT_UP,false,2300);
+    CHECK(!host_has(W_USAGE)&&!host_has(B_USAGE));
+    edge_at_depth(W_KEY,KEY_EVENT_DOWN,true,2350);
+    CHECK(!host_has(W_USAGE)&&host_has(B_USAGE));
+    key_edge(FN1_KEY,false);
+    CHECK(host_has(B_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(!host_has(W_USAGE)&&!host_has(B_USAGE)&&premature_w_frames==0);
+    press_w();
+    release_w();
+}
+
+static void owners_and_repeated_transitions(bool boot) {
+    setup_layer_fixture(boot,GP_MIXED,true);
+    layers[0][ALIAS_KEY]=W_USAGE;
+    layers[0][AUX_KEY]=0x1204; /* Shift+A: independent owner for left Shift. */
+    press_w();
+    key_edge(ALIAS_KEY,true);
+    key_edge(AUX_KEY,true);
+    key_edge(SHIFT_KEY,true);
+    CHECK(host_has(W_USAGE)&&host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+    for(unsigned i=0;i<20;i++) {
+        key_edge(FN1_KEY,true);
+        key_edge(ONE_KEY,true);
+        key_edge(FN1_KEY,false);
+        key_edge(ONE_KEY,false);
+        CHECK(host_has(W_USAGE)&&host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+    }
+    key_edge(W_KEY,false);
+    CHECK(host_has(W_USAGE));
+    key_edge(AUX_KEY,false);
+    CHECK(!host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+    key_edge(SHIFT_KEY,false);
+    CHECK(!host_has(SHIFT_USAGE));
+    CHECK(premature_w_frames==0&&native_w_appends==1);
+    expect_w=false;
+    key_edge(ALIAS_KEY,false);
+    CHECK(!host_has(W_USAGE));
+}
+
+static void main_advanced_and_macros(bool boot) {
+    setup_layer_fixture(boot,GP_OFF,true);
+    main_advanced[ONE_KEY]=true;
+    layers[1][AUX_KEY]=0x4001;
+    press_w();
+    key_edge(FN1_KEY,true);
+    key_edge(ONE_KEY,true);
+    key_edge(AUX_KEY,true);
+    CHECK(macro_starts==1&&host_has(F1_USAGE)&&host_has(F2_USAGE));
+    CHECK(ram[rec(AUX_KEY)+0x34]==1&&(ram[rec(AUX_KEY)]&2));
+    key_edge(AUX_KEY,false);
+    CHECK(macro_stops==1&&!host_has(F2_USAGE)&&host_has(F1_USAGE));
+    key_edge(AUX_KEY,true);
+    CHECK(macro_starts==2&&host_has(F2_USAGE));
+    ram[rec(W_KEY)+0x34]=0x79;
+    ram[rec(W_KEY)]|=2;
+    key_edge(FN1_KEY,false);
+    CHECK(host_has(W_USAGE)&&host_has(F1_USAGE)&&!host_has(F2_USAGE));
+    CHECK(ram[rec(W_KEY)+0x34]==0x79&&(ram[rec(W_KEY)]&2));
+    CHECK(ram[rec(AUX_KEY)+0x34]==0&&!(ram[rec(AUX_KEY)]&2));
+    key_edge(ONE_KEY,false);
+    CHECK(!host_has(F1_USAGE)&&advanced_presses==0&&advanced_releases==0);
+    key_edge(ONE_KEY,true);
+    CHECK(host_has(B_USAGE)&&host_has(C_USAGE)&&advanced_presses==1);
+    key_edge(ONE_KEY,false);
+    CHECK(!host_has(B_USAGE)&&!host_has(C_USAGE)&&advanced_releases==1);
+    CHECK(premature_w_frames==0);
+    release_w();
+}
+
+static void modes_and_lifecycle(bool boot) {
+    setup_layer_fixture(boot,GP_CONTROLLER_ONLY,true);
+    key_edge(W_KEY,true);
+    CHECK(!host_has(W_USAGE)&&board_test_report()->ly>0);
+    key_edge(FN1_KEY,true);
+    key_edge(ONE_KEY,true);
+    CHECK(host_has(F1_USAGE)&&!host_has(W_USAGE));
+    key_edge(ONE_KEY,false);
+    key_edge(FN1_KEY,false);
+    CHECK(!host_has(W_USAGE));
+    set_mode(GP_MIXED);
+    key_edge(W_KEY,true);
+    CHECK(!host_has(W_USAGE)); /* Policy rearm still requires native release. */
+    key_edge(W_KEY,false);
+    press_w();
+    suspend_wire=true;
+    event_callback(0,5);
+    key_edge(FN1_KEY,true);
+    key_edge(ONE_KEY,true);
+    key_edge(FN1_KEY,false);
+    key_edge(ONE_KEY,false);
+    CHECK(host_has(W_USAGE));
+    suspend_wire=false;
+    event_callback(0,6);
+    queue_report();
+    CHECK(host_has(W_USAGE)&&premature_w_frames==0);
+    expect_w=false;
+    set_mode(GP_CONTROLLER_ONLY);
+    queue_report();
+    CHECK(!host_has(W_USAGE));
+    set_mode(GP_OFF);
+    key_edge(W_KEY,false);
+    press_w();
+    expect_w=false;
+    /* The native full clear is called by genuine reset/update paths. */
+    event_callback(0,1);
+    board_keyboard_reset_hook();
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+    event_callback(0,7);
+    queue_report();
+    CHECK(!host_has(W_USAGE));
+    board_key_context(rec(W_KEY));
+    CHECK(!board_key_has_lock());
+    key_edge(W_KEY,false);
+    press_w();
+    expect_w=false;
+    board_keyboard_reset_hook();
+    ram[STOCK_ACTIVE_PROFILE]=1;
+    board_fn_load_hook();
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+    queue_report();
+    CHECK(!host_has(W_USAGE));
+    board_key_context(rec(W_KEY));
+    CHECK(!board_key_has_lock());
+    key_edge(W_KEY,false);
+    layers[0][W_KEY]=B_USAGE;
+    key_edge(W_KEY,true);
+    CHECK(host_has(B_USAGE)&&!host_has(W_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(!host_has(B_USAGE));
+
+    /* Factory-style keyboard USB persona keeps normal output even if the
+     * saved mapping mode would suppress it in the Xbox-enabled persona. */
+    setup_layer_fixture(boot,GP_CONTROLLER_ONLY,false);
+    press_w();
+    key_edge(FN1_KEY,true);
+    key_edge(ONE_KEY,true);
+    key_edge(ONE_KEY,false);
+    key_edge(FN1_KEY,false);
+    CHECK(host_has(W_USAGE)&&premature_w_frames==0);
+    release_w();
+}
+
+int main(void) {
+    for(unsigned boot=0;boot<2;boot++) {
+        apex_sequence(boot!=0,true,false,false);
+        apex_sequence(boot!=0,false,false,false);
+        apex_sequence(boot!=0,false,true,false);
+        apex_sequence(boot!=0,false,false,true);
+        layers_and_rapid_trigger(boot!=0);
+        owners_and_repeated_transitions(boot!=0);
+        main_advanced_and_macros(boot!=0);
+        modes_and_lifecycle(boot!=0);
+    }
+    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes and USB lifecycle. No hardware accessed.\n",checks);
+    return 0;
+}

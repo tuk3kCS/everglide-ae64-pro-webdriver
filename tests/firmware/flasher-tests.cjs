@@ -101,6 +101,7 @@ async function main() {
     modified[modified.length - 1] ^= 1;
     new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(4096)), true);
     await assert.rejects(F.prepareTest(modified, path.basename(file)), /differs from the verified v0\.13/);checks++;
+    await assert.rejects(F.prepare(modified, { sha256: F.RELEASED_V013.sha256 }), /development image/);checks++;
     const candidate = await F.prepareTest(image, path.basename(file));
     const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
     candidateKeyboard.customVersion = version;
@@ -137,6 +138,33 @@ async function main() {
   equal(fullBankKeyboard.chunks.at(-1).length, 8);
   equal(Buffer.concat(fullBankKeyboard.chunks), Buffer.from(fullBank));
   await fullBankResult.transport.close();
+
+  const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
+  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14"]);
+  const originalRelease = releases.find((entry) => entry.version === "0.13");
+  equal(originalRelease.sha256, F.RELEASED_V013.sha256);
+  equal(releases.find((entry) => entry.version === "0.14").name, "v0.14-Tung-beo");
+  for (const release of releases) {
+    const image = fs.readFileSync(path.join(root, "firmware", release.file));
+    const keyboard = new Keyboard(), flash = await updater(keyboard);
+    keyboard.customVersion = release.customFirmware.split(".").map(Number);
+    check(image.includes(Buffer.from([0x41, 0x45, 0x36, 0x34, 1, ...keyboard.customVersion])),
+          `${release.name} contains its cataloged DeviceInfo marker.`);
+    const prepared = await F.prepare(image, release);
+    equal(prepared.entry.kind, "custom");
+    if (release === originalRelease) {
+      const modified = Uint8Array.from(image);
+      modified[modified.length - 1] ^= 1;
+      new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(F.HEADER)), true);
+      const forged = { ...prepared, bytes: modified, sha256: crypto.createHash("sha256").update(modified).digest("hex") };
+      await assert.rejects(flash.update.run(forged, flash.t), /development image/);checks++;
+      equal(keyboard.sent.length, 0);
+    }
+    const result = await flash.update.run(prepared, flash.t);
+    equal(result.info.customFirmware, release.customFirmware);
+    equal(Buffer.concat(keyboard.chunks), image);
+    await result.transport.close();
+  }
 
   // Complete application -> bootloader -> full transfer -> validation -> application.
   const k = new Keyboard(), success = await updater(k), answer = await success.update.run(success.prepared, success.t);
@@ -215,10 +243,9 @@ async function main() {
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
   const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), catalog.firmwares.length);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
-  equal(deployedCatalog.development, catalog.development);
-  check(deployedCatalog.development.some((entry) => entry.id === "v0.13-reliability"));
-  check(deployedCatalog.development.some((entry) => entry.id === "v0.13b-reliability"));
-  check(deployedCatalog.development.every((entry) => !entry.file && !catalog.firmwares.some((release) => release.id === entry.id)));
+  equal(deployedCatalog, catalog);
+  equal(deployedCatalog.development, undefined);
+  equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin")), false);
   for (const e of catalog.firmwares) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
   const fixture = path.join(destination, "catalog-fixture");
   const privateCaptures = path.join(fixture, "stock firmware");
@@ -226,8 +253,9 @@ async function main() {
   fs.writeFileSync(path.join(privateCaptures, "dump.bin"), "private capture");
   const packaged = path.join(fixture, "application.bin");
   fs.writeFileSync(packaged, "packaged image");
+  fs.writeFileSync(path.join(fixture, "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin"), "retired image");
   const { list } = require("../../scripts/build-firmware-catalog.cjs");
-  equal(list(fixture), [packaged], "The catalog includes packaged binaries and skips private readbacks.");
+  equal(list(fixture), [packaged], "The catalog skips private readbacks and the retired v0.11 image.");
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });
   console.log(`PASS: ${checks} firmware checks; simulated lifecycle, isolation, failure handling, all ${catalog.firmwares.length} binary streams and deployment. No hardware accessed.`);

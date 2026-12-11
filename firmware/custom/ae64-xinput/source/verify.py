@@ -39,12 +39,20 @@ def main():
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const [script, stock, baseline, candidate] = process.argv.slice(1);
+const [script, stock, baseline, candidate, publicV013, archivedV013b] = process.argv.slice(1);
 const flasher = require(script);
-for (const file of [stock, baseline]) assert.equal(flasher.inspect(fs.readFileSync(file)).boardId, flasher.BOARD);
-assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 development image/);"""
+(async () => {
+    for (const file of [stock, baseline, candidate, publicV013]) {
+        const prepared = await flasher.prepare(fs.readFileSync(file));
+        assert.equal(prepared.info.boardId, flasher.BOARD);
+    }
+    await assert.rejects(flasher.prepare(fs.readFileSync(archivedV013b)), /v0\\.13 development image/);
+})().catch(error => { console.error(error); process.exitCode = 1; });"""
+    firmware_dir=root.parents[2]
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
-                    str(baseline),str(a.image or out/manifest['image'])],check=True)
+                    str(baseline),str(a.image or out/manifest['image']),
+                    str(firmware_dir/'AE64-Pro-v0.13-reliability.bin'),
+                    str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate')],check=True)
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
@@ -75,8 +83,9 @@ assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 develo
         delta=((word>>31)&1)<<20|((word>>21)&1023)<<1|((word>>20)&1)<<11|((word>>12)&255)<<12
         if delta&(1<<20):delta-=1<<21
         return m.BASE+at+delta,(word>>7)&31
-    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
+    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
+    check(payload[0x5aa6:0x5ab0]==bytes.fromhex('0545efe0dfadeff08fe5'),'Skipped Fn-release calls changed')
     check(decode_jal(0xb562)==(symbols['board_rgb_save_shared']['address'],1),'Shared RGB save call')
     check(symbols['stock_rgb_save_original']['address']==0x8002c29c,'Native RGB save entry')
     for at,name in [(0x19f84,'board_device_descriptor'),(0x19f88,'board_configuration'),(0x19f90,'board_other_speed')]:
@@ -96,7 +105,7 @@ assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 develo
         check(actual==columns,'Pinned physical matrix row '+str(row))
     matrix_at=symbols['matrix_columns']['address']-m.BASE
     check(payload[matrix_at:matrix_at+70]==b''.join(bytes(row+[0]*(14-len(row))) for row in expected_columns),'Linked sparse matrix columns')
-    for name,save,cont in [('stock_dispatch_original',0x80024c0e,0x8002e77a),('stock_ep0_original',0x80024bde,0x80030756),('stock_fn_load_original',0x80024bf4,0x8002be62),('stock_fn_save_original',0x80024c0e,0x8002bf9e),('stock_keyboard_release_original',0x80024c0e,0x8002584e),('stock_advanced_key_original',0x80024c0e,0x80026b2c)]:
+    for name,save,cont in [('stock_dispatch_original',0x80024c0e,0x8002e77a),('stock_ep0_original',0x80024bde,0x80030756),('stock_fn_load_original',0x80024bf4,0x8002be62),('stock_fn_save_original',0x80024c0e,0x8002bf9e),('stock_keyboard_release_original',0x80024c0e,0x8002584e),('stock_advanced_key_original',0x80024c0e,0x80026b2c),('stock_keyboard_reset_original',0x80024c0e,0x8002593c)]:
         at=symbols[name]['address']-m.BASE
         check(decode_jal(at)==(save,5),'Trampoline save helper '+name)
         # Assembler may use a 32-bit JAL x0 or compressed C.J for the continuation.
@@ -129,7 +138,7 @@ assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 develo
     rgb565_test=work/('rgb565'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),str(root/'board/test_rgb565.c'),'-o',str(rgb565_test)],check=True)
     fn_tests['rgb565']=subprocess.check_output(run_test(rgb565_test),text=True).strip();print(fn_tests['rgb565'])
-    for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
+    for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('layer-continuity',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_layer_continuity.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
         command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
         subprocess.run(command,check=True)
         result=subprocess.check_output(run_test(work/(name+suffix)),text=True).strip();print(result);fn_tests[name]=result
@@ -155,7 +164,7 @@ assert.throws(() => flasher.inspect(fs.readFileSync(candidate)), /v0\\.13 develo
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12 and rejects v0.13.b.',
+                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12, v0.13, and v0.14. Archived v0.13.b still requires manual selection.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

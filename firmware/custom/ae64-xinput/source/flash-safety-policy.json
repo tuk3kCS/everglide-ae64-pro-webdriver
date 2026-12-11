@@ -76,6 +76,36 @@
       "rd": 1
     },
     {
+      "offset": "0x56e2",
+      "stock": "631b070e",
+      "jal": "board_key_dispatch_trampoline",
+      "rd": 1
+    },
+    {
+      "offset": "0x58dc",
+      "stock": "efe0dfe9",
+      "jal": "board_key_press_action",
+      "rd": 1
+    },
+    {
+      "offset": "0x59ba",
+      "stock": "930a8004",
+      "jal": "board_key_release_trampoline",
+      "rd": 1
+    },
+    {
+      "offset": "0x5aa2",
+      "stock": "efe07fe9",
+      "jal": "board_fn_release_trampoline",
+      "rd": 1
+    },
+    {
+      "offset": "0x4938",
+      "stock": "eff26fad",
+      "jal": "board_keyboard_reset_hook",
+      "rd": 0
+    },
+    {
       "offset": "0x6e60",
       "stock": "efe04fd9",
       "jal": "board_schedule_hook",

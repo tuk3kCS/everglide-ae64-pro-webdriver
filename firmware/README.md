@@ -31,9 +31,13 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-The current custom release is **v0.12 RGB Memory Optimization**. It stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+**v0.14-Tung-beo** is the debug build for held-key continuity across Fn layer changes. The selector includes v0.14, v0.13, v0.12, v0.10 and the bundled factory images.
 
-**v0.11 Stage C** remains available for rollback. It adds USB recovery, diagnostics, digital transition buffering, and selectable controller report targets. The [implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md) lists the remaining controller work.
+**v0.13 Reliability** adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.
+
+**v0.12 RGB Memory Optimization** stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+
+**v0.11 Stage C** is archived in the repository. [Implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md)
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
@@ -43,7 +47,7 @@ Add packaged application `.bin` files under this directory and run `node scripts
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-For a manual hardware test, use **Choose local firmware** and select the original `AE64-Pro-v0.13-reliability.candidate` or `AE64-Pro-v0.13.a-startup.candidate` from its development branch. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting. Physical startup and recovery remain unverified.
+For a manual hardware test of an archived v0.13 build, use **Choose local firmware** and select its original `.candidate` file from the source repository. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting.
 
 The UI also supports choosing a local binary directly. It validates the header, board ID, exact payload length and CRC before enabling review. Catalog selections must match the catalog's SHA-256 and file size. A local binary inherits its release type only when its SHA-256 matches a catalog entry. Custom and unverified images require acknowledgment of the risks before the final flash confirmation.
 
