@@ -57,6 +57,12 @@ async function main() {
   assert.match(candidateMarkup, /AE64-Pro-v0\.13-reliability\.candidate/);
   assert.match(candidateMarkup, /id="reviewFirmware" disabled/);
   assert.doesNotMatch(candidateMarkup, /id="startFirmwareUpdate"/);
+  assert.match(markup, /v0\.13\.a USB startup fallback · flashing unavailable/);
+  await vm.runInContext("selectCatalogFirmware('v0.13a-startup')", context);
+  assert.equal(fetches.length, beforeCandidate);
+  const startupMarkup = vm.runInContext("firmwarePage()", context);
+  assert.match(startupMarkup, /physical USB recovery is unverified/);
+  assert.match(startupMarkup, /id="reviewFirmware" disabled/);
   await vm.runInContext("selectCatalogFirmware(stockId)", context);
   // The hardware shortcut must replace the prior stock selection, not keep it.
   context.driverStorage = {};

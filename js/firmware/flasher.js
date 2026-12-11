@@ -3,7 +3,7 @@
   "use strict";
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 148480;
-  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13, 0, 0];
+  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13]; // All 0.13 patch levels are development builds.
   const TEST_IMAGE = Object.freeze({
     kind: "development", name: "v0.13 Reliability", bytes: 146856,
     sha256: "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
@@ -33,13 +33,13 @@
   }
   function hasDevelopmentMarker(bytes) {
     for (let i = bytes.indexOf(DEVELOPMENT_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(DEVELOPMENT_MARKER[0], i + 1)) {
-      if (DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value)) return true;
+      if (i + 9 <= bytes.length && DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value)) return true;
     }
     return false;
   }
   function inspect(input) {
     const bytes = bytesOf(input), info = inspectContainer(bytes);
-    if (hasDevelopmentMarker(bytes)) throw new Error("v0.13 is a development image. Load the original .candidate file for manual testing.");
+    if (hasDevelopmentMarker(bytes)) throw new Error("This is a v0.13 development image. Only an explicitly approved .candidate can be loaded for manual testing.");
     return info;
   }
   async function digest(bytes) {

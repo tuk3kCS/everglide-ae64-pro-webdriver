@@ -41,6 +41,11 @@ function generate() {
   }).sort((a, b) => Number(b.experimental) - Number(a.experimental) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   // Development entries are informational. Only firmwares are packaged for flashing.
   const development = [{
+    id: "v0.13a-startup",
+    name: "v0.13.a USB startup fallback",
+    description: "Retries USB startup once as a keyboard with the Xbox interface hidden.",
+    flashStatus: "Verified offline. Flashing is unavailable while physical USB recovery is unverified.",
+  }, {
     id: "v0.13-reliability",
     name: "v0.13 Reliability",
     description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
