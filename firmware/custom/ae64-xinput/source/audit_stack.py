@@ -96,6 +96,9 @@ ENTRY_POINTS = (
     'board_fn_load_hook', 'board_usb_initialize', 'in_complete', 'out_complete', 'event',
     'board_advanced_key_hook', 'board_adc_lookup', 'board_adc_report_consumer',
     'board_profile_deferred', 'board_profile_scan_release',
+    'board_endgame_publish_now', 'board_endgame_link_reports', 'board_keyboard_press_hook',
+    'board_keyboard_release_hook', 'board_keyboard_reset_hook', 'board_native_usb_consume',
+    'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_completion_capture',
 )
 
 
@@ -136,9 +139,13 @@ def stock_stack_observations(stock, custom_entry_paths=None):
         ('native polled vendor handler', 0xd804, 16, (0xd804, 0x3c0e, 0xd81a)),
         ('native USB hardware enable', 0xea90, 16, (0xea90, 0x3c0e, 0xeae4)),
         ('native USB application registration', 0xe9c0, 16, (0xe9c0, 0x3c0e, 0xea70)),
+        ('native USB interrupt before keyboard completion capture', 0xf39c, 48,
+         (0xf39c, 0x3be6, 0x3c08, 0xf48e)),
+        ('native report composer', 0x4994, 48, (0x4994, 0x3be6, 0x3c08)),
+        ('native link-report history service', 0xb68c, 16, (0xb68c, 0x3c0e, 0xb932)),
         ('stock_scan', 0x5ece, 128, (0x5ece, 0x3bde, 0x3c08, 0x5ed2)),
         ('stock_key_process', 0x55b2, 128, (0x55b2, 0x3bde, 0x3c08, 0x55c2)),
-        ('stock_schedule on its non-leaf branch', 0x53f4, 64, (0x5404, 0x3bf4, 0x3c08)),
+        ('stock_schedule on its non-leaf branch', 0x53f4, 32, (0x5404, 0x3bf4, 0x3c08)),
         ('stock_usb_initialize', 0x105de, 16, (0x105de, 0x3c0e)),
         ('stock_usb_event', 0xe888, 16, (0xe888, 0x3c0e)),
         ('stock_usb_ep0 factory continuation, including the original caller save', 0xf752, 96,
@@ -163,6 +170,19 @@ def stock_stack_observations(stock, custom_entry_paths=None):
             )
             if (path := (custom_entry_paths or {}).get(name))
         ],
+        'endgame_mixed_entry_paths': [
+            {'custom_entry': name, 'custom_chain_bytes': path['bytes'],
+             'fixed_native_caller_bytes': fixed, 'sum_bytes': path['bytes']+fixed,
+             'native_call_site': f'{STOCK_PAYLOAD_BASE+site:#010x}'}
+            for name,fixed,site in (
+                ('board_endgame_publish_now',128,0x57c0),
+                ('board_endgame_link_reports',16,0xb932),
+                ('board_native_usb_consume',16,0xbac6),
+                ('board_native_usb_push',32,0x54e0),
+                ('board_native_usb_completion_capture',48,0xf48e),
+            )
+            if (path := (custom_entry_paths or {}).get(name))
+        ],
         'observations': [
             {'function': name, 'entry': f'{STOCK_PAYLOAD_BASE + entry:#010x}', 'fixed_bytes': count,
              'evidence_addresses': [f'{STOCK_PAYLOAD_BASE + offset:#010x}' for offset in evidence]}
@@ -184,6 +204,10 @@ def adc_interrupt_observations(stock, paths, frames):
         0x190:'4111',                # helper locals -16
         0x5d7a:'efd2dfe6',          # exceptional handler save11, effective -48
         0x3be6:'39714153',          # allocate 64 and offset it by 16
+        0x5b28:'efe26f8e',         # advanced wrapper fixed -16
+        0x5b7e:'efe07fe1',         # advanced-context composer call
+        0x4994:'eff22fa5',         # composer fixed -48
+        0x5404:'efe20fff',         # scheduler fixed -32
         0xb740:'ef82efcc',          # report consumer save3, -16
         0xd982:'8566',              # native input thread creation a3 = 4,096
     }
@@ -193,6 +217,8 @@ def adc_interrupt_observations(stock, paths, frames):
     exceptional=common+48
     advanced=paths.get('board_advanced_key_hook',{}).get('bytes',0)
     guard=frames.get('board_adc_report_consumer',0)
+    producer=paths.get('board_endgame_publish_now')
+    managed=paths.get('board_native_usb_consume')
     return {
         'input_thread_requested_stack_bytes':4096,
         'wrapper_and_filter_fixed_bytes':common,
@@ -200,6 +226,19 @@ def adc_interrupt_observations(stock, paths, frames):
         'exceptional_advanced_known_bytes':exceptional+advanced+16,
         'exceptional_report_consumer_known_bytes':exceptional+guard+16,
         'report_consumer_custom_frame_bytes':guard,
+        'endgame_async_producer_partial': ({
+            'interrupt_and_advanced_caller_bytes': exceptional+16,
+            'linked_custom_chain_bytes': producer['bytes'],
+            'largest_separate_native_callee_entry_bytes': 48,
+            'sum_known_bytes': exceptional+16+producer['bytes']+48,
+            'stock_boundaries': ['0x80026b28', '0x80026b7e', '0x80025994', '0x80026404'],
+        } if producer else None),
+        'endgame_managed_consumer_partial': ({
+            'interrupt_and_exceptional_caller_bytes': exceptional,
+            'linked_custom_chain_bytes': managed['bytes'],
+            'sum_known_bytes': exceptional+managed['bytes'],
+            'stock_boundary': '0x80026e58',
+        } if managed else None),
         'observation_hook_frames_bytes':{
             name:frames.get(name,0) for name in ('board_adc_observe_enter','board_adc_observe_publish','board_adc_observe_traversal')
         },

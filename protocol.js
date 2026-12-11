@@ -254,6 +254,9 @@
         "0.15.0.0": "v0.15",
         "0.15.1.0": "v0.15.1",
         "0.16.0.0": "v0.16",
+        "0.17.0.0": "v0.17-endgame",
+        "0.17.0.7": "v0.17 USB transport comparison",
+        "0.17.0.12": "v0.17 timing comparison",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

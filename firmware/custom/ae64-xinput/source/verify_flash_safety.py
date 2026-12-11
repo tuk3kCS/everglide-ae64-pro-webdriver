@@ -131,6 +131,13 @@ def check_image(factory, baseline, candidate, elf, manifest):
     allowed_features = {rule["feature"] for rule in policy["patches"] if "feature" in rule}
     require(isinstance(features, list) and all(isinstance(feature, str) and feature in allowed_features for feature in features)
             and len(set(features)) == len(features), "Invalid v0.16 comparison features")
+    endgame = manifest.get("endgame_features", [])
+    endgame_rules = policy.get("endgame_patches", [])
+    allowed_endgame = {rule["feature"] for rule in endgame_rules} | {"timing"}
+    require(isinstance(endgame, list) and all(isinstance(f, str) and f in allowed_endgame for f in endgame)
+            and len(set(endgame)) == len(endgame)
+            and ("native-usb" not in endgame or "input-concurrency" in endgame),
+            "Invalid v0.17 comparison features")
     if "adc-lookup" in features:
         selectors = struct.unpack_from("<126H", original, 0x1A638)
         native_selectors = [bank << 12 | mux << 8 | channel
@@ -142,11 +149,13 @@ def check_image(factory, baseline, candidate, elf, manifest):
         require("adc_sensor_to_slot" in symbols
                 and block(contents, symbols["adc_sensor_to_slot"] - address, len(table)) == table,
                 "Linked ADC inverse table differs from factory selectors")
-    for rule in policy["patches"]:
+    for rule in policy["patches"] + endgame_rules:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
         require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")
-        if "feature" in rule and rule["feature"] not in features:
+        if "feature" in rule and rule["feature"] not in features and rule["feature"] not in endgame:
+            continue
+        if rule.get("feature") == "adc-report-guard" and "native-usb" in endgame:
             continue
         if "native_scanner" in rule and rule["native_scanner"] != scanner:
             continue
@@ -174,6 +183,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 delta -= 1 << 21
             require(word & 127 == 0x6F and word >> 7 & 31 == rule["rd"]
                     and APP + off + delta == symbols[rule["jal"]], f"Invalid JAL at {off:#x}")
+            patch += bytes.fromhex(rule.get("pad", ""))
         require(len(patch) == len(raw), "Patch size differs from stock signature")
         expected[off:off + len(raw)] = patch
     end = max(addr + size for addr, _, size, content in sections.values() if content)
@@ -204,6 +214,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "erase_sectors": None,
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
             "native_scanner": scanner, "native_rgb_encoder": encoder, "development_features": features,
+            "endgame_features": endgame,
             "flash_approved": False, "sha256": sha(candidate)}
 
 

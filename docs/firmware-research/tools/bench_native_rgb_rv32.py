@@ -26,6 +26,7 @@ STOCK_RENDER, COMPOSITOR = 0x8003556A, 0x8002B536
 ENCODER, ENCODE_BITS = 0x8002B456, 0x8002B4F0
 SEND, DELAY = 0x80033B6A, 0x80033BB6
 BASELINES = {
+    "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
     "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
     "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
     "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
@@ -259,7 +260,7 @@ def check_entire_color_space(before, after):
 def compare(before_path, after_path, exhaustive):
     before, after = (Fixture(p) for p in (before_path, after_path))
     if before.sha not in BASELINES:
-        raise ValueError("Expected pinned v0.14.7, v0.15 or v0.15.1 comparison baseline")
+        raise ValueError("Expected a pinned RGB comparison baseline")
     fixtures = (before, after)
     results = {}
     for f in fixtures:

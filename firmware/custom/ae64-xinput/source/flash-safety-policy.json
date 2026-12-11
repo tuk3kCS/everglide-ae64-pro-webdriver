@@ -329,5 +329,219 @@
       "stock": "0200",
       "literal": "0d01"
     }
+  ],
+  "endgame_patches": [
+    {
+      "offset": "0x57c0",
+      "stock": "eff04f9db7d70800238a071eeff09fc2",
+      "jal": "board_endgame_publish_now",
+      "rd": 1,
+      "pad": "130000001300000013000000",
+      "feature": "input-concurrency"
+    },
+    {
+      "offset": "0x5b7e",
+      "stock": "efe07fe1eff03f87",
+      "jal": "board_endgame_publish_now",
+      "rd": 1,
+      "pad": "13000000",
+      "feature": "input-concurrency"
+    },
+    {
+      "offset": "0x6e58",
+      "stock": "efd0dfb3230a041e",
+      "literal": "1300000013000000",
+      "reason": "Move the native compose/dirty clear into the owned task publication",
+      "feature": "input-concurrency"
+    },
+    {
+      "offset": "0xb932",
+      "stock": "eff0bfd5",
+      "jal": "board_endgame_link_reports",
+      "rd": 1,
+      "feature": "input-concurrency"
+    },
+    {
+      "offset": "0x62f6",
+      "stock": "efd02fea",
+      "jal": "endgame_u17_to_binary32",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6304",
+      "stock": "efd04fe9",
+      "jal": "endgame_u17_to_binary32",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x633a",
+      "stock": "efd0efe5",
+      "jal": "endgame_u17_to_binary32",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6356",
+      "stock": "efd02fe4",
+      "jal": "endgame_u17_to_binary32",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x637e",
+      "stock": "efd04fd6",
+      "jal": "endgame_i16_to_binary32",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x630c",
+      "stock": "efc05fc0",
+      "jal": "endgame_binary32_divide",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x635e",
+      "stock": "efc03fbb",
+      "jal": "endgame_binary32_divide",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6376",
+      "stock": "efc0bfb9",
+      "jal": "endgame_binary32_divide",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6310",
+      "stock": "efe0b000",
+      "jal": "endgame_binary32_sqrt",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6362",
+      "stock": "efe0807b",
+      "jal": "endgame_binary32_sqrt",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x631e",
+      "stock": "efd08f9b",
+      "jal": "endgame_one_minus",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6370",
+      "stock": "efd06f96",
+      "jal": "endgame_one_minus",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x6386",
+      "stock": "efc07ff1",
+      "jal": "endgame_binary32_multiply",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x63c8",
+      "stock": "efd00fdd",
+      "jal": "endgame_travel_clamp",
+      "rd": 1,
+      "feature": "travel-math"
+    },
+    {
+      "offset": "0x5e58",
+      "stock": "ef50900e",
+      "jal": "board_native_usb_consume",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xbac6",
+      "stock": "eff0bfc7",
+      "jal": "board_native_usb_consume",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0x54e0",
+      "stock": "efd02048",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0x556a",
+      "stock": "efd0803f",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0x5588",
+      "stock": "efd0a03d",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0x55a4",
+      "stock": "efd0e03b",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xb6b2",
+      "stock": "ef70002b",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xb6c6",
+      "stock": "ef70c029",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xb6f0",
+      "stock": "ef702027",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xb708",
+      "stock": "ef70a025",
+      "jal": "board_native_usb_push",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0x552e",
+      "stock": "efd04043",
+      "jal": "board_native_usb_push_nkro",
+      "rd": 1,
+      "feature": "native-usb"
+    },
+    {
+      "offset": "0xf48e",
+      "stock": "eff03f95",
+      "jal": "board_native_usb_completion_capture",
+      "rd": 1,
+      "feature": "native-usb"
+    }
   ]
 }

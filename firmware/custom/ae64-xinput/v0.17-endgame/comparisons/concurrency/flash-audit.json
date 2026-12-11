@@ -1,0 +1,38 @@
+{
+  "logical_program_range": [
+    2147618816,
+    2147774976
+  ],
+  "baseline_logical_program_range": [
+    2147618816,
+    2147763200
+  ],
+  "within_baseline_footprint": false,
+  "within_captured_max_container": false,
+  "captured_max_container_bytes": 149416,
+  "transferred_container_bytes": 160256,
+  "payload_bytes": 156160,
+  "bootloader_program_block_bytes": 256,
+  "padded_container_program_range": [
+    2147614720,
+    2147774976
+  ],
+  "bootloader_erase_sector_bytes": 4096,
+  "covered_sectors_lower_bound": 40,
+  "erase_sectors": null,
+  "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
+  "native_scanner": "record-pointer+positive-finite",
+  "native_rgb_encoder": "lut4",
+  "development_features": [
+    "adc-lookup",
+    "adc-filter",
+    "adc-observation",
+    "profile-cycle",
+    "adc-report-guard"
+  ],
+  "endgame_features": [
+    "input-concurrency"
+  ],
+  "flash_approved": false,
+  "sha256": "224e432af5d7603a76e16c7bd65bb7b599c2a6054d4363e417377a963af3736e"
+}

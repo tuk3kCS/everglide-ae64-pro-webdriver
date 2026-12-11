@@ -92,6 +92,29 @@ async function main() {
   await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport({ payload: runtimePayload.slice(0, 52) })), /Invalid runtime diagnostics reply/);checks++;
   runtimePayload[0] = 2;
   await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), /Invalid runtime diagnostics reply/);checks++;
+  const transportPayload = new Uint8Array(52);
+  transportPayload.set([1, 0x65]);
+  for (const [offset, value] of [[2, 1], [4, 7], [6, 16], [8, 20], [12, 10], [36, 100], [50, 65535]])
+    makeView(transportPayload).setUint16(offset, value, true);
+  const transportSnapshot = (payload) => diagnosticTransport({ opcode: Protocol.CMD.KEYBOARD_TRANSPORT, payload });
+  const transport = await Protocol.readKeyboardTransport(transportSnapshot(transportPayload));
+  equal([transport.boot.depth, transport.boot.peak, transport.boot.accepted, transport.ep2.completed, transport.auxiliaryFull], [1, 7, 10, 100, 65535]);
+  equal([transport.boot.quarantined, transport.boot.reconcile, transport.ep2.owned, transport.boot.recovering], [true, true, true, true]);
+  transportPayload[6] = 21;
+  await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(transportPayload)), /Invalid transport queue occupancy/);checks++;
+  const timing = new Uint8Array(44);
+  timing.set([1, 9]);
+  for (const [offset, value] of [[4, 256], [8, 4], [12, 32], [40, 3]])
+    makeView(timing).setUint32(offset, value, true);
+  const timerSnapshot = () => diagnosticTransport({ opcode: Protocol.CMD.STAGE_TIMING, payload: timing });
+  equal(await Protocol.readStageTiming(timerSnapshot()), {
+    stages: [{ name: "Scan", value: { samples: 256, last: 4, max: 32 } },
+      { name: "Composition", value: null }, { name: "Scheduling", value: null }], bracket: 3,
+  });
+  timing[1] |= 0x80;
+  await assert.rejects(Protocol.readStageTiming(timerSnapshot()), /Invalid stage timing snapshot/);checks++;
+  equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.0.0" }), true);
+  equal(Protocol.supportsNativeDiagnostics({ firmware: "0.1.0.0" }), false);
   const older = { raw: async (request) => { const reply = await limitedTransport.raw(request); reply[14] &= ~32; return reply; } };
   equal((await Protocol.probe(older)).curvePoints, false);
   await assert.rejects(Protocol.reportTuning(older), Protocol.UnsupportedFirmwareError); checks++;

@@ -12,7 +12,8 @@ function diagnosticsPage() {
     </div>
     <div class="diagnostics-tools">
       ${runtimeDiagnosticsPanel(live, supportsRuntime)}
-      ${info.customFirmware === PROFILE_CYCLE_FIRMWARE ? adcPipelinePanel() : ""}
+      ${PROFILE_CYCLE_FIRMWARE.has(info.customFirmware) ? adcPipelinePanel() : ""}
+      ${endgameDiagnosticPanel(info.customFirmware)}
       ${flashInventoryPanel(Boolean(info.customFirmware))}
     </div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
@@ -53,6 +54,60 @@ async function readAdcPipeline() {
       ["Verified fresh physical matrices", r.freshAcquisitions],
       ["Machine timer ticks", r.machineTimer],
     ];
+    panel.innerHTML = rows.map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${value === null ? "Unavailable" : value.toLocaleString()}</dd></div>`).join("");
+    panel.hidden = false;
+    status.textContent = "";
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+}
+
+function endgameDiagnosticPanel(version) {
+  if (!["0.17.0.0", "0.17.0.7", "0.17.0.12"].includes(version)) return "";
+  const heading = version === "0.17.0.12" ? "Machine timer" : "Keyboard transport";
+  return `<section class="panel" aria-labelledby="endgameDiagnosticTitle">
+    <div class="panel-head"><h2 id="endgameDiagnosticTitle">${heading}</h2></div>
+    ${version === "0.17.0.0" ? "<p>Managed transport counters are available in the USB comparison firmware.</p>" :
+      `<button class="button ghost" id="readEndgameDiagnostic" type="button">Read snapshot</button>
+       <p class="diagnostics-feedback" id="endgameDiagnosticStatus" role="status"></p>
+       <dl class="diagnostics-facts" id="endgameDiagnosticSnapshot" hidden></dl>`}
+  </section>`;
+}
+async function readEndgameDiagnostic() {
+  const button = document.querySelector("#readEndgameDiagnostic");
+  const panel = document.querySelector("#endgameDiagnosticSnapshot");
+  const status = document.querySelector("#endgameDiagnosticStatus");
+  if (!button || button.disabled || !connected() || toolOperationBusy()) return;
+  const version = state.hardware.info?.customFirmware, transport = state.transport;
+  if (!["0.17.0.7", "0.17.0.12"].includes(version)) return;
+  const guard = () => {
+    if (transport !== state.transport || !connected() || state.page !== "diagnostics" || toolOperationBusy())
+      throw new Error("The keyboard or diagnostics view changed.");
+  };
+  button.disabled = true;
+  panel.hidden = true;
+  status.textContent = "Reading keyboard…";
+  try {
+    const api = window.AE64GamepadProtocol;
+    const rows = [];
+    if (version === "0.17.0.7") {
+      const result = await api.readKeyboardTransport(transport, guard);
+      const metrics = { depth: "queued", peak: "queue high-water",
+        queueFull: "queue full", attempts: "submission attempts", accepted: "controller acceptances",
+        rejected: "submission rejections", completed: "controller completions", errors: "transfer errors",
+        stale: "stale completions", timeouts: "timeouts", flushes: "flushes", recoveries: "recoveries",
+        quarantined: "quarantined", reconcile: "reconciliation pending", owned: "endpoint owned", recovering: "recovering" };
+      for (const [label, endpoint] of [["Boot", result.boot], ["Shared EP2", result.ep2]])
+        for (const [key, name] of Object.entries(metrics))
+          rows.push([`${label} ${name}`, typeof endpoint[key] === "boolean" ? (endpoint[key] ? "Yes" : "No") : endpoint[key]]);
+      rows.push(["Auxiliary queue drops", result.auxiliaryFull]);
+    } else {
+      const result = await api.readStageTiming(transport, guard);
+      rows.push(["Empty bracket (ticks)", result.bracket]);
+      for (const { name, value } of result.stages)
+        rows.push([name, value ? `${value.samples} samples · last ${value.last} ticks · max ${value.max} ticks` : null]);
+    }
+    guard();
     panel.innerHTML = rows.map(([label, value]) =>
       `<div><dt>${label}</dt><dd>${value === null ? "Unavailable" : value.toLocaleString()}</dd></div>`).join("");
     panel.hidden = false;

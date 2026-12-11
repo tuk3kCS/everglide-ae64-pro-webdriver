@@ -37,6 +37,11 @@ def main():
     check(hashlib.sha256(linked.read_bytes()).hexdigest()==manifest['elf_sha256'],'ELF hash')
     check(manifest['source_sha256']==m.source_hashes(root),'Source manifest is stale or incomplete')
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
+    active={*flash_audit['development_features'],*flash_audit['endgame_features']}
+    definitions={'adc-observation':'AE64_ADC_OBSERVATION','profile-cycle':'AE64_PROFILE_CYCLE',
+                 'input-concurrency':'AE64_INPUT_CONCURRENCY','timing':'AE64_ENDGAME_TIMING'}
+    board_flags=['-D'+define for feature,define in definitions.items() if feature in active]
+    if flash_audit['endgame_features']:board_flags+=['-DAE64_CUSTOM_MINOR=17']
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -109,7 +114,8 @@ const flasher = require(script);
     if 'profile-cycle' in flash_audit['development_features']:
         hooks.extend(((0x6bf4,'board_profile_scan_release',1),(0xd8b4,'board_profile_deferred',1)))
         check(struct.unpack_from('<I',payload,0x17994)[0]==symbols['board_profile_cycle']['address'],'Profile Cycle handler pointer')
-    if 'adc-report-guard' in flash_audit['development_features']:
+    if ('adc-report-guard' in flash_audit['development_features']
+            and 'native-usb' not in flash_audit['endgame_features']):
         hooks.extend(((0x5e58,'board_adc_report_consumer',1),(0xbac6,'board_adc_report_consumer',1)))
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
     if flash_audit['native_rgb_encoder']=='lut4':
@@ -201,12 +207,12 @@ const flasher = require(script);
     (out/'baseline-trampoline-verification.json').write_text(json.dumps(baseline_trampolines,indent=2)+'\n')
     (out/'input-trampoline-verification.json').write_text(json.dumps(trampoline_evidence,indent=2)+'\n')
     sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_board.c'];exe=work/('board-tests'+suffix)
-    compile_command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in sources],'-o',str(exe)]
+    compile_command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in sources],'-o',str(exe)]
     subprocess.run(compile_command,check=True);test=subprocess.run(run_test(exe),check=True,text=True,capture_output=True);print(test.stdout.strip())
     range_source=root/'board/test_range_regression.c';range_stdout=None
     if range_source.exists():
         range_file=work/('range-tests'+suffix)
-        range_command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',range_source]],'-o',str(range_file)]
+        range_command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',range_source]],'-o',str(range_file)]
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
@@ -217,11 +223,19 @@ const flasher = require(script);
         binary=work/(name+suffix)
         sources=[*(root/'src').glob('*.c'),*(root/'board'/item for item in
                   ('board_port.c','fn_storage.c','gp_storage.c',source))]
-        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-D'+define,
+        subprocess.run([str(a.zig.resolve()),'cc',*host_target,*[flag for flag in board_flags if flag!='-D'+define],'-DAE64_HOST_TEST','-D'+define,
                         '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
                         *(str(item) for item in sources),'-o',str(binary)],check=True)
         fn_tests[name]=subprocess.check_output(run_test(binary),text=True).strip()
         print(fn_tests[name])
+    transport_model=root/'board/test_native_usb_transport.c'
+    if transport_model.exists():
+        binary=work/('native-usb-transport'+suffix)
+        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-DAE64_NATIVE_USB_MODEL',
+                        '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
+                        str(root/'board/native_usb_transport.c'),str(transport_model),'-o',str(binary)],check=True)
+        fn_tests['native-usb-transport']=subprocess.check_output(run_test(binary),text=True).strip()
+        print(fn_tests['native-usb-transport'])
     runtime_test=work/('runtime-memory'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-Os','-Wall','-Wextra','-Werror','-fno-builtin',
                     '-Dmemcpy=ae64_runtime_memcpy','-Dmemset=ae64_runtime_memset','-Dmemmove=ae64_runtime_memmove',
@@ -236,7 +250,7 @@ const flasher = require(script);
                     str(root/'board/test_led_encode.c'),'-o',str(led_test)],check=True)
     fn_tests['led-encode24']=subprocess.check_output(run_test(led_test),text=True).strip();print(fn_tests['led-encode24'])
     for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('layer-continuity',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_layer_continuity.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
-        command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
+        command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
         subprocess.run(command,check=True)
         result=subprocess.check_output(run_test(work/(name+suffix)),text=True).strip();print(result);fn_tests[name]=result
     harness=work/('fn-harness'+suffix)
@@ -257,7 +271,9 @@ const flasher = require(script);
     check(rebuilt==image,'Flash packet round trip')
     evidence={'offline_only':True,'host_runtime':'node-wasi' if a.wasi else 'native','image_sha256':manifest['image_sha256'],'image_bytes':len(image),'static_checks':'container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip','fn_tests':fn_tests,'board_test_stdout':test.stdout.strip(),'board_test_command':compile_command,'flash_packets':count,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}
     if range_stdout:evidence['range_regression_stdout']=range_stdout.strip()
-    evidence.update(sanitizer=a.sanitizer,
+    evidence.update(board_test_feature_flags=board_flags,
+                    managed_transport_model=fn_tests.get('native-usb-transport'),
+                    sanitizer=a.sanitizer,
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),

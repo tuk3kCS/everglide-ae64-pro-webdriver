@@ -13,6 +13,9 @@ MAX_DIRECT_FRAME=1024
 MAX_LINKED_CHAIN=2048
 MAX_CALLBACK_CHAIN=2432
 DEVELOPMENT_FEATURES=('adc-lookup','adc-filter','adc-observation','profile-cycle','adc-report-guard')
+ENDGAME_FEATURES=('travel-math','input-concurrency','native-usb','timing')
+ENDGAME_RELEASE_FEATURES=('travel-math','input-concurrency')
+ENDGAME_BASELINE='6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da'
 def sha(b):return hashlib.sha256(b).hexdigest()
 
 def generate_adc_sensor_table(stock, destination):
@@ -102,10 +105,17 @@ def main():
     p.add_argument('--stock-rgb-encoder',action='store_true',help='Leave the native LED encoder unchanged for comparison')
     p.add_argument('--features',nargs='*',choices=DEVELOPMENT_FEATURES,default=DEVELOPMENT_FEATURES,
                    help='Build only the listed v0.16 changes for differential comparison')
+    p.add_argument('--endgame-features',nargs='*',choices=ENDGAME_FEATURES,default=ENDGAME_RELEASE_FEATURES,
+                   help='Select v0.17 features or pass an empty list to restore the v0.16 control image')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     features=tuple(name for name in DEVELOPMENT_FEATURES if name in a.features)
+    endgame=tuple(name for name in ENDGAME_FEATURES if name in a.endgame_features or
+                  name=='input-concurrency' and 'native-usb' in a.endgame_features)
     variant=0 if features==DEVELOPMENT_FEATURES and not a.stock_scanner and not a.stock_rgb_encoder and a.evaluator_opt=='O2' else (
         1+sum(1<<i for i,feature in enumerate(DEVELOPMENT_FEATURES) if feature in features))
+    version_minor=17 if endgame else 16
+    if endgame and (variant or endgame!=ENDGAME_RELEASE_FEATURES):
+        variant=(0x80 if variant else 0)+1+sum(1<<i for i,feature in enumerate(ENDGAME_FEATURES) if feature in endgame)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -124,8 +134,12 @@ def main():
         sources.append(root/'board/adc_observation.S')
     if 'profile-cycle' in features:
         sources.append(root/'board/profile_cycle.S')
-    if 'adc-report-guard' in features:
+    if 'adc-report-guard' in features and 'native-usb' not in endgame:
         sources.append(root/'board/adc_report_consumer.S')
+    if 'travel-math' in endgame:
+        sources.append(root/'board/endgame_travel_math.S')
+    if 'native-usb' in endgame:
+        sources.extend((root/'board/native_usb_transport.c',root/'board/native_usb_push_nkro.S'))
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
@@ -135,6 +149,10 @@ def main():
             command.extend(('-I',str(out)))
         if source.name=='board_port.c':
             command.append(f'-DAE64_V016_VARIANT={variant}')
+            if endgame:command.append('-DAE64_CUSTOM_MINOR=17')
+            if 'input-concurrency' in endgame:command.append('-DAE64_INPUT_CONCURRENCY')
+            if 'native-usb' in endgame:command.append('-DAE64_NATIVE_USB')
+            if 'timing' in endgame:command.append('-DAE64_ENDGAME_TIMING')
             if 'adc-observation' in features:command.append('-DAE64_ADC_OBSERVATION')
             if 'profile-cycle' in features:command.append('-DAE64_PROFILE_CYCLE')
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
@@ -195,9 +213,19 @@ def main():
         hook(0x6bf4,'efe07ffa','board_profile_scan_release')
         patch(0x17994,bytes.fromhex('a64f0280'),struct.pack('<I',symbols['board_profile_cycle']['address']),
               'board_profile_cycle')
-    if 'adc-report-guard' in features:
+    if 'adc-report-guard' in features and 'native-usb' not in endgame:
         hook(0x5e58,'ef50900e','board_adc_report_consumer')
         hook(0xbac6,'eff0bfc7','board_adc_report_consumer')
+    endgame_rules=json.loads((root/'flash-safety-policy.json').read_text(encoding='utf-8'))['endgame_patches']
+    for rule in endgame_rules:
+        if rule['feature'] not in endgame:continue
+        offset=int(rule['offset'],16)
+        before=bytes.fromhex(rule['stock'])
+        if 'jal' in rule:
+            after=jal(BASE+offset,symbols[rule['jal']]['address'],rule['rd'])+bytes.fromhex(rule.get('pad',''))
+        else:
+            after=bytes.fromhex(rule['literal'])
+        patch(offset,before,after,rule.get('jal',rule.get('reason',rule['feature'])))
     if relocated:
         policy=json.loads((root/'flash-safety-policy.json').read_text(encoding='utf-8'))
         rules=[r for r in policy['patches'] if r.get('feature')=='adc-filter']
@@ -269,13 +297,17 @@ def main():
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
     scanner_suffix='-stock-scanner' if a.stock_scanner else ''
     encoder_suffix='-stock-rgb' if a.stock_rgb_encoder else ''
-    feature_suffix='' if variant==0 else '-' + ('-'.join(features) or 'control')
-    binary=out/f'AE64-Pro-v0.16-input-pipeline{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.16.0.{variant}','release_name':'v0.16','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    release='v0.17-endgame' if endgame else 'v0.16'
+    feature_suffix='' if variant==0 else '-' + ('-'.join(endgame or features) or 'control')
+    name='v0.17-endgame' if endgame else 'v0.16-input-pipeline'
+    binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.0.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['native_scanner']='factory' if a.stock_scanner else 'record-pointer+positive-finite'
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['development_features']=list(features)
+    result['endgame_features']=list(endgame)
+    result['endgame_baseline_sha256']=ENDGAME_BASELINE
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
     result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]

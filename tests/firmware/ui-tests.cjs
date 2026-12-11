@@ -13,7 +13,7 @@ const fakeTransport = { connected: true, device: {}, close: async () => {} };
 const context = {
   window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
-  PROFILE_CYCLE_FIRMWARE: "0.16.0.0",
+  PROFILE_CYCLE_FIRMWARE: new Set(["0.16.0.0", "0.17.0.0"]),
   state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" }, logs: [] } },
   esc: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"),
   dirtyCount: () => 0, connected: () => true, render() {}, renderStatus() {}, stopPolling() {}, stopProfilePolling() {},
@@ -142,6 +142,11 @@ async function main() {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(pipeline.file)})`, context);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.16.0.0");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
+    const endgame = catalog.developmentDownloads.find((entry) => entry.name === "v0.17-endgame");
+    assert.match(vm.runInContext("firmwarePage()", context), /Load v0\.17-endgame for review/);
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(endgame.file)})`, context);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.0.0");
+    assert.equal(starts.length, 2);
     const [base] = F.localTestFirmwares();
     const file = path.join(root, "firmware", base.file);
     const { releaseName } = base;

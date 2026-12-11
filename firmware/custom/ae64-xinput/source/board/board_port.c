@@ -9,6 +9,9 @@
 #include "gp_storage.h"
 #include "keyboard_policy.h"
 #include "ae64_rgb565.h"
+#ifdef AE64_NATIVE_USB
+#include "native_usb_transport.h"
+#endif
 
 #define KEYBOARD_REFRESH_MS 50u
 #define KEYBOARD_IDLE_REFRESH_MS 250u
@@ -23,8 +26,10 @@
 #define XUSB_FLUSH_TIMEOUT_MS 20u
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
-#define CUSTOM_MINOR 16u
-#define CUSTOM_PATCH 0u /* v0.16 */
+#ifndef AE64_CUSTOM_MINOR
+#define AE64_CUSTOM_MINOR 16u
+#endif
+#define CUSTOM_PATCH 0u
 #ifdef AE64_ADC_OBSERVATION
 #define ADC_SNAPSHOT_COMMAND 0x38u
 extern volatile uint32_t adc_helper_invocations,adc_filter_publications,adc_scanner_traversals;
@@ -96,6 +101,10 @@ struct board_state {
     _Alignas(64) uint8_t out[64];
     uint32_t last_submit,last_keyboard_refresh,physical_generation,physical_frame_tick;
     uint32_t keyboard_idle_refreshes,keyboard_fast_refreshes,keyboard_deferred;
+#ifdef AE64_INPUT_CONCURRENCY
+    volatile uint32_t report_reset_generation;
+    volatile bool report_producer_busy;
+#endif
     uint32_t min_task_sp, native_scan_invocations;
 #ifdef AE64_ADC_OBSERVATION
     uint32_t adc_scan_overlaps;
@@ -321,6 +330,63 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
     }
     return true;
 }
+#ifdef AE64_ENDGAME_TIMING
+enum { TIMING_SCAN, TIMING_COMPOSE, TIMING_SCHEDULE, TIMING_STAGE_COUNT };
+struct stage_ticks { uint32_t samples,last,maximum; };
+static struct stage_ticks stage_timing[TIMING_STAGE_COUNT];
+
+static bool machine_stamp(uint64_t *ticks) {
+#ifdef AE64_HOST_TEST
+    (void)ticks;
+#else
+    for(unsigned attempt=0;attempt<3;attempt++) {
+        const uint32_t high=load32(0xe6000004u),low=load32(0xe6000000u);
+        if(high==load32(0xe6000004u)) {
+            *ticks=(uint64_t)high<<32|low;
+            return true;
+        }
+    }
+#endif
+    return false;
+}
+static uint64_t timing_begin(void) {
+    uint64_t ticks=0;
+    return machine_stamp(&ticks)?ticks:UINT64_MAX;
+}
+static void timing_end(unsigned stage,uint64_t start) {
+    uint64_t end;
+    if(start==UINT64_MAX||!machine_stamp(&end)||end-start>=UINT32_MAX)return;
+    const uint32_t elapsed=(uint32_t)(end-start),saved=irq_lock();
+    struct stage_ticks *s=&stage_timing[stage];
+    s->samples++;
+    s->last=elapsed;
+    if(elapsed>s->maximum)s->maximum=elapsed;
+    irq_unlock(saved);
+}
+static void timing_snapshot(uint8_t *p) {
+    p[0]=1;
+    const uint64_t start=timing_begin(),end=timing_begin();
+    const uint32_t saved=irq_lock();
+    for(unsigned i=0;i<TIMING_STAGE_COUNT;i++) {
+        struct stage_ticks *s=&stage_timing[i];
+        p[1]|=(s->samples||s->maximum)?1u<<i:0;
+        usb_put32(p+4+12*i,s->samples);
+        usb_put32(p+8+12*i,s->last);
+        usb_put32(p+12+12*i,s->maximum);
+    }
+    irq_unlock(saved);
+    if(start!=UINT64_MAX&&end!=UINT64_MAX&&end-start<UINT32_MAX) {
+        p[1]|=8u;
+        usb_put32(p+40,(uint32_t)(end-start));
+    }
+}
+#define START_STAGE(name) const uint64_t name=timing_begin()
+#define FINISH_STAGE(stage,name) timing_end(stage,name)
+#else
+#define START_STAGE(name) ((void)0)
+#define FINISH_STAGE(stage,name) ((void)0)
+#endif
+
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
 #ifdef AE64_ADC_OBSERVATION
@@ -328,11 +394,36 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
 #else
     const bool adc_request=false;
 #endif
-    if(q[0]!=0x10||(!adc_request && q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f && q[1]!=0x36 && q[1]!=0x37)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+#ifdef AE64_NATIVE_USB
+    const bool transport_request=q[1]==0x39u;
+#else
+    const bool transport_request=false;
+#endif
+#ifdef AE64_ENDGAME_TIMING
+    const bool timing_request=q[1]==0x3au;
+#else
+    const bool timing_request=false;
+#endif
+    if(q[0]!=0x10||(!adc_request && !transport_request && !timing_request && q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f && q[1]!=0x36 && q[1]!=0x37)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
+#ifdef AE64_NATIVE_USB
+    if(transport_request) {
+        r[9]=NATIVE_USB_SNAPSHOT_BYTES;
+        board_native_usb_snapshot(r+10);
+        return true;
+    }
+#endif
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+#ifdef AE64_ENDGAME_TIMING
+    if(timing_request) {
+        irq_unlock(saved);
+        r[9]=44;
+        timing_snapshot(p);
+        return true;
+    }
+#endif
 #ifdef AE64_ADC_OBSERVATION
     if(adc_request) {
         const uint32_t invocations=adc_helper_invocations,publications=adc_filter_publications,
@@ -373,7 +464,9 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
     }
     if(q[1]==0x37) {
         r[9]=12;
+        #ifndef AE64_NATIVE_USB
         p[1]=1; /* Software watchdog expiry, independent of hardware completion. */
+#endif
         usb_put32(p+4,state.native_keyboard_timeouts[0]);
         usb_put32(p+8,state.native_keyboard_timeouts[1]);
         irq_unlock(saved);
@@ -381,7 +474,11 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
     }
     if(q[1]==0x2f) {
         r[9]=54;
+        #ifdef AE64_NATIVE_USB
+        p[1]=0x07u|(state.min_task_sp?8u:0u); /* Native write counters are replaced by command 0x39. */
+#else
         p[1]=0xb7u|(state.min_task_sp?8u:0u);
+#endif
         for(unsigned i=0;i<2;i++) {
             p[2u+2u*i]=state.keyboard_queue[i];
             p[3u+2u*i]=state.keyboard_queue[i]==0xffu?0xffu:state.keyboard_queue_peak[i];
@@ -817,14 +914,31 @@ void board_keyboard_press_hook(uint32_t usage,uint32_t owner) {
     if(state.initialized && state.key_context<64 &&
        (keyboard_suppression()&(UINT64_C(1)<<state.key_context)))return;
     if(state.initialized && state.key_context<64)owner=state.key_context+1u;
+#ifdef AE64_INPUT_CONCURRENCY
+    /* This stock helper searches at most 128 usage/owner pairs and appends
+     * one pair. Serialize only its ledger transaction with ADC writers. */
+    const uint32_t saved=irq_lock();
+    if(load32(STOCK_KEYBOARD_LEDGER_COUNT)<=KEYBOARD_POLICY_CAPACITY)
+        stock_keyboard_press_original(usage,owner);
+    irq_unlock(saved);
+#else
     stock_keyboard_press_original(usage,owner);
+#endif
 }
 void board_keyboard_release_hook(uint32_t usage,uint32_t owner) {
     /* Give each physical source its own ledger identity on both edges.
      * Suppressed releases then cannot remove an unbound alias with the same
      * usage and a colliding native row/column product token. */
     if(state.initialized && state.key_context<64)owner=state.key_context+1u;
+#ifdef AE64_INPUT_CONCURRENCY
+    /* Removal searches and shifts the same bounded, ordered ledger. */
+    const uint32_t saved=irq_lock();
+    if(load32(STOCK_KEYBOARD_LEDGER_COUNT)<=KEYBOARD_POLICY_CAPACITY)
+        stock_keyboard_release_original(usage,owner);
+    irq_unlock(saved);
+#else
     stock_keyboard_release_original(usage,owner);
+#endif
 }
 void board_advanced_key_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
     uint8_t previous=state.key_context;board_key_context(address);
@@ -1064,10 +1178,17 @@ bool board_key_release_action(uintptr_t address,uint32_t owner) {
 void board_keyboard_reset_hook(void) {
     /* This native routine clears both full ledgers on lifecycle/emergency
      * paths. Keep software action ownership in the same lifetime. */
+#ifdef AE64_INPUT_CONCURRENCY
+    const uint32_t saved=irq_lock();
+    state.report_reset_generation++;
+#endif
     state.held_keys=0;
     state.socd_pressed=0;state.socd_output=0;state.native_socd=0;
     state.native_socd_release_owner=0;
     stock_keyboard_reset_original();
+#ifdef AE64_INPUT_CONCURRENCY
+    irq_unlock(saved);
+#endif
 }
 
 void board_fn_release_cleanup(void) {
@@ -1428,6 +1549,9 @@ static void usb_in_watchdog(uint32_t now) {
     }
 }
 static void event(uint8_t bus,uint8_t value) {
+#ifdef AE64_NATIVE_USB
+    if(bus==0)board_native_usb_bus_event(value);
+#endif
     if(value==1 || value==4 || value==5 || value==6 || value==7 || value==12)keyboard_reconcile_request();
     if(value==1) {
         /* A bus reset is evidence of a host, unlike VBUS power alone.
@@ -1653,7 +1777,9 @@ void board_scan_hook(void) {
 #ifdef AE64_ADC_OBSERVATION
     const uint32_t publication=adc_filter_publications;
 #endif
+    START_STAGE(scan_stamp);
     stock_scan();
+    FINISH_STAGE(TIMING_SCAN,scan_stamp);
 #ifdef AE64_ADC_OBSERVATION
     if(adc_filter_publications!=publication)state.adc_scan_overlaps++;
 #endif
@@ -1712,14 +1838,88 @@ static void keyboard_sample_queue(unsigned kind,uintptr_t ring) {
     if(occupied>state.keyboard_queue_peak[kind])state.keyboard_queue_peak[kind]=occupied;
 }
 
+#ifdef AE64_INPUT_CONCURRENCY
+/* The three native composer callers and the link-history writer share
+ * derived reports and caches. Claim the producer without masking its body. */
+static bool report_producer_claim(void) {
+    const uint32_t saved=irq_lock();
+    const bool free=!state.report_producer_busy;
+    if(free)state.report_producer_busy=true;
+    irq_unlock(saved);
+    return free;
+}
+static void report_producer_release(void) {
+    state.report_producer_busy=false;
+}
+
+#define STOCK_BOOT_ACTIVITY UINT32_C(0x80574)
+#define STOCK_NKRO_ACTIVITY UINT32_C(0x8d1f2)
+static void compose_owned_report(void) {
+    /* An already constructed image must reach its normal enqueue first.
+     * A change during composition sets dirty for another native pass. */
+    if(load8(KEYBOARD_REPORT_FLAGS)&3u)return;
+    const uint8_t boot=load8(STOCK_BOOT_ACTIVITY),nkro=load8(STOCK_NKRO_ACTIVITY);
+    const uint32_t epoch=state.report_reset_generation;
+    const uint32_t mode=load32(STOCK_KEYBOARD_PROTOCOL)&0x100u;
+    store8(STOCK_KEYBOARD_LEDGER_DIRTY,0);
+    START_STAGE(compose_stamp);
+    stock_keyboard_compose();
+    FINISH_STAGE(TIMING_COMPOSE,compose_stamp);
+    if(!load8(STOCK_KEYBOARD_LEDGER_DIRTY)&&epoch==state.report_reset_generation&&
+       mode==(load32(STOCK_KEYBOARD_PROTOCOL)&0x100u))return;
+
+    const uint32_t saved=irq_lock();
+    /* On overlap the scratch was speculative. Restore only relative
+     * keyboard activity and leave auxiliary report bits intact. */
+    if(epoch==state.report_reset_generation) {
+        store8(STOCK_BOOT_ACTIVITY,boot);
+        store8(STOCK_NKRO_ACTIVITY,nkro);
+    }
+    store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u);
+    store8(STOCK_KEYBOARD_COMPOSED_PROTOCOL,0xffu);
+    store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+    irq_unlock(saved);
+}
+
+void board_endgame_publish_now(void) {
+    if(!report_producer_claim())return;
+    compose_owned_report();
+    stock_schedule();
+    report_producer_release();
+}
+
+void stock_link_reports(void);
+void board_endgame_link_reports(void) {
+    /* Sole stock caller is the polled link service, outside report
+     * production. ADC cannot enter this task-only boundary. */
+    if(!report_producer_claim())return;
+    stock_link_reports();
+    report_producer_release();
+}
+#endif
+
 static bool keyboard_transport_idle(bool boot) {
+#ifdef AE64_NATIVE_USB
+    return board_native_usb_idle(boot?0u:1u);
+#else
     const uint16_t ring=load16(boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING);
     const uint32_t mask=1u<<(boot?17u:18u);
     return (uint8_t)ring==(uint8_t)(ring>>8)&&load8(KEYBOARD_ENDPOINT_READY+(boot?0u:1u))&&
         !((usb_transfer_activity(mask)|load32(state.usb_base+USB_COMPLETE))&mask);
+#endif
 }
 
-static void keyboard_reconcile_tick(uint32_t now) {
+#ifdef AE64_NATIVE_USB
+void board_keyboard_transport_fault(void) {
+    keyboard_reconcile_request();
+}
+#endif
+
+static void keyboard_reconcile_tick(uint32_t now
+#ifdef AE64_NATIVE_USB
+                                    ,unsigned *refresh_kind
+#endif
+) {
     const uint32_t age=now-state.last_keyboard_refresh;
     if(age<KEYBOARD_REFRESH_MS)return;
     uint32_t saved=irq_lock();
@@ -1759,6 +1959,10 @@ static void keyboard_reconcile_tick(uint32_t now) {
         /* The native empty-state latches may mark both formats. A refresh
          * should only enqueue the format the host currently selected. */
         store8(KEYBOARD_REPORT_FLAGS,(load8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u)|format);
+#ifdef AE64_NATIVE_USB
+        *refresh_kind=boot?0u:1u;
+        board_native_usb_refresh_begin(*refresh_kind);
+#endif
         state.last_keyboard_refresh=now;
         if(fast)state.keyboard_fast_refreshes++;
         else state.keyboard_idle_refreshes++;
@@ -1774,13 +1978,31 @@ static void keyboard_reconcile_tick(uint32_t now) {
     irq_unlock(saved);
 }
 void board_schedule_hook(void) {
+#ifdef AE64_INPUT_CONCURRENCY
+    if(!report_producer_claim())return;
+#endif
     uint32_t now=stock_tick();
-    if(state.initialized) {
-        fn_transition();
-        keyboard_reconcile_tick(now);
-    }
+    if(state.initialized)fn_transition();
+#ifdef AE64_INPUT_CONCURRENCY
+    if(load8(STOCK_KEYBOARD_LEDGER_DIRTY))compose_owned_report();
+#endif
+#ifdef AE64_NATIVE_USB
+    board_native_usb_pause(state.usb_phase!=0);
+    unsigned refresh_kind=2;
+    if(state.initialized)keyboard_reconcile_tick(now,&refresh_kind);
+#else
+    if(state.initialized)keyboard_reconcile_tick(now);
+#endif
     const uint32_t started=stock_tick();
+    START_STAGE(schedule_stamp);
     stock_schedule();
+    FINISH_STAGE(TIMING_SCHEDULE,schedule_stamp);
+#ifdef AE64_NATIVE_USB
+    if(refresh_kind<2u)board_native_usb_refresh_end(refresh_kind);
+#endif
+#ifdef AE64_INPUT_CONCURRENCY
+    report_producer_release();
+#endif
     if(!state.initialized)return;
     now=stock_tick();
     const uint32_t elapsed=now-started;
@@ -1866,7 +2088,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,CUSTOM_PATCH,AE64_V016_VARIANT};
+    static const uint8_t identity[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,CUSTOM_PATCH,AE64_V016_VARIANT};
     stock_device_info();
     copy(RAM(STOCK_VENDOR_REPLY+48u),identity,sizeof(identity));
 }

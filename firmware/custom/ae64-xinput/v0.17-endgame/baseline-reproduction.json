@@ -1,0 +1,11 @@
+{
+  "commit": "503cacb0987e894210b67eeffc028e679fbcffc0",
+  "candidate_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "original_elf_sha256": "f18c6ccdbe6d177a0b3098ceb3db7332c930fb4b4cf07302e5bf985ce209a4ed",
+  "source_bundle_rebuilt_elf_sha256": "75ea65dfc9757b77b62b92ff607dcaa2bec670253f10efe37b5d9ef0d6f30db2",
+  "archived_control_elf_sha256": "f47c9b18518606bc84468455fad499649e7a988ddeac1ca1fbfbcfa7c7f9c16e",
+  "all_allocated_sections_identical": true,
+  "source_uses_exact_v016_manifest_hashes": true,
+  "original_files_and_offline_verification": "../v0.16/",
+  "reproduction_elf_scope": "The initial exact-source rebuild ELF is retained locally; its debug source locations differ from the original and packaged control."
+}

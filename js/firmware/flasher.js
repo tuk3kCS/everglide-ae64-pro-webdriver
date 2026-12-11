@@ -46,6 +46,12 @@
     file: "custom/ae64-xinput/v0.16/AE64-Pro-v0.16-input-pipeline.candidate",
     sha256: "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
     description: "Local test of faster ADC filtering and sensor lookup, input diagnostics, and the Profile Cycle keymap action.",
+  }, {
+    kind: "development", name: "v0.17-endgame", releaseName: "v0.17-endgame",
+    appVersion: "0.1.0.0", customFirmware: "0.17.0.0", bytes: 161040,
+    file: "custom/ae64-xinput/v0.17-endgame/AE64-Pro-v0.17-endgame.candidate",
+    sha256: "8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8",
+    description: "Local review of exact Hall travel optimization and input concurrency fixes with the v0.16 USB transport. Physical boot and recovery are pending.",
   }].map(Object.freeze));
   const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, ...developmentDownloads]);
   function isLoopback() {

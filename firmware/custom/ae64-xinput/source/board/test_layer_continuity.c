@@ -88,13 +88,19 @@ static void compose_keyboards(void) {
     }
 }
 
+static void native_report_compose(void) {
+    compose_keyboards();
+    ram[KEYBOARD_REPORT_FLAGS]|=boot_report?1:2;
+}
+
 static void native_report_schedule(void) {
     const uint8_t format=boot_report?1:2;
+#ifndef AE64_INPUT_CONCURRENCY
     if(ram[STOCK_KEYBOARD_LEDGER_DIRTY]) {
-        compose_keyboards();
+        native_report_compose();
         ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
-        ram[KEYBOARD_REPORT_FLAGS]|=format;
     }
+#endif
     if(suspend_wire||!(ram[KEYBOARD_REPORT_FLAGS]&format))return;
     ram[KEYBOARD_REPORT_FLAGS]&=(uint8_t)~format;
     const uint8_t *next=ram+(boot_report?BOOT_REPORT:NKRO_REPORT);
@@ -248,6 +254,7 @@ static void setup_layer_fixture(bool boot,uint8_t mode,bool xbox) {
     press_model=append_usage;
     release_model=remove_usage;
     schedule_model=native_report_schedule;
+    compose_model=native_report_compose;
     advanced_model=native_adv_model;
 }
 

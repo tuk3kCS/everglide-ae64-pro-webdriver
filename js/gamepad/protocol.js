@@ -7,10 +7,10 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, PROFILE_WRITE_LEASE: 0x3d });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, PROFILE_WRITE_LEASE: 0x3d });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
-  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0"]);
+  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.12"]);
   function supportsNativeDiagnostics(info) {
     return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware);
   }
@@ -190,6 +190,32 @@
       freshAcquisitions: null,
     };
   }
+  async function readKeyboardTransport(transport, beforeSend) {
+    const reply = await request(transport, CMD.KEYBOARD_TRANSPORT, [], beforeSend);
+    if (reply.length !== 52 || reply[0] !== 1) throw new Error("Invalid keyboard transport snapshot.");
+    const data = view(reply), word = (offset) => data.getUint16(offset, true);
+    const names = ["attempts", "accepted", "rejected", "completed", "errors", "stale",
+      "timeouts", "flushes", "recoveries", "queueFull"];
+    function endpoint(index, capacity) {
+      const depth = word(2 + 4 * index), peak = word(4 + 4 * index), flags = reply[1] >> index;
+      if (depth > capacity || peak > capacity) throw new Error("Invalid transport queue occupancy.");
+      return { depth, peak, quarantined: Boolean(flags & 1), reconcile: Boolean(flags & 4),
+        owned: Boolean(flags & 16), recovering: Boolean(flags & 64),
+        ...Object.fromEntries(names.map((name, i) => [name, word(10 + 20 * index + 2 * i)])) };
+    }
+    return { boot: endpoint(0, 15), ep2: endpoint(1, 20), auxiliaryFull: word(50) };
+  }
+  async function readStageTiming(transport, beforeSend) {
+    const reply = await request(transport, CMD.STAGE_TIMING, [], beforeSend);
+    if (reply.length !== 44 || reply[0] !== 1 || reply[1] & 0xf0 || reply[2] || reply[3])
+      throw new Error("Invalid stage timing snapshot.");
+    const data = view(reply), word = (offset) => data.getUint32(offset, true);
+    const stages = ["Scan", "Composition", "Scheduling"].map((name, i) => {
+      const offset = 4 + 12 * i;
+      return { name, value: reply[1] & (1 << i) ? { samples: word(offset), last: word(offset + 4), max: word(offset + 8) } : null };
+    });
+    return { stages, bracket: reply[1] & 8 ? word(40) : null };
+  }
   async function updateProfileWriteLease(transport, slot, token, acquire) {
     if (!Number.isInteger(slot) || slot < 0 || slot > 3 ||
         !Number.isInteger(token) || token <= 0 || token > 0xffffffff)
@@ -305,7 +331,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

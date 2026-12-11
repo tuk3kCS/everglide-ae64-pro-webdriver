@@ -288,7 +288,7 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
   if (swap && source.systemMode !== destination.systemMode)
     throw new Error("Switch the keyboard to the profile's Windows or macOS mode before swapping it.");
   const skipped = [];
-  const profileCycle = destination.firmware.family === "custom" && destination.firmware.version === PROFILE_CYCLE_FIRMWARE;
+  const profileCycle = destination.firmware.family === "custom" && PROFILE_CYCLE_FIRMWARE.has(destination.firmware.version);
   if (!profileCycle && profileLayers.some((layer) => Object.values(source.profile?.keycodes?.[layer] || {})
     .includes(PROFILE_CYCLE_KEYCODE))) skipped.push("Profile Cycle key assignments");
   const native = source.firmware.family !== "unknown" && destination.firmware.family !== "unknown" &&

@@ -80,6 +80,8 @@ for (const file of [
   assert.equal(run("profileImportPolicy(cycleProfile, factory).profileCycle"), false);
   assert.ok(run("profileImportPolicy(cycleProfile, factory).skipped.includes('Profile Cycle key assignments')"));
   assert.equal(run("profileImportPolicy(cycleProfile, cycleProfile).profileCycle"), true);
+  assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.0" } }).profileCycle'), true);
+  assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.132" } }).profileCycle'), false);
 
   run(`
     state.transport = { connected: true };

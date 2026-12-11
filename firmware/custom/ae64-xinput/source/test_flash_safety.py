@@ -8,14 +8,14 @@ from pathlib import Path
 from verify_flash_safety import APP, APP_CEILING, BASELINE_END, HEADER, POLICY, check_image, sha
 
 
-def manifest(image, scanner=None, encoder=None, features=()):
+def manifest(image, scanner=None, encoder=None, features=(), endgame=()):
     if scanner is None:
         scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer+positive-finite"
     if encoder is None:
         encoder = "factory" if image[HEADER+0xa4f0:HEADER+0xa4f4] == bytes.fromhex("b316e800") else "lut4"
     return {"image_sha256": sha(image), "image_bytes": len(image), "payload_bytes": len(image) - HEADER,
             "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner,
-            "native_rgb_encoder": encoder, "development_features": list(features)}
+            "native_rgb_encoder": encoder, "development_features": sorted(features), "endgame_features": sorted(endgame)}
 
 
 def recalc(image):
@@ -49,7 +49,10 @@ def main():
             signature = bytes.fromhex(rule["stock"])
             if image[at:at + len(signature)] != signature:
                 features.add(rule["feature"])
-    checked = check_image(stock, baseline, image, elf, manifest(image, features=features))
+    controls={"travel-math":0x62f6,"input-concurrency":0x57c0,"native-usb":0xf48e}
+    endgame=tuple(label for label,at in controls.items() if
+                  image[HEADER+at:HEADER+at+4]!=stock[HEADER+at:HEADER+at+4])
+    checked = check_image(stock, baseline, image, elf, manifest(image, features=features, endgame=endgame))
     assert checked["within_baseline_footprint"] == (checked["logical_program_range"][1] <= BASELINE_END)
     assert not checked["flash_approved"] and checked["erase_sectors"] is None
 
@@ -81,13 +84,13 @@ def main():
         ("changed scanner branch", "Unauthorized application change", stock,
          recalc(flip(image, HEADER + 0x5fd7)), elf, None),
         ("wrong scanner mode", "Unauthorized application change" if has_guard else "Invalid JAL", stock, image, elf,
-         {**manifest(image, features=features), "native_scanner": other_scanner}),
+         {**manifest(image, features=features, endgame=endgame), "native_scanner": other_scanner}),
         ("changed travel classification site", "Invalid JAL" if has_guard else "Unauthorized application change",
          stock, recalc(flip(image, HEADER + 0x638a)), elf, None),
         ("changed LED encoder jump", "Invalid JAL" if has_lut else "Unauthorized application change",
          stock, recalc(flip(image, HEADER + 0xa4f0)), elf, None),
         ("wrong RGB encoder mode", "Unauthorized application change" if has_lut else "Invalid JAL",
-         stock, image, elf, {**manifest(image, features=features), "native_rgb_encoder": other_encoder}),
+         stock, image, elf, {**manifest(image, features=features, endgame=endgame), "native_rgb_encoder": other_encoder}),
         ("changed native brightness code", "Unauthorized application change",
          stock, recalc(flip(image, HEADER + 0xa45c)), elf, None),
         ("changed native keyboard traversal", "Unauthorized application change", stock,
@@ -109,9 +112,9 @@ def main():
         ("initialized writable data", "Unexpected allocated section", stock, image, word(elf, rodata + 8, 3), None),
         ("unexpected relocation", "unresolved relocations", stock, image, word(elf, rodata + 4, 4), None),
         ("stale candidate manifest", "Write-range manifest differs", stock, image, elf,
-         manifest(baseline, checked["native_scanner"], checked["native_rgb_encoder"], features)),
+         manifest(baseline, checked["native_scanner"], checked["native_rgb_encoder"], features, endgame)),
         ("unknown development feature", "Invalid v0.16 comparison features", stock, image, elf,
-         manifest(image, features=(*features, "unknown"))),
+         manifest(image, features=(*features, "unknown"), endgame=endgame)),
     ]
     if "adc-observation" in features:
         cases.extend((
@@ -126,8 +129,17 @@ def main():
     if "profile-cycle" in features:
         cases.append(("wrong profile action handler", "Unauthorized application change", stock,
                       recalc(flip(image, HEADER + 0x17994)), elf, None))
+    if endgame:
+        rule = next(rule for rule in policy["endgame_patches"] if rule["feature"] in endgame)
+        cases.append(("changed endgame jump", "Invalid JAL", stock,
+                      recalc(flip(image, HEADER + int(rule["offset"], 16))), elf, None))
+        cases.append(("unknown endgame feature", "Invalid v0.17", stock, image, elf,
+                      manifest(image, features=features, endgame=(*endgame, "unknown"))))
+    if "input-concurrency" in endgame:
+        cases.append(("changed ownership padding", "Unauthorized application change", stock,
+                      recalc(flip(image, HEADER + 0x57c4)), elf, None))
     try:
-        check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features))
+        check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features, endgame=endgame))
     except ValueError as exc:
         assert "Wrong recovery baseline SHA-256" in str(exc)
     else:
@@ -135,7 +147,7 @@ def main():
     for label, error, factory, candidate, linked, supplied in cases:
         try:
             check_image(factory, baseline, candidate, linked, supplied or
-                        manifest(candidate, checked["native_scanner"], checked["native_rgb_encoder"], features))
+                        manifest(candidate, checked["native_scanner"], checked["native_rgb_encoder"], features, endgame))
         except ValueError as exc:
             assert error in str(exc), f"{label}: {exc}"
         else:

@@ -37,6 +37,8 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 **v0.15 and v0.15.1** are available under **Firmware → Development downloads**. v0.15 optimizes keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. For a manual test, use **Choose local firmware** on localhost. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
 
+**v0.17-endgame** is available on the local development checkout for explicitly confirmed review. It optimizes native Hall travel and serializes shared keyboard report production. The separate managed USB comparison is excluded from the local flashing allowlist. [Development report](../docs/firmware-research/releases/V017_ENDGAME.md) · [Verification](../docs/firmware-research/releases/V017_VERIFICATION.md)
+
 **v0.16** is available on the development checkout for an explicitly confirmed localhost test. It optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
 
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.

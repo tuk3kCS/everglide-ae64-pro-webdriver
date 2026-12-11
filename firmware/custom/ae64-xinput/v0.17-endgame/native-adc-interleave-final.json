@@ -1,0 +1,31 @@
+{
+  "factory_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "model": "Native dequeue instructions with a forced preemption, no USB or hardware.",
+  "serial": {
+    "task_record": "report01",
+    "interrupt_record": "report02",
+    "producer_cursor": 2,
+    "consumer_cursor": 2
+  },
+  "interleaved": {
+    "task_record": "report01",
+    "interrupt_record": "report01",
+    "producer_cursor": 2,
+    "consumer_cursor": 2
+  },
+  "guarded": {
+    "candidate_sha256": "8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8",
+    "guard_target": "0x8003fee8",
+    "nested_report_deferred": true,
+    "sent_in_order": [
+      "report01",
+      "report02"
+    ],
+    "consumer_cursor": 2,
+    "native_send_observed_mie": [
+      true,
+      false
+    ],
+    "stack_and_mie_restored": true
+  }
+}

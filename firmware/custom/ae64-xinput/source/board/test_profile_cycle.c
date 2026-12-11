@@ -1,4 +1,5 @@
 /* Profile Cycle lifecycle with native HAL stubs. SPDX-License-Identifier: MIT */
+#define AE64_TEST_NATIVE_PROFILE
 #define main board_fixture_tests
 #include "test_board.c"
 #undef main

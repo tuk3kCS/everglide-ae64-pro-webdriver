@@ -118,7 +118,11 @@ async function main() {
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
   ];
   try {
-    equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1", "v0.16"]);
+    equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1", "v0.16", "v0.17-endgame"]);
+    globalThis.location = new URL("http://127.0.0.1:4173/");
+    const usbExperiment = readImage({ file: "custom/ae64-xinput/v0.17-endgame/comparisons/transport/AE64-Pro-v0.17-endgame-input-concurrency-native-usb.candidate" });
+    assert.equal(F.inspectContainer(usbExperiment).boardId, F.BOARD);checks++;
+    await assert.rejects(F.prepareTest(usbExperiment, "AE64-Pro-v0.17-endgame.candidate"), /not approved/);checks++;
     for (const entry of catalog.developmentDownloads) {
       const image = readImage(entry);
       globalThis.location = new URL("https://localhost.example.test/");

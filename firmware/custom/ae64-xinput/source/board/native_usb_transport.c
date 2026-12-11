@@ -1,0 +1,467 @@
+/* Native one-dTD keyboard IN path and queue ownership. SPDX-License-Identifier: MIT */
+#include "native_usb_transport.h"
+
+#include "board_port.h"
+#include "stock_runtime_abi.h"
+
+enum {
+    USB_BASE = UINT32_C(0xf300c000), CONTROLLER = 0x8d800u, DESCRIPTORS = 0x8e000u,
+    STOCK_ENDPOINT_TABLE = 0x876dcu, CONTROLLER_REQUEST = 0x8d2c4u,
+    ENDPOINT_LIST = 0x158u, ENDPOINT_CONTROL = 0x1c0u, USB_RUN = 1u,
+    ENDPOINT_TX_ENABLED = 1u << 23, ENDPOINT_TX_STALLED = 1u << 16,
+    MANAGED_MASK = (1u << 17) | (1u << 18), TRANSFER_TIMEOUT = 100u,
+    RECOVERY_TIMEOUT = 20u, DTD_ACTIVE = 0x80u, DTD_ERRORS = 0x68u,
+    DTD_INTERRUPT = 0x8000u, DTD_RESIDUAL = 0x7fffu
+};
+
+enum phase { IDLE, RESERVED, SUBMITTING, IN_FLIGHT, NEED_FLUSH, FLUSHING, DRAINING };
+enum count_id { ATTEMPTED, ACCEPTED, REJECTED, COMPLETE, ERROR, STALE,
+                TIMEOUT, FLUSH_COUNT, RECOVERED, FULL, COUNTERS };
+
+struct ring_abi {
+    uintptr_t control;
+    uint32_t backing;
+    uint8_t slots, width;
+};
+/* EP2 reads these in the factory priority order. */
+static const struct ring_abi rings[] = {
+    {0x8d224u, 0x80920u, 16, 8}, {0x8d21cu, 0x80898u, 8, 17},
+    {0x8d214u, 0x8088cu, 4, 3}, {0x8d20cu, 0x80880u, 4, 3},
+    {0x8d204u, 0x80858u, 8, 5},
+};
+
+struct endpoint_owner {
+    volatile uint32_t started;
+    uint32_t generation;
+    uint16_t count[COUNTERS];
+    volatile uint8_t phase;
+    uint8_t ring, slot, refresh_slot, peak;
+    bool committed, has_descriptor, quarantined, refresh_owner, reconcile, tag_next, refresh_queued;
+};
+
+static struct {
+    struct endpoint_owner endpoint[2];
+    uint32_t generation;
+    uint16_t auxiliary_full;
+    bool consuming, bus_stopped, paused;
+} transport;
+/* These are private even when stock reconfiguration edits its old scratch. */
+static _Alignas(32) uint8_t dma_reports[2][32];
+
+#ifdef AE64_HOST_TEST
+#ifdef AE64_NATIVE_USB_MODEL
+uint32_t board_native_usb_model_read(uint32_t offset);
+void board_native_usb_model_write(uint32_t offset, uint32_t value);
+void board_native_usb_model_staged(unsigned kind);
+#else
+/* Existing board fixtures use test_stock_ram() for MMIO and exercise the
+ * original settings paths without synthesizing low-level controller events. */
+#define board_native_usb_model_read(offset) (*(volatile uint32_t *)RAM(USB_BASE+(offset)))
+#define board_native_usb_model_write(offset,value) (*(volatile uint32_t *)RAM(USB_BASE+(offset))=(value))
+#define board_native_usb_model_staged(kind) ((void)(kind))
+#endif
+#endif
+
+static inline uint8_t read8(uintptr_t a) { return *(volatile uint8_t *)RAM(a); }
+static inline uint32_t read32(uintptr_t a) { return *(volatile uint32_t *)RAM(a); }
+static inline void write8(uintptr_t a, uint8_t v) { *(volatile uint8_t *)RAM(a)=v; }
+static inline void write32(uintptr_t a, uint32_t v) { *(volatile uint32_t *)RAM(a)=v; }
+static inline uint32_t reg(uint32_t a) {
+#ifdef AE64_HOST_TEST
+    return board_native_usb_model_read(a);
+#else
+    return read32(USB_BASE+a);
+#endif
+}
+static inline void mmio(uint32_t a, uint32_t v) {
+#ifdef AE64_HOST_TEST
+    board_native_usb_model_write(a,v);
+#else
+    write32(USB_BASE+a,v);
+#endif
+}
+static inline void io_fence(void) {
+#ifndef AE64_HOST_TEST
+    __asm__ volatile("fence iorw, iorw" ::: "memory");
+#endif
+}
+static inline uint32_t ep_mask(unsigned kind) { return 1u << (17u+kind); }
+static inline uintptr_t qh(unsigned kind) { return DESCRIPTORS+0xc0u+kind*0x80u; }
+static inline uintptr_t td(unsigned kind) { return DESCRIPTORS+0xb00u+kind*0x200u; }
+static inline uint32_t dma_address(unsigned kind) {
+#ifdef AE64_HOST_TEST
+    return 0x8b800u+kind*32u;
+#else
+    return (uint32_t)(uintptr_t)dma_reports[kind];
+#endif
+}
+static inline unsigned next_slot(unsigned slot, unsigned slots) {
+    return (slot+1u)&(slots-1u);
+}
+static inline unsigned endpoint_for_ring(unsigned ring) { return ring!=0; }
+
+static bool read_ring(unsigned index, unsigned *writer, unsigned *reader) {
+    const struct ring_abi *r=rings+index;
+    const uint32_t header=read32(r->control);
+    *writer=(uint8_t)header; *reader=(uint8_t)(header>>8);
+    return header>>16==((unsigned)r->width<<8|r->slots) &&
+           *writer<r->slots && *reader<r->slots && read32(r->control+4u)==r->backing;
+}
+
+static unsigned queue_depth(unsigned kind) {
+    const unsigned first=kind?1u:0u, stop=kind?5u:1u;
+    unsigned count=0;
+    for(unsigned i=first; i<stop; ++i) {
+        unsigned in, out;
+        if(read_ring(i,&in,&out))count+=(in-out)&(rings[i].slots-1u);
+    }
+    return count;
+}
+
+static inline void mark_fault(struct endpoint_owner *e) {
+    e->reconcile=true;
+    e->tag_next=false;
+    e->refresh_queued=false;
+    e->refresh_owner=false;
+}
+
+bool board_native_usb_push(uintptr_t control, const uint8_t *report) {
+    unsigned index=0;
+    while(index<sizeof(rings)/sizeof(*rings) && rings[index].control!=control) ++index;
+    if(index==sizeof(rings)/sizeof(*rings))return false;
+    const struct ring_abi *r=rings+index;
+    const unsigned kind=endpoint_for_ring(index);
+    struct endpoint_owner *e=transport.endpoint+kind;
+    const uint32_t saved=irq_lock();
+    unsigned in, out;
+    if(!read_ring(index,&in,&out)||next_slot(in,r->slots)==out) {
+        ++e->count[FULL];
+        if(index>=2u)++transport.auxiliary_full;
+        else mark_fault(e);
+        irq_unlock(saved);
+        if(index<2u)board_keyboard_transport_fault();
+        return false;
+    }
+    volatile uint8_t *destination=RAM(r->backing+in*r->width);
+    for(unsigned i=0; i<r->width; ++i)destination[i]=report[i];
+    if(index<2u && e->tag_next) {
+        e->tag_next=false;
+        e->refresh_slot=(uint8_t)in;
+        e->refresh_queued=true;
+    }
+    /* All callers execute on this one CPU. The IRQ critical section orders
+     * complete payload writes before visibility to the other context. */
+    write8(r->control,(uint8_t)next_slot(in,r->slots));
+    irq_unlock(saved);
+    const unsigned depth=queue_depth(kind);
+    const uint32_t snapshot_lock=irq_lock();
+    if(depth>e->peak)e->peak=(uint8_t)depth;
+    irq_unlock(snapshot_lock);
+    return true;
+}
+
+static inline uint32_t activity(uint32_t mask) {
+    return (reg(USB_FLUSH)|reg(USB_PRIME)|reg(USB_ENDPOINT_STATUS))&mask;
+}
+static inline bool controller_ready(void) {
+    return read32(CONTROLLER)==USB_BASE && read32(CONTROLLER+4u)==DESCRIPTORS &&
+           (reg(ENDPOINT_LIST)&~0x7ffu)==DESCRIPTORS && (reg(USB_COMMAND)&USB_RUN);
+}
+static inline bool can_send(unsigned kind) {
+    return !transport.paused && !transport.bus_stopped && read8(NATIVE_USB_STATE)==3u &&
+           (read32(CONTROLLER_REQUEST)&1u) &&
+           (read32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY) && controller_ready() &&
+           read8(STOCK_ENDPOINT_TABLE+32u+kind*20u) &&
+           (reg(ENDPOINT_CONTROL+4u+kind*4u)&(ENDPOINT_TX_ENABLED|ENDPOINT_TX_STALLED))==ENDPOINT_TX_ENABLED;
+}
+
+static void preserve_link_history(unsigned kind, unsigned index) {
+    if(index>=2u)return;
+    const uintptr_t history=kind?0x810c8u:0x8d294u;
+    /* Aligned DMA bounce and native history are disjoint. Keep the native
+     * reconnect history writer, which can safely clear this copy. */
+    for(unsigned j=0; j<(kind?16u:8u); j+=4u) {
+        const uint8_t *p=dma_reports[kind]+j;
+        const uint32_t word=(uint32_t)p[0]|(uint32_t)p[1]<<8|
+                            (uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+        write32(history+j,word);
+    }
+    if(kind)write8(history+16u,dma_reports[kind][16]);
+}
+
+/* Commit the reserved native report once, after lower-layer acceptance. The
+ * only reader of all five rings is the claimed transport or its completion. */
+static bool accepted(struct endpoint_owner *e, unsigned kind) {
+    if(e->committed)return true;
+    unsigned writer, reader;
+    if(!read_ring(e->ring,&writer,&reader)||reader==writer||reader!=e->slot)return false;
+    const struct ring_abi *r=rings+e->ring;
+    e->committed=true;
+    e->refresh_owner=e->ring<2u && e->refresh_queued && e->refresh_slot==reader;
+    if(e->refresh_owner)e->refresh_queued=false;
+    ++e->count[ACCEPTED];
+    preserve_link_history(kind,e->ring);
+    write8(r->control+1u,(uint8_t)next_slot(reader,r->slots));
+    return true;
+}
+
+static void begin_recovery(struct endpoint_owner *e, uint32_t now) {
+    e->phase=NEED_FLUSH; e->started=now;
+    mark_fault(e);
+}
+
+static bool descriptor_matches(unsigned kind, const struct endpoint_owner *e) {
+    const uintptr_t descriptor=td(kind);
+    return e->generation==transport.generation && read32(descriptor)==1u &&
+           read32(descriptor+8u)==dma_address(kind) &&
+           read32(descriptor+28u)==rings[e->ring].width;
+}
+
+static bool capture_terminal(unsigned kind, uint32_t now) {
+    struct endpoint_owner *e=transport.endpoint+kind;
+    const uint32_t token=read32(td(kind)+4u);
+    /* The overlay may have discarded Current dTD by retirement. With a
+     * single dTD, the stock ISR also inspects the fixed endpoint descriptor. */
+    if(e->has_descriptor && !(token&DTD_ACTIVE) && descriptor_matches(kind,e)) {
+        if(e->phase>=NEED_FLUSH) {
+            /* A terminal descriptor arriving during recovery can retire the
+             * old head once. A relative movement must never be sent twice.
+             * The old transfer cannot resolve the current refresh obligation. */
+            if(!accepted(e,kind))++e->count[ERROR];
+            e->has_descriptor=false;
+            ++e->count[STALE];
+            if(e->phase==DRAINING)e->phase=FLUSHING;
+            return false;
+        }
+        const uint32_t residual=(token>>16)&DTD_RESIDUAL;
+        if(!accepted(e,kind) || (token&DTD_ERRORS) || residual) {
+            ++e->count[ERROR]; begin_recovery(e,now); return true;
+        }
+        ++e->count[COMPLETE];
+        if(e->refresh_owner)e->reconcile=false;
+        e->refresh_owner=false;
+        e->has_descriptor=false;
+        e->phase=IDLE;
+        return false;
+    }
+    ++e->count[STALE];
+    if(e->phase==DRAINING)e->phase=FLUSHING;
+    return false;
+}
+
+uint32_t board_native_usb_completion_capture(uintptr_t controller) {
+    const uint32_t base=read32(controller);
+    /* The factory call provides the controller context, not MMIO itself. */
+    if(controller!=CONTROLLER || base!=USB_BASE)
+        return read32((uintptr_t)base+USB_COMPLETE);
+    const uint32_t initial=reg(USB_COMPLETE);
+    if(!(initial&MANAGED_MASK))return initial;
+    const uint32_t saved=irq_lock();
+    const uint32_t captured=reg(USB_COMPLETE);
+    const uint32_t managed=captured&MANAGED_MASK;
+    io_fence();
+    const uint32_t now=stock_tick();
+    bool fault=false;
+    for(unsigned kind=0; kind<2u; ++kind)
+        if(managed&ep_mask(kind))fault|=capture_terminal(kind,now);
+    mmio(USB_COMPLETE,managed);
+    io_fence();
+    irq_unlock(saved);
+    if(fault)board_keyboard_transport_fault();
+    /* The original ISR acknowledges and dispatches only other endpoints.
+     * It never retains an old managed completion in its local bitmap. */
+    return captured&~managed;
+}
+
+static bool advance_slow(unsigned kind, uint32_t now) {
+    struct endpoint_owner *e=transport.endpoint+kind;
+    const uint32_t saved=irq_lock();
+    const uint32_t mask=ep_mask(kind);
+    bool fault=false;
+    if(e->phase==SUBMITTING && (reg(USB_ENDPOINT_STATUS)&mask)) {
+        io_fence();
+        if((read32(qh(kind)+4u)&~31u)==td(kind) && descriptor_matches(kind,e)) {
+            if(accepted(e,kind))e->phase=IN_FLIGHT;
+            else { ++e->count[ERROR]; begin_recovery(e,now); fault=true; }
+        }
+    }
+    if(e->phase==SUBMITTING || e->phase==IN_FLIGHT) {
+        if(now-e->started>=TRANSFER_TIMEOUT) {
+            if(!e->committed)++e->count[REJECTED];
+            ++e->count[TIMEOUT];
+            begin_recovery(e,now); fault=true;
+        }
+    }
+    if(e->phase>=NEED_FLUSH && controller_ready() && !transport.bus_stopped && !transport.paused) {
+        if(e->phase==NEED_FLUSH && !((reg(USB_PRIME)|reg(USB_FLUSH))&mask)) {
+            mmio(USB_FLUSH,mask);
+            ++e->count[FLUSH_COUNT]; e->phase=FLUSHING; e->started=now;
+        } else if(e->phase==FLUSHING && !activity(mask) && !(reg(USB_COMPLETE)&mask)) {
+            e->phase=DRAINING;
+        } else if(e->phase==DRAINING) {
+            if(activity(mask)||(reg(USB_COMPLETE)&mask))e->phase=FLUSHING;
+            else {
+                io_fence();
+                if(!activity(mask)&&!(reg(USB_COMPLETE)&mask)) {
+                e->phase=IDLE; e->has_descriptor=false;
+                e->quarantined=false; ++e->count[RECOVERED];
+                }
+            }
+        }
+        if(e->phase>=NEED_FLUSH && now-e->started>=RECOVERY_TIMEOUT)e->quarantined=true;
+    }
+    const bool idle=e->phase==IDLE;
+    irq_unlock(saved);
+    if(fault)board_keyboard_transport_fault();
+    return idle;
+}
+
+static inline bool advance(unsigned kind, uint32_t now) {
+    const struct endpoint_owner *e=transport.endpoint+kind;
+    const unsigned phase=e->phase;
+    /* A completion racing the in-flight fast path can wait for the next
+     * service pass: the ISR already released or quarantined that owner. */
+    if(phase==IDLE)return true;
+    if(phase==IN_FLIGHT && now-e->started<TRANSFER_TIMEOUT)return false;
+    return advance_slow(kind,now);
+}
+
+static bool currently_writable(unsigned kind, uint32_t mask) {
+    return can_send(kind) && !activity(mask) && !(reg(USB_COMPLETE)&mask);
+}
+
+static void submit(unsigned kind, uint32_t now) {
+    struct endpoint_owner *e=transport.endpoint+kind;
+    const uint32_t mask=ep_mask(kind);
+    const unsigned end=kind?5u:1u;
+    unsigned index=kind, in=0, out=0;
+    for(; index<end; ++index) {
+        const uint32_t header=read32(rings[index].control);
+        if(((header^(header>>8))&0xffu) && read_ring(index,&in,&out))break;
+    }
+    if(index==end || !currently_writable(kind,mask))return;
+    const struct ring_abi *r=rings+index;
+    const uint32_t reserve=irq_lock();
+    if(e->phase!=IDLE || transport.paused || transport.bus_stopped ||
+       !read_ring(index,&in,&out) || in==out) {
+        irq_unlock(reserve); return;
+    }
+    e->generation=transport.generation;
+    e->ring=(uint8_t)index; e->slot=(uint8_t)out; e->committed=false;
+    e->phase=RESERVED;
+    irq_unlock(reserve);
+    const volatile uint8_t *source=RAM(r->backing+out*r->width);
+    for(unsigned i=0; i<r->width; ++i)dma_reports[kind][i]=source[i];
+#ifdef AE64_HOST_TEST
+    for(unsigned i=0;i<r->width;++i)write8(dma_address(kind)+i,dma_reports[kind][i]);
+    board_native_usb_model_staged(kind);
+#endif
+    /* The bounded critical section copies only native descriptor words and
+     * publishes ownership. No waits or native callbacks run in this section. */
+    const uint32_t saved=irq_lock();
+    if(e->phase!=RESERVED || e->generation!=transport.generation ||
+       !currently_writable(kind,mask)) {
+        if(e->phase==RESERVED)e->phase=IDLE;
+        ++e->count[REJECTED]; irq_unlock(saved); return;
+    }
+    const uintptr_t desc=td(kind);
+    const uint32_t address=dma_address(kind), page=address&~0xfffu;
+    const uintptr_t status=STOCK_ENDPOINT_TABLE+20u+kind*20u;
+    ++e->count[ATTEMPTED];
+    e->started=now; e->phase=SUBMITTING; e->has_descriptor=true;
+    write32(status+16u,address);
+    write32(status+20u,r->width);
+    write32(status+24u,0);
+    write32(desc,1u);
+    write32(desc+8u,address);
+    write32(desc+12u,page+0x1000u);
+    write32(desc+16u,page+0x2000u);
+    write32(desc+20u,page+0x3000u);
+    write32(desc+24u,page+0x4000u);
+    write32(desc+28u,r->width);
+    write32(desc+4u,(uint32_t)r->width<<16|DTD_ACTIVE|DTD_INTERRUPT);
+    write32(qh(kind)+8u,(uint32_t)desc);
+    io_fence();
+    mmio(USB_PRIME,mask);
+    irq_unlock(saved);
+    /* Controller STAT or a terminal owned descriptor provides acceptance.
+     * PRIME alone represents a request and never retires a native queue. */
+    (void)advance(kind,now);
+}
+
+void board_native_usb_consume(void) {
+    const uint32_t saved=irq_lock();
+    if(transport.consuming) { irq_unlock(saved); return; }
+    transport.consuming=true;
+    irq_unlock(saved);
+    const uint32_t now=stock_tick();
+    for(unsigned kind=0; kind<2u; ++kind)
+        if(advance(kind,now))submit(kind,now);
+    const uint32_t end=irq_lock();
+    transport.consuming=false;
+    irq_unlock(end);
+}
+
+static void invalidate_owners(uint32_t now) {
+    ++transport.generation;
+    for(unsigned kind=0;kind<2u;++kind) {
+        struct endpoint_owner *e=transport.endpoint+kind;
+        if(e->phase!=IDLE)begin_recovery(e,now);
+        else mark_fault(e);
+    }
+}
+
+void board_native_usb_bus_event(uint8_t value) {
+    if(value!=1u && value!=5u && value!=6u && value!=7u && value!=12u)return;
+    const uint32_t saved=irq_lock();
+    transport.bus_stopped=value==1u||value==5u||value==12u;
+    if(value!=6u)invalidate_owners(stock_tick());
+    irq_unlock(saved);
+}
+
+void board_native_usb_pause(bool paused) {
+    const uint32_t saved=irq_lock();
+    if(paused && !transport.paused)invalidate_owners(stock_tick());
+    transport.paused=paused;
+    irq_unlock(saved);
+}
+
+bool board_native_usb_idle(unsigned kind) {
+    return kind<2u && transport.endpoint[kind].phase==IDLE &&
+           !queue_depth(kind) && currently_writable(kind,ep_mask(kind));
+}
+
+void board_native_usb_refresh_begin(unsigned kind) {
+    transport.endpoint[kind].tag_next=true;
+}
+
+void board_native_usb_refresh_end(unsigned kind) {
+    transport.endpoint[kind].tag_next=false;
+}
+
+static void put16(uint8_t *out, uint16_t value) {
+    out[0]=(uint8_t)value; out[1]=(uint8_t)(value>>8);
+}
+
+void board_native_usb_snapshot(uint8_t out[NATIVE_USB_SNAPSHOT_BYTES]) {
+    const uint32_t saved=irq_lock();
+    out[0]=1; out[1]=0;
+    for(unsigned i=0; i<2u; ++i) {
+        const struct endpoint_owner *e=transport.endpoint+i;
+        if(e->quarantined)out[1]|=(uint8_t)(1u<<i);
+        if(e->reconcile)out[1]|=(uint8_t)(4u<<i);
+        if(e->phase!=IDLE)out[1]|=(uint8_t)(16u<<i);
+        if(e->phase>=NEED_FLUSH)out[1]|=(uint8_t)(64u<<i);
+        put16(out+2u+i*4u,(uint16_t)queue_depth(i));
+        put16(out+4u+i*4u,e->peak);
+        for(unsigned j=0;j<COUNTERS;++j)put16(out+10u+i*20u+j*2u,e->count[j]);
+    }
+    put16(out+50u,transport.auxiliary_full);
+    irq_unlock(saved);
+}
+
+#ifdef AE64_NATIVE_USB_MODEL
+void board_native_usb_model_reset(void) {
+    for(unsigned i=0;i<sizeof(transport);++i)((uint8_t *)&transport)[i]=0;
+}
+#endif

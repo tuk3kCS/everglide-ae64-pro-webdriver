@@ -4,8 +4,6 @@
 #undef main
 #include "stock_runtime_abi.h"
 
-volatile uint32_t adc_helper_invocations,adc_filter_publications,adc_scanner_traversals;
-
 static uint32_t result_word(unsigned offset) {
     const uint8_t *p=last_reply+10u+offset;
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;

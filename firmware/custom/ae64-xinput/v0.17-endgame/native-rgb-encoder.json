@@ -1,0 +1,636 @@
+{
+  "baseline_sha256": "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+  "candidate_sha256": "8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8",
+  "model": "Linked RV32 instructions, seeded native controls and RAM. HDMA ownership is modeled.",
+  "native_encoder_comparisons": 1791,
+  "compared": "Packed color, output and guard bytes, ordered writes, all 32 GPRs, MSTATUS and return state.",
+  "groups": {
+    "explicit and default alpha": {
+      "comparisons": 156,
+      "before": {
+        "encoder_instructions": {
+          "min": 234,
+          "median": 248.0,
+          "max": 257
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 193.0,
+          "max": 217
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 95,
+          "median": 110.0,
+          "max": 110
+        },
+        "encoding_stage_instructions": {
+          "min": 55,
+          "median": 55.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "all isolated channel intensities": {
+      "comparisons": 768,
+      "before": {
+        "encoder_instructions": {
+          "min": 234,
+          "median": 240.0,
+          "max": 246
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 197.0,
+          "max": 201
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 95,
+          "median": 98.0,
+          "max": 104
+        },
+        "encoding_stage_instructions": {
+          "min": 55,
+          "median": 55.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "every alpha level": {
+      "comparisons": 256,
+      "before": {
+        "encoder_instructions": {
+          "min": 237,
+          "median": 243.0,
+          "max": 249
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 203.0,
+          "max": 209
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 92,
+          "median": 95.0,
+          "max": 104
+        },
+        "encoding_stage_instructions": {
+          "min": 52,
+          "median": 54.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "entire native buffer": {
+      "comparisons": 106,
+      "before": {
+        "encoder_instructions": {
+          "min": 239,
+          "median": 245.0,
+          "max": 250
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 205.0,
+          "max": 210
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 92,
+          "median": 95.0,
+          "max": 104
+        },
+        "encoding_stage_instructions": {
+          "min": 52,
+          "median": 55.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "gain ratios and low cutoffs": {
+      "comparisons": 220,
+      "before": {
+        "encoder_instructions": {
+          "min": 234,
+          "median": 241.0,
+          "max": 257
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 194.0,
+          "max": 217
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 95,
+          "median": 99.0,
+          "max": 104
+        },
+        "encoding_stage_instructions": {
+          "min": 55,
+          "median": 55.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "random native settings": {
+      "comparisons": 256,
+      "before": {
+        "encoder_instructions": {
+          "min": 236,
+          "median": 243.0,
+          "max": 253
+        },
+        "encoding_stage_instructions": {
+          "min": 193,
+          "median": 202.0,
+          "max": 213
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 92,
+          "median": 95.0,
+          "max": 104
+        },
+        "encoding_stage_instructions": {
+          "min": 52,
+          "median": 55.0,
+          "max": 56
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "busy HDMA": {
+      "comparisons": 8,
+      "before": {
+        "encoder_instructions": {
+          "min": 244,
+          "median": 244.0,
+          "max": 244
+        },
+        "encoding_stage_instructions": {
+          "min": 204,
+          "median": 204.0,
+          "max": 204
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 258,
+          "median": 259.5,
+          "max": 261
+        },
+        "encoding_stage_instructions": {
+          "min": 218,
+          "median": 219.5,
+          "max": 221
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "other HDMA channel": {
+      "comparisons": 2,
+      "before": {
+        "encoder_instructions": {
+          "min": 248,
+          "median": 248.0,
+          "max": 248
+        },
+        "encoding_stage_instructions": {
+          "min": 208,
+          "median": 208.0,
+          "max": 208
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 92,
+          "median": 93.5,
+          "max": 95
+        },
+        "encoding_stage_instructions": {
+          "min": 52,
+          "median": 53.5,
+          "max": 55
+        },
+        "encoded_output_stores": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_flash_loads": {
+          "min": 6,
+          "median": 6.0,
+          "max": 6
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 1,
+          "median": 1.0,
+          "max": 1
+        }
+      }
+    },
+    "misaligned destination": {
+      "comparisons": 6,
+      "before": {
+        "encoder_instructions": {
+          "min": 248,
+          "median": 248.0,
+          "max": 248
+        },
+        "encoding_stage_instructions": {
+          "min": 208,
+          "median": 208.0,
+          "max": 208
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 253,
+          "median": 253.0,
+          "max": 253
+        },
+        "encoding_stage_instructions": {
+          "min": 213,
+          "median": 213.0,
+          "max": 213
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      }
+    },
+    "outside encoded buffer": {
+      "comparisons": 6,
+      "before": {
+        "encoder_instructions": {
+          "min": 246,
+          "median": 246.0,
+          "max": 246
+        },
+        "encoding_stage_instructions": {
+          "min": 206,
+          "median": 206.0,
+          "max": 206
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 259,
+          "median": 259.0,
+          "max": 259
+        },
+        "encoding_stage_instructions": {
+          "min": 219,
+          "median": 219.0,
+          "max": 219
+        },
+        "encoded_output_stores": {
+          "min": 24,
+          "median": 24.0,
+          "max": 24
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      }
+    },
+    "displaced loop fallback": {
+      "comparisons": 7,
+      "before": {
+        "encoder_instructions": {
+          "min": 10,
+          "median": 104,
+          "max": 275
+        },
+        "encoding_stage_instructions": {
+          "min": 10,
+          "median": 104,
+          "max": 275
+        },
+        "encoded_output_stores": {
+          "min": 1,
+          "median": 12,
+          "max": 32
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "after": {
+        "encoder_instructions": {
+          "min": 13,
+          "median": 107,
+          "max": 278
+        },
+        "encoding_stage_instructions": {
+          "min": 13,
+          "median": 107,
+          "max": 278
+        },
+        "encoded_output_stores": {
+          "min": 1,
+          "median": 12,
+          "max": 32
+        },
+        "encoding_stage_flash_loads": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "encoding_stage_hdma_reads": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      }
+    }
+  }
+}

@@ -135,13 +135,17 @@ static void installed_policy_before_scan(void) {
 static bool host_held[64],queued_held[64];
 static unsigned host_frames,drop_packets;
 static uint8_t host_modifiers,queued_modifiers;
-static bool host_a_usage,queued_a_usage,cleared_scratch;
+static bool host_a_usage,queued_a_usage,cleared_scratch,compose_overlap;
 static void keyboard_compose(void) {
-    CHECK(ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]==0xffu);
+    const bool refresh=ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]==0xffu;
     const bool boot=(ram[0x8d2d5]&1)!=0;
     ram[STOCK_KEYBOARD_COMPOSED_PROTOCOL]=boot?0u:3u;
     cleared_scratch=false;
-    ram[KEYBOARD_REPORT_FLAGS]|=3u; /* Both native empty-state latches may wake. */
+    /* The idle watchdog fixture owns the artificial link failures. Model
+     * the previous composer having no ordinary user transition to publish
+     * while still letting the real production composer path process dirty. */
+    if(refresh)ram[KEYBOARD_REPORT_FLAGS]|=3u;
+    if(compose_overlap)ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
 }
 static void keyboard_send(void) {
     if(!(ram[0x8081c]&3))return;
@@ -419,7 +423,9 @@ static void idle_lost_release_reconciliation(void) {
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
         ram[ring+1]=ram[ring];
         ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+        compose_overlap=true;
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+        compose_overlap=false;
         ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
         ram[KEYBOARD_ENDPOINT_READY+(boot?0u:1u)]=0;
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);

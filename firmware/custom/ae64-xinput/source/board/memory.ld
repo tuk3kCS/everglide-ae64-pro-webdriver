@@ -25,6 +25,10 @@ SECTIONS {
                .text.scanner_math_positive_guard .text.board_led_encode .text.board_adc_lookup
                .text.board_adc_observe_enter .text.board_adc_observe_publish .text.board_adc_observe_traversal
                .text.board_adc_report_consumer
+               .text.board_endgame_publish_now .text.board_endgame_link_reports
+               .text.endgame_*
+               .text.board_native_usb_consume .text.board_native_usb_push .text.board_native_usb_push_nkro
+               .text.board_native_usb_completion_capture
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release))
         *(.text .text.*)
     } > PATCH
@@ -45,6 +49,15 @@ stock_adc_helper_save = 0x80024BDE;
 stock_adc_helper_restore = 0x80024C1A;
 stock_adc_traversal_continue = 0x80027CCA;
 stock_adc_report_consumer = 0x8002C740;
+stock_link_reports = 0x8002C68C;
+stock_nkro_skip_rejected_cache = 0x8002654A;
+stock_math_u32_to_binary32 = 0x80024998;
+stock_math_i32_to_binary32 = 0x800248E2;
+stock_math_binary32_divide = 0x80023F10;
+stock_math_binary32_sqrt = 0x80035B1A;
+stock_math_binary32_subtract = 0x800244D6;
+stock_math_binary32_multiply = 0x8002429C;
+stock_math_travel_cutoff = 0x800273D8;
 stock_profile_deferred = 0x8002C4C8;
 stock_profile_one = 0x80024D70;
 stock_profile_two = 0x80024DA8;

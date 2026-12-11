@@ -69,6 +69,24 @@ void stock_flash_program(uintptr_t address,uint32_t length,const uint8_t *data) 
     uint8_t *destination=test_stock_ram(address);
     for(unsigned i=0;i<length;i++)destination[i]&=data[i];
 }
+#ifdef AE64_ADC_OBSERVATION
+volatile uint32_t adc_helper_invocations,adc_filter_publications,adc_scanner_traversals;
+#endif
+#ifdef AE64_PROFILE_CYCLE
+#ifndef AE64_TEST_NATIVE_PROFILE
+void stock_profile_one(const uint8_t *press) { (void)press; }
+void stock_profile_two(const uint8_t *press) { (void)press; }
+void stock_profile_three(const uint8_t *press) { (void)press; }
+void stock_profile_four(const uint8_t *press) { (void)press; }
+void stock_profile_deferred(void) {}
+#endif
+#endif
+#ifdef AE64_INPUT_CONCURRENCY
+void stock_link_reports(void) {}
+#endif
+#ifndef AE64_CUSTOM_MINOR
+#define AE64_CUSTOM_MINOR 16
+#endif
 void stock_scan(void) { scan_count++;if(scan_model)scan_model(); }
 void stock_schedule(void) { schedule_count++;if(schedule_model)schedule_model(); }
 void stock_keyboard_compose(void) { if(compose_model)compose_model(); }
@@ -251,7 +269,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,16,0,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,0,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
