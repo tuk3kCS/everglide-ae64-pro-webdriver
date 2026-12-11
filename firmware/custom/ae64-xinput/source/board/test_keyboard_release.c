@@ -110,6 +110,28 @@ static void mode_passthrough(void) {
     normal_event(29,1,true);step();CHECK(keyboard_held[29]);
     normal_event(29,11,false);step();CHECK(!keyboard_held[29]);
 }
+
+static void installed_policy_before_scan(void) {
+    setup_keyboard();
+    wasd_wire[5]=GP_CONTROLLER_ONLY;
+    CHECK(board_test_install(wasd_wire));
+    event_callback(0,5);
+    event_callback(0,6);
+    normal_event(29,1,true);keyboard_process();
+    CHECK(!keyboard_held[29]);
+
+    wasd_wire[5]=GP_OFF;
+    CHECK(board_test_install(wasd_wire));
+    /* The old controller source is logically down through the mode change. */
+    normal_event(29,1,true);keyboard_process();
+    CHECK(!keyboard_held[29]);
+    normal_event(29,11,false);keyboard_process();
+    board_key_process_hook();
+    normal_event(29,1,true);keyboard_process();
+    CHECK(keyboard_held[29]);
+    normal_event(29,11,false);keyboard_process();
+    CHECK(!keyboard_held[29]);
+}
 static bool host_held[64],queued_held[64];
 static unsigned host_frames,drop_packets;
 static uint8_t host_modifiers,queued_modifiers;
@@ -540,7 +562,8 @@ static void diagnostic_stage_observations(void) {
     CHECK(last_reply[11]==0xb7u&&runtime_u32(42)==0);
 }
 int main(void) {
-    existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();lost_release_reconciliation();
+    existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();
+    installed_policy_before_scan();lost_release_reconciliation();
     dropped_release_mode_transitions();dropped_release_mapping_and_profile();dropped_release_transport_gates();
     dropped_release_around_resume();dropped_release_around_persona();consecutive_losses_preserve_modifier_ownership();
     idle_lost_release_reconciliation();refresh_preserves_native_transfer_fences();

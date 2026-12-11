@@ -31,7 +31,7 @@ CASES = (
 
 
 class Machine:
-    def __init__(self, manifest, image, analog, digital, mode):
+    def __init__(self, manifest, image, analog, digital, mode, *, xbox=True):
         self.symbols = {name: info["address"] for name, info in manifest["symbols"].items()}
         self.uc = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
         for start, size in ((FLASH, 0xE0000), (0x80000, 0x1A000), (USB, 0x1000), (STOP, 0x1000)):
@@ -62,6 +62,9 @@ class Machine:
         header = b"GPR2" + bytes((2, 0, 1, 0)) + struct.pack("<HHI", 208, 0, 1)
         trailer = header + struct.pack("<I", zlib.crc32(header + wire)) + bytes(12) + wire
         self.uc.mem_write(0x800B3C00, bytes(trailer))
+        if not xbox:
+            preference = b"GPU1" + bytes((1, 0, 0, 0)) + struct.pack("<I", 1)
+            self.uc.mem_write(0x800B3D00, preference + struct.pack("<I", zlib.crc32(preference)))
         self.invoke("board_usb_initialize", 0, USB)
         self.invoke("event", 0, 7)
         self.write(0x80584, 3)
@@ -90,10 +93,10 @@ class Machine:
             self.masked += 1
             self.longest_masked = max(self.longest_masked, self.run_masked)
 
-    def invoke(self, name, a0=0, a1=0):
+    def invoke(self, name, a0=0, a1=0, a2=0):
         self.instructions = self.masked = self.run_masked = self.longest_masked = 0
         registers = ((UC_RISCV_REG_SP, 0x99000), (UC_RISCV_REG_RA, STOP),
-                     (UC_RISCV_REG_A0, a0), (UC_RISCV_REG_A1, a1), (UC_RISCV_REG_A2, 0))
+                     (UC_RISCV_REG_A0, a0), (UC_RISCV_REG_A1, a1), (UC_RISCV_REG_A2, a2))
         for register, value in registers:
             self.uc.reg_write(register, value)
         self.uc.emu_start(self.symbols[name], STOP, count=100000)

@@ -53,7 +53,9 @@ struct board_state {
     struct gp_report report;
     uint16_t travel[64], maximum[64];
     uint64_t bound_keys,previous_suppression;
-    uint64_t last_keyboard_policy,keyboard_rearm;
+    /* Only startup and the native input task access these policy masks.
+     * USB callbacks request report reconciliation without editing policy. */
+    uint64_t controller_suppression,keyboard_rearm;
     uint64_t held_keys,socd_pressed,socd_output,native_socd;
     uint64_t fn_origin_keys;
     uint16_t held_action[64];
@@ -117,8 +119,7 @@ static void keyboard_reconcile_request(void);
 static inline void keyboard_reconcile_request_locked(void);
 static void native_socd_cancel(uint64_t owners);
 static bool install(void *,const struct gp_physical_config *,uint8_t,const uint8_t[GP_WIRE_BYTES]);
-static uint64_t keyboard_suppression(void);
-static inline uint64_t keyboard_suppression_locked(void);
+static inline uint64_t keyboard_suppression(void);
 static void capture_keyboard_rearm(void);
 static void fn_transition(void);
 static void fn_reconcile(void);
@@ -851,7 +852,7 @@ void board_fn_release_cleanup(void) {
     /* Preserve tracked keyboard owners, including delegated SOCD. Report
      * queues and their cache remain with the stock composer and scheduler. */
     uint32_t saved=irq_lock();
-    const uint64_t blocked=keyboard_suppression_locked();
+    const uint64_t blocked=keyboard_suppression();
     state.held_keys&=~blocked;
     state.native_socd&=~blocked;
     socd_reconcile_suppression(blocked);
@@ -1019,14 +1020,11 @@ static void mapping_changed(void) {
     capture_keyboard_rearm();
     keyboard_reconcile_request();
 }
-static uint64_t controller_keyboard_policy(void) {
-    return state.usb_enabled && state.mapping.mode==GP_CONTROLLER_ONLY ? state.bound_keys : 0;
-}
 static void capture_keyboard_rearm(void) {
     uint32_t saved=irq_lock();
-    const uint64_t blocked=controller_keyboard_policy();
-    uint64_t removed=state.last_keyboard_policy&~blocked;
-    state.last_keyboard_policy=blocked;
+    const uint64_t blocked=state.usb_enabled && state.mapping.mode==GP_CONTROLLER_ONLY ? state.bound_keys : 0;
+    uint64_t removed=state.controller_suppression&~blocked;
+    state.controller_suppression=blocked;
     while(removed) {
         const unsigned key=pop_lowest_key(&removed);
         if(load8(key_record(key)+STOCK_RECORD_LATCH)&1u)
@@ -1034,14 +1032,11 @@ static void capture_keyboard_rearm(void) {
     }
     irq_unlock(saved);
 }
-static inline uint64_t keyboard_suppression_locked(void) {
-    /* Policy uses the installed mapping, even during sensor faults/USB ACK. */
-    return controller_keyboard_policy()|state.keyboard_rearm;
-}
-static uint64_t keyboard_suppression(void) {
-    uint32_t saved=irq_lock();
-    const uint64_t blocked=keyboard_suppression_locked();
-    irq_unlock(saved);return blocked;
+static inline uint64_t keyboard_suppression(void) {
+    /* The native scan, key processor, scheduler and vendor dispatcher run
+     * serially. Mapping/persona installation and rearm handling own all
+     * writes. USB callbacks can invalidate reports without accessing this. */
+    return state.controller_suppression|state.keyboard_rearm;
 }
 static inline void keyboard_reconcile_request_locked(void) {
     if(state.initialized)state.keyboard_reconcile_attempts=KEYBOARD_RECONCILE_ATTEMPTS;
@@ -1478,7 +1473,7 @@ static void keyboard_reconcile_tick(uint32_t now) {
     const uint32_t age=now-state.last_keyboard_refresh;
     if(age<KEYBOARD_REFRESH_MS)return;
     uint32_t saved=irq_lock();
-    const bool fast=state.keyboard_reconcile_attempts||controller_keyboard_policy()||state.keyboard_rearm;
+    const bool fast=state.keyboard_reconcile_attempts||keyboard_suppression();
     if(!(fast||age>=KEYBOARD_IDLE_REFRESH_MS)||state.suspended||state.usb_phase||
        load8(NATIVE_USB_STATE)!=3||!(load32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY)) {
         irq_unlock(saved);
