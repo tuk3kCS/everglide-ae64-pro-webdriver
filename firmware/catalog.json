@@ -145,5 +145,13 @@
       "description": "Untouched manufacturer application for AE64 Pro.",
       "changelog": []
     }
+  ],
+  "development": [
+    {
+      "id": "v0.13-reliability",
+      "name": "v0.13 Reliability",
+      "description": "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
+      "flashStatus": "Flashing is unavailable while physical recovery validation is pending."
+    }
   ]
 }

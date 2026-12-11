@@ -139,6 +139,10 @@ async function main() {
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
   const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), catalog.firmwares.length);
+  const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
+  equal(deployedCatalog.development, catalog.development);
+  check(deployedCatalog.development.some((entry) => entry.id === "v0.13-reliability"));
+  check(deployedCatalog.development.every((entry) => !entry.file && !catalog.firmwares.some((release) => release.id === entry.id)));
   for (const e of catalog.firmwares) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
   const fixture = path.join(destination, "catalog-fixture");
   const privateCaptures = path.join(fixture, "stock firmware");
