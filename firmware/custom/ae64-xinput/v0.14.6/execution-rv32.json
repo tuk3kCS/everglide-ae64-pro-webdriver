@@ -1,0 +1,535 @@
+{
+  "environment": "Unicorn 2.1.4 RV32 linked instruction execution with modeled memory and native hardware stubs",
+  "units": "Executed instructions or longest contiguous sequence with modeled mstatus.MIE cleared",
+  "physical_timing": false,
+  "datasets": {
+    "v0.14.5": {
+      "image_sha256": "abb3b125468ab8f13eeb69c2f5375e9cd7d3ef4664ffd48d10e19ad8efb7e265",
+      "elf_sha256": "7d502e10c50ae97f0f2357c68b4780beecb70ff203ef60249cc1ad403ab32447",
+      "image_bytes": 154168,
+      "linked_section_bytes": {
+        ".text": 34820,
+        ".rodata": 563,
+        ".data": 0,
+        ".bss": 3440
+      },
+      "cases": {
+        "empty": {
+          "scan": {
+            "instructions": 137,
+            "masked": 37,
+            "longest_masked": 28
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 451,
+            "masked": 349,
+            "longest_masked": 349
+          }
+        },
+        "keyboard-only": {
+          "scan": {
+            "instructions": 131,
+            "masked": 31,
+            "longest_masked": 22
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 451,
+            "masked": 349,
+            "longest_masked": 349
+          }
+        },
+        "WASD idle": {
+          "scan": {
+            "instructions": 6942,
+            "masked": 4973,
+            "longest_masked": 3244
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 455,
+            "masked": 353,
+            "longest_masked": 353
+          }
+        },
+        "WASD active": {
+          "scan": {
+            "instructions": 7146,
+            "masked": 4973,
+            "longest_masked": 3244
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 449,
+            "masked": 347,
+            "longest_masked": 347
+          }
+        },
+        "digital-only active": {
+          "scan": {
+            "instructions": 8746,
+            "masked": 4991,
+            "longest_masked": 3244
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 468,
+            "masked": 366,
+            "longest_masked": 366
+          }
+        },
+        "full mapping idle": {
+          "scan": {
+            "instructions": 10710,
+            "masked": 4973,
+            "longest_masked": 3244
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 47,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 455,
+            "masked": 353,
+            "longest_masked": 353
+          }
+        },
+        "full mapping + Fn active": {
+          "scan": {
+            "instructions": 11211,
+            "masked": 4991,
+            "longest_masked": 3244
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 51,
+            "masked": 7,
+            "longest_masked": 7
+          },
+          "scheduler": {
+            "instructions": 470,
+            "masked": 366,
+            "longest_masked": 366
+          }
+        }
+      }
+    },
+    "final-Os": {
+      "image_sha256": "e14f6c1c226caf3c8006b7b61706b1b86859d05a53ab0d35f6e94bf0242282a9",
+      "elf_sha256": "241b97d6cb399f5a5e16a107b6e49c860bd8764ee932b838442159c3c86f19d7",
+      "image_bytes": 154384,
+      "linked_section_bytes": {
+        ".text": 34728,
+        ".rodata": 872,
+        ".data": 0,
+        ".bss": 3440
+      },
+      "cases": {
+        "empty": {
+          "scan": {
+            "instructions": 87,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "keyboard-only": {
+          "scan": {
+            "instructions": 83,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "WASD idle": {
+          "scan": {
+            "instructions": 1551,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "WASD active": {
+          "scan": {
+            "instructions": 1821,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 431,
+            "masked": 329,
+            "longest_masked": 329
+          }
+        },
+        "digital-only active": {
+          "scan": {
+            "instructions": 3374,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 450,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        },
+        "full mapping idle": {
+          "scan": {
+            "instructions": 4831,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "full mapping + Fn active": {
+          "scan": {
+            "instructions": 5750,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 45,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 452,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        }
+      }
+    },
+    "final-O2": {
+      "image_sha256": "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
+      "elf_sha256": "3c51ae7569e9035430255b2dca8c5844b91fb1a920cc16a72eb688c5239823b7",
+      "image_bytes": 156776,
+      "linked_section_bytes": {
+        ".text": 37116,
+        ".rodata": 872,
+        ".data": 0,
+        ".bss": 3440
+      },
+      "cases": {
+        "empty": {
+          "scan": {
+            "instructions": 87,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "keyboard-only": {
+          "scan": {
+            "instructions": 83,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "WASD idle": {
+          "scan": {
+            "instructions": 1316,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "WASD active": {
+          "scan": {
+            "instructions": 1586,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 431,
+            "masked": 329,
+            "longest_masked": 329
+          }
+        },
+        "digital-only active": {
+          "scan": {
+            "instructions": 2909,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 450,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        },
+        "full mapping idle": {
+          "scan": {
+            "instructions": 4184,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "full mapping + Fn active": {
+          "scan": {
+            "instructions": 5053,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 45,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 452,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        }
+      }
+    },
+    "final-O3": {
+      "image_sha256": "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
+      "elf_sha256": "3c51ae7569e9035430255b2dca8c5844b91fb1a920cc16a72eb688c5239823b7",
+      "image_bytes": 156776,
+      "linked_section_bytes": {
+        ".text": 37116,
+        ".rodata": 872,
+        ".data": 0,
+        ".bss": 3440
+      },
+      "cases": {
+        "empty": {
+          "scan": {
+            "instructions": 87,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "keyboard-only": {
+          "scan": {
+            "instructions": 83,
+            "masked": 9,
+            "longest_masked": 9
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331
+          }
+        },
+        "WASD idle": {
+          "scan": {
+            "instructions": 1316,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "WASD active": {
+          "scan": {
+            "instructions": 1586,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 431,
+            "masked": 329,
+            "longest_masked": 329
+          }
+        },
+        "digital-only active": {
+          "scan": {
+            "instructions": 2909,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 450,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        },
+        "full mapping idle": {
+          "scan": {
+            "instructions": 4184,
+            "masked": 118,
+            "longest_masked": 89
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 437,
+            "masked": 335,
+            "longest_masked": 335
+          }
+        },
+        "full mapping + Fn active": {
+          "scan": {
+            "instructions": 5053,
+            "masked": 135,
+            "longest_masked": 106
+          },
+          "keyboard_bookkeeping": {
+            "instructions": 45,
+            "masked": 0,
+            "longest_masked": 0
+          },
+          "scheduler": {
+            "instructions": 452,
+            "masked": 348,
+            "longest_masked": 348
+          }
+        }
+      }
+    }
+  }
+}

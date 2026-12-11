@@ -213,13 +213,16 @@ async function main() {
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 1);
   assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
+  context.state.hardware.info.customFirmware = "0.14.6.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(watchdogReads, 2);
   context.state.hardware.info.customFirmware = null;
   context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
   await vm.runInContext("readStorageStatus()", context);
   assert.equal(storageReads, 2, "Base-performance firmware receives no custom storage requests");
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.deepEqual(runtimeRequests, [false, false, true]);
-  assert.equal(watchdogReads, 2);
+  assert.deepEqual(runtimeRequests, [false, false, false, true]);
+  assert.equal(watchdogReads, 3);
   assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);
@@ -234,14 +237,14 @@ async function main() {
   diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
   assert.match(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
   context.state.page = "firmware";
-  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[45]-|local-base-performance/);
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[456]-|local-base-performance/);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0145-scan-rate", "local-base-performance"]);
+    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0146-execution", "local-v0145-scan-rate", "local-base-performance"]);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

@@ -3,6 +3,7 @@
  */
 #include "board_port.h"
 #include "stock_runtime_abi.h"
+#include "stock_physical_records.h"
 #include "default_profile.h"
 #include "fn_storage.h"
 #include "gp_storage.h"
@@ -23,7 +24,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 5u /* v0.14.5 */
+#define CUSTOM_PATCH 6u /* v0.14.6 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -40,21 +41,13 @@ enum scan_fault_reason {
     SCAN_MAXIMUM_INVALID, SCAN_TRAVEL_OUT_OF_RANGE, SCAN_WINDOW_OUT_OF_RANGE,
     SCAN_MAPPING_REJECTED,
 };
-static const uint8_t row_lengths[5]={14,14,13,14,9};
-/* Physical-key order from pinned 03:05 layout table at payload 0x1A734.
- * The bottom three sensor rows contain holes; logical indices remain 0..63. */
-static const uint8_t matrix_columns[5][14]={
-    {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
-    {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
-    {0,1,2,3,4,5,6,7,8,9,10,11,13},
-    {0,2,3,4,5,6,7,8,9,10,11,12,13,14},
-    {0,1,2,6,9,10,12,13,14}
-};
 static const struct ae64_xusb_config usb_config={3,XUSB_IN,XUSB_OUT,1,1,MS_VENDOR};
 
 struct board_state {
     struct gp_vendor_context vendor;
     struct gp_physical_config mapping;
+    /* The native input task alone evaluates this context. USB callbacks
+     * invalidate publication without modifying the task's working data. */
     struct gp_physical_context physical;
     struct ae64_xusb xusb;
     struct gp_report report;
@@ -62,6 +55,7 @@ struct board_state {
     uint64_t bound_keys,previous_suppression;
     uint64_t last_keyboard_policy,keyboard_rearm;
     uint64_t held_keys,socd_pressed,socd_output,native_socd;
+    uint64_t fn_origin_keys;
     uint16_t held_action[64];
     uint8_t socd_partner[64],native_socd_release_owner;
     struct stock_interface interface;
@@ -72,7 +66,7 @@ struct board_state {
     uint8_t reply[64];
     /* HPM endpoint storage remains live through asynchronous completion. */
     _Alignas(64) uint8_t out[64];
-    uint32_t last_submit,last_keyboard_refresh,physical_generation;
+    uint32_t last_submit,last_keyboard_refresh,physical_generation,physical_frame_tick;
     uint32_t keyboard_idle_refreshes,keyboard_fast_refreshes,keyboard_deferred;
     uint32_t min_task_sp, native_scan_invocations;
     uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2],native_keyboard_timeouts[2];
@@ -89,7 +83,7 @@ struct board_state {
     uint32_t evaluations, invalid_frames, submissions, completions, busy_slots;
     uint8_t scan_fault_key,scan_fault_reason;
     uint16_t consecutive_invalid_frames;
-    bool scan_observed;
+    bool scan_observed,physical_reset_pending,physical_frame_published,physical_rearming;
     uint8_t xusb_traffic;
     uint32_t rejected_submissions, unexpected_completions, watchdogs;
     uint32_t in_recovery_at,last_out_attempt;
@@ -120,10 +114,11 @@ static void gp_load_current(void);
 static void mapping_changed(void);
 static void keyboard_policy_update(void);
 static void keyboard_reconcile_request(void);
-static uintptr_t key_record(unsigned key);
+static inline void keyboard_reconcile_request_locked(void);
 static void native_socd_cancel(uint64_t owners);
 static bool install(void *,const struct gp_physical_config *,uint8_t,const uint8_t[GP_WIRE_BYTES]);
 static uint64_t keyboard_suppression(void);
+static inline uint64_t keyboard_suppression_locked(void);
 static void capture_keyboard_rearm(void);
 static void fn_transition(void);
 static void fn_reconcile(void);
@@ -167,7 +162,9 @@ static void reset_physical(void) {
     state.consecutive_invalid_frames=0;state.scan_observed=false;
     discard_digital_queue();
     state.neutral_pending|=state.submitted_active;
-    gp_physical_reset(&state.physical);state.report=(struct gp_report){0};
+    state.physical_reset_pending=true;
+    state.physical_frame_published=false;state.physical_rearming=true;
+    state.report=(struct gp_report){0};
     irq_unlock(saved);
 }
 static bool xbox_active(void) { return state.usb_enabled && state.usb_phase==0; }
@@ -379,7 +376,7 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
     }
     r[9]=45;p[1]=state.profile;p[2]=state.mapping.mode;
     p[3]=state.usb_enabled;p[4]=state.usb_target;p[5]=state.usb_preference_enabled;
-    p[6]=state.usb_phase;p[7]=state.usb_outcome;p[8]=state.physical.needs_release;
+    p[6]=state.usb_phase;p[7]=state.usb_outcome;p[8]=state.physical_rearming;
     usb_put32(p+9,state.evaluations);usb_put32(p+13,state.invalid_frames);
     usb_put32(p+17,state.submissions);usb_put32(p+21,state.completions);
     usb_put32(p+25,state.busy_slots);usb_put32(p+29,state.rejected_submissions);
@@ -584,19 +581,11 @@ void board_fn_render_hook(void) {
         store32(STOCK_FN_PIXEL_BASE+i*4u,rgb565_to_native((uint16_t)(colors[2u*i]|(uint16_t)colors[2u*i+1]<<8)));
 }
 static uintptr_t record(unsigned row,unsigned column) { return RECORD_BASE+row*STOCK_RECORD_ROW_STRIDE+column*STOCK_RECORD_COLUMN_STRIDE; }
-static uintptr_t performance(unsigned row,unsigned column) { return PERFORMANCE_BASE+row*STOCK_PERFORMANCE_ROW_STRIDE+column*STOCK_PERFORMANCE_COLUMN_STRIDE; }
-static uint8_t record_key(uintptr_t address) {
-    if(address<RECORD_BASE || address>=RECORD_BASE+6u*STOCK_RECORD_ROW_STRIDE)return GP_NONE;
-    unsigned delta=(unsigned)(address-RECORD_BASE),row=delta/STOCK_RECORD_ROW_STRIDE,col=(delta%STOCK_RECORD_ROW_STRIDE)/STOCK_RECORD_COLUMN_STRIDE;
-    if(row<1 || row>5 || delta%STOCK_RECORD_COLUMN_STRIDE)return GP_NONE;
-    unsigned key=0;for(unsigned i=1;i<row;i++)key+=row_lengths[i-1];
-    for(unsigned slot=0;slot<row_lengths[row-1];slot++)
-        if(matrix_columns[row-1][slot]==col)return (uint8_t)(key+slot);
-    return GP_NONE;
-}
-static uintptr_t key_record(unsigned key) {
-    unsigned row=1;while(key>=row_lengths[row-1])key-=row_lengths[row++-1];
-    return record(row,matrix_columns[row-1][key]);
+static unsigned pop_lowest_key(uint64_t *keys) {
+    const uint64_t pending=*keys;
+    const unsigned key=(unsigned)__builtin_ctzll(pending);
+    *keys=pending&(pending-1u);
+    return key;
 }
 void board_key_context(uintptr_t address) { state.key_context=record_key(address); }
 void board_keyboard_press_hook(uint32_t usage,uint32_t owner) {
@@ -653,9 +642,8 @@ static void socd_end(uint8_t key,uint64_t blocked) {
 }
 
 static void socd_reconcile_suppression(uint64_t blocked) {
-    const uint64_t removed=state.socd_pressed&blocked;
-    if(!removed)return;
-    for(uint8_t key=0;key<64;key++)if(removed&(UINT64_C(1)<<key))socd_end(key,blocked);
+    uint64_t removed=state.socd_pressed&blocked;
+    while(removed)socd_end((uint8_t)pop_lowest_key(&removed),blocked);
 }
 
 void board_native_socd_release(uint32_t action,uint32_t owner) {
@@ -686,7 +674,7 @@ static void socd_delegate(uintptr_t address,uintptr_t settings,uint32_t owner,ui
     if((blocked&bit)&&event!=11u)return;
     const unsigned row=load8(settings+STOCK_SOCD_PARTNER_ROW);
     const unsigned col=load8(settings+STOCK_SOCD_PARTNER_COLUMN);
-    const uint8_t other_key=row<6u&&col<21u?record_key(record(row,col)):GP_NONE;
+    const uint8_t other_key=row<6u&&col<21u?matrix_record_key(row,col):GP_NONE;
     const uint8_t previous=state.key_context, previous_target=state.native_socd_release_owner;
     state.key_context=key;
     state.native_socd_release_owner=0;
@@ -710,16 +698,18 @@ static void native_socd_cancel(uint64_t owners) {
     if(!owners)return;
     uint32_t saved=irq_lock();
     state.native_socd&=~owners;
-    for(unsigned key=0;key<64;key++) {
-        const uint64_t bit=UINT64_C(1)<<key;
-        if((owners&bit)&&(load8(key_record(key)+STOCK_RECORD_LATCH)&1u))state.keyboard_rearm|=bit;
+    uint64_t pending=owners;
+    while(pending) {
+        const unsigned key=pop_lowest_key(&pending);
+        if(load8(key_record(key)+STOCK_RECORD_LATCH)&1u)
+            state.keyboard_rearm|=UINT64_C(1)<<key;
     }
     const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,owners);
     if(kept!=count) {
         store32(STOCK_KEYBOARD_LEDGER_COUNT,kept);
         store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
-        keyboard_reconcile_request();
+        keyboard_reconcile_request_locked();
     }
     irq_unlock(saved);
 }
@@ -740,7 +730,7 @@ uintptr_t board_advanced_config_copy(uintptr_t destination,uintptr_t source,uint
                 while(i<length&&load8(destination+i)==load8(source+i))i++;
                 if(i==length)return stock_advanced_config_copy_original(destination,source,length);
             }
-            const uint8_t target=record_key(record(row,col));
+            const uint8_t target=matrix_record_key(row,col);
             uint64_t affected=0;
             for(uint8_t key=0;key<64;key++) {
                 const uint64_t bit=UINT64_C(1)<<key;
@@ -779,7 +769,7 @@ void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
     const unsigned row=load8(settings+STOCK_SOCD_PARTNER_ROW);
     const unsigned col=load8(settings+STOCK_SOCD_PARTNER_COLUMN);
     if(row<1u||row>=6u||col>=21u)return;
-    const uint8_t other_key=record_key(record(row,col));
+    const uint8_t other_key=matrix_record_key(row,col);
     if(other_key>=64||other_key==key)return;
     const uintptr_t other_settings=STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+
                                    col*STOCK_ADVANCED_COLUMN_STRIDE;
@@ -861,7 +851,7 @@ void board_fn_release_cleanup(void) {
     /* Preserve tracked keyboard owners, including delegated SOCD. Report
      * queues and their cache remain with the stock composer and scheduler. */
     uint32_t saved=irq_lock();
-    const uint64_t blocked=keyboard_suppression();
+    const uint64_t blocked=keyboard_suppression_locked();
     state.held_keys&=~blocked;
     state.native_socd&=~blocked;
     socd_reconcile_suppression(blocked);
@@ -896,29 +886,26 @@ void board_fn_release_cleanup(void) {
     irq_unlock(saved);
     /* Cancel unrelated special actions as before. Preserve record state
      * for tracked ordinary and SOCD keys until their native release. */
-    unsigned key=0;
-    for(unsigned row=0;row<6;row++) {
-        const unsigned slots=row?row_lengths[row-1]:0;
-        unsigned slot=0;
-        for(unsigned col=0;col<21;col++) {
-            if(slot<slots&&matrix_columns[row-1][slot]==col) {
-                ++slot;
-                if(held&(UINT64_C(1)<<key++))continue;
-            }
-            const uintptr_t address=record(row,col);
-            store32(address+0x34u,0);
-            store16(address,load16(address)&(uint16_t)~2u);
-        }
+    uintptr_t address=RECORD_BASE;
+    for(unsigned slot=0;slot<STOCK_RECORD_SLOTS;slot++,address+=STOCK_RECORD_COLUMN_STRIDE) {
+        const unsigned owner=physical_record_keys[slot];
+        if(owner&&(held&(UINT64_C(1)<<(owner-1u))))continue;
+        store32(address+0x34u,0);
+        store16(address,load16(address)&(uint16_t)~2u);
     }
 }
 
+static inline void clear_fn_origin(unsigned key,uint64_t bit) {
+    state.fn_origin[key]=0;
+    state.fn_origin_keys&=~bit;
+}
+
 uint32_t board_key_action(uintptr_t address,uint32_t action) {
-    if(!state.initialized)return action;
-    uint64_t blocked=keyboard_suppression();
+    const uint8_t key=state.key_context;
+    if(!state.initialized||key>=64)return action;
+    const uint64_t blocked=keyboard_suppression();
     if(!blocked&&!state.held_keys&&!state.socd_pressed&&!state.native_socd&&!state.fn_tracking&&
        (action<0xf100u||action>0xf103u))return action;
-    const uint8_t key=state.key_context;
-    if(key>=64)return action;
     const uint64_t bit=UINT64_C(1)<<key;
     const uint8_t event=load8(address+9);
     if((state.held_keys&bit)&&(!(blocked&bit)||event==11u))return state.held_action[key];
@@ -933,32 +920,45 @@ uint32_t board_key_action(uintptr_t address,uint32_t action) {
     }
     /* Leave scanner history intact, but do not dispatch a controller-only
      * source's packed Fn/media/mouse/macro action through the generic path. */
-    if(blocked&bit) { state.fn_origin[key]=0;return 0; }
     const uint8_t origin=state.fn_origin[key];
+    if(blocked&bit) {
+        if(origin)clear_fn_origin(key,bit);
+        return 0;
+    }
     if(origin) {
         /* Resolve release against the Fn action that was actually pressed,
          * even if the active layer now assigns this same key another action.
          * Native Fn release consumes idle 0, unlike ordinary key-up 11. */
         if(!(load8(address+8)&1u) || event==11 || event==0) {
-            store8(address+9,0);state.fn_origin[key]=0;
+            store8(address+9,0);clear_fn_origin(key,bit);
         }
         return 0xf100u+origin;
     }
     if(action>=0xf100u && action<=0xf103u) {
-        if(keyboard_suppression()&(UINT64_C(1)<<key))return 0;
+        /* The earlier policy snapshot already allowed this physical owner. */
         if(event==1) {
             state.fn_tracking=true;
-            if(action==0xf100u)clear(state.fn_origin,sizeof(state.fn_origin));
-            else state.fn_origin[key]=(uint8_t)(action&3u);
+            if(action==0xf100u) {
+                clear(state.fn_origin,sizeof(state.fn_origin));
+                state.fn_origin_keys=0;
+            } else {
+                state.fn_origin[key]=(uint8_t)(action&3u);
+                state.fn_origin_keys|=bit;
+            }
         }
     }
     return action;
 }
 static void fn_reconcile(void) {
     if(!state.fn_tracking)return;
-    uint8_t held=0;uint64_t blocked=keyboard_suppression();
-    for(unsigned key=0;key<64;key++)if(state.fn_origin[key]) {
-        if(!(load8(key_record(key)+STOCK_RECORD_LATCH)&1u) || (blocked&(UINT64_C(1)<<key)))state.fn_origin[key]=0;
+    uint8_t held=0;
+    uint64_t pending=state.fn_origin_keys;
+    const uint64_t blocked=pending?keyboard_suppression():0;
+    while(pending) {
+        const unsigned key=pop_lowest_key(&pending);
+        const uint64_t bit=UINT64_C(1)<<key;
+        if((blocked&bit)||!(load8(key_record(key)+STOCK_RECORD_LATCH)&1u))
+            clear_fn_origin(key,bit);
         else held|=(uint8_t)(1u<<state.fn_origin[key]);
     }
     uint8_t layer=load8(STOCK_FN_ACTIVE_LAYER);
@@ -982,14 +982,20 @@ static void fn_transition(void) {
 void board_key_process_hook(void) {
     state.key_context=GP_NONE;stock_key_process();state.key_context=GP_NONE;
     if(state.initialized){
-        /* Gate the entire pass that consumes the native release event. */
-        uint32_t saved=irq_lock();
-        const uint64_t rearm=state.keyboard_rearm;
-        if(rearm)for(unsigned key=0;key<64;key++)
-            if((rearm&(UINT64_C(1)<<key)) && !(load8(key_record(key)+STOCK_RECORD_LATCH)&1u))
-                state.keyboard_rearm&=~(UINT64_C(1)<<key);
-        if(rearm!=state.keyboard_rearm)keyboard_reconcile_request();
-        irq_unlock(saved);
+        /* Only input-task/profile code can set rearm bits. Keep the
+         * native release observation and reconciliation request together. */
+        if(state.keyboard_rearm) {
+            uint32_t saved=irq_lock();
+            const uint64_t rearm=state.keyboard_rearm;
+            uint64_t pending=rearm;
+            while(pending) {
+                const unsigned key=pop_lowest_key(&pending);
+                if(!(load8(key_record(key)+STOCK_RECORD_LATCH)&1u))
+                    state.keyboard_rearm&=~(UINT64_C(1)<<key);
+            }
+            if(rearm!=state.keyboard_rearm)keyboard_reconcile_request_locked();
+            irq_unlock(saved);
+        }
         fn_reconcile();fn_transition();
     }
 }
@@ -1018,22 +1024,31 @@ static uint64_t controller_keyboard_policy(void) {
 }
 static void capture_keyboard_rearm(void) {
     uint32_t saved=irq_lock();
-    const uint64_t blocked=controller_keyboard_policy(), removed=state.last_keyboard_policy&~blocked;
+    const uint64_t blocked=controller_keyboard_policy();
+    uint64_t removed=state.last_keyboard_policy&~blocked;
     state.last_keyboard_policy=blocked;
-    if(removed)for(unsigned key=0;key<64;key++)
-        if((removed&(UINT64_C(1)<<key)) && (load8(key_record(key)+STOCK_RECORD_LATCH)&1u))
+    while(removed) {
+        const unsigned key=pop_lowest_key(&removed);
+        if(load8(key_record(key)+STOCK_RECORD_LATCH)&1u)
             state.keyboard_rearm|=UINT64_C(1)<<key;
+    }
     irq_unlock(saved);
 }
-static uint64_t keyboard_suppression(void) {
+static inline uint64_t keyboard_suppression_locked(void) {
     /* Policy uses the installed mapping, even during sensor faults/USB ACK. */
+    return controller_keyboard_policy()|state.keyboard_rearm;
+}
+static uint64_t keyboard_suppression(void) {
     uint32_t saved=irq_lock();
-    uint64_t blocked=controller_keyboard_policy()|state.keyboard_rearm;
+    const uint64_t blocked=keyboard_suppression_locked();
     irq_unlock(saved);return blocked;
+}
+static inline void keyboard_reconcile_request_locked(void) {
+    if(state.initialized)state.keyboard_reconcile_attempts=KEYBOARD_RECONCILE_ATTEMPTS;
 }
 static void keyboard_reconcile_request(void) {
     uint32_t saved=irq_lock();
-    if(state.initialized)state.keyboard_reconcile_attempts=KEYBOARD_RECONCILE_ATTEMPTS;
+    keyboard_reconcile_request_locked();
     irq_unlock(saved);
 }
 static void keyboard_policy_update(void) {
@@ -1053,7 +1068,7 @@ static void keyboard_policy_update(void) {
     uint32_t remaining=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,added);
     if(remaining!=count) {
         store32(STOCK_KEYBOARD_LEDGER_COUNT,remaining);store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
-        keyboard_reconcile_request();
+        keyboard_reconcile_request_locked();
     }
     irq_unlock(saved);
     fn_reconcile();fn_transition();
@@ -1062,10 +1077,8 @@ static bool usb_start(void *user,uint8_t endpoint,const uint8_t *data,size_t len
     (void)user;return stock_write(0,endpoint,data,(uint32_t)length)==0;
 }
 static void read_maxima(uint16_t *maximums) {
-    unsigned key=0;
-    for(unsigned row=1;row<=5;row++)for(unsigned slot=0;slot<row_lengths[row-1];slot++,key++) {
-        unsigned col=matrix_columns[row-1][slot];
-        uint16_t maximum=load16(performance(row,col)+STOCK_PERFORMANCE_MAXIMUM);
+    for(unsigned key=0;key<GP_KEY_COUNT;key++) {
+        uint16_t maximum=load16(key_performance(key)+STOCK_PERFORMANCE_MAXIMUM);
         maximums[key]=(maximum>=10 && maximum<=10000)?maximum:0;
     }
 }
@@ -1311,30 +1324,30 @@ static uint8_t invalid_window_key(const struct gp_physical_config *mapping) {
     }
     return GP_NONE;
 }
-/* Profile decoding has a separate, larger cold stack path. Keep the
- * evaluator snapshot frame out of its lifetime. */
+/* Profile decoding and evaluation use separate frames. Mapping installers
+ * run at initialization or on the input task between evaluations. */
 __attribute__((noinline)) static void board_scan_evaluate(void) {
-    /* Empty/off/hidden controller mappings do not need a second sensor sweep. */
-    uint32_t saved=irq_lock(),generation=state.physical_generation;
-    if(!xbox_active() || state.suspended || state.usb_reset_pending || state.in_health!=IN_READY ||
-       state.mapping.mode==GP_OFF || !state.bound_keys) { irq_unlock(saved);return; }
-    const uint64_t bound=state.bound_keys;
-    struct gp_physical_config mapping=state.mapping;
-    struct gp_physical_context next=state.physical;
+    uint32_t saved=irq_lock();
+    if(state.usb_phase || state.suspended || state.usb_reset_pending || state.in_health!=IN_READY) {
+        irq_unlock(saved);return;
+    }
+    const uint32_t generation=state.physical_generation;
+    const bool reset=state.physical_reset_pending;
+    state.physical_reset_pending=false;
     irq_unlock(saved);
+
+    const struct gp_physical_config *mapping=&state.mapping;
+    struct gp_physical_context *next=&state.physical;
+    if(reset)gp_physical_reset(next);
+    const bool was_rearming=next->needs_release;
     uint64_t valid=0,pressed=0;
     uint8_t fault=SCAN_NO_FAULT,fault_key=GP_NONE;
-    uint64_t pending=bound;
-    unsigned row=0,row_start=0,row_end=row_lengths[0];
+    uint64_t pending=state.bound_keys;
     while(pending) {
         unsigned key=(unsigned)__builtin_ctzll(pending);
         uint64_t remaining=pending&(pending-UINT64_C(1)),bit=pending^remaining;
         pending=remaining;
-        while(key>=row_end) {
-            row_start=row_end;row_end+=row_lengths[++row];
-        }
-        unsigned col=matrix_columns[row][key-row_start];
-        uintptr_t r=record(row+1,col),p=performance(row+1,col);
+        uintptr_t r=key_record(key),p=key_performance(key);
         uint16_t flags=load16(r),maximum=load16(p+STOCK_PERFORMANCE_MAXIMUM);
         uint16_t travel=load16(r+STOCK_RECORD_TRAVEL);
         state.maximum[key]=maximum;state.travel[key]=travel;
@@ -1350,19 +1363,18 @@ __attribute__((noinline)) static void board_scan_evaluate(void) {
         if(load8(r+STOCK_RECORD_LATCH)&1u)pressed|=bit;
     }
     struct gp_physical_frame frame={state.travel,state.maximum,valid,pressed,true,stock_tick()};
-    /* USB interrupts may neutralize/reset the shared state. Evaluate a local
-     * snapshot with interrupts enabled, then publish only if no reset occurred.
-     * The mapping snapshot also isolates a concurrent vendor settings commit. */
+    /* An asynchronous reset clears the published state immediately. A
+     * superseded evaluation cannot publish and must reset before reuse. */
     struct gp_report report;
-    bool valid_frame=gp_physical_update_cached(&next,&mapping,&frame,&report);
+    bool valid_frame=gp_physical_update_cached(next,mapping,&frame,&report);
     /* Native 0x6bce raises bit 0 when it exits after an event change; the
      * caller clears it at 0x6e1c. A later record may still show old zero
      * travel here. Keep release-to-rearm pending for this scan. */
-    if(next.rearmed_on_frame && (load32(STOCK_FLAGS)&STOCK_FLAG_SCAN_EVENT)) {
-        next.needs_release=true;next.rearmed_on_frame=false;gp_reset(&next.analog);
+    if(next->rearmed_on_frame && (load32(STOCK_FLAGS)&STOCK_FLAG_SCAN_EVENT)) {
+        next->needs_release=true;next->rearmed_on_frame=false;gp_reset(&next->analog);
     }
     if(!valid_frame && !fault) {
-        fault_key=invalid_window_key(&mapping);
+        fault_key=invalid_window_key(mapping);
         fault=fault_key==GP_NONE?SCAN_MAPPING_REJECTED:SCAN_WINDOW_OUT_OF_RANGE;
     }
 #ifdef AE64_HOST_TEST
@@ -1377,11 +1389,14 @@ __attribute__((noinline)) static void board_scan_evaluate(void) {
             state.scan_fault_reason=fault;state.scan_fault_key=fault_key;
             if(state.consecutive_invalid_frames<UINT16_MAX)state.consecutive_invalid_frames++;
         }
-        if(!valid_frame || next.needs_release || state.physical.needs_release) {
+        if(!valid_frame || next->needs_release || was_rearming) {
             discard_digital_queue();
-            if(!valid_frame || next.needs_release)state.neutral_pending|=state.submitted_active;
+            if(!valid_frame || next->needs_release)state.neutral_pending|=state.submitted_active;
         } else capture_digital_transition(&report,frame.now_ms);
-        state.physical=next;state.report=report;
+        state.physical_frame_tick=frame.now_ms;
+        state.physical_frame_published=valid_frame;
+        state.physical_rearming=next->needs_release;
+        state.report=report;
     }
     irq_unlock(saved);
 }
@@ -1403,7 +1418,7 @@ void board_scan_hook(void) {
     observe_task_stack();
     if(state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     keyboard_policy_update();
-    board_scan_evaluate();
+    if(state.usb_enabled && state.mapping.mode!=GP_OFF && state.bound_keys)board_scan_evaluate();
 }
 int board_keyboard_write(uint8_t bus,uint8_t endpoint,const uint8_t *bytes,uint32_t length) {
     const int status=stock_write(bus,endpoint,bytes,length);
@@ -1530,10 +1545,9 @@ void board_schedule_hook(void) {
     keyboard_sample_queue(1,KEYBOARD_NKRO_RING);
     uint32_t saved=irq_lock();
     usb_switch_tick(now);
-    if(gp_physical_watchdog(&state.physical,now,50,&state.report)) {
-        state.physical_generation++;
-        state.scan_observed=false;state.consecutive_invalid_frames=0;
-        state.watchdogs++;discard_digital_queue();state.neutral_pending|=state.submitted_active;
+    if(state.physical_frame_published && (uint32_t)(now-state.physical_frame_tick)>50u) {
+        reset_physical();
+        state.watchdogs++;
     }
     if(xbox_active() && !state.suspended && state.xusb.configured) {
         usb_finish_reset();
@@ -1567,31 +1581,35 @@ void board_schedule_hook(void) {
 }
 void board_dispatch_hook(void) {
     if(state.initialized) {
-        /* Vendor validation must not overwrite an input frame's maxima while
-         * that frame is being evaluated with interrupts enabled. */
         const uint8_t *request=RAM(STOCK_VENDOR_REQUEST);
         if(controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)||
            controller_sensor_diagnostics(request,state.reply)) {
             stock_vendor_reply(state.reply);return;
         }
-        read_maxima(state.vendor.max_travel_um);
         /* Reject legacy Main writes on this build. Strip writes and all
          * native lighting reads remain available. */
         if(request[0]==0x05&&request[1]==0x04&&request[2]==0) {
             clear(state.reply,64);state.reply[0]=0x05;state.reply[1]=0x04;state.reply[2]=0xff;
             stock_vendor_reply(state.reply);return;
         }
-        if(usb_switch_request(request,state.reply,stock_tick())) { stock_vendor_reply(state.reply);return; }
-        if(state.usb_phase && request[0]==0x10 && (request[1]>=0x21 && request[1]<=0x35)) {
-            clear(state.reply,64);copy(state.reply,request,8);state.reply[8]=GP_VENDOR_CONFLICT;
-            stock_vendor_reply(state.reply);return;
-        }
-        if(fn_rgb_handle(&fn_protocol,&config_upload,request,state.reply,stock_tick())) {
-            stock_vendor_reply(state.reply);return;
-        }
-        if(gp_vendor_handle(&state.vendor,&config_upload,request,state.reply,stock_tick())) {
-            /* Native reply function copies into its persistent vendor-report queue. */
-            stock_vendor_reply(state.reply);return;
+        if(request[0]==0x10) {
+            const uint32_t now=stock_tick();
+            if(usb_switch_request(request,state.reply,now)) { stock_vendor_reply(state.reply);return; }
+            if(state.usb_phase && request[1]>=0x21 && request[1]<=0x35) {
+                clear(state.reply,64);copy(state.reply,request,8);state.reply[8]=GP_VENDOR_CONFLICT;
+                stock_vendor_reply(state.reply);return;
+            }
+            if(fn_rgb_handle(&fn_protocol,&config_upload,request,state.reply,now)) {
+                stock_vendor_reply(state.reply);return;
+            }
+            /* Only an AGP1 commit decodes physical windows against live maxima. */
+            if(request[1]==0x23&&request[2]==1&&!request[8]&&request[9]==16&&
+               request[4]=='A'&&request[5]=='G'&&request[6]=='P'&&request[7]=='1')
+                read_maxima(state.vendor.max_travel_um);
+            if(gp_vendor_handle(&state.vendor,&config_upload,request,state.reply,now)) {
+                /* Native reply function copies into its persistent vendor-report queue. */
+                stock_vendor_reply(state.reply);return;
+            }
         }
     }
     stock_dispatch_original();

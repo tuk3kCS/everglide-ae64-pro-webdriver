@@ -40,7 +40,8 @@ static void same_context(const struct rig *r) {
     same_core(&a->analog,&b->analog);
     CHECK(a->revision==b->revision);CHECK(a->last_frame_ms==b->last_frame_ms);CHECK(a->mode==b->mode);
     CHECK(a->configured==b->configured);CHECK(a->needs_release==b->needs_release);CHECK(a->has_frame==b->has_frame);
-    CHECK(a->bound_mask==b->bound_mask);CHECK(!memcmp(a->max_travel_um,b->max_travel_um,sizeof a->max_travel_um));
+    CHECK(a->analog_mask==b->analog_mask);CHECK(a->digital_mask==b->digital_mask);
+    CHECK(!memcmp(a->max_travel_um,b->max_travel_um,sizeof a->max_travel_um));
     CHECK(a->rearmed_on_frame==b->rearmed_on_frame);
     CHECK(gp_report_equal(&a->report,&b->report));
 }
@@ -192,8 +193,124 @@ static void watchdog_wraparound(void) {
     CHECK(gp_physical_watchdog(&r.reference,50,20,&a)==gp_physical_watchdog(&r.cached,50,20,&b));CHECK(gp_report_equal(&a,&b));same_context(&r);
     CHECK(tick(&r));CHECK(r.cached.needs_release);release(&r);r.frame.stock_pressed=key_bit(63);CHECK(tick(&r));CHECK(r.actual.buttons==1);
 }
+/* Frozen v0.14.5-Tung-beo stick arithmetic, including its ceiling-radius
+ * rounding and signed-axis asymmetry. Keep this independent of production. */
+static uint32_t v0145_sqrt_floor(uint32_t n) {
+    uint32_t result=0,bit=UINT32_C(1)<<30;
+    while (bit>n) bit>>=2;
+    while (bit) {
+        if (n>=result+bit) { n-=result+bit; result=(result>>1)+bit; }
+        else result>>=1;
+        bit>>=2;
+    }
+    return result;
+}
+
+static int16_t v0145_signed_axis(int32_t value) {
+    return (int16_t)(value>=0 ? value*32767/10000 : value*32768/10000);
+}
+
+static void v0145_axes(int32_t x,int32_t y,uint16_t deadzone,bool circular,
+                      int16_t *ox,int16_t *oy) {
+    if (circular) {
+        uint32_t squared=(uint32_t)(x*x)+(uint32_t)(y*y),r=v0145_sqrt_floor(squared);
+        if (r*r<squared) ++r;
+        if (r<=deadzone) { *ox=0;*oy=0;return; }
+        uint32_t clamped=r>GP_TRAVEL_MAX ? GP_TRAVEL_MAX : r;
+        uint32_t scaled=(clamped-deadzone)*GP_TRAVEL_MAX/(GP_TRAVEL_MAX-deadzone);
+        x=x*(int32_t)scaled/(int32_t)r; y=y*(int32_t)scaled/(int32_t)r;
+    }
+    *ox=v0145_signed_axis(x); *oy=v0145_signed_axis(y);
+}
+
+static unsigned axis_vectors;
+static void compare_axes(int32_t x,int32_t y,uint16_t deadzone,bool circular) {
+    int16_t expected_x,expected_y,actual_x,actual_y;
+    v0145_axes(x,y,deadzone,circular,&expected_x,&expected_y);
+    gp_stick_axes_validated(x,y,deadzone,circular,&actual_x,&actual_y);
+    axis_vectors++;
+    if(actual_x!=expected_x || actual_y!=expected_y) {
+        fprintf(stderr,"Mismatch at (%d, %d), deadzone %u, circular %u: (%d, %d) vs (%d, %d)\n",
+                (int)x,(int)y,(unsigned)deadzone,(unsigned)circular,
+                (int)actual_x,(int)actual_y,(int)expected_x,(int)expected_y);
+    }
+    CHECK(actual_x==expected_x && actual_y==expected_y);
+}
+
+static void stick_fast_paths(void) {
+    const uint16_t deadzones[]={0,1,2,100,1000,5000,7070,7071,7072,9499,9500,9998,9999};
+    for(unsigned z=0;z<sizeof deadzones/sizeof deadzones[0];z++) {
+        for(int32_t axis=-10000;axis<=10000;axis++) {
+            compare_axes(axis,0,deadzones[z],true);
+            compare_axes(0,axis,deadzones[z],true);
+        }
+    }
+    for(int32_t axis=-10000;axis<=10000;axis++) {
+        compare_axes(axis,0,0,false);
+        compare_axes(0,axis,0,false);
+    }
+    for(uint16_t deadzone=0;deadzone<GP_TRAVEL_MAX;deadzone++) {
+        int32_t threshold=deadzone;
+        compare_axes(threshold,0,deadzone,true);
+        compare_axes(-(threshold+1),0,deadzone,true);
+        compare_axes(0,-threshold,deadzone,true);
+        compare_axes(0,threshold+1,deadzone,true);
+        /* Keep x and y nonzero over the integer diagonal threshold. */
+        int32_t diagonal=(threshold*7071)/10000;
+        for(int32_t step=-1;step<=2;step++) {
+            int32_t side=diagonal+step;
+            compare_axes(side,-side,deadzone,true);
+        }
+    }
+    for(int32_t x=0;x<=10000;x++) {
+        int32_t boundary=(int32_t)v0145_sqrt_floor((uint32_t)(100000000-x*x));
+        for(int32_t step=-1;step<=1;step++) {
+            int32_t y=boundary+step;
+            if(y>10000)continue;
+            compare_axes(x,y,0,true);
+            compare_axes(-x,y,0,true);
+            compare_axes(x,-y,5,true);
+            compare_axes(-x,-y,9999,true);
+        }
+    }
+    for(unsigned v=0;v<150000;v++) {
+        int32_t x=(int32_t)(random32()%20001u)-10000;
+        int32_t y=(int32_t)(random32()%20001u)-10000;
+        uint16_t deadzone=(uint16_t)(random32()%10000u);
+        compare_axes(x,y,deadzone,true);
+        if(v%8u==0)compare_axes(x,y,0,false);
+    }
+}
+
+static void mixed_and_digital_only_masks(void) {
+    struct rig r;init(&r);
+    bind(&r.config.trigger[0],63,500,3000);
+    r.config.button[GP_A]=63;r.config.button[GP_B]=0;r.config.dpad[GP_UP]=0;
+    release(&r);
+    CHECK(r.cached.analog_mask==key_bit(63));
+    CHECK(r.cached.digital_mask==(key_bit(63)|key_bit(0)));
+    r.travel[63]=2000;r.travel[0]=1900;r.frame.stock_pressed=key_bit(0)|key_bit(63);
+    CHECK(tick(&r));CHECK(r.actual.lt>0 && r.actual.buttons==3 && r.actual.dpad==1);
+    r.travel[0]=(uint16_t)(r.maximum[0]+1);
+    CHECK(!tick(&r));CHECK(r.cached.needs_release);
+    r.travel[0]=0;r.travel[63]=0;r.frame.stock_pressed=key_bit(0);
+    CHECK(tick(&r));CHECK(r.cached.needs_release);
+    release(&r);
+
+    gp_physical_config_empty(&r.config);r.config.revision=7;r.config.mode=GP_CONTROLLER_ONLY;
+    r.config.button[GP_X]=0;r.config.dpad[GP_LEFT]=63;
+    release(&r);CHECK(!r.cached.analog_mask);
+    r.maximum[0]=0;CHECK(!tick(&r));CHECK(r.cached.needs_release);
+    r.maximum[0]=4000;r.frame.stock_pressed=key_bit(63);
+    CHECK(tick(&r));CHECK(r.cached.needs_release);
+    release(&r);
+    r.frame.stock_pressed=key_bit(63);CHECK(tick(&r));CHECK(!r.actual.lt && r.actual.dpad==4);
+    r.frame.stock_pressed_valid=false;CHECK(!tick(&r));CHECK(r.cached.needs_release);
+}
+
 int main(void) {
     exhaustive_quantization();randomized_frames();revision_calibration_and_addresses();malformed_configs_and_frames();watchdog_wraparound();
-    printf("Cached physical evaluator: %u checks / %u differential frames passed; context %zu -> %zu bytes (+%zu); no hardware accessed.\n",checks,frames,sizeof(struct original_context),sizeof(struct gp_physical_context),sizeof(struct gp_physical_context)-sizeof(struct original_context));
+    mixed_and_digital_only_masks();stick_fast_paths();
+    printf("Cached physical evaluator: %u checks / %u differential frames and %u stick vectors passed; context %zu -> %zu bytes (+%zu); no hardware accessed.\n",checks,frames,axis_vectors,sizeof(struct original_context),sizeof(struct gp_physical_context),sizeof(struct gp_physical_context)-sizeof(struct original_context));
     return 0;
 }

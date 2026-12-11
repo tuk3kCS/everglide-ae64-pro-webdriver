@@ -38,10 +38,10 @@ static bool copy_analog(const struct gp_physical_analog_key *source,
     return true;
 }
 static bool make_core(const struct gp_physical_config *source,const uint16_t *maximum,
-                       struct gp_config *target,uint64_t *bound,uint64_t *digital) {
+                       struct gp_config *target,uint64_t *analog,uint64_t *digital) {
     if (!source) return false;
     gp_config_empty(target);target->revision=source->revision;target->mode=source->mode;
-    *bound=0;*digital=0;
+    *analog=0;*digital=0;
     for (unsigned s=0;s<2;++s) {
         target->stick[s].radial_deadzone=source->stick[s].radial_deadzone;
         target->stick[s].circular=source->stick[s].circular;
@@ -49,10 +49,10 @@ static bool make_core(const struct gp_physical_config *source,const uint16_t *ma
         struct gp_axis *to[2]={&target->stick[s].x,&target->stick[s].y};
         for (unsigned a=0;a<2;++a) {
             to[a]->opposition=from[a]->opposition;
-            if (!copy_analog(&from[a]->negative,maximum,&to[a]->negative,bound) ||
-                !copy_analog(&from[a]->positive,maximum,&to[a]->positive,bound)) return false;
+            if (!copy_analog(&from[a]->negative,maximum,&to[a]->negative,analog) ||
+                !copy_analog(&from[a]->positive,maximum,&to[a]->positive,analog)) return false;
         }
-        if (!copy_analog(&source->trigger[s],maximum,&target->trigger[s],bound)) return false;
+        if (!copy_analog(&source->trigger[s],maximum,&target->trigger[s],analog)) return false;
     }
     for (unsigned i=0;i<GP_BUTTON_COUNT;++i) {
         if (!key_valid(source->button[i])) return false;
@@ -62,8 +62,8 @@ static bool make_core(const struct gp_physical_config *source,const uint16_t *ma
         if (!key_valid(source->dpad[i])) return false;
         *digital |= bit(source->dpad[i]);
     }
-    *bound |= *digital;
-    for (unsigned key=0;key<GP_KEY_COUNT;++key) if (*bound & bit((uint8_t)key))
+    /* Analog maxima were already checked while normalizing endpoints. */
+    for (unsigned key=0;key<GP_KEY_COUNT;++key) if (*digital & bit((uint8_t)key))
         if (!maximum || maximum[key]<GP_PHYSICAL_MIN_STROKE_UM ||
             maximum[key]>GP_PHYSICAL_MAX_STROKE_UM) return false;
     /* Core digital bindings remain GP_NONE: pressed/RT events are applied later. */
@@ -74,8 +74,8 @@ bool gp_physical_config_valid(const struct gp_physical_config *config,const uint
     return make_core(config,maximum,&core,&bound,&digital);
 }
 uint64_t gp_physical_bound_keys(const struct gp_physical_config *config,const uint16_t *maximum) {
-    struct gp_config core;uint64_t bound,digital;
-    return make_core(config,maximum,&core,&bound,&digital) ? bound : 0;
+    struct gp_config core;uint64_t analog,digital;
+    return make_core(config,maximum,&core,&analog,&digital) ? analog|digital : 0;
 }
 uint64_t gp_physical_keyboard_suppression(const struct gp_physical_config *config,const uint16_t *maximum) {
     return config && config->mode==GP_CONTROLLER_ONLY ? gp_physical_bound_keys(config,maximum) : 0;
@@ -86,7 +86,7 @@ void gp_physical_reset(struct gp_physical_context *context) {
 }
 static bool calibration_changed(const struct gp_physical_context *context,
                                  uint64_t bound,const uint16_t *maximum) {
-    if (context->bound_mask!=bound)return true;
+    if ((context->analog_mask|context->digital_mask)!=bound)return true;
     for (unsigned key=0;key<GP_KEY_COUNT;++key)
         if ((bound&bit((uint8_t)key)) && context->max_travel_um[key]!=maximum[key])return true;
     return false;
@@ -122,17 +122,19 @@ bool gp_physical_update(struct gp_physical_context *context,
     neutral(output);
     if (!context)return false;
     context->rearmed_on_frame=false;
-    struct gp_config core;uint64_t bound,digital;
-    if (!frame || !make_core(config,frame->max_travel_um,&core,&bound,&digital)) {
+    struct gp_config core;uint64_t analog,digital;
+    if (!frame || !make_core(config,frame->max_travel_um,&core,&analog,&digital)) {
         gp_physical_reset(context);return false;
     }
+    const uint64_t bound=analog|digital;
     if (!context->configured || context->revision!=config->revision || context->mode!=config->mode ||
         calibration_changed(context,bound,frame->max_travel_um)) {
         gp_physical_reset(context);context->configured=true;context->revision=config->revision;
-        context->mode=config->mode;context->bound_mask=bound;
+        context->mode=config->mode;
         for (unsigned key=0;key<GP_KEY_COUNT;++key)
             if (bound&bit((uint8_t)key))context->max_travel_um[key]=frame->max_travel_um[key];
     }
+    context->analog_mask=analog;context->digital_mask=digital;
     if (config->mode==GP_OFF) {
         context->last_frame_ms=frame->now_ms;context->has_frame=true;
         context->needs_release=true;neutral(&context->report);gp_reset(&context->analog);return true;
@@ -177,7 +179,7 @@ static uint8_t take_key(uint64_t *mask) {
 }
 static bool cached_maximum_changed(const struct gp_physical_context *context,
                                     const uint16_t *maximum) {
-    uint64_t pending=context->bound_mask;
+    uint64_t pending=context->analog_mask|context->digital_mask;
     if (!maximum)return pending!=0;
     while (pending) {
         uint8_t key=take_key(&pending);
@@ -185,18 +187,17 @@ static bool cached_maximum_changed(const struct gp_physical_context *context,
     }
     return false;
 }
-static bool prepare_cache(struct gp_physical_context *context,
-                           const struct gp_physical_config *config,
-                           const uint16_t *maximum) {
-    if (context->configured && context->validated_config_identity==(uintptr_t)config &&
-        context->revision==config->revision && context->mode==config->mode &&
-        !cached_maximum_changed(context,maximum))return true;
-    struct gp_config core;uint64_t bound,digital;
-    if (!make_core(config,maximum,&core,&bound,&digital))return false;
+/* A full core is needed only when a configuration or its calibration changes. */
+__attribute__((noinline)) static bool rebuild_cache(struct gp_physical_context *context,
+                                                    const struct gp_physical_config *config,
+                                                    const uint16_t *maximum) {
+    struct gp_config core;uint64_t analog,digital;
+    if (!make_core(config,maximum,&core,&analog,&digital))return false;
+    const uint64_t bound=analog|digital;
     if (!context->configured || context->revision!=config->revision ||
         context->mode!=config->mode || calibration_changed(context,bound,maximum)) {
         gp_physical_reset(context);context->configured=true;
-        context->revision=config->revision;context->mode=config->mode;context->bound_mask=bound;
+        context->revision=config->revision;context->mode=config->mode;
         uint64_t pending=bound;
         while (pending) { uint8_t key=take_key(&pending);context->max_travel_um[key]=maximum[key]; }
     }
@@ -210,7 +211,16 @@ static bool prepare_cache(struct gp_physical_context *context,
         context->analog_start[s*5u+4]=core.trigger[s].start;
         context->analog_end[s*5u+4]=core.trigger[s].end;
     }
-    context->digital_mask=digital;context->validated_config_identity=(uintptr_t)config;return true;
+    context->analog_mask=analog;context->digital_mask=digital;
+    context->validated_config_identity=(uintptr_t)config;return true;
+}
+static bool prepare_cache(struct gp_physical_context *context,
+                          const struct gp_physical_config *config,
+                          const uint16_t *maximum) {
+    if (context->configured && context->validated_config_identity==(uintptr_t)config &&
+        context->revision==config->revision && context->mode==config->mode &&
+        !cached_maximum_changed(context,maximum))return true;
+    return rebuild_cache(context,config,maximum);
 }
 static uint16_t cached_level(const struct gp_physical_context *context,
                               const struct gp_physical_analog_key *binding,
@@ -284,19 +294,27 @@ bool gp_physical_update_cached(struct gp_physical_context *context,
         context->last_frame_ms=frame->now_ms;context->has_frame=true;
         context->needs_release=true;neutral(&context->report);gp_reset(&context->analog);return true;
     }
-    uint64_t bound=context->bound_mask,digital=context->digital_mask;
+    const uint64_t analog=context->analog_mask,digital=context->digital_mask,bound=analog|digital;
     if ((bound && !frame->travel_um) || (bound&~frame->valid_mask) ||
         (digital && !frame->stock_pressed_valid)) {
         gp_physical_reset(context);return false;
     }
-    /* Only mapped entries can be read by the validated evaluator. */
-    uint16_t normalized[GP_KEY_COUNT];uint64_t pending=bound;
+    /* Analog and digital bindings may overlap. Validate every bound
+     * key, but normalize an analog key only once regardless of aliases. */
+    uint16_t normalized[GP_KEY_COUNT];
+    uint64_t pending=analog;
+    while (pending) {
+        uint8_t key=take_key(&pending);
+        uint16_t travel=frame->travel_um[key],maximum=frame->max_travel_um[key];
+        if (travel>maximum) { gp_physical_reset(context);return false; }
+        normalized[key]=normalize(travel,maximum);
+    }
+    pending=digital&~analog;
     while (pending) {
         uint8_t key=take_key(&pending);
         if (frame->travel_um[key]>frame->max_travel_um[key]) {
             gp_physical_reset(context);return false;
         }
-        normalized[key]=normalize(frame->travel_um[key],frame->max_travel_um[key]);
     }
     context->last_frame_ms=frame->now_ms;context->has_frame=true;
     if (context->needs_release) {
@@ -307,7 +325,9 @@ bool gp_physical_update_cached(struct gp_physical_context *context,
         neutral(&context->report);return true;
     }
     cached_analog_update(context,config,normalized,frame->now_ms,output);
-    digital_report(config,frame->stock_pressed,output);context->report=*output;return true;
+    const uint64_t pressed=digital&frame->stock_pressed;
+    if (pressed)digital_report(config,pressed,output);
+    context->report=*output;return true;
 }
 bool gp_physical_watchdog(struct gp_physical_context *context,uint32_t now,uint32_t age,
                           struct gp_report *output) {

@@ -5,8 +5,13 @@
 #undef test_stock_ram
 #undef main
 #include "stock_runtime_abi.h"
-static uint64_t ram_accesses;
-void *test_stock_ram(uintptr_t address) { ram_accesses++;return performance_stock_ram(address); }
+static uint64_t ram_accesses,maxima_reads;
+void *test_stock_ram(uintptr_t address) {
+    ram_accesses++;
+    if(address>=PERFORMANCE_BASE+STOCK_PERFORMANCE_MAXIMUM&&address<PERFORMANCE_BASE+6u*STOCK_PERFORMANCE_ROW_STRIDE&&
+       (address-PERFORMANCE_BASE)%STOCK_PERFORMANCE_COLUMN_STRIDE==STOCK_PERFORMANCE_MAXIMUM)maxima_reads++;
+    return performance_stock_ram(address);
+}
 static uint32_t word(unsigned address) { uint32_t value;memcpy(&value,ram+address,4);return value; }
 static void put32(unsigned address,uint32_t value) { memcpy(ram+address,&value,4); }
 static bool neutral(void) {
@@ -85,6 +90,39 @@ static void watchdog_rejects_stale_frame(void) {
     key(15,0,false);board_scan_hook();CHECK(neutral());
     key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
 }
+static void change_mapping_during_evaluation(void) {
+    evaluation_model=NULL;
+    uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof wire);
+    wire[5]=GP_MIXED;wire[16]=63;
+    CHECK(board_test_install(wire));
+}
+static void mapping_change_rejects_old_evaluation(void) {
+    fixture();event_callback(0,7);board_scan_hook();board_scan_hook();
+    key(15,3500,true);key(63,3500,true);board_scan_hook();
+    CHECK(board_test_report()->lt>0);
+    evaluation_model=change_mapping_during_evaluation;
+    board_scan_hook();CHECK(neutral());
+    board_scan_hook();CHECK(neutral()); /* New binding still held at install. */
+    key(63,0,false);board_scan_hook();CHECK(neutral());
+    key(63,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+    key(63,0,false);board_scan_hook();CHECK(neutral()); /* Old binding still down. */
+}
+
+static void vendor_maxima_reads_are_scoped(void) {
+    fixture();event_callback(0,7);
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    uint64_t before=maxima_reads;
+    memset(q,0,64);q[0]=1;q[1]=2;board_dispatch_hook();
+    memset(q,0,64);q[0]=0x10;q[1]=0x20;q[2]=1;memcpy(q+4,"AGP1",4);board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_OK);
+    q[1]=0x23;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT);
+    memset(q,0,64);q[0]=0x10;q[1]=0x30;q[2]=1;memcpy(q+4,"FNR1",4);q[9]=2;board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_OK);
+    CHECK(maxima_reads==before);
+    q[1]=0x23;q[9]=16;memcpy(q+4,"AGP1",4);board_dispatch_hook();
+    CHECK(maxima_reads==before+GP_KEY_COUNT&&last_reply[8]==GP_VENDOR_CONFLICT);
+}
+
 static void all_sparse_record_addresses(void) {
     fixture();event_callback(0,7);
     uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof wire);wire[5]=GP_MIXED;
@@ -255,6 +293,7 @@ static void scan_rate_observations(void) {
 }
 int main(void) {
     quiet_scans();stock_fn_transitions();reset_during_evaluation();watchdog_rejects_stale_frame();
+    mapping_change_rejects_old_evaluation();vendor_maxima_reads_are_scoped();
     all_sparse_record_addresses();partial_scan_keeps_release_guard();armed_partial_pass_preserves_digital_edges();calibration_faults_require_full_release();
     scan_rate_observations();
     printf("PASS: %u scan-policy and scan-rate checks; native invocation counts, partial scans, all controller modes, wrapping and reboot snapshots; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);

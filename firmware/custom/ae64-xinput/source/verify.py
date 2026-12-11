@@ -49,7 +49,7 @@ const flasher = require(script);
     for (const file of [candidate, retiredV013, archivedV013b]) {
         await assert.rejects(flasher.prepare(fs.readFileSync(file)), /not approved/);
     }
-    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.5.candidate'), /not approved/);
+    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.6.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
@@ -124,8 +124,17 @@ const flasher = require(script);
         table=stock_payload[0x1a734+row*42:0x1a734+(row+1)*42]
         actual=[col for col in range(21) if table[col*2+1]]
         check(actual==columns,'Pinned physical matrix row '+str(row))
-    matrix_at=symbols['matrix_columns']['address']-m.BASE
-    check(payload[matrix_at:matrix_at+70]==b''.join(bytes(row+[0]*(14-len(row))) for row in expected_columns),'Linked sparse matrix columns')
+    slots=[row*21+column for row,columns in enumerate(expected_columns,1) for column in columns]
+    inverse=bytearray(126)
+    for key,slot in enumerate(slots,1):inverse[slot]=key
+    for name,expected in (
+        ('physical_record_keys',bytes(inverse)),
+        ('physical_record_offsets',struct.pack('<64H',*(slot*0x48 for slot in slots))),
+        ('physical_performance_offsets',struct.pack('<64H',*(slot*10 for slot in slots))),
+    ):
+        at=symbols[name]['address']-m.BASE
+        check(symbols[name]['bytes']==len(expected) and payload[at:at+len(expected)]==expected,
+              'Linked factory physical layout '+name)
     for name,save,cont in [('stock_dispatch_original',0x80024c0e,0x8002e77a),('stock_ep0_original',0x80024bde,0x80030756),('stock_fn_load_original',0x80024bf4,0x8002be62),('stock_fn_save_original',0x80024c0e,0x8002bf9e),('stock_keyboard_release_original',0x80024c0e,0x8002584e),('stock_advanced_key_original',0x80024c0e,0x80026b2c),('stock_keyboard_reset_original',0x80024c0e,0x8002593c)]:
         at=symbols[name]['address']-m.BASE
         check(decode_jal(at)==(save,5),'Trampoline save helper '+name)
@@ -156,6 +165,12 @@ const flasher = require(script);
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
+    runtime_test=work/('runtime-memory'+suffix)
+    subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-Os','-Wall','-Wextra','-Werror','-fno-builtin',
+                    '-Dmemcpy=ae64_runtime_memcpy','-Dmemset=ae64_runtime_memset','-Dmemmove=ae64_runtime_memmove',
+                    str(root/'board/runtime.c'),str(root/'board/test_runtime_memory.c'),'-o',str(runtime_test)],check=True)
+    fn_tests['runtime-memory']=subprocess.check_output(run_test(runtime_test),text=True).strip()
+    print(fn_tests['runtime-memory'])
     rgb565_test=work/('rgb565'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),str(root/'board/test_rgb565.c'),'-o',str(rgb565_test)],check=True)
     fn_tests['rgb565']=subprocess.check_output(run_test(rgb565_test),text=True).strip();print(fn_tests['rgb565'])
@@ -185,7 +200,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.5 candidate is excluded from the release flow and direct file checks outside localhost.',
+                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.6 candidate is excluded from the release flow and direct file checks outside localhost.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

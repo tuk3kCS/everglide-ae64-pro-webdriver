@@ -42,7 +42,7 @@ function scanRateContext() {
   const transport = state.transport?.connected && !state.bootloaderConnected ? state.transport : null;
   const info = transport ? state.hardware.info : null;
   const build = info?.basePerformanceFirmware || info?.customFirmware || null;
-  const supported = Boolean(info?.basePerformanceFirmware) || info?.customFirmware === "0.14.5.0";
+  const supported = Boolean(info?.basePerformanceFirmware) || ["0.14.5.0", "0.14.6.0"].includes(info?.customFirmware);
   const visible = state.page === "diagnostics" && !document.hidden &&
     !document.querySelector("#workspace")?.classList.contains("hidden");
   const blocked = visible && (toolOperationBusy() || state.calibrationActive || state.calibrationBusy ||

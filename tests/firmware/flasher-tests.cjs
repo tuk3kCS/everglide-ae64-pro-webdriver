@@ -139,6 +139,7 @@ async function main() {
   const diagnostics = [
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
     ["custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate", [0, 14, 5, 0]],
+    ["custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate", [0, 14, 6, 0]],
   ];
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");

@@ -75,6 +75,8 @@ def direct_stack_frames(elf,sections,symbols):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--zig',required=True,type=Path);p.add_argument('--stock',required=True,type=Path);p.add_argument('--out',required=True,type=Path)
+    p.add_argument('--evaluator-opt',choices=('Os','O2','O3'),default='O2',
+                   help='Optimization level for the physical evaluator translation unit only')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
@@ -86,7 +88,8 @@ def main():
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
-        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax','-Os','-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        optimization='-'+a.evaluator_opt if source.name=='ae64_gamepad_physical.c' else '-Os'
+        command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
     command=[zig,'build-exe','-target','riscv32-freestanding-none','-mcpu','generic_rv32+m+a+c','-O','ReleaseSmall','-fno-strip','-fentry=board_usb_initialize','--gc-sections','-T',str(root/'board/memory.ld'),'-femit-bin='+str(elf),*[str(x) for x in objects]]
     subprocess.run(command,check=True);commands.append(command)
@@ -169,8 +172,8 @@ def main():
     if max(frames.values())>MAX_DIRECT_FRAME:raise ValueError('Direct stack frame budget exceeded')
     if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.5.0','release_name':'v0.14.5-Tung-beo','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    binary=out/'AE64-Pro-v0.14.6-Tung-beo-execution.candidate';binary.write_bytes(header+payload)
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.6.0','release_name':'v0.14.6-Tung-beo','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]

@@ -65,6 +65,32 @@ static void aliases_and_context(void) {
     board_key_context(rec(29));board_keyboard_release_hook(4,8);CHECK(!any_usage(4));
     wasd_wire[5]=GP_OFF;CHECK(board_test_install(wasd_wire));board_key_process_hook();CHECK(any_usage(4));
 }
+static void every_record_byte(void) {
+    input_setup();
+    wasd_wire[5]=GP_OFF;
+    CHECK(board_test_install(wasd_wire));
+    unsigned owners[6*21]={0};
+    const uintptr_t base=0x82bb8;
+    for(unsigned key_id=0;key_id<64;key_id++)owners[(rec(key_id)-base)/0x48u]=key_id+1u;
+    for(unsigned slot=0;slot<6u*21u;slot++)for(unsigned byte=0;byte<0x48u;byte++) {
+        const uintptr_t address=base+slot*0x48u+byte;
+        const unsigned owner=(!byte&&owners[slot])?owners[slot]:240u;
+        board_key_context(address);
+        board_keyboard_press_hook(4,240);
+        CHECK(ledger[4][owner]);
+        board_keyboard_release_hook(4,240);
+        CHECK(!ledger[4][owner]);
+    }
+    const uintptr_t out_of_range[]={0,base-1,base+6u*21u*0x48u,UINTPTR_MAX};
+    for(unsigned i=0;i<sizeof(out_of_range)/sizeof(out_of_range[0]);i++) {
+        board_key_context(out_of_range[i]);
+        board_keyboard_press_hook(4,240);
+        CHECK(ledger[4][240]);
+        board_keyboard_release_hook(4,240);
+        CHECK(!ledger[4][240]);
+    }
+    CHECK(appends==6u*21u*0x48u+4u);
+}
 static unsigned fn_key,fn_action,fn_event;
 static uint32_t resolved;
 static void native_fn_event(void) {
@@ -120,6 +146,11 @@ static void fn_momentary(void) {
     fn_edge(17,0xf102,1,true);fn_edge(18,0xf102,1,true);
     fn_edge(17,4,11,false);CHECK(ram[0x82b9d]==2);
     fn_edge(18,4,11,false);CHECK(!ram[0x82b9d]);
+    fn_edge(17,0xf102,1,true);fn_edge(63,0xf103,1,true);
+    CHECK(ram[0x82b9d]==3);
+    fn_edge(18,0xf100,1,true);CHECK(resolved==0xf100&&!ram[0x82b9d]&&!(ram[0x8d2d0]&0x20));
+    fn_edge(17,4,11,false);CHECK(resolved==4&&!ram[0x82b9d]);
+    fn_edge(63,4,11,false);CHECK(resolved==4&&!ram[0x82b9d]);
     fn_edge(29,0xf102,1,true);CHECK(resolved==0&&!(ram[0x8d2d0]&0x20));
     fn_edge(17,0xf102,1,true);key(17,0,false);process_model=NULL;board_key_process_hook();
     CHECK(!ram[0x82b9d]&&!(ram[0x8d2d0]&0x20));
@@ -133,6 +164,7 @@ int main(void) {
 #else
     spam();aliases_and_context();sparse_matrix();fn_momentary();
 #endif
+    every_record_byte();
     input_setup();
     key(29,3000,true);board_scan_hook();
     uint8_t mixed[GP_WIRE_BYTES];memcpy(mixed,wasd_wire,sizeof(mixed));mixed[5]=GP_MIXED;
@@ -142,5 +174,5 @@ int main(void) {
     key(29,0,false);process_model=NULL;board_key_process_hook();
     key(29,3000,true);board_key_context(rec(29));board_keyboard_press_hook(4,8);
     CHECK(appends==before+1);
-    printf("PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, held-key rearm, scoped timed/direct contexts, Fn1-3 origins and immediate RGB deadline; %u checks.\n",checks);return 0;
+    printf("PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, held-key rearm, scoped timed/direct contexts, all 9,072 record bytes, Fn0-3 origins and immediate RGB deadline; %u checks.\n",checks);return 0;
 }

@@ -43,7 +43,7 @@ struct gp_physical_context {
     enum gp_mode mode;
     bool configured, needs_release, has_frame;
     bool rearmed_on_frame; /* current valid frame crossed the release guard */
-    uint64_t bound_mask;
+    uint64_t analog_mask;
     uint16_t max_travel_um[GP_KEY_COUNT];
     struct gp_report report;
     /* Cached evaluator only: 56 bytes on RV32, no duplicated core/curves. */

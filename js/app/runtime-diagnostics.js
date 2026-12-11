@@ -24,7 +24,7 @@ async function readRuntimeDiagnostics() {
       status.textContent = "Runtime diagnostics are unavailable on this firmware.";
       return;
     }
-    const watchdog = (basePerformance || info.customFirmware === "0.14.5.0") && !toolOperationBusy() ?
+    const watchdog = (basePerformance || ["0.14.5.0", "0.14.6.0"].includes(info.customFirmware)) && !toolOperationBusy() ?
       await window.AE64GamepadProtocol.readNativeWatchdog(connection, beforeSend).catch(() => null) : null;
     if (!isCurrent()) return;
     output.innerHTML = renderRuntimeSnapshot(result, watchdog);

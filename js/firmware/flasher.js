@@ -22,6 +22,12 @@
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
   const LOCAL_TEST_IMAGES = Object.freeze([{
+    id: "local-v0146-execution", kind: "development", name: "v0.14.6-Tung-beo",
+    releaseName: "v0.14.6-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.6.0",
+    file: "custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate", bytes: 156776,
+    sha256: "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
+    description: "Local hardware test for faster scan-loop evaluation. The 39-sector footprint and recovery are unverified on hardware.",
+  }, {
     id: "local-v0145-scan-rate", kind: "development", name: "v0.14.5-Tung-beo",
     releaseName: "v0.14.5-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.5.0",
     file: "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate", bytes: 154168,

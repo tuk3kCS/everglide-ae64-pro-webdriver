@@ -110,12 +110,34 @@ static int16_t signed_axis(int32_t value) {
 void gp_stick_axes_validated(int32_t x,int32_t y,uint16_t deadzone,bool circular,
                             int16_t *ox,int16_t *oy) {
     if (circular) {
-        uint32_t squared=(uint32_t)(x*x)+(uint32_t)(y*y),r=sqrt_floor(squared);
-        if (r*r<squared) ++r;
-        if (r<=deadzone) { *ox=0;*oy=0;return; }
-        uint32_t clamped=r>GP_TRAVEL_MAX ? GP_TRAVEL_MAX : r;
-        uint32_t scaled=(clamped-deadzone)*GP_TRAVEL_MAX/(GP_TRAVEL_MAX-deadzone);
-        x=x*(int32_t)scaled/(int32_t)r; y=y*(int32_t)scaled/(int32_t)r;
+        if (!x && !y) { *ox=0;*oy=0;return; }
+        if (!x || !y) {
+            if (deadzone) {
+                int32_t axis=x?x:y;
+                uint32_t magnitude=(uint32_t)(axis<0?-axis:axis);
+                /* On one axis the ceiling root is exact, and the final
+                 * projection is just the scaled magnitude and original sign. */
+                int32_t scaled=magnitude<=deadzone ? 0 :
+                    (int32_t)((magnitude-deadzone)*GP_TRAVEL_MAX/(GP_TRAVEL_MAX-deadzone));
+                int16_t output=signed_axis(axis<0?-scaled:scaled);
+                *ox=x?output:0;*oy=y?output:0;return;
+            }
+        } else {
+            uint32_t squared=(uint32_t)(x*x)+(uint32_t)(y*y);
+            /* ceil(sqrt(squared)) <= deadzone iff squared <= deadzone^2. */
+            if (deadzone && squared<=(uint32_t)deadzone*deadzone) {
+                *ox=0;*oy=0;return;
+            }
+            if (deadzone || squared>GP_TRAVEL_MAX*GP_TRAVEL_MAX) {
+                uint32_t r=sqrt_floor(squared);
+                if (r*r<squared) ++r;
+                /* At or beyond the physical circle the original clamp made
+                 * numerator and denominator share the same factor. */
+                uint32_t scaled=r>=GP_TRAVEL_MAX ? GP_TRAVEL_MAX :
+                    (r-deadzone)*GP_TRAVEL_MAX/(GP_TRAVEL_MAX-deadzone);
+                x=x*(int32_t)scaled/(int32_t)r; y=y*(int32_t)scaled/(int32_t)r;
+            }
+        }
     }
     *ox=signed_axis(x); *oy=signed_axis(y);
 }
