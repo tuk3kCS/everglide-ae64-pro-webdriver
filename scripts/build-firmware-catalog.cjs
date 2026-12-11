@@ -8,16 +8,17 @@ const retiredImages = new Set([
   "AE64-Pro-v0.13-reliability.bin",
   "AE64-Pro-v0.14-Tung-beo.bin",
   "AE64-Pro-v0.14.1-Tung-beo.bin",
+  "AE64-Pro-v0.14.2-Tung-beo.bin",
 ]);
 const releaseDetails = {
-  "AE64-Pro-v0.14.2-Tung-beo.bin": {
-    name: "v0.14.2-Tung-beo",
-    version: "0.14.2",
-    customFirmware: "0.14.2.0",
-    sha256: "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964",
-    date: "2026-12-10",
-    description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
-    changelog: ["Held Last Override SOCD keys keep their output when an Fn layer is released.", "Last Override SOCD restores the earlier direction when the winning key is released and its partner is still held.", "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
+  "AE64-Pro-v0.14.7-Tung-beo.bin": {
+    name: "v0.14.7-Tung-beo",
+    version: "0.14.7",
+    customFirmware: "0.14.7.0",
+    sha256: "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+    date: "2026-12-11",
+    description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This build reduces native scan and keyboard processing work while preserving held keys across Fn changes, Rapid Trigger and SOCD behavior. Physical timing and recovery are unverified.",
+    changelog: ["Reduced native Hall scan and keyboard processing work.", "Preserved held keys and SOCD ownership across all three Fn layers.", "Added live native scan-loop monitoring and read-only runtime diagnostics."],
   },
 };
 function list(dir) {

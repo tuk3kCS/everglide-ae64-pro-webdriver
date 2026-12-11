@@ -39,25 +39,32 @@ def main():
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const [script, stock, baseline, candidate, retiredV013, release, archivedV013b] = process.argv.slice(1);
+const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142] = process.argv.slice(1);
 const flasher = require(script);
 (async () => {
     for (const file of [stock, baseline, release]) {
         const prepared = await flasher.prepare(fs.readFileSync(file));
         assert.equal(prepared.info.boardId, flasher.BOARD);
     }
-    for (const file of [candidate, retiredV013, archivedV013b]) {
+    const image = fs.readFileSync(candidate);
+    if (image.equals(fs.readFileSync(release))) {
+        assert.equal((await flasher.prepare(image)).entry.customFirmware, '0.14.7.0');
+    } else {
+        await assert.rejects(flasher.prepare(image), /not approved/);
+    }
+    for (const file of [retiredV013, archivedV013b, retiredV0142]) {
         await assert.rejects(flasher.prepare(fs.readFileSync(file)), /not approved/);
     }
-    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.7.candidate'), /not approved/);
+    await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
                     str(baseline),str(a.image or out/manifest['image']),
                     str(firmware_dir/'AE64-Pro-v0.13-reliability.bin'),
-                    str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin'),
-                    str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate')],check=True)
+                    str(firmware_dir/'AE64-Pro-v0.14.7-Tung-beo.bin'),
+                    str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate'),
+                    str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin')],check=True)
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
@@ -200,7 +207,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.7 candidate is excluded from the release flow and direct file checks outside localhost.',
+                    web_driver_image_gate='Factory and approved releases pass. Only the exact promoted v0.14.7 bytes pass the public custom release gate among the v0.14 development images checked.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

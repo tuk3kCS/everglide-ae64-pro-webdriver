@@ -31,7 +31,7 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-**v0.14.2-Tung-beo** preserves existing Last Override SOCD input across Fn layer changes. Releasing the winning key restores its still-held partner. The public selector includes v0.14.2, v0.12, v0.10 and the bundled factory images.
+**v0.14.7-Tung-beo** reduces native Hall scanner and keyboard-processing work while preserving held Fn and SOCD behavior. The public selector includes v0.14.7, v0.12, v0.10 and the bundled factory images. On localhost, Development builds lists v0.1.0.0 base performance. [v0.14.7 build and offline measurements](../docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
 
 **v0.1.0.0-base-performance** adds read-only measurement to the factory application. It is available for a manually confirmed test on localhost. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
 

@@ -88,41 +88,19 @@ async function main() {
   rejected.prepared.entry.kind = "development";
   await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /not approved/);
   equal(unapproved.sent.length, 0);await rejected.t.close();
-  const candidates = [
-    { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), version: [0, 13, 1, 0] },
-    { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate"), version: [0, 13, 2, 0] },
-  ];
-  for (const { file, version } of candidates) {
-    if (!fs.existsSync(file)) continue;
-    const image = fs.readFileSync(file);
-    assert.throws(() => F.inspect(image), /not approved/);checks++;
-    const modified = Uint8Array.from(image);
-    modified[modified.length - 1] ^= 1;
-    new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(4096)), true);
-    await assert.rejects(F.prepareTest(modified, path.basename(file)), /not approved/);checks++;
-    await assert.rejects(F.prepare(modified), /not approved/);checks++;
-    const candidate = await F.prepareTest(image, path.basename(file));
-    const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
-    candidateKeyboard.customVersion = version;
-    const result = await testRun.update.run(candidate, testRun.t);
-    equal(result.info.customFirmware, version.join("."));
-    equal(Buffer.concat(candidateKeyboard.chunks), image);
-    await result.transport.close();
-  }
-  const previousCandidates = candidates.slice(0, 2);
-  if (previousCandidates.every(({ file }) => fs.existsSync(file))) {
-    const [original, startup] = previousCandidates.map(({ file }) => fs.readFileSync(file));
-    const prepared = await F.prepareTest(original, "original.candidate");
-    prepared.bytes = startup;
-    const changed = new Keyboard(), attempt = await updater(changed);
-    await assert.rejects(attempt.update.run(prepared, attempt.t), /changed after validation/);
-    equal(changed.sent.length, 0);
-    await attempt.t.close();
-  }
+  const promoted = catalog.firmwares.find((entry) => entry.version === "0.14.7");
+  const published = readImage(promoted);
+  const archived = readImage({ file: "custom/ae64-xinput/v0.14.7/AE64-Pro-v0.14.7-Tung-beo-native-keyboard.candidate" });
+  equal(published, archived);
+  await assert.rejects(F.prepareTest(archived, "v0.14.7.candidate"), /not approved/);checks++;
+  const changed = await updater(new Keyboard());
+  changed.prepared = await F.prepare(published, promoted);
+  changed.prepared.bytes = readImage(stockRelease);
+  await assert.rejects(changed.update.run(changed.prepared, changed.t), /changed after validation/);checks++;
+  equal(changed.t.device.sent.length, 0);
+  await changed.t.close();
   const markerPrefix = Buffer.from("4145363401", "hex");
-  const renamed = Uint8Array.from(readImage(catalog.firmwares.find((entry) => entry.version === "0.14.2")));
+  const renamed = Uint8Array.from(published);
   for (let i = 0; i <= renamed.length - markerPrefix.length; ++i) {
     if (markerPrefix.every((byte, offset) => renamed[i + offset] === byte)) renamed[i] ^= 1;
   }
@@ -138,14 +116,16 @@ async function main() {
   const previousLocation = globalThis.location;
   const diagnostics = [
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
-    ["custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate", [0, 14, 5, 0]],
-    ["custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate", [0, 14, 6, 0]],
-    ["custom/ae64-xinput/v0.14.7/AE64-Pro-v0.14.7-Tung-beo-native-keyboard.candidate", [0, 14, 7, 0]],
   ];
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     for (const file of [
       "AE64-Pro-v0.13-reliability.bin",
+      "AE64-Pro-v0.14.2-Tung-beo.bin",
+      "custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate",
+      "custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate",
+      "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate",
+      "custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate",
       "custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate",
       "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate",
     ]) {
@@ -205,10 +185,10 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.2"]);
-  const hotfixRelease = releases.find((entry) => entry.version === "0.14.2");
-  equal(hotfixRelease.name, "v0.14.2-Tung-beo");
-  equal(hotfixRelease.customFirmware, "0.14.2.0");
+  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.7"]);
+  const hotfixRelease = releases.find((entry) => entry.version === "0.14.7");
+  equal(hotfixRelease.name, "v0.14.7-Tung-beo");
+  equal(hotfixRelease.customFirmware, "0.14.7.0");
   for (const release of releases) {
     const image = fs.readFileSync(path.join(root, "firmware", release.file));
     const keyboard = new Keyboard(), flash = await updater(keyboard);

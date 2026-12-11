@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-**v0.12 RGB Memory Optimization is the current custom release.** The [firmware directory](firmware/README.md) also contains five factory releases and the v0.10 and v0.11 Stage C rollback images. v0.12 stores Fn colors in RGB565 and keeps Main colors in RGB888. The [v0.12 project state](docs/firmware-research/PROJECT_STATE_V012.md) summarizes the verified flash map, bootloader and serial findings, and archived diagnostic builds.
+**v0.14.7-Tung-beo is the current custom release.** It reduces native scanner and keyboard processing work and preserves held keys through Fn transitions. The Firmware selector also offers v0.12, v0.10 and five factory releases. [Firmware library](firmware/README.md) · [v0.14.7 offline verification](docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.

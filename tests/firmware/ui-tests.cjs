@@ -50,7 +50,8 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /Development builds|v0\.11/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.2"]);
+  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.7"]);
+  assert.match(releases.find((entry) => entry.version === "0.14.7").description, /chiều con vợ tùng không cằn nhằn/);
   for (const entry of releases) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), entry.id);
@@ -111,8 +112,9 @@ async function main() {
   const localMarkup = vm.runInContext("firmwarePage()", context);
   assert.match(localMarkup, /not approved/);
   assert.match(localMarkup, /id="reviewFirmware" disabled/);
-  const unreleased = Uint8Array.from(fs.readFileSync(path.join(root, "firmware", releases[0].file)));
-  const marker = Buffer.from([65, 69, 54, 52, 1, 0, 14, 2, 0]);
+  const current = releases.find((entry) => entry.version === "0.14.7");
+  const unreleased = Uint8Array.from(fs.readFileSync(path.join(root, "firmware", current.file)));
+  const marker = Buffer.from([65, 69, 54, 52, 1, 0, 14, 7, 0]);
   const versionOffset = Buffer.from(unreleased).indexOf(marker);
   assert.ok(versionOffset >= F.HEADER);
   unreleased[versionOffset + 7] = 3;
@@ -125,17 +127,15 @@ async function main() {
   await chooseLocal(localFile(bytes, "wrong.candidate"));
   assert.match(vm.runInContext("firmwarePage()", context), /not approved/);
   assert.equal(starts.length, 2);
-  const candidates = [
-    { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), releaseName: "v0.13.a" },
-    { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate"), releaseName: "v0.13.b" },
-  ];
-  for (const { file, releaseName } of candidates) {
-    if (!fs.existsSync(file)) continue;
+  const fileBeforeLocal = globalThis.location;
+  try {
+    globalThis.location = new URL("http://127.0.0.1:4173/");
+    const [base] = F.localTestFirmwares();
+    const file = path.join(root, "firmware", base.file);
+    const { releaseName } = base;
     const before = starts.length;
     await chooseLocal(localFile(fs.readFileSync(file), path.basename(file)));
-    assert.equal(vm.runInContext("firmwareView.selectedId", context), "local");
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), base.id);
     const testMarkup = vm.runInContext("firmwarePage()", context);
     assert.doesNotMatch(testMarkup, /id="reviewFirmware" disabled/);
     assert.ok(testMarkup.includes(`Hardware test for ${releaseName}</h3>`));
@@ -150,6 +150,9 @@ async function main() {
     assert.equal(starts.length, before + 1);
     assert.equal(starts.at(-1).entry.kind, "development");
     assert.equal(starts.at(-1).entry.releaseName, releaseName);
+  } finally {
+    if (fileBeforeLocal === undefined) delete globalThis.location;
+    else globalThis.location = fileBeforeLocal;
   }
   const gamepad = vm.runInContext("gamepadPage()", context);
   assert.ok(gamepad.includes("Hardware Solution") && gamepad.includes("Software Solution") && gamepad.includes("https://github.com/z750sasr/he-kb-analog-mapper"));
@@ -246,8 +249,9 @@ async function main() {
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
+    vm.runInContext("firmwareView.localTestImages.clear()", context);
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0147-keyboard", "local-v0146-execution", "local-v0145-scan-rate", "local-base-performance"]);
+    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-base-performance"]);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

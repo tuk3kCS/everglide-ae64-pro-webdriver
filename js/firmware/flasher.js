@@ -17,29 +17,11 @@
     [148480, "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4", "0.1.0.0", "0.12.0.0"],
     [149048, "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b", "0.1.0.0", "0.14.0.0"],
     [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
-    [150104, "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964", "0.1.0.0", "0.14.2.0"],
+    [156528, "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", "0.1.0.0", "0.14.7.0"],
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
   const LOCAL_TEST_IMAGES = Object.freeze([{
-    id: "local-v0147-keyboard", kind: "development", name: "v0.14.7-Tung-beo",
-    releaseName: "v0.14.7-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.7.0",
-    file: "custom/ae64-xinput/v0.14.7/AE64-Pro-v0.14.7-Tung-beo-native-keyboard.candidate", bytes: 156528,
-    sha256: "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
-    description: "Local keyboard execution test with an optimized factory scan address calculation. On-device timing, the 39-sector footprint, and recovery are unverified.",
-  }, {
-    id: "local-v0146-execution", kind: "development", name: "v0.14.6-Tung-beo",
-    releaseName: "v0.14.6-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.6.0",
-    file: "custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate", bytes: 156776,
-    sha256: "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
-    description: "Local hardware test for faster scan-loop evaluation. The 39-sector footprint and recovery are unverified on hardware.",
-  }, {
-    id: "local-v0145-scan-rate", kind: "development", name: "v0.14.5-Tung-beo",
-    releaseName: "v0.14.5-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.5.0",
-    file: "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate", bytes: 154168,
-    sha256: "abb3b125468ab8f13eeb69c2f5375e9cd7d3ef4664ffd48d10e19ad8efb7e265",
-    description: "Local hardware test for live scan-loop frequency and native keyboard watchdog diagnostics. Physical updater acceptance and recovery are unverified.",
-  }, {
     id: "local-base-performance", kind: "development", name: BASE_PERFORMANCE,
     releaseName: BASE_PERFORMANCE, appVersion: "0.1.0.0", basePerformanceFirmware: BASE_PERFORMANCE,
     file: "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", bytes: 120352,
@@ -49,18 +31,6 @@
   function localTestFirmwares() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname) ? LOCAL_TEST_IMAGES : [];
   }
-  // Archived builds remain available through the explicit local-file test flow.
-  const TEST_IMAGES = Object.freeze([{
-    kind: "development", name: "v0.13.a USB startup fallback", releaseName: "v0.13.a", bytes: 147248,
-    sha256: "c13569057cbce27944ec29daf310ab6d9d1b67c7fdbaaf1219d1a05b35a1c125",
-    appVersion: "0.1.0.0", customFirmware: "0.13.1.0",
-    description: "Manual hardware test of the one-time keyboard-only USB startup retry.",
-  }, {
-    kind: "development", name: "v0.13.b Reliability follow-up", releaseName: "v0.13.b", bytes: 147456,
-    sha256: "9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad",
-    appVersion: "0.1.0.0", customFirmware: "0.13.2.0",
-    description: "Manual hardware test for late Xbox endpoint recovery and USB diagnostics.",
-  }, ...LOCAL_TEST_IMAGES].map(Object.freeze));
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
     let c = i; for (let n = 0; n < 8; n++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); return c >>> 0;
@@ -92,10 +62,9 @@
     const offset = markerOffset(bytes, CUSTOM_MARKER);
     const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
     const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
-    const allowlist = manualTest ? TEST_IMAGES : RELEASE_IMAGES;
+    const allowlist = manualTest ? localTestFirmwares() : RELEASE_IMAGES;
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
-      entry.customFirmware === version && entry.basePerformanceFirmware === base &&
-      (!LOCAL_TEST_IMAGES.includes(entry) || localTestFirmwares().includes(entry)));
+      entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;
     if (manualTest) throw new Error("This development image is not approved for local testing.");
     if (base) throw new Error('This development image is not approved for a release update.');
