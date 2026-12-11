@@ -249,9 +249,10 @@ async function main() {
   for (const [entry, markup] of [["index.html", reloaded], ["legacy/index.html", html]]) {
     if (!markup.includes('id="heroConnect"') || !markup.includes('id="applyButton"'))
       throw new Error(`Required connect/apply controls are missing from ${entry}.`);
+    const scriptPaths = Array.from(markup.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g), (match) => match[1]);
     let previousScript = -1;
     for (const file of ["protocol.js", ...APP_FILES]) {
-      const position = markup.indexOf(`<script src="${file}"></script>`);
+      const position = scriptPaths.indexOf(file);
       if (position <= previousScript) throw new Error(`Application script order in ${entry} is invalid at ${file}.`);
       previousScript = position;
     }
