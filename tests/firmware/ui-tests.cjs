@@ -127,6 +127,8 @@ async function main() {
         path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), releaseName: "v0.13" },
     { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
         path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), releaseName: "v0.13.a" },
+    { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate"), releaseName: "v0.13.b" },
   ];
   for (const { file, releaseName } of candidates) {
     if (!fs.existsSync(file)) continue;

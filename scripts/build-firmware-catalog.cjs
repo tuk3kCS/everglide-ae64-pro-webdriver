@@ -41,6 +41,12 @@ function generate() {
   }).sort((a, b) => Number(b.experimental) - Number(a.experimental) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   // Development entries are informational. Only firmwares are packaged for flashing.
   const development = [{
+    id: "v0.13b-reliability",
+    customFirmware: "0.13.2.0",
+    name: "v0.13.b Reliability follow-up",
+    description: "Recovers the Xbox endpoint after a late USB PRIME clear and adds session traffic diagnostics. Verified offline.",
+    testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13.b-reliability.candidate. Review and confirm the manual test when the keyboard is connected.",
+  }, {
     id: "v0.13a-startup",
     customFirmware: "0.13.1.0",
     name: "v0.13.a USB startup fallback",
