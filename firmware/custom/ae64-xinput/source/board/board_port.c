@@ -23,7 +23,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 4u /* v0.14.4 */
+#define CUSTOM_PATCH 5u /* v0.14.5 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -74,8 +74,8 @@ struct board_state {
     _Alignas(64) uint8_t out[64];
     uint32_t last_submit,last_keyboard_refresh,physical_generation;
     uint32_t keyboard_idle_refreshes,keyboard_fast_refreshes,keyboard_deferred;
-    uint32_t min_task_sp;
-    uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2];
+    uint32_t min_task_sp, native_scan_invocations;
+    uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2],native_keyboard_timeouts[2];
     uint16_t max_scan_ms,max_schedule_ms;
     uint8_t keyboard_queue[2],keyboard_queue_peak[2];
     uintptr_t usb_base;
@@ -293,11 +293,28 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e && q[1]!=0x2f && q[1]!=0x36 && q[1]!=0x37)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+    if(q[1]==0x36) {
+        const uint32_t scans=state.native_scan_invocations, tick=stock_tick();
+        irq_unlock(saved);
+        r[9]=12;
+        p[1]=1; /* Native invocation count available; complete sweep unavailable. */
+        usb_put32(p+4,scans);
+        usb_put32(p+8,tick);
+        return true;
+    }
+    if(q[1]==0x37) {
+        r[9]=12;
+        p[1]=1; /* Software watchdog expiry, independent of hardware completion. */
+        usb_put32(p+4,state.native_keyboard_timeouts[0]);
+        usb_put32(p+8,state.native_keyboard_timeouts[1]);
+        irq_unlock(saved);
+        return true;
+    }
     if(q[1]==0x2f) {
         r[9]=54;
         p[1]=0xb7u|(state.min_task_sp?8u:0u);
@@ -1377,6 +1394,7 @@ static inline void observe_task_stack(void) {
 }
 
 void board_scan_hook(void) {
+    state.native_scan_invocations++;
     const uint32_t started=stock_tick();
     stock_scan();
     if(!state.initialized)return;
@@ -1400,6 +1418,17 @@ int board_keyboard_write(uint8_t bus,uint8_t endpoint,const uint8_t *bytes,uint3
         }
     }
     return status;
+}
+
+/* The two stock watchdog follow-ups are a jump to a return instruction.
+ * Preserve the elapsed value in a0. These hooks never change endpoint state. */
+uint32_t board_keyboard_boot_timeout(uint32_t elapsed) {
+    state.native_keyboard_timeouts[0]++;
+    return elapsed;
+}
+uint32_t board_keyboard_ep2_timeout(uint32_t elapsed) {
+    state.native_keyboard_timeouts[1]++;
+    return elapsed;
 }
 
 void board_keyboard_complete(uint8_t bus,uint8_t endpoint,uint32_t length) {
@@ -1576,6 +1605,7 @@ void board_device_info(void) {
 }
 #ifdef AE64_HOST_TEST
 const struct gp_report *board_test_report(void) { return &state.report; }
+void board_test_seed_scan_count(uint32_t count) { state.native_scan_invocations=count; }
 bool board_test_install(const uint8_t *wire) {
     struct gp_physical_config c;uint8_t t;read_maxima(state.maximum);
     if(!gp_wire_decode(wire,state.mapping.revision+1,state.maximum,&c,&t) || (t!=GP_CAP_XINPUT&&c.mode!=GP_OFF))return false;

@@ -50,6 +50,7 @@ static inline uint32_t irq_lock(void) { return 0; }
 static inline void irq_unlock(uint32_t saved) { (void)saved; }
 const struct gp_report *board_test_report(void);
 bool board_test_install(const uint8_t *wire);
+void board_test_seed_scan_count(uint32_t count);
 void board_test_evaluation_hook(void);
 #else
 #define RAM(a) ((void *)(uintptr_t)(a))
@@ -81,6 +82,8 @@ uintptr_t stock_advanced_config_copy_original(uintptr_t,uintptr_t,uint32_t);
 void board_schedule_hook(void);
 int board_keyboard_write(uint8_t,uint8_t,const uint8_t *,uint32_t);
 void board_keyboard_complete(uint8_t,uint8_t,uint32_t);
+uint32_t board_keyboard_boot_timeout(uint32_t elapsed);
+uint32_t board_keyboard_ep2_timeout(uint32_t elapsed);
 void board_fn_render_hook(void);
 void board_fn_load_hook(void);
 void board_fn_save_hook(void);

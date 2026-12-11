@@ -201,6 +201,7 @@ if (navigator.hid) {
     if (event.device === state.transport?.device) {
       const disconnected = state.transport;
       state.transport = null;
+      syncScanRatePolling();
       disconnected.close().catch(() => {});
       resetFnLightingCapability();
       state.livePressDistance = false;

@@ -85,3 +85,9 @@
 .selected-controller-action small,.selected-controller-info p{color:var(--muted);font-size:12px;line-height:1.6}
 .selected-controller-info.inactive{opacity:.65}
 .lighting-read-status{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.6}
+
+.scan-rate-values { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); margin: 0; }
+.scan-rate-values dt { color: var(--muted); font-size: .75rem; }
+.scan-rate-values dd { margin: .4rem 0 0; font-size: 1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.scan-rate-values .yes dd { color: var(--mint); }
+.scan-rate-graph { box-sizing: border-box; width: 100%; height: 92px; margin-top: .7rem; border: 1px solid var(--line-soft); border-radius: .5rem; background: var(--control-bg); }

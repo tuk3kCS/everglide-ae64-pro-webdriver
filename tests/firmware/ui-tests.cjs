@@ -178,8 +178,15 @@ async function main() {
     fullLengthCompletions: { boot: 21, nkro: null },
   };
   let runtimeReads = 0;
+  let watchdogReads = 0;
   context.AE64GamepadProtocol.readRuntimeDiagnostics = async (connection) => {
     assert.equal(connection, context.state.transport);runtimeReads++;return runtimeResult;
+  };
+  context.AE64GamepadProtocol.readNativeWatchdog = async (connection, beforeSend) => {
+    assert.equal(connection, context.state.transport);
+    beforeSend();
+    watchdogReads++;
+    return { boot: 4, sharedEp2: 15 };
   };
   delete context.state.hardware.info.customFirmware;
   await vm.runInContext("readRuntimeDiagnostics()", context);
@@ -199,23 +206,30 @@ async function main() {
   assert.match(output.textContent, /Minimum sampled task stack pointer — 0x98b00/);
   assert.match(output.textContent, /Native allocator minimum unaccounted capacity — 4196 bytes/);
   assert.match(output.textContent, /Per-report delivery, dropped reports, transfer errors, and transfer duration — unavailable/);
+  assert.equal(watchdogReads, 0, "Older firmware receives no supplemental watchdog command");
+  context.state.hardware.info.customFirmware = "0.14.5.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(watchdogReads, 1);
+  assert.match(output.textContent, /Native watchdog expiries — 4 boot, 15 shared EP2 \(software timeouts\)/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.match(output.textContent, /unavailable on this firmware/);
   context.state.page = "firmware";
-  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v0144-diagnostics/);
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[45]-/);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
-    assert.match(vm.runInContext("firmwarePage()", context), /v0\.14\.4-Tung-beo · manual test/);
-    await vm.runInContext('selectCatalogFirmware("local-v0144-diagnostics")', context);
-    assert.equal(fetches.at(-1), new URL("firmware/" + F.localTestFirmware().file, context.document.baseURI).href);
-    assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), F.localTestFirmware().sha256);
-    const markup = vm.runInContext("firmwarePage()", context);
-    assert.match(markup, /v0\.14\.4-Tung-beo · file loaded/);
-    assert.match(markup, /id="startFirmwareUpdate" disabled/);
+    for (const entry of F.localTestFirmwares()) {
+      assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
+      await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);
+      assert.equal(fetches.at(-1), new URL("firmware/" + entry.file, context.document.baseURI).href);
+      assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), entry.sha256);
+      const markup = vm.runInContext("firmwarePage()", context);
+      assert.ok(markup.includes(entry.name + " · file loaded"));
+      assert.match(markup, /id="startFirmwareUpdate" disabled/);
+    }
     assert.equal(starts.length, beforeLocal);
   } finally {
     if (previousLocation === undefined) delete globalThis.location;

@@ -4,6 +4,7 @@
 #include "test_board.c"
 #undef test_stock_ram
 #undef main
+#include "stock_runtime_abi.h"
 static uint64_t ram_accesses;
 void *test_stock_ram(uintptr_t address) { ram_accesses++;return performance_stock_ram(address); }
 static uint32_t word(unsigned address) { uint32_t value;memcpy(&value,ram+address,4);return value; }
@@ -188,9 +189,74 @@ static void calibration_faults_require_full_release(void) {
     CHECK(last_reply[8]==0&&last_reply[9]==5&&last_reply[10]==1);
     CHECK(last_reply[11]==6&&last_reply[12]==15&&last_reply[13]==0&&last_reply[14]==0);
 }
+static void request_scan_rate(void) {
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    memset(q,0,64);
+    q[0]=0x10;q[1]=0x36;q[2]=1;q[3]=0x19;
+    memcpy(q+4,"AGP1",4);
+    board_dispatch_hook();
+}
+static uint32_t scan_rate_word(unsigned offset) {
+    const uint8_t *p=last_reply+10+offset;
+    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+static void check_scan_rate(uint32_t expected_count,uint32_t expected_tick) {
+    request_scan_rate();
+    CHECK(last_reply[0]==0x10&&last_reply[1]==0x36&&last_reply[2]==1&&last_reply[3]==0x19);
+    CHECK(!memcmp(last_reply+4,"AGP1",4)&&last_reply[8]==GP_VENDOR_OK&&last_reply[9]==12);
+    CHECK(last_reply[10]==1&&last_reply[11]==1&&last_reply[12]==0&&last_reply[13]==0);
+    CHECK(scan_rate_word(4)==expected_count&&scan_rate_word(8)==expected_tick);
+}
+static void scan_rate_observations(void) {
+    fixture();event_callback(0,7);
+    const unsigned previous_scans=scan_count, previous_writes=writes;
+    check_scan_rate(0,0);
+    uint8_t wire[GP_WIRE_BYTES];
+    memcpy(wire,default_profile,sizeof wire);
+    CHECK(board_test_install(wire)); /* Empty controller configuration. */
+    now=400;
+    scan_model=partial_native_pass;
+    board_scan_hook();board_scan_hook();
+    scan_model=NULL;
+    check_scan_rate(2,400); /* An early-return invocation is still an invocation. */
+
+    /* Assign every available controller action, using 24 distinct keys. */
+    for(unsigned i=0;i<GP_WIRE_ANALOG_COUNT;i++)wire[16+8*i]=(uint8_t)i;
+    for(unsigned i=0;i<14;i++)wire[GP_WIRE_DIGITAL_OFFSET+i]=(uint8_t)(GP_WIRE_ANALOG_COUNT+i);
+    for(uint8_t mode=GP_OFF;mode<=GP_MIXED;mode++) {
+        wire[5]=mode;
+        CHECK(board_test_install(wire));
+        now+=2000;
+        for(unsigned i=0;i<250;i++)board_scan_hook();
+        check_scan_rate(2+250*(mode+1),now);
+    }
+    CHECK(scan_count==previous_scans+752&&writes==previous_writes);
+    /* Unsupported sweep, ADC and polling metrics never acquire a synthetic count. */
+    const uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    CHECK(q[9]==0&&last_reply[22]==0);
+    ram[STOCK_VENDOR_REQUEST+9]=1;
+    board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_FORMAT&&last_reply[9]==0);
+    ram[STOCK_VENDOR_REQUEST+9]=0;
+    ram[STOCK_VENDOR_REQUEST+1]=0x2f;
+    board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_OK&&last_reply[9]==54&&last_reply[10]==1);
+
+    /* The two unsigned fields wrap independently and survive USB lifecycle. */
+    board_test_seed_scan_count(UINT32_MAX-1);
+    now=UINT32_MAX-8;
+    board_scan_hook();check_scan_rate(UINT32_MAX,UINT32_MAX-8);
+    event_callback(0,1);event_callback(0,7);
+    now=4;
+    board_scan_hook();board_scan_hook();
+    check_scan_rate(1,4);
+    fixture(); /* Device start resets the accumulator, not profile or USB changes. */
+    check_scan_rate(0,0);
+}
 int main(void) {
     quiet_scans();stock_fn_transitions();reset_during_evaluation();watchdog_rejects_stale_frame();
     all_sparse_record_addresses();partial_scan_keeps_release_guard();armed_partial_pass_preserves_digital_edges();calibration_faults_require_full_release();
-    printf("PASS: %u scan-policy checks; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);
+    scan_rate_observations();
+    printf("PASS: %u scan-policy and scan-rate checks; native invocation counts, partial scans, all controller modes, wrapping and reboot snapshots; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);
     return 0;
 }

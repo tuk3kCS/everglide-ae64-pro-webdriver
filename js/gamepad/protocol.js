@@ -7,7 +7,7 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37 });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   let sequence = 0;
@@ -56,10 +56,10 @@
     if (payload.length > 54) throw new RangeError("AGP1 payload exceeds 54 bytes.");
     const bytes = new Uint8Array(64); bytes.set([FAMILY, command, VERSION, seq, ...MAGIC, 0, payload.length]); bytes.set(payload, 10); return bytes;
   }
-  async function request(transport, command, payload = []) {
+  async function request(transport, command, payload = [], beforeSend) {
     if (!transport?.raw) throw new Error("A connected AE64 transport is required.");
     const outgoing = packet(command, payload);
-    const reply = await transport.raw(outgoing, { timeout: 1500, matcher: (b) => (b[0] === FAMILY && b[1] === 255) || (b[0] === FAMILY && b[1] === command && b[3] === outgoing[3] && MAGIC.every((v, i) => b[4 + i] === v)) });
+    const reply = await transport.raw(outgoing, { beforeSend, timeout: 1500, matcher: (b) => (b[0] === FAMILY && b[1] === 255) || (b[0] === FAMILY && b[1] === command && b[3] === outgoing[3] && MAGIC.every((v, i) => b[4 + i] === v)) });
     if (reply[0] === FAMILY && reply[1] === 255) throw new UnsupportedFirmwareError();
     if (reply.length !== 64 || reply[0] !== FAMILY || reply[1] !== command || reply[2] !== VERSION || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("Invalid custom-firmware reply.");
     if (reply[8] !== 0) throw new KeyboardRejectedError(reply[8], command);
@@ -148,6 +148,29 @@
       heap: availability & 64 ? { peakAccountedBytes: value16(42), minimumUnaccountedBytes: value16(44) } : null,
       fullLengthCompletions: availability & 128 ? { boot: counter(46), nkro: counter(50) } : null,
     };
+  }
+  async function diagnosticCounterPair(transport, command, beforeSend) {
+    try {
+      const reply = await request(transport, command, [], beforeSend);
+      if (reply.length !== 12 || reply[0] !== 1 || (reply[1] & ~1) || reply[2] || reply[3])
+        throw new Error("Invalid diagnostic snapshot.");
+      if (!(reply[1] & 1)) return null;
+      const data = view(reply);
+      return [data.getUint32(4, true), data.getUint32(8, true)];
+    } catch (error) {
+      if (error instanceof UnsupportedFirmwareError ||
+          (error instanceof KeyboardRejectedError && error.command === command && error.status === 1))
+        return null;
+      throw error;
+    }
+  }
+  async function readScanRate(transport, beforeSend) {
+    const pair = await diagnosticCounterPair(transport, CMD.SCAN_RATE, beforeSend);
+    return pair && { scans: pair[0], tick: pair[1] };
+  }
+  async function readNativeWatchdog(transport, beforeSend) {
+    const pair = await diagnosticCounterPair(transport, CMD.NATIVE_WATCHDOG, beforeSend);
+    return pair && { boot: pair[0], sharedEp2: pair[1] };
   }
   async function reportTuning(transport, rate) {
     if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("Choose 250, 500, or 1000 Hz.");
@@ -254,7 +277,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

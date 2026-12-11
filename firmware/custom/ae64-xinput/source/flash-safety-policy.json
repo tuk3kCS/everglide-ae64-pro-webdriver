@@ -4,6 +4,18 @@
   "baseline_sha256": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
   "patches": [
     {
+      "offset": "0xb7e6",
+      "stock": "ef702043",
+      "jal": "board_keyboard_boot_timeout",
+      "rd": 1
+    },
+    {
+      "offset": "0xb80e",
+      "stock": "ef70a040",
+      "jal": "board_keyboard_ep2_timeout",
+      "rd": 1
+    },
+    {
       "offset": "0x1bc04",
       "stock": "b8f90280",
       "pointer": "board_keyboard_complete"

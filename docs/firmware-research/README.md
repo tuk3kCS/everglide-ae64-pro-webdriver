@@ -2,6 +2,8 @@
 
 Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See [v0.14-Tung-beo](releases/V014_TUNG_BEO.md) for the Fn held-key debugging build and [v0.13.b](releases/V013B_RELIABILITY.md) for the preceding reliability work.
 
+The [v0.14.5 diagnostic candidate](releases/V0145_SCAN_RATE.md) adds live native scan-loop monitoring and traces the remaining USB DMA ownership boundaries.
+
 The [v0.14.4 diagnostic candidate](releases/V0144_DIAGNOSTICS.md) records the native USB queue and callback audit, delegated SOCD continuity, and runtime and updater verification.
 
 This directory incorporates the earlier firmware investigation into the web-driver repository:

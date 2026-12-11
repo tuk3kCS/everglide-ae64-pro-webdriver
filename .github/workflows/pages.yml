@@ -38,6 +38,7 @@ jobs:
           node tests/firmware/flasher-tests.cjs
           node tests/firmware/flash-inventory-tests.cjs
           node tests/firmware/ui-tests.cjs
+          node tests/firmware/scan-rate-tests.cjs
           node tests/firmware/reconnect-tests.cjs
           node tests/firmware/recovery-tests.cjs
           node tests/firmware/handoff-tests.cjs

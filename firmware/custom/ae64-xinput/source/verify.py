@@ -49,7 +49,7 @@ const flasher = require(script);
     for (const file of [candidate, archivedV013b]) {
         await assert.rejects(flasher.prepare(fs.readFileSync(file)), /not approved/);
     }
-    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.4.candidate'), /not approved/);
+    await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.5.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),
@@ -88,10 +88,16 @@ const flasher = require(script);
         delta=((word>>31)&1)<<20|((word>>21)&1023)<<1|((word>>20)&1)<<11|((word>>12)&255)<<12
         if delta&(1<<20):delta-=1<<21
         return m.BASE+at+delta,(word>>7)&31
-    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x4f1e,'board_native_socd_release',1),(0xc8ac,'board_advanced_config_copy',1),(0xeb36,'board_keyboard_write',1),(0xeb5c,'board_keyboard_write',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
+    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x4f1e,'board_native_socd_release',1),(0xc8ac,'board_advanced_config_copy',1),(0xb7e6,'board_keyboard_boot_timeout',1),(0xb80e,'board_keyboard_ep2_timeout',1),(0xeb36,'board_keyboard_write',1),(0xeb5c,'board_keyboard_write',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
     check(payload[0x5aa6:0x5ab0]==bytes.fromhex('0545efe0dfadeff08fe5'),'Skipped Fn-release calls changed')
     check(symbols['stock_socd_action']['address']==0x80025eba,'Factory SOCD handler')
+    stock_payload=stock[4096:]
+    check(payload[0xb7c6:0xb7e6]==stock_payload[0xb7c6:0xb7e6] and
+          payload[0xb7ea:0xb80e]==stock_payload[0xb7ea:0xb80e] and
+          payload[0xb812:0xb816]==stock_payload[0xb812:0xb816],'Factory keyboard watchdog logic')
+    check(payload[0x12c18:0x12c1c]==bytes.fromhex('6fb07fed') and
+          payload[0xeaee:0xeaf0]==bytes.fromhex('8280'),'Factory watchdog follow-up is a return')
     check(symbols['stock_write']['address']==0x800302e4,'Factory keyboard write ABI')
     check(symbols['stock_keyboard_complete']['address']==0x8002f9b8,'Factory keyboard completion ABI')
     for at in (0x1bc04,0x1bc0c):
@@ -107,7 +113,6 @@ const flasher = require(script);
         check(struct.unpack_from('<I',payload,at)[0]==symbols[name]['address'],'USB descriptor callback '+name)
     # The preview issue must not become an unverified rewrite of the factory RGB
     # engine. All twenty native render callbacks and their table remain intact.
-    stock_payload=stock[4096:]
     check(struct.unpack_from('<I',payload,0x19754)[0]==symbols['board_device_info']['address'],'DeviceInfo handler entry')
     check(symbols['stock_device_info']['address']==0x8002da42,'Native DeviceInfo address')
     check(payload[0xca42:0xcb0a]==stock_payload[0xca42:0xcb0a],'Native DeviceInfo handler changed')
@@ -179,7 +184,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and previously approved releases pass. This v0.14.4 candidate is rejected in both update flows.',
+                    web_driver_image_gate='Factory and previously approved releases pass. The v0.14.5 candidate is excluded from the release flow and direct file checks outside localhost.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

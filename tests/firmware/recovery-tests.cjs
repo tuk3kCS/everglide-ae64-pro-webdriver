@@ -50,7 +50,7 @@ function fixture() {
     scrollTo: no, addEventListener: no,
   };
   c.window = c;vm.createContext(c);
-  for (const file of ["protocol.js", "js/firmware/flasher.js", "js/firmware/reconnect.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/device.js", "app.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), c);
+  for (const file of ["protocol.js", "js/firmware/flasher.js", "js/firmware/reconnect.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/device.js", "app.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), c);
   return { c, state, node, logs, run: (code) => vm.runInContext(code, c), choose: (d) => { selected = d; }, authorize: (d) => { authorized = d; }, requests,
     event: (type, device) => hidListeners.get(type)({ device }), dispose: () => pendingTimers.forEach(clearTimeout), renders: () => renders, showcase: () => showcase };
 }

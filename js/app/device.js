@@ -84,6 +84,7 @@ async function returnHome() {
   stopPolling();
   stopProfilePolling();
   document.querySelector("#workspace").classList.add("hidden");
+  syncScanRatePolling();
   document.querySelector("#topbar").classList.remove("hidden");
   document.querySelector("main").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -58,16 +58,15 @@ function firmwareReviewDialog(prepared) {
     </div>
   </dialog>`;
 }
-function firmwareDevelopmentEntries(local = window.AE64Firmware.localTestFirmware()) {
-  const archived = firmwareView.catalog?.development || [];
-  return local ? [local, ...archived] : archived;
+function firmwareDevelopmentEntries(local = window.AE64Firmware.localTestFirmwares()) {
+  return [...local, ...(firmwareView.catalog?.development || [])];
 }
 function firmwarePage() {
   const v = firmwareView, p = v.prepared, catalog = v.catalog?.firmwares || [];
-  const localTest = window.AE64Firmware.localTestFirmware();
+  const localTest = window.AE64Firmware.localTestFirmwares();
   const development = firmwareDevelopmentEntries(localTest);
   const candidate = development.find((entry) => entry.id === v.selectedId);
-  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${v.localTestImages.has(entry.customFirmware) ? "file loaded" : (entry.testInstructions || entry === localTest) ? "manual test" : "flashing unavailable"}</option>`).join("")}</optgroup>` : "";
+  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${v.localTestImages.has(entry.customFirmware) ? "file loaded" : (entry.testInstructions || localTest.includes(entry)) ? "manual test" : "flashing unavailable"}</option>`).join("")}</optgroup>` : "";
   const options = ["custom", "stock"].map((kind) => `<optgroup label="${kind === "stock" ? "Factory firmware" : "Custom firmware"}">${catalog.filter((e) => e.kind === kind).map((e) => `<option value="${esc(e.id)}" ${v.selectedId === e.id ? "selected" : ""}>${esc(e.name)} · ${esc(e.date)}</option>`).join("")}</optgroup>`).join("");
   return `<div class="firmware-page">
     <section class="panel firmware-intro"><div><span class="eyebrow">KEYBOARD FIRMWARE</span><h2>Choose the firmware for your AE64 Pro</h2><p>Install a factory release or the experimental XInput build. Files are served from this project's firmware folder.</p></div><span class="badge">AE64 PRO ONLY</span></section>
@@ -125,9 +124,9 @@ async function loadFirmwareCatalog() {
   finally { firmwareView.catalogLoading = false; if (isFirmwarePage() && !state.firmwareBusy) render(); }
 }
 async function selectCatalogFirmware(id) {
-  const local = window.AE64Firmware.localTestFirmware();
-  const isLocalTest = local && local.id === id;
-  const entry = isLocalTest ? local : firmwareView.catalog?.firmwares.find((e) => e.id === id);
+  const local = window.AE64Firmware.localTestFirmwares();
+  const localEntry = local.find((e) => e.id === id);
+  const entry = localEntry || firmwareView.catalog?.firmwares.find((e) => e.id === id);
   const test = firmwareDevelopmentEntries(local).find((e) => e.id === id);
   firmwareView.selectedId = id;
   firmwareView.prepared = test ? firmwareView.localTestImages.get(test.customFirmware) || null : null;
@@ -136,14 +135,14 @@ async function selectCatalogFirmware(id) {
   if (!entry || firmwareView.prepared) { firmwareView.loading = false; render(); return; }
   firmwareView.loading = true; render();
   try {
-    const response = await fetch(firmwareFileUrl(entry.file, isLocalTest ? ".candidate" : ".bin"), { cache: "no-store" });
+    const response = await fetch(firmwareFileUrl(entry.file, localEntry ? ".candidate" : ".bin"), { cache: "no-store" });
     if (!response.ok) throw new Error("Selected firmware file could not be loaded.");
     const bytes = await response.arrayBuffer();
-    const prepared = isLocalTest ? await window.AE64Firmware.prepareTest(bytes, entry.file) :
+    const prepared = localEntry ? await window.AE64Firmware.prepareTest(bytes, entry.file) :
       await window.AE64Firmware.prepare(bytes, entry);
     if (generation === firmwareView.loadGeneration) {
       firmwareView.prepared = prepared;
-      if (isLocalTest) firmwareView.localTestImages.set(entry.customFirmware, prepared);
+      if (localEntry) firmwareView.localTestImages.set(entry.customFirmware, prepared);
     }
   } catch (error) { if (generation === firmwareView.loadGeneration) firmwareView.selectionError = error.message; }
   finally { if (generation === firmwareView.loadGeneration) firmwareView.loading = false; if (isFirmwarePage() && !state.firmwareBusy) render(); }

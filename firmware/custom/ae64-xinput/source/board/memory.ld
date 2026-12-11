@@ -16,7 +16,9 @@ SECTIONS {
                .text.board_key_press_action .text.board_key_release_trampoline
                .text.board_key_dispatch_trampoline .text.board_fn_release_trampoline
                .text.board_native_socd_release .text.board_advanced_config_copy
-               .text.board_keyboard_write .text.board_keyboard_complete .text.board_keyboard_reset_hook .text.board_socd_hook
+               .text.board_keyboard_write .text.board_keyboard_complete
+               .text.board_keyboard_boot_timeout .text.board_keyboard_ep2_timeout
+               .text.board_keyboard_reset_hook .text.board_socd_hook
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
                .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook))
@@ -57,7 +59,7 @@ stock_write = 0x800302E4;
 stock_keyboard_complete = 0x8002F9B8;
 stock_read = 0x8003033E;
 stock_vendor_reply = 0x8002E4D8;
-/* GPTMR1: reload is clock_frequency/1000, ISR increments 0x8D2F4. */
+/* GPTMR channel 1 at 0xF000C000: clock/1000 reload, ISR increments 0x8D2F4. */
 stock_tick = 0x80033B92;
 stock_fn_render = 0x8003556A;
 stock_save8 = 0x80024BF4;

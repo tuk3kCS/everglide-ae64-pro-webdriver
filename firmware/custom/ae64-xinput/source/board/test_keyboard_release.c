@@ -424,6 +424,62 @@ static void idle_lost_release_reconciliation(void) {
     }
 }
 
+static void refresh_preserves_native_transfer_fences(void) {
+    setup_keyboard_reports(false);switch_mode(GP_OFF);
+    keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+    CHECK(host_frames==3);
+    ledger_append(0xe1,42);sync_keyboard();
+    host_modifiers=1u<<1;
+    drop_native_release(29);
+
+    uint8_t keyboard_buffer[17],vendor_buffer[64];
+    memset(keyboard_buffer,0xa5,sizeof keyboard_buffer);
+    memset(vendor_buffer,0x5a,sizeof vendor_buffer);
+    memcpy(ram+0x810c8,keyboard_buffer,sizeof keyboard_buffer);
+    memcpy(ram+0x810dc,vendor_buffer,sizeof vendor_buffer);
+    const uint32_t endpoint=1u<<18;
+    /* Simulate factory timeout setting ready while transfer state is unresolved.
+     * The custom refresh path leaves the native timeout and transfer owner alone. */
+    ram[KEYBOARD_ENDPOINT_READY+1]=1;
+    CHECK(board_keyboard_ep2_timeout(101)==101);
+    CHECK(board_keyboard_boot_timeout(133)==133);
+    usb_registers[USB_PRIME/4]=endpoint;
+    keyboard_schedule_at(400);keyboard_schedule_at(800);
+    CHECK(usb_registers[USB_PRIME/4]==endpoint&&usb_registers[USB_FLUSH/4]==0&&host_frames==3);
+    usb_registers[USB_PRIME/4]=0;
+    usb_registers[USB_ENDPOINT_STATUS/4]=endpoint;
+    keyboard_schedule_at(900);
+    CHECK(usb_registers[USB_ENDPOINT_STATUS/4]==endpoint&&host_frames==3);
+    usb_registers[USB_ENDPOINT_STATUS/4]=0;
+    usb_registers[USB_FLUSH/4]=endpoint;
+    usb_registers[USB_COMPLETE/4]=endpoint|USB_VENDOR_IN;
+    board_keyboard_complete(0,0x82,3); /* Mouse or consumer control. */
+    board_keyboard_complete(0,0x82,5); /* System control. */
+    board_keyboard_complete(0,0x82,17); /* Can be a late callback. */
+    keyboard_schedule_at(1000);keyboard_schedule_at(2000);
+    CHECK(usb_registers[USB_FLUSH/4]==endpoint&&usb_registers[USB_COMPLETE/4]==(endpoint|USB_VENDOR_IN));
+    CHECK(host_frames==3&&host_held[29]);
+    CHECK(!memcmp(ram+0x810c8,keyboard_buffer,sizeof keyboard_buffer));
+    CHECK(!memcmp(ram+0x810dc,vendor_buffer,sizeof vendor_buffer));
+
+    /* The harness, acting as the native transport, resolves the old activity. */
+    usb_registers[USB_FLUSH/4]=0;
+    usb_registers[USB_COMPLETE/4]=USB_VENDOR_IN;
+    keyboard_schedule_at(2010);
+    CHECK(host_frames==4&&!host_held[29]&&host_held[41]&&host_modifiers==(1u<<1));
+    CHECK(usb_registers[USB_COMPLETE/4]==USB_VENDOR_IN);
+    runtime_read();CHECK(runtime_u32(50)==1&&keyboard_completion_calls==3);
+    /* Count-only timeout telemetry has its own manually queried report. */
+    ram[STOCK_VENDOR_REQUEST+1]=0x37;
+    CHECK(board_keyboard_ep2_timeout(254)==254);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==12&&last_reply[10]==1&&last_reply[11]==1);
+    CHECK(runtime_u32(4)==1&&runtime_u32(8)==2);
+    event_callback(0,1);event_callback(0,7);
+    board_dispatch_hook();
+    CHECK(runtime_u32(4)==1&&runtime_u32(8)==2);
+}
+
 static void switch_protocol_during_compose(void) {
     keyboard_compose();
     ram[0x8d2d5]^=1u;
@@ -487,7 +543,8 @@ int main(void) {
     existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();lost_release_reconciliation();
     dropped_release_mode_transitions();dropped_release_mapping_and_profile();dropped_release_transport_gates();
     dropped_release_around_resume();dropped_release_around_persona();consecutive_losses_preserve_modifier_ownership();
-    idle_lost_release_reconciliation();refresh_during_protocol_switch();diagnostic_stage_observations();
-    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, wrap, post-budget reconciliation and runtime diagnostics; %u checks.\n",checks);
+    idle_lost_release_reconciliation();refresh_preserves_native_transfer_fences();
+    refresh_during_protocol_switch();diagnostic_stage_observations();
+    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, wrap, post-budget reconciliation, native transfer fences and runtime diagnostics; %u checks.\n",checks);
     return 0;
 }

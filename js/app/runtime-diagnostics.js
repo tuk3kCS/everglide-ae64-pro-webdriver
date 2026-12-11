@@ -12,12 +12,18 @@ async function readRuntimeDiagnostics() {
   const isCurrent = () => state.page === "diagnostics" && state.transport === connection &&
     document.querySelector("#runtimeDiagnostics") === output;
   try {
+    const build = state.hardware.info.customFirmware;
     const result = await window.AE64GamepadProtocol.readRuntimeDiagnostics(connection);
     if (!isCurrent()) return;
     if (!result) {
       output.textContent = "Runtime diagnostics are unavailable on this firmware.";
       return;
     }
+    const watchdog = build === "0.14.5.0" && !toolOperationBusy() ?
+      await window.AE64GamepadProtocol.readNativeWatchdog(connection, () => {
+        if (!isCurrent() || toolOperationBusy()) throw new Error("Runtime diagnostics request no longer applies.");
+      }).catch(() => null) : null;
+    if (!isCurrent()) return;
     const { queues, reconciliation, timing, minSampledSp, writeSubmissions, writeRejections, heap, fullLengthCompletions } = result;
     const queue = (sample) => sample ? `${sample.depth} queued, ${sample.highWater} maximum observed` : "unavailable";
     const count = (value) => value ?? "unavailable";
@@ -32,6 +38,9 @@ async function readRuntimeDiagnostics() {
       `Full-length boot completion events — ${count(fullLengthCompletions?.boot)}`,
       `Full-length NKRO completion events — ${count(fullLengthCompletions?.nkro)}`,
       "Completion events are counted by endpoint and report size. They carry no report identity.",
+      watchdog
+        ? `Native watchdog expiries — ${watchdog.boot} boot, ${watchdog.sharedEp2} shared EP2 (software timeouts)`
+        : "Native watchdog expiries — unavailable",
       reconciliation
         ? `Report refresh requests — ${reconciliation.periodic} periodic, ${reconciliation.priority} priority, ${reconciliation.deferred} deferred checks`
         : "Report refresh requests — unavailable",
