@@ -48,13 +48,13 @@ async function main() {
   node("#reviewFirmware").listeners.click();assert.equal(node("#firmwareReviewDialog").open, true);assert.equal(starts.length, 0);
   node("#cancelFirmwareReview").listeners.click();assert.equal(starts.length, 0);
   // A development entry is visible and selectable for details, with no flash image to fetch.
-  assert.match(markup, /<optgroup label="Development builds">.*v0\.13 Reliability · flashing unavailable/);
+  assert.match(markup, /<optgroup label="Development builds">.*v0\.13 Reliability · manual test/);
   const beforeCandidate = fetches.length;
   await vm.runInContext("selectCatalogFirmware('v0.13-reliability')", context);
   assert.equal(fetches.length, beforeCandidate);
   assert.equal(vm.runInContext("firmwareView.prepared", context), null);
   const candidateMarkup = vm.runInContext("firmwarePage()", context);
-  assert.match(candidateMarkup, /physical recovery validation is pending/);
+  assert.match(candidateMarkup, /AE64-Pro-v0\.13-reliability\.candidate/);
   assert.match(candidateMarkup, /id="reviewFirmware" disabled/);
   assert.doesNotMatch(candidateMarkup, /id="startFirmwareUpdate"/);
   await vm.runInContext("selectCatalogFirmware(stockId)", context);
@@ -112,6 +112,25 @@ async function main() {
   const localMarkup = vm.runInContext("firmwarePage()", context);
   assert.match(localMarkup, /Unverified local firmware/);
   assert.match(localMarkup, /id="startFirmwareUpdate" disabled/);
+  await chooseLocal(localFile(bytes, "wrong.candidate"));
+  assert.match(vm.runInContext("firmwarePage()", context), /differs from the verified v0\.13/);
+  assert.equal(starts.length, 2);
+  const candidatePath = process.env.AE64_TEST_CANDIDATE ||
+    path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate");
+  if (fs.existsSync(candidatePath)) {
+    await chooseLocal(localFile(fs.readFileSync(candidatePath), path.basename(candidatePath)));
+    const testMarkup = vm.runInContext("firmwarePage()", context);
+    assert.match(testMarkup, /first hardware test of v0\.13/);
+    assert.match(testMarkup, /recovery and rollback may be unavailable/);
+    assert.match(testMarkup, /id="startFirmwareUpdate" disabled/);
+    vm.runInContext("bindFirmwarePage()", context);
+    node("#reviewFirmware").listeners.click();start.listeners.click();
+    assert.equal(starts.length, 2);
+    acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(starts.length, 3);
+    assert.equal(starts[2].entry.kind, "development");
+  }
   const gamepad = vm.runInContext("gamepadPage()", context);
   assert.ok(gamepad.includes("Hardware Solution") && gamepad.includes("Software Solution") && gamepad.includes("https://github.com/z750sasr/he-kb-analog-mapper"));
   console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut and subpath URLs. No hardware accessed.");

@@ -59,6 +59,31 @@ async function main() {
   assert.throws(() => F.inspect(new Uint8Array(4096)), /size/);checks++;
   assert.throws(() => F.packet(2, 0, new Uint8Array(57)), /chunk/);checks++;
   await assert.rejects(F.prepare(fixtureImage(), { sha256: "0".repeat(64) }), /hash/);checks++;
+  const substitute = new Uint8Array(146856), substituteHeader = new DataView(substitute.buffer);
+  substitute.set(fixtureImage());
+  substitute.set([65, 69, 54, 52, 1, 0, 13, 0, 0], 4096);
+  substituteHeader.setUint32(12, substitute.length - 4096, true);
+  substituteHeader.setUint32(16, F.crc32(substitute.subarray(4096)), true);
+  assert.throws(() => F.inspect(substitute), /development image/);checks++;
+  await assert.rejects(F.prepareTest(substitute, "replacement.candidate"), /differs from the verified v0\.13/);checks++;
+  const unapproved = new Keyboard(), rejected = await updater(unapproved);
+  rejected.prepared.bytes = substitute;
+  rejected.prepared.entry.kind = "development";
+  await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /differs from the verified v0\.13/);
+  equal(unapproved.sent.length, 0);await rejected.t.close();
+  const candidatePath = process.env.AE64_TEST_CANDIDATE ||
+    path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate");
+  if (fs.existsSync(candidatePath)) {
+    const image = fs.readFileSync(candidatePath);
+    assert.throws(() => F.inspect(image), /development image/);checks++;
+    const candidate = await F.prepareTest(image, path.basename(candidatePath));
+    const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
+    candidateKeyboard.customVersion = [0, 13, 0, 0];
+    const result = await testRun.update.run(candidate, testRun.t);
+    equal(result.info.customFirmware, "0.13.0.0");
+    equal(Buffer.concat(candidateKeyboard.chunks), Buffer.from(image));
+    await result.transport.close();
+  }
   // Lease excludes ordinary configuration calls and restores them after release.
   const leaseKeyboard = new Keyboard(), leased = await open(leaseKeyboard), lease = await leased.acquireExclusive();
   await assert.rejects(leased.getDeviceInfo(), /reserved/);checks++;equal(leaseKeyboard.sent.length, 0);

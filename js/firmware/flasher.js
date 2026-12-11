@@ -4,6 +4,12 @@
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 148480;
   const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13, 0, 0];
+  const TEST_IMAGE = Object.freeze({
+    kind: "development", name: "v0.13 Reliability", bytes: 146856,
+    sha256: "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
+    appVersion: "0.1.0.0", customFirmware: "0.13.0.0",
+    description: "First hardware test of the v0.13 reliability build.",
+  });
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
     let c = i; for (let n = 0; n < 8; n++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); return c >>> 0;
@@ -14,7 +20,7 @@
     if (input instanceof ArrayBuffer) return new Uint8Array(input);
     throw new TypeError("Choose a binary firmware file.");
   }
-  function inspect(input) {
+  function inspectContainer(input) {
     const bytes = bytesOf(input);
     if (bytes.length <= HEADER || bytes.length > MAX_IMAGE) throw new Error("Firmware size is outside the supported AE64 Pro application region.");
     const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -23,11 +29,18 @@
     if (d.getUint32(8, true) !== HEADER || d.getUint32(12, true) !== bytes.length - HEADER) throw new Error("Firmware header or payload length is damaged.");
     const crc = crc32(bytes.subarray(HEADER));
     if (d.getUint32(16, true) !== crc) throw new Error("Firmware checksum failed. Choose an intact binary file.");
-    for (let i = bytes.indexOf(DEVELOPMENT_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(DEVELOPMENT_MARKER[0], i + 1)) {
-      if (DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value))
-        throw new Error("v0.13 is a development image. Its recovery and erase boundaries still need hardware verification.");
-    }
     return Object.freeze({ boardId: BOARD, bytes: bytes.length, payloadBytes: bytes.length - HEADER, crc32: crc });
+  }
+  function hasDevelopmentMarker(bytes) {
+    for (let i = bytes.indexOf(DEVELOPMENT_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(DEVELOPMENT_MARKER[0], i + 1)) {
+      if (DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value)) return true;
+    }
+    return false;
+  }
+  function inspect(input) {
+    const bytes = bytesOf(input), info = inspectContainer(bytes);
+    if (hasDevelopmentMarker(bytes)) throw new Error("v0.13 is a development image. Load the original .candidate file for manual testing.");
+    return info;
   }
   async function digest(bytes) {
     if (!root.crypto?.subtle) throw new Error("Secure file checks require HTTPS or localhost.");
@@ -38,6 +51,16 @@
     if (entry.bytes !== undefined && entry.bytes !== info.bytes) throw new Error("Firmware size differs from its catalog entry.");
     if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("Firmware hash differs from its catalog entry. Reload the firmware list.");
     return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry } };
+  }
+  async function inspectTestImage(bytes) {
+    const info = inspectContainer(bytes);
+    if (info.bytes !== TEST_IMAGE.bytes || !hasDevelopmentMarker(bytes) || await digest(bytes) !== TEST_IMAGE.sha256)
+      throw new Error("This file differs from the verified v0.13 reliability candidate.");
+    return info;
+  }
+  async function prepareTest(input, file) {
+    const bytes = bytesOf(input).slice(), info = await inspectTestImage(bytes);
+    return { bytes, info, sha256: TEST_IMAGE.sha256, name: TEST_IMAGE.name, entry: { ...TEST_IMAGE, file } };
   }
   function packet(command, offset = 0, data = new Uint8Array()) {
     if (!Object.values(COMMAND).includes(command)) throw new Error("Unknown firmware command.");
@@ -80,8 +103,11 @@
       const image = prepared.bytes.slice();
       try {
         // Revalidate a private copy immediately before any device operation.
-        const info = inspect(image);
-        if (await digest(image) !== prepared.sha256) throw new Error("The selected image changed after validation.");
+        const testImage = prepared.entry.kind === "development";
+        const info = testImage ? await inspectTestImage(image) : inspect(image);
+        const sha256 = testImage ? TEST_IMAGE.sha256 : await digest(image);
+        if (sha256 !== prepared.sha256) throw new Error("The selected image changed after validation.");
+        const expected = testImage ? TEST_IMAGE : prepared.entry;
         if (!active?.connected) throw new Error("Connect the intended keyboard or its bootloader first.");
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
@@ -121,10 +147,10 @@
         const found = await this.reconnect({ mode: 0, original: reconnectIdentity, preferred: active.device });
         active = found.transport; lease = await active.acquireExclusive();
         const app = await identity(lease); checkIdentity(app, 0, reconnectIdentity, Boolean(found.explicit));
-        if (prepared.entry.appVersion && app.firmware !== prepared.entry.appVersion) throw new Error(`An application reconnected, but reports ${app.firmware} instead of ${prepared.entry.appVersion}.`);
-        if (prepared.entry.customFirmware && app.customFirmware !== prepared.entry.customFirmware)
-          throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${prepared.entry.customFirmware}.`);
-        if (prepared.entry.kind === "stock" && app.customFirmware)
+        if (expected.appVersion && app.firmware !== expected.appVersion) throw new Error(`An application reconnected, but reports ${app.firmware} instead of ${expected.appVersion}.`);
+        if (expected.customFirmware && app.customFirmware !== expected.customFirmware)
+          throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
+        if (expected.kind === "stock" && app.customFirmware)
           throw new Error(`The keyboard reconnected reporting custom firmware v${app.customFirmware}. The factory image could not be confirmed.`);
         completed = true; this.progress({ phase: "complete", percent: 100, written: image.length, total: image.length });
         return { transport: active, info: app, image: info, validated: true, chunkAckWords: Array.from(ackStatuses) };
@@ -138,7 +164,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, crc32, inspect, prepare, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, crc32, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
