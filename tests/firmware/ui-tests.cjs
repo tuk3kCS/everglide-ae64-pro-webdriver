@@ -11,9 +11,9 @@ function node(selector) {
 }
 const fakeTransport = { connected: true, device: {}, close: async () => {} };
 const context = {
-  window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [] },
+  window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
-  state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" } } },
+  state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" }, logs: [] } },
   esc: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"),
   dirtyCount: () => 0, connected: () => true, render() {}, renderStatus() {}, stopPolling() {}, stopProfilePolling() {},
   showToast: (text) => notices.push(text), log() {},
@@ -31,7 +31,7 @@ const context = {
   },
 };
 context.window = context;vm.createContext(context);
-for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/runtime-diagnostics.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
+for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/flash-inventory.js", "js/app/diagnostics.js", "js/app/runtime-diagnostics.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
 async function main() {
   await vm.runInContext("loadFirmwareCatalog()", context);
   assert.equal(starts.length, 0);assert.equal(fetches[0], "https://example.test/keyboard-driver/firmware/catalog.json");
@@ -195,23 +195,24 @@ async function main() {
   context.state.hardware.info.customFirmware = "0.14.4.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.deepEqual(runtimeRequests, [false]);
-  const output = node("#runtimeDiagnostics");
-  assert.match(output.textContent, /Boot queue — 2 queued, 4 maximum observed/);
-  assert.match(output.textContent, /NKRO queue — unavailable/);
-  assert.match(output.textContent, /Accepted boot write submissions — 29/);
-  assert.match(output.textContent, /Rejected NKRO write submissions — 2/);
-  assert.match(output.textContent, /0 \/ ≥65535 ms \(1 ms resolution\)/);
-  assert.match(output.textContent, /Full-length boot completion events — 21/);
-  assert.match(output.textContent, /Full-length NKRO completion events — unavailable/);
-  assert.match(output.textContent, /They carry no report identity/);
-  assert.match(output.textContent, /Minimum sampled task stack pointer — 0x98b00/);
-  assert.match(output.textContent, /Native allocator minimum unaccounted capacity — 4196 bytes/);
-  assert.match(output.textContent, /Per-report delivery, dropped reports, transfer errors, and transfer duration — unavailable/);
+  const output = node("#runtimeDiagnostics"), runtimeStatus = node("#runtimeDiagnosticsStatus");
+  assert.equal(output.hidden, false);
+  assert.equal(runtimeStatus.textContent, "Snapshot captured.");
+  assert.match(output.innerHTML, /<caption>Keyboard reports<\/caption>/);
+  assert.match(output.innerHTML, /Queue depth \/ peak<\/th><td>2 \/ 4<\/td><td>Unavailable/);
+  assert.match(output.innerHTML, /Writes accepted<\/th><td>29<\/td><td>17/);
+  assert.match(output.innerHTML, /Writes rejected<\/th><td>1<\/td><td>2/);
+  assert.ok(output.innerHTML.includes("≥" + (65535).toLocaleString() + " ms"));
+  assert.match(output.innerHTML, /Full-length completions<\/th><td>21<\/td><td>Unavailable/);
+  assert.match(output.innerHTML, /They carry no report identity/);
+  assert.match(output.innerHTML, /Minimum sampled stack pointer<\/dt><dd>0x98b00/);
+  assert.ok(output.innerHTML.includes((4196).toLocaleString() + " B"));
+  assert.match(output.innerHTML, /Unavailable metrics include verified report delivery, dropped reports/);
   assert.equal(watchdogReads, 0, "Older firmware receives no supplemental watchdog command");
   context.state.hardware.info.customFirmware = "0.14.5.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 1);
-  assert.match(output.textContent, /Native watchdog expiries — 4 boot, 15 shared EP2 \(software timeouts\)/);
+  assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   context.state.hardware.info.customFirmware = null;
   context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
   await vm.runInContext("readStorageStatus()", context);
@@ -219,10 +220,19 @@ async function main() {
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.deepEqual(runtimeRequests, [false, false, true]);
   assert.equal(watchdogReads, 2);
-  assert.match(output.textContent, /Native watchdog expiries — 4 boot, 15 shared EP2 \(software timeouts\)/);
+  assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.match(output.textContent, /unavailable on this firmware/);
+  assert.match(runtimeStatus.textContent, /unavailable on this firmware/);
+  assert.equal(output.hidden, true);
+  let diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
+  assert.ok(diagnosticsMarkup.indexOf('id="scanRateTitle"') < diagnosticsMarkup.indexOf('id="diagnosticsDeviceTitle"'));
+  assert.doesNotMatch(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
+  assert.doesNotMatch(diagnosticsMarkup, /id="readStorageStatus"/);
+  assert.match(diagnosticsMarkup, /<summary data-keyboard-input="allow">Reported capabilities<\/summary>/);
+  delete context.state.hardware.info.basePerformanceFirmware;
+  diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
+  assert.match(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
   context.state.page = "firmware";
   assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[45]-|local-base-performance/);
   const previousLocation = globalThis.location;

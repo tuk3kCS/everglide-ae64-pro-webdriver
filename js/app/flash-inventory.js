@@ -71,9 +71,9 @@ async function readFlashPage(transport, version, index, bytes, checksum, check) 
     throw new Error("The flash page did not match its checksum.");
 }
 
-function flashInventoryPanel() {
-  return `<section class="panel full-span">
-    <div class="panel-head"><div><h2>Flash inventory</h2>
+function flashInventoryPanel(storageStatus = false) {
+  return `<section class="panel diagnostics-flash" aria-labelledby="diagnosticsFlashTitle">
+    <div class="panel-head"><div><h2 id="diagnosticsFlashTitle">Flash inventory</h2>
     <p>Read page checksums and count bytes other than 0xFF. Blank pages alone do not establish space that can be reused.</p></div></div>
     <label class="field" id="flashInventoryRegionField" hidden><span>Flash region</span>
       <select id="flashInventoryRegion">
@@ -105,6 +105,7 @@ function flashInventoryPanel() {
     <progress id="flashInventoryProgress" aria-label="Flash pages scanned" max="${flashInventoryPageCount}" value="0" hidden></progress>
     <p id="flashInventoryStatus" role="status"></p>
     <div id="flashInventoryResults"></div>
+    ${storageStatus ? '<div class="diagnostics-storage"><button class="button ghost" id="readStorageStatus" type="button">Read storage status</button><p class="diagnostics-feedback" id="storageStatus" role="status" hidden></p></div>' : ""}
   </section>`;
 }
 
@@ -135,7 +136,7 @@ function flashInventoryResults(report) {
     <li><span>Bytes after image checked</span><strong>${observedTailBytes.toLocaleString()} / ${tailBytes.toLocaleString()}</strong></li>
     <li><span>Non-blank bytes after image</span><strong>${nonblankTailBytes.toLocaleString()}</strong></li>` : ""}
   </ul>
-  <details class="flash-inventory-details"><summary>Page results</summary>
+  <details class="flash-inventory-details diagnostics-disclosure"><summary data-keyboard-input="allow">Page results</summary>
     <div class="flash-inventory-table"><table>
       <thead><tr><th scope="col">Page</th><th scope="col">Address</th><th scope="col">CRC-32</th>
       <th scope="col">Status · non-blank bytes</th><th scope="col">${low ? "Header candidates" : "Tail bytes non-blank / checked"}</th></tr></thead>

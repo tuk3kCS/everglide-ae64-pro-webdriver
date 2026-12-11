@@ -8,17 +8,33 @@ const scanRateMonitor = {
 };
 
 function scanRatePanel() {
-  return `<section class="panel full-span" aria-labelledby="scanRateTitle">
-    <div class="panel-head"><div><h2 id="scanRateTitle">Scan Rate</h2><p>Counts native scan-loop invocations, including partial passes. Complete matrix, ADC, and USB polling rates are unavailable here.</p></div></div>
-    <dl class="capability-grid scan-rate-values">
-      <div class="capability yes"><dt>Native scan loop</dt><dd id="scanRateFrequency">—</dd></div>
-      <div class="capability"><dt>Average interval</dt><dd id="scanRateInterval">—</dd></div>
-      <div class="capability"><dt>Session minimum</dt><dd id="scanRateMin">—</dd></div>
-      <div class="capability"><dt>Session maximum</dt><dd id="scanRateMax">—</dd></div>
-      <div class="capability"><dt>Session average</dt><dd id="scanRateAverage">—</dd></div>
+  return `<section class="panel diagnostics-scan" aria-labelledby="scanRateTitle">
+    <div class="panel-head">
+      <div><h2 id="scanRateTitle">Scan rate</h2><p>Native keyboard scan loop</p></div>
+      <span class="diagnostics-badge" id="scanRateState" data-state="idle" aria-hidden="true">Offline</span>
+    </div>
+    <dl class="scan-rate-values">
+      <div class="scan-rate-primary"><dt>Current rate</dt><dd id="scanRateFrequency">—</dd></div>
+      <div><dt>Average interval</dt><dd id="scanRateInterval">—</dd></div>
+      <div><dt>Session average</dt><dd id="scanRateAverage">—</dd></div>
+      <div><dt>Session min</dt><dd id="scanRateMin">—</dd></div>
+      <div><dt>Session max</dt><dd id="scanRateMax">—</dd></div>
     </dl>
-    <canvas id="scanRateGraph" class="scan-rate-graph" width="600" height="92" role="img" hidden></canvas>
-    <p id="scanRateStatus" role="status">Connect a keyboard to measure scan rate.</p>
+    <figure class="scan-rate-history">
+      <figcaption><strong>Recent samples</strong><span id="scanRateWindow">Up to 30 samples</span></figcaption>
+      <div class="scan-rate-chart">
+        <div class="scan-rate-scale" id="scanRateScale" hidden aria-hidden="true">
+          <span id="scanRateUpper"></span><span id="scanRateLower"></span>
+        </div>
+        <div class="scan-rate-plot">
+          <div class="scan-rate-empty" id="scanRateEmpty">No samples yet</div>
+          <canvas id="scanRateGraph" class="scan-rate-graph" width="640" height="144" role="img" hidden></canvas>
+        </div>
+      </div>
+      <div class="scan-rate-axis" id="scanRateAxis" hidden aria-hidden="true"><span>Oldest</span><span>Latest</span></div>
+    </figure>
+    <p id="scanRateStatus" class="diagnostics-feedback" role="status">Connect a keyboard to measure scan rate.</p>
+    <p class="scan-rate-note">Includes partial scan passes. Full matrix, ADC, and USB polling rates are unavailable.</p>
   </section>`;
 }
 
@@ -163,22 +179,35 @@ async function pollScanRate() {
 }
 
 function paintScanRate(context) {
+  if (state.page !== "diagnostics") return;
   const status = document.querySelector("#scanRateStatus");
   if (!status) return;
   const monitor = scanRateMonitor, session = monitor.session, sample = session.latest;
-  let message;
-  if (!context.transport) message = "Connect a keyboard to measure scan rate.";
-  else if (!context.supported || session.unavailable) message = "Scan-rate measurement unavailable on this firmware.";
-  else if (!context.visible || context.blocked) message = "Scan-rate measurement paused.";
-  else if (session.note) message = session.note;
-  else if (!session.baseline) message = "Waiting for the first device snapshot.";
-  else if (!session.fresh) message = "Baseline captured. Waiting for the next sample.";
-  else message = "Live · device snapshots every 2 seconds";
+  let label = "Sampling", message = "Waiting for the first device snapshot.";
+  if (!context.transport) {
+    label = "Offline";
+    message = "Connect a keyboard to measure scan rate.";
+  } else if (!context.supported || session.unavailable) {
+    label = "Unavailable";
+    message = "Scan-rate measurement unavailable on this firmware.";
+  } else if (!context.visible || context.blocked) {
+    label = "Paused";
+    message = "Scan-rate measurement paused.";
+  } else if (session.note) message = session.note;
+  else if (session.baseline && !session.fresh) message = "Baseline captured. Waiting for the next sample.";
+  else if (session.fresh) {
+    label = "Live";
+    message = "Live readings update every two seconds.";
+  }
   if (sample && (!context.eligible || session.note || !session.fresh ||
       performance.now() - sample.receivedAt >= 2 * SCAN_RATE_PERIOD_MS)) {
-    message = message.startsWith("Live") ? "Stale · waiting for a device snapshot." : `Stale · ${message}`;
+    message = label === "Live" ? "Stale · waiting for a device snapshot." : `Stale · ${message}`;
+    label = "Stale";
   }
   if (status.textContent !== message) status.textContent = message;
+  const badge = document.querySelector("#scanRateState");
+  badge.textContent = label;
+  badge.setAttribute("data-state", label.toLowerCase());
 
   const chart = document.querySelector("#scanRateGraph");
   if (monitor.chart === chart && monitor.shownSample === sample) return;
@@ -191,26 +220,50 @@ function paintScanRate(context) {
   document.querySelector("#scanRateMax").textContent = sample ? number(session.max, "Hz") : "—";
   document.querySelector("#scanRateAverage").textContent = sample ? number(session.invocations * 1000 / session.elapsed, "Hz") : "—";
   chart.hidden = !sample;
-  if (!sample) return;
-  chart.setAttribute("aria-label", `Native scan rate over the last ${session.history.length} samples`);
+  document.querySelector("#scanRateEmpty").hidden = Boolean(sample);
+  document.querySelector("#scanRateScale").hidden = !sample;
+  document.querySelector("#scanRateAxis").hidden = !sample;
+  const historyCount = session.history.length;
+  document.querySelector("#scanRateWindow").textContent = sample ? `${historyCount} / ${SCAN_RATE_HISTORY} samples` : `Up to ${SCAN_RATE_HISTORY} samples`;
+  if (sample) drawScanRateHistory(chart, session.history, number);
+}
+
+function drawScanRateHistory(chart, history, number) {
+  chart.setAttribute("aria-label", `Native scan rate over the last ${history.length} samples`);
   const draw = chart.getContext("2d");
   if (!draw) return;
   const { width, height } = chart;
+  const min = Math.min(...history), max = Math.max(...history);
+  const padding = Math.max(1, (max - min) * 0.12, max * 0.02);
+  const bottom = Math.max(0, min - padding), top = max + padding;
+  document.querySelector("#scanRateUpper").textContent = number(top, "Hz");
+  document.querySelector("#scanRateLower").textContent = number(bottom, "Hz");
+  const style = getComputedStyle(chart);
+  const points = history.map((hz, index) => [
+    history.length === 1 ? width - 6 : 6 + (width - 12) * index / (history.length - 1),
+    height - 6 - (height - 12) * (hz - bottom) / (top - bottom),
+  ]);
+
   draw.clearRect(0, 0, width, height);
-  const top = Math.max(...session.history, 1);
-  const bottom = Math.min(...session.history);
-  const span = Math.max(top - bottom, 1);
-  const color = getComputedStyle(chart).getPropertyValue("--mint").trim();
-  draw.strokeStyle = color || "#70dfb2";
-  draw.lineWidth = 2;
+  if (points.length > 1) {
+    draw.beginPath();
+    draw.moveTo(points[0][0], height);
+    for (const [x, y] of points) draw.lineTo(x, y);
+    draw.lineTo(points.at(-1)[0], height);
+    draw.fillStyle = style.getPropertyValue("--diagnostics-plot-fill").trim();
+    draw.fill();
+  }
   draw.beginPath();
-  session.history.forEach((hz, index) => {
-    const x = 5 + (width - 10) * index / Math.max(1, session.history.length - 1);
-    const y = top === bottom ? height / 2 : height - 8 - (height - 16) * (hz - bottom) / span;
-    if (index) draw.lineTo(x, y);
-    else { draw.moveTo(x, y); draw.lineTo(x + 1, y); }
-  });
+  draw.moveTo(...points[0]);
+  for (const point of points.slice(1)) draw.lineTo(...point);
+  draw.strokeStyle = style.getPropertyValue("--diagnostics-accent").trim();
+  draw.lineWidth = 2.6;
+  draw.lineJoin = "round";
   draw.stroke();
+  draw.fillStyle = draw.strokeStyle;
+  draw.beginPath();
+  draw.arc(...points.at(-1), 4, 0, 2 * Math.PI);
+  draw.fill();
 }
 
 document.addEventListener("visibilitychange", syncScanRatePolling);

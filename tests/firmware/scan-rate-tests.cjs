@@ -19,7 +19,7 @@ function frame(packet, { scans, tick, flags = 1, status = 0, length = 12, reserv
 function fixture() {
   let time = 0, nextId = 0, workspaceHidden = false;
   const timers = new Map(), nodes = new Map(), events = new Map(), writes = [], samples = [];
-  const draw = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, clearRect() {} };
+  const draw = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() {}, arc() {}, clearRect() {} };
   const document = { hidden: false, addEventListener: (name, fn) => events.set(name, fn), querySelector(id) {
     if (!nodes.has(id)) nodes.set(id, {
       textContent: "",

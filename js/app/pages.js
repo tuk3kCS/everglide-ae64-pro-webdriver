@@ -847,52 +847,6 @@ function advancedPage() {
     return `<article class="advanced-card feature-card ${feature.ready ? "ready" : ""}" style="--advanced-color:${feature.color}" ${feature.ready ? `data-advanced-config="${feature.code}"` : ""}><header><span class="advanced-card-index">${String(index + 1).padStart(2, "0")}</span><span class="advanced-card-status">${status}</span><button class="advanced-info-button" type="button" data-feature-info="${feature.code}" aria-label="About ${esc(feature.title)}" title="How ${esc(feature.title)} works">i</button></header><div class="advanced-card-symbol">${feature.code}</div><div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div><footer><span>${mode}</span><b>${feature.ready ? "Configure" : "Inspect"}<i aria-hidden="true">→</i></b></footer></article>`;
   }).join("")}</div></section>${advancedAssignmentsPanel()}</div>`;
 }
-function capabilityCards() {
-  const feature = state.hardware.feature;
-  const known = {
-    mechanical: null,
-    magnetic: null,
-    optical: null,
-    inductive: null,
-    magnetic3D: null,
-    usb: null,
-    wireless24: null,
-    bluetooth: null,
-    usb3: null,
-    rgb: null,
-    knob: null,
-    smallScreen: null,
-    fullScreen: null,
-    haptic: null,
-    voicePlayback: null,
-    voiceRecognition: null,
-    gamepad: null,
-    dotMatrix: null,
-  };
-  if (feature)
-    Object.assign(
-      known,
-      feature.axis,
-      feature.connection,
-      feature.basic,
-      feature.extended,
-    );
-  return `<div class="capability-grid">${Object.entries(known)
-    .map(
-      ([name, enabled]) =>
-        `<article class="capability ${enabled === true ? "yes" : "no"}"><span>${esc(name)}</span><strong>${enabled === null ? "Connect to detect" : enabled ? "Reported" : "Not reported"}</strong></article>`,
-    )
-    .join("")}</div>`;
-}
-function runtimeDiagnosticsPanel() {
-  return `<section class="panel full-span"><div class="panel-head"><div><h2>Runtime diagnostics</h2><p>Read a snapshot of keyboard report activity, timing, and memory counters.</p></div></div><div class="apply-row"><button class="button ghost" id="readRuntimeDiagnostics" type="button">Read runtime diagnostics</button></div><pre class="raw-output" id="runtimeDiagnostics" role="status" hidden></pre></section>`;
-}
-function diagnosticsPage() {
-  const info = state.hardware.info || {};
-  const storageStatus = connected() && info.customFirmware;
-  const runtimeDiagnosticsAvailable = connected() && (info.customFirmware || info.basePerformanceFirmware);
-  return `<div class="page-grid"><section class="panel"><div class="panel-head"><div><h2>Device identity</h2><p>Configuration HID collection metadata.</p></div><span class="badge ${connected() ? "ready" : ""}">${connected() ? "LIVE" : "DEMO"}</span></div><ul class="fact-list"><li><span>VID:PID</span><strong>1CA6:300A</strong></li><li><span>Board ID</span><strong>${esc(info.boardIdHex || "0030000A expected")}</strong></li><li><span>Firmware</span><strong>${esc(info.firmwareDisplay || info.firmware || "Connect to read")}</strong></li><li><span>Protocol</span><strong>${state.hardware.protocol ? `${state.hardware.protocol.main}.${state.hardware.protocol.sub}` : "Connect to read"}</strong></li><li><span>Serial</span><strong>${esc(info.serial || "Connect to read")}</strong></li><li><span>RT precision</span><strong>${Number(state.hardware.precision || 0.001).toFixed(3)} mm</strong></li></ul><div class="apply-row"><button class="button ghost" id="readLayoutStyle" type="button">Read layout metadata</button><button class="button ghost" id="exportLog" type="button">Export session log</button>${storageStatus ? '<button class="button ghost" id="readStorageStatus" type="button">Read storage status</button>' : ""}</div>${storageStatus ? '<p id="storageStatus" role="status" hidden></p>' : ""}</section><section class="panel"><div class="panel-head"><div><h2>Firmware capabilities</h2><p>Hidden generic features remain visible even when their bit is off.</p></div></div>${capabilityCards()}</section>${scanRatePanel()}${runtimeDiagnosticsAvailable ? runtimeDiagnosticsPanel() : ""}<section class="panel full-span"><div class="panel-head"><div><h2>Supported protocol surface</h2><p>Firmware images are checked and flashed in the dedicated Firmware tab.</p></div><span class="badge ready">FIRMWARE TAB</span></div><div class="capability-grid">${["Device identity", "Profiles", "System settings", "Four key layers", "Hall performance", "Raw axis data", "Base RGB", "Custom RGB", "Advanced key reads", "Macro read/write", "Calibration", "Read-back verify"].map((name) => `<article class="capability yes"><span>Available</span><strong>${name}</strong></article>`).join("")}</div><pre class="raw-output">${esc(JSON.stringify({ layoutStyle: state.hardware.layoutStyle, recent: state.hardware.logs.slice(0, 12) }, null, 2))}</pre></section>${flashInventoryPanel()}</div>`;
-}
 function aboutPage() {
   return `<section class="about-shell"><iframe class="about-frame" src="about.html" title="fat dog's Windows XP desktop — About AE64 Pro Reloaded"></iframe></section>`;
 }
