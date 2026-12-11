@@ -830,9 +830,9 @@ bool board_key_has_lock(void) {
 
 bool board_key_release_action(uintptr_t address,uint32_t owner) {
     const uint8_t key=state.key_context;
-    if(!state.initialized||key>=64||address!=key_record(key))return false;
+    if(!state.initialized||key>=64)return false;
     const uint64_t bit=UINT64_C(1)<<key;
-    if(!(state.held_keys&bit))return false;
+    if(!(state.held_keys&bit)||address!=key_record(key))return false;
     state.held_keys&=~bit;
     stock_key_release_action(state.held_action[key],owner);
     return true;
@@ -900,27 +900,20 @@ static inline void clear_fn_origin(unsigned key,uint64_t bit) {
     state.fn_origin_keys&=~bit;
 }
 
-uint32_t board_key_action(uintptr_t address,uint32_t action) {
-    const uint8_t key=state.key_context;
-    if(!state.initialized||key>=64)return action;
-    const uint64_t blocked=keyboard_suppression();
-    if(!blocked&&!state.held_keys&&!state.socd_pressed&&!state.native_socd&&!state.fn_tracking&&
-       (action<0xf100u||action>0xf103u))return action;
-    const uint64_t bit=UINT64_C(1)<<key;
-    const uint8_t event=load8(address+9);
-    if((state.held_keys&bit)&&(!(blocked&bit)||event==11u))return state.held_action[key];
+__attribute__((noinline)) static uint32_t resolve_tracked_action(uintptr_t address,uint32_t action,
+                                                                 uint8_t key,uint8_t origin,
+                                                                 uint64_t bit,uint64_t blocked) {
     if(state.socd_pressed&bit) {
         /* A new layer or advanced setting cannot reinterpret a held key. */
-        if(event==11u)socd_end(key,blocked);
+        if(load8(address+9)==11u)socd_end(key,blocked);
         return 0;
     }
     if(state.native_socd&bit) {
-        if(event==11u)native_socd_end(address,key);
+        if(load8(address+9)==11u)native_socd_end(address,key);
         return 0;
     }
     /* Leave scanner history intact, but do not dispatch a controller-only
      * source's packed Fn/media/mouse/macro action through the generic path. */
-    const uint8_t origin=state.fn_origin[key];
     if(blocked&bit) {
         if(origin)clear_fn_origin(key,bit);
         return 0;
@@ -929,25 +922,37 @@ uint32_t board_key_action(uintptr_t address,uint32_t action) {
         /* Resolve release against the Fn action that was actually pressed,
          * even if the active layer now assigns this same key another action.
          * Native Fn release consumes idle 0, unlike ordinary key-up 11. */
+        const uint8_t event=load8(address+9);
         if(!(load8(address+8)&1u) || event==11 || event==0) {
             store8(address+9,0);clear_fn_origin(key,bit);
         }
         return 0xf100u+origin;
     }
-    if(action>=0xf100u && action<=0xf103u) {
+    const unsigned fn=action-0xf100u;
+    if(fn<=3u) {
         /* The earlier policy snapshot already allowed this physical owner. */
-        if(event==1) {
+        if(load8(address+9)==1u) {
             state.fn_tracking=true;
-            if(action==0xf100u) {
+            if(!fn) {
                 clear(state.fn_origin,sizeof(state.fn_origin));
                 state.fn_origin_keys=0;
             } else {
-                state.fn_origin[key]=(uint8_t)(action&3u);
+                state.fn_origin[key]=(uint8_t)fn;
                 state.fn_origin_keys|=bit;
             }
         }
     }
     return action;
+}
+uint32_t board_key_action(uintptr_t address,uint32_t action) {
+    const uint8_t key=state.key_context;
+    if(!state.initialized||key>=64)return action;
+    const uint64_t bit=UINT64_C(1)<<key;
+    const uint64_t blocked=keyboard_suppression();
+    if((state.held_keys&bit)&&(!(blocked&bit)||load8(address+9)==11u))return state.held_action[key];
+    const uint8_t origin=state.fn_origin[key];
+    if(!((blocked|state.socd_pressed|state.native_socd)&bit)&&!origin&&action-0xf100u>3u)return action;
+    return resolve_tracked_action(address,action,key,origin,bit,blocked);
 }
 static void fn_reconcile(void) {
     if(!state.fn_tracking)return;
