@@ -1,0 +1,3245 @@
+{
+  "baseline_image_sha256": "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
+  "candidate_image_sha256": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+  "compared_ram_ranges": [
+    [
+      "0x80000",
+      "0x8a960"
+    ],
+    [
+      "0x8b960",
+      "0x98000"
+    ]
+  ],
+  "measurements": "Executed linked instructions after seeded logical events. No physical timing.",
+  "cases": {
+    "keyboard-only": {
+      "idle": [
+        {
+          "before": {
+            "instructions": 5342,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5336,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W and Shift": [
+        {
+          "before": {
+            "instructions": 7670,
+            "masked": 66,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                225,
+                42
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7518,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                225,
+                42
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6397,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6273,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D alternating": [
+        {
+          "before": {
+            "instructions": 7332,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7266,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7870,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7745,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7899,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7749,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        }
+      ],
+      "24-key rollover": [
+        {
+          "before": {
+            "instructions": 21127,
+            "masked": 792,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                18,
+                15
+              ],
+              [
+                19,
+                16
+              ],
+              [
+                20,
+                17
+              ],
+              [
+                21,
+                18
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                20
+              ],
+              [
+                24,
+                21
+              ],
+              [
+                25,
+                22
+              ],
+              [
+                26,
+                23
+              ],
+              [
+                27,
+                24
+              ],
+              [
+                28,
+                25
+              ],
+              [
+                29,
+                26
+              ],
+              [
+                30,
+                27
+              ],
+              [
+                31,
+                28
+              ],
+              [
+                32,
+                29
+              ],
+              [
+                33,
+                30
+              ],
+              [
+                34,
+                31
+              ],
+              [
+                35,
+                32
+              ],
+              [
+                36,
+                33
+              ],
+              [
+                37,
+                34
+              ],
+              [
+                38,
+                35
+              ],
+              [
+                39,
+                36
+              ],
+              [
+                40,
+                37
+              ],
+              [
+                41,
+                38
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 19100,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                18,
+                15
+              ],
+              [
+                19,
+                16
+              ],
+              [
+                20,
+                17
+              ],
+              [
+                21,
+                18
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                20
+              ],
+              [
+                24,
+                21
+              ],
+              [
+                25,
+                22
+              ],
+              [
+                26,
+                23
+              ],
+              [
+                27,
+                24
+              ],
+              [
+                28,
+                25
+              ],
+              [
+                29,
+                26
+              ],
+              [
+                30,
+                27
+              ],
+              [
+                31,
+                28
+              ],
+              [
+                32,
+                29
+              ],
+              [
+                33,
+                30
+              ],
+              [
+                34,
+                31
+              ],
+              [
+                35,
+                32
+              ],
+              [
+                36,
+                33
+              ],
+              [
+                37,
+                34
+              ],
+              [
+                38,
+                35
+              ],
+              [
+                39,
+                36
+              ],
+              [
+                40,
+                37
+              ],
+              [
+                41,
+                38
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 21247,
+            "masked": 216,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_key_release_trampoline": 24
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 19825,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_key_release_trampoline": 24
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W/Fn1/F1 with Fn released first": [
+        {
+          "before": {
+            "instructions": 7124,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7058,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7945,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7879,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6990,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6874,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5933,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5843,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7880,
+            "masked": 126,
+            "longest_masked": 117,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7816,
+            "masked": 108,
+            "longest_masked": 108,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5860,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5795,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W/Fn1/F1 with W released first and F1 transparent": [
+        {
+          "before": {
+            "instructions": 7124,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7058,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7945,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7879,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7132,
+            "masked": 51,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6962,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5946,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5856,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5927,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5837,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 7864,
+            "masked": 99,
+            "longest_masked": 90,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 7795,
+            "masked": 83,
+            "longest_masked": 83,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 0": [
+        {
+          "before": {
+            "instructions": 7390,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7355,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7868,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7805,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5896,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5834,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6326,
+            "masked": 27,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6251,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5619,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5585,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5859,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5827,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 1": [
+        {
+          "before": {
+            "instructions": 7532,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7496,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 8000,
+            "masked": 41,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7949,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6170,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6134,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6225,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6176,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 5756,
+            "masked": 16,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5735,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 5794,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5760,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 2": [
+        {
+          "before": {
+            "instructions": 7386,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7350,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7711,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7675,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6188,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6152,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6338,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6274,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5877,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5841,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5811,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5777,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 3": [
+        {
+          "before": {
+            "instructions": 7389,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7353,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7854,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 7818,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 6196,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6160,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 6349,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6285,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5881,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5845,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5811,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5777,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ]
+    },
+    "xbox-interface-enabled": {
+      "idle": [
+        {
+          "before": {
+            "instructions": 5342,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5336,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W and Shift": [
+        {
+          "before": {
+            "instructions": 7670,
+            "masked": 66,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                225,
+                42
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7518,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                225,
+                42
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6397,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6273,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D alternating": [
+        {
+          "before": {
+            "instructions": 7332,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7266,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7870,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7745,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7899,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7749,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_key_release_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        }
+      ],
+      "24-key rollover": [
+        {
+          "before": {
+            "instructions": 21127,
+            "masked": 792,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                18,
+                15
+              ],
+              [
+                19,
+                16
+              ],
+              [
+                20,
+                17
+              ],
+              [
+                21,
+                18
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                20
+              ],
+              [
+                24,
+                21
+              ],
+              [
+                25,
+                22
+              ],
+              [
+                26,
+                23
+              ],
+              [
+                27,
+                24
+              ],
+              [
+                28,
+                25
+              ],
+              [
+                29,
+                26
+              ],
+              [
+                30,
+                27
+              ],
+              [
+                31,
+                28
+              ],
+              [
+                32,
+                29
+              ],
+              [
+                33,
+                30
+              ],
+              [
+                34,
+                31
+              ],
+              [
+                35,
+                32
+              ],
+              [
+                36,
+                33
+              ],
+              [
+                37,
+                34
+              ],
+              [
+                38,
+                35
+              ],
+              [
+                39,
+                36
+              ],
+              [
+                40,
+                37
+              ],
+              [
+                41,
+                38
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 19100,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                18,
+                15
+              ],
+              [
+                19,
+                16
+              ],
+              [
+                20,
+                17
+              ],
+              [
+                21,
+                18
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                20
+              ],
+              [
+                24,
+                21
+              ],
+              [
+                25,
+                22
+              ],
+              [
+                26,
+                23
+              ],
+              [
+                27,
+                24
+              ],
+              [
+                28,
+                25
+              ],
+              [
+                29,
+                26
+              ],
+              [
+                30,
+                27
+              ],
+              [
+                31,
+                28
+              ],
+              [
+                32,
+                29
+              ],
+              [
+                33,
+                30
+              ],
+              [
+                34,
+                31
+              ],
+              [
+                35,
+                32
+              ],
+              [
+                36,
+                33
+              ],
+              [
+                37,
+                34
+              ],
+              [
+                38,
+                35
+              ],
+              [
+                39,
+                36
+              ],
+              [
+                40,
+                37
+              ],
+              [
+                41,
+                38
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 21247,
+            "masked": 216,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_key_release_trampoline": 24
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 19825,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 24,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 24,
+              "board_key_release_trampoline": 24
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W/Fn1/F1 with Fn released first": [
+        {
+          "before": {
+            "instructions": 7124,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7058,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7945,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7879,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6990,
+            "masked": 42,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6874,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5933,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5843,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7880,
+            "masked": 126,
+            "longest_masked": 117,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7816,
+            "masked": 108,
+            "longest_masked": 108,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5860,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5795,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "W/Fn1/F1 with W released first and F1 transparent": [
+        {
+          "before": {
+            "instructions": 7124,
+            "masked": 33,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7058,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7945,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7879,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7132,
+            "masked": 51,
+            "longest_masked": 15,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6962,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                26,
+                17
+              ],
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5946,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                58,
+                2
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5856,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                58,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5927,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5837,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_key_release_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 7864,
+            "masked": 99,
+            "longest_masked": 90,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 7795,
+            "masked": 83,
+            "longest_masked": 83,
+            "trampoline_calls": {
+              "board_fn_release_trampoline": 1,
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 0": [
+        {
+          "before": {
+            "instructions": 7390,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7355,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7868,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7805,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5896,
+            "masked": 18,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5834,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6326,
+            "masked": 27,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6251,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 2,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5619,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5585,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5859,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5827,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 1": [
+        {
+          "before": {
+            "instructions": 7532,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7496,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 8000,
+            "masked": 41,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7949,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6170,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6134,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                7,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6225,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6176,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 5756,
+            "masked": 16,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5735,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 5794,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5760,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 2": [
+        {
+          "before": {
+            "instructions": 7386,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7350,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7711,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7675,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6188,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6152,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 6338,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6274,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5877,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5841,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5811,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5777,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ],
+      "A/D SOCD strategy 3": [
+        {
+          "before": {
+            "instructions": 7389,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 7353,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 7854,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 7818,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2,
+              "board_timed_context_trampoline": 126
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 6196,
+            "masked": 32,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 6160,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": []
+          }
+        },
+        {
+          "before": {
+            "instructions": 6349,
+            "masked": 34,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 6285,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 2
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5881,
+            "masked": 25,
+            "longest_masked": 16,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          },
+          "after": {
+            "instructions": 5845,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": [
+              [
+                4,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "before": {
+            "instructions": 5811,
+            "masked": 9,
+            "longest_masked": 9,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          },
+          "after": {
+            "instructions": 5777,
+            "masked": 0,
+            "longest_masked": 0,
+            "trampoline_calls": {
+              "board_key_action_trampoline": 1,
+              "board_key_context_trampoline": 126,
+              "board_key_dispatch_trampoline": 1
+            },
+            "keyboard_ledger": []
+          }
+        }
+      ]
+    }
+  }
+}

@@ -240,14 +240,14 @@ async function main() {
   diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
   assert.match(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
   context.state.page = "firmware";
-  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[456]-|local-base-performance/);
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[4567]-|local-base-performance/);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0146-execution", "local-v0145-scan-rate", "local-base-performance"]);
+    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0147-keyboard", "local-v0146-execution", "local-v0145-scan-rate", "local-base-performance"]);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

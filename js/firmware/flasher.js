@@ -22,6 +22,12 @@
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
   const LOCAL_TEST_IMAGES = Object.freeze([{
+    id: "local-v0147-keyboard", kind: "development", name: "v0.14.7-Tung-beo",
+    releaseName: "v0.14.7-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.7.0",
+    file: "custom/ae64-xinput/v0.14.7/AE64-Pro-v0.14.7-Tung-beo-native-keyboard.candidate", bytes: 156528,
+    sha256: "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+    description: "Local keyboard execution test with an optimized factory scan address calculation. On-device timing, the 39-sector footprint, and recovery are unverified.",
+  }, {
     id: "local-v0146-execution", kind: "development", name: "v0.14.6-Tung-beo",
     releaseName: "v0.14.6-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.6.0",
     file: "custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate", bytes: 156776,

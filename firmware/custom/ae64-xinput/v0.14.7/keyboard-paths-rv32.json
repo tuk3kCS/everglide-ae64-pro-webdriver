@@ -1,0 +1,3240 @@
+{
+  "units": "Executed linked RV32 instructions and modeled IRQ masking with native hardware stubs",
+  "stages": {
+    "v0.14.6": {
+      "image_sha256": "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897",
+      "fixtures": {
+        "gamepad off, Xbox enabled": {
+          "idle scan hook": {
+            "instructions": 83,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 68,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 83,
+            "masked": 15,
+            "longest_masked": 15,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 43,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 93,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 82,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 173,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 214,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 228,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 51,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 350,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 225,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 226,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 225,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        },
+        "Xbox hidden": {
+          "idle scan hook": {
+            "instructions": 81,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 123,
+            "masked": 21,
+            "longest_masked": 21,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 68,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 83,
+            "masked": 15,
+            "longest_masked": 15,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 43,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 93,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 82,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 173,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 214,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 228,
+            "masked": 9,
+            "longest_masked": 9,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 51,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 350,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 225,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 226,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 225,
+            "masked": 16,
+            "longest_masked": 16,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        }
+      }
+    },
+    "policy": {
+      "image_sha256": "9c571378d0890e3d1df4070a7c54dcfa5b289cac49641e20582619272c5660bf",
+      "fixtures": {
+        "gamepad off, Xbox enabled": {
+          "idle scan hook": {
+            "instructions": 71,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 52,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 77,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 66,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 161,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 202,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 216,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 51,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 214,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        },
+        "Xbox hidden": {
+          "idle scan hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 123,
+            "masked": 21,
+            "longest_masked": 21,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 52,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 77,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 66,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 161,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 202,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 216,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 51,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 214,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 1107,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        }
+      }
+    },
+    "action_and_socd": {
+      "image_sha256": "7bc6eb06175127ef12dabc4ca3ef61940de74318f786c7ba3bb27ce77423f75f",
+      "fixtures": {
+        "gamepad off, Xbox enabled": {
+          "idle scan hook": {
+            "instructions": 71,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 161,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 202,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 216,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        },
+        "Xbox hidden": {
+          "idle scan hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 41,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 123,
+            "masked": 21,
+            "longest_masked": 21,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 161,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 202,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 216,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 6,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        }
+      }
+    },
+    "fn": {
+      "image_sha256": "fc6d8f9860e7da218c6f2264fa712151cd0b79451f023ee2cee69a990622fd0e",
+      "fixtures": {
+        "gamepad off, Xbox enabled": {
+          "idle scan hook": {
+            "instructions": 71,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 35,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 141,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 182,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 193,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 2,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        },
+        "Xbox hidden": {
+          "idle scan hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 35,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 123,
+            "masked": 21,
+            "longest_masked": 21,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 141,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 182,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 193,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 2,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        }
+      }
+    },
+    "v0.14.7": {
+      "image_sha256": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+      "fixtures": {
+        "gamepad off, Xbox enabled": {
+          "idle scan hook": {
+            "instructions": 71,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 35,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 433,
+            "masked": 331,
+            "longest_masked": 331,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 141,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 182,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 193,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 2,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        },
+        "Xbox hidden": {
+          "idle scan hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle key bookkeeping": {
+            "instructions": 35,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "idle scheduler": {
+            "instructions": 123,
+            "masked": 21,
+            "longest_masked": 21,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ordinary action": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "ordinary press hook": {
+            "instructions": 69,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_press_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "ledger append hook": {
+            "instructions": 28,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_keyboard_press_original",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "unrelated action with W and Shift held": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 4
+            }
+          },
+          "release without ordinary ownership": {
+            "instructions": 25,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 0
+            }
+          },
+          "held W resolving through Fn": {
+            "instructions": 38,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 26
+            }
+          },
+          "one Fn source steady": {
+            "instructions": 141,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010000",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "two Fn sources steady": {
+            "instructions": 182,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0100010100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "logical Fn release while another Fn is held": {
+            "instructions": 193,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 2,
+            "observed": {
+              "native_calls": [],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "owned ordinary release": {
+            "instructions": 50,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  26,
+                  16
+                ]
+              ],
+              "fn_bytes": "0200000100",
+              "native_flags": "20000000",
+              "rgb_deadline": "00000000",
+              "return": 1
+            }
+          },
+          "SOCD strategy 0, opposing down": {
+            "instructions": 338,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_key_release_action",
+                  4,
+                  30
+                ],
+                [
+                  "stock_key_press_action",
+                  7,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 1, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 2, opposing down": {
+            "instructions": 213,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 2, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          },
+          "SOCD strategy 3, opposing down": {
+            "instructions": 212,
+            "masked": 0,
+            "longest_masked": 0,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_socd_action",
+                  540232,
+                  547588,
+                  32
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000"
+            }
+          },
+          "SOCD strategy 3, live edit": {
+            "instructions": 255,
+            "masked": 95,
+            "longest_masked": 95,
+            "fn_register_stores": 0,
+            "observed": {
+              "native_calls": [
+                [
+                  "stock_advanced_config_copy_original",
+                  547526,
+                  618496,
+                  16
+                ]
+              ],
+              "fn_bytes": "0000000000",
+              "native_flags": "00000000",
+              "rgb_deadline": "00000000",
+              "return": 547526
+            }
+          }
+        }
+      }
+    }
+  }
+}

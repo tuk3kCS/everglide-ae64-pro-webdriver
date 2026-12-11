@@ -42,7 +42,7 @@ function scanRateContext() {
   const transport = state.transport?.connected && !state.bootloaderConnected ? state.transport : null;
   const info = transport ? state.hardware.info : null;
   const build = info?.basePerformanceFirmware || info?.customFirmware || null;
-  const supported = window.AE64GamepadProtocol.supportsNativeDiagnostics(info);
+  const supported = window.AE64GamepadProtocol?.supportsNativeDiagnostics?.(info) ?? false;
   const visible = state.page === "diagnostics" && !document.hidden &&
     !document.querySelector("#workspace")?.classList.contains("hidden");
   const blocked = visible && (toolOperationBusy() || state.calibrationActive || state.calibrationBusy ||

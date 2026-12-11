@@ -2,6 +2,8 @@
 
 Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See [v0.14-Tung-beo](releases/V014_TUNG_BEO.md) for the Fn held-key debugging build and [v0.13.b](releases/V013B_RELIABILITY.md) for the preceding reliability work.
 
+The v0.14.7 candidate optimizes the native Hall scan and normal keyboard processing, with gamepad mode off in the primary benchmarks. [Native keyboard execution report](releases/V0147_KEYBOARD_EXECUTION.md)
+
 The v0.14.6 candidate reduces executed instructions, scan stack usage and work inside interrupt exclusion. [Execution report and linked benchmarks](releases/V0146_EXECUTION.md)
 
 The v0.14.5 diagnostic candidate adds live native scan-loop monitoring and traces the remaining USB DMA ownership boundaries. [Scan rate and native USB evidence](releases/V0145_SCAN_RATE.md)
