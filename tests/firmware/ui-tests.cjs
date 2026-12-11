@@ -57,11 +57,11 @@ async function main() {
   assert.match(candidateMarkup, /AE64-Pro-v0\.13-reliability\.candidate/);
   assert.match(candidateMarkup, /id="reviewFirmware" disabled/);
   assert.doesNotMatch(candidateMarkup, /id="startFirmwareUpdate"/);
-  assert.match(markup, /v0\.13\.a USB startup fallback · flashing unavailable/);
+  assert.match(markup, /v0\.13\.a USB startup fallback · manual test/);
   await vm.runInContext("selectCatalogFirmware('v0.13a-startup')", context);
   assert.equal(fetches.length, beforeCandidate);
   const startupMarkup = vm.runInContext("firmwarePage()", context);
-  assert.match(startupMarkup, /physical USB recovery is unverified/);
+  assert.match(startupMarkup, /AE64-Pro-v0\.13\.a-startup\.candidate/);
   assert.match(startupMarkup, /id="reviewFirmware" disabled/);
   await vm.runInContext("selectCatalogFirmware(stockId)", context);
   // The hardware shortcut must replace the prior stock selection, not keep it.
@@ -121,21 +121,29 @@ async function main() {
   await chooseLocal(localFile(bytes, "wrong.candidate"));
   assert.match(vm.runInContext("firmwarePage()", context), /differs from the verified v0\.13/);
   assert.equal(starts.length, 2);
-  const candidatePath = process.env.AE64_TEST_CANDIDATE ||
-    path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate");
-  if (fs.existsSync(candidatePath)) {
-    await chooseLocal(localFile(fs.readFileSync(candidatePath), path.basename(candidatePath)));
+  const candidates = [
+    { file: process.env.AE64_TEST_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), releaseName: "v0.13" },
+    { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), releaseName: "v0.13.a" },
+  ];
+  for (const { file, releaseName } of candidates) {
+    if (!fs.existsSync(file)) continue;
+    const before = starts.length;
+    await chooseLocal(localFile(fs.readFileSync(file), path.basename(file)));
     const testMarkup = vm.runInContext("firmwarePage()", context);
-    assert.match(testMarkup, /first hardware test of v0\.13/);
+    assert.ok(testMarkup.includes(`Hardware test for ${releaseName}</h3>`));
+    assert.ok(testMarkup.includes(`Flash ${releaseName} test firmware`));
     assert.match(testMarkup, /recovery and rollback may be unavailable/);
     assert.match(testMarkup, /id="startFirmwareUpdate" disabled/);
     vm.runInContext("bindFirmwarePage()", context);
     node("#reviewFirmware").listeners.click();start.listeners.click();
-    assert.equal(starts.length, 2);
+    assert.equal(starts.length, before);
     acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.equal(starts.length, 3);
-    assert.equal(starts[2].entry.kind, "development");
+    assert.equal(starts.length, before + 1);
+    assert.equal(starts.at(-1).entry.kind, "development");
+    assert.equal(starts.at(-1).entry.releaseName, releaseName);
   }
   const gamepad = vm.runInContext("gamepadPage()", context);
   assert.ok(gamepad.includes("Hardware Solution") && gamepad.includes("Software Solution") && gamepad.includes("https://github.com/z750sasr/he-kb-analog-mapper"));
