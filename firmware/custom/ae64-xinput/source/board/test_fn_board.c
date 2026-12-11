@@ -46,10 +46,15 @@ int main(void) {
             CHECK(upload_fn((uint8_t)profile,(uint8_t)layer,colors,layer,true)==0);
             CHECK(fn_saves==saves&&last_reply[10]==layer);
             ram[0x82b9d]=(uint8_t)layer;put32(ram+0x8d2d0,0x20);
-            uint32_t main_tail=word(0x8d084-4);unsigned before=fn_renders;board_fn_render_hook();CHECK(fn_renders==before+1);
-            for(unsigned row=0;row<6;row++)for(unsigned col=0;col<15;col++) {
-                unsigned i=(row*15+col)*2;
-                CHECK(word(0x8d084+(row*15+col)*4)==rgb565_to_native((uint16_t)(colors[i]|colors[i+1]<<8)));
+            uint32_t main_tail=word(0x8d084-4);
+            for(unsigned repeat=0;repeat<3;repeat++) {
+                /* Every native render overwrites the composed frame before
+                 * the custom layer is applied, even with unchanged colors. */
+                const unsigned before=fn_renders;
+                board_fn_render_hook();
+                CHECK(fn_renders==before+1);
+                for(unsigned i=0;i<FN_RGB_LED_COUNT;i++)
+                    CHECK(word(0x8d084+i*4)==rgb565_to_native((uint16_t)(colors[2u*i]|colors[2u*i+1u]<<8)));
             }
             CHECK(word(0x8d084-4)==main_tail&&word(0x8d084+360)==0x74747474u);
             CHECK(word(0x8cc4c)==0xa7a7a7a7u);

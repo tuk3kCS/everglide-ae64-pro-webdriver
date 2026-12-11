@@ -13,7 +13,11 @@ int main(void)
         uint32_t expanded = rgb565_to_native((uint16_t)value);
         if (rgb888_to_rgb565((uint8_t)(expanded >> 16), (uint8_t)(expanded >> 8),
                             (uint8_t)expanded) != value) return 2;
+        /* An odd multiplier permutes all 65,536 values in the other lane. */
+        const uint16_t other = (uint16_t)(value*40503u+0xbb67u);
+        const struct rgb565_native_pair pair = rgb565_pair_to_native(value|((uint32_t)other<<16));
+        if (pair.first != expanded || pair.second != rgb565_to_native(other)) return 3;
     }
-    puts("PASS: RGB565 primary colors, nearest-value rounding and all 65536 canonical round trips.");
+    puts("PASS: RGB565 primary colors, rounding, all 65536 canonical round trips and all paired native expansions.");
     return 0;
 }
