@@ -31,6 +31,8 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
+**v0.12-ex-lowreadback** adds a binary export of all 32 low-flash pages. See the [capture procedure and format](custom/ae64-xinput/v0.12-ex-lowreadback/README.md).
+
 **v0.12-ex-lowflash** adds a manual inventory of the first 128 KiB of flash. See the [scan procedure and ROM access notes](custom/ae64-xinput/v0.12-ex-lowflash/README.md).
 
 **v0.12-ex-readback** exports the raw bytes of all 224 pages from the extended scan. See the [capture procedure and format](custom/ae64-xinput/v0.12-ex-readback/README.md).

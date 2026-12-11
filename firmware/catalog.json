@@ -44,6 +44,26 @@
       ]
     },
     {
+      "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowreadback.bin",
+      "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowreadback.bin",
+      "name": "v0.12-ex-lowreadback · Low flash binary export",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.12-ex-lowreadback",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.12.0.5",
+      "date": "2026-12-10",
+      "bytes": 149416,
+      "sha256": "e944a3cb0b7ea6435b0fa5db31c3b21d1c826ae2ae31a1219ced38cb02692483",
+      "boardId": "0030000A",
+      "payloadCrc32": "344bcb52",
+      "description": "Adds a read-only, CRC-verified 128 KiB binary export for the 32 previously inventoried low-flash pages.",
+      "changelog": [
+        "Exports the low-flash range as a separate binary.",
+        "Retains the previous inventories and 224-page binary export."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowflash.bin",
       "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowflash.bin",
       "name": "v0.12-ex-lowflash · Low flash inventory",

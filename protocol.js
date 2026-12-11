@@ -232,6 +232,7 @@
       const diagnosticName = {
         "0.12.0.1": "v0.12-experimental", "0.12.0.2": "v0.12-ex-extended",
         "0.12.0.3": "v0.12-ex-readback", "0.12.0.4": "v0.12-ex-lowflash",
+        "0.12.0.5": "v0.12-ex-lowreadback",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

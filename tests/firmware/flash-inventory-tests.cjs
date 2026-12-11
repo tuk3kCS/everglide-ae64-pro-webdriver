@@ -19,6 +19,13 @@ const imageEnd = base + 148944;
 const readbackImageEnd = base + 149072;
 const readbackBytes = Buffer.alloc(224 * 4096);
 for (let i = 0; i < readbackBytes.length; i++) readbackBytes[i] = (i ^ (i >>> 8) ^ (i >>> 15)) & 255;
+const lowReadbackBytes = Buffer.alloc(32 * 4096, 0xff);
+for (let i = 0x3000; i < 0xaa00; i++) lowReadbackBytes[i] = (i ^ (i >>> 8)) & 255;
+lowReadbackBytes.set([2, 0, 0xf9, 0xfc], 0x400);
+lowReadbackBytes.set([0xbf, 1, 144, 0], 0x1000);
+lowReadbackBytes[0x100b] = 1;
+lowReadbackBytes[lowReadbackBytes.length - 1] = 0x62;
+const countNonblank = (data) => data.reduce((count, byte) => count + (byte !== 255), 0);
 let onPage = () => {};
 let onBlock = () => {};
 const transport = {
@@ -36,7 +43,7 @@ const transport = {
     assert.equal(matcher(reply), true);
     if (request[9] === 0) {
       reply[9] = 16;
-      const geometry = request[2] === 4 ? [0x80000000, 4096, 32, 0] :
+      const geometry = request[2] >= 4 ? [0x80000000, 4096, 32, 0] :
         request[2] === 3 ? [base, 4096, 224, readbackImageEnd] :
         request[2] === 2 ? [base, 4096, 224, base + 148968] : [base, 4096, 64, imageEnd];
       geometry.forEach((value, i) => view.setUint32(10 + i * 4, value, true));
@@ -49,24 +56,30 @@ const transport = {
         reply[9] = 14;
         reply[23] = page === 0 ? 1 : page === 1 ? 2 : page === 31 ? 4 : 0;
         if (reply[23]) view.setUint32(15, 16, true);
+      } else if (request[2] === 5) {
+        const bytes = lowReadbackBytes.subarray(page * 4096, (page + 1) * 4096);
+        reply[9] = 14;
+        reply[23] = page === 0 ? 1 : page === 1 ? 2 : 0;
+        view.setUint32(11, AE64Firmware.crc32(bytes), true);
+        view.setUint32(15, countNonblank(bytes), true);
       } else if (request[2] === 3) {
         const bytes = readbackBytes.subarray(page * 4096, (page + 1) * 4096);
         const appTail = page < 64 ? Math.min(4096, Math.max(0, base + (page + 1) * 4096 - readbackImageEnd)) : 0;
-        const nonblank = (data) => data.reduce((count, byte) => count + (byte !== 255), 0);
         view.setUint32(11, AE64Firmware.crc32(bytes), true);
-        view.setUint32(15, nonblank(bytes), true);
-        view.setUint32(19, nonblank(bytes.subarray(4096 - appTail)), true);
+        view.setUint32(15, countNonblank(bytes), true);
+        view.setUint32(19, countNonblank(bytes.subarray(4096 - appTail)), true);
       } else if (page === 36) {
         view.setUint32(15, 3, true);
         view.setUint32(19, 1, true);
       }
       onPage(page, reply);
     } else {
-      assert.equal(request[2], 3);
+      assert.ok(request[2] === 3 || request[2] === 5);
       assert.equal(request[9], 2);
       const [page, block] = request.slice(10), offset = page * 4096 + block * 52;
-      assert.ok(page < 224 && block <= 78);
-      const data = readbackBytes.subarray(offset, Math.min(offset + 52, (page + 1) * 4096));
+      const bytes = request[2] === 5 ? lowReadbackBytes : readbackBytes;
+      assert.ok(page < bytes.length / 4096 && block <= 78);
+      const data = bytes.subarray(offset, Math.min(offset + 52, (page + 1) * 4096));
       reply[9] = data.length + 2;
       reply[10] = page;
       reply[11] = block;
@@ -91,6 +104,7 @@ async function main() {
   const save = node("#flashInventoryExport"), status = node("#flashInventoryStatus");
   const readAll = node("#flashReadbackStart"), saveBinary = node("#flashReadbackExport");
   const scanLow = node("#lowFlashStart");
+  const readLow = node("#lowFlashReadbackStart"), saveLow = node("#lowFlashReadbackExport");
   run("bindFlashInventory()");
   for (const firmware of [undefined, "0.12.0.0", "0.13.0.0"]) {
     state.hardware.info.customFirmware = firmware;
@@ -99,6 +113,7 @@ async function main() {
     await start.handlers.click();
     await readAll.handlers.click();
     await scanLow.handlers.click();
+    await readLow.handlers.click();
   }
   assert.equal(requests.length, 0);
   state.hardware.info.customFirmware = "0.12.0.1";
@@ -219,6 +234,7 @@ async function main() {
   state.hardware.info.customFirmware = "0.12.0.4";
   run("updateFlashInventoryPanel()");
   assert.equal(scanLow.disabled, false);
+  assert.equal(readLow.disabled, true);
   assert.equal(readAll.disabled, false);
   requests.length = 0;
   await scanLow.handlers.click();
@@ -244,7 +260,42 @@ async function main() {
   assert.equal(report.complete, false);
   assert.equal(report.pages.length, 5);
   assert.equal(report.interruptedAt.address, 0x80005000);
-  console.log("PASS: full readback, legacy inventories, low-flash scope and header hints, failed reads and partial JSON.");
+
+  state.hardware.info.customFirmware = "0.12.0.5";
+  onPage = () => {};
+  onBlock = () => {};
+  requests.length = 0;
+  run("updateFlashInventoryPanel()");
+  assert.equal(readLow.disabled, false);
+  assert.equal(saveLow.disabled, true);
+  await readLow.handlers.click();
+  assert.equal(requests.length, 1 + 32 * 80);
+  assert.ok(requests.every((request) => request[2] === 5 && (request[9] === 0 || request[10] < 32)));
+  assert.deepEqual(Array.from(requests.at(-1).slice(9)), [2, 31, 78]);
+  assert.equal(saveLow.disabled, false);
+  assert.equal(saveBinary.disabled, true);
+  saveLow.handlers.click();
+  const lowBinary = downloads.at(-1);
+  assert.equal(lowBinary.file, "ae64-pro-flash-80000000-8001ffff.bin");
+  assert.deepEqual(Buffer.from(await lowBinary.blob.arrayBuffer()), lowReadbackBytes);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(downloads.at(-1).file, "ae64-pro-low-flash-readback.json");
+  assert.equal(report.complete, true);
+  assert.equal(report.readback.start, 0x80000000);
+  assert.equal(report.readback.endExclusive, 0x80020000);
+  assert.equal(report.readback.bytesVerified, 131072);
+  assert.equal(report.pages[0].headers[0].name, "HPM NOR configuration");
+
+  onBlock = (page, block, reply) => { if (page === 31 && block === 78) reply[51] ^= 1; };
+  await readLow.handlers.click();
+  assert.match(status.textContent, /did not match its checksum.*0x8001F000/);
+  assert.equal(saveLow.disabled, true);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.complete, false);
+  assert.equal(report.readback.bytesVerified, 31 * 4096);
+  console.log("PASS: both verified binary exports, legacy inventories, low-flash scope, corrupt reads and partial JSON.");
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

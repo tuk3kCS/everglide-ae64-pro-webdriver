@@ -266,8 +266,8 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
     }
     irq_unlock(saved);return true;
 }
-/* Versions 1–3 inventory the application or extended range. Version 4
- * inventories low flash using ordinary mapped loads and summary replies. */
+/* Versions 1–3 cover the application or extended range. Version 4
+ * inventories low flash, and version 5 adds fixed-block readback there. */
 #define LOW_FLASH_BASE 0x80000000u
 #define APP_FLASH_BASE 0x80020000u
 #define APP_FLASH_PAGE_SIZE 4096u
@@ -299,12 +299,12 @@ static uint8_t low_flash_headers(const uint8_t *page,unsigned index) {
 static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     if(q[0]!=0x10||q[1]!=0x2a||q[4]!='F'||q[5]!='L'||q[6]!='S'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
-    bool low=q[2]==4;
+    bool low=q[2]>=4;
     unsigned base=low?LOW_FLASH_BASE:APP_FLASH_BASE;
     unsigned page_count=low?LOW_FLASH_PAGE_COUNT:INVENTORY_FLASH_PAGE_COUNT;
     if(q[2]==1)page_count=APP_FLASH_PAGE_COUNT;
-    bool readback=q[2]==3&&q[9]==2;
-    if(q[2]<1||q[2]>4||q[8]||q[9]>(readback?2u:1u)||(q[9]&&q[10]>=page_count)||
+    bool readback=(q[2]==3||q[2]==5)&&q[9]==2;
+    if(q[2]<1||q[2]>5||q[8]||q[9]>(readback?2u:1u)||(q[9]&&q[10]>=page_count)||
        (readback&&q[11]>=INVENTORY_BLOCK_COUNT)) {
         r[8]=GP_VENDOR_FORMAT;return true;
     }
@@ -896,7 +896,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,4};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,5};
     stock_device_info();
     copy(RAM(GP+0x61c+48),identity,sizeof(identity));
 }

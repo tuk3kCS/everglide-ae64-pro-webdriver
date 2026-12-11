@@ -4,11 +4,13 @@ const flashInventoryFirmware = "0.12.0.1";
 const extendedFlashInventoryFirmware = "0.12.0.2";
 const flashReadbackFirmware = "0.12.0.3";
 const lowFlashFirmware = "0.12.0.4";
+const lowFlashReadbackFirmware = "0.12.0.5";
 const flashInventoryNames = {
   [flashInventoryFirmware]: "v0.12-experimental",
   [extendedFlashInventoryFirmware]: "v0.12-ex-extended",
   [flashReadbackFirmware]: "v0.12-ex-readback",
   [lowFlashFirmware]: "v0.12-ex-lowflash",
+  [lowFlashReadbackFirmware]: "v0.12-ex-lowreadback",
 };
 const flashInventoryBase = 0x80020000;
 const flashInventoryPageBytes = 4096;
@@ -16,6 +18,7 @@ const flashInventoryPageCount = 64;
 const extendedFlashPageCount = 224;
 const flashReadbackBlockBytes = 52;
 const flashReadbackFilename = "ae64-pro-flash-80020000-800fffff.bin";
+const lowFlashReadbackFilename = "ae64-pro-flash-80000000-8001ffff.bin";
 const flashInventoryRegions = [
   { id: "application", name: "Active application", first: 0, end: 64 },
   { id: "backup", name: "Updater backup", first: 64, end: 128 },
@@ -35,8 +38,9 @@ const flashInventoryView = { report: null, bytes: null, transport: null, scan: n
 const flashHex = (value) => "0x" + value.toString(16).toUpperCase().padStart(8, "0");
 const flashInventoryBuild = () => state.hardware.info?.customFirmware;
 const flashInventoryAvailable = () => connected() && Object.hasOwn(flashInventoryNames, flashInventoryBuild());
-const flashReadbackAvailable = () => connected() && [flashReadbackFirmware, lowFlashFirmware].includes(flashInventoryBuild());
-const lowFlashAvailable = () => connected() && flashInventoryBuild() === lowFlashFirmware;
+const flashReadbackAvailable = () => connected() && [flashReadbackFirmware, lowFlashFirmware, lowFlashReadbackFirmware].includes(flashInventoryBuild());
+const lowFlashAvailable = () => connected() && [lowFlashFirmware, lowFlashReadbackFirmware].includes(flashInventoryBuild());
+const lowFlashReadbackAvailable = () => connected() && flashInventoryBuild() === lowFlashReadbackFirmware;
 const flashAddress = (index, base = flashInventoryBase) => base + flashInventoryPageBytes * index;
 const exportableFlashReport = (report) => report?.pages.length > 0 || Boolean(report?.interruptedAt);
 
@@ -54,10 +58,10 @@ async function flashInventoryRequest(transport, version, payload, length, before
   return new DataView(reply.buffer, reply.byteOffset + 10, reply[9]);
 }
 
-async function readFlashPage(transport, index, bytes, checksum, check) {
+async function readFlashPage(transport, version, index, bytes, checksum, check) {
   for (let block = 0, offset = 0; offset < bytes.length; block++, offset += flashReadbackBlockBytes) {
     const length = Math.min(flashReadbackBlockBytes, bytes.length - offset);
-    const reply = await flashInventoryRequest(transport, 3, [index, block], length + 2, check);
+    const reply = await flashInventoryRequest(transport, version, [index, block], length + 2, check);
     if (reply.getUint8(0) !== index || reply.getUint8(1) !== block)
       throw new Error("The keyboard returned a different flash block than requested.");
     bytes.set(new Uint8Array(reply.buffer, reply.byteOffset + 2, length), offset);
@@ -92,7 +96,11 @@ function flashInventoryPanel() {
     </div>
     <div id="lowFlashControls" hidden>
       <p>Check 32 pages at 0x80000000–0x8001FFFF for blank space and recognized header patterns. This uses the keyboard’s normal flash mapping. A failed read stops the scan.</p>
-      <button class="button ghost" type="button" id="lowFlashStart" disabled>Scan low flash</button>
+      <div class="apply-row">
+        <button class="button ghost" type="button" id="lowFlashStart" disabled>Scan low flash</button>
+        <button class="button ghost" type="button" id="lowFlashReadbackStart" hidden disabled>Read all 32 low-flash pages</button>
+        <button class="button ghost" type="button" id="lowFlashReadbackExport" hidden disabled>Download low-flash binary</button>
+      </div>
     </div>
     <progress id="flashInventoryProgress" aria-label="Flash pages scanned" max="${flashInventoryPageCount}" value="0" hidden></progress>
     <p id="flashInventoryStatus" role="status"></p>
@@ -157,11 +165,20 @@ function updateFlashInventoryPanel(refreshResults = true) {
   stop.hidden = !scan;
   stop.disabled = !scan || scan.stopped;
   document.querySelector("#flashInventoryExport").disabled = Boolean(scan) || !exportableFlashReport(report);
-  document.querySelector("#flashReadbackControls").hidden = !readback && !flashInventoryView.bytes;
+  const canDownload = !!flashInventoryView.bytes && !scan;
+  const lowBinary = canDownload && lastReport?.schema === 3;
+  document.querySelector("#flashReadbackControls").hidden = !readback && (!canDownload || lowBinary);
   document.querySelector("#flashReadbackStart").disabled = !readback || Boolean(scan);
-  document.querySelector("#flashReadbackExport").disabled = Boolean(scan) || !flashInventoryView.bytes;
-  document.querySelector("#lowFlashControls").hidden = !lowFlashAvailable();
+  document.querySelector("#flashReadbackExport").disabled = !canDownload || lowBinary;
+  document.querySelector("#lowFlashControls").hidden = !lowFlashAvailable() && !lowBinary;
   document.querySelector("#lowFlashStart").disabled = !lowFlashAvailable() || Boolean(scan);
+  const lowReadback = lowFlashReadbackAvailable();
+  const lowReadbackStart = document.querySelector("#lowFlashReadbackStart");
+  lowReadbackStart.hidden = !lowReadback;
+  lowReadbackStart.disabled = !lowReadback || Boolean(scan);
+  const lowReadbackExport = document.querySelector("#lowFlashReadbackExport");
+  lowReadbackExport.hidden = !lowReadback && !lowBinary;
+  lowReadbackExport.disabled = !lowBinary;
   const progress = document.querySelector("#flashInventoryProgress");
   progress.hidden = !scan && !report;
   progress.max = scan?.pageCount || report?.pageCount || flashInventoryPageCount;
@@ -175,12 +192,14 @@ function updateFlashInventoryPanel(refreshResults = true) {
 }
 
 async function scanFlashInventory(mode = "inventory") {
-  const readback = mode === "readback", low = mode === "low";
+  const lowReadback = mode === "low-readback";
+  const readback = lowReadback || mode === "readback", low = lowReadback || mode === "low";
   if (!flashInventoryAvailable() || flashInventoryView.scan ||
-      (readback && !flashReadbackAvailable()) || (low && !lowFlashAvailable())) return;
+      (lowReadback && !lowFlashReadbackAvailable()) ||
+      (mode === "readback" && !flashReadbackAvailable()) || (mode === "low" && !lowFlashAvailable())) return;
   const transport = state.transport;
   const build = flashInventoryBuild(), extended = build !== flashInventoryFirmware;
-  const version = low ? 4 : readback ? 3 : extended ? 2 : 1;
+  const version = low ? (readback ? 5 : 4) : readback ? 3 : extended ? 2 : 1;
   const regions = low ? [flashLowRegion] :
     (readback || (extended && flashInventoryView.region === "all")) ? flashInventoryRegions :
     [flashInventoryRegions.find(({ id }) => id === (extended ? flashInventoryView.region : "application"))];
@@ -192,7 +211,7 @@ async function scanFlashInventory(mode = "inventory") {
     if (transport !== state.transport || !flashInventoryAvailable() || flashInventoryBuild() !== build) throw new Error("Flash read interrupted by a connection change.");
     if (toolOperationBusy()) throw new Error("Flash read interrupted by another keyboard operation.");
   };
-  const message = low ? "Scanning low flash…" : readback ? "Reading and verifying flash bytes…" : "Scanning flash…";
+  const message = readback ? "Reading and verifying flash bytes…" : low ? "Scanning low flash…" : "Scanning flash…";
   Object.assign(flashInventoryView, { scan, transport, report: null, bytes: null, message });
   updateFlashInventoryPanel();
   try {
@@ -214,7 +233,7 @@ async function scanFlashInventory(mode = "inventory") {
       regions: regions.map((region) => ({ ...region, start: flashAddress(region.first), endExclusive: flashAddress(region.end) })),
       excludedRegions: [{ name: flashLowRegion.name, start: flashLowRegion.start, endExclusive: flashLowRegion.endExclusive, status: "unscanned" }] });
     const bytes = readback ? new Uint8Array(addressablePageCount * pageBytes) : null;
-    if (readback) report.readback = { start: bankStart, endExclusive: flashAddress(addressablePageCount), bytesVerified: 0 };
+    if (readback) report.readback = { start: bankStart, endExclusive: flashAddress(addressablePageCount, base), bytesVerified: 0 };
     flashInventoryView.report = report;
     const firstPage = regions[0].first, endPage = regions.at(-1).end;
     for (let index = firstPage; index < endPage; index++) {
@@ -229,7 +248,7 @@ async function scanFlashInventory(mode = "inventory") {
         throw new Error(`The keyboard returned invalid data for page ${index + 1}.`);
       const crc32 = page.getUint32(1, true);
       if (bytes) {
-        await readFlashPage(transport, index, bytes.subarray(index * pageBytes, (index + 1) * pageBytes), crc32, check);
+        await readFlashPage(transport, version, index, bytes.subarray(index * pageBytes, (index + 1) * pageBytes), crc32, check);
         report.readback.bytesVerified += pageBytes;
       }
       const result = { index, address, crc32, nonblankBytes, tailBytes, nonblankTailBytes };
@@ -260,6 +279,12 @@ async function scanFlashInventory(mode = "inventory") {
   }
 }
 
+function exportFlashBinary(low) {
+  const { bytes, report, scan } = flashInventoryView;
+  if (bytes && !scan && (report.schema === 3) === low)
+    downloadBlob(low ? lowFlashReadbackFilename : flashReadbackFilename, new Blob([bytes], { type: "application/octet-stream" }));
+}
+
 function bindFlashInventory() {
   document.querySelector("#flashInventoryRegion")?.addEventListener("change", (event) => {
     const { value } = event.target;
@@ -268,10 +293,9 @@ function bindFlashInventory() {
   document.querySelector("#flashInventoryStart")?.addEventListener("click", () => scanFlashInventory());
   document.querySelector("#flashReadbackStart")?.addEventListener("click", () => scanFlashInventory("readback"));
   document.querySelector("#lowFlashStart")?.addEventListener("click", () => scanFlashInventory("low"));
-  document.querySelector("#flashReadbackExport")?.addEventListener("click", () => {
-    const { bytes, scan } = flashInventoryView;
-    if (bytes && !scan) downloadBlob(flashReadbackFilename, new Blob([bytes], { type: "application/octet-stream" }));
-  });
+  document.querySelector("#lowFlashReadbackStart")?.addEventListener("click", () => scanFlashInventory("low-readback"));
+  document.querySelector("#flashReadbackExport")?.addEventListener("click", () => exportFlashBinary(false));
+  document.querySelector("#lowFlashReadbackExport")?.addEventListener("click", () => exportFlashBinary(true));
   document.querySelector("#flashInventoryStop")?.addEventListener("click", () => {
     const scan = flashInventoryView.scan;
     if (scan) scan.stopped = true;
@@ -280,9 +304,11 @@ function bindFlashInventory() {
   document.querySelector("#flashInventoryExport")?.addEventListener("click", () => {
     const report = flashInventoryView.report;
     const current = flashInventoryAvailable() && flashInventoryView.transport === state.transport;
-    if ((current || report?.regions) && exportableFlashReport(report) && !flashInventoryView.scan)
-      downloadJson(report.schema === 3 ? "ae64-pro-low-flash-inventory.json" : report.readback ? "ae64-pro-flash-readback.json" : report.schema === 2 ?
-        "ae64-pro-extended-flash-inventory.json" : "ae64-pro-flash-inventory.json", report);
+    if ((current || report?.regions) && exportableFlashReport(report) && !flashInventoryView.scan) {
+      const filename = report.schema === 3 ? (report.readback ? "ae64-pro-low-flash-readback.json" : "ae64-pro-low-flash-inventory.json") :
+        report.readback ? "ae64-pro-flash-readback.json" : report.schema === 2 ? "ae64-pro-extended-flash-inventory.json" : "ae64-pro-flash-inventory.json";
+      downloadJson(filename, report);
+    }
   });
   updateFlashInventoryPanel();
 }

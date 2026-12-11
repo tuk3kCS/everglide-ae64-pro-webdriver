@@ -15,6 +15,13 @@ function generate() {
     const version = source.firmware_version || basename.match(/_v([0-9.]+)_/)?.[1] || "Custom";
     const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
     if (source.sha256 && sha256 !== source.sha256) throw new Error(`Factory image ${basename} differs from its original hash. Give custom builds their own filename.`);
+    if (basename === "AE64-Pro-XInput-FnRGB-v0.12-ex-lowreadback.bin") return {
+      id: relative, file: relative, name: "v0.12-ex-lowreadback · Low flash binary export", kind: "custom", experimental: true,
+      version: "0.12-ex-lowreadback", appVersion: "0.1.0.0", customFirmware: "0.12.0.5", date: "2026-12-10",
+      bytes: info.bytes, sha256, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0"),
+      description: "Adds a read-only, CRC-verified 128 KiB binary export for the 32 previously inventoried low-flash pages.",
+      changelog: ["Exports the low-flash range as a separate binary.", "Retains the previous inventories and 224-page binary export."],
+    };
     if (basename === "AE64-Pro-XInput-FnRGB-v0.12-ex-lowflash.bin") return {
       id: relative, file: relative, name: "v0.12-ex-lowflash · Low flash inventory", kind: "custom", experimental: true,
       version: "0.12-ex-lowflash", appVersion: "0.1.0.0", customFirmware: "0.12.0.4", date: "2026-12-10",
