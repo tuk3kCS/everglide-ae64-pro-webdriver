@@ -2,7 +2,7 @@
 
 Current release [v0.12 RGB Memory Optimization](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin), **148,480 bytes**, SHA-256 `d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4`. It stores Fn colors in RGB565 and preserves the v0.11 controller and profile formats. [v0.12 implementation and rollback](../../../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md)
 
-The v0.13 reliability branch includes an [offline-verified candidate](v0.13/AE64-Pro-v0.13-reliability.candidate), [build evidence](v0.13/build-manifest.json), and a [technical report with recovery gates](../../../docs/firmware-research/releases/V013_RELIABILITY.md). The Web Driver blocks this candidate from flashing pending physical validation.
+The v0.13 reliability branch includes an [offline-verified candidate](v0.13/AE64-Pro-v0.13-reliability.candidate), [build evidence](v0.13/build-manifest.json), and a [technical report with recovery gates](../../../docs/firmware-research/releases/V013_RELIABILITY.md). The Web Driver supports a manual hardware test when you load the original `.candidate` file and explicitly confirm. Startup and recovery on hardware remain unverified.
 
 Previous builds include [v0.11 Stage C](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin) and [v0.10 with four-point analog curves](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin). [v0.11 controller report](../../../docs/firmware-research/gamepad/CONTROLLER_V011.md)
 
