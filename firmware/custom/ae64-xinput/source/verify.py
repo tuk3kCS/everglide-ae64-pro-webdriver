@@ -153,7 +153,7 @@ const flasher = require(script);
     check(decode_jal(at+4)==(0x800256f2,0),'Keyboard append trampoline continuation')
     spec=importlib.util.spec_from_file_location('trampoline_check',root/'check_input_trampolines.py')
     t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
-    trampoline_evidence=t.check_trampolines(out/'ae64-xinput-experimental.elf')
+    trampoline_evidence=t.check_trampolines(out/'ae64-xinput-experimental.elf',stock=stock)
     (out/'input-trampoline-verification.json').write_text(json.dumps(trampoline_evidence,indent=2)+'\n')
     sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_board.c'];exe=work/('board-tests'+suffix)
     compile_command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in sources],'-o',str(exe)]

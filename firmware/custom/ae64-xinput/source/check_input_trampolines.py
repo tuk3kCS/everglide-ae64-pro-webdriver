@@ -15,6 +15,11 @@ from pathlib import Path
 MASK = 0xFFFFFFFF
 VOLATILE = (1, 5, 6, 7, *range(10, 18), 28, 29, 30, 31)
 SAVE_ORDER = (1, 5, 6, 7, 28, 29, 30, 31, *range(10, 18))
+ACTION_SAVE_ORDER = (1, 7, 28, 29, 30, 31, 11, 13, 14, 16, 17)
+ACTION_DEAD = frozenset((5, 6, 10, 12, 15))
+ACTION_SITE = 0x800267F4
+STOCK_NAME = "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin"
+STOCK_SHA256 = "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d"
 TRAMPOLINES = {
     "board_key_context_trampoline": "board_key_context",
     "board_timed_context_trampoline": "board_key_context",
@@ -38,6 +43,25 @@ def require(condition, message):
 
 def signed(value, bits):
     return value - (1 << bits) if value & (1 << (bits - 1)) else value
+
+
+def jal_delta(word):
+    bits = ((word >> 31) << 20 | ((word >> 21) & 1023) << 1 |
+            ((word >> 20) & 1) << 11 | ((word >> 12) & 255) << 12)
+    return signed(bits, 21)
+
+
+def branch_delta(word):
+    bits = ((word >> 31) << 12 | ((word >> 7) & 1) << 11 |
+            ((word >> 25) & 63) << 5 | ((word >> 8) & 15) << 1)
+    return signed(bits, 13)
+
+
+def compressed_branch_delta(word):
+    bits = (((word >> 12) & 1) << 8 | ((word >> 10) & 3) << 3 |
+            ((word >> 5) & 3) << 6 | ((word >> 3) & 3) << 1 |
+            ((word >> 2) & 1) << 5)
+    return signed(bits, 9)
 
 
 class Elf32:
@@ -75,7 +99,7 @@ class Elf32:
 
 
 class Machine:
-    def __init__(self, elf, registers, memory, helper, helper_arguments, helper_result):
+    def __init__(self, elf, registers, memory, helper, helper_arguments, helper_result, frame_size):
         self.elf = elf
         self.reg = registers[:]
         self.memory = memory.copy()
@@ -83,8 +107,10 @@ class Machine:
         self.helper = elf.symbol(helper)[0]
         self.helper_arguments = helper_arguments
         self.helper_result = helper_result
+        self.frame_size = frame_size
         self.calls = []
         self.writes = []
+        self.stack_loads = []
         self.steps = 0
         self.encodings = set()
 
@@ -94,7 +120,7 @@ class Machine:
 
     def put(self, address, value):
         require(address % 4 == 0, "Unaligned stack word")
-        require(self.initial_sp - 64 <= address <= self.initial_sp - 4, "Store outside 64-byte caller save frame")
+        require(self.initial_sp - self.frame_size <= address <= self.initial_sp - 4, "Store outside caller save frame")
         self.writes.append(address)
         for i in range(4):
             self.memory[address + i] = (value >> (8 * i)) & 255
@@ -103,15 +129,19 @@ class Machine:
         if register:
             self.reg[register] = value & MASK
 
+    @staticmethod
+    def clobber(register):
+        return (0xC10B0000 ^ register * 0x01010101) & MASK
+
     def call_helper(self):
-        require(self.reg[2] == self.initial_sp - 64 and self.reg[2] % 16 == 0, "C call stack alignment/save size")
+        require(self.reg[2] == self.initial_sp - self.frame_size and self.reg[2] % 16 == 0, "C call stack alignment/save size")
         arguments = tuple(self.reg[10:10 + len(self.helper_arguments)])
         require(arguments == self.helper_arguments, "Wrong C helper arguments: " + repr(arguments))
         self.calls.append(arguments)
         continuation = self.reg[1]
         # Model even RA as destroyed: only the return destination is retained.
         for register in VOLATILE:
-            self.reg[register] = (0xC10B0000 ^ register * 0x01010101) & MASK
+            self.reg[register] = self.clobber(register)
         self.reg[10] = self.helper_result
         self.pc = continuation
 
@@ -142,11 +172,8 @@ class Machine:
             self.pc = (pc + self.compressed_jump(word)) & MASK
         elif quadrant == 1 and funct in (6, 7):  # C.BEQZ / C.BNEZ
             register = 8 + ((word >> 7) & 7)
-            delta = (((word >> 12) & 1) << 8 | ((word >> 10) & 3) << 3 |
-                     ((word >> 5) & 3) << 6 | ((word >> 3) & 3) << 1 |
-                     ((word >> 2) & 1) << 5)
             if (self.reg[register] == 0) == (funct == 6):
-                self.pc = (pc + signed(delta, 9)) & MASK
+                self.pc = (pc + compressed_branch_delta(word)) & MASK
         elif quadrant == 1 and funct == 4 and ((word >> 10) & 3) == 2:  # C.ANDI
             register = 8 + ((word >> 7) & 7)
             immediate = signed(((word >> 12) & 1) << 5 | ((word >> 2) & 31), 6)
@@ -157,7 +184,9 @@ class Machine:
         elif quadrant == 2 and funct == 2:  # C.LWSP
             require(rd != 0, "Reserved C.LWSP")
             offset = ((word >> 12) & 1) << 5 | ((word >> 4) & 7) << 2 | ((word >> 2) & 3) << 6
-            self.set(rd, self.get((self.reg[2] + offset) & MASK, 4))
+            address = (self.reg[2] + offset) & MASK
+            self.stack_loads.append(address)
+            self.set(rd, self.get(address, 4))
         elif quadrant == 2 and funct == 4 and rd:
             if not ((word >> 12) & 1):
                 if rs2:  # C.MV
@@ -187,20 +216,19 @@ class Machine:
             self.set(rd, pc + 4)
             self.pc = target
         elif opcode == 0x6F:  # JAL
-            delta = (((word >> 31) & 1) << 20 | ((word >> 21) & 1023) << 1 |
-                     ((word >> 20) & 1) << 11 | ((word >> 12) & 255) << 12)
             self.set(rd, pc + 4)
-            self.pc = (pc + signed(delta, 21)) & MASK
+            self.pc = (pc + jal_delta(word)) & MASK
         elif opcode == 0x63 and funct in (0, 1, 4, 5, 6, 7):  # Conditional branches
-            delta = (((word >> 31) & 1) << 12 | ((word >> 7) & 1) << 11 |
-                     ((word >> 25) & 63) << 5 | ((word >> 8) & 15) << 1)
             a, b = self.reg[rs1], self.reg[rs2]
             taken = {0: a == b, 1: a != b, 4: signed(a, 32) < signed(b, 32),
                      5: signed(a, 32) >= signed(b, 32), 6: a < b, 7: a >= b}[funct]
             if taken:
-                self.pc = (pc + signed(delta, 13)) & MASK
+                self.pc = (pc + branch_delta(word)) & MASK
         elif opcode == 0x03 and funct in (2, 4, 5):  # LW / LBU / LHU
-            self.set(rd, self.get((self.reg[rs1] + immediate) & MASK, {2: 4, 4: 1, 5: 2}[funct]))
+            address = (self.reg[rs1] + immediate) & MASK
+            if rs1 == 2:
+                self.stack_loads.append(address)
+            self.set(rd, self.get(address, {2: 4, 4: 1, 5: 2}[funct]))
         elif opcode == 0x23 and funct == 2:  # SW
             delta = signed(((word >> 25) << 5) | ((word >> 7) & 31), 12)
             self.put((self.reg[rs1] + delta) & MASK, self.reg[rs2])
@@ -228,17 +256,158 @@ class Machine:
             self.steps += 1
 
 
-def check_trampolines(elf_path):
+class NativeActionAudit:
+    """Trace omitted register values until dead across pinned native branches."""
+
+    IMAGE_BASE = 0x80020000
+    FN_RELEASE_SITE = 0x80026AA2
+    SAVE_HELPERS = {0x80024BDE: (6,), 0x80024BE6: (6,), 0x80024BF4: (6,), 0x80024C0E: ()}
+    # (first target word, number of targets, stride in bytes).
+    INDIRECT = {
+        0x800266FC: (0x80038C3C, 8, 4),
+        0x80024E8C: (0x80038958, 6, 4),
+        0x800253CE: (0x80038974, 84, 8),
+        0x80025C82: (0x80038C10, 11, 4),
+    }
+
+    def __init__(self, stock):
+        self.stock = stock
+        self.calls = set()
+        self.indirect = set()
+        require(hashlib.sha256(stock).hexdigest() == STOCK_SHA256, "Native liveness requires the exact pinned factory image")
+        require(self.read(ACTION_SITE, 4) == 0x0007D983, "Changed displaced action instruction")
+        require(self.read(0x800265B2, 4) == 0xE2CFE2EF and self.read(0x800268D4, 4) == 0xB46FE06F,
+                "Changed factory key processor entry/return")
+
+    def read(self, address, size):
+        offset = address - self.IMAGE_BASE
+        require(offset >= 4096 and offset + size <= len(self.stock), "Native decode outside factory payload")
+        return int.from_bytes(self.stock[offset:offset + size], "little")
+
+    def targets(self, pc):
+        require(pc in self.INDIRECT, f"Unresolved native branch with live incoming register at {pc:#x}")
+        self.indirect.add(pc)
+        begin, count, stride = self.INDIRECT[pc]
+        return tuple(self.read(begin + i * stride, 4) for i in range(count))
+
+    def direct(self, pc, target, fall, link):
+        if link == 0:
+            return (), (), (target,)
+        self.calls.add((pc, target))
+        if link == 5:
+            require(target in self.SAVE_HELPERS, "Unexpected native alternate-link callee")
+            return (), (5, *self.SAVE_HELPERS[target]), (fall,)
+        require(link == 1, "Unexpected native link register")
+        # Explore both the callee and the continuation. Keeping unresolved
+        # values through the continuation is conservative even if the callee
+        # overwrites them. C linkage only defines the value put into RA.
+        return (), (1,), (target, fall)
+
+    def insn(self, pc):
+        half = self.read(pc, 2)
+        if half & 3 == 3:
+            word = self.read(pc, 4)
+            opcode = word & 127
+            rd, rs1, rs2 = (word >> 7) & 31, (word >> 15) & 31, (word >> 20) & 31
+            fall = pc + 4
+            if pc == self.FN_RELEASE_SITE:
+                # This already-patched ABI call takes no arguments. It joins
+                # stock at the exact continuation checked by the linked model.
+                return (), (1,), (0x80026AB0,)
+            if opcode == 0x6F:  # JAL
+                return self.direct(pc, pc + jal_delta(word), fall, rd)
+            if opcode == 0x63:  # B*
+                return (rs1, rs2), (), (pc + branch_delta(word), fall)
+            if opcode == 0x23:  # S*
+                return (rs1, rs2), (), (fall,)
+            if opcode in (0x03, 0x13):  # L* and immediate ALU
+                return (rs1,), (rd,), (fall,)
+            if opcode == 0x33:  # Register ALU and M extension
+                return (rs1, rs2), (rd,), (fall,)
+            if opcode in (0x17, 0x37):  # AUIPC/LUI
+                return (), (rd,), (fall,)
+        else:
+            quadrant, funct = half & 3, half >> 13
+            rd, rs2 = (half >> 7) & 31, (half >> 2) & 31
+            compact_rd, compact_rs2 = 8 + ((half >> 7) & 7), 8 + ((half >> 2) & 7)
+            fall = pc + 2
+            if quadrant == 0 and funct in (0, 2, 6):
+                if funct == 0:  # C.ADDI4SPN
+                    return (2,), (compact_rs2,), (fall,)
+                if funct == 2:  # C.LW
+                    return (compact_rd,), (compact_rs2,), (fall,)
+                return (compact_rd, compact_rs2), (), (fall,)  # C.SW
+            if quadrant == 1:
+                if funct in (0, 3):  # C.ADDI, C.ADDI16SP or C.LUI
+                    return (rd,) if funct == 0 or rd == 2 else (), (rd,), (fall,)
+                if funct in (1, 5):  # C.JAL or C.J
+                    return self.direct(pc, pc + Machine.compressed_jump(half), fall, int(funct == 1))
+                if funct == 2:  # C.LI
+                    return (), (rd,), (fall,)
+                if funct == 4:  # Compact immediate/register ALU
+                    inputs = (compact_rd, compact_rs2) if (half >> 10) & 3 == 3 else (compact_rd,)
+                    return inputs, (compact_rd,), (fall,)
+                if funct in (6, 7):  # C.BEQZ or C.BNEZ
+                    return (compact_rd,), (), (pc + compressed_branch_delta(half), fall)
+            if quadrant == 2:
+                if funct == 0:  # C.SLLI
+                    return (rd,), (rd,), (fall,)
+                if funct == 2:  # C.LWSP
+                    return (2,), (rd,), (fall,)
+                if funct == 6:  # C.SWSP
+                    return (2, rs2), (), (fall,)
+                if funct == 4 and rd:
+                    add_or_link = bool(half & (1 << 12))
+                    if rs2:  # C.MV or C.ADD
+                        return (rd, rs2) if add_or_link else (rs2,), (rd,), (fall,)
+                    if add_or_link:  # C.JALR
+                        return (rd,), (1,), (fall, *self.targets(pc))
+                    # C.JR ra terminates the called scope. Every call's
+                    # fallthrough is separately explored with taint intact.
+                    return (rd,), (), () if rd == 1 else self.targets(pc)
+        raise ValueError(f"Unsupported native instruction with live incoming register at {pc:#x}")
+
+    def prove(self):
+        entry = ACTION_SITE + 4
+        pending, observed = [(entry, ACTION_DEAD)], set()
+        while pending:
+            pc, live = pending.pop()
+            if not live or (pc, live) in observed:
+                continue
+            observed.add((pc, live))
+            reads, writes, edges = self.insn(pc)
+            require(not live.intersection(reads), f"Omitted native register is live at {pc:#x}: {live.intersection(reads)}")
+            remaining = live.difference(writes)
+            pending.extend((edge, remaining) for edge in edges)
+        return {
+            "stock_sha256": STOCK_SHA256,
+            "action_continuation": hex(entry),
+            "omitted_register_numbers": sorted(ACTION_DEAD),
+            "states_checked": len(observed),
+            "direct_call_edges": [[hex(site), hex(target)] for site, target in sorted(self.calls)],
+            "resolved_indirect_sites": [hex(site) for site in sorted(self.indirect)],
+            "scope": "Native RV32 control flow, pinned tables and modeled assembly-hook ABI boundaries"
+        }
+
+
+def check_trampolines(elf_path, stock=None):
     elf = Elf32(elf_path)
+    if stock is None:
+        stock = (Path(__file__).resolve().parents[3] / STOCK_NAME).read_bytes()
+    liveness = NativeActionAudit(stock).prove()
     results = []
     for name, helper in TRAMPOLINES.items():
         address, size = elf.symbol(name)
         require(size > 0, "Missing trampoline extent: " + name)
-        step_counts, encodings, continuations = [], set(), set()
+        action = name == "board_key_action_trampoline"
+        frame_size, save_order = (48, ACTION_SAVE_ORDER) if action else (64, SAVE_ORDER)
+        variant_count = VARIANTS * 2 if action else VARIANTS
+        step_counts, encodings, continuations, stack_counts = [], set(), set(), set()
         calls, skipped, skipped_steps = 0, 0, []
-        for variant in range(VARIANTS):
+        for variant in range(variant_count):
             registers = [0] + [((0x13579BDF * i) ^ (variant * 0x1020304)) & MASK for i in range(1, 32)]
             registers[1] = {
+                "board_key_action_trampoline": ACTION_SITE + 4,
                 "board_key_dispatch_trampoline": 0x800266E6,
                 "board_key_release_trampoline": 0x800269BE,
                 "board_fn_release_trampoline": 0x80026AA6,
@@ -277,8 +446,11 @@ def check_trampolines(elf_path):
                 memory[registers[15]] = halfword & 255
                 memory[registers[15] + 1] = halfword >> 8
                 arguments = (registers[8], halfword)
-                returned = halfword if variant % 2 else (0, 0xF101, 0xF103, 0xFFFF)[variant % 4]
+                index = variant if variant < VARIANTS else variant // 2
+                returned = halfword if variant % 2 else (0, 0xF101, 0xF103, 0xFFFF)[index % 4]
                 expected[19] = returned  # s3 replaces the displaced LHU result
+                for register in ACTION_DEAD:
+                    expected[register] = returned if register == 10 else Machine.clobber(register)
             elif name == "board_key_dispatch_trampoline":
                 arguments = ()
                 layer = registers[14]
@@ -299,17 +471,21 @@ def check_trampolines(elf_path):
                 arguments = ()
                 returned = 0xDEAD7654
                 continuation = 0x80026AB0  # Bypass all three stock reset calls.
-            machine = Machine(elf, registers, memory, helper, arguments, returned)
+            machine = Machine(elf, registers, memory, helper, arguments, returned, frame_size)
             machine.run(address, continuation, size)
             continuations.add(continuation)
             require(machine.calls == ([arguments] if helper_needed else []), name + ": wrong helper/fast-path decision")
             require(machine.reg == expected, name + ": register preservation/result mismatch: " +
                     repr([(i, hex(a), hex(b)) for i, (a, b) in enumerate(zip(machine.reg, expected)) if a != b]))
-            require(sorted(machine.writes) == (list(range(registers[2] - 64, registers[2], 4)) if helper_needed else []), name + ": save frame stores")
+            slots = list(range(registers[2] - frame_size, registers[2] - frame_size + len(save_order) * 4, 4)) if helper_needed else []
+            require(sorted(machine.writes) == slots, name + ": save frame stores")
+            restores = [loc for loc in machine.stack_loads if loc < registers[2]]
+            require(sorted(restores) == slots, name + ": save frame loads")
+            stack_counts.add((len(machine.writes), len(restores)))
             if helper_needed:
                 calls += 1
-                for offset, register in enumerate(SAVE_ORDER):
-                    require(machine.get(registers[2] - 64 + offset * 4, 4) == saved[register], name + ": saved register slot")
+                for slot, register in zip(slots, save_order):
+                    require(machine.get(slot, 4) == saved[register], name + ": saved register slot")
             else:
                 skipped += 1
                 skipped_steps.append(machine.steps)
@@ -317,28 +493,31 @@ def check_trampolines(elf_path):
                 # must not pay for caller spills, C dispatch, or stack traffic.
                 require(machine.steps <= FAST_PATH_STEPS[name], name + ": fast path too expensive")
             require(all(machine.memory[position] == value for position, value in memory.items()
-                        if not registers[2] - 64 <= position < registers[2]), name + ": stack/input guard changed")
+                        if (position & ~3) not in slots), name + ": stack/input guard changed")
             step_counts.append(machine.steps)
             encodings.update(machine.encodings)
-        results.append({"trampoline": name, "helper": helper, "variants": VARIANTS,
+        results.append({"trampoline": name, "helper": helper, "variants": variant_count,
                         "continuations": [hex(pc) for pc in sorted(continuations)],
                         "helper_calls": calls, "skipped_helper_calls": skipped,
                         "fast_path_steps": sorted(set(skipped_steps)),
-                        "steps": [min(step_counts), max(step_counts)], "distinct_encodings": len(encodings)})
+                        "steps": [min(step_counts), max(step_counts)],
+                        "save_frame_bytes": frame_size, "stack_stores_and_restores": sorted(stack_counts),
+                        "distinct_encodings": len(encodings)})
     return {"offline_only": True, "elf_sha256": hashlib.sha256(elf.data).hexdigest(),
             "executed_linked_trampoline_variants": sum(result["variants"] for result in results),
             "helper_calls": sum(result["helper_calls"] for result in results),
             "skipped_helper_calls": sum(result["skipped_helper_calls"] for result in results),
-            "results": results,
-            "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model; no hardware or C helper execution"}
+            "results": results, "native_action_liveness": liveness,
+            "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model and pinned native continuation liveness; no hardware or C helper execution"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--elf", required=True, type=Path)
+    parser.add_argument("--stock", type=Path, help="Pinned factory container (defaults to the repository copy)")
     parser.add_argument("--json", type=Path, help="Optional output evidence path")
     args = parser.parse_args()
-    result = check_trampolines(args.elf)
+    result = check_trampolines(args.elf, stock=args.stock.read_bytes() if args.stock else None)
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {result['executed_linked_trampoline_variants']} linked RV32 input-trampoline variants; {result['helper_calls']} ABI-clobbering helper calls, {result['skipped_helper_calls']} verified zero-stack fast paths; exact displaced results, arguments, stack guards, SP/RA preservation. Offline only.")

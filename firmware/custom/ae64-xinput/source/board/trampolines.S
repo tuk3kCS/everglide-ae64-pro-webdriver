@@ -52,9 +52,9 @@ stock_advanced_key_original:
     j stock_advanced_key_continue
 .size stock_advanced_key_original, .-stock_advanced_key_original
 
-/* These injection sites are inside a native function, not ABI call boundaries.
- * Preserve every caller register and the exact stack position, then reproduce
- * the displaced instruction. The parent keeps its original RA in its frame. */
+/* These injection sites are inside a native function. Preserve caller
+ * registers unless the linked verifier proves they are dead at the native
+ * continuation. The factory function keeps its caller's RA in its own frame. */
 .macro save_callers
     addi sp,sp,-64
     sw ra,0(sp)
@@ -101,7 +101,7 @@ board_key_context_trampoline:
     beqz a5,1f
     save_callers
     mv a0,s0
-    call board_key_context
+    jal ra,board_key_context
     restore_callers
 1:
     ret
@@ -119,7 +119,7 @@ board_timed_context_trampoline:
     addi a0,a0,3
     save_callers
     mv a0,s11
-    call board_key_context
+    jal ra,board_key_context
     restore_callers
     ret
 .size board_timed_context_trampoline, .-board_timed_context_trampoline
@@ -127,12 +127,38 @@ board_timed_context_trampoline:
 .globl board_key_action_trampoline
 .type board_key_action_trampoline,@function
 board_key_action_trampoline:
-    save_callers
+    /* At 0x800267F8, a5 is overwritten immediately. The pinned native
+     * continuation audit proves that a0, a2, t0 and t1 are also dead here.
+     * a3 carries transparent-layer search state and a4 carries the layer
+     * at entry. Preserve the other scratch and argument registers. */
+    addi sp,sp,-48
+    sw ra,0(sp)
+    sw t2,4(sp)
+    sw t3,8(sp)
+    sw t4,12(sp)
+    sw t5,16(sp)
+    sw t6,20(sp)
+    sw a1,24(sp)
+    sw a3,28(sp)
+    sw a4,32(sp)
+    sw a6,36(sp)
+    sw a7,40(sp)
     lhu a1,0(a5)
     mv a0,s0
-    call board_key_action
+    jal ra,board_key_action
     mv s3,a0
-    restore_callers
+    lw ra,0(sp)
+    lw t2,4(sp)
+    lw t3,8(sp)
+    lw t4,12(sp)
+    lw t5,16(sp)
+    lw t6,20(sp)
+    lw a1,24(sp)
+    lw a3,28(sp)
+    lw a4,32(sp)
+    lw a6,36(sp)
+    lw a7,40(sp)
+    addi sp,sp,48
     ret
 .size board_key_action_trampoline, .-board_key_action_trampoline
 
@@ -152,7 +178,7 @@ stock_keyboard_reset_original:
 board_key_dispatch_trampoline:
     bnez a4,2f
     save_callers
-    call board_key_has_lock
+    jal ra,board_key_has_lock
     beqz a0,1f
     restore_callers
 2:
@@ -170,7 +196,7 @@ board_key_release_trampoline:
     save_callers
     mv a0,s0
     lw a1,0x50(sp)
-    call board_key_release_action
+    jal ra,board_key_release_action
     beqz a0,1f
     restore_callers
     j stock_key_release_done
@@ -185,7 +211,7 @@ board_key_release_trampoline:
 .type board_fn_release_trampoline,@function
 board_fn_release_trampoline:
     save_callers
-    call board_fn_release_cleanup
+    jal ra,board_fn_release_cleanup
     restore_callers
     j stock_fn_release_continue
 .size board_fn_release_trampoline, .-board_fn_release_trampoline
