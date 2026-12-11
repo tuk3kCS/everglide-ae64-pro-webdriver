@@ -44,7 +44,7 @@ function generate() {
     id: "v0.13-reliability",
     name: "v0.13 Reliability",
     description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
-    flashStatus: "Flashing is unavailable while physical recovery validation is pending.",
+    testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13-reliability.candidate. Review and confirm the test flash when the keyboard is connected.",
   }];
   const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, development };
   const output = path.join(directory, "catalog.json");fs.writeFileSync(output, JSON.stringify(catalog, null, 2) + "\n");
