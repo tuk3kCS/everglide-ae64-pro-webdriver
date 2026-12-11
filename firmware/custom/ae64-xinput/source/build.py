@@ -6,7 +6,7 @@ STOCK_SHA='3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d'
 BASE=0x80021000
 APPEND=0x8003d000
 ACTIVE_END=0x80060000
-CANDIDATE_IMAGE_BUDGET=148480
+ACTIVE_CONTAINER_BYTES=ACTIVE_END-(BASE-4096)
 PATCH_RAM=(0x8a960,0x8b960)
 MIN_STATIC_HEADROOM=256
 MAX_DIRECT_FRAME=1024
@@ -140,7 +140,6 @@ def main():
     if payload[0x1be98:0x1bff8]!=stock[0x1ce98:0x1cff8]:raise ValueError('Startup flash helpers changed')
     payload.extend(b'\xff'*(-len(payload)%8))
     if BASE+len(payload)>ACTIVE_END:raise ValueError('Padded image crosses the active bank')
-    if 4096+len(payload)>CANDIDATE_IMAGE_BUDGET:raise ValueError('Image exceeds the v0.12 release footprint')
     reserved_used=symbols['__state_end']['address']-PATCH_RAM[0]
     frames=direct_stack_frames(e,sections,symbols)
     from audit_stack import linked_stack
@@ -171,8 +170,8 @@ def main():
         'linked_known_custom_stack':stack,
         'budgets':{'minimum_static_headroom_bytes':MIN_STATIC_HEADROOM,'direct_frame_bytes':MAX_DIRECT_FRAME,
                    'linked_known_custom_chain_bytes':MAX_LINKED_CHAIN,'callback_chain_bytes':MAX_CALLBACK_CHAIN,
-                   'absolute_container_bytes':0x40000,
-                   'candidate_container_bytes':CANDIDATE_IMAGE_BUDGET},
+                   'absolute_container_bytes':ACTIVE_CONTAINER_BYTES,
+                   'candidate_container_bytes':ACTIVE_CONTAINER_BYTES},
     }
     (out/'build-manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('Linked and packaged experimental image:',binary)

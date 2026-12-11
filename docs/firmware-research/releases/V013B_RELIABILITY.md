@@ -61,7 +61,7 @@ HPM5300-family documentation exposes serial ISP paths in MCU boot ROM. A recover
 
 The total stack depth including unresolved native calls and interrupt nesting remains unmeasured. The stack sums and heap reservation do not measure physical high-water use. Measuring per-key freshness requires synchronizing repeatable physical actuation, the last stock travel write for each contributing key, and the USB report. A USB trace alone can measure actuation-to-report latency. Use first, middle and last scan positions with quiet input, rapid changes, rapid trigger, Fn and mixed keyboard/controller congestion. Confirm emitted boot and NKRO reports in the same capture.
 
-The project limit remains 148,480 bytes, leaving 1,024 bytes of candidate headroom. The audited 256-byte-padded programming range is `[0x80020000, 0x80044000)`, within the active bank ending at `0x80060000`. Payload CRC-32 is `09B92F82`. SHA-256 is `9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad`.
+The project limit at the time of this build was 148,480 bytes. The current tools allow a 262,144-byte application container, leaving 114,688 bytes between this candidate and the bank boundary. The archived manifests describe the original build. [Current size limit and bootloader evidence](../protocol/BOOTLOADER_READBACK.md#application-bank-size) The audited 256-byte-padded programming range is `[0x80020000, 0x80044000)`, within the active bank ending at `0x80060000`. Payload CRC-32 is `09B92F82`. SHA-256 is `9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad`.
 
 ## Verification and manual test
 

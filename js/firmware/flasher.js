@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
-  const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 148480;
+  const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 256 * 1024;
   const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13]; // All 0.13 patch levels are development builds.
   // Development builds enter only through the explicit local-file test flow.
   const TEST_IMAGES = Object.freeze([{
@@ -79,7 +79,7 @@
     if (!Object.values(COMMAND).includes(command)) throw new Error("Unknown firmware command.");
     const p = new Uint8Array(64); p[0] = 8; p[1] = command;
     if (command === COMMAND.WRITE) {
-      if (!Number.isInteger(offset) || offset < 0 || offset > 0xffffffff || !data.length || data.length > CHUNK) throw new RangeError("Invalid firmware chunk.");
+      if (!Number.isInteger(offset) || offset < 0 || !data.length || data.length > CHUNK || offset > MAX_IMAGE - data.length) throw new RangeError("Invalid firmware chunk.");
       const v = new DataView(p.buffer); v.setUint32(2, offset, true); v.setUint16(6, data.length, true); p.set(data, 8);
     }
     return p;

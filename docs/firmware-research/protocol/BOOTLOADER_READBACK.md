@@ -40,4 +40,12 @@ The command entries in the bootloader table confirm the three operations the Web
 | `08 03` | `0x80005090` | Flushes the final buffered block and reports whether the active image passes the header, board-ID, and CRC checks. |
 | `08 04` | `0x80005440` | Enters the reset path after processing the reply. Startup then checks the active application. |
 
+### Application-bank size
+
+The application container occupies `[0x80020000, 0x80060000)`. Its 4,096-byte header leaves a maximum application payload of 258,048 bytes (252 KiB). The Web Driver and build tools enforce the 262,144-byte container limit, including the header. The host bounds both the complete image and each chunk. The independent audit also checks that the final 256-byte program block ends at or before `0x80060000`, where the updater backup starts.
+
+In the captured V1.0.4.0 code, `0x800050B4–0x800050BC` compares the packet's starting offset with `0x40000`. The buffered writer enforces sequential input at `0x80004CF4–0x80004CFC` and programs the active bank in 256-byte blocks starting from `0x80020000` (`0x80004D3E–0x80004D64`). The starting-offset check alone does not bound the end of a packet. At exactly 262,144 bytes, the last host report carries 8 bytes at offset `0x3FFF8`, completing the last 256-byte block. The validation path at `0x80004D90–0x80004D96` skips another block write when its buffer is empty.
+
+A full-size fixture passed the builder and independent audit, and the Web Driver reassembled all 262,144 bytes in a simulated transfer. The builder and driver rejected one extra byte. The prior 148,480-byte v0.12 footprint remains an audit comparison. Physical flashing and rollback of a full-bank image remain unverified. [Image auditor](../../../firmware/custom/ae64-xinput/source/verify_flash_safety.py)
+
 The writer clears its 256-byte buffer between full blocks and commits a full block when flushing a short final block. This explains the zero padding to a 256-byte boundary observed in the upper-flash dump. The bootloader also calls services through the HPM ROM API table. The flash image shows the keyboard's recovery decisions and callers. The internals of the ROM services and the device's debug access state remain outside this finding. [Host flashing protocol](FLASH_PROTOCOL.md#observed-host-upgrade-sequence) · [HPM ROM API](https://hpm-sdk.readthedocs.io/en/v1.9.0/_static/api_doc/html/HPM5300_2HPM5301_2hpm__romapi_8h.html)

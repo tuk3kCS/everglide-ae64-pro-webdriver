@@ -7,7 +7,16 @@ let checks = 0;
 function check(value, message) { checks++; assert.ok(value, message); }
 function equal(a, b, message) { checks++; assert.deepEqual(a, b, message); }
 const root = path.resolve(__dirname, "../.."), catalog = JSON.parse(fs.readFileSync(path.join(root, "firmware/catalog.json"), "utf8"));
-function fixtureImage() { const bytes = new Uint8Array(4096 + 117), d = new DataView(bytes.buffer); bytes.fill(0xa5, 4096); d.setUint32(0, 0xbeaf5aa5, true); d.setUint32(4, F.BOARD, true); d.setUint32(8, 4096, true); d.setUint32(12, 117, true); d.setUint32(16, F.crc32(bytes.subarray(4096)), true); return bytes; }
+function fixtureImage(size = F.HEADER + 117) {
+  const bytes = new Uint8Array(size), header = new DataView(bytes.buffer);
+  bytes.fill(0xa5, F.HEADER);
+  header.setUint32(0, 0xbeaf5aa5, true);
+  header.setUint32(4, F.BOARD, true);
+  header.setUint32(8, F.HEADER, true);
+  header.setUint32(12, size - F.HEADER, true);
+  header.setUint32(16, F.crc32(bytes.subarray(F.HEADER)), true);
+  return bytes;
+}
 class Keyboard {
   constructor({ mode = 0, board = F.BOARD, validate = true, failOffset = -1, serial = 1, corruptAck = false } = {}) {
     this.mode = mode; this.board = board; this.validate = validate; this.failOffset = failOffset; this.serial = serial; this.corruptAck = corruptAck;
@@ -114,6 +123,21 @@ async function main() {
   const leaseKeyboard = new Keyboard(), leased = await open(leaseKeyboard), lease = await leased.acquireExclusive();
   await assert.rejects(leased.getDeviceInfo(), /reserved/);checks++;equal(leaseKeyboard.sent.length, 0);
   equal((await F.identity(lease)).boardId, F.BOARD);await lease.release();equal((await leased.getDeviceInfo()).runMode, 0);await leased.close();
+  const bankBytes = 256 * 1024, fullBank = fixtureImage(bankBytes), oversized = fixtureImage(bankBytes + 1);
+  equal(F.MAX_IMAGE, bankBytes);
+  equal(F.inspect(fullBank).payloadBytes, 252 * 1024);
+  assert.throws(() => F.inspect(oversized), /size/);checks++;
+  assert.throws(() => F.packet(F.COMMAND.WRITE, bankBytes - 8, new Uint8Array(9)), /chunk/);checks++;
+  const fullBankKeyboard = new Keyboard(), fullBankRun = await updater(fullBankKeyboard);
+  const tooLarge = { ...fullBankRun.prepared, bytes: oversized };
+  await assert.rejects(fullBankRun.update.run(tooLarge, fullBankRun.t), /size/);checks++;
+  equal(fullBankKeyboard.sent.length, 0);
+  const fullBankPrepared = await F.prepare(fullBank, { name: "Full bank test fixture" });
+  const fullBankResult = await fullBankRun.update.run(fullBankPrepared, fullBankRun.t);
+  equal(fullBankKeyboard.chunks.at(-1).length, 8);
+  equal(Buffer.concat(fullBankKeyboard.chunks), Buffer.from(fullBank));
+  await fullBankResult.transport.close();
+
   // Complete application -> bootloader -> full transfer -> validation -> application.
   const k = new Keyboard(), success = await updater(k), answer = await success.update.run(success.prepared, success.t);
   check(answer.validated && answer.info.runMode === 0, "Complete update reconnects the app.");

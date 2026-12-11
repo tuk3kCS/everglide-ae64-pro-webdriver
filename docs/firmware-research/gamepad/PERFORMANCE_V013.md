@@ -56,7 +56,7 @@ The hardware evidence is consistent with the HPM5300 family. HPMicro lists up to
 
 ## Independent flash audit and recovery
 
-[verify_flash_safety.py](../../../firmware/custom/ae64-xinput/source/verify_flash_safety.py) independently validates both pinned reference containers, the candidate container and RV32 ELF, the pinned patch allowlist, and the candidate manifest. It reconstructs the candidate payload from factory bytes, the permitted instructions and literals, linked sections and padding. It checks section overlap, segment coverage, relocations, address arithmetic and SRAM placement. Exit 0 means within the conservative logical footprint. Exit 1 means invalid. Exit 2 means the audit found a structurally consistent image beyond the footprint. Every v0.13 audit sets `flash_approved` to false and `erase_sectors` to null.
+[verify_flash_safety.py](../../../firmware/custom/ae64-xinput/source/verify_flash_safety.py) independently validates both pinned reference containers, the candidate container and RV32 ELF, the pinned patch allowlist, and the candidate manifest. It reconstructs the candidate payload from factory bytes, the permitted instructions and literals, linked sections and padding. It checks section overlap, segment coverage, relocations, address arithmetic and SRAM placement. The current audit exits 0 for a fully validated image within the 256 KiB application bank and 1 for an invalid image. It reports whether the image exceeds the historical v0.12 footprint. Every v0.13 audit sets `flash_approved` to false and `erase_sectors` to null.
 
 | Range or transfer | Evidence |
 | --- | --- |

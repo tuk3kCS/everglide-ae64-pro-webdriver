@@ -176,7 +176,7 @@ def main():
     except (OSError, ValueError, KeyError, struct.error) as exc:
         parser.exit(1, f"Image rejected: {exc}\n")
     print(json.dumps(result, indent=2))
-    return 0 if result["within_baseline_footprint"] else 2
+    return 0
 
 
 if __name__ == "__main__":
