@@ -28,8 +28,18 @@
     sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
     description: "Factory v0.1.0.0 with performance telemetry. Use it to compare native scan rate, timing, and USB report activity. Physical validation is pending.",
   }].map(Object.freeze));
+  // The development branch accepts this candidate by explicit local file selection.
+  const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, Object.freeze({
+    kind: "development", name: "v0.15", releaseName: "v0.15",
+    appVersion: "0.1.0.0", customFirmware: "0.15.0.0", bytes: 156784,
+    sha256: "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+    description: "Local test of native keyboard traversal, Fn lighting conversion, and calibrated travel. Physical timing, update acceptance, and recovery are unverified.",
+  })]);
+  function isLoopback() {
+    return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
+  }
   function localTestFirmwares() {
-    return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname) ? LOCAL_TEST_IMAGES : [];
+    return isLoopback() ? LOCAL_TEST_IMAGES : [];
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -62,7 +72,8 @@
     const offset = markerOffset(bytes, CUSTOM_MARKER);
     const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
     const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
-    const allowlist = manualTest ? localTestFirmwares() : RELEASE_IMAGES;
+    const localFileImages = isLoopback() ? LOCAL_FILE_TEST_IMAGES : [];
+    const allowlist = manualTest ? localFileImages : RELEASE_IMAGES;
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;

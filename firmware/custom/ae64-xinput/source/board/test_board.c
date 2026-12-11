@@ -251,7 +251,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,14,7,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,15,0,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);

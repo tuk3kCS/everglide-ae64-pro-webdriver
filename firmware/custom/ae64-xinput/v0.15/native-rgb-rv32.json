@@ -1,0 +1,172 @@
+{
+  "baseline_sha256": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+  "candidate_sha256": "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+  "candidate_size": 156784,
+  "native_profile_layer_compositions": 36,
+  "all_rgb565_colors_in_each_lane": 65536,
+  "model": "Linked RV32, initialized factory data and synthetic LED state. LED send and delay boundaries modeled.",
+  "workloads": {
+    "stock renderer + custom overlay": {
+      "before": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 315,
+        "frame_writes": 180,
+        "instructions": 7377,
+        "native_sends": 0,
+        "ram_reads": 630,
+        "ram_writes": 200,
+        "rgb565_1_byte_loads": 180,
+        "rgb565_source_loads": 180,
+        "stack_bytes": 96
+      },
+      "after": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 315,
+        "frame_writes": 180,
+        "instructions": 6576,
+        "native_sends": 0,
+        "ram_reads": 495,
+        "ram_writes": 200,
+        "rgb565_4_byte_loads": 45,
+        "rgb565_source_loads": 45,
+        "stack_bytes": 96
+      }
+    },
+    "full native compositor, static Fn": {
+      "before": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 656,
+        "frame_reads": 68,
+        "frame_writes": 270,
+        "instructions": 38223,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1576,
+        "ram_writes": 3186,
+        "rgb565_1_byte_loads": 180,
+        "rgb565_source_loads": 180,
+        "stack_bytes": 272
+      },
+      "after": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 656,
+        "frame_reads": 68,
+        "frame_writes": 270,
+        "instructions": 37422,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1441,
+        "ram_writes": 3186,
+        "rgb565_4_byte_loads": 45,
+        "rgb565_source_loads": 45,
+        "stack_bytes": 272
+      }
+    },
+    "full native compositor, no Fn": {
+      "before": {
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 77,
+        "factory_renderer_calls": 1,
+        "flash_reads": 418,
+        "frame_reads": 68,
+        "frame_writes": 90,
+        "instructions": 31271,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1060,
+        "ram_writes": 3006,
+        "stack_bytes": 272
+      },
+      "after": {
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 77,
+        "factory_renderer_calls": 1,
+        "flash_reads": 418,
+        "frame_reads": 68,
+        "frame_writes": 90,
+        "instructions": 31271,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1060,
+        "ram_writes": 3006,
+        "stack_bytes": 272
+      }
+    },
+    "full native compositor, calibration": {
+      "before": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 964,
+        "frame_reads": 68,
+        "frame_writes": 334,
+        "instructions": 41833,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1956,
+        "ram_writes": 3300,
+        "rgb565_1_byte_loads": 180,
+        "rgb565_source_loads": 180,
+        "stack_bytes": 272
+      },
+      "after": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_body_instructions": 3962,
+        "factory_renderer_calls": 1,
+        "flash_reads": 964,
+        "frame_reads": 68,
+        "frame_writes": 334,
+        "instructions": 41032,
+        "native_delays": 1,
+        "native_sends": 2,
+        "ram_reads": 1821,
+        "ram_writes": 3300,
+        "rgb565_4_byte_loads": 45,
+        "rgb565_source_loads": 45,
+        "stack_bytes": 272
+      }
+    },
+    "isolated custom overlay": {
+      "before": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_calls": 1,
+        "frame_writes": 90,
+        "instructions": 2203,
+        "native_sends": 0,
+        "ram_reads": 189,
+        "ram_writes": 93,
+        "rgb565_1_byte_loads": 180,
+        "rgb565_source_loads": 180,
+        "stack_bytes": 16
+      },
+      "after": {
+        "custom_overlay_writes": 90,
+        "custom_wrapper_calls": 1,
+        "factory_renderer_calls": 1,
+        "frame_writes": 90,
+        "instructions": 1402,
+        "native_sends": 0,
+        "ram_reads": 54,
+        "ram_writes": 93,
+        "rgb565_4_byte_loads": 45,
+        "rgb565_source_loads": 45,
+        "stack_bytes": 16
+      }
+    }
+  }
+}

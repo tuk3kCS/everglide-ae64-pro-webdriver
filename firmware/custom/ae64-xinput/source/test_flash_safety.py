@@ -8,8 +8,9 @@ from pathlib import Path
 from verify_flash_safety import APP, APP_CEILING, BASELINE_END, HEADER, check_image, sha
 
 
-def manifest(image):
-    scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer+positive-finite"
+def manifest(image, scanner=None):
+    if scanner is None:
+        scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer+positive-finite"
     return {"image_sha256": sha(image), "image_bytes": len(image), "payload_bytes": len(image) - HEADER,
             "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner}
 
@@ -99,7 +100,7 @@ def main():
         raise AssertionError("Accepted a changed v0.12 recovery baseline")
     for label, error, factory, candidate, linked, supplied in cases:
         try:
-            check_image(factory, baseline, candidate, linked, supplied or manifest(candidate))
+            check_image(factory, baseline, candidate, linked, supplied or manifest(candidate, checked["native_scanner"]))
         except ValueError as exc:
             assert error in str(exc), f"{label}: {exc}"
         else:

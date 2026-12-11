@@ -1,0 +1,1363 @@
+{
+  "stock_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "compared_release_images": {
+    "candidate": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+    "baseline": "e863b6df190063dff631f8f302eb7398dd86df19ec16b871adb913fe4fa96897"
+  },
+  "stock_payload_patch_offset": "0x5fd0",
+  "before": "130780043387e40292473e97",
+  "after": "03a70d00058be308074a31a0",
+  "static_control_flow": {
+    "direct_incoming_payload_offsets": [
+      [
+        27802,
+        24528
+      ]
+    ],
+    "fallthrough_payload_offset": 24526,
+    "checked_jump_table_entries": 41,
+    "absolutely_encoded_pointers_to_dispatch": []
+  },
+  "total_frames": 468,
+  "model": "Unicorn RV32IMAC, exact native scanner and report machine code, synthetic filtered samples, no hardware",
+  "cases": {
+    "idle": {
+      "frames": 6,
+      "before_instructions": {
+        "minimum": 12187,
+        "mean": 12234.5,
+        "median": 12244.0,
+        "p95": 12244,
+        "p99": 12244,
+        "maximum": 12244
+      },
+      "after_instructions": {
+        "minimum": 11621,
+        "mean": 11668.5,
+        "median": 11678.0,
+        "p95": 11678,
+        "p99": 11678,
+        "maximum": 11678
+      },
+      "saved_instructions": {
+        "minimum": 566,
+        "mean": 566,
+        "median": 566.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 128,
+      "normal_candidate_visits": 756,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 21836,
+      "after_scanner_data_accesses": 21080,
+      "whole_normal_scans": 6,
+      "partial_event_scans": 0,
+      "valid_selectors": 384,
+      "enabled_records": 384,
+      "native_branches": {
+        "normal_visit": 756,
+        "enabled": 384,
+        "valid_selector": 384,
+        "full": 6
+      },
+      "native_key_branches": {},
+      "event_positions": [],
+      "event_codes": [],
+      "key_processor_instructions": null,
+      "peak_ledger_count": 0,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 0,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 1008,
+        "mean": 1008,
+        "median": 1008.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 442,
+        "mean": 442,
+        "median": 442.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 44,
+        "median": 44.0,
+        "p95": 44,
+        "p99": 44,
+        "maximum": 44
+      }
+    },
+    "invalid_selector_and_disabled_physical": {
+      "frames": 4,
+      "before_instructions": {
+        "minimum": 12043,
+        "mean": 12085,
+        "median": 12099.0,
+        "p95": 12099,
+        "p99": 12099,
+        "maximum": 12099
+      },
+      "after_instructions": {
+        "minimum": 11477,
+        "mean": 11519,
+        "median": 11533.0,
+        "p95": 11533,
+        "p99": 11533,
+        "maximum": 11533
+      },
+      "saved_instructions": {
+        "minimum": 566,
+        "mean": 566,
+        "median": 566.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 128,
+      "normal_candidate_visits": 504,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 14382,
+      "after_scanner_data_accesses": 13878,
+      "whole_normal_scans": 4,
+      "partial_event_scans": 0,
+      "valid_selectors": 252,
+      "enabled_records": 256,
+      "native_branches": {
+        "normal_visit": 504,
+        "enabled": 256,
+        "valid_selector": 252,
+        "full": 4
+      },
+      "native_key_branches": {},
+      "event_positions": [],
+      "event_codes": [],
+      "key_processor_instructions": null,
+      "peak_ledger_count": 0,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 0,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 1008,
+        "mean": 1008,
+        "median": 1008.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 442,
+        "mean": 442,
+        "median": 442.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 44,
+        "median": 44.0,
+        "p95": 44,
+        "p99": 44,
+        "maximum": 44
+      }
+    },
+    "alternate_control": {
+      "frames": 4,
+      "before_instructions": {
+        "minimum": 2776,
+        "mean": 2776,
+        "median": 2776.0,
+        "p95": 2776,
+        "p99": 2776,
+        "maximum": 2776
+      },
+      "after_instructions": {
+        "minimum": 2776,
+        "mean": 2776,
+        "median": 2776.0,
+        "p95": 2776,
+        "p99": 2776,
+        "maximum": 2776
+      },
+      "saved_instructions": {
+        "minimum": 0,
+        "mean": 0,
+        "median": 0.0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 64,
+      "normal_candidate_visits": 0,
+      "alternate_candidate_visits": 504,
+      "before_scanner_data_accesses": 1628,
+      "after_scanner_data_accesses": 1628,
+      "whole_normal_scans": 0,
+      "partial_event_scans": 0,
+      "valid_selectors": 0,
+      "enabled_records": 0,
+      "native_branches": {
+        "alternate_visit": 504
+      },
+      "native_key_branches": {},
+      "event_positions": [],
+      "event_codes": [],
+      "key_processor_instructions": null,
+      "peak_ledger_count": 0,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 0
+    },
+    "W_and_Shift_NKRO": {
+      "frames": 39,
+      "before_instructions": {
+        "minimum": 3467,
+        "mean": 9583,
+        "median": 8957,
+        "p95": 14032,
+        "p99": 14747,
+        "maximum": 14747
+      },
+      "after_instructions": {
+        "minimum": 3259,
+        "mean": 9169.38,
+        "median": 8574,
+        "p95": 13466,
+        "p99": 14181,
+        "maximum": 14181
+      },
+      "saved_instructions": {
+        "minimum": 208,
+        "mean": 413.62,
+        "median": 383,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 3573,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 100996,
+      "after_scanner_data_accesses": 97423,
+      "whole_normal_scans": 18,
+      "partial_event_scans": 21,
+      "valid_selectors": 1734,
+      "enabled_records": 1734,
+      "native_branches": {
+        "normal_visit": 3573,
+        "enabled": 1734,
+        "valid_selector": 1734,
+        "full": 18,
+        "calibrated_travel": 54,
+        "actuation_clock": 12,
+        "event": 21
+      },
+      "native_key_branches": {
+        "key_processor": 21
+      },
+      "event_positions": [
+        44,
+        84
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5290.43,
+        "median": 5123,
+        "p95": 6139,
+        "p99": 6139,
+        "maximum": 6139
+      },
+      "peak_ledger_count": 2,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 9,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 360,
+        "mean": 732.92,
+        "median": 680,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 152,
+        "mean": 319.31,
+        "median": 297,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 45,
+        "mean": 1195.74,
+        "median": 1067,
+        "p95": 2103,
+        "p99": 2671,
+        "maximum": 2671
+      }
+    },
+    "W_and_Shift_boot": {
+      "frames": 39,
+      "before_instructions": {
+        "minimum": 3467,
+        "mean": 9583,
+        "median": 8957,
+        "p95": 14032,
+        "p99": 14747,
+        "maximum": 14747
+      },
+      "after_instructions": {
+        "minimum": 3259,
+        "mean": 9169.38,
+        "median": 8574,
+        "p95": 13466,
+        "p99": 14181,
+        "maximum": 14181
+      },
+      "saved_instructions": {
+        "minimum": 208,
+        "mean": 413.62,
+        "median": 383,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 3573,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 100996,
+      "after_scanner_data_accesses": 97423,
+      "whole_normal_scans": 18,
+      "partial_event_scans": 21,
+      "valid_selectors": 1734,
+      "enabled_records": 1734,
+      "native_branches": {
+        "normal_visit": 3573,
+        "enabled": 1734,
+        "valid_selector": 1734,
+        "full": 18,
+        "calibrated_travel": 54,
+        "actuation_clock": 12,
+        "event": 21
+      },
+      "native_key_branches": {
+        "key_processor": 21
+      },
+      "event_positions": [
+        44,
+        84
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5290.43,
+        "median": 5123,
+        "p95": 6139,
+        "p99": 6139,
+        "maximum": 6139
+      },
+      "peak_ledger_count": 2,
+      "nonempty_boot_reports": 9,
+      "nonempty_nkro_reports": 0,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 360,
+        "mean": 732.92,
+        "median": 680,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 152,
+        "mean": 319.31,
+        "median": 297,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 45,
+        "mean": 1195.74,
+        "median": 1067,
+        "p95": 2103,
+        "p99": 2671,
+        "maximum": 2671
+      }
+    },
+    "rapid_trigger_AD": {
+      "frames": 52,
+      "before_instructions": {
+        "minimum": 5763,
+        "mean": 9868.77,
+        "median": 7154.0,
+        "p95": 14029,
+        "p99": 14840,
+        "maximum": 14840
+      },
+      "after_instructions": {
+        "minimum": 5468,
+        "mean": 9446.85,
+        "median": 6851.0,
+        "p95": 13463,
+        "p99": 14274,
+        "maximum": 14274
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 421.92,
+        "median": 303.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 4868,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 139256,
+      "after_scanner_data_accesses": 134388,
+      "whole_normal_scans": 24,
+      "partial_event_scans": 28,
+      "valid_selectors": 2400,
+      "enabled_records": 2400,
+      "native_branches": {
+        "normal_visit": 4868,
+        "enabled": 2400,
+        "valid_selector": 2400,
+        "full": 24,
+        "calibrated_travel": 72,
+        "actuation_clock": 8,
+        "event": 28,
+        "rapid_trigger_history": 8
+      },
+      "native_key_branches": {
+        "key_processor": 28
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5291.86,
+        "median": 5123.0,
+        "p95": 5941,
+        "p99": 5941,
+        "maximum": 5941
+      },
+      "peak_ledger_count": 2,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 12,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 748.92,
+        "median": 536.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 327,
+        "median": 233.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 45,
+        "mean": 1181.04,
+        "median": 1062.0,
+        "p95": 2097,
+        "p99": 2671,
+        "maximum": 2671
+      }
+    },
+    "alternating_AD": {
+      "frames": 16,
+      "before_instructions": {
+        "minimum": 5740,
+        "mean": 6734.94,
+        "median": 6465.5,
+        "p95": 12187,
+        "p99": 12187,
+        "maximum": 12187
+      },
+      "after_instructions": {
+        "minimum": 5445,
+        "mean": 6422,
+        "median": 6170.5,
+        "p95": 11621,
+        "p99": 11621,
+        "maximum": 11621
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 312.94,
+        "median": 295.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1105,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 30308,
+      "after_scanner_data_accesses": 29203,
+      "whole_normal_scans": 1,
+      "partial_event_scans": 15,
+      "valid_selectors": 518,
+      "enabled_records": 518,
+      "native_branches": {
+        "normal_visit": 1105,
+        "enabled": 518,
+        "valid_selector": 518,
+        "full": 1,
+        "calibrated_travel": 17,
+        "actuation_clock": 10,
+        "event": 15
+      },
+      "native_key_branches": {
+        "key_processor": 15
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5322.07,
+        "median": 5123,
+        "p95": 5934,
+        "p99": 5934,
+        "maximum": 5934
+      },
+      "peak_ledger_count": 2,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 7,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 552.5,
+        "median": 520.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 239.56,
+        "median": 225.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 533.75,
+        "median": 48.0,
+        "p95": 1668,
+        "p99": 1668,
+        "maximum": 1668
+      }
+    },
+    "native_SOCD_last_override": {
+      "frames": 16,
+      "before_instructions": {
+        "minimum": 5740,
+        "mean": 6734.94,
+        "median": 6465.5,
+        "p95": 12187,
+        "p99": 12187,
+        "maximum": 12187
+      },
+      "after_instructions": {
+        "minimum": 5445,
+        "mean": 6422,
+        "median": 6170.5,
+        "p95": 11621,
+        "p99": 11621,
+        "maximum": 11621
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 312.94,
+        "median": 295.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1105,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 30308,
+      "after_scanner_data_accesses": 29203,
+      "whole_normal_scans": 1,
+      "partial_event_scans": 15,
+      "valid_selectors": 518,
+      "enabled_records": 518,
+      "native_branches": {
+        "normal_visit": 1105,
+        "enabled": 518,
+        "valid_selector": 518,
+        "full": 1,
+        "calibrated_travel": 17,
+        "actuation_clock": 10,
+        "event": 15
+      },
+      "native_key_branches": {
+        "key_processor": 15,
+        "native_socd": 26
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 5000,
+        "mean": 5806.27,
+        "median": 6125,
+        "p95": 6343,
+        "p99": 6343,
+        "maximum": 6343
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 3,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 552.5,
+        "median": 520.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 239.56,
+        "median": 225.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 533.75,
+        "median": 48.0,
+        "p95": 1668,
+        "p99": 1668,
+        "maximum": 1668
+      }
+    },
+    "native_SOCD_A_priority": {
+      "frames": 16,
+      "before_instructions": {
+        "minimum": 5740,
+        "mean": 6734.94,
+        "median": 6465.5,
+        "p95": 12187,
+        "p99": 12187,
+        "maximum": 12187
+      },
+      "after_instructions": {
+        "minimum": 5445,
+        "mean": 6422,
+        "median": 6170.5,
+        "p95": 11621,
+        "p99": 11621,
+        "maximum": 11621
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 312.94,
+        "median": 295.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1105,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 30308,
+      "after_scanner_data_accesses": 29203,
+      "whole_normal_scans": 1,
+      "partial_event_scans": 15,
+      "valid_selectors": 518,
+      "enabled_records": 518,
+      "native_branches": {
+        "normal_visit": 1105,
+        "enabled": 518,
+        "valid_selector": 518,
+        "full": 1,
+        "calibrated_travel": 17,
+        "actuation_clock": 10,
+        "event": 15
+      },
+      "native_key_branches": {
+        "key_processor": 15,
+        "native_socd": 26
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4999,
+        "mean": 5720.2,
+        "median": 6028,
+        "p95": 6145,
+        "p99": 6145,
+        "maximum": 6145
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 6,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 552.5,
+        "median": 520.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 239.56,
+        "median": 225.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 533.75,
+        "median": 48.0,
+        "p95": 1668,
+        "p99": 1668,
+        "maximum": 1668
+      }
+    },
+    "native_SOCD_D_priority": {
+      "frames": 16,
+      "before_instructions": {
+        "minimum": 5740,
+        "mean": 6734.94,
+        "median": 6465.5,
+        "p95": 12187,
+        "p99": 12187,
+        "maximum": 12187
+      },
+      "after_instructions": {
+        "minimum": 5445,
+        "mean": 6422,
+        "median": 6170.5,
+        "p95": 11621,
+        "p99": 11621,
+        "maximum": 11621
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 312.94,
+        "median": 295.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1105,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 30308,
+      "after_scanner_data_accesses": 29203,
+      "whole_normal_scans": 1,
+      "partial_event_scans": 15,
+      "valid_selectors": 518,
+      "enabled_records": 518,
+      "native_branches": {
+        "normal_visit": 1105,
+        "enabled": 518,
+        "valid_selector": 518,
+        "full": 1,
+        "calibrated_travel": 17,
+        "actuation_clock": 10,
+        "event": 15
+      },
+      "native_key_branches": {
+        "key_processor": 15,
+        "native_socd": 26
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4998,
+        "mean": 5751.13,
+        "median": 6101,
+        "p95": 6217,
+        "p99": 6217,
+        "maximum": 6217
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 2,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 552.5,
+        "median": 520.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 239.56,
+        "median": 225.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 533.75,
+        "median": 48.0,
+        "p95": 1668,
+        "p99": 1668,
+        "maximum": 1668
+      }
+    },
+    "native_SOCD_neutral": {
+      "frames": 16,
+      "before_instructions": {
+        "minimum": 5740,
+        "mean": 6734.94,
+        "median": 6465.5,
+        "p95": 12187,
+        "p99": 12187,
+        "maximum": 12187
+      },
+      "after_instructions": {
+        "minimum": 5445,
+        "mean": 6422,
+        "median": 6170.5,
+        "p95": 11621,
+        "p99": 11621,
+        "maximum": 11621
+      },
+      "saved_instructions": {
+        "minimum": 295,
+        "mean": 312.94,
+        "median": 295.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1105,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 30308,
+      "after_scanner_data_accesses": 29203,
+      "whole_normal_scans": 1,
+      "partial_event_scans": 15,
+      "valid_selectors": 518,
+      "enabled_records": 518,
+      "native_branches": {
+        "normal_visit": 1105,
+        "enabled": 518,
+        "valid_selector": 518,
+        "full": 1,
+        "calibrated_travel": 17,
+        "actuation_clock": 10,
+        "event": 15
+      },
+      "native_key_branches": {
+        "key_processor": 15,
+        "native_socd": 26
+      },
+      "event_positions": [
+        64,
+        66
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 5002,
+        "mean": 5702.07,
+        "median": 5947,
+        "p95": 6068,
+        "p99": 6068,
+        "maximum": 6068
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 2,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 520,
+        "mean": 552.5,
+        "median": 520.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 225,
+        "mean": 239.56,
+        "median": 225.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 533.75,
+        "median": 48.0,
+        "p95": 1668,
+        "p99": 1668,
+        "maximum": 1668
+      }
+    },
+    "last_matrix_position": {
+      "frames": 13,
+      "before_instructions": {
+        "minimum": 11723,
+        "mean": 12502.23,
+        "median": 12789,
+        "p95": 14229,
+        "p99": 14229,
+        "maximum": 14229
+      },
+      "after_instructions": {
+        "minimum": 11187,
+        "mean": 11945.46,
+        "median": 12253,
+        "p95": 13663,
+        "p99": 13663,
+        "maximum": 13663
+      },
+      "saved_instructions": {
+        "minimum": 536,
+        "mean": 556.77,
+        "median": 566,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1614,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 46667,
+      "after_scanner_data_accesses": 45053,
+      "whole_normal_scans": 9,
+      "partial_event_scans": 4,
+      "valid_selectors": 832,
+      "enabled_records": 832,
+      "native_branches": {
+        "normal_visit": 1614,
+        "enabled": 832,
+        "valid_selector": 832,
+        "full": 9,
+        "calibrated_travel": 10,
+        "actuation_clock": 3,
+        "event": 4
+      },
+      "native_key_branches": {
+        "key_processor": 4
+      },
+      "event_positions": [
+        119
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5388.5,
+        "median": 5051.0,
+        "p95": 6480,
+        "p99": 6480,
+        "maximum": 6480
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 1,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 960,
+        "mean": 993.23,
+        "median": 1008,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 424,
+        "mean": 436.46,
+        "median": 442,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 638,
+        "median": 1056,
+        "p95": 1645,
+        "p99": 1645,
+        "maximum": 1645
+      }
+    },
+    "calibration": {
+      "frames": 13,
+      "before_instructions": {
+        "minimum": 3752,
+        "mean": 11840.38,
+        "median": 12998,
+        "p95": 18344,
+        "p99": 18344,
+        "maximum": 18344
+      },
+      "after_instructions": {
+        "minimum": 3544,
+        "mean": 11384.54,
+        "median": 12432,
+        "p95": 17778,
+        "p99": 17778,
+        "maximum": 17778
+      },
+      "saved_instructions": {
+        "minimum": 208,
+        "mean": 455.85,
+        "median": 566,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 1314,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 42077,
+      "after_scanner_data_accesses": 40763,
+      "whole_normal_scans": 9,
+      "partial_event_scans": 4,
+      "valid_selectors": 644,
+      "enabled_records": 644,
+      "native_branches": {
+        "normal_visit": 1314,
+        "enabled": 644,
+        "valid_selector": 644,
+        "calibration_filter": 644,
+        "calibration_update": 631,
+        "full": 9,
+        "calibrated_travel": 18,
+        "actuation_clock": 3,
+        "event": 4
+      },
+      "native_key_branches": {
+        "key_processor": 4
+      },
+      "event_positions": [
+        44
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5195,
+        "median": 5051.0,
+        "p95": 5706,
+        "p99": 5706,
+        "maximum": 5706
+      },
+      "peak_ledger_count": 1,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 1,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 360,
+        "mean": 808.62,
+        "median": 1008,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 152,
+        "mean": 352.77,
+        "median": 442,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 44,
+        "mean": 1511,
+        "median": 45,
+        "p95": 4868,
+        "p99": 4868,
+        "maximum": 4868
+      }
+    },
+    "dense_rollover": {
+      "frames": 26,
+      "before_instructions": {
+        "minimum": 3139,
+        "mean": 19672.31,
+        "median": 4942.0,
+        "p95": 38543,
+        "p99": 45970,
+        "maximum": 45970
+      },
+      "after_instructions": {
+        "minimum": 2939,
+        "mean": 19302.46,
+        "median": 4738.0,
+        "p95": 37977,
+        "p99": 45404,
+        "maximum": 45404
+      },
+      "saved_instructions": {
+        "minimum": 200,
+        "mean": 369.85,
+        "median": 204.0,
+        "p95": 566,
+        "p99": 566,
+        "maximum": 566
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 2120,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 83365,
+      "after_scanner_data_accesses": 81245,
+      "whole_normal_scans": 12,
+      "partial_event_scans": 14,
+      "valid_selectors": 984,
+      "enabled_records": 984,
+      "native_branches": {
+        "normal_visit": 2120,
+        "enabled": 984,
+        "valid_selector": 984,
+        "full": 12,
+        "calibrated_travel": 278,
+        "actuation_clock": 8,
+        "event": 14
+      },
+      "native_key_branches": {
+        "key_processor": 14
+      },
+      "event_positions": [
+        42,
+        43
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5225.29,
+        "median": 5123.0,
+        "p95": 5703,
+        "p99": 5703,
+        "maximum": 5703
+      },
+      "peak_ledger_count": 2,
+      "nonempty_boot_reports": 0,
+      "nonempty_nkro_reports": 6,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 344,
+        "mean": 652.31,
+        "median": 352.0,
+        "p95": 1008,
+        "p99": 1008,
+        "maximum": 1008
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 144,
+        "mean": 282.46,
+        "median": 148.0,
+        "p95": 442,
+        "p99": 442,
+        "maximum": 442
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 45,
+        "mean": 11624.73,
+        "median": 1584.5,
+        "p95": 24716,
+        "p99": 31553,
+        "maximum": 31553
+      }
+    },
+    "randomized_settings_and_sensor_history": {
+      "frames": 192,
+      "before_instructions": {
+        "minimum": 672,
+        "mean": 3101.72,
+        "median": 2550.0,
+        "p95": 7660,
+        "p99": 9636,
+        "maximum": 10709
+      },
+      "after_instructions": {
+        "minimum": 563,
+        "mean": 2981.32,
+        "median": 2431.0,
+        "p95": 7523,
+        "p99": 9416,
+        "maximum": 10378
+      },
+      "saved_instructions": {
+        "minimum": 109,
+        "mean": 120.4,
+        "median": 117.0,
+        "p95": 137,
+        "p99": 220,
+        "maximum": 331
+      },
+      "max_interrupt_masked_instructions": 0,
+      "max_scanner_stack_bytes": 160,
+      "normal_candidate_visits": 4766,
+      "alternate_candidate_visits": 0,
+      "before_scanner_data_accesses": 98729,
+      "after_scanner_data_accesses": 93963,
+      "whole_normal_scans": 0,
+      "partial_event_scans": 192,
+      "valid_selectors": 713,
+      "enabled_records": 713,
+      "native_branches": {
+        "normal_visit": 4766,
+        "enabled": 713,
+        "valid_selector": 713,
+        "calibrated_travel": 501,
+        "actuation_clock": 139,
+        "event": 192,
+        "rapid_trigger_history": 176
+      },
+      "native_key_branches": {
+        "key_processor": 192
+      },
+      "event_positions": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        47,
+        73
+      ],
+      "event_codes": [
+        0,
+        1,
+        2,
+        11
+      ],
+      "key_processor_instructions": {
+        "minimum": 4972,
+        "mean": 5193.03,
+        "median": 5153.0,
+        "p95": 5564,
+        "p99": 5743,
+        "maximum": 6004
+      },
+      "peak_ledger_count": 10,
+      "nonempty_boot_reports": 52,
+      "nonempty_nkro_reports": 58,
+      "before_native_enable_dispatch_instructions": {
+        "minimum": 176,
+        "mean": 198.58,
+        "median": 192.0,
+        "p95": 232,
+        "p99": 384,
+        "maximum": 592
+      },
+      "after_native_enable_dispatch_instructions": {
+        "minimum": 67,
+        "mean": 78.18,
+        "median": 75.0,
+        "p95": 95,
+        "p99": 164,
+        "maximum": 261
+      },
+      "instructions_executed_in_native_callees": {
+        "minimum": 45,
+        "mean": 1743.77,
+        "median": 1077.0,
+        "p95": 5116,
+        "p99": 6144,
+        "maximum": 6689
+      }
+    }
+  }
+}

@@ -222,13 +222,16 @@ async function main() {
   context.state.hardware.info.customFirmware = "0.14.7.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 3);
+  context.state.hardware.info.customFirmware = "0.15.0.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(watchdogReads, 4);
   context.state.hardware.info.customFirmware = null;
   context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
   await vm.runInContext("readStorageStatus()", context);
   assert.equal(storageReads, 2, "Base-performance firmware receives no custom storage requests");
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.deepEqual(runtimeRequests, [false, false, false, false, true]);
-  assert.equal(watchdogReads, 4);
+  assert.deepEqual(runtimeRequests, [false, false, false, false, false, true]);
+  assert.equal(watchdogReads, 5);
   assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);

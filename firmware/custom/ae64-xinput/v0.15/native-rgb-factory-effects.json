@@ -1,0 +1,117 @@
+{
+  "baseline_sha256": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+  "candidate_sha256": "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+  "modes": {
+    "0": {
+      "distinct_effect_frames": 1,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 4777,
+          "before_compositor_instructions": 31403,
+          "after_compositor_instructions": 31403,
+          "effect_sha256": "5a553ff7cf3396202542e2dda2606162ff90ba468b1213eee1ae4f5989f82ad8"
+        },
+        {
+          "tick": 137,
+          "fn": true,
+          "stock_effect_instructions": 4777,
+          "before_compositor_instructions": 38676,
+          "after_compositor_instructions": 37875,
+          "effect_sha256": "5a553ff7cf3396202542e2dda2606162ff90ba468b1213eee1ae4f5989f82ad8"
+        },
+        {
+          "tick": 197,
+          "fn": false,
+          "stock_effect_instructions": 4777,
+          "before_compositor_instructions": 31403,
+          "after_compositor_instructions": 31403,
+          "effect_sha256": "5a553ff7cf3396202542e2dda2606162ff90ba468b1213eee1ae4f5989f82ad8"
+        },
+        {
+          "tick": 289,
+          "fn": true,
+          "stock_effect_instructions": 4777,
+          "before_compositor_instructions": 38756,
+          "after_compositor_instructions": 37955,
+          "effect_sha256": "5a553ff7cf3396202542e2dda2606162ff90ba468b1213eee1ae4f5989f82ad8"
+        }
+      ]
+    },
+    "1": {
+      "distinct_effect_frames": 2,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 170522,
+          "before_compositor_instructions": 31352,
+          "after_compositor_instructions": 31352,
+          "effect_sha256": "b33f7b3b8d673c797f3c7c697c0360b9cb1e7244c959992c90be9e7061a3649e"
+        },
+        {
+          "tick": 137,
+          "fn": true,
+          "stock_effect_instructions": 169250,
+          "before_compositor_instructions": 38676,
+          "after_compositor_instructions": 37875,
+          "effect_sha256": "b33f7b3b8d673c797f3c7c697c0360b9cb1e7244c959992c90be9e7061a3649e"
+        },
+        {
+          "tick": 197,
+          "fn": false,
+          "stock_effect_instructions": 169250,
+          "before_compositor_instructions": 31352,
+          "after_compositor_instructions": 31352,
+          "effect_sha256": "b33f7b3b8d673c797f3c7c697c0360b9cb1e7244c959992c90be9e7061a3649e"
+        },
+        {
+          "tick": 289,
+          "fn": true,
+          "stock_effect_instructions": 171893,
+          "before_compositor_instructions": 38756,
+          "after_compositor_instructions": 37955,
+          "effect_sha256": "d2fab52c76da2b580582bd3d0cf48ee2d861adae80434df8dd9afc48c73efed8"
+        }
+      ]
+    },
+    "10": {
+      "distinct_effect_frames": 4,
+      "replays": [
+        {
+          "tick": 100,
+          "fn": false,
+          "stock_effect_instructions": 75564,
+          "before_compositor_instructions": 31447,
+          "after_compositor_instructions": 31447,
+          "effect_sha256": "c65074997dc5874437bceea712268d57247ad65155ad46dd14d31bac2f551e36"
+        },
+        {
+          "tick": 137,
+          "fn": true,
+          "stock_effect_instructions": 75663,
+          "before_compositor_instructions": 38676,
+          "after_compositor_instructions": 37875,
+          "effect_sha256": "e69b40e29ceb43a3dcc8f4b455456e5a0e6ae08e8675846c111b67e2ea8ace49"
+        },
+        {
+          "tick": 197,
+          "fn": false,
+          "stock_effect_instructions": 75665,
+          "before_compositor_instructions": 31457,
+          "after_compositor_instructions": 31457,
+          "effect_sha256": "9a9376fcfb21dc939992443d1616bb274d106350a8c421855742d0564b624bae"
+        },
+        {
+          "tick": 289,
+          "fn": true,
+          "stock_effect_instructions": 79163,
+          "before_compositor_instructions": 38756,
+          "after_compositor_instructions": 37955,
+          "effect_sha256": "4c4d6696aca3f84dfc5ca86fa84003ace38a85c33cb37f9289beeb17f8204119"
+        }
+      ]
+    }
+  }
+}

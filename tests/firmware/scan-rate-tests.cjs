@@ -50,7 +50,7 @@ function fixture() {
       return response;
     } };
   }
-  const state = { page: "diagnostics", transport: connection(), hardware: { info: { customFirmware: "0.14.7.0" } } };
+  const state = { page: "diagnostics", transport: connection(), hardware: { info: { customFirmware: "0.15.0.0" } } };
   const flashInventoryView = { scan: null };
   const context = vm.createContext({
     window: { AE64GamepadProtocol: Protocol }, document, state, flashInventoryView,
