@@ -47,6 +47,17 @@ async function main() {
   vm.runInContext("bindFirmwarePage()", context);
   node("#reviewFirmware").listeners.click();assert.equal(node("#firmwareReviewDialog").open, true);assert.equal(starts.length, 0);
   node("#cancelFirmwareReview").listeners.click();assert.equal(starts.length, 0);
+  // A development entry is visible and selectable for details, with no flash image to fetch.
+  assert.match(markup, /<optgroup label="Development builds">.*v0\.13 Reliability · flashing unavailable/);
+  const beforeCandidate = fetches.length;
+  await vm.runInContext("selectCatalogFirmware('v0.13-reliability')", context);
+  assert.equal(fetches.length, beforeCandidate);
+  assert.equal(vm.runInContext("firmwareView.prepared", context), null);
+  const candidateMarkup = vm.runInContext("firmwarePage()", context);
+  assert.match(candidateMarkup, /physical recovery validation is pending/);
+  assert.match(candidateMarkup, /id="reviewFirmware" disabled/);
+  assert.doesNotMatch(candidateMarkup, /id="startFirmwareUpdate"/);
+  await vm.runInContext("selectCatalogFirmware(stockId)", context);
   // The hardware shortcut must replace the prior stock selection, not keep it.
   context.driverStorage = {};
   vm.runInContext("state.page = 'gamepad'; bindGamepadPage()", context);

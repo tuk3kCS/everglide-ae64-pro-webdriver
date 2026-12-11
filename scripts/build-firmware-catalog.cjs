@@ -39,7 +39,14 @@ function generate() {
       changelog: compactRgb ? ["Compact 90-LED Fn layers and lazy migration from v0.11.", "Shared configuration staging reduces custom RAM use.", "Export profiles with the updated driver before upgrading or rolling back."] : controllerTransport ? ["Xbox USB persona recovery and held-key rearm.", "250, 500 and 1000 Hz controller report targets and a completion-aware digital queue."] : fourPointCurves ? ["Seven presets and editable four-point curves for each trigger and stick direction.", "Gamepad mappings use a new format. Export earlier mappings before flashing.", "Per-profile Main RGB, Fn colors and Xbox USB visibility settings are retained."] : source.remark ? [String(source.remark)] : [],
     };
   }).sort((a, b) => Number(b.experimental) - Number(a.experimental) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares };
+  // Development entries are informational. Only firmwares are packaged for flashing.
+  const development = [{
+    id: "v0.13-reliability",
+    name: "v0.13 Reliability",
+    description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
+    flashStatus: "Flashing is unavailable while physical recovery validation is pending.",
+  }];
+  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, development };
   const output = path.join(directory, "catalog.json");fs.writeFileSync(output, JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Firmware catalog: ${firmwares.length} verified images.`);return catalog;
 }
