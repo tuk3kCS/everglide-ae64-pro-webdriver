@@ -2,6 +2,7 @@
 
 const firmwareView = {
   catalog: null, catalogLoading: false, catalogError: "", selectedId: "", prepared: null,
+  localTestImages: new Map(),
   loading: false, loadGeneration: 0, selectionError: "", phase: "idle", percent: 0, detail: "",
   written: 0, total: 0, waiting: null, updater: null, recoveryRequired: false, recoveryMessage: "", detecting: false,
 };
@@ -62,7 +63,7 @@ function firmwarePage() {
   const v = firmwareView, p = v.prepared, catalog = v.catalog?.firmwares || [];
   const development = v.catalog?.development || [];
   const candidate = development.find((entry) => entry.id === v.selectedId);
-  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${entry.testInstructions ? "manual test" : "flashing unavailable"}</option>`).join("")}</optgroup>` : "";
+  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${v.localTestImages.has(entry.customFirmware) ? "file loaded" : entry.testInstructions ? "manual test" : "flashing unavailable"}</option>`).join("")}</optgroup>` : "";
   const options = ["custom", "stock"].map((kind) => `<optgroup label="${kind === "stock" ? "Factory firmware" : "Custom firmware"}">${catalog.filter((e) => e.kind === kind).map((e) => `<option value="${esc(e.id)}" ${v.selectedId === e.id ? "selected" : ""}>${esc(e.name)} · ${esc(e.date)}</option>`).join("")}</optgroup>`).join("");
   return `<div class="firmware-page">
     <section class="panel firmware-intro"><div><span class="eyebrow">KEYBOARD FIRMWARE</span><h2>Choose the firmware for your AE64 Pro</h2><p>Install a factory release or the experimental XInput build. Files are served from this project's firmware folder.</p></div><span class="badge">AE64 PRO ONLY</span></section>
@@ -78,6 +79,7 @@ function firmwarePage() {
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
         <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>
         ${firmwareHasPendingChanges() && !state.bootloaderConnected ? '<p class="firmware-note">Keyboard edits are still staged. Apply or revert them before flashing. <button class="text-button" data-goto="settings" type="button">Review device settings →</button></p>' : ""}
+        ${!p && candidate?.testInstructions ? `<p class="firmware-note" role="status">Load the .candidate with <strong>Choose local firmware</strong> to enable firmware review.</p>` : ""}
         <button class="button primary firmware-start" type="button" id="reviewFirmware" ${!p || !state.transport?.connected || v.loading || toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected) ? "disabled" : ""}>Review and flash firmware →</button>
         <div class="firmware-progress" aria-live="polite"><strong id="firmwarePhase"></strong><progress id="firmwareProgress" max="100" value="${v.percent}" aria-label="Firmware update progress"></progress><p id="firmwareDetail"></p><button class="button primary hidden" type="button" id="authorizeFirmware">Allow recovery keyboard</button><button class="button ghost hidden" type="button" id="reconnectFirmware">Reconnect keyboard</button></div>
         <p class="form-hint">A failed validation leaves the keyboard in bootloader mode. Select an intact image and start a fresh update. USB recovery is not guaranteed if the bootloader is unavailable.</p>
@@ -120,7 +122,10 @@ async function loadFirmwareCatalog() {
 }
 async function selectCatalogFirmware(id) {
   const entry = firmwareView.catalog?.firmwares.find((e) => e.id === id);
-  firmwareView.selectedId = id; firmwareView.prepared = null; firmwareView.selectionError = "";
+  const test = firmwareView.catalog?.development?.find((e) => e.id === id);
+  firmwareView.selectedId = id;
+  firmwareView.prepared = test ? firmwareView.localTestImages.get(test.customFirmware) || null : null;
+  firmwareView.selectionError = "";
   const generation = ++firmwareView.loadGeneration;
   if (!entry) { firmwareView.loading = false; render(); return; }
   firmwareView.loading = true; render();
@@ -264,7 +269,15 @@ function bindFirmwarePage() {
         prepared.name = match.name;
         prepared.entry = { ...match, file: file.name };
       }
-      if (generation === firmwareView.loadGeneration) firmwareView.prepared = prepared;
+      if (generation === firmwareView.loadGeneration) {
+        firmwareView.prepared = prepared;
+        if (manualTest) {
+          const version = prepared.entry.customFirmware;
+          firmwareView.localTestImages.set(version, prepared);
+          const listing = firmwareView.catalog?.development?.find((entry) => entry.customFirmware === version);
+          if (listing) firmwareView.selectedId = listing.id;
+        }
+      }
     } catch (error) { if (generation === firmwareView.loadGeneration) firmwareView.selectionError = error.message; }
     finally { if (generation === firmwareView.loadGeneration) firmwareView.loading = false; if (isFirmwarePage()) render(); }
   });
