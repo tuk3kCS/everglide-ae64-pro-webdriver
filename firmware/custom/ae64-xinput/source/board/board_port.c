@@ -122,7 +122,7 @@ static bool install(void *,const struct gp_physical_config *,uint8_t,const uint8
 static inline uint64_t keyboard_suppression(void);
 static void capture_keyboard_rearm(void);
 static void fn_transition(void);
-static void fn_reconcile(void);
+static inline void fn_reconcile(void);
 static bool save_profile(const uint8_t *,uint32_t,bool,uint32_t);
 #ifndef AE64_HOST_TEST
 _Static_assert(sizeof(struct stock_interface)==28,"Stock RV32 interface ABI");
@@ -954,8 +954,7 @@ uint32_t board_key_action(uintptr_t address,uint32_t action) {
     if(!((blocked|state.socd_pressed|state.native_socd)&bit)&&!origin&&action-0xf100u>3u)return action;
     return resolve_tracked_action(address,action,key,origin,bit,blocked);
 }
-static void fn_reconcile(void) {
-    if(!state.fn_tracking)return;
+__attribute__((noinline)) static void fn_reconcile_active(void) {
     uint8_t held=0;
     uint64_t pending=state.fn_origin_keys;
     const uint64_t blocked=pending?keyboard_suppression():0;
@@ -966,15 +965,24 @@ static void fn_reconcile(void) {
             clear_fn_origin(key,bit);
         else held|=(uint8_t)(1u<<state.fn_origin[key]);
     }
-    uint8_t layer=load8(STOCK_FN_ACTIVE_LAYER);
-    if(layer<1 || layer>3 || !(held&(1u<<layer))) {
-        layer=0;for(unsigned i=1;i<=3;i++)if(held&(1u<<i)){layer=(uint8_t)i;break;}
+    /* Four contiguous native RAM bytes, starting on a halfword boundary.
+     * Fn0 clears owners. Only Fn1–3 can contribute held bits. */
+    const uint16_t low=(uint16_t)((held&2u)<<7);
+    const uint16_t high=(uint16_t)(((held>>2)&1u)|((held&8u)<<5));
+    if(load16(STOCK_FN_HELD_BASE)!=low)store16(STOCK_FN_HELD_BASE,low);
+    if(load16(STOCK_FN_HELD_BASE+2u)!=high)store16(STOCK_FN_HELD_BASE+2u,high);
+    const uint8_t active=load8(STOCK_FN_ACTIVE_LAYER);
+    if(active<1u||active>3u||!(held&(1u<<active))) {
+        const uint8_t layer=(held&2u)?1u:(held&4u)?2u:(held&8u)?3u:0u;
+        if(layer!=active)store8(STOCK_FN_ACTIVE_LAYER,layer);
     }
-    for(unsigned i=0;i<=3;i++)store8(STOCK_FN_HELD_BASE+i,(held&(1u<<i))?1:0);
-    store8(STOCK_FN_ACTIVE_LAYER,layer);
-    uint32_t flags=load32(STOCK_FLAGS);
-    store32(STOCK_FLAGS,held?(flags|STOCK_FLAG_FN_ACTIVE):(flags&~STOCK_FLAG_FN_ACTIVE));
+    const uint32_t flags=load32(STOCK_FLAGS);
+    if((bool)(flags&STOCK_FLAG_FN_ACTIVE)!=(held!=0))
+        store32(STOCK_FLAGS,flags^STOCK_FLAG_FN_ACTIVE);
     state.fn_tracking=held!=0;
+}
+static inline void fn_reconcile(void) {
+    if(state.fn_tracking)fn_reconcile_active();
 }
 static void fn_transition(void) {
     uint8_t layer=(load32(STOCK_FLAGS)&STOCK_FLAG_FN_ACTIVE)?load8(STOCK_FN_ACTIVE_LAYER):0;

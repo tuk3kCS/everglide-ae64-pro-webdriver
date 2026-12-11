@@ -158,12 +158,40 @@ static void fn_momentary(void) {
     ram[0x82ba8]=1;board_fn_load_hook();
     fn_edge(17,4,11,false);CHECK(resolved==0xf102&&!ram[0x82b9d]&&!(ram[0x8d2d0]&0x20));
 }
+static void fn_repairs_native_bytes(void) {
+    input_setup();process_model=native_fn_event;
+    fn_edge(17,0xf101,1,true);
+    fn_edge(63,0xf103,1,true);
+    process_model=NULL;
+    /* Simulate inconsistent native state after a keymap transition. */
+    memset(ram+0x82b9e,0xa5,4);
+    ram[0x82b9d]=0xff;
+    ram[0x8d2d0]&=(uint8_t)~0x20u;
+    ram[0x8d2d3]=0x80;
+    p16(0x82ba2,0x5d6c);
+    board_key_process_hook();
+    CHECK(ram[0x82b9d]==1 && (ram[0x8d2d0]&0x20));
+    CHECK(!memcmp(ram+0x82b9e,(const uint8_t[]){0,1,0,1},4));
+    CHECK(ram[0x82ba2]==0x6c && ram[0x82ba3]==0x5d && ram[0x8d2d3]==0x80);
+    CHECK(!ram[0x8d260]&&!ram[0x8d261]);
+
+    /* A native logical release can occur with nonzero physical travel. */
+    key(17,2000,false);
+    board_key_process_hook();
+    CHECK(ram[0x82b9d]==3 && (ram[0x8d2d0]&0x20));
+    CHECK(!memcmp(ram+0x82b9e,(const uint8_t[]){0,0,0,1},4));
+    key(63,2000,false);
+    board_key_process_hook();
+    CHECK(ram[0x82b9d]==0 && !(ram[0x8d2d0]&0x20) && ram[0x8d2d3]==0x80);
+    CHECK(!memcmp(ram+0x82b9e,(const uint8_t[]){0,0,0,0},4));
+}
 int main(void) {
 #ifdef AE64_FN_ONLY
     (void)&spam;(void)&aliases_and_context;sparse_matrix();fn_momentary();
 #else
     spam();aliases_and_context();sparse_matrix();fn_momentary();
 #endif
+    fn_repairs_native_bytes();
     every_record_byte();
     input_setup();
     key(29,3000,true);board_scan_hook();
