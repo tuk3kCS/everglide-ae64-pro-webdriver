@@ -86,6 +86,8 @@ def main():
     compiler_version=subprocess.check_output([zig,'version'],text=True).strip()
     if compiler_version!='0.17.0':raise ValueError('Use the pinned Zig 0.17.0 toolchain')
     sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/runtime.c',root/'board/trampolines.S']
+    if not a.stock_scanner:
+        sources.append(root/'board/scanner_math.S')
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
@@ -119,6 +121,7 @@ def main():
         # Reuse the incremented record pointer in s11. Keep both native branch destinations.
         patch(0x5fd0,bytes.fromhex('130780043387e40292473e97'),bytes.fromhex('03a70d00058be308074a31a0'),
               'native scanner record pointer and enable test')
+        hook(0x638a,'37d70380','scanner_math_positive_guard',0)
     hook(0xa594,'ef90707d','board_fn_render_hook')
     hook(0xae5e,'ef827fd9','board_fn_load_hook',0)
     hook(0xaf9a,'ef825fc7','board_fn_save_hook',0)
@@ -185,7 +188,7 @@ def main():
     binary=out/f'AE64-Pro-v0.14.7-Tung-beo-native-keyboard{scanner_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.7.0','release_name':'v0.14.7-Tung-beo','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
-    result['native_scanner']='factory' if a.stock_scanner else 'record-pointer'
+    result['native_scanner']='factory' if a.stock_scanner else 'record-pointer+positive-finite'
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
     result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]

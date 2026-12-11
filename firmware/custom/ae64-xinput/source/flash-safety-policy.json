@@ -7,7 +7,14 @@
       "offset": "0x5fd0",
       "stock": "130780043387e40292473e97",
       "literal": "03a70d00058be308074a31a0",
-      "native_scanner": "record-pointer"
+      "native_scanner": "record-pointer+positive-finite"
+    },
+    {
+      "offset": "0x638a",
+      "stock": "37d70380",
+      "jal": "scanner_math_positive_guard",
+      "rd": 0,
+      "native_scanner": "record-pointer+positive-finite"
     },
     {
       "offset": "0xb7e6",

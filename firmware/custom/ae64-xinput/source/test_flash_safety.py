@@ -9,7 +9,7 @@ from verify_flash_safety import APP, APP_CEILING, BASELINE_END, HEADER, check_im
 
 
 def manifest(image):
-    scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer"
+    scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer+positive-finite"
     return {"image_sha256": sha(image), "image_bytes": len(image), "payload_bytes": len(image) - HEADER,
             "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner}
 
@@ -52,7 +52,8 @@ def main():
     bss = next(at for at in sections if field(at, 1) == 8 and field(at, 2) == 3)
     load = next(at for at in range(phoff, phoff + phnum * phsize, phsize)
                 if field(at, 0) == 1 and field(at, 6) == 5)
-    other_scanner = "factory" if checked["native_scanner"] == "record-pointer" else "record-pointer"
+    has_guard = checked["native_scanner"] != "factory"
+    other_scanner = "factory" if has_guard else "record-pointer+positive-finite"
     cases = [
         ("wrong stock hash", "Wrong factory SHA-256", flip(stock, 17), image, elf, None),
         ("wrong board", "Wrong container or board", stock, flip(image, 4), elf, None),
@@ -65,8 +66,10 @@ def main():
          recalc(flip(image, HEADER + 32)), elf, None),
         ("changed scanner branch", "Unauthorized application change", stock,
          recalc(flip(image, HEADER + 0x5fd7)), elf, None),
-        ("wrong scanner mode", "Unauthorized application change", stock, image, elf,
+        ("wrong scanner mode", "Unauthorized application change" if has_guard else "Invalid JAL", stock, image, elf,
          {**manifest(image), "native_scanner": other_scanner}),
+        ("changed travel classification site", "Invalid JAL" if has_guard else "Unauthorized application change",
+         stock, recalc(flip(image, HEADER + 0x638a)), elf, None),
         ("changed native keyboard traversal", "Unauthorized application change", stock,
          recalc(flip(image, HEADER + 0x56ac)), elf, None),
         ("changed inline context gate", "Unauthorized application change", stock,

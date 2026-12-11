@@ -98,6 +98,10 @@ const flasher = require(script);
         return m.BASE+at+delta,(word>>7)&31
     hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56c4,'board_key_context_active_trampoline',1),(0x5744,'board_timed_context_active_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x4f1e,'board_native_socd_release',1),(0xc8ac,'board_advanced_config_copy',1),(0xb7e6,'board_keyboard_boot_timeout',1),(0xb80e,'board_keyboard_ep2_timeout',1),(0xeb36,'board_keyboard_write',1),(0xeb5c,'board_keyboard_write',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
+    if flash_audit['native_scanner']=='record-pointer+positive-finite':
+        check(decode_jal(0x638a)==(symbols['scanner_math_positive_guard']['address'],0),'Native travel guard destination')
+        check(symbols['stock_scanner_math_positive']['address']==0x800273c6 and
+              symbols['stock_scanner_math_fallback']['address']==0x8002738e,'Native travel guard continuations')
     check(payload[0x56bc:0x56c0]==stock[4096+0x56bc:4096+0x56c0],'Inline ordinary context flag check')
     check(payload[0x573a:0x573e]==stock[4096+0x573a:4096+0x573e],'Inline timed context type load')
     check(payload[0x5aa6:0x5ab0]==bytes.fromhex('0545efe0dfadeff08fe5'),'Skipped Fn-release calls changed')

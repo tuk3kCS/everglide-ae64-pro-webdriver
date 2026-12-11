@@ -119,7 +119,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
     sections, symbols = elf_layout(elf)
     expected = bytearray(original)
     scanner = manifest.get("native_scanner")
-    require(scanner in ("factory", "record-pointer"), "Missing or invalid native scanner mode")
+    require(scanner in ("factory", "record-pointer+positive-finite"), "Missing or invalid native scanner mode")
     for rule in policy["patches"]:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])

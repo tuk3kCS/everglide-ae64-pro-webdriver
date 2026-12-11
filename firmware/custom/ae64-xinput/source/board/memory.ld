@@ -21,7 +21,8 @@ SECTIONS {
                .text.board_keyboard_reset_hook .text.board_socd_hook
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
-               .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook))
+               .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook
+               .text.scanner_math_positive_guard))
         *(.text .text.*)
     } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
@@ -32,6 +33,8 @@ SECTIONS {
 ASSERT(SIZEOF(.data)==0, "Writable initializers require explicit startup copying")
 ASSERT(__state_end<=0x8B960, "Patch state exceeds reserved stock heap memory")
 stock_scan = 0x80026ECE;
+stock_scanner_math_fallback = 0x8002738E;
+stock_scanner_math_positive = 0x800273C6;
 stock_key_process = 0x800265B2;
 stock_key_press_action = 0x80025778;
 stock_key_release_action = 0x8002587A;
