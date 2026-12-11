@@ -21,6 +21,16 @@
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
   const RELEASED_V013 = RELEASE_IMAGES.find((entry) => entry.customFirmware === "0.13.0.0");
+  const LOCAL_DIAGNOSTIC = Object.freeze({
+    id: "local-v0144-diagnostics", kind: "development", name: "v0.14.4-Tung-beo",
+    releaseName: "v0.14.4-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.4.0",
+    file: "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate", bytes: 153952,
+    sha256: "42b826e92624d95a3b9a511296d6888bf09e9ae035cacf74de220e46ff765550",
+    description: "Local hardware test for keyboard report recovery, delegated SOCD across Fn, and runtime diagnostics. Physical updater acceptance and recovery are unverified.",
+  });
+  function localTestFirmware() {
+    return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname) ? LOCAL_DIAGNOSTIC : null;
+  }
   // Archived builds remain available through the explicit local-file test flow.
   const TEST_IMAGES = Object.freeze([{
     ...RELEASED_V013, kind: "development", name: "v0.13 Reliability", releaseName: "v0.13",
@@ -35,7 +45,7 @@
     sha256: "9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad",
     appVersion: "0.1.0.0", customFirmware: "0.13.2.0",
     description: "Manual hardware test for late Xbox endpoint recovery and USB diagnostics.",
-  }].map(Object.freeze));
+  }, LOCAL_DIAGNOSTIC].map(Object.freeze));
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
     let c = i; for (let n = 0; n < 8; n++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); return c >>> 0;
@@ -66,7 +76,8 @@
   }
   function requireApproval(bytes, sha256, manualTest = false) {
     const version = customMarker(bytes), allowlist = manualTest ? TEST_IMAGES : RELEASE_IMAGES;
-    const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 && entry.customFirmware === version);
+    const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
+      entry.customFirmware === version && (entry !== LOCAL_DIAGNOSTIC || entry === localTestFirmware()));
     if (approved) return approved;
     if (manualTest) throw new Error("This development image is not approved for local testing.");
     if (version) throw new Error(`Custom firmware v${version} is not approved for this update.`);
@@ -197,7 +208,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, localTestFirmware, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

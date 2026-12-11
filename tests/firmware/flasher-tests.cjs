@@ -136,6 +136,33 @@ async function main() {
     await assert.rejects(F.prepare(future), new RegExp(version.join("[.]") + " is not approved"));checks++;
     await assert.rejects(F.prepareTest(future, "future.candidate"), /not approved/);checks++;
   }
+  const previousLocation = globalThis.location;
+  const diagnosticVersion = [0, 14, 4, 0];
+  const candidateFile = "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate";
+  const diagnosticsImage = readImage({ file: candidateFile });
+  try {
+    globalThis.location = new URL("https://localhost.example.test/");
+    equal(F.localTestFirmware(), null);
+    await assert.rejects(F.prepareTest(diagnosticsImage, candidateFile), /not approved/);checks++;
+    globalThis.location = new URL("http://127.0.0.1:4173/");
+    equal(F.localTestFirmware().file, candidateFile);
+    await assert.rejects(F.prepare(diagnosticsImage, { file: "renamed.bin" }), /not approved/);checks++;
+    const changedImage = Uint8Array.from(diagnosticsImage);
+    changedImage[changedImage.length - 1] ^= 1;
+    new DataView(changedImage.buffer).setUint32(16, F.crc32(changedImage.subarray(F.HEADER)), true);
+    await assert.rejects(F.prepareTest(changedImage, candidateFile), /not approved/);checks++;
+    const prepared = await F.prepareTest(diagnosticsImage, candidateFile);
+    const device = new Keyboard(), attempt = await updater(device);
+    device.customVersion = diagnosticVersion;
+    const result = await attempt.update.run(prepared, attempt.t);
+    equal(result.info.customFirmware, diagnosticVersion.join("."));
+    equal(Buffer.concat(device.chunks), diagnosticsImage);
+    await result.transport.close();
+  } finally {
+    if (previousLocation === undefined) delete globalThis.location;
+    else globalThis.location = previousLocation;
+  }
+
   // Lease excludes ordinary configuration calls and restores them after release.
   const leaseKeyboard = new Keyboard(), leased = await open(leaseKeyboard), lease = await leased.acquireExclusive();
   await assert.rejects(leased.getDeviceInfo(), /reserved/);checks++;equal(leaseKeyboard.sent.length, 0);

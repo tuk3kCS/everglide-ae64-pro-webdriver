@@ -202,6 +202,25 @@ async function main() {
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.match(output.textContent, /unavailable on this firmware/);
+  context.state.page = "firmware";
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v0144-diagnostics/);
+  const previousLocation = globalThis.location;
+  const beforeLocal = starts.length;
+  try {
+    globalThis.location = new URL("http://127.0.0.1:4173/");
+    context.document.baseURI = globalThis.location.href;
+    assert.match(vm.runInContext("firmwarePage()", context), /v0\.14\.4-Tung-beo · manual test/);
+    await vm.runInContext('selectCatalogFirmware("local-v0144-diagnostics")', context);
+    assert.equal(fetches.at(-1), new URL("firmware/" + F.localTestFirmware().file, context.document.baseURI).href);
+    assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), F.localTestFirmware().sha256);
+    const markup = vm.runInContext("firmwarePage()", context);
+    assert.match(markup, /v0\.14\.4-Tung-beo · file loaded/);
+    assert.match(markup, /id="startFirmwareUpdate" disabled/);
+    assert.equal(starts.length, beforeLocal);
+  } finally {
+    if (previousLocation === undefined) delete globalThis.location;
+    else globalThis.location = previousLocation;
+  }
   console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed.");
 }
 main().catch((e) => { console.error(e);process.exitCode = 1; });
