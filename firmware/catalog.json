@@ -4,21 +4,22 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
-      "id": "AE64-Pro-v0.14-Tung-beo.bin",
-      "file": "AE64-Pro-v0.14-Tung-beo.bin",
-      "name": "v0.14-Tung-beo",
+      "id": "AE64-Pro-v0.14.1-Tung-beo.bin",
+      "file": "AE64-Pro-v0.14.1-Tung-beo.bin",
+      "name": "v0.14.1-Tung-beo",
       "kind": "custom",
       "experimental": true,
-      "version": "0.14",
+      "version": "0.14.1",
       "appVersion": "0.1.0.0",
-      "customFirmware": "0.14.0.0",
+      "customFirmware": "0.14.1.0",
       "date": "2026-12-10",
-      "bytes": 149048,
-      "sha256": "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b",
+      "bytes": 149912,
+      "sha256": "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7",
       "boardId": "0030000A",
-      "payloadCrc32": "bb8b8541",
+      "payloadCrc32": "a51b93a8",
       "description": "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
       "changelog": [
+        "Last Override SOCD restores the earlier direction when the winning key is released and its partner is still held.",
         "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.",
         "New presses use the active layer."
       ]

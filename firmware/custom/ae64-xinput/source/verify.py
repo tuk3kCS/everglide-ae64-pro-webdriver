@@ -83,9 +83,10 @@ const flasher = require(script);
         delta=((word>>31)&1)<<20|((word>>21)&1023)<<1|((word>>20)&1)<<11|((word>>12)&255)<<12
         if delta&(1<<20):delta-=1<<21
         return m.BASE+at+delta,(word>>7)&31
-    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
+    hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56bc,'board_key_context_trampoline',1),(0x573a,'board_timed_context_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
     check(payload[0x5aa6:0x5ab0]==bytes.fromhex('0545efe0dfadeff08fe5'),'Skipped Fn-release calls changed')
+    check(symbols['stock_socd_action']['address']==0x80025eba,'Factory SOCD handler')
     check(decode_jal(0xb562)==(symbols['board_rgb_save_shared']['address'],1),'Shared RGB save call')
     check(symbols['stock_rgb_save_original']['address']==0x8002c29c,'Native RGB save entry')
     for at,name in [(0x19f84,'board_device_descriptor'),(0x19f88,'board_configuration'),(0x19f90,'board_other_speed')]:
@@ -164,7 +165,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12, v0.13, and v0.14. Archived v0.13.b still requires manual selection.',
+                    web_driver_image_gate='Ordinary firmware path accepts stock and released v0.12, v0.13, and v0.14.1. Archived v0.13.b still requires manual selection.',
                     trampoline_audit=trampoline_evidence)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

@@ -31,7 +31,7 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-**v0.14-Tung-beo** is the debug build for held-key continuity across Fn layer changes. The selector includes v0.14, v0.13, v0.12, v0.10 and the bundled factory images.
+**v0.14.1-Tung-beo** adds Last Override SOCD fallback to the held-key debugging build. Releasing the winning key restores its still-held partner. The selector includes v0.14.1, v0.13, v0.12, v0.10 and the bundled factory images.
 
 **v0.13 Reliability** adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 

@@ -234,6 +234,7 @@
         "0.12.0.3": "v0.12-ex-readback", "0.12.0.4": "v0.12-ex-lowflash",
         "0.12.0.5": "v0.12-ex-lowreadback",
         "0.14.0.0": "v0.14-Tung-beo",
+        "0.14.1.0": "v0.14.1-Tung-beo",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

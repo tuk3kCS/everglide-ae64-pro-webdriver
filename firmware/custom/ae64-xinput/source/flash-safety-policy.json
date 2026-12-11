@@ -106,6 +106,12 @@
       "rd": 0
     },
     {
+      "offset": "0x5b16",
+      "stock": "eff04fba",
+      "jal": "board_socd_hook",
+      "rd": 1
+    },
+    {
       "offset": "0x6e60",
       "stock": "efe04fd9",
       "jal": "board_schedule_hook",

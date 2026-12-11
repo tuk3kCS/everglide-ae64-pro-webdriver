@@ -22,7 +22,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 0u
+#define CUSTOM_PATCH 1u /* v0.14.1 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -60,7 +60,7 @@ struct board_state {
     uint16_t travel[64], maximum[64];
     uint64_t bound_keys,previous_suppression;
     uint64_t last_keyboard_policy,keyboard_rearm;
-    uint64_t held_keys;
+    uint64_t held_keys,socd_pressed;
     uint16_t held_action[64];
     struct stock_interface interface;
     struct stock_endpoint endpoint_in,endpoint_out;
@@ -442,14 +442,16 @@ static void gp_load_current(void) {
     }
     uint32_t saved=irq_lock();
     config_upload.owner=CONFIG_NONE;
-    if(state.initialized&&profile!=state.profile&&state.held_keys) {
+    const uint64_t previous_owners=state.held_keys|state.socd_pressed;
+    if(state.initialized&&profile!=state.profile&&previous_owners) {
         const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
-        const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,state.held_keys);
+        const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,previous_owners);
         if(kept!=count) {
             store32(STOCK_KEYBOARD_LEDGER_COUNT,kept);
             store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
         }
         state.held_keys=0;
+        state.socd_pressed=0;
     }
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
     gp_vendor_publish(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
@@ -553,6 +555,66 @@ void board_advanced_key_hook(uintptr_t address,uintptr_t settings,uint32_t owner
         stock_advanced_key_original(address,settings,owner);
     state.key_context=previous;
 }
+static bool keyboard_action(uint32_t action);
+
+void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
+    if(!state.initialized||load8(settings+STOCK_SOCD_STRATEGY)!=0) {
+        stock_socd_action(address,settings,owner);
+        return;
+    }
+    const uint8_t event=load8(address+9);
+    if(event!=1u&&event!=11u)return;
+    const uint8_t key=record_key(address);
+    const unsigned row=load8(settings+STOCK_SOCD_PARTNER_ROW);
+    const unsigned col=load8(settings+STOCK_SOCD_PARTNER_COLUMN);
+    if(key>=64||row<1u||row>=6u||col>=21u)return;
+    const uintptr_t other_record=record(row,col);
+    const uint8_t other_key=record_key(other_record);
+    if(other_key>=64||other_key==key)return;
+    const uintptr_t other_settings=STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+
+                                   col*STOCK_ADVANCED_COLUMN_STRIDE;
+    const uint32_t action=load16(settings+STOCK_SOCD_ACTION);
+    const uint32_t other_action=load16(settings+STOCK_SOCD_PARTNER_ACTION);
+    if(!keyboard_action(action)||!keyboard_action(other_action)) {
+        stock_socd_action(address,settings,owner);
+        return;
+    }
+    const unsigned other_row=load8(other_settings+STOCK_SOCD_PARTNER_ROW);
+    const unsigned other_col=load8(other_settings+STOCK_SOCD_PARTNER_COLUMN);
+    if(load8(other_settings+STOCK_ADVANCED_TYPE)!=STOCK_ADVANCED_SOCD||
+       load8(other_settings+STOCK_SOCD_STRATEGY)!=0||other_row>=6u||other_col>=21u||
+       record(other_row,other_col)!=address||load16(other_settings+STOCK_SOCD_ACTION)!=other_action||
+       load16(other_settings+STOCK_SOCD_PARTNER_ACTION)!=action)return;
+
+    const uint64_t blocked=keyboard_suppression();
+    const uint64_t self=UINT64_C(1)<<key,partner=UINT64_C(1)<<other_key;
+    const unsigned other_owner=(row+1u)*(col+1u);
+    const uint8_t previous=state.key_context;
+    if(event==1u&&!(blocked&self)) {
+        state.socd_pressed|=self;
+        /* Both ledger changes happen before the native composer runs. Use
+         * the partner's actual physical context even for colliding tokens. */
+        if(state.socd_pressed&partner) {
+            state.key_context=other_key;
+            stock_key_release_action(other_action,other_owner);
+        }
+        state.key_context=key;
+        stock_key_press_action(action,owner);
+    } else if(event==11u&&(state.socd_pressed&self)) {
+        state.socd_pressed&=~self;
+        state.key_context=key;
+        stock_key_release_action(action,owner);
+        /* Check the native logical latch and a press in this SOCD mode.
+         * A held Fn action or a controller-only key cannot reappear here. */
+        if((state.socd_pressed&partner)&&!(blocked&partner)&&
+           (load8(other_record+STOCK_RECORD_LATCH)&1u)) {
+            state.key_context=other_key;
+            stock_key_press_action(other_action,other_owner);
+        }
+    }
+    state.key_context=previous;
+}
+
 static bool keyboard_action(uint32_t action) {
     const uint8_t usage=(uint8_t)action;
     const uint32_t kind=action&0xf000u;
@@ -594,6 +656,7 @@ void board_keyboard_reset_hook(void) {
     /* This native routine clears both full ledgers on lifecycle/emergency
      * paths. Keep software action ownership in the same lifetime. */
     state.held_keys=0;
+    state.socd_pressed=0;
     stock_keyboard_reset_original();
 }
 
@@ -604,6 +667,7 @@ void board_fn_release_cleanup(void) {
     uint32_t saved=irq_lock();
     const uint64_t held=state.held_keys&~keyboard_suppression();
     state.held_keys=held;
+    state.socd_pressed=0; /* Native Fn cleanup cancels advanced actions. */
     volatile uint8_t *ledger=RAM(STOCK_KEYBOARD_LEDGER);
     const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t kept=0;
@@ -775,6 +839,7 @@ static void keyboard_policy_update(void) {
      * once, regardless of its current layer/usage/event byte. */
     uint32_t saved=irq_lock();
     state.held_keys&=~added;
+    state.socd_pressed&=~added;
     uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t remaining=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,added);
     if(remaining!=count) {

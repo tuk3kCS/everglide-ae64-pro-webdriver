@@ -49,3 +49,13 @@ SHA-256 `532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b`. Payl
 3. Repeat with Fn2 and Fn3, a key remapped between Main and Fn, and Rapid Trigger enabled. Confirm W releases at its normal Rapid Trigger point and the next press uses the newly selected layer. Check keyboard-only and Xbox-enabled modes, and confirm the absence of stale modifiers or stuck keys.
 
 The Apex reproduction and physical USB reports remain to be verified on a keyboard. No physical flash was performed during development.
+
+## v0.14.1 SOCD hotfix
+
+v0.14.1-Tung-beo reports `0.14.1.0` and replaces v0.14 in the Web Driver. For a reciprocal Last Override keyboard pair, holding A and then pressing D switches the output to D. If A is still logically held when D releases, that same processing pass removes D and restores A. Releasing the earlier key first leaves the current winner active.
+
+The factory mode-6 handler at `0x80025EBA` could reassert the earlier key only when its separate held-key pass saw the partner's release event. Its cross-key release also passed through the v0.14 owner hook with the current key as context. The hotfix replaces the mode-6 call at `0x80026B16` (payload `0x5B16`, bytes `eff04fba`). It uses each participating key's actual physical owner and the existing native logical latch. A/B Priority, Neutral and non-keyboard actions continue through the factory handler. The Web Driver sends the same reciprocal SOCD records.
+
+Boot and NKRO regressions cover the A/D sequence in both orders, releasing the losing key first, stale partner events, logical Rapid Trigger release, duplicate output owners, controller suppression and reset. The full firmware and sanitizer suites passed. Physical testing remains pending.
+
+The image is 149,912 bytes and uses 3,280 bytes of the existing custom RAM reservation. SHA-256 is `22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7`. [Hotfix image](../../../firmware/AE64-Pro-v0.14.1-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.1/verification.json)

@@ -3,7 +3,10 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
 const repository = path.resolve(__dirname, ".."), directory = path.join(repository, "firmware");
-const retiredImage = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin";
+const retiredImages = new Set([
+  "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
+  "AE64-Pro-v0.14-Tung-beo.bin",
+]);
 const releaseDetails = {
   "AE64-Pro-v0.13-reliability.bin": {
     name: "v0.13 Reliability",
@@ -14,14 +17,14 @@ const releaseDetails = {
     description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
     changelog: ["Uses the native keyboard ledger to reconcile missed releases.", "Adds bounded XInput recovery and diagnostics."],
   },
-  "AE64-Pro-v0.14-Tung-beo.bin": {
-    name: "v0.14-Tung-beo",
-    version: "0.14",
-    customFirmware: "0.14.0.0",
-    sha256: "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b",
+  "AE64-Pro-v0.14.1-Tung-beo.bin": {
+    name: "v0.14.1-Tung-beo",
+    version: "0.14.1",
+    customFirmware: "0.14.1.0",
+    sha256: "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7",
     date: "2026-12-10",
     description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This debug build preserves the original action of ordinary keys held while you switch Fn layers, so you can keep a movement key held while using an Fn shortcut. Verified offline.",
-    changelog: ["Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
+    changelog: ["Last Override SOCD restores the earlier direction when the winning key is released and its partner is still held.", "Held keyboard keys keep their original actions across Fn1, Fn2 and Fn3 transitions.", "New presses use the active layer."],
   },
 };
 function list(dir) {
@@ -31,7 +34,7 @@ function list(dir) {
       // Physical readbacks can contain the owner's onboard settings.
       return entry.name.toLowerCase() === "stock firmware" ? [] : list(file);
     }
-    return entry.isFile() && entry.name !== retiredImage && entry.name.toLowerCase().endsWith(".bin") ? [file] : [];
+    return entry.isFile() && !retiredImages.has(entry.name) && entry.name.toLowerCase().endsWith(".bin") ? [file] : [];
   });
 }
 function generate() {

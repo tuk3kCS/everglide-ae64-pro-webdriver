@@ -483,6 +483,106 @@ static void modes_and_lifecycle(bool boot) {
     release_w();
 }
 
+static uintptr_t socd_settings(unsigned key_id) {
+    const unsigned row=fixture_positions[key_id][0],col=fixture_positions[key_id][1];
+    return STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+col*STOCK_ADVANCED_COLUMN_STRIDE;
+}
+
+static void write_socd_member(unsigned self,unsigned peer,uint16_t action,uint16_t other) {
+    const uintptr_t at=socd_settings(self);
+    ram[at+STOCK_ADVANCED_TYPE]=STOCK_ADVANCED_SOCD;
+    ram[at+STOCK_SOCD_STRATEGY]=0;
+    ram[at+STOCK_SOCD_PARTNER_ROW]=fixture_positions[peer][0];
+    ram[at+STOCK_SOCD_PARTNER_COLUMN]=fixture_positions[peer][1];
+    p16(at+STOCK_SOCD_ACTION,action);
+    p16(at+STOCK_SOCD_PARTNER_ACTION,other);
+}
+
+static unsigned native_socd_delegations;
+static void count_native_socd(uintptr_t address,uintptr_t settings,uint32_t owner) {
+    CHECK(address==rec(active_key)&&settings==socd_settings(active_key)&&owner!=0);
+    native_socd_delegations++;
+}
+
+static void dispatch_socd(void) {
+    board_key_context(rec(active_key));
+    const unsigned row=fixture_positions[active_key][0],col=fixture_positions[active_key][1];
+    board_socd_hook(rec(active_key),socd_settings(active_key),(row+1u)*(col+1u));
+}
+
+static void setup_socd(bool boot,uint8_t mode,unsigned a,unsigned d,uint16_t first,uint16_t second) {
+    setup_layer_fixture(boot,mode,true);
+    write_socd_member(a,d,first,second);
+    write_socd_member(d,a,second,first);
+    process_model=dispatch_socd;
+    socd_model=count_native_socd;
+    native_socd_delegations=0;
+}
+
+static void only_direction(uint8_t expected) {
+    CHECK(host_has(A_USAGE)==(expected==A_USAGE));
+    CHECK(host_has(7)==(expected==7));
+}
+
+static void socd_last_override(bool boot) {
+    const unsigned d=31;
+    setup_socd(boot,GP_OFF,A_KEY,d,A_USAGE,7);
+    key_edge(A_KEY,true);only_direction(A_USAGE);
+    key_edge(d,true);only_direction(7);
+    const unsigned before=report_count;
+    /* The older record no longer carries a useful event. Its native latch
+     * still marks A down. D's release alone must produce the fallback. */
+    ram[rec(A_KEY)+9]=0;
+    edge_at_depth(d,KEY_EVENT_UP,false,2500);only_direction(A_USAGE);
+    CHECK(report_count==before+1);
+    key_edge(A_KEY,false);only_direction(0);
+
+    key_edge(d,true);only_direction(7);
+    key_edge(A_KEY,true);only_direction(A_USAGE);
+    key_edge(A_KEY,false);only_direction(7);
+    key_edge(A_KEY,true);only_direction(A_USAGE);
+    key_edge(d,false);only_direction(A_USAGE); /* Releasing the loser. */
+    key_edge(A_KEY,false);only_direction(0);
+    key_edge(A_KEY,true);key_edge(d,true);
+    key_edge(A_KEY,false);only_direction(7);
+    key_edge(d,false);only_direction(0);
+    CHECK(native_socd_delegations==0);
+
+    setup_socd(boot,GP_OFF,A_KEY,d,A_USAGE,A_USAGE);
+    key_edge(A_KEY,true);only_direction(A_USAGE);
+    key_edge(d,true);only_direction(A_USAGE);
+    CHECK(ledger_count()==1&&ram[STOCK_KEYBOARD_LEDGER+1]==d+1u);
+    key_edge(d,false);only_direction(A_USAGE);
+    CHECK(ledger_count()==1&&ram[STOCK_KEYBOARD_LEDGER+1]==A_KEY+1u);
+    key_edge(A_KEY,false);only_direction(0);
+
+    setup_socd(boot,GP_CONTROLLER_ONLY,A_KEY,ONE_KEY,A_USAGE,7);
+    key_edge(A_KEY,true);only_direction(0);
+    key_edge(ONE_KEY,true);only_direction(7);
+    key_edge(ONE_KEY,false);only_direction(0);
+    key_edge(A_KEY,false);only_direction(0);
+
+    for(uint8_t strategy=1;strategy<=3;strategy++) {
+        setup_socd(boot,GP_OFF,A_KEY,d,A_USAGE,7);
+        ram[socd_settings(A_KEY)+STOCK_SOCD_STRATEGY]=strategy;
+        key_edge(A_KEY,true);
+        CHECK(native_socd_delegations==1);
+    }
+
+    setup_socd(boot,GP_OFF,A_KEY,d,A_USAGE,7);
+    key_edge(A_KEY,true);key_edge(d,true);only_direction(7);
+    board_keyboard_reset_hook();
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+    queue_report();only_direction(0);
+    key_edge(d,false);only_direction(0); /* Full reset ended both lifetimes. */
+    key_edge(A_KEY,false);only_direction(0);
+
+    setup_socd(boot,GP_OFF,A_KEY,d,A_USAGE,7);
+    ram[socd_settings(d)+STOCK_SOCD_PARTNER_COLUMN]=20;
+    key_edge(A_KEY,true);only_direction(0);
+    CHECK(native_socd_delegations==0);
+}
+
 int main(void) {
     for(unsigned boot=0;boot<2;boot++) {
         apex_sequence(boot!=0,true,false,false);
@@ -493,7 +593,8 @@ int main(void) {
         owners_and_repeated_transitions(boot!=0);
         main_advanced_and_macros(boot!=0);
         modes_and_lifecycle(boot!=0);
+        socd_last_override(boot!=0);
     }
-    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes and USB lifecycle. No hardware accessed.\n",checks);
+    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, and Last Override A/D handoff in both directions. No hardware accessed.\n",checks);
     return 0;
 }

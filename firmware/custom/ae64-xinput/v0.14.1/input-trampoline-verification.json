@@ -1,0 +1,114 @@
+{
+  "offline_only": true,
+  "elf_sha256": "8cc885cfb6d5cbe9bfb622220bbf9a83447d015b0939e1f5064429e938c8251e",
+  "executed_linked_trampoline_variants": 192,
+  "helper_calls": 124,
+  "skipped_helper_calls": 68,
+  "results": [
+    {
+      "trampoline": "board_key_context_trampoline",
+      "helper": "board_key_context",
+      "variants": 32,
+      "continuations": [
+        "0xabcdee00"
+      ],
+      "helper_calls": 16,
+      "skipped_helper_calls": 16,
+      "fast_path_steps": [
+        3
+      ],
+      "steps": [
+        3,
+        40
+      ],
+      "distinct_encodings": 40
+    },
+    {
+      "trampoline": "board_timed_context_trampoline",
+      "helper": "board_key_context",
+      "variants": 32,
+      "continuations": [
+        "0xabcdee00"
+      ],
+      "helper_calls": 4,
+      "skipped_helper_calls": 28,
+      "fast_path_steps": [
+        5
+      ],
+      "steps": [
+        5,
+        42
+      ],
+      "distinct_encodings": 42
+    },
+    {
+      "trampoline": "board_key_action_trampoline",
+      "helper": "board_key_action",
+      "variants": 32,
+      "continuations": [
+        "0xabcdee00"
+      ],
+      "helper_calls": 32,
+      "skipped_helper_calls": 0,
+      "fast_path_steps": [],
+      "steps": [
+        40,
+        40
+      ],
+      "distinct_encodings": 40
+    },
+    {
+      "trampoline": "board_key_dispatch_trampoline",
+      "helper": "board_key_has_lock",
+      "variants": 32,
+      "continuations": [
+        "0x800266e6",
+        "0x800267d8"
+      ],
+      "helper_calls": 8,
+      "skipped_helper_calls": 24,
+      "fast_path_steps": [
+        2
+      ],
+      "steps": [
+        2,
+        39
+      ],
+      "distinct_encodings": 40
+    },
+    {
+      "trampoline": "board_key_release_trampoline",
+      "helper": "board_key_release_action",
+      "variants": 32,
+      "continuations": [
+        "0x800269be",
+        "0x800269e4"
+      ],
+      "helper_calls": 32,
+      "skipped_helper_calls": 0,
+      "fast_path_steps": [],
+      "steps": [
+        40,
+        41
+      ],
+      "distinct_encodings": 42
+    },
+    {
+      "trampoline": "board_fn_release_trampoline",
+      "helper": "board_fn_release_cleanup",
+      "variants": 32,
+      "continuations": [
+        "0x80026ab0"
+      ],
+      "helper_calls": 32,
+      "skipped_helper_calls": 0,
+      "fast_path_steps": [],
+      "steps": [
+        37,
+        37
+      ],
+      "distinct_encodings": 37
+    }
+  ],
+  "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model; no hardware or C helper execution"
+}
