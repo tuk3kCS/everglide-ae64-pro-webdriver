@@ -581,7 +581,6 @@ void board_fn_render_hook(void) {
     for(unsigned i=0;i<FN_RGB_LED_COUNT;i++)
         store32(STOCK_FN_PIXEL_BASE+i*4u,rgb565_to_native((uint16_t)(colors[2u*i]|(uint16_t)colors[2u*i+1]<<8)));
 }
-static uintptr_t record(unsigned row,unsigned column) { return RECORD_BASE+row*STOCK_RECORD_ROW_STRIDE+column*STOCK_RECORD_COLUMN_STRIDE; }
 static unsigned pop_lowest_key(uint64_t *keys) {
     const uint64_t pending=*keys;
     const unsigned key=(unsigned)__builtin_ctzll(pending);
@@ -733,10 +732,10 @@ uintptr_t board_advanced_config_copy(uintptr_t destination,uintptr_t source,uint
             }
             const uint8_t target=matrix_record_key(row,col);
             uint64_t affected=0;
-            for(uint8_t key=0;key<64;key++) {
-                const uint64_t bit=UINT64_C(1)<<key;
-                if((state.native_socd&bit)&&(key==target||state.socd_partner[key]==target))
-                    affected|=bit;
+            uint64_t pending=state.native_socd;
+            while(pending) {
+                const unsigned key=pop_lowest_key(&pending);
+                if(key==target||state.socd_partner[key]==target)affected|=UINT64_C(1)<<key;
             }
             native_socd_cancel(affected);
         }
@@ -785,7 +784,7 @@ void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
     const unsigned other_col=load8(other_settings+STOCK_SOCD_PARTNER_COLUMN);
     if(load8(other_settings+STOCK_ADVANCED_TYPE)!=STOCK_ADVANCED_SOCD||
        load8(other_settings+STOCK_SOCD_STRATEGY)!=0||other_row>=6u||other_col>=21u||
-       record(other_row,other_col)!=address||load16(other_settings+STOCK_SOCD_ACTION)!=other_action||
+       matrix_record_key(other_row,other_col)!=key||load16(other_settings+STOCK_SOCD_ACTION)!=other_action||
        load16(other_settings+STOCK_SOCD_PARTNER_ACTION)!=action)return;
 
     /* Existing lifetimes keep their original action and partner. A newly
