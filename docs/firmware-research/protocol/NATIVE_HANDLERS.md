@@ -124,6 +124,8 @@ The control flow, buffers, addresses and marker bytes are direct static observat
 
 The relevant extra excerpts are `latest-boot-staging-helpers.txt`, `latest-flash-wrappers.txt`, and `latest-flash-low-address-wrappers.txt` and `latest-flash-ilm-code.txt` in the native-handler-excerpts directory. None of these operations was run on the keyboard.
 
+A later capture from the physical keyboard contains the exact previous v0.12-ex-extended container at `0x80060000` while v0.12-ex-readback occupies `0x80020000`. All 64 backup-page checksums and non-blank counts match the previous application inventory, corroborating the staging copy. A separate low-flash capture then identified the second-stage bootloader and its automatic restore path. [Physical flash readback](../hardware/PHYSICAL_FLASH_READBACK.md#active-and-backup-images) · [Second-stage bootloader readback](BOOTLOADER_READBACK.md)
+
 A custom firmware must preserve or deliberately reimplement a compatible boot-entry route, including any staging/marker contract required by the existing bootloader. Simply ACKing `08 01`, or resetting without understanding that contract, would not reproduce this transition. A separately verified physical recovery path remains necessary for development because broken custom USB/HID code can make software boot entry unavailable.
 
 This boundary is why a working host-side packet plan and an app payload do not by themselves establish a usable custom-firmware flashing and recovery system.

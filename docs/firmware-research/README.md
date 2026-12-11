@@ -14,4 +14,8 @@ Research reports record the evidence and uncertainties at the time of each inves
 
 The [v0.10 SRAM and flash charts](gamepad/POLLING_AND_HEADROOM_V010.md#mcu-speed-and-build-budgets) show the custom RAM reservation, application bank, and persistent profile allocations.
 
+The [physical flash readback report](hardware/PHYSICAL_FLASH_READBACK.md) identifies the active and backup builds, verifies the persisted profile records, and measures which pages read as erased on the captured keyboard.
+
+The [second-stage bootloader readback](protocol/BOOTLOADER_READBACK.md) locates the recovery code in low flash and traces automatic backup restoration and USB update handling.
+
 Factory binaries and their original API metadata are retained in `../../firmware/`. No original factory binary was modified. The custom image is a separately named file with source, build evidence and tests.

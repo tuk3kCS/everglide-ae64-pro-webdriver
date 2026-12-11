@@ -55,6 +55,8 @@ The patch reserves **4,096 B** at `0x0008A960–0x0008B95F` from the factory hea
 | Four onboard profiles | `0x800B0000–0x800BFFFF` | 64 KiB |
 | Unclassified upper flash on the inferred 1 MiB device | `0x800C0000–0x800FFFFF` | 256 KiB |
 
+A later 896 KiB capture verifies the active and backup contents on one physical keyboard. The gap and upper range read entirely erased, while the erased page at `0x800A3000` has a factory save path. The v0.10 estimates below describe that earlier build. [Physical flash readback](../hardware/PHYSICAL_FLASH_READBACK.md)
+
 The active-bank image uses **145,440 B**, including its **4,096 B** header. The remainder of that bank is **116,704 B** of nominal growth room beyond the image. The bank boundary comes from the native updater's copy range. The bootloader's accepted image limit is still unverified. [Native boot-entry trace](../protocol/NATIVE_HANDLERS.md#L118-L119) · [Factory calibration storage](../../AE64_PROTOCOL.md#hall-travel-conversion-and-switch-storage) · [Factory lighting storage](../../AE64_PROTOCOL.md#lighting)
 
 Each 16 KiB profile has two 4 KiB pages for settings and macros, followed by an 8 KiB keymap block. The table shows where custom records sit in that block. The **360 B contiguous tail** is per profile.
