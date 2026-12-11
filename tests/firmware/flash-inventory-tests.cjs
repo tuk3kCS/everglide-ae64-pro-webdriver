@@ -36,7 +36,8 @@ const transport = {
     assert.equal(matcher(reply), true);
     if (request[9] === 0) {
       reply[9] = 16;
-      const geometry = request[2] === 3 ? [base, 4096, 224, readbackImageEnd] :
+      const geometry = request[2] === 4 ? [0x80000000, 4096, 32, 0] :
+        request[2] === 3 ? [base, 4096, 224, readbackImageEnd] :
         request[2] === 2 ? [base, 4096, 224, base + 148968] : [base, 4096, 64, imageEnd];
       geometry.forEach((value, i) => view.setUint32(10 + i * 4, value, true));
     } else if (request[9] === 1) {
@@ -44,7 +45,11 @@ const transport = {
       reply[9] = 13;
       reply[10] = page;
       view.setUint32(11, 0xf154670a, true);
-      if (request[2] === 3) {
+      if (request[2] === 4) {
+        reply[9] = 14;
+        reply[23] = page === 0 ? 1 : page === 1 ? 2 : page === 31 ? 4 : 0;
+        if (reply[23]) view.setUint32(15, 16, true);
+      } else if (request[2] === 3) {
         const bytes = readbackBytes.subarray(page * 4096, (page + 1) * 4096);
         const appTail = page < 64 ? Math.min(4096, Math.max(0, base + (page + 1) * 4096 - readbackImageEnd)) : 0;
         const nonblank = (data) => data.reduce((count, byte) => count + (byte !== 255), 0);
@@ -85,6 +90,7 @@ async function main() {
   const start = node("#flashInventoryStart"), stop = node("#flashInventoryStop");
   const save = node("#flashInventoryExport"), status = node("#flashInventoryStatus");
   const readAll = node("#flashReadbackStart"), saveBinary = node("#flashReadbackExport");
+  const scanLow = node("#lowFlashStart");
   run("bindFlashInventory()");
   for (const firmware of [undefined, "0.12.0.0", "0.13.0.0"]) {
     state.hardware.info.customFirmware = firmware;
@@ -92,6 +98,7 @@ async function main() {
     assert.equal(start.disabled, true);
     await start.handlers.click();
     await readAll.handlers.click();
+    await scanLow.handlers.click();
   }
   assert.equal(requests.length, 0);
   state.hardware.info.customFirmware = "0.12.0.1";
@@ -208,7 +215,36 @@ async function main() {
   await readAll.handlers.click();
   assert.match(status.textContent, /different flash block/);
   assert.equal(saveBinary.disabled, true);
-  console.log("PASS: both inventory modes, regional controls, full 917504-byte readback, corruption rejection, cancellation and disconnect.");
+  assert.equal(scanLow.disabled, true);
+  state.hardware.info.customFirmware = "0.12.0.4";
+  run("updateFlashInventoryPanel()");
+  assert.equal(scanLow.disabled, false);
+  assert.equal(readAll.disabled, false);
+  requests.length = 0;
+  await scanLow.handlers.click();
+  assert.equal(requests.length, 33);
+  assert.ok(requests.every((request) => request[2] === 4 && request[9] <= 1));
+  assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 32 }, (_, index) => index));
+  assert.match(node("#flashInventoryResults").innerHTML, /HPM NOR configuration at 0x80000400/);
+  assert.match(node("#flashInventoryResults").innerHTML, /HPM boot header at 0x80001000/);
+  assert.equal(saveBinary.disabled, true);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(downloads.at(-1).file, "ae64-pro-low-flash-inventory.json");
+  assert.equal(report.schema, 3);
+  assert.equal(report.complete, true);
+  assert.equal(report.pages[31].address, 0x8001f000);
+  assert.equal(report.pages[31].headers[0].name, "AE64 application header");
+
+  onPage = (page) => { if (page === 5) throw new Error("The keyboard did not answer."); };
+  await scanLow.handlers.click();
+  assert.match(status.textContent, /did not answer.*0x80005000/);
+  save.handlers.click();
+  report = downloads.at(-1).report;
+  assert.equal(report.complete, false);
+  assert.equal(report.pages.length, 5);
+  assert.equal(report.interruptedAt.address, 0x80005000);
+  console.log("PASS: full readback, legacy inventories, low-flash scope and header hints, failed reads and partial JSON.");
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

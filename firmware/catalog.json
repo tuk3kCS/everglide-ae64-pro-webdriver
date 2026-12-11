@@ -44,6 +44,26 @@
       ]
     },
     {
+      "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowflash.bin",
+      "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-lowflash.bin",
+      "name": "v0.12-ex-lowflash · Low flash inventory",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.12-ex-lowflash",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.12.0.4",
+      "date": "2026-12-10",
+      "bytes": 149416,
+      "sha256": "c9882684077be7c4039f64554820c16bcbe1410f7021fe337618d5993eac72f6",
+      "boardId": "0030000A",
+      "payloadCrc32": "322afc2d",
+      "description": "Adds a manual read-only scan for the first 128 KiB of flash. Diagnostics reports per-page CRC-32, occupancy, and recognized header candidates.",
+      "changelog": [
+        "Inventories 32 low-flash pages using the normal flash mapping.",
+        "Retains binary export for the previously scanned 224 pages."
+      ]
+    },
+    {
       "id": "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin",
       "file": "AE64-Pro-XInput-FnRGB-v0.12-ex-extended.bin",
       "name": "v0.12-ex-extended · Regional flash inventory",

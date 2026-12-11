@@ -3,10 +3,12 @@
 const flashInventoryFirmware = "0.12.0.1";
 const extendedFlashInventoryFirmware = "0.12.0.2";
 const flashReadbackFirmware = "0.12.0.3";
+const lowFlashFirmware = "0.12.0.4";
 const flashInventoryNames = {
   [flashInventoryFirmware]: "v0.12-experimental",
   [extendedFlashInventoryFirmware]: "v0.12-ex-extended",
   [flashReadbackFirmware]: "v0.12-ex-readback",
+  [lowFlashFirmware]: "v0.12-ex-lowflash",
 };
 const flashInventoryBase = 0x80020000;
 const flashInventoryPageBytes = 4096;
@@ -22,14 +24,20 @@ const flashInventoryRegions = [
   { id: "profiles", name: "Profile slots", first: 144, end: 160 },
   { id: "upper", name: "Unclassified upper flash", first: 160, end: 224 },
 ];
-const flashLowRegion = { name: "Low flash and boot area", start: 0x80000000, endExclusive: flashInventoryBase, status: "unscanned" };
+const flashLowRegion = { id: "low", name: "Low flash", start: 0x80000000, endExclusive: flashInventoryBase, first: 0, end: 32 };
+const lowFlashHeaders = [
+  { bit: 1, offset: 0x400, name: "HPM NOR configuration" },
+  { bit: 2, offset: 0, name: "HPM boot header" },
+  { bit: 4, offset: 0, name: "AE64 application header" },
+];
 const flashInventoryPrefix = [0x10, 0x2a, 1, 0, 0x46, 0x4c, 0x53, 0x31];
 const flashInventoryView = { report: null, bytes: null, transport: null, scan: null, message: "", sequence: 0, region: "all" };
 const flashHex = (value) => "0x" + value.toString(16).toUpperCase().padStart(8, "0");
 const flashInventoryBuild = () => state.hardware.info?.customFirmware;
 const flashInventoryAvailable = () => connected() && Object.hasOwn(flashInventoryNames, flashInventoryBuild());
-const flashReadbackAvailable = () => connected() && flashInventoryBuild() === flashReadbackFirmware;
-const flashAddress = (index) => flashInventoryBase + flashInventoryPageBytes * index;
+const flashReadbackAvailable = () => connected() && [flashReadbackFirmware, lowFlashFirmware].includes(flashInventoryBuild());
+const lowFlashAvailable = () => connected() && flashInventoryBuild() === lowFlashFirmware;
+const flashAddress = (index, base = flashInventoryBase) => base + flashInventoryPageBytes * index;
 const exportableFlashReport = (report) => report?.pages.length > 0 || Boolean(report?.interruptedAt);
 
 async function flashInventoryRequest(transport, version, payload, length, beforeSend) {
@@ -69,7 +77,7 @@ function flashInventoryPanel() {
         ${flashInventoryRegions.map(({ id, name }) => `<option value="${id}">${name}</option>`).join("")}
       </select>
     </label>
-    <p id="flashInventoryScope" hidden>Low flash and the boot area, 0x80000000–0x8001FFFF, are outside this scan.</p>
+    <p id="flashInventoryScope" hidden>The regional scan and binary export start at 0x80020000.</p>
     <div class="apply-row">
       <button class="button ghost" type="button" id="flashInventoryStart" disabled>Scan flash</button>
       <button class="button ghost" type="button" id="flashInventoryStop" hidden>Stop scan</button>
@@ -82,6 +90,10 @@ function flashInventoryPanel() {
         <button class="button ghost" type="button" id="flashReadbackExport" disabled>Download binary</button>
       </div>
     </div>
+    <div id="lowFlashControls" hidden>
+      <p>Check 32 pages at 0x80000000–0x8001FFFF for blank space and recognized header patterns. This uses the keyboard’s normal flash mapping. A failed read stops the scan.</p>
+      <button class="button ghost" type="button" id="lowFlashStart" disabled>Scan low flash</button>
+    </div>
     <progress id="flashInventoryProgress" aria-label="Flash pages scanned" max="${flashInventoryPageCount}" value="0" hidden></progress>
     <p id="flashInventoryStatus" role="status"></p>
     <div id="flashInventoryResults"></div>
@@ -90,19 +102,21 @@ function flashInventoryPanel() {
 
 function flashInventoryResults(report) {
   if (!report || !report.pages.length && !report.regions) return "";
-  const tailBytes = report.bankEndExclusive - report.imageEndExclusive;
+  const low = report.schema === 3;
+  const tailBytes = low ? 0 : report.bankEndExclusive - report.imageEndExclusive;
   const observedTailBytes = report.pages.reduce((total, page) => total + page.tailBytes, 0);
   const nonblankTailBytes = report.pages.reduce((total, page) => total + page.nonblankTailBytes, 0);
   const rows = report.pages.map((page) => {
     const blank = page.nonblankBytes === 0 ? "Blank" : "Data";
     const tail = page.tailBytes ? `${page.nonblankTailBytes.toLocaleString()} / ${page.tailBytes.toLocaleString()}` : "—";
+    const note = low ? page.headers.map(({ name, address }) => `${name} at ${flashHex(address)}`).join(", ") || "—" : tail;
     return `<tr><th scope="row">${page.index + 1}</th><td>${flashHex(page.address)}</td><td>${flashHex(page.crc32)}</td>
-      <td>${blank} · ${page.nonblankBytes.toLocaleString()}</td><td>${tail}</td></tr>`;
+      <td>${blank} · ${page.nonblankBytes.toLocaleString()}</td><td>${note}</td></tr>`;
   }).join("");
-  const regions = report.regions?.map(({ name, first, end }) => {
+  const regions = report.regions?.map(({ name, first, end, start, endExclusive }) => {
     const pages = report.pages.filter(({ index }) => index >= first && index < end);
     const blank = pages.filter(({ nonblankBytes }) => nonblankBytes === 0).length;
-    return `<li><span>${name} · ${flashHex(flashAddress(first))}–${flashHex(flashAddress(end) - 1)}</span>
+    return `<li><span>${name} · ${flashHex(start)}–${flashHex(endExclusive - 1)}</span>
       <strong>${pages.length} / ${end - first} pages checked · ${blank} blank</strong></li>`;
   }).join("") || "";
   const applicationScanned = !report.regions || report.regions.some(({ id }) => id === "application");
@@ -116,7 +130,7 @@ function flashInventoryResults(report) {
   <details class="flash-inventory-details"><summary>Page results</summary>
     <div class="flash-inventory-table"><table>
       <thead><tr><th scope="col">Page</th><th scope="col">Address</th><th scope="col">CRC-32</th>
-      <th scope="col">Status · non-blank bytes</th><th scope="col">Tail bytes non-blank / checked</th></tr></thead>
+      <th scope="col">Status · non-blank bytes</th><th scope="col">${low ? "Header candidates" : "Tail bytes non-blank / checked"}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </details>`;
@@ -146,6 +160,8 @@ function updateFlashInventoryPanel(refreshResults = true) {
   document.querySelector("#flashReadbackControls").hidden = !readback && !flashInventoryView.bytes;
   document.querySelector("#flashReadbackStart").disabled = !readback || Boolean(scan);
   document.querySelector("#flashReadbackExport").disabled = Boolean(scan) || !flashInventoryView.bytes;
+  document.querySelector("#lowFlashControls").hidden = !lowFlashAvailable();
+  document.querySelector("#lowFlashStart").disabled = !lowFlashAvailable() || Boolean(scan);
   const progress = document.querySelector("#flashInventoryProgress");
   progress.hidden = !scan && !report;
   progress.max = scan?.pageCount || report?.pageCount || flashInventoryPageCount;
@@ -158,13 +174,17 @@ function updateFlashInventoryPanel(refreshResults = true) {
   if (refreshResults) document.querySelector("#flashInventoryResults").innerHTML = scan ? "" : flashInventoryResults(report);
 }
 
-async function scanFlashInventory(readback = false) {
-  if (!flashInventoryAvailable() || flashInventoryView.scan || (readback && !flashReadbackAvailable())) return;
+async function scanFlashInventory(mode = "inventory") {
+  const readback = mode === "readback", low = mode === "low";
+  if (!flashInventoryAvailable() || flashInventoryView.scan ||
+      (readback && !flashReadbackAvailable()) || (low && !lowFlashAvailable())) return;
   const transport = state.transport;
   const build = flashInventoryBuild(), extended = build !== flashInventoryFirmware;
-  const version = readback ? 3 : extended ? 2 : 1;
-  const regions = (readback || (extended && flashInventoryView.region === "all")) ? flashInventoryRegions :
+  const version = low ? 4 : readback ? 3 : extended ? 2 : 1;
+  const regions = low ? [flashLowRegion] :
+    (readback || (extended && flashInventoryView.region === "all")) ? flashInventoryRegions :
     [flashInventoryRegions.find(({ id }) => id === (extended ? flashInventoryView.region : "application"))];
+  const base = low ? flashLowRegion.start : flashInventoryBase;
   const scan = { stopped: false, pageCount: regions.reduce((total, { first, end }) => total + end - first, 0) };
   const check = () => {
     if (scan.stopped) throw new Error("Flash read stopped.");
@@ -172,7 +192,8 @@ async function scanFlashInventory(readback = false) {
     if (transport !== state.transport || !flashInventoryAvailable() || flashInventoryBuild() !== build) throw new Error("Flash read interrupted by a connection change.");
     if (toolOperationBusy()) throw new Error("Flash read interrupted by another keyboard operation.");
   };
-  Object.assign(flashInventoryView, { scan, transport, report: null, bytes: null, message: readback ? "Reading and verifying flash bytes…" : "Scanning flash…" });
+  const message = low ? "Scanning low flash…" : readback ? "Reading and verifying flash bytes…" : "Scanning flash…";
+  Object.assign(flashInventoryView, { scan, transport, report: null, bytes: null, message });
   updateFlashInventoryPanel();
   try {
     check();
@@ -180,26 +201,28 @@ async function scanFlashInventory(readback = false) {
     check();
     const bankStart = info.getUint32(0, true), pageBytes = info.getUint32(4, true);
     const addressablePageCount = info.getUint32(8, true), imageEndExclusive = info.getUint32(12, true);
-    const bankEndExclusive = flashAddress(flashInventoryPageCount);
-    if (bankStart !== flashInventoryBase || pageBytes !== flashInventoryPageBytes ||
-        addressablePageCount !== (extended ? extendedFlashPageCount : flashInventoryPageCount) ||
-        imageEndExclusive <= bankStart || imageEndExclusive > bankEndExclusive || imageEndExclusive % 8)
-      throw new Error("The keyboard reported an unexpected application bank layout.");
-    const report = { schema: extended ? 2 : 1, firmware: flashInventoryNames[build], build, scannedAt: new Date().toISOString(),
+    const bankEndExclusive = flashAddress(low ? flashLowRegion.end : flashInventoryPageCount, base);
+    const expectedPageCount = low ? flashLowRegion.end : extended ? extendedFlashPageCount : flashInventoryPageCount;
+    const imageBoundaryValid = low ? imageEndExclusive === 0 :
+      imageEndExclusive > bankStart && imageEndExclusive <= bankEndExclusive && imageEndExclusive % 8 === 0;
+    if (bankStart !== base || pageBytes !== flashInventoryPageBytes || addressablePageCount !== expectedPageCount || !imageBoundaryValid)
+      throw new Error("The keyboard reported an unexpected flash layout.");
+    const report = { schema: low ? 3 : extended ? 2 : 1, firmware: flashInventoryNames[build], build, scannedAt: new Date().toISOString(),
       bankStart, bankEndExclusive, imageEndExclusive, pageBytes, pageCount: scan.pageCount, complete: false, pages: [] };
-    if (extended) Object.assign(report, { scanWindowEndExclusive: flashAddress(addressablePageCount),
+    if (low) report.regions = regions;
+    else if (extended) Object.assign(report, { scanWindowEndExclusive: flashAddress(addressablePageCount),
       regions: regions.map((region) => ({ ...region, start: flashAddress(region.first), endExclusive: flashAddress(region.end) })),
-      excludedRegions: [flashLowRegion] });
+      excludedRegions: [{ name: flashLowRegion.name, start: flashLowRegion.start, endExclusive: flashLowRegion.endExclusive, status: "unscanned" }] });
     const bytes = readback ? new Uint8Array(addressablePageCount * pageBytes) : null;
     if (readback) report.readback = { start: bankStart, endExclusive: flashAddress(addressablePageCount), bytesVerified: 0 };
     flashInventoryView.report = report;
     const firstPage = regions[0].first, endPage = regions.at(-1).end;
     for (let index = firstPage; index < endPage; index++) {
       scan.page = index;
-      const page = await flashInventoryRequest(transport, version, [index], 13, check);
+      const page = await flashInventoryRequest(transport, version, [index], low ? 14 : 13, check);
       check();
-      const address = flashAddress(index);
-      const tailBytes = index < flashInventoryPageCount ? Math.min(pageBytes, Math.max(0, address + pageBytes - imageEndExclusive)) : 0;
+      const address = flashAddress(index, base);
+      const tailBytes = !low && index < flashInventoryPageCount ? Math.min(pageBytes, Math.max(0, address + pageBytes - imageEndExclusive)) : 0;
       const nonblankBytes = page.getUint32(5, true), nonblankTailBytes = page.getUint32(9, true);
       if (page.getUint8(0) !== index || nonblankBytes > pageBytes || nonblankTailBytes > Math.min(tailBytes, nonblankBytes) ||
           nonblankBytes - nonblankTailBytes > pageBytes - tailBytes)
@@ -209,7 +232,14 @@ async function scanFlashInventory(readback = false) {
         await readFlashPage(transport, index, bytes.subarray(index * pageBytes, (index + 1) * pageBytes), crc32, check);
         report.readback.bytesVerified += pageBytes;
       }
-      report.pages.push({ index, address, crc32, nonblankBytes, tailBytes, nonblankTailBytes });
+      const result = { index, address, crc32, nonblankBytes, tailBytes, nonblankTailBytes };
+      if (low) {
+        const flags = page.getUint8(13);
+        if ((flags & (index === 0 ? ~5 : index === 1 ? ~6 : ~4)) || (flags && nonblankBytes === 0))
+          throw new Error("The keyboard returned invalid header candidates.");
+        result.headers = lowFlashHeaders.filter(({ bit }) => flags & bit).map(({ offset, name }) => ({ name, address: address + offset }));
+      }
+      report.pages.push(result);
       updateFlashInventoryPanel(false);
     }
     report.complete = true;
@@ -219,7 +249,7 @@ async function scanFlashInventory(readback = false) {
   } catch (error) {
     flashInventoryView.message = error.message;
     if (extended && Number.isInteger(scan.page)) {
-      const address = flashAddress(scan.page);
+      const address = flashAddress(scan.page, base);
       flashInventoryView.report.interruptedAt = { index: scan.page, address };
       flashInventoryView.message += ` First unconfirmed page starts at ${flashHex(address)}.`;
     }
@@ -236,7 +266,8 @@ function bindFlashInventory() {
     if (value === "all" || flashInventoryRegions.some(({ id }) => id === value)) flashInventoryView.region = value;
   });
   document.querySelector("#flashInventoryStart")?.addEventListener("click", () => scanFlashInventory());
-  document.querySelector("#flashReadbackStart")?.addEventListener("click", () => scanFlashInventory(true));
+  document.querySelector("#flashReadbackStart")?.addEventListener("click", () => scanFlashInventory("readback"));
+  document.querySelector("#lowFlashStart")?.addEventListener("click", () => scanFlashInventory("low"));
   document.querySelector("#flashReadbackExport")?.addEventListener("click", () => {
     const { bytes, scan } = flashInventoryView;
     if (bytes && !scan) downloadBlob(flashReadbackFilename, new Blob([bytes], { type: "application/octet-stream" }));
@@ -250,7 +281,7 @@ function bindFlashInventory() {
     const report = flashInventoryView.report;
     const current = flashInventoryAvailable() && flashInventoryView.transport === state.transport;
     if ((current || report?.regions) && exportableFlashReport(report) && !flashInventoryView.scan)
-      downloadJson(report.readback ? "ae64-pro-flash-readback.json" : report.schema === 2 ?
+      downloadJson(report.schema === 3 ? "ae64-pro-low-flash-inventory.json" : report.readback ? "ae64-pro-flash-readback.json" : report.schema === 2 ?
         "ae64-pro-extended-flash-inventory.json" : "ae64-pro-flash-inventory.json", report);
   });
   updateFlashInventoryPanel();

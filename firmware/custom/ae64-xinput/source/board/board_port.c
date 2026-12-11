@@ -266,11 +266,13 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
     }
     irq_unlock(saved);return true;
 }
-/* Version 1 inventories the application bank. Versions 2 and 3 cover the
- * extended range. Version 3 adds byte readback by fixed page and block index. */
+/* Versions 1–3 inventory the application or extended range. Version 4
+ * inventories low flash using ordinary mapped loads and summary replies. */
+#define LOW_FLASH_BASE 0x80000000u
 #define APP_FLASH_BASE 0x80020000u
 #define APP_FLASH_PAGE_SIZE 4096u
 #define APP_FLASH_PAGE_COUNT 64u
+#define LOW_FLASH_PAGE_COUNT ((APP_FLASH_BASE-LOW_FLASH_BASE)/APP_FLASH_PAGE_SIZE)
 #define INVENTORY_FLASH_LIMIT 0x80100000u
 #define INVENTORY_FLASH_PAGE_COUNT ((INVENTORY_FLASH_LIMIT-APP_FLASH_BASE)/APP_FLASH_PAGE_SIZE)
 #define INVENTORY_BLOCK_BYTES 52u
@@ -281,12 +283,28 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
 extern const uint8_t __app_payload_end[];
 #define APP_PAYLOAD_END ((uintptr_t)__app_payload_end)
 #endif
+static uint8_t low_flash_headers(const uint8_t *page,unsigned index) {
+    uint8_t found=0;
+    if(index==0) {
+        uint32_t option=get32(page+0x400);
+        if((option&0xfffffff0u)==0xfcf90000u&&(option&15u))found|=1u;
+    }
+    if(index==1) {
+        unsigned length=(unsigned)page[2]|(unsigned)page[3]<<8,images=page[11];
+        if(page[0]==0xbfu&&images>=1&&images<=2&&length>=16u+128u*images&&length<=8192u)found|=2u;
+    }
+    if(get32(page)==0xbeaf5aa5u&&get32(page+4)==0x0030000au&&get32(page+8)==APP_FLASH_PAGE_SIZE)found|=4u;
+    return found;
+}
 static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     if(q[0]!=0x10||q[1]!=0x2a||q[4]!='F'||q[5]!='L'||q[6]!='S'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
-    unsigned page_count=q[2]==1?APP_FLASH_PAGE_COUNT:INVENTORY_FLASH_PAGE_COUNT;
+    bool low=q[2]==4;
+    unsigned base=low?LOW_FLASH_BASE:APP_FLASH_BASE;
+    unsigned page_count=low?LOW_FLASH_PAGE_COUNT:INVENTORY_FLASH_PAGE_COUNT;
+    if(q[2]==1)page_count=APP_FLASH_PAGE_COUNT;
     bool readback=q[2]==3&&q[9]==2;
-    if(q[2]<1||q[2]>3||q[8]||q[9]>(readback?2u:1u)||(q[9]&&q[10]>=page_count)||
+    if(q[2]<1||q[2]>4||q[8]||q[9]>(readback?2u:1u)||(q[9]&&q[10]>=page_count)||
        (readback&&q[11]>=INVENTORY_BLOCK_COUNT)) {
         r[8]=GP_VENDOR_FORMAT;return true;
     }
@@ -297,15 +315,15 @@ static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     uint8_t *p=r+10;
     if(!q[9]) {
         r[9]=16;
-        usb_put32(p,APP_FLASH_BASE);
+        usb_put32(p,base);
         usb_put32(p+4,APP_FLASH_PAGE_SIZE);
         usb_put32(p+8,page_count);
-        usb_put32(p+12,(uint32_t)APP_PAYLOAD_END);
+        usb_put32(p+12,low?0u:(uint32_t)APP_PAYLOAD_END);
         return true;
     }
     unsigned index=q[10],nonblank=0,image_end=(unsigned)(APP_PAYLOAD_END-APP_FLASH_BASE);
     unsigned page_offset=index*APP_FLASH_PAGE_SIZE,nonblank_after_image=0;
-    const uint8_t *page=RAM(APP_FLASH_BASE+page_offset);
+    const uint8_t *page=RAM(base+page_offset);
     if(readback) {
         unsigned offset=(unsigned)q[11]*INVENTORY_BLOCK_BYTES;
         unsigned length=APP_FLASH_PAGE_SIZE-offset;
@@ -317,12 +335,13 @@ static bool flash_inventory(const uint8_t *q,uint8_t *r) {
     for(unsigned i=0;i<APP_FLASH_PAGE_SIZE;i++) {
         if(page[i]==0xff)continue;
         nonblank++;
-        if(index<APP_FLASH_PAGE_COUNT&&page_offset+i>=image_end)nonblank_after_image++;
+        if(!low&&index<APP_FLASH_PAGE_COUNT&&page_offset+i>=image_end)nonblank_after_image++;
     }
     r[9]=13;p[0]=(uint8_t)index;
     usb_put32(p+1,gp_crc32(page,APP_FLASH_PAGE_SIZE));
     usb_put32(p+5,nonblank);
     usb_put32(p+9,nonblank_after_image);
+    if(low) { r[9]=14;p[13]=low_flash_headers(page,index); }
     return true;
 }
 static const uint8_t *fn_image(uint8_t profile) { return RAM(fn_storage_address(profile)); }
@@ -877,7 +896,7 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,3};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,4};
     stock_device_info();
     copy(RAM(GP+0x61c+48),identity,sizeof(identity));
 }

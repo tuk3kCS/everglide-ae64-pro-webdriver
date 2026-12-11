@@ -49,6 +49,9 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0 } = {}) {
   const readback = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 12, 0, 3] });
   assert.equal(readback.customFirmware, "0.12.0.3");
   assert.equal(readback.firmwareDisplay, "v0.12-ex-readback");
+  const lowFlash = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 12, 0, 4] });
+  assert.equal(lowFlash.customFirmware, "0.12.0.4");
+  assert.equal(lowFlash.firmwareDisplay, "v0.12-ex-lowflash");
   assert.equal((await decode(mixed, { marker, runMode: 255 })).customFirmware, null);
   assert.equal((await decode(mixed, { marker, board: 0x0b })).customFirmware, null);
   marker[4] = 2;
