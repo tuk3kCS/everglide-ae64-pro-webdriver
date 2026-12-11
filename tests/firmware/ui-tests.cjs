@@ -155,7 +155,7 @@ async function main() {
   assert.ok(gamepad.includes("Hardware Solution") && gamepad.includes("Software Solution") && gamepad.includes("https://github.com/z750sasr/he-kb-analog-mapper"));
   context.state.page = "diagnostics";
   let storageResult = { schema: 1, available: false }, storageReads = 0;
-  context.AE64GamepadProtocol = { readStorageStatus: async (connection) => {
+  context.AE64GamepadProtocol = { ...require("../../js/gamepad/protocol"), readStorageStatus: async (connection) => {
     assert.equal(connection, context.state.transport);storageReads++;return storageResult;
   } };
   await vm.runInContext("readStorageStatus()", context);
@@ -216,13 +216,16 @@ async function main() {
   context.state.hardware.info.customFirmware = "0.14.6.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 2);
+  context.state.hardware.info.customFirmware = "0.14.7.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(watchdogReads, 3);
   context.state.hardware.info.customFirmware = null;
   context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
   await vm.runInContext("readStorageStatus()", context);
   assert.equal(storageReads, 2, "Base-performance firmware receives no custom storage requests");
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.deepEqual(runtimeRequests, [false, false, false, true]);
-  assert.equal(watchdogReads, 3);
+  assert.deepEqual(runtimeRequests, [false, false, false, false, true]);
+  assert.equal(watchdogReads, 4);
   assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);

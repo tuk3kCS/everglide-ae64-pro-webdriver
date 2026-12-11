@@ -248,6 +248,7 @@
         "0.14.4.0": "v0.14.4-Tung-beo",
         "0.14.5.0": "v0.14.5-Tung-beo",
         "0.14.6.0": "v0.14.6-Tung-beo",
+        "0.14.7.0": "v0.14.7-Tung-beo",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,
