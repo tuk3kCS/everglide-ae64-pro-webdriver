@@ -24,7 +24,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 15u
-#define CUSTOM_PATCH 0u /* v0.15 */
+#define CUSTOM_PATCH 1u /* v0.15.1 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,

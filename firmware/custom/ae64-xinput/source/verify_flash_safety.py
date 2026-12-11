@@ -120,11 +120,15 @@ def check_image(factory, baseline, candidate, elf, manifest):
     expected = bytearray(original)
     scanner = manifest.get("native_scanner")
     require(scanner in ("factory", "record-pointer+positive-finite"), "Missing or invalid native scanner mode")
+    encoder = manifest.get("native_rgb_encoder")
+    require(encoder in ("factory", "lut4"), "Missing or invalid native RGB encoder")
     for rule in policy["patches"]:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
         require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")
         if "native_scanner" in rule and rule["native_scanner"] != scanner:
+            continue
+        if "native_rgb_encoder" in rule and rule["native_rgb_encoder"] != encoder:
             continue
         if "literal" in rule:
             patch = bytes.fromhex(rule["literal"])
@@ -167,7 +171,8 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "covered_sectors_lower_bound": (program_end - bank + SECTOR_BYTES - 1) // SECTOR_BYTES,
             "erase_sectors": None,
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
-            "native_scanner": scanner, "flash_approved": False, "sha256": sha(candidate)}
+            "native_scanner": scanner, "native_rgb_encoder": encoder,
+            "flash_approved": False, "sha256": sha(candidate)}
 
 
 def main():

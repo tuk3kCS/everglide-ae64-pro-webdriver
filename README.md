@@ -190,6 +190,8 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
+**Firmware → Development downloads** offers v0.15 and v0.15.1. To test either candidate, download it and open the file through **Choose local firmware** on a localhost copy of the Web Driver. The driver verifies the exact image and asks for confirmation before flashing. [v0.15 execution and lighting](docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 RGB encoder](docs/firmware-research/releases/V0151_RGB_ENCODER.md)
+
 ## Validation and limitations
 
 - The driver’s packet codecs, editors, read-back workflows, image streams, reconnect/recovery logic, and UI behavior have offline regression coverage. Recent browser UI checks use simulated devices.

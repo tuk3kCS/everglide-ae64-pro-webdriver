@@ -98,6 +98,9 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0, firmware
   const lightingExecution = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 15, 0, 0] });
   assert.equal(lightingExecution.customFirmware, "0.15.0.0");
   assert.equal(lightingExecution.firmwareDisplay, "v0.15");
+  const rgbEncoding = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 15, 1, 0] });
+  assert.equal(rgbEncoding.customFirmware, "0.15.1.0");
+  assert.equal(rgbEncoding.firmwareDisplay, "v0.15.1");
   assert.equal((await decode(mixed, { marker, runMode: 255 })).customFirmware, null);
   assert.equal((await decode(mixed, { marker, board: 0x0b })).customFirmware, null);
   marker[4] = 2;

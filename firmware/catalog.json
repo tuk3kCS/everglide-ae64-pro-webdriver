@@ -146,5 +146,29 @@
       "description": "Untouched manufacturer application for AE64 Pro.",
       "changelog": []
     }
+  ],
+  "developmentDownloads": [
+    {
+      "kind": "development",
+      "name": "v0.15",
+      "releaseName": "v0.15",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.15.0.0",
+      "bytes": 156784,
+      "file": "custom/ae64-xinput/v0.15/AE64-Pro-v0.15-native-lighting.candidate",
+      "sha256": "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+      "description": "Local test of native keyboard traversal, Fn lighting conversion, and calibrated travel. Physical timing, update acceptance, and recovery are unverified."
+    },
+    {
+      "kind": "development",
+      "name": "v0.15.1",
+      "releaseName": "v0.15.1",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.15.1.0",
+      "bytes": 157040,
+      "file": "custom/ae64-xinput/v0.15.1/AE64-Pro-v0.15.1-native-rgb.candidate",
+      "sha256": "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+      "description": "Local test of faster native Main and strip LED encoding with exact 24-bit color. Physical timing, update acceptance, and recovery are unverified."
+    }
   ]
 }

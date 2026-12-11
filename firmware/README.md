@@ -35,6 +35,8 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 **v0.1.0.0-base-performance** adds read-only measurement to the factory application. It is available for a manually confirmed test on localhost. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
 
+**v0.15 and v0.15.1** are available under **Firmware → Development downloads**. v0.15 optimizes keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. For a manual test, use **Choose local firmware** on localhost. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
+
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 
 **v0.12 RGB Memory Optimization** stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
@@ -43,7 +45,7 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The web driver's Firmware tab reads `catalog.json` and lets the user select any listed image, including older factory versions and the custom builds currently present under this directory. Custom source/build evidence and limitations are under `custom/ae64-xinput/`.
+The Web Driver's Firmware tab uses `catalog.json` for factory and approved custom flash selections and for public development downloads. Custom source, build evidence and limitations are under `custom/ae64-xinput/`.
 
 Add packaged application `.bin` files under this directory and run `node scripts/build-firmware-catalog.cjs` from the repository root. The script verifies the AE64 board header and payload CRC, then records the file's size and SHA-256. Invalid images fail catalog generation. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git, the catalog, and site packaging because device readbacks can contain saved settings.
 

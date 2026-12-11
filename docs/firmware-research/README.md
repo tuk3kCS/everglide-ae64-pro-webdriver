@@ -2,6 +2,8 @@
 
 Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See [v0.14-Tung-beo](releases/V014_TUNG_BEO.md) for the Fn held-key debugging build and [v0.13.b](releases/V013B_RELIABILITY.md) for the preceding reliability work.
 
+The v0.15.1 development build reduces linked RV32 instructions for the Main and strip encoder while preserving all 24 color bits. [Encoder implementation, measurements and verification](releases/V0151_RGB_ENCODER.md)
+
 The v0.15 development build optimizes native keyboard traversal, Fn lighting conversion and calibrated travel classification. [v0.15 execution and lighting report](releases/V015_EXECUTION.md)
 
 The v0.14.7 release optimizes the native Hall scan and normal keyboard processing, with gamepad mode off in the primary benchmarks. [Native keyboard execution report](releases/V0147_KEYBOARD_EXECUTION.md)

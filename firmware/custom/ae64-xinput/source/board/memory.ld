@@ -22,7 +22,7 @@ SECTIONS {
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
                .text.board_scan_hook .text.board_schedule_hook .text.board_key_process_hook
-               .text.scanner_math_positive_guard))
+               .text.scanner_math_positive_guard .text.board_led_encode))
         *(.text .text.*)
     } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH

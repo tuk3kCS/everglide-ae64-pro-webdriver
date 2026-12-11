@@ -28,13 +28,20 @@
     sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
     description: "Factory v0.1.0.0 with performance telemetry. Use it to compare native scan rate, timing, and USB report activity. Physical validation is pending.",
   }].map(Object.freeze));
-  // The development branch accepts this candidate by explicit local file selection.
-  const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, Object.freeze({
+  const developmentDownloads = Object.freeze([{
     kind: "development", name: "v0.15", releaseName: "v0.15",
     appVersion: "0.1.0.0", customFirmware: "0.15.0.0", bytes: 156784,
+    file: "custom/ae64-xinput/v0.15/AE64-Pro-v0.15-native-lighting.candidate",
     sha256: "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
     description: "Local test of native keyboard traversal, Fn lighting conversion, and calibrated travel. Physical timing, update acceptance, and recovery are unverified.",
-  })]);
+  }, {
+    kind: "development", name: "v0.15.1", releaseName: "v0.15.1",
+    appVersion: "0.1.0.0", customFirmware: "0.15.1.0", bytes: 157040,
+    file: "custom/ae64-xinput/v0.15.1/AE64-Pro-v0.15.1-native-rgb.candidate",
+    sha256: "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
+    description: "Local test of faster native Main and strip LED encoding with exact 24-bit color. Physical timing, update acceptance, and recovery are unverified.",
+  }].map(Object.freeze));
+  const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, ...developmentDownloads]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -210,7 +217,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

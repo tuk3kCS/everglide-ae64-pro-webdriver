@@ -42,6 +42,12 @@ async function main() {
   assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), stock.id);
   assert.equal(starts.length, 0);
   const markup = vm.runInContext("firmwarePage()", context);assert.ok(markup.includes("Review and flash firmware"));assert.ok(markup.includes(stock.sha256));
+  assert.match(markup, /<h2>Development downloads<\/h2>/);
+  for (const candidate of catalog.developmentDownloads) {
+    const download = new URL("firmware/" + candidate.file, context.document.baseURI).href;
+    assert.ok(markup.includes(`href="${download}" download>Download ${candidate.name}</a>`));
+    assert.ok(!markup.includes(`<option value="${candidate.file}"`));
+  }
   assert.match(markup, /Flash factory firmware/);
   assert.doesNotMatch(markup, /firmwareRiskAcknowledgment/);
   vm.runInContext("bindFirmwarePage()", context);
@@ -225,13 +231,16 @@ async function main() {
   context.state.hardware.info.customFirmware = "0.15.0.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 4);
+  context.state.hardware.info.customFirmware = "0.15.1.0";
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.equal(watchdogReads, 5);
   context.state.hardware.info.customFirmware = null;
   context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
   await vm.runInContext("readStorageStatus()", context);
   assert.equal(storageReads, 2, "Base-performance firmware receives no custom storage requests");
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.deepEqual(runtimeRequests, [false, false, false, false, false, true]);
-  assert.equal(watchdogReads, 5);
+  assert.deepEqual(runtimeRequests, [false, false, false, false, false, false, true]);
+  assert.equal(watchdogReads, 6);
   assert.match(output.innerHTML, /Watchdog expiries<\/th><td>4<\/td><td>15/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);

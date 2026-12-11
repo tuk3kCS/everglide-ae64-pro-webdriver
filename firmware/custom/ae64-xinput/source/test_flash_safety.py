@@ -8,11 +8,14 @@ from pathlib import Path
 from verify_flash_safety import APP, APP_CEILING, BASELINE_END, HEADER, check_image, sha
 
 
-def manifest(image, scanner=None):
+def manifest(image, scanner=None, encoder=None):
     if scanner is None:
         scanner = "factory" if image[HEADER+0x5fd0:HEADER+0x5fdc] == bytes.fromhex("130780043387e40292473e97") else "record-pointer+positive-finite"
+    if encoder is None:
+        encoder = "factory" if image[HEADER+0xa4f0:HEADER+0xa4f4] == bytes.fromhex("b316e800") else "lut4"
     return {"image_sha256": sha(image), "image_bytes": len(image), "payload_bytes": len(image) - HEADER,
-            "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner}
+            "logical_program_range": [APP, APP + len(image) - HEADER], "native_scanner": scanner,
+            "native_rgb_encoder": encoder}
 
 
 def recalc(image):
@@ -55,6 +58,8 @@ def main():
                 if field(at, 0) == 1 and field(at, 6) == 5)
     has_guard = checked["native_scanner"] != "factory"
     other_scanner = "factory" if has_guard else "record-pointer+positive-finite"
+    has_lut = checked["native_rgb_encoder"] == "lut4"
+    other_encoder = "factory" if has_lut else "lut4"
     cases = [
         ("wrong stock hash", "Wrong factory SHA-256", flip(stock, 17), image, elf, None),
         ("wrong board", "Wrong container or board", stock, flip(image, 4), elf, None),
@@ -71,6 +76,12 @@ def main():
          {**manifest(image), "native_scanner": other_scanner}),
         ("changed travel classification site", "Invalid JAL" if has_guard else "Unauthorized application change",
          stock, recalc(flip(image, HEADER + 0x638a)), elf, None),
+        ("changed LED encoder jump", "Invalid JAL" if has_lut else "Unauthorized application change",
+         stock, recalc(flip(image, HEADER + 0xa4f0)), elf, None),
+        ("wrong RGB encoder mode", "Unauthorized application change" if has_lut else "Invalid JAL",
+         stock, image, elf, {**manifest(image), "native_rgb_encoder": other_encoder}),
+        ("changed native brightness code", "Unauthorized application change",
+         stock, recalc(flip(image, HEADER + 0xa45c)), elf, None),
         ("changed native keyboard traversal", "Unauthorized application change", stock,
          recalc(flip(image, HEADER + 0x56ac)), elf, None),
         ("changed inline context gate", "Unauthorized application change", stock,
@@ -90,7 +101,7 @@ def main():
         ("initialized writable data", "Unexpected allocated section", stock, image, word(elf, rodata + 8, 3), None),
         ("unexpected relocation", "unresolved relocations", stock, image, word(elf, rodata + 4, 4), None),
         ("stale candidate manifest", "Write-range manifest differs", stock, image, elf,
-         {**manifest(baseline), "native_scanner": checked["native_scanner"]}),
+         manifest(baseline, checked["native_scanner"], checked["native_rgb_encoder"])),
     ]
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image))
@@ -100,7 +111,8 @@ def main():
         raise AssertionError("Accepted a changed v0.12 recovery baseline")
     for label, error, factory, candidate, linked, supplied in cases:
         try:
-            check_image(factory, baseline, candidate, linked, supplied or manifest(candidate, checked["native_scanner"]))
+            check_image(factory, baseline, candidate, linked, supplied or
+                        manifest(candidate, checked["native_scanner"], checked["native_rgb_encoder"]))
         except ValueError as exc:
             assert error in str(exc), f"{label}: {exc}"
         else:

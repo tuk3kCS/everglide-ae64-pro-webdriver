@@ -98,6 +98,18 @@ const flasher = require(script);
         return m.BASE+at+delta,(word>>7)&31
     hooks=[(0xa594,'board_fn_render_hook',1),(0xae5e,'board_fn_load_hook',0),(0xaf9a,'board_fn_save_hook',0),(0x6e08,'board_scan_hook',1),(0x6e20,'board_key_process_hook',1),(0x46ee,'board_keyboard_press_hook',0),(0x484a,'board_keyboard_release_hook',0),(0x5b28,'board_advanced_key_hook',0),(0x56c4,'board_key_context_active_trampoline',1),(0x5744,'board_timed_context_active_trampoline',1),(0x57f4,'board_key_action_trampoline',1),(0x56e2,'board_key_dispatch_trampoline',1),(0x58dc,'board_key_press_action',1),(0x59ba,'board_key_release_trampoline',1),(0x5aa2,'board_fn_release_trampoline',1),(0x4938,'board_keyboard_reset_hook',0),(0x5b16,'board_socd_hook',1),(0x4f1e,'board_native_socd_release',1),(0xc8ac,'board_advanced_config_copy',1),(0xb7e6,'board_keyboard_boot_timeout',1),(0xb80e,'board_keyboard_ep2_timeout',1),(0xeb36,'board_keyboard_write',1),(0xeb5c,'board_keyboard_write',1),(0x6e60,'board_schedule_hook',1),(0xea70,'board_usb_initialize',1),(0xd776,'board_dispatch_hook',0),(0xf752,'board_ep0_hook',0)]
     for at,name,rd in hooks:check(decode_jal(at)==(symbols[name]['address'],rd),'Hook destination '+name)
+    if flash_audit['native_rgb_encoder']=='lut4':
+        check(decode_jal(0xa4f0)==(symbols['board_led_encode']['address'],0),'Native LED encoder leaf jump')
+        lut=symbols['led_encode_lut']
+        at=lut['address']-m.BASE
+        expected_lut=bytes(0xf8 if nibble & (1<<bit) else 0xc0
+                           for nibble in range(16) for bit in (3,2,1,0))
+        rodata=next(item for item in sections if item['name']=='.rodata')
+        check(lut['address']%4==0 and lut['bytes']==len(expected_lut) and
+              rodata['address']<=lut['address']<=rodata['address']+rodata['bytes']-lut['bytes'] and
+              payload[at:at+lut['bytes']]==expected_lut,'Exact aligned LED symbol LUT')
+    else:
+        check('board_led_encode' not in symbols and 'led_encode_lut' not in symbols,'Factory LED encoder build')
     if flash_audit['native_scanner']=='record-pointer+positive-finite':
         check(decode_jal(0x638a)==(symbols['scanner_math_positive_guard']['address'],0),'Native travel guard destination')
         check(symbols['stock_scanner_math_positive']['address']==0x800273c6 and
@@ -125,12 +137,12 @@ const flasher = require(script);
     check(symbols['stock_rgb_save_original']['address']==0x8002c29c,'Native RGB save entry')
     for at,name in [(0x19f84,'board_device_descriptor'),(0x19f88,'board_configuration'),(0x19f90,'board_other_speed')]:
         check(struct.unpack_from('<I',payload,at)[0]==symbols[name]['address'],'USB descriptor callback '+name)
-    # The preview issue must not become an unverified rewrite of the factory RGB
-    # engine. All twenty native render callbacks and their table remain intact.
+    # The independently verified encoder jump is the only change below the
+    # native compositor. Brightness, effects and all twenty callbacks stay stock.
     check(struct.unpack_from('<I',payload,0x19754)[0]==symbols['board_device_info']['address'],'DeviceInfo handler entry')
     check(symbols['stock_device_info']['address']==0x8002da42,'Native DeviceInfo address')
     check(payload[0xca42:0xcb0a]==stock_payload[0xca42:0xcb0a],'Native DeviceInfo handler changed')
-    for begin,end,label in [(0x6e6e,0xa536,'RGB effect engine'),(0xc442,0xc544,'lighting mode handler'),(0xa9c0,0xaa36,'RGB timing loop'),(0x1456a,0x14906,'native Fn renderer'),(0x1b0b0,0x1b150,'twenty RGB callback pairs')]:
+    for begin,end,label in [(0x6e6e,0xa4f0,'RGB effects and encoder color scaling'),(0xa4f4,0xa536,'RGB encoder remainder and native return'),(0xc442,0xc544,'lighting mode handler'),(0xa9c0,0xaa36,'RGB timing loop'),(0x1456a,0x14906,'native Fn renderer'),(0x1b0b0,0x1b150,'twenty RGB callback pairs')]:
         check(payload[begin:end]==stock_payload[begin:end],label+' changed')
     expected_columns=[list(range(14)),list(range(14)),list(range(12))+[13],[0]+list(range(2,15)),[0,1,2,6,9,10,12,13,14]]
     for row,columns in enumerate(expected_columns,1):
@@ -193,6 +205,10 @@ const flasher = require(script);
     rgb565_test=work/('rgb565'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),str(root/'board/test_rgb565.c'),'-o',str(rgb565_test)],check=True)
     fn_tests['rgb565']=subprocess.check_output(run_test(rgb565_test),text=True).strip();print(fn_tests['rgb565'])
+    led_test=work/('led-encode24'+suffix)
+    subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror',
+                    str(root/'board/test_led_encode.c'),'-o',str(led_test)],check=True)
+    fn_tests['led-encode24']=subprocess.check_output(run_test(led_test),text=True).strip();print(fn_tests['led-encode24'])
     for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('layer-continuity',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_layer_continuity.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
         command=[str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
         subprocess.run(command,check=True)

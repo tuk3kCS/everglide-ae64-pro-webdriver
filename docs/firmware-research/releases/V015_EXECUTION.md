@@ -52,7 +52,7 @@ Standard WASI, WASI UBSan and native Windows ASan used the full firmware verifie
 
 ## Hardware validation and local testing
 
-The public GitHub Pages build lists v0.14.7-Tung-beo under Custom firmware. Its localhost Development builds list contains only v0.1.0.0 base performance. On the v0.15 branch, use **Firmware → Choose local firmware** on localhost to open the exact v0.15 candidate for explicitly confirmed testing. It stays outside both the public release allowlist and the visible Development builds list. Physical transactional storage stays disabled.
+GitHub Pages lists v0.14.7-Tung-beo under **Custom firmware** and v0.15 under **Development downloads**. The **Development builds** selector on localhost contains v0.1.0.0 base performance. Use **Firmware → Choose local firmware** on localhost to open the exact v0.15 candidate for explicitly confirmed testing. Physical transactional storage stays disabled.
 
 The factory scheduler's machine timer at `0xE6000000` is a 64-bit measurement source. An opt-in measurement build can use a high-low-high read, measure its empty bracket cost and calibrate timer frequency against external instrumentation. The available benchmarks give linked instruction counts, simulated memory traffic and interrupt masking. Physical timings remain unmeasured, including median, p95, p99, jitter, LED bus activity and the end-to-end report boundary. The existing invocation counter does not measure complete matrix acquisition frequency. [HPM5300 timer register definition](https://hpm-sdk.readthedocs.io/en/v1.13.0/api_doc/HPM5300_2ip_2hpm__mchtmr__regs_8h_source.html)
 

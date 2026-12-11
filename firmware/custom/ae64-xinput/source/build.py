@@ -78,6 +78,7 @@ def main():
     p.add_argument('--evaluator-opt',choices=('Os','O2','O3'),default='O2',
                    help='Optimization level for the physical evaluator translation unit only')
     p.add_argument('--stock-scanner',action='store_true',help='Leave the native scanner bytes unchanged for comparison')
+    p.add_argument('--stock-rgb-encoder',action='store_true',help='Leave the native LED encoder unchanged for comparison')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
@@ -88,6 +89,8 @@ def main():
     sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/runtime.c',root/'board/trampolines.S']
     if not a.stock_scanner:
         sources.append(root/'board/scanner_math.S')
+    if not a.stock_rgb_encoder:
+        sources.append(root/'board/led_encode.S')
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
@@ -123,6 +126,8 @@ def main():
               'native scanner record pointer and enable test')
         hook(0x638a,'37d70380','scanner_math_positive_guard',0)
     hook(0xa594,'ef90707d','board_fn_render_hook')
+    if not a.stock_rgb_encoder:
+        hook(0xa4f0,'b316e800','board_led_encode',0)
     hook(0xae5e,'ef827fd9','board_fn_load_hook',0)
     hook(0xaf9a,'ef825fc7','board_fn_save_hook',0)
     hook(0xb562,'eff0bfd3','board_rgb_save_shared')
@@ -185,10 +190,12 @@ def main():
     if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
     scanner_suffix='-stock-scanner' if a.stock_scanner else ''
-    binary=out/f'AE64-Pro-v0.15-native-lighting{scanner_suffix}.candidate';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.15.0.0','release_name':'v0.15','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    encoder_suffix='-stock-rgb' if a.stock_rgb_encoder else ''
+    binary=out/f'AE64-Pro-v0.15.1-native-rgb{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.15.1.0','release_name':'v0.15.1','evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['native_scanner']='factory' if a.stock_scanner else 'record-pointer+positive-finite'
+    result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
     result['active_container_range']=[BASE-4096,BASE-4096+len(header)+len(payload)]

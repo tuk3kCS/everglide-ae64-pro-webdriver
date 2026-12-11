@@ -60,7 +60,15 @@ function generate() {
       ...release,
     };
   }).sort((a, b) => Number(b.experimental) - Number(a.experimental) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares };
+  const developmentDownloads = F.developmentDownloads.map((entry) => {
+    const file = path.resolve(directory, entry.file);
+    if (!file.startsWith(directory + path.sep) || path.extname(file) !== ".candidate") throw new Error("Invalid development download path.");
+    const bytes = fs.readFileSync(file), sha = crypto.createHash("sha256").update(bytes).digest("hex");
+    if (bytes.length !== entry.bytes || sha !== entry.sha256) throw new Error(`Development download ${entry.name} differs from its verified image.`);
+    F.inspectContainer(bytes);
+    return entry;
+  });
+  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, developmentDownloads };
   const output = path.join(directory, "catalog.json");fs.writeFileSync(output, JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Firmware catalog: ${firmwares.length} verified images.`);return catalog;
 }

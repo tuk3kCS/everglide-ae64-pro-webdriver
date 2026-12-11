@@ -16,15 +16,22 @@ from unicorn import (
     UC_HOOK_MEM_WRITE, Uc,
 )
 from unicorn.riscv_const import (
-    UC_RISCV_REG_A0, UC_RISCV_REG_A1, UC_RISCV_REG_A2, UC_RISCV_REG_GP,
+    UC_RISCV_REG_A0, UC_RISCV_REG_A1, UC_RISCV_REG_A2, UC_RISCV_REG_A5, UC_RISCV_REG_GP,
     UC_RISCV_REG_MSTATUS, UC_RISCV_REG_PC, UC_RISCV_REG_RA, UC_RISCV_REG_SP,
 )
 
 RAM, IMAGE, STOP, STACK = 0x80000, 0x80020000, 0x70000000, 0x98C00
 PIXELS, LAYER, PROFILE, FLAGS = 0x8D084, 0x82B9D, 0x82BA8, 0x8D2D0
 STOCK_RENDER, COMPOSITOR = 0x8003556A, 0x8002B536
+ENCODER, ENCODE_BITS = 0x8002B456, 0x8002B4F0
 SEND, DELAY = 0x80033B6A, 0x80033BB6
-BASELINE = "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d"
+BASELINES = {
+    "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+    "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
+}
+ENCODER_CALLERS = {0x8002B856: "main_matrix", 0x8002B86E: "main_linear", 0x8002B8D4: "strip"}
+ENCODER_PIXEL_BYTES = 24
+HDMA_CHEN = 0xF00C8034
 
 
 def expected(color):
@@ -43,7 +50,8 @@ class Fixture:
         if self.sha != self.manifest["image_sha256"]:
             raise ValueError(f"Image manifest mismatch in {directory}")
         self.machine = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
-        for address, size in ((RAM, 0x1A000), (IMAGE, 0xE0000), (STOP, 0x1000), (0xF00D0000, 0x1000)):
+        for address, size in ((RAM, 0x1A000), (IMAGE, 0xE0000), (STOP, 0x1000),
+                              (HDMA_CHEN & ~0xFFF, 0x1000), (0xF00D0000, 0x1000)):
             self.machine.mem_map(address, size)
         self.machine.mem_write(IMAGE, self.image)
         self.machine.mem_write(0x80300, self.image[0x1CC00:0x1CE98])
@@ -63,6 +71,10 @@ class Fixture:
         self.colors = self.symbols["fn_colors"]
         self.stats = Counter()
         self.packets = []
+        self.led_events = []
+        self.encoder_entries = []
+        self.encoder_return = None
+        self.encoding_bits = False
         self.measure = True
         self.machine.hook_add(UC_HOOK_CODE, self.step)
         self.machine.hook_add(UC_HOOK_MEM_READ, self.read)
@@ -71,21 +83,50 @@ class Fixture:
     def write(self, address, value, size=1):
         self.machine.mem_write(address, value.to_bytes(size, "little"))
 
+    def track_encoder(self, machine, address):
+        if address == self.encoder_return:
+            self.encoder_return = None
+            self.encoding_bits = False
+        if address == ENCODER:
+            self.encoder_return = machine.reg_read(UC_RISCV_REG_RA)
+            self.stats["native_encoder_calls"] += 1
+            caller = ENCODER_CALLERS.get(self.encoder_return, "direct")
+            self.stats[f"{caller}_encoder_calls"] += 1
+        if address == ENCODE_BITS and self.encoder_return is None:
+            self.encoder_return = machine.reg_read(UC_RISCV_REG_RA)
+        if self.encoder_return is not None:
+            self.stats["encoder_instructions"] += 1
+            caller = ENCODER_CALLERS.get(self.encoder_return, "direct")
+            if address == ENCODE_BITS and not self.encoding_bits:
+                packed, destination = (machine.reg_read(r) for r in (UC_RISCV_REG_A5, UC_RISCV_REG_A0))
+                self.encoder_entries.append((self.encoder_return, packed, destination))
+                self.encoding_bits = True
+            if self.encoding_bits:
+                self.stats["encoding_stage_instructions"] += 1
+                self.stats[f"{caller}_encoding_stage_instructions"] += 1
+            self.stats[f"{caller}_encoder_instructions"] += 1
+
     def step(self, machine, address, _size, _data):
         if address == DELAY:
             self.stats["native_delays"] += 1
+            self.led_events.append(("delay", machine.reg_read(UC_RISCV_REG_A0)))
         elif address == SEND:
             channel, start, length = (machine.reg_read(r) for r in
                                       (UC_RISCV_REG_A0, UC_RISCV_REG_A1, UC_RISCV_REG_A2))
             expected_region = (0x8C388, 0x661) if channel == 0 else (0x8BFF4, 0x391)
             if (start, length) != expected_region or channel not in (0, 1):
                 raise ValueError(f"Unexpected modeled LED DMA region {channel}, {start:#x}, {length:#x}")
-            self.packets.append((channel, start, length, hashlib.sha256(machine.mem_read(start, length)).hexdigest()))
+            payload = machine.mem_read(start, length)
+            if payload[-1] != 0:
+                raise ValueError(f"Nonzero modeled LED terminator for channel {channel}")
+            self.led_events.append(("send", channel, start, length))
+            self.packets.append((channel, start, length, hashlib.sha256(payload).hexdigest()))
         elif address == STOCK_RENDER and self.stub_renderer:
             machine.mem_write(PIXELS, bytes([0x55]) * 360)
             self.stats["factory_renderer_calls"] += 1
         else:
             if self.measure:
+                self.track_encoder(machine, address)
                 self.stats["instructions"] += 1
                 if STOCK_RENDER <= address < 0x80035906:
                     self.stats["factory_renderer_body_instructions"] += 1
@@ -111,12 +152,19 @@ class Fixture:
             self.stats["frame_reads"] += 1
         if IMAGE <= address < IMAGE + len(self.image):
             self.stats["flash_reads"] += 1
+            if self.encoding_bits:
+                self.stats["encoding_stage_flash_loads"] += 1
+        if address == HDMA_CHEN and self.encoding_bits:
+            self.stats["encoding_stage_hdma_reads"] += 1
 
-    def store(self, machine, _access, address, _size, _value, _data):
+    def store(self, machine, _access, address, size, _value, _data):
         if not self.measure:
             return
         if RAM <= address < RAM + 0x1A000:
             self.stats["ram_writes"] += 1
+        if self.encoding_bits:
+            self.stats["encoded_output_stores"] += 1
+            self.stats[f"encoded_output_{size}_byte_stores"] += 1
         if PIXELS <= address < PIXELS + 360:
             self.stats["frame_writes"] += 1
             pc = machine.reg_read(UC_RISCV_REG_PC)
@@ -134,6 +182,10 @@ class Fixture:
     def call(self, address):
         self.stats = Counter()
         self.packets = []
+        self.led_events = []
+        self.encoder_entries = []
+        self.encoder_return = None
+        self.encoding_bits = False
         for register, value in ((UC_RISCV_REG_SP, STACK), (UC_RISCV_REG_RA, STOP), (UC_RISCV_REG_MSTATUS, 8)):
             self.machine.reg_write(register, value)
         self.machine.emu_start(address, STOP, count=500000)
@@ -145,7 +197,16 @@ class Fixture:
     def render(self, layer=1, active=True, compositor=False, calibration=False):
         self.write(LAYER, layer)
         self.write(FLAGS, (0x20 if active else 0) | (4 if calibration else 0), 4)
-        return self.call(COMPOSITOR if compositor else self.symbols["board_fn_render_hook"])
+        stats = self.call(COMPOSITOR if compositor else self.symbols["board_fn_render_hook"])
+        if compositor:
+            expected_events = [("send", 0, 0x8C388, 0x661), ("delay", 4), ("send", 1, 0x8BFF4, 0x391)]
+            if self.led_events != expected_events:
+                raise ValueError("Native LED submission order changed")
+            expected_destinations = [0x8C388 + pixel * ENCODER_PIXEL_BYTES for pixel in range(68)]
+            expected_destinations += [0x8BFF4 + pixel * ENCODER_PIXEL_BYTES for pixel in range(38)]
+            if [destination for _, _, destination in self.encoder_entries] != expected_destinations:
+                raise ValueError("Native LED pixel write order changed")
+        return stats
 
     def frame(self):
         return struct.unpack("<90I", self.machine.mem_read(PIXELS, 360))
@@ -162,7 +223,11 @@ class Fixture:
             struct.pack_into("<I", native, offset, 0)
         return (bytes(native),
                 bytes(self.machine.mem_read(0x8B960, 0x98000 - 0x8B960)),
+                bytes(self.machine.mem_read(HDMA_CHEN & ~0xFFF, 0x1000)),
                 bytes(self.machine.mem_read(0xF00D0000, 0x1000)))
+
+    def rgb_state(self):
+        return self.native_state(), self.packets, self.encoder_entries, self.led_events
 
 
 def profile_data(profile):
@@ -192,21 +257,27 @@ def check_entire_color_space(before, after):
 
 def compare(before_path, after_path, exhaustive):
     before, after = (Fixture(p) for p in (before_path, after_path))
-    if before.sha != BASELINE:
-        raise ValueError("Expected pinned v0.14.7 comparison baseline")
+    if before.sha not in BASELINES:
+        raise ValueError("Expected pinned v0.14.7 or v0.15 comparison baseline")
     fixtures = (before, after)
     results = {}
     for f in fixtures:
         f.load_profile(0, profile_data(0))
-    for label, options in (
-        ("stock renderer + custom overlay", {}),
-        ("full native compositor, static Fn", {"compositor": True}),
-        ("full native compositor, no Fn", {"compositor": True, "active": False}),
-        ("full native compositor, calibration", {"compositor": True, "calibration": True}),
+    for label, hdma, options in (
+        ("stock renderer + custom overlay", 0, {}),
+        ("full native compositor, static Fn", 0, {"compositor": True}),
+        ("full native compositor, no Fn", 0, {"compositor": True, "active": False}),
+        ("full native compositor, calibration", 0, {"compositor": True, "calibration": True}),
+        ("full native compositor, LED HDMA busy", 1, {"compositor": True, "active": False}),
     ):
+        for fixture in fixtures:
+            fixture.write(HDMA_CHEN, hdma, 4)
         results[label] = dict(zip(("before", "after"), (f.render(**options) for f in fixtures)))
-        if before.native_state() != after.native_state() or before.packets != after.packets:
+        if before.rgb_state() != after.rgb_state():
             raise ValueError(f"Native or encoded output changed in {label}")
+        results[label]["native_submission_order"] = before.led_events
+    for fixture in fixtures:
+        fixture.write(HDMA_CHEN, 0, 4)
 
     checks = 0
     for profile in range(4):
@@ -225,7 +296,7 @@ def compare(before_path, after_path, exhaustive):
                     fixture.render(layer=layer, compositor=True)
                     if (profile, layer) != (3, 3) and fixture.frame() != wanted:
                         raise ValueError("Wrong profile or layer color in native composition")
-                if before.native_state() != after.native_state() or before.packets != after.packets:
+                if before.rgb_state() != after.rgb_state():
                     raise ValueError(f"Native or encoded output changed in {profile=}, {layer=}, {frame=}")
                 checks += 1
     stubbed = [Fixture(p, stub_renderer=True) for p in (before_path, after_path)]

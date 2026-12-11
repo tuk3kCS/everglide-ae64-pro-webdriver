@@ -62,6 +62,14 @@ const firmwareTestIdentity = (entry) => entry.customFirmware || entry.basePerfor
 function firmwareDevelopmentEntries(local = window.AE64Firmware.localTestFirmwares()) {
   return [...local, ...(firmwareView.catalog?.development || [])];
 }
+function firmwareDownloadPanel(entries) {
+  if (!entries?.length) return "";
+  const links = entries.map((entry) => `<a class="button ghost" href="${esc(firmwareFileUrl(entry.file, ".candidate"))}" download>Download ${esc(entry.name)}</a>`).join("");
+  return `<section class="panel"><div class="panel-head"><div><h2>Development downloads</h2>
+    <p>To test a downloaded image, use Choose local firmware on localhost.</p></div></div>
+    <div class="apply-row">${links}</div>
+  </section>`;
+}
 function firmwarePage() {
   const v = firmwareView, p = v.prepared, catalog = v.catalog?.firmwares || [];
   const localTest = window.AE64Firmware.localTestFirmwares();
@@ -89,6 +97,7 @@ function firmwarePage() {
         <p class="form-hint">A failed validation leaves the keyboard in bootloader mode. Select an intact image and start a fresh update. USB recovery is not guaranteed if the bootloader is unavailable.</p>
       </section>
     </div>
+    ${firmwareDownloadPanel(v.catalog?.developmentDownloads)}
     ${firmwareReviewDialog(p)}
   </div>`;
 }
@@ -120,6 +129,8 @@ async function loadFirmwareCatalog() {
     const catalog = await response.json();
     if (catalog.schema !== 1 || catalog.boardId !== "0030000A" || !Array.isArray(catalog.firmwares)) throw new Error("Unsupported firmware catalog.");
     if (catalog.development !== undefined && !Array.isArray(catalog.development)) throw new Error("Unsupported development firmware catalog.");
+    if (catalog.developmentDownloads !== undefined && !Array.isArray(catalog.developmentDownloads)) throw new Error("Unsupported development downloads.");
+    catalog.developmentDownloads?.forEach((e) => firmwareFileUrl(e.file, ".candidate"));
     catalog.firmwares.forEach((e) => firmwareFileUrl(e.file)); firmwareView.catalog = catalog;
   } catch (error) { firmwareView.catalogError = error.message; }
   finally { firmwareView.catalogLoading = false; if (isFirmwarePage() && !state.firmwareBusy) render(); }

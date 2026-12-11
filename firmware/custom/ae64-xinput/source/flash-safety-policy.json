@@ -4,6 +4,13 @@
   "baseline_sha256": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
   "patches": [
     {
+      "offset": "0xa4f0",
+      "stock": "b316e800",
+      "jal": "board_led_encode",
+      "rd": 0,
+      "native_rgb_encoder": "lut4"
+    },
+    {
       "offset": "0x5fd0",
       "stock": "130780043387e40292473e97",
       "literal": "03a70d00058be308074a31a0",
