@@ -1,8 +1,10 @@
 /* Original AE64 updater reconstructed from the factory driver. SPDX-License-Identifier: MIT */
 (function (root) {
   "use strict";
-  const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
+  const { decodeCustomFirmware, decodeBasePerformanceFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 256 * 1024;
+  const BASE_PERFORMANCE = "v0.1.0.0-base-performance";
+  const BASE_PERFORMANCE_MARKER = [65, 69, 80, 66, 1, 0, 1, 0, 0];
   const CUSTOM_MARKER = [65, 69, 54, 52, 1]; // DeviceInfo marker format, independent of the four version bytes.
   // Exact release identities are independent of filenames and downloaded catalog metadata.
   const RELEASE_IMAGES = Object.freeze([
@@ -13,14 +15,12 @@
     [118776, "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d", "0.1.0.0"],
     [145440, "ec90108b7f9eb6c6933c185d08083c2b54eebacd901d3e8df8ece139252444da", "0.1.0.0", "0.10.0.0"],
     [148480, "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4", "0.1.0.0", "0.12.0.0"],
-    [146856, "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f", "0.1.0.0", "0.13.0.0"],
     [149048, "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b", "0.1.0.0", "0.14.0.0"],
     [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
     [150104, "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964", "0.1.0.0", "0.14.2.0"],
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
-  const RELEASED_V013 = RELEASE_IMAGES.find((entry) => entry.customFirmware === "0.13.0.0");
   const LOCAL_TEST_IMAGES = Object.freeze([{
     id: "local-v0145-scan-rate", kind: "development", name: "v0.14.5-Tung-beo",
     releaseName: "v0.14.5-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.5.0",
@@ -28,20 +28,17 @@
     sha256: "abb3b125468ab8f13eeb69c2f5375e9cd7d3ef4664ffd48d10e19ad8efb7e265",
     description: "Local hardware test for live scan-loop frequency and native keyboard watchdog diagnostics. Physical updater acceptance and recovery are unverified.",
   }, {
-    id: "local-v0144-diagnostics", kind: "development", name: "v0.14.4-Tung-beo",
-    releaseName: "v0.14.4-Tung-beo", appVersion: "0.1.0.0", customFirmware: "0.14.4.0",
-    file: "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate", bytes: 153952,
-    sha256: "42b826e92624d95a3b9a511296d6888bf09e9ae035cacf74de220e46ff765550",
-    description: "Local hardware test for keyboard report recovery, delegated SOCD across Fn, and runtime diagnostics. Physical updater acceptance and recovery are unverified.",
+    id: "local-base-performance", kind: "development", name: BASE_PERFORMANCE,
+    releaseName: BASE_PERFORMANCE, appVersion: "0.1.0.0", basePerformanceFirmware: BASE_PERFORMANCE,
+    file: "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", bytes: 120352,
+    sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
+    description: "Factory v0.1.0.0 with performance telemetry. Use it to compare native scan rate, timing, and USB report activity. Physical validation is pending.",
   }].map(Object.freeze));
   function localTestFirmwares() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname) ? LOCAL_TEST_IMAGES : [];
   }
   // Archived builds remain available through the explicit local-file test flow.
   const TEST_IMAGES = Object.freeze([{
-    ...RELEASED_V013, kind: "development", name: "v0.13 Reliability", releaseName: "v0.13",
-    description: "Manual hardware test of the v0.13 reliability build.",
-  }, {
     kind: "development", name: "v0.13.a USB startup fallback", releaseName: "v0.13.a", bytes: 147248,
     sha256: "c13569057cbce27944ec29daf310ab6d9d1b67c7fdbaaf1219d1a05b35a1c125",
     appVersion: "0.1.0.0", customFirmware: "0.13.1.0",
@@ -73,19 +70,23 @@
     if (d.getUint32(16, true) !== crc) throw new Error("Firmware checksum failed. Choose an intact binary file.");
     return Object.freeze({ boardId: BOARD, bytes: bytes.length, payloadBytes: bytes.length - HEADER, crc32: crc });
   }
-  function customMarker(bytes) {
-    for (let i = bytes.indexOf(CUSTOM_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(CUSTOM_MARKER[0], i + 1)) {
-      if (i + 9 <= bytes.length && CUSTOM_MARKER.every((value, index) => bytes[i + index] === value))
-        return Array.from(bytes.subarray(i + CUSTOM_MARKER.length, i + 9)).join(".");
+  function markerOffset(bytes, marker) {
+    for (let i = bytes.indexOf(marker[0], HEADER); i >= 0; i = bytes.indexOf(marker[0], i + 1)) {
+      if (i + 9 <= bytes.length && marker.every((value, index) => bytes[i + index] === value)) return i;
     }
-    return undefined;
+    return -1;
   }
   function requireApproval(bytes, sha256, manualTest = false) {
-    const version = customMarker(bytes), allowlist = manualTest ? TEST_IMAGES : RELEASE_IMAGES;
+    const offset = markerOffset(bytes, CUSTOM_MARKER);
+    const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
+    const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
+    const allowlist = manualTest ? TEST_IMAGES : RELEASE_IMAGES;
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
-      entry.customFirmware === version && (!LOCAL_TEST_IMAGES.includes(entry) || localTestFirmwares().includes(entry)));
+      entry.customFirmware === version && entry.basePerformanceFirmware === base &&
+      (!LOCAL_TEST_IMAGES.includes(entry) || localTestFirmwares().includes(entry)));
     if (approved) return approved;
     if (manualTest) throw new Error("This development image is not approved for local testing.");
+    if (base) throw new Error('This development image is not approved for a release update.');
     if (version) throw new Error(`Custom firmware v${version} is not approved for this update.`);
     // A missing marker does not establish that an unknown binary came from the factory.
     throw new Error("This firmware image is not approved. Choose an exact factory or approved custom image.");
@@ -129,6 +130,7 @@
     const boardId = ((reply[4] << 24) | (reply[5] << 16) | (reply[6] << 8) | reply[7]) >>> 0;
     return {
       boardId, customFirmware: decodeCustomFirmware(reply, boardId),
+      basePerformanceFirmware: decodeBasePerformanceFirmware(reply, boardId),
       runMode: reply[16], firmware: Array.from(reply.slice(8, 12)).join("."),
       serial: reply.slice(17, 29).some((x) => x !== 0 && x !== 255) ? Array.from(reply.slice(17, 29), (x) => x.toString(16).padStart(2, "0")).join("") : "",
     };
@@ -200,8 +202,10 @@
         if (expected.appVersion && app.firmware !== expected.appVersion) throw new Error(`An application reconnected, but reports ${app.firmware} instead of ${expected.appVersion}.`);
         if (expected.customFirmware && app.customFirmware !== expected.customFirmware)
           throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
-        if (expected.kind === "stock" && app.customFirmware)
-          throw new Error(`The keyboard reconnected reporting custom firmware v${app.customFirmware}. The factory image could not be confirmed.`);
+        if (expected.basePerformanceFirmware && app.basePerformanceFirmware !== expected.basePerformanceFirmware)
+          throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
+        if (expected.kind === "stock" && (app.customFirmware || app.basePerformanceFirmware))
+          throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
         completed = true; this.progress({ phase: "complete", percent: 100, written: image.length, total: image.length });
         return { transport: active, info: app, image: info, validated: true, chunkAckWords: Array.from(ackStatuses) };
       } catch (error) {
@@ -214,7 +218,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, localTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

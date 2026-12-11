@@ -39,17 +39,18 @@ def main():
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const [script, stock, baseline, candidate, publicV013, release, archivedV013b] = process.argv.slice(1);
+const [script, stock, baseline, candidate, retiredV013, release, archivedV013b] = process.argv.slice(1);
 const flasher = require(script);
 (async () => {
-    for (const file of [stock, baseline, publicV013, release]) {
+    for (const file of [stock, baseline, release]) {
         const prepared = await flasher.prepare(fs.readFileSync(file));
         assert.equal(prepared.info.boardId, flasher.BOARD);
     }
-    for (const file of [candidate, archivedV013b]) {
+    for (const file of [candidate, retiredV013, archivedV013b]) {
         await assert.rejects(flasher.prepare(fs.readFileSync(file)), /not approved/);
     }
     await assert.rejects(flasher.prepareTest(fs.readFileSync(candidate), 'v0.14.5.candidate'), /not approved/);
+    await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
     firmware_dir=root.parents[2]
     subprocess.run(['node','-e',driver_check,str(root.parents[3]/'js/firmware/flasher.js'),str(a.stock),

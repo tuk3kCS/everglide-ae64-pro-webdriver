@@ -31,9 +31,11 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-**v0.14.2-Tung-beo** preserves existing Last Override SOCD input across Fn layer changes. Releasing the winning key restores its still-held partner. The selector includes v0.14.2, v0.13, v0.12, v0.10 and the bundled factory images.
+**v0.14.2-Tung-beo** preserves existing Last Override SOCD input across Fn layer changes. Releasing the winning key restores its still-held partner. The public selector includes v0.14.2, v0.12, v0.10 and the bundled factory images.
 
-**v0.13 Reliability** adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.
+**v0.1.0.0-base-performance** adds read-only measurement to the factory application. It is available for a manually confirmed test on localhost. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
+
+**v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 
 **v0.12 RGB Memory Optimization** stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
 
@@ -47,7 +49,7 @@ Add packaged application `.bin` files under this directory and run `node scripts
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-For a manual hardware test of an archived v0.13 build, use **Choose local firmware** and select its original `.candidate` file from the source repository. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting.
+For a manual hardware test of v0.13.a or v0.13.b, use **Choose local firmware** and select its original `.candidate` file from the source repository. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting.
 
 The UI also supports choosing a local binary directly. It validates the header, board ID, exact payload length and CRC before enabling review. Catalog selections must match the catalog's SHA-256 and file size. A local binary inherits its release type only when its SHA-256 matches a catalog entry. Custom and unverified images require acknowledgment of the risks before the final flash confirmation.
 

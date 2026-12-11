@@ -110,6 +110,18 @@ async function wire() {
   for (const malformed of [{ flags: 2 }, { version: 2 }, { length: 11 }, { reserved: 1 }])
     await assert.rejects(Protocol.readScanRate(verify(malformed, 0x36), beforeSend), /Invalid diagnostic snapshot/);
   assert.equal(claimed, 10);
+  const nativeRuntime = await Protocol.readRuntimeDiagnostics(verify({ length: 54, flags: 0 }, 0x2f), {
+    basePerformance: true, beforeSend,
+  });
+  assert.equal(nativeRuntime.schema, 1);
+  assert.equal(nativeRuntime.queues, null);
+  assert.equal(claimed, 11, "base performance issues exactly one request with no Gamepad INFO probe");
+  const stockCommands = [];
+  assert.equal(await Protocol.readRuntimeDiagnostics({ async raw(outgoing) {
+    stockCommands.push(outgoing[1]);
+    return Uint8Array.of(0x10, 0xff);
+  } }), null);
+  assert.deepEqual(stockCommands, [Protocol.CMD.INFO], "the existing capability probe remains the default");
 }
 
 async function measurements() {
@@ -267,6 +279,23 @@ async function delayedSendCadence() {
   assert.equal(f.run("scanRateMonitor.session.latest.hz"), 2000);
 }
 
+async function basePerformance() {
+  const f = fixture();
+  f.state.hardware.info = { firmware: "0.1.0.0", customFirmware: null,
+    basePerformanceFirmware: "v0.1.0.0-base-performance" };
+  f.sync();
+  await f.advance(4000);
+  assert.deepEqual(f.times(), [0, 2000, 4000]);
+  assert.ok(f.writes.every(({ command }) => command === Protocol.CMD.SCAN_RATE));
+  assert.equal(f.run("scanRateMonitor.session.latest.hz"), 2000);
+  f.state.hardware.info.basePerformanceFirmware = null;
+  f.sync();
+  assert.match(f.text("#scanRateStatus"), /unavailable on this firmware/);
+  assert.equal(f.text("#scanRateFrequency"), "—");
+  await f.advance(10000);
+  assert.deepEqual(f.times(), [0, 2000, 4000], "factory 0.1.0.0 does not receive diagnostic polls");
+}
+
 (async () => {
   await wire();
   await measurements();
@@ -274,5 +303,6 @@ async function delayedSendCadence() {
   await exclusivityAndStaleRequests();
   await unavailableAndStale();
   await delayedSendCadence();
+  await basePerformance();
   console.log("PASS: scan-rate and watchdog codecs, two-second send cadence, no overlap, clock and counter wrap, reboot, visibility, page/device changes, busy gates, delayed and stale replies, and stock silence.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });

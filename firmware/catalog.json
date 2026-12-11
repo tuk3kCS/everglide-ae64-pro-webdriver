@@ -26,26 +26,6 @@
       ]
     },
     {
-      "id": "AE64-Pro-v0.13-reliability.bin",
-      "file": "AE64-Pro-v0.13-reliability.bin",
-      "name": "v0.13 Reliability",
-      "kind": "custom",
-      "experimental": true,
-      "version": "0.13",
-      "appVersion": "0.1.0.0",
-      "customFirmware": "0.13.0.0",
-      "date": "2026-12-10",
-      "bytes": 146856,
-      "sha256": "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
-      "boardId": "0030000A",
-      "payloadCrc32": "69a9c755",
-      "description": "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
-      "changelog": [
-        "Uses the native keyboard ledger to reconcile missed releases.",
-        "Adds bounded XInput recovery and diagnostics."
-      ]
-    },
-    {
       "id": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "file": "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin",
       "name": "Experimental RGB memory optimization v0.12",

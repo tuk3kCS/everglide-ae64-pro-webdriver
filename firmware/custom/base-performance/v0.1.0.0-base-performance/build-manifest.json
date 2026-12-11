@@ -1,0 +1,187 @@
+{
+  "name": "v0.1.0.0-base-performance",
+  "factory_version": "0.1.0.0",
+  "identity_marker_hex": "414550420100010000",
+  "compiler": "0.17.0",
+  "baseline_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "image": "AE64-Pro-v0.1.0.0-base-performance.candidate",
+  "image_bytes": 120352,
+  "image_sha256": "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
+  "payload_crc32": "70f6a1b7",
+  "elf_sha256": "bc5b8bd18936d6c4da9d2975236f3338167eb416cbcb87983897607907b002e9",
+  "diagnostic_ram": {
+    "start": "0x8b924",
+    "end_exclusive": "0x8b964",
+    "reserved_bytes": 64
+  },
+  "heap_span_bytes": 16320,
+  "allocator_accounted_capacity_bytes": 16232,
+  "sections": {
+    ".text": 1554,
+    ".rodata": 9,
+    ".bss": 48
+  },
+  "direct_stack_frames_bytes": {
+    "send_diagnostics": 128,
+    "performance_device_info": 16,
+    "performance_scan": 16,
+    "performance_schedule": 16,
+    "performance_write": 16
+  },
+  "patches": [
+    {
+      "offset": "0x6e08",
+      "before": "eff06f8c",
+      "after": "ef50811f",
+      "purpose": "performance_scan"
+    },
+    {
+      "offset": "0x6e60",
+      "before": "efe04fd9",
+      "after": "ef50e120",
+      "purpose": "performance_schedule"
+    },
+    {
+      "offset": "0xb7e6",
+      "before": "ef702043",
+      "after": "ef00311b",
+      "purpose": "performance_boot_timeout"
+    },
+    {
+      "offset": "0xb80e",
+      "before": "ef70a040",
+      "after": "ef00b119",
+      "purpose": "performance_ep2_timeout"
+    },
+    {
+      "offset": "0xd81a",
+      "before": "eff0dff5",
+      "after": "efe0f019",
+      "purpose": "performance_dispatch"
+    },
+    {
+      "offset": "0xeb36",
+      "before": "ef00e07a",
+      "after": "efd0a05b",
+      "purpose": "performance_write"
+    },
+    {
+      "offset": "0xeb5c",
+      "before": "ef008078",
+      "after": "efd04059",
+      "purpose": "performance_write"
+    },
+    {
+      "offset": "0x19754",
+      "before": "42da0280",
+      "after": "2ad20380",
+      "purpose": "performance_device_info"
+    },
+    {
+      "offset": "0x1bc04",
+      "before": "b8f90280",
+      "after": "52d10380",
+      "purpose": "performance_complete"
+    },
+    {
+      "offset": "0x1bc0c",
+      "before": "b8f90280",
+      "after": "52d10380",
+      "purpose": "performance_complete"
+    },
+    {
+      "offset": "0x10674",
+      "before": "93854596",
+      "after": "93854592",
+      "purpose": "64-byte diagnostics reservation"
+    }
+  ],
+  "source_sha256": {
+    "firmware/custom/base-performance/source/diagnostics.c": "d8d2515f3388a57f9ce9cf1ad68341ca27171410c6df3a50a58223bf95d43a75",
+    "firmware/custom/ae64-xinput/source/board/runtime.c": "6709cc689636ab331b9259768002981f74a886dfcb71ba6fc7f381adbd1b016b",
+    "firmware/custom/base-performance/source/memory.ld": "a8e8aa9c047bf5f550994f616eeb4d7ea69953baeb70bd2f760426b1e4d0c97d",
+    "firmware/custom/base-performance/source/build_base_performance.py": "f339dc17d6ed87a697b6954bad380de7b5e468da0a607308f6b9d2b8514e4615",
+    "firmware/custom/base-performance/source/test_diagnostics.c": "90f23b040ab8b402681ed8d73a809c0a5deceb60db38b8c8fedd3b383e00ca86",
+    "firmware/custom/ae64-xinput/source/build.py": "0205abb88949b4f3f45961c54d2b51b6e374669697a391f4c12ac271069d3eea",
+    "firmware/custom/ae64-xinput/source/board/stock_runtime_abi.h": "83f6cc3cd2255421166accdbe4d71fd9486a6bb6915bd5585e315e91c75a79e0"
+  },
+  "build_commands": [
+    [
+      "<zig-0.17.0>\\zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>\\firmware\\custom\\ae64-xinput\\source\\board",
+      "-c",
+      "<repository>\\firmware\\custom\\base-performance\\source\\diagnostics.c",
+      "-o",
+      "<build-directory>\\diagnostics.o"
+    ],
+    [
+      "<zig-0.17.0>\\zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>\\firmware\\custom\\ae64-xinput\\source\\board",
+      "-c",
+      "<repository>\\firmware\\custom\\ae64-xinput\\source\\board\\runtime.c",
+      "-o",
+      "<build-directory>\\runtime.o"
+    ],
+    [
+      "<zig-0.17.0>\\zig.exe",
+      "build-exe",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu",
+      "generic_rv32+m+a+c",
+      "-O",
+      "ReleaseSmall",
+      "-fno-strip",
+      "-fentry=performance_scan",
+      "--gc-sections",
+      "-T",
+      "<repository>\\firmware\\custom\\base-performance\\source\\memory.ld",
+      "-femit-bin=<build-directory>\\ae64-base-performance.elf",
+      "<build-directory>\\diagnostics.o",
+      "<build-directory>\\runtime.o"
+    ]
+  ],
+  "verified": {
+    "factory_payload_patch_scope": true,
+    "physical_flash": false,
+    "hardware_measurement": false,
+    "standard": true,
+    "undefined_sanitizer": true,
+    "address_sanitizer": true,
+    "reproducible_image_and_elf": true
+  }
+}

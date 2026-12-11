@@ -16,6 +16,13 @@
     const version = data.slice(53, 57);
     return version.some(Boolean) ? Array.from(version).join(".") : null;
   }
+  function decodeBasePerformanceFirmware(data, boardId) {
+    if (boardId !== 0x0030000a || data?.length !== REPORT_LENGTH || data[0] !== 1 ||
+        data[1] !== 2 || data[16] !== 0 ||
+        ![0, 0x30, 0, 0x0a, 0, 1, 0, 0].every((byte, index) => data[4 + index] === byte) ||
+        ![0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0].every((byte, index) => data[48 + index] === byte)) return null;
+    return "v0.1.0.0-base-performance";
+  }
   const MATRIX_ROWS = 6;
   const MATRIX_COLS = 21;
   const DECORATIVE_ROWS = 1;
@@ -229,6 +236,7 @@
       const boardId = ((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]) >>> 0;
       const firmware = Array.from(data.slice(8, 12)).join(".");
       const customFirmware = decodeCustomFirmware(data, boardId);
+      const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
         "0.12.0.1": "v0.12-experimental", "0.12.0.2": "v0.12-ex-extended",
         "0.12.0.3": "v0.12-ex-readback", "0.12.0.4": "v0.12-ex-lowflash",
@@ -243,8 +251,8 @@
       return {
         type: data[2], subType: data[3], boardId,
         boardIdHex: boardId.toString(16).padStart(8, "0"),
-        firmware, customFirmware,
-        firmwareDisplay: customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
+        firmware, customFirmware, basePerformanceFirmware,
+        firmwareDisplay: basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
         pcb: Array.from(data.slice(12, 16)).join("-"),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
         timestamp: new TextDecoder().decode(data.slice(29, 41)).replace(/\0+$/g, ""),
@@ -673,7 +681,7 @@
     }
   }
 
-  const api = Object.freeze({ AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware });
+  const api = Object.freeze({ AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware, decodeBasePerformanceFirmware });
   global.AE64Protocol = api;
   global.AE64HidTransport = AE64HidTransport;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -115,11 +115,11 @@
       throw error;
     }
   }
-  async function readRuntimeDiagnostics(transport) {
+  async function readRuntimeDiagnostics(transport, { basePerformance = false, beforeSend } = {}) {
     let reply;
     try {
-      if (!(await probe(transport)).diagnostics) return null;
-      reply = await request(transport, CMD.RUNTIME_DIAGNOSTICS);
+      if (!basePerformance && !(await probe(transport)).diagnostics) return null;
+      reply = await request(transport, CMD.RUNTIME_DIAGNOSTICS, [], beforeSend);
     } catch (error) {
       if (error instanceof UnsupportedFirmwareError ||
           (error instanceof KeyboardRejectedError && error.command === CMD.RUNTIME_DIAGNOSTICS && error.status === 1))

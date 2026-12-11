@@ -1,28 +1,29 @@
 "use strict";
 
-// Reads a volatile snapshot from compatible custom firmware.
+// Reads a volatile snapshot from a diagnostics-enabled build.
 async function readRuntimeDiagnostics() {
   const connection = state.transport, output = document.querySelector("#runtimeDiagnostics");
   const button = document.querySelector("#readRuntimeDiagnostics");
+  const info = state.hardware.info, basePerformance = Boolean(info?.basePerformanceFirmware);
   if (state.page !== "diagnostics" || !output || !button || button.disabled || !connection?.connected ||
-      !state.hardware.info?.customFirmware || toolOperationBusy()) return;
+      (!basePerformance && !info?.customFirmware) || toolOperationBusy()) return;
   button.disabled = true;
   output.hidden = false;
   output.textContent = "Reading runtime diagnostics…";
   const isCurrent = () => state.page === "diagnostics" && state.transport === connection &&
     document.querySelector("#runtimeDiagnostics") === output;
+  const beforeSend = () => {
+    if (!isCurrent() || toolOperationBusy()) throw new Error("Runtime diagnostics request no longer applies.");
+  };
   try {
-    const build = state.hardware.info.customFirmware;
-    const result = await window.AE64GamepadProtocol.readRuntimeDiagnostics(connection);
+    const result = await window.AE64GamepadProtocol.readRuntimeDiagnostics(connection, { basePerformance, beforeSend });
     if (!isCurrent()) return;
     if (!result) {
       output.textContent = "Runtime diagnostics are unavailable on this firmware.";
       return;
     }
-    const watchdog = build === "0.14.5.0" && !toolOperationBusy() ?
-      await window.AE64GamepadProtocol.readNativeWatchdog(connection, () => {
-        if (!isCurrent() || toolOperationBusy()) throw new Error("Runtime diagnostics request no longer applies.");
-      }).catch(() => null) : null;
+    const watchdog = (basePerformance || info.customFirmware === "0.14.5.0") && !toolOperationBusy() ?
+      await window.AE64GamepadProtocol.readNativeWatchdog(connection, beforeSend).catch(() => null) : null;
     if (!isCurrent()) return;
     const { queues, reconciliation, timing, minSampledSp, writeSubmissions, writeRejections, heap, fullLengthCompletions } = result;
     const queue = (sample) => sample ? `${sample.depth} queued, ${sample.highWater} maximum observed` : "unavailable";

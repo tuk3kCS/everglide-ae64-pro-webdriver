@@ -3,17 +3,18 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { AE64HidTransport } = require("../protocol.js");
+const { AE64HidTransport, decodeBasePerformanceFirmware } = require("../protocol.js");
 
 // The retained manufacturer decoder is the evidence for the display format.
 const factory = fs.readFileSync(path.join(__dirname, "../docs/firmware-research/protocol/evidence/P12.js.txt"), "utf8");
 assert.match(factory, /sn:t\.slice\(17,29\)\.join\(""\)/);
 
-async function decode(serial, { marker = [], board = 0x0a, runMode = 0 } = {}) {
+async function decode(serial, { marker = [], board = 0x0a, runMode = 0, firmware = [0, 1, 0, 0] } = {}) {
   const packet = new Uint8Array(64);
   packet.set([1, 2, 0, 0, 0, 0x30, 0, 0x0a, 0, 1, 0, 0]);
   packet.set(serial, 17);
   packet[7] = board;
+  packet.set(firmware, 8);
   packet[16] = runMode;
   packet.set(marker, 48);
   const transport = new AE64HidTransport(null);
@@ -34,11 +35,26 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0 } = {}) {
   assert.equal(info.firmware, "0.1.0.0");
   assert.equal(info.firmwareDisplay, "0.1.0.0");
   assert.equal(info.customFirmware, null);
+  assert.equal(info.basePerformanceFirmware, null);
+  const baseMarker = [0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0];
+  const basePerformance = await decode(mixed, { marker: baseMarker });
+  assert.equal(basePerformance.basePerformanceFirmware, "v0.1.0.0-base-performance");
+  assert.equal(basePerformance.firmwareDisplay, "v0.1.0.0-base-performance");
+  assert.equal(basePerformance.firmware, "0.1.0.0");
+  assert.equal(basePerformance.customFirmware, null);
+  assert.equal(basePerformance.serial, info.serial);
+  for (const options of [{ runMode: 255 }, { board: 0x0b }, { firmware: [0, 0, 8, 0] }])
+    assert.equal((await decode(mixed, { marker: baseMarker, ...options })).basePerformanceFirmware, null);
+  const alteredMarker = [...baseMarker];
+  alteredMarker[4] = 2;
+  assert.equal((await decode(mixed, { marker: alteredMarker })).basePerformanceFirmware, null);
+  assert.equal(decodeBasePerformanceFirmware(new Uint8Array(63), 0x0030000a), null);
   const marker = [0x41, 0x45, 0x36, 0x34, 1, 0, 8, 1, 1];
   const custom = await decode(mixed, { marker });
   assert.equal(custom.firmware, "0.1.0.0");
   assert.equal(custom.serial, info.serial);
   assert.equal(custom.customFirmware, "0.8.1.1");
+  assert.equal(custom.basePerformanceFirmware, null);
   assert.equal(custom.firmwareDisplay, "v0.8.1.1 custom based on v0.1.0.0");
   const experimental = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 12, 0, 1] });
   assert.equal(experimental.customFirmware, "0.12.0.1");

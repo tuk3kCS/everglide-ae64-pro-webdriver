@@ -24,12 +24,14 @@ function scanRatePanel() {
 
 function scanRateContext() {
   const transport = state.transport?.connected && !state.bootloaderConnected ? state.transport : null;
-  const build = transport ? state.hardware.info?.customFirmware : null;
+  const info = transport ? state.hardware.info : null;
+  const build = info?.basePerformanceFirmware || info?.customFirmware || null;
+  const supported = Boolean(info?.basePerformanceFirmware) || info?.customFirmware === "0.14.5.0";
   const visible = state.page === "diagnostics" && !document.hidden &&
     !document.querySelector("#workspace")?.classList.contains("hidden");
   const blocked = visible && (toolOperationBusy() || state.calibrationActive || state.calibrationBusy ||
     state.profileNeedsReload || flashInventoryView.scan || transport?.exclusiveToken);
-  return { transport, build, visible, blocked };
+  return { transport, build, visible, blocked, supported };
 }
 
 function resetScanRateStats(session) {
@@ -49,7 +51,7 @@ function scanRateWaitingContext() {
     resetScanRateStats(monitor.session);
     monitor.generation++;
   }
-  const watch = Boolean(context.visible && context.transport && context.build === "0.14.5.0" && !monitor.session.unavailable);
+  const watch = context.visible && context.supported && !monitor.session.unavailable;
   const eligible = watch && !context.blocked;
   if (!eligible) {
     if (monitor.eligible) monitor.generation++;
@@ -166,7 +168,7 @@ function paintScanRate(context) {
   const monitor = scanRateMonitor, session = monitor.session, sample = session.latest;
   let message;
   if (!context.transport) message = "Connect a keyboard to measure scan rate.";
-  else if (context.build !== "0.14.5.0" || session.unavailable) message = "Scan-rate measurement unavailable on this firmware.";
+  else if (!context.supported || session.unavailable) message = "Scan-rate measurement unavailable on this firmware.";
   else if (!context.visible || context.blocked) message = "Scan-rate measurement paused.";
   else if (session.note) message = session.note;
   else if (!session.baseline) message = "Waiting for the first device snapshot.";

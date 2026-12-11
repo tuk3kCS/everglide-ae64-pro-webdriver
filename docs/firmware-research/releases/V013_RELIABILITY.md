@@ -1,6 +1,6 @@
 # AE64 Pro v0.13 reliability candidate
 
-The candidate builds on released v0.12 and the exact AE64 Pro factory application v0.1.0.0 for board `0x0030000A`. It is an offline-verified development build. The normal release path continues to accept stock and released v0.12. Use **Choose local firmware** and select the original `.candidate` file to test the exact SHA-256 after explicit confirmation. Hardware flashing, boot, rollback, USB operation, and timing remain unverified.
+The candidate builds on released v0.12 and the exact AE64 Pro factory application v0.1.0.0 for board `0x0030000A`. It is an offline-verified development build. The normal release path continues to accept stock and released v0.12. The Web Driver entry and local file approval for this original v0.13 build are retired. Hardware flashing, boot, rollback, USB operation, and timing remain unverified.
 
 | Artifact | Details |
 | --- | --- |

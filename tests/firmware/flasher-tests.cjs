@@ -35,6 +35,7 @@ class Keyboard {
     if (bytes[0] === 1 && bytes[1] === 2) {
       new DataView(r.buffer).setUint32(4, this.board, false); r.set(this.applicationVersion, 8); r[16] = this.mode; r[17] = this.serial;
       if (this.mode === 0 && this.customVersion) r.set([0x41, 0x45, 0x36, 0x34, 1, ...this.customVersion], 48);
+      if (this.mode === 0 && this.basePerformance) r.set([0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0], 48);
     } else if (bytes[0] === 8) {
       if (bytes[1] === F.COMMAND.ENTER) this.mode = 255;
       if (bytes[1] === F.COMMAND.WRITE) {
@@ -88,8 +89,6 @@ async function main() {
   await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /not approved/);
   equal(unapproved.sent.length, 0);await rejected.t.close();
   const candidates = [
-    { file: process.env.AE64_TEST_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), version: [0, 13, 0, 0] },
     { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
         path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), version: [0, 13, 1, 0] },
     { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
@@ -103,7 +102,7 @@ async function main() {
     modified[modified.length - 1] ^= 1;
     new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(4096)), true);
     await assert.rejects(F.prepareTest(modified, path.basename(file)), /not approved/);checks++;
-    await assert.rejects(F.prepare(modified, { sha256: F.RELEASED_V013.sha256 }), /not approved/);checks++;
+    await assert.rejects(F.prepare(modified), /not approved/);checks++;
     const candidate = await F.prepareTest(image, path.basename(file));
     const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
     candidateKeyboard.customVersion = version;
@@ -138,10 +137,21 @@ async function main() {
   }
   const previousLocation = globalThis.location;
   const diagnostics = [
-    ["custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate", [0, 14, 4, 0]],
+    ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
     ["custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate", [0, 14, 5, 0]],
   ];
   try {
+    globalThis.location = new URL("http://127.0.0.1:4173/");
+    for (const file of [
+      "AE64-Pro-v0.13-reliability.bin",
+      "custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate",
+      "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate",
+    ]) {
+      const retired = readImage({ file });
+      check(!F.localTestFirmwares().some((entry) => entry.file === file));
+      await assert.rejects(F.prepare(retired, { file }), /not approved/);checks++;
+      await assert.rejects(F.prepareTest(retired, file), /not approved/);checks++;
+    }
     for (const [file, version] of diagnostics) {
       const image = readImage({ file });
       globalThis.location = new URL("https://localhost.example.test/");
@@ -157,8 +167,10 @@ async function main() {
       const prepared = await F.prepareTest(image, file);
       const device = new Keyboard(), attempt = await updater(device);
       device.customVersion = version;
+      device.basePerformance = version === null;
       const result = await attempt.update.run(prepared, attempt.t);
-      equal(result.info.customFirmware, version.join("."));
+      equal(result.info.customFirmware, version?.join(".") ?? null);
+      equal(result.info.basePerformanceFirmware, device.basePerformance ? "v0.1.0.0-base-performance" : null);
       equal(Buffer.concat(device.chunks), image);
       await result.transport.close();
     }
@@ -191,9 +203,7 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.2"]);
-  const originalRelease = releases.find((entry) => entry.version === "0.13");
-  equal(originalRelease.sha256, F.RELEASED_V013.sha256);
+  equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.2"]);
   const hotfixRelease = releases.find((entry) => entry.version === "0.14.2");
   equal(hotfixRelease.name, "v0.14.2-Tung-beo");
   equal(hotfixRelease.customFirmware, "0.14.2.0");

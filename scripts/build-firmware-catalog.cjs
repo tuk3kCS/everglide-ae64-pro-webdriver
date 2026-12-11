@@ -5,19 +5,11 @@ const F = require("../js/firmware/flasher.js");
 const repository = path.resolve(__dirname, ".."), directory = path.join(repository, "firmware");
 const retiredImages = new Set([
   "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin",
+  "AE64-Pro-v0.13-reliability.bin",
   "AE64-Pro-v0.14-Tung-beo.bin",
   "AE64-Pro-v0.14.1-Tung-beo.bin",
 ]);
 const releaseDetails = {
-  "AE64-Pro-v0.13-reliability.bin": {
-    name: "v0.13 Reliability",
-    version: "0.13",
-    customFirmware: F.RELEASED_V013.customFirmware,
-    sha256: F.RELEASED_V013.sha256,
-    date: "2026-12-10",
-    description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
-    changelog: ["Uses the native keyboard ledger to reconcile missed releases.", "Adds bounded XInput recovery and diagnostics."],
-  },
   "AE64-Pro-v0.14.2-Tung-beo.bin": {
     name: "v0.14.2-Tung-beo",
     version: "0.14.2",

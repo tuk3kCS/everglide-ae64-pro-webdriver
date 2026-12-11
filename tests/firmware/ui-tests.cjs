@@ -50,7 +50,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /Development builds|v0\.11/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.2"]);
+  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.14.2"]);
   for (const entry of releases) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), entry.id);
@@ -126,8 +126,6 @@ async function main() {
   assert.match(vm.runInContext("firmwarePage()", context), /not approved/);
   assert.equal(starts.length, 2);
   const candidates = [
-    { file: process.env.AE64_TEST_CANDIDATE ||
-        path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), releaseName: "v0.13" },
     { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
         path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), releaseName: "v0.13.a" },
     { file: process.env.AE64_TEST_RELIABILITY_CANDIDATE ||
@@ -177,10 +175,13 @@ async function main() {
     heap: { peakAccountedBytes: 8000, minimumUnaccountedBytes: 4196 },
     fullLengthCompletions: { boot: 21, nkro: null },
   };
-  let runtimeReads = 0;
+  const runtimeRequests = [];
   let watchdogReads = 0;
-  context.AE64GamepadProtocol.readRuntimeDiagnostics = async (connection) => {
-    assert.equal(connection, context.state.transport);runtimeReads++;return runtimeResult;
+  context.AE64GamepadProtocol.readRuntimeDiagnostics = async (connection, { basePerformance, beforeSend }) => {
+    assert.equal(connection, context.state.transport);
+    beforeSend();
+    runtimeRequests.push(basePerformance);
+    return runtimeResult;
   };
   context.AE64GamepadProtocol.readNativeWatchdog = async (connection, beforeSend) => {
     assert.equal(connection, context.state.transport);
@@ -190,10 +191,10 @@ async function main() {
   };
   delete context.state.hardware.info.customFirmware;
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.equal(runtimeReads, 0, "Factory device does not receive custom runtime diagnostics requests.");
+  assert.equal(runtimeRequests.length, 0, "Factory device does not receive custom runtime diagnostics requests.");
   context.state.hardware.info.customFirmware = "0.14.4.0";
   await vm.runInContext("readRuntimeDiagnostics()", context);
-  assert.equal(runtimeReads, 1);
+  assert.deepEqual(runtimeRequests, [false]);
   const output = node("#runtimeDiagnostics");
   assert.match(output.textContent, /Boot queue — 2 queued, 4 maximum observed/);
   assert.match(output.textContent, /NKRO queue — unavailable/);
@@ -211,16 +212,26 @@ async function main() {
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.equal(watchdogReads, 1);
   assert.match(output.textContent, /Native watchdog expiries — 4 boot, 15 shared EP2 \(software timeouts\)/);
+  context.state.hardware.info.customFirmware = null;
+  context.state.hardware.info.basePerformanceFirmware = "v0.1.0.0-base-performance";
+  await vm.runInContext("readStorageStatus()", context);
+  assert.equal(storageReads, 2, "Base-performance firmware receives no custom storage requests");
+  await vm.runInContext("readRuntimeDiagnostics()", context);
+  assert.deepEqual(runtimeRequests, [false, false, true]);
+  assert.equal(watchdogReads, 2);
+  assert.match(output.textContent, /Native watchdog expiries — 4 boot, 15 shared EP2 \(software timeouts\)/);
   runtimeResult = null;
   await vm.runInContext("readRuntimeDiagnostics()", context);
   assert.match(output.textContent, /unavailable on this firmware/);
   context.state.page = "firmware";
-  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[45]-/);
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[45]-|local-base-performance/);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
+    assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
+    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-v0145-scan-rate", "local-base-performance"]);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);
