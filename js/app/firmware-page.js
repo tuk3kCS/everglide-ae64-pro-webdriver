@@ -18,6 +18,7 @@ function firmwareReviewDialog(prepared) {
   const { entry, name } = prepared, file = entry.file || name;
   const factory = isFactoryFirmware(entry);
   const test = entry.kind === "development";
+  const testVersion = esc(entry.releaseName);
   const custom = entry.kind === "custom";
   const kind = factory ? "Factory firmware" : test ? "Development firmware" : custom ? "Custom firmware" : "Unverified local firmware";
   return `<dialog class="app-dialog firmware-review-dialog" id="firmwareReviewDialog" aria-labelledby="firmwareReviewTitle" aria-describedby="firmwareReviewDescription" data-keyboard-input="allow">
@@ -34,7 +35,7 @@ function firmwareReviewDialog(prepared) {
       ${factory ? "" : `<section class="firmware-review-caution" aria-labelledby="firmwareReviewRisk">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
         <div>
-          <h3 id="firmwareReviewRisk">${test ? "This is the first hardware test of v0.13" : custom ? "Experimental firmware can stop the keyboard from working" : "This image could not be identified as a known release"}</h3>
+          <h3 id="firmwareReviewRisk">${test ? `Hardware test for ${testVersion}` : custom ? "Experimental firmware can stop the keyboard from working" : "This image could not be identified as a known release"}</h3>
           <p>${test ? "If this build fails to start or connect over USB, recovery and rollback may be unavailable. " : custom ? "" : "An incompatible image can prevent the keyboard from starting. "}Recovery may require reflashing a factory image. If the bootloader is unavailable, USB recovery may fail.</p>
         </div>
       </section>`}
@@ -52,7 +53,7 @@ function firmwareReviewDialog(prepared) {
       </label>`}
       <div class="dialog-actions">
         <button class="button ghost" type="button" id="cancelFirmwareReview" autofocus>Cancel</button>
-        <button class="button ${factory ? "primary" : "firmware-risk-action"}" type="button" id="startFirmwareUpdate" ${factory ? "" : "disabled"}>${factory ? "Flash factory firmware" : test ? "Flash v0.13 test firmware" : custom ? "Flash custom firmware" : "Flash local firmware"}</button>
+        <button class="button ${factory ? "primary" : "firmware-risk-action"}" type="button" id="startFirmwareUpdate" ${factory ? "" : "disabled"}>${factory ? "Flash factory firmware" : test ? `Flash ${testVersion} test firmware` : custom ? "Flash custom firmware" : "Flash local firmware"}</button>
       </div>
     </div>
   </dialog>`;
@@ -286,5 +287,8 @@ function bindFirmwarePage() {
   }
   firmwareProgress({});
   if (!firmwareView.catalog && !firmwareView.catalogLoading && !firmwareView.catalogError) loadFirmwareCatalog();
-  else if (firmwareView.selectedId && firmwareView.selectedId !== "local" && !firmwareView.prepared && !firmwareView.loading && !firmwareView.selectionError && firmwareView.catalog) selectCatalogFirmware(firmwareView.selectedId);
+  else if (!firmwareView.prepared && !firmwareView.loading && !firmwareView.selectionError &&
+           firmwareView.catalog?.firmwares.some((entry) => entry.id === firmwareView.selectedId)) {
+    selectCatalogFirmware(firmwareView.selectedId);
+  }
 }

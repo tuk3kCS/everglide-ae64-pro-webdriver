@@ -76,18 +76,32 @@ async function main() {
   rejected.prepared.entry.kind = "development";
   await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /differs from the verified v0\.13/);
   equal(unapproved.sent.length, 0);await rejected.t.close();
-  const candidatePath = process.env.AE64_TEST_CANDIDATE ||
-    path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate");
-  if (fs.existsSync(candidatePath)) {
-    const image = fs.readFileSync(candidatePath);
+  const candidates = [
+    { file: process.env.AE64_TEST_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate"), version: [0, 13, 0, 0] },
+    { file: process.env.AE64_TEST_STARTUP_CANDIDATE ||
+        path.join(root, "firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate"), version: [0, 13, 1, 0] },
+  ];
+  for (const { file, version } of candidates) {
+    if (!fs.existsSync(file)) continue;
+    const image = fs.readFileSync(file);
     assert.throws(() => F.inspect(image), /development image/);checks++;
-    const candidate = await F.prepareTest(image, path.basename(candidatePath));
+    const candidate = await F.prepareTest(image, path.basename(file));
     const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
-    candidateKeyboard.customVersion = [0, 13, 0, 0];
+    candidateKeyboard.customVersion = version;
     const result = await testRun.update.run(candidate, testRun.t);
-    equal(result.info.customFirmware, "0.13.0.0");
-    equal(Buffer.concat(candidateKeyboard.chunks), Buffer.from(image));
+    equal(result.info.customFirmware, version.join("."));
+    equal(Buffer.concat(candidateKeyboard.chunks), image);
     await result.transport.close();
+  }
+  if (candidates.every(({ file }) => fs.existsSync(file))) {
+    const [original, startup] = candidates.map(({ file }) => fs.readFileSync(file));
+    const prepared = await F.prepareTest(original, "original.candidate");
+    prepared.bytes = startup;
+    const changed = new Keyboard(), attempt = await updater(changed);
+    await assert.rejects(attempt.update.run(prepared, attempt.t), /changed after validation/);
+    equal(changed.sent.length, 0);
+    await attempt.t.close();
   }
   // Lease excludes ordinary configuration calls and restores them after release.
   const leaseKeyboard = new Keyboard(), leased = await open(leaseKeyboard), lease = await leased.acquireExclusive();

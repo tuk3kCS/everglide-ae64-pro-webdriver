@@ -43,7 +43,7 @@ Add packaged application `.bin` files under this directory and run `node scripts
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-For a manual v0.13 hardware test, use **Choose local firmware** and select the original AE64-Pro-v0.13-reliability.candidate from the v0.13 reliability branch. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting. Physical startup and recovery remain unverified.
+For a manual hardware test, use **Choose local firmware** and select the original `AE64-Pro-v0.13-reliability.candidate` or `AE64-Pro-v0.13.a-startup.candidate` from its development branch. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting. Physical startup and recovery remain unverified.
 
 The UI also supports choosing a local binary directly. It validates the header, board ID, exact payload length and CRC before enabling review. Catalog selections must match the catalog's SHA-256 and file size. A local binary inherits its release type only when its SHA-256 matches a catalog entry. Custom and unverified images require acknowledgment of the risks before the final flash confirmation.
 
