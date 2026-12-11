@@ -15,7 +15,6 @@ def main():
     def run_test(file):return ['node',str(root/'run-wasi.cjs'),str(file)] if a.wasi else [str(file)]
     spec=importlib.util.spec_from_file_location('patch_build',root/'build.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     manifest=json.loads((out/'build-manifest.json').read_text(encoding='utf-8'));stock=a.stock.read_bytes();image=(a.image or out/manifest['image']).read_bytes();payload=image[4096:]
-    host_target+=manifest.get('feature_flags',['-DAE64_CUSTOM_MINOR=12'])
     check(hashlib.sha256(stock).hexdigest()==m.STOCK_SHA,'Stock hash')
     check(hashlib.sha256(image).hexdigest()==manifest['image_sha256'],'Image hash')
     check(struct.unpack_from('<5I',image)==(0xbeaf5aa5,0x0030000a,4096,len(payload),zlib.crc32(payload)),'Container format/CRC')

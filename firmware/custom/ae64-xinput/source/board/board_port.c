@@ -28,6 +28,7 @@
 #define USB_SOF (1u<<7)
 #define USB_VENDOR_IN (1u<<19)
 #define NATIVE_USB_STATE UINT32_C(0x80584)
+#define CUSTOM_MINOR 12u
 enum usb_outcome { USB_IDLE, USB_PENDING, USB_CONFIGURED, USB_ACK_TIMEOUT,
                    USB_FLUSH_FAILED, USB_ENUMERATION_TIMEOUT, USB_STORAGE_FAILED };
 #define DIGITAL_QUEUE_CAPACITY 8u
@@ -44,9 +45,6 @@ static const uint8_t matrix_columns[5][14]={
     {0,1,2,6,9,10,12,13,14}
 };
 static const struct ae64_xusb_config usb_config={3,XUSB_IN,XUSB_OUT,1,1,MS_VENDOR};
-#if defined(AE64_FAST_KEY_LOOKUP) || defined(AE64_FAST_PHYSICAL_EVAL)
-#include "physical_lookup.h"
-#endif
 
 struct board_state {
     struct gp_vendor_context vendor;
@@ -88,31 +86,6 @@ struct board_state {
     void (*original_event)(uint8_t,uint8_t);
 };
 static struct board_state state;
-#ifdef AE64_PERF_TELEMETRY
-#include "ae64_performance.h"
-static struct perf_state perf;
-static struct perf_timer perf_begin(void) {
-    return perf.phase==PERF_COLLECTING?(struct perf_timer){perf.id,stock_tick()}:(struct perf_timer){0};
-}
-static void perf_end(enum perf_stage stage,struct perf_timer t) {
-    if(!t.id)return;
-    uint32_t now=stock_tick(),saved=irq_lock();
-    perf_sample(&perf,stage,t,now);irq_unlock(saved);
-}
-static struct perf_counts perf_usb_counts(void) {
-    return (struct perf_counts){
-        .accepted=state.submissions,.completed=state.completions,.invalid=state.invalid_frames,
-        .busy=state.busy_slots,.overflow=state.queue_overflows,.expired=state.expired_transitions,
-        .watchdogs=state.watchdogs,.queued=state.digital_count,
-    };
-}
-static void perf_invalidate(void) { perf.phase=PERF_IDLE;perf.token=0; }
-#define PERF_BEGIN(name) struct perf_timer name=perf_begin()
-#define PERF_END(stage,name) perf_end(stage,name)
-#else
-#define PERF_BEGIN(name) ((void)0)
-#define PERF_END(stage,name) ((void)0)
-#endif
 static struct fn_rgb_context fn_protocol;
 static struct config_workspace config_upload;
 static struct fn_storage fn_colors;
@@ -166,9 +139,6 @@ static void reset_physical(void) {
 }
 static bool xbox_active(void) { return state.usb_enabled && state.usb_phase==0; }
 static void usb_persona(bool enabled) {
-#ifdef AE64_PERF_TELEMETRY
-    perf_invalidate();
-#endif
     state.usb_enabled=enabled;
     capture_keyboard_rearm();
     state.previous_suppression=0;
@@ -287,12 +257,7 @@ static bool controller_report_tuning(const uint8_t *q,uint8_t *r) {
         uint8_t interval=q[10];
         if(interval!=1 && interval!=2 && interval!=4)r[8]=GP_VENDOR_FORMAT;
         else if(state.usb_phase)r[8]=GP_VENDOR_CONFLICT;
-        else {
-#ifdef AE64_PERF_TELEMETRY
-            if(interval!=state.report_interval)perf_invalidate();
-#endif
-            state.report_interval=interval;
-        }
+        else state.report_interval=interval;
     }
     if(!r[8]) {
         uint8_t *p=r+10;r[9]=24;p[0]=1;p[1]=state.report_interval;p[2]=state.digital_count;p[3]=state.digital_high_water;
@@ -379,9 +344,6 @@ static void gp_load_current(void) {
     }
     uint32_t saved=irq_lock();
     config_upload.owner=CONFIG_NONE;
-#ifdef AE64_PERF_TELEMETRY
-    perf_invalidate();
-#endif
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
     gp_vendor_init(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
     reset_physical();
@@ -432,9 +394,7 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
     return fn_save_ok;
 }
 void board_fn_render_hook(void) {
-    PERF_BEGIN(timer);
-    stock_fn_render();PERF_END(PERF_RGB,timer);
-    fn_ensure_current();
+    stock_fn_render();fn_ensure_current();
     uint8_t layer=load8(0x82b9d);
     if(!fn_colors.loaded||!(load32(STOCK_FLAGS)&0x20u)||layer<1||layer>3||
        !(fn_colors.data[FN_STORAGE_COLORS]&(1u<<(layer-1u))))return;
@@ -442,43 +402,21 @@ void board_fn_render_hook(void) {
     for(unsigned i=0;i<FN_RGB_LED_COUNT;i++)
         store32(0x8d084u+i*4u,rgb565_to_native((uint16_t)(colors[2u*i]|(uint16_t)colors[2u*i+1]<<8)));
 }
-#if !defined(AE64_FAST_KEY_LOOKUP) || !defined(AE64_FAST_PHYSICAL_EVAL)
 static uintptr_t record(unsigned row,unsigned column) { return RECORD_BASE+row*0x5e8u+column*0x48u; }
-#endif
 static uintptr_t performance(unsigned row,unsigned column) { return PERFORMANCE_BASE+row*0xd2u+column*10u; }
 static uint8_t record_key(uintptr_t address) {
     if(address<RECORD_BASE || address>=RECORD_BASE+6u*0x5e8u)return GP_NONE;
     unsigned delta=(unsigned)(address-RECORD_BASE),row=delta/0x5e8u,col=(delta%0x5e8u)/0x48u;
     if(row<1 || row>5 || delta%0x48u)return GP_NONE;
-#ifdef AE64_FAST_KEY_LOOKUP
-    return col<21?record_to_key[row-1][col]:GP_NONE;
-#else
     unsigned key=0;for(unsigned i=1;i<row;i++)key+=row_lengths[i-1];
     for(unsigned slot=0;slot<row_lengths[row-1];slot++)
         if(matrix_columns[row-1][slot]==col)return (uint8_t)(key+slot);
     return GP_NONE;
-#endif
 }
 static uintptr_t key_record(unsigned key) {
-    if(key>=64)return 0;
-#ifdef AE64_FAST_KEY_LOOKUP
-    return RECORD_BASE+key_record_offsets[key];
-#else
     unsigned row=1;while(key>=row_lengths[row-1])key-=row_lengths[row++-1];
     return record(row,matrix_columns[row-1][key]);
-#endif
 }
-#if defined(AE64_FAST_PHYSICAL_EVAL) || defined(AE64_HOST_TEST)
-static uintptr_t key_performance(unsigned key) {
-    if(key>=64)return 0;
-#ifdef AE64_FAST_PHYSICAL_EVAL
-    return PERFORMANCE_BASE+key_performance_offsets[key];
-#else
-    unsigned row=1;while(key>=row_lengths[row-1])key-=row_lengths[row++-1];
-    return performance(row,matrix_columns[row-1][key]);
-#endif
-}
-#endif
 void board_key_context(uintptr_t address) { state.key_context=record_key(address); }
 void board_keyboard_press_hook(uint32_t usage,uint32_t owner) {
     /* Native owner bytes collide between physical positions. Only the exact
@@ -556,9 +494,7 @@ static void fn_transition(void) {
     }
 }
 void board_key_process_hook(void) {
-    PERF_BEGIN(timer);
     state.key_context=GP_NONE;stock_key_process();state.key_context=GP_NONE;
-    PERF_END(PERF_KEYS,timer);
     if(state.initialized){
         /* Gate the entire pass that consumes the native release event. */
         uint32_t saved=irq_lock();
@@ -570,9 +506,6 @@ void board_key_process_hook(void) {
     }
 }
 static void mapping_changed(void) {
-#ifdef AE64_PERF_TELEMETRY
-    perf_invalidate();
-#endif
     /* Reconcile once after every install, including a round trip through mixed
      * mode between scans. A normal press may have reached the ledger meanwhile. */
     state.previous_suppression=0;
@@ -670,9 +603,6 @@ static void out_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
     arm_out();
 }
 static void event(uint8_t bus,uint8_t value) {
-#ifdef AE64_PERF_TELEMETRY
-    if(value==1||value==4||value==5||value==12)perf_invalidate();
-#endif
     /* Reset/disconnect arrive after the native core cancels/closes endpoints.
      * Suspend retains transfer ownership. Resume does not overwrite in-flight IN.
      */
@@ -762,8 +692,7 @@ bool board_ep0_hook(uint8_t bus,const struct ae64_usb_setup *setup,uint8_t **dat
     return stock_ep0_original(bus,setup,data,length);
 }
 void board_scan_hook(void) {
-    PERF_BEGIN(scan_timer);
-    stock_scan();PERF_END(PERF_SCAN,scan_timer);
+    stock_scan();
     if(!state.initialized)return;
     if(state.profile!=load8(0x82ba8))gp_load_current();
     keyboard_policy_update();
@@ -775,39 +704,24 @@ void board_scan_hook(void) {
     struct gp_physical_context next=state.physical;
     irq_unlock(saved);
     uint64_t valid=0,pressed=0;
-#ifdef AE64_FAST_PHYSICAL_EVAL
-    for(unsigned half=0;half<2;half++) {
-        uint32_t pending=half?(uint32_t)(bound>>32):(uint32_t)bound;
-        while(pending) {
-            unsigned key=half*32u+(unsigned)__builtin_ctz(pending);
-            pending&=pending-1u;
-            uint64_t bit=UINT64_C(1)<<key;
-            uintptr_t r=RECORD_BASE+key_record_offsets[key],p=key_performance(key);
-#else
     unsigned key=0;
     for(unsigned row=1;row<=5;row++)for(unsigned slot=0;slot<row_lengths[row-1];slot++,key++) {
         uint64_t bit=UINT64_C(1)<<key;
         if(!(bound&bit))continue;
         unsigned col=matrix_columns[row-1][slot];
         uintptr_t r=record(row,col),p=performance(row,col);
-#endif
         uint16_t flags=load16(r),maximum=load16(p+2u);
         state.maximum[key]=(maximum>=10 && maximum<=10000)?maximum:0;
         state.travel[key]=load16(r+0x1a);
         if((flags&1u) && !(flags&8u) && load8(p+8)==1 && state.maximum[key])valid|=bit;
         if(load8(r+8)&1u)pressed|=bit;
     }
-#ifdef AE64_FAST_PHYSICAL_EVAL
-    }
-#endif
     struct gp_physical_frame frame={state.travel,state.maximum,valid,pressed,true,stock_tick()};
     /* USB interrupts may neutralize/reset the shared state. Evaluate a local
      * snapshot with interrupts enabled, then publish only if no reset occurred.
      * The mapping snapshot also isolates a concurrent vendor settings commit. */
     struct gp_report report;
-    PERF_BEGIN(eval_timer);
     bool valid_frame=gp_physical_update_cached(&next,&mapping,&frame,&report);
-    PERF_END(PERF_CONTROLLER,eval_timer);
 #ifdef AE64_HOST_TEST
     board_test_evaluation_hook();
 #endif
@@ -840,16 +754,12 @@ void board_schedule_hook(void) {
         store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)|(boot?1u:2u));
         state.last_keyboard_refresh=now;
     }
-    PERF_BEGIN(timer);
-    stock_schedule();PERF_END(PERF_SCHEDULER,timer);
+    stock_schedule();
     if(!state.initialized)return;
     now=stock_tick();
     usb_switch_tick(now);
     uint32_t saved=irq_lock();
     if(gp_physical_watchdog(&state.physical,now,50,&state.report)) {
-#ifdef AE64_FAST_PHYSICAL_EVAL
-        state.physical_generation++; /* Discard any frame captured before neutralization. */
-#endif
         state.watchdogs++;discard_digital_queue();state.neutral_pending=state.submitted_active;
     }
     if(xbox_active() && !state.suspended && state.xusb.configured && (uint32_t)(now-state.last_submit)>=state.report_interval) {
@@ -873,12 +783,6 @@ void board_schedule_hook(void) {
             else { state.queued_in_flight=false;state.rejected_submissions++; }
         }
     }
-#ifdef AE64_PERF_TELEMETRY
-    if(perf.phase==1) {
-        struct perf_counts counts=perf_usb_counts();
-        perf_advance(&perf,now,&counts);
-    }
-#endif
     irq_unlock(saved);
 }
 void board_dispatch_hook(void) {
@@ -886,32 +790,10 @@ void board_dispatch_hook(void) {
         /* Vendor validation must not overwrite an input frame's maxima while
          * that frame is being evaluated with interrupts enabled. */
         const uint8_t *request=RAM(GP+0x65c);
-#ifdef AE64_PERF_TELEMETRY
-        if(request[0]==0x10&&request[1]>=0x40&&request[1]<=0x44&&
-           request[4]=='A'&&request[5]=='P'&&request[6]=='F'&&request[7]=='1') {
-            uint32_t now=stock_tick(),saved=irq_lock();
-            struct perf_counts counts=perf_usb_counts();
-            uint8_t flags=1;
-#ifdef AE64_FAST_KEY_LOOKUP
-            flags|=2;
-#endif
-#ifdef AE64_FAST_PHYSICAL_EVAL
-            flags|=4;
-#endif
-            bool busy=state.usb_phase||state.suspended||(config_upload.owner!=CONFIG_NONE &&
-                      (uint32_t)(now-config_upload.last_activity)<=CONFIG_TIMEOUT_MS);
-            perf_request(&perf,request,state.reply,now,&counts,busy,flags,state.profile,
-                         (uint8_t)state.mapping.mode,state.report_interval);
-            irq_unlock(saved);
-            stock_vendor_reply(state.reply);return;
-        }
-#endif
         if(controller_diagnostics(request,state.reply)||controller_report_tuning(request,state.reply)) {
             stock_vendor_reply(state.reply);return;
         }
-#ifndef AE64_FAST_PHYSICAL_EVAL
         read_maxima(state.vendor.max_travel_um);
-#endif
         /* Reject legacy Main writes on this build. Strip writes and all
          * native lighting reads remain available. */
         if(request[0]==0x05&&request[1]==0x04&&request[2]==0) {
@@ -926,13 +808,6 @@ void board_dispatch_hook(void) {
         if(fn_rgb_handle(&fn_protocol,&config_upload,request,state.reply,stock_tick())) {
             stock_vendor_reply(state.reply);return;
         }
-#ifdef AE64_FAST_PHYSICAL_EVAL
-        /* COMMIT is the only AGP1 request that decodes against live limits. */
-        if(request[0]==0x10 && request[1]==0x23 && request[2]==1 && !request[8] && request[9]==16 &&
-           request[4]=='A' && request[5]=='G' && request[6]=='P' && request[7]=='1' &&
-           config_upload.owner==CONFIG_GAMEPAD)
-            read_maxima(state.vendor.max_travel_um);
-#endif
         if(gp_vendor_handle(&state.vendor,&config_upload,request,state.reply,stock_tick())) {
             /* Native reply function copies into its persistent vendor-report queue. */
             stock_vendor_reply(state.reply);return;
@@ -943,15 +818,12 @@ void board_dispatch_hook(void) {
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
-    static const uint8_t identity[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,0,0};
+    static const uint8_t identity[]={'A','E','6','4',1,0,CUSTOM_MINOR,0,0};
     stock_device_info();
     copy(RAM(GP+0x61c+48),identity,sizeof(identity));
 }
 #ifdef AE64_HOST_TEST
 const struct gp_report *board_test_report(void) { return &state.report; }
-uint8_t board_test_record_key(uintptr_t address) { return record_key(address); }
-uintptr_t board_test_key_record(unsigned key) { return key_record(key); }
-uintptr_t board_test_key_performance(unsigned key) { return key_performance(key); }
 bool board_test_install(const uint8_t *wire) {
     struct gp_physical_config c;uint8_t t;read_maxima(state.maximum);
     if(!gp_wire_decode(wire,state.mapping.revision+1,state.maximum,&c,&t) || (t!=GP_CAP_XINPUT&&c.mode!=GP_OFF))return false;

@@ -1,5 +1,7 @@
 # AE64 Pro firmware research
 
+Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experimental builds.
+
 This directory incorporates the earlier firmware investigation into the web-driver repository:
 
 - `CHANGELOG_RECONSTRUCTED.md`: differences inferred from the five factory binaries, separated from unavailable manufacturer patch notes.

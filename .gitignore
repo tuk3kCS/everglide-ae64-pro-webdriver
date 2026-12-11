@@ -6,3 +6,4 @@ har/
 __pycache__/
 *.pyc
 .openai/
+/firmware/stock firmware/

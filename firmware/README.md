@@ -31,7 +31,7 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-The latest experimental build is **v0.12 RGB Memory Optimization**. It stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+The current custom release is **v0.12 RGB Memory Optimization**. It stores Fn1–Fn3 in RGB565 and converts compatible legacy colors on load. The new format is written during the next profile save. Export all profiles with the updated Web Driver before upgrading or rolling back. Main RGB retains full color. See the [memory report and rollback procedure](../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
 
 **v0.11 Stage C** remains available for rollback. It adds USB recovery, diagnostics, digital transition buffering, and selectable controller report targets. The [implementation report](../docs/firmware-research/gamepad/CONTROLLER_V011.md) lists the remaining controller work.
 
@@ -39,7 +39,9 @@ The latest experimental build is **v0.12 RGB Memory Optimization**. It stores Fn
 
 The web driver's Firmware tab reads `catalog.json` and lets the user select any listed image, including older factory versions and the custom builds currently present under this directory. Custom source/build evidence and limitations are under `custom/ae64-xinput/`.
 
-Add new `.bin` files anywhere under this directory and run `node scripts/build-firmware-catalog.cjs` from the repository root. The script verifies the AE64 board header and payload CRC, then records the file's size and SHA-256. Invalid images fail catalog generation. GitHub Pages regenerates the catalog and copies the actual binary files into the deployment. No directory-listing service or factory API is required at runtime.
+Add packaged application `.bin` files under this directory and run `node scripts/build-firmware-catalog.cjs` from the repository root. The script verifies the AE64 board header and payload CRC, then records the file's size and SHA-256. Invalid images fail catalog generation. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git, the catalog, and site packaging because device readbacks can contain saved settings.
+
+The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
 The UI also supports choosing a local binary directly. It validates the header, board ID, exact payload length and CRC before enabling review. Catalog selections must match the catalog's SHA-256 and file size. A local binary inherits its release type only when its SHA-256 matches a catalog entry. Custom and unverified images require acknowledgment of the risks before the final flash confirmation.
 

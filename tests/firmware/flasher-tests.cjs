@@ -140,6 +140,14 @@ async function main() {
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
   const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), catalog.firmwares.length);
   for (const e of catalog.firmwares) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
+  const fixture = path.join(destination, "catalog-fixture");
+  const privateCaptures = path.join(fixture, "stock firmware");
+  fs.mkdirSync(privateCaptures, { recursive: true });
+  fs.writeFileSync(path.join(privateCaptures, "dump.bin"), "private capture");
+  const packaged = path.join(fixture, "application.bin");
+  fs.writeFileSync(packaged, "packaged image");
+  const { list } = require("../../scripts/build-firmware-catalog.cjs");
+  equal(list(fixture), [packaged], "The catalog includes packaged binaries and skips private readbacks.");
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });
   console.log(`PASS: ${checks} firmware checks; simulated lifecycle, isolation, failure handling, all ${catalog.firmwares.length} binary streams and deployment. No hardware accessed.`);

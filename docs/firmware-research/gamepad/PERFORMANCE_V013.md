@@ -1,5 +1,7 @@
 # AE64 Pro v0.13 development report
 
+The source and candidate build workflow are preserved at `research/v0.13-performance`. The current custom release and default build are v0.12. [Current project state](../PROJECT_STATE_V012.md)
+
 The three builds are development candidates. The baseline fits the v0.12 logical payload range. Diagnostics and optimized exceed it by 2,456 and 2,608 bytes respectively. The Web Driver rejects all three candidates. No keyboard, bootloader, or flash was accessed during development and verification.
 
 ## Baseline and build evidence

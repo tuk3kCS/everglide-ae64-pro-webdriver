@@ -6,6 +6,10 @@ On November 9, 2026, the maintainer reported completing their tests of **v0.8.1*
 
 The **v0.8.1.1** release adds the version marker and passed offline tests of the linked DeviceInfo handler, browser display and complete image. The physical report applies to v0.8.1.
 
+### December 2026 flash readbacks
+
+The maintainer ran the v0.12 diagnostic builds and captured normal mapped flash in two parts. The 896 KiB capture validates exact active and backup images and physical profile storage. The 128 KiB low-flash capture identifies the second-stage bootloader and its recovery path. The largest diagnostic image used for readback was the **149,416-byte v0.12-ex-lowreadback** build. This establishes that these readbacks worked on the captured device. Physical interrupted-update recovery, rollback validation, maximum image size, and USB report timing remain open. [Active-bank and profile evidence](hardware/PHYSICAL_FLASH_READBACK.md) · [Bootloader evidence](protocol/BOOTLOADER_READBACK.md)
+
 ## October 28, 2026 stock research
 
 All checks below were offline. No firmware update, boot transition, erase command, validation request, reboot or custom application execution was sent to the keyboard during this investigation.

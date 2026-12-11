@@ -3,7 +3,16 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
 const repository = path.resolve(__dirname, ".."), directory = path.join(repository, "firmware");
-function list(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? list(path.join(dir, e.name)) : e.isFile() && e.name.toLowerCase().endsWith(".bin") ? [path.join(dir, e.name)] : []); }
+function list(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      // Physical readbacks can contain the owner's onboard settings.
+      return entry.name.toLowerCase() === "stock firmware" ? [] : list(file);
+    }
+    return entry.isFile() && entry.name.toLowerCase().endsWith(".bin") ? [file] : [];
+  });
+}
 function generate() {
   const original = JSON.parse(fs.readFileSync(path.join(directory, "manifest.json"), "utf8"));
   const records = original.firmwares || original.firmware || original.files || [];

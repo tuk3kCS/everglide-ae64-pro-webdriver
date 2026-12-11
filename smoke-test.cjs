@@ -34,7 +34,7 @@ const APP_FILES = [
   "js/app/firmware-page.js",
   "js/app/fn-lighting.js",
   "js/app/lighting-preview.js",
-  "js/app/performance-telemetry.js",
+  "js/app/flash-inventory.js",
   "js/app/pages.js",
   "js/app/interactions.js",
   "js/app/device.js",
@@ -295,8 +295,7 @@ async function main() {
     if (elements.has(selector)) return elements.get(selector);
     const node = { innerHTML: "", textContent: "", value: "", disabled: false, dataset: {}, files: [],
       classList: { add() {}, remove() {}, toggle() {}, contains() { return true; } },
-      style: { setProperty() {} }, addEventListener() {}, setAttribute() {}, removeAttribute() {},
-      querySelector: makeElement, querySelectorAll() { return []; }, click() {}, focus() {} };
+      style: { setProperty() {} }, addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }, click() {}, focus() {} };
     elements.set(selector, node);
     return node;
   };

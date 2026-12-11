@@ -1,14 +1,14 @@
 # AE64 Pro experimental native XInput and per-profile RGB firmware
 
-Current build [Controller enhancement v0.11 Stage C](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin), **147,808 bytes**, SHA-256 `06e6a739c432908335dffad3663a1bcc63bd0aa7bbd6fac5992c3b2c0ce50749`. See the [v0.11 implementation report](../../../docs/firmware-research/gamepad/CONTROLLER_V011.md) for the verified features and outstanding work.
+Current release [v0.12 RGB Memory Optimization](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin), **148,480 bytes**, SHA-256 `d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4`. It stores Fn colors in RGB565 and preserves the v0.11 controller and profile formats. [v0.12 implementation and rollback](../../../docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md)
 
-Previous build [XInput + analog curves v0.10](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin), **145,440 bytes**, SHA-256 `ec90108b7f9eb6c6933c185d08083c2b54eebacd901d3e8df8ece139252444da`.
+Previous builds include [v0.11 Stage C](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin) and [v0.10 with four-point analog curves](../../AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin). [v0.11 controller report](../../../docs/firmware-research/gamepad/CONTROLLER_V011.md)
 
 v0.10 adds four editable analog points per trigger and stick direction. The browser checks the four-point capability before reading or writing a gamepad profile. Export older onboard gamepad mappings from the earlier driver before flashing and import the JSON into the new editor. Main RGB, Fn colors, and the Xbox USB preference retain their storage formats. See the [curve investigation and firmware format](../../../docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
 v0.9 saves a checksummed Main per-key RGB record in the existing keymap allocation for each onboard slot. Slots without a valid record inherit the old shared Main matrix. The driver displays **v0.9.0.0 custom based on v0.1.0.0** and checks the Main RGB capability before it writes. v0.8.1 introduced persistent Xbox USB visibility and restores it before USB initialization. See the [persistence report](../../../docs/firmware-research/gamepad/USB_PERSISTENCE_V081.md).
 
-v0.10 passed offline firmware and browser tests. Physical flashing, boot, and controller response still need validation. `source/` builds v0.11 Stage C. The ELF, manifest, and verification evidence for each version are in `v0.10/` and `v0.11/`. The pinned stock base is v0.1.0.0, SHA-256 `3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d`.
+`source/` builds v0.12. Version directories retain the linked ELF, build manifest, and verification evidence. The pinned stock base is v0.1.0.0, SHA-256 `3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d`. The physical readback evidence and diagnostic source references are summarized in the [v0.12 project state](../../../docs/firmware-research/PROJECT_STATE_V012.md).
 
 The [v0.9 storage map](../../../docs/firmware-research/hardware/AE64-Pro-v0.9-storage-map.svg) shows the flash banks, the four profile records, and the custom SRAM reservation.
 

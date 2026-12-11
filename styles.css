@@ -1031,6 +1031,13 @@ button { color: inherit; }
   .macro-footer > div:first-child { max-width: none; }
 }
 .raw-output { min-height: 150px; max-height: 330px; overflow: auto; margin: 12px 0 0; padding: 13px; border: 1px solid var(--line-soft); border-radius: 9px; background: #061019; color: #bfead8; font: 11px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+.flash-inventory-details { margin-top: 12px; }
+#flashInventoryStop[hidden], #flashInventoryRegionField[hidden],
+#lowFlashReadbackStart[hidden], #lowFlashReadbackExport[hidden] { display: none; }
+.flash-inventory-details summary { cursor: pointer; }
+.flash-inventory-table { max-height: 320px; overflow: auto; margin-top: 8px; }
+.flash-inventory-table table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.flash-inventory-table th, .flash-inventory-table td { padding: 8px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
 .capability-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .capability { padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: #091722; }
 .capability span, .capability strong { display: block; }

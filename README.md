@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-The [firmware directory](firmware/README.md) contains five factory releases and experimental v0.10, v0.11 Stage C, and v0.12 builds. v0.12 stores Fn colors in RGB565 and keeps Main colors in RGB888. The Firmware tab lists files from the generated catalog and accepts local binaries. For compatibility and rollback, see the [v0.12 report](docs/firmware-research/fn-rgb/RGB_MEMORY_V012.md).
+**v0.12 RGB Memory Optimization is the current custom release.** The [firmware directory](firmware/README.md) also contains five factory releases and the v0.10 and v0.11 Stage C rollback images. v0.12 stores Fn colors in RGB565 and keeps Main colors in RGB888. The [v0.12 project state](docs/firmware-research/PROJECT_STATE_V012.md) summarizes the verified flash map, bootloader and serial findings, and archived diagnostic builds.
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.
@@ -182,7 +182,7 @@ Bootloader and application transitions reconnect automatically when the browser 
 
 The normal **Connect keyboard** flow also accepts recovery mode. A recovery keyboard opens Firmware, clears the previous image selection, and requires a fresh firmware choice and explicit Start. Ordinary configuration pages remain unavailable in recovery mode. An authorized recovery replug is detected when no other keyboard session is active. Reconnecting through the Firmware panel after a failed update retains the selected image for review and a complete fresh transfer. Interrupted partial transfers are not silently resumed.
 
-To add or replace an image, put the .bin under firmware/ and regenerate the catalog:
+To add or replace a packaged firmware image, put its `.bin` under `firmware/` and regenerate the catalog. The local `firmware/stock firmware/` folder is reserved for private readbacks.
 
 ~~~powershell
 node scripts/build-firmware-catalog.cjs

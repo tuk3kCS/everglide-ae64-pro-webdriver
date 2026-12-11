@@ -510,7 +510,7 @@ function bindLightingSelection() {
 
 function bindPage() {
   if (state.page === "overview") { bindGamepadOverview(); bindMappingKeySelection(); }
-  if (state.page === "performance") { bindKeySelection(); if (typeof bindPerformanceTelemetry === "function") bindPerformanceTelemetry(); }
+  if (state.page === "performance") bindKeySelection();
   if (state.page === "keymap") bindMappingKeySelection();
   if (state.page === "advanced") bindMappingKeySelection();
   document.querySelectorAll("[data-goto]").forEach((button) =>
@@ -968,6 +968,7 @@ function bindPage() {
     );
   }
   if (state.page === "diagnostics") {
+    bindFlashInventory();
     document
       .querySelector("#readLayoutStyle")
       ?.addEventListener("click", readLayoutStyle);
