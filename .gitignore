@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 .openai/
 /firmware/stock firmware/
+
+# Generated local analysis and assistant tooling
+/graphify-out/
+/.agents/
