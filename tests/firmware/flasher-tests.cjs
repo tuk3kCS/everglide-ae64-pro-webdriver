@@ -66,6 +66,11 @@ async function main() {
   substituteHeader.setUint32(16, F.crc32(substitute.subarray(4096)), true);
   assert.throws(() => F.inspect(substitute), /development image/);checks++;
   await assert.rejects(F.prepareTest(substitute, "replacement.candidate"), /differs from the verified v0\.13/);checks++;
+  const startupRevision = substitute.slice();
+  startupRevision[4096 + 7] = 1;
+  new DataView(startupRevision.buffer).setUint32(16, F.crc32(startupRevision.subarray(4096)), true);
+  await assert.rejects(F.prepare(startupRevision, { file: "renamed.bin" }), /development image/);checks++;
+  await assert.rejects(F.prepareTest(startupRevision, "startup.candidate"), /differs from the verified v0\.13/);checks++;
   const unapproved = new Keyboard(), rejected = await updater(unapproved);
   rejected.prepared.bytes = substitute;
   rejected.prepared.entry.kind = "development";
