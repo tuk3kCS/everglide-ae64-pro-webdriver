@@ -42,11 +42,13 @@ function generate() {
   // Development entries are informational. Only firmwares are packaged for flashing.
   const development = [{
     id: "v0.13a-startup",
+    customFirmware: "0.13.1.0",
     name: "v0.13.a USB startup fallback",
     description: "Retries USB startup once as a keyboard with the Xbox interface hidden.",
     testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13.a-startup.candidate. Review and confirm the manual test when the keyboard is connected.",
   }, {
     id: "v0.13-reliability",
+    customFirmware: "0.13.0.0",
     name: "v0.13 Reliability",
     description: "Adds XInput transfer recovery, keyboard release retries, and calibration diagnostics.",
     testInstructions: "Use Choose local firmware to load AE64-Pro-v0.13-reliability.candidate. Review and confirm the test flash when the keyboard is connected.",

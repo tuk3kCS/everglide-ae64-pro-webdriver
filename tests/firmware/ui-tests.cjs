@@ -62,6 +62,7 @@ async function main() {
   assert.equal(fetches.length, beforeCandidate);
   const startupMarkup = vm.runInContext("firmwarePage()", context);
   assert.match(startupMarkup, /AE64-Pro-v0\.13\.a-startup\.candidate/);
+  assert.match(startupMarkup, /Load the .candidate with/);
   assert.match(startupMarkup, /id="reviewFirmware" disabled/);
   await vm.runInContext("selectCatalogFirmware(stockId)", context);
   // The hardware shortcut must replace the prior stock selection, not keep it.
@@ -131,7 +132,15 @@ async function main() {
     if (!fs.existsSync(file)) continue;
     const before = starts.length;
     await chooseLocal(localFile(fs.readFileSync(file), path.basename(file)));
+    const selectedTest = catalog.development.find((entry) => entry.name.startsWith(releaseName + " "));
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), selectedTest.id);
+    await vm.runInContext("selectCatalogFirmware(stockId)", context);
+    const beforeReselect = fetches.length;
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(selectedTest.id)})`, context);
+    assert.equal(fetches.length, beforeReselect);
     const testMarkup = vm.runInContext("firmwarePage()", context);
+    assert.match(testMarkup, /· file loaded/);
+    assert.doesNotMatch(testMarkup, /id="reviewFirmware" disabled/);
     assert.ok(testMarkup.includes(`Hardware test for ${releaseName}</h3>`));
     assert.ok(testMarkup.includes(`Flash ${releaseName} test firmware`));
     assert.match(testMarkup, /recovery and rollback may be unavailable/);
