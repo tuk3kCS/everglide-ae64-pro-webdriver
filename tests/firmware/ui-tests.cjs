@@ -31,7 +31,7 @@ const context = {
   },
 };
 context.window = context;vm.createContext(context);
-for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
+for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
 async function main() {
   await vm.runInContext("loadFirmwareCatalog()", context);
   assert.equal(starts.length, 0);assert.equal(fetches[0], "https://example.test/keyboard-driver/firmware/catalog.json");
@@ -109,10 +109,21 @@ async function main() {
   new DataView(unverified.buffer).setUint32(16, F.crc32(unverified.subarray(4096)), true);
   await chooseLocal(localFile(unverified, stock.file));
   const localMarkup = vm.runInContext("firmwarePage()", context);
-  assert.match(localMarkup, /Unverified local firmware/);
-  assert.match(localMarkup, /id="startFirmwareUpdate" disabled/);
+  assert.match(localMarkup, /not approved/);
+  assert.match(localMarkup, /id="reviewFirmware" disabled/);
+  const unreleased = Uint8Array.from(fs.readFileSync(path.join(root, "firmware", releases[0].file)));
+  const marker = Buffer.from([65, 69, 54, 52, 1, 0, 14, 2, 0]);
+  const versionOffset = Buffer.from(unreleased).indexOf(marker);
+  assert.ok(versionOffset >= F.HEADER);
+  unreleased[versionOffset + 7] = 3;
+  new DataView(unreleased.buffer).setUint32(16, F.crc32(unreleased.subarray(F.HEADER)), true);
+  await chooseLocal(localFile(unreleased, stock.file));
+  assert.match(vm.runInContext("firmwarePage()", context), /v0\.14\.3\.0 is not approved/);
+  assert.equal(vm.runInContext("firmwareView.prepared", context), null);
+  await chooseLocal(localFile(unreleased, "AE64-Pro-v0.14.3.candidate"));
+  assert.match(vm.runInContext("firmwarePage()", context), /not approved/);
   await chooseLocal(localFile(bytes, "wrong.candidate"));
-  assert.match(vm.runInContext("firmwarePage()", context), /differs from the verified v0\.13/);
+  assert.match(vm.runInContext("firmwarePage()", context), /not approved/);
   assert.equal(starts.length, 2);
   const candidates = [
     { file: process.env.AE64_TEST_CANDIDATE ||
@@ -144,6 +155,20 @@ async function main() {
   }
   const gamepad = vm.runInContext("gamepadPage()", context);
   assert.ok(gamepad.includes("Hardware Solution") && gamepad.includes("Software Solution") && gamepad.includes("https://github.com/z750sasr/he-kb-analog-mapper"));
+  context.state.page = "diagnostics";
+  let storageResult = { schema: 1, available: false }, storageReads = 0;
+  context.AE64GamepadProtocol = { readStorageStatus: async (connection) => {
+    assert.equal(connection, context.state.transport);storageReads++;return storageResult;
+  } };
+  await vm.runInContext("readStorageStatus()", context);
+  assert.equal(storageReads, 0, "Factory device does not receive custom storage requests.");
+  context.state.hardware.info.customFirmware = "0.14.3.0";
+  await vm.runInContext("readStorageStatus()", context);
+  assert.equal(storageReads, 1);
+  assert.match(node("#storageStatus").textContent, /Transactional storage is disabled/);
+  storageResult = null;
+  await vm.runInContext("readStorageStatus()", context);
+  assert.match(node("#storageStatus").textContent, /does not report transactional storage status/);
   console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut and subpath URLs. No hardware accessed.");
 }
 main().catch((e) => { console.error(e);process.exitCode = 1; });

@@ -22,7 +22,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 14u
-#define CUSTOM_PATCH 2u /* v0.14.2 */
+#define CUSTOM_PATCH 3u /* v0.14.3 */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -60,8 +60,9 @@ struct board_state {
     uint16_t travel[64], maximum[64];
     uint64_t bound_keys,previous_suppression;
     uint64_t last_keyboard_policy,keyboard_rearm;
-    uint64_t held_keys,socd_pressed;
+    uint64_t held_keys,socd_pressed,socd_output,native_socd;
     uint16_t held_action[64];
+    uint8_t socd_partner[64],native_socd_release_owner;
     struct stock_interface interface;
     struct stock_endpoint endpoint_in,endpoint_out;
     uint8_t configuration[CONFIG_LENGTH], other[CONFIG_LENGTH];
@@ -113,6 +114,8 @@ static void gp_load_current(void);
 static void mapping_changed(void);
 static void keyboard_policy_update(void);
 static void keyboard_reconcile_request(void);
+static uintptr_t key_record(unsigned key);
+static void native_socd_cancel(uint64_t owners);
 static bool install(void *,const struct gp_physical_config *,uint8_t,const uint8_t[GP_WIRE_BYTES]);
 static uint64_t keyboard_suppression(void);
 static void capture_keyboard_rearm(void);
@@ -283,11 +286,17 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d && q[1]!=0x2e)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+    if(q[1]==0x2e) {
+        /* Schema 1, no device storage backend. All transaction statistics
+         * are unavailable while physical flash ownership is unverified. */
+        r[9]=2;p[1]=0;
+        irq_unlock(saved);return true;
+    }
     if(q[1]==0x2d) {
         /* Separate current evaluated fault from history in AGP1 0x2b. */
         bool fault=state.scan_observed&&state.consecutive_invalid_frames;
@@ -382,6 +391,7 @@ void board_rgb_save_shared(void) {
     copy(matrix,active,sizeof(active));
 }
 void board_fn_load_hook(void) {
+    if(state.initialized)native_socd_cancel(state.native_socd);
     stock_fn_load_original();fn_load_current();main_rgb_load_current();
     /* A profile switch while Fn is held must still release its original
      * physical press, even if the newly loaded layer maps that key differently. */
@@ -442,7 +452,7 @@ static void gp_load_current(void) {
     }
     uint32_t saved=irq_lock();
     config_upload.owner=CONFIG_NONE;
-    const uint64_t previous_owners=state.held_keys|state.socd_pressed;
+    const uint64_t previous_owners=state.held_keys|state.socd_pressed|state.native_socd;
     if(state.initialized&&profile!=state.profile&&previous_owners) {
         const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
         const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,previous_owners);
@@ -451,7 +461,7 @@ static void gp_load_current(void) {
             store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
         }
         state.held_keys=0;
-        state.socd_pressed=0;
+        state.socd_pressed=0;state.socd_output=0;state.native_socd=0;
     }
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
     gp_vendor_publish(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
@@ -557,28 +567,155 @@ void board_advanced_key_hook(uintptr_t address,uintptr_t settings,uint32_t owner
 }
 static bool keyboard_action(uint32_t action);
 
+static void socd_set_output(uint8_t key,bool pressed) {
+    const uint64_t bit=UINT64_C(1)<<key;
+    if(pressed==(bool)((state.socd_output&bit)!=0))return;
+    const uint8_t previous=state.key_context;
+    state.key_context=key;
+    if(pressed) {
+        stock_key_press_action(state.held_action[key],key+1u);
+        state.socd_output|=bit;
+    } else {
+        stock_key_release_action(state.held_action[key],key+1u);
+        state.socd_output&=~bit;
+    }
+    state.key_context=previous;
+}
+
+static bool socd_pair_live(uint8_t key,uint8_t partner) {
+    return (state.socd_pressed&(UINT64_C(1)<<partner))&&state.socd_partner[partner]==key;
+}
+
+static void socd_end(uint8_t key,uint64_t blocked) {
+    const uint64_t bit=UINT64_C(1)<<key;
+    const bool was_output=(state.socd_output&bit)!=0;
+    state.socd_pressed&=~bit;
+    socd_set_output(key,false);
+    const uint8_t partner=state.socd_partner[key];
+    if(was_output&&socd_pair_live(key,partner)&&!(blocked&(UINT64_C(1)<<partner))&&
+       (load8(key_record(partner)+STOCK_RECORD_LATCH)&1u))socd_set_output(partner,true);
+}
+
+static void socd_reconcile_suppression(uint64_t blocked) {
+    const uint64_t removed=state.socd_pressed&blocked;
+    if(!removed)return;
+    for(uint8_t key=0;key<64;key++)if(removed&(UINT64_C(1)<<key))socd_end(key,blocked);
+}
+
+void board_native_socd_release(uint32_t action,uint32_t owner) {
+    const uint8_t previous=state.key_context;
+    if(state.native_socd_release_owner) {
+        const uint8_t key=state.native_socd_release_owner-1u;
+        if((state.held_keys|state.socd_pressed)&(UINT64_C(1)<<key))return;
+        state.key_context=key;
+    }
+    stock_key_release_action(action,owner);
+    state.key_context=previous;
+}
+
+static void socd_delegate(uintptr_t address,uintptr_t settings,uint32_t owner,uint8_t key,
+                          uint8_t event,uint8_t strategy,uint64_t blocked) {
+    const uint64_t bit=UINT64_C(1)<<key;
+    if((blocked&bit)&&event!=11u)return;
+    const unsigned row=load8(settings+STOCK_SOCD_PARTNER_ROW);
+    const unsigned col=load8(settings+STOCK_SOCD_PARTNER_COLUMN);
+    const uint8_t other_key=row<6u&&col<21u?record_key(record(row,col)):GP_NONE;
+    const uint8_t previous=state.key_context, previous_target=state.native_socd_release_owner;
+    state.key_context=key;
+    state.native_socd_release_owner=0;
+    if(other_key<64&&other_key!=key) {
+        if(event==1u&&strategy<2u)state.native_socd_release_owner=other_key+1u;
+        if((event==1u||event==2u)&&keyboard_action(load16(settings+STOCK_SOCD_ACTION))) {
+            state.socd_partner[key]=other_key;
+            state.native_socd|=bit;
+        }
+    }
+    if(event==11u)state.native_socd&=~bit;
+    stock_socd_action(address,settings,owner);
+    state.native_socd_release_owner=previous_target;
+    state.key_context=previous;
+}
+
+static void native_socd_cancel(uint64_t owners) {
+    if(!owners)return;
+    uint32_t saved=irq_lock();
+    state.native_socd&=~owners;
+    for(unsigned key=0;key<64;key++) {
+        const uint64_t bit=UINT64_C(1)<<key;
+        if((owners&bit)&&(load8(key_record(key)+STOCK_RECORD_LATCH)&1u))state.keyboard_rearm|=bit;
+    }
+    const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
+    const uint32_t kept=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,owners);
+    if(kept!=count) {
+        store32(STOCK_KEYBOARD_LEDGER_COUNT,kept);
+        store8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+        keyboard_reconcile_request();
+    }
+    irq_unlock(saved);
+}
+
+uintptr_t board_advanced_config_copy(uintptr_t destination,uintptr_t source,uint32_t length) {
+    /* The accepted 06:02 writer has just set the type byte and is replacing
+     * its 16-byte advanced payload. Native SOCD uses that mutable payload.
+     * End the affected delegated lifetimes before it changes. */
+    if(state.native_socd&&length==16u&&destination>=STOCK_ADVANCED_BASE+STOCK_SOCD_PARTNER_ROW) {
+        const uintptr_t offset=destination-(STOCK_ADVANCED_BASE+STOCK_SOCD_PARTNER_ROW);
+        const unsigned row=offset/STOCK_ADVANCED_ROW_STRIDE;
+        const unsigned column_offset=offset%STOCK_ADVANCED_ROW_STRIDE;
+        const unsigned col=column_offset/STOCK_ADVANCED_COLUMN_STRIDE;
+        if(row<6u&&col<21u&&column_offset%STOCK_ADVANCED_COLUMN_STRIDE==0u) {
+            const uintptr_t settings=destination-STOCK_SOCD_PARTNER_ROW;
+            if(load8(settings+STOCK_ADVANCED_TYPE)==STOCK_ADVANCED_SOCD) {
+                unsigned i=0;
+                while(i<length&&load8(destination+i)==load8(source+i))i++;
+                if(i==length)return stock_advanced_config_copy_original(destination,source,length);
+            }
+            const uint8_t target=record_key(record(row,col));
+            uint64_t affected=0;
+            for(uint8_t key=0;key<64;key++) {
+                const uint64_t bit=UINT64_C(1)<<key;
+                if((state.native_socd&bit)&&(key==target||state.socd_partner[key]==target))
+                    affected|=bit;
+            }
+            native_socd_cancel(affected);
+        }
+    }
+    return stock_advanced_config_copy_original(destination,source,length);
+}
+
 void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
-    if(!state.initialized||load8(settings+STOCK_SOCD_STRATEGY)!=0) {
+    if(!state.initialized) {
         stock_socd_action(address,settings,owner);
         return;
     }
-    const uint8_t event=load8(address+9);
-    if(event!=1u&&event!=11u)return;
     const uint8_t key=record_key(address);
+    if(key>=64)return;
+    const uint8_t event=load8(address+9);
+    const uint64_t self=UINT64_C(1)<<key,blocked=keyboard_suppression();
+    if(state.socd_pressed&self) {
+        if(event==11u)socd_end(key,blocked);
+        return;
+    }
+    const uint8_t strategy=load8(settings+STOCK_SOCD_STRATEGY);
+    if(strategy!=0) {
+        socd_delegate(address,settings,owner,key,event,strategy,blocked);
+        return;
+    }
+    if(event!=1u&&event!=2u&&event!=11u)return;
     const unsigned row=load8(settings+STOCK_SOCD_PARTNER_ROW);
     const unsigned col=load8(settings+STOCK_SOCD_PARTNER_COLUMN);
-    if(key>=64||row<1u||row>=6u||col>=21u)return;
-    const uintptr_t other_record=record(row,col);
-    const uint8_t other_key=record_key(other_record);
+    if(row<1u||row>=6u||col>=21u)return;
+    const uint8_t other_key=record_key(record(row,col));
     if(other_key>=64||other_key==key)return;
     const uintptr_t other_settings=STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+
                                    col*STOCK_ADVANCED_COLUMN_STRIDE;
-    const uint32_t action=load16(settings+STOCK_SOCD_ACTION);
-    const uint32_t other_action=load16(settings+STOCK_SOCD_PARTNER_ACTION);
+    const uint16_t action=load16(settings+STOCK_SOCD_ACTION);
+    const uint16_t other_action=load16(settings+STOCK_SOCD_PARTNER_ACTION);
     if(!keyboard_action(action)||!keyboard_action(other_action)) {
-        stock_socd_action(address,settings,owner);
+        socd_delegate(address,settings,owner,key,event,strategy,blocked);
         return;
     }
+    if(event!=1u||(blocked&self))return;
     const unsigned other_row=load8(other_settings+STOCK_SOCD_PARTNER_ROW);
     const unsigned other_col=load8(other_settings+STOCK_SOCD_PARTNER_COLUMN);
     if(load8(other_settings+STOCK_ADVANCED_TYPE)!=STOCK_ADVANCED_SOCD||
@@ -586,33 +723,14 @@ void board_socd_hook(uintptr_t address,uintptr_t settings,uint32_t owner) {
        record(other_row,other_col)!=address||load16(other_settings+STOCK_SOCD_ACTION)!=other_action||
        load16(other_settings+STOCK_SOCD_PARTNER_ACTION)!=action)return;
 
-    const uint64_t blocked=keyboard_suppression();
-    const uint64_t self=UINT64_C(1)<<key,partner=UINT64_C(1)<<other_key;
-    const unsigned other_owner=(row+1u)*(col+1u);
-    const uint8_t previous=state.key_context;
-    if(event==1u&&!(blocked&self)) {
-        state.socd_pressed|=self;
-        /* Both ledger changes happen before the native composer runs. Use
-         * the partner's actual physical context even for colliding tokens. */
-        if(state.socd_pressed&partner) {
-            state.key_context=other_key;
-            stock_key_release_action(other_action,other_owner);
-        }
-        state.key_context=key;
-        stock_key_press_action(action,owner);
-    } else if(event==11u&&(state.socd_pressed&self)) {
-        state.socd_pressed&=~self;
-        state.key_context=key;
-        stock_key_release_action(action,owner);
-        /* Check the native logical latch and a press in this SOCD mode.
-         * A held Fn action or a controller-only key cannot reappear here. */
-        if((state.socd_pressed&partner)&&!(blocked&partner)&&
-           (load8(other_record+STOCK_RECORD_LATCH)&1u)) {
-            state.key_context=other_key;
-            stock_key_press_action(other_action,other_owner);
-        }
-    }
-    state.key_context=previous;
+    /* Existing lifetimes keep their original action and partner. A newly
+     * configured pair resolves only for new edges and cannot steal an old
+     * partner from a different, still-held pair. */
+    state.held_action[key]=action;
+    state.socd_partner[key]=other_key;
+    state.socd_pressed|=self;
+    if(socd_pair_live(key,other_key))socd_set_output(other_key,false);
+    socd_set_output(key,true);
 }
 
 static bool keyboard_action(uint32_t action) {
@@ -639,7 +757,7 @@ void board_key_press_action(uint32_t action,uint32_t owner) {
 
 bool board_key_has_lock(void) {
     const uint8_t key=state.key_context;
-    return state.initialized&&key<64&&(state.held_keys&(UINT64_C(1)<<key));
+    return state.initialized&&key<64&&((state.held_keys|state.socd_pressed)&(UINT64_C(1)<<key));
 }
 
 bool board_key_release_action(uintptr_t address,uint32_t owner) {
@@ -656,7 +774,8 @@ void board_keyboard_reset_hook(void) {
     /* This native routine clears both full ledgers on lifecycle/emergency
      * paths. Keep software action ownership in the same lifetime. */
     state.held_keys=0;
-    state.socd_pressed=0;
+    state.socd_pressed=0;state.socd_output=0;state.native_socd=0;
+    state.native_socd_release_owner=0;
     stock_keyboard_reset_original();
 }
 
@@ -665,9 +784,9 @@ void board_fn_release_cleanup(void) {
      * ledger entries. Keep those entries and leave report caches and queues
      * to the stock composer and USB scheduler. */
     uint32_t saved=irq_lock();
-    const uint64_t allowed=~keyboard_suppression();
-    state.held_keys&=allowed;
-    state.socd_pressed&=allowed;
+    const uint64_t blocked=keyboard_suppression();
+    state.held_keys&=~blocked;
+    socd_reconcile_suppression(blocked);
     const uint64_t held=state.held_keys|state.socd_pressed;
     volatile uint8_t *ledger=RAM(STOCK_KEYBOARD_LEDGER);
     const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
@@ -725,17 +844,8 @@ uint32_t board_key_action(uintptr_t address,uint32_t action) {
     const uint8_t event=load8(address+9);
     if((state.held_keys&bit)&&(!(blocked&bit)||event==11u))return state.held_action[key];
     if(state.socd_pressed&bit) {
-        /* Fn uses the generic lookup instead of Main's advanced table.
-         * End an existing SOCD action through its original handler without
-         * treating the current layer mapping as a second action. */
-        if(event==11u) {
-            const unsigned offset=(unsigned)(address-RECORD_BASE);
-            const unsigned row=offset/STOCK_RECORD_ROW_STRIDE;
-            const unsigned col=(offset%STOCK_RECORD_ROW_STRIDE)/STOCK_RECORD_COLUMN_STRIDE;
-            const uintptr_t settings=STOCK_ADVANCED_BASE+row*STOCK_ADVANCED_ROW_STRIDE+
-                                     col*STOCK_ADVANCED_COLUMN_STRIDE;
-            board_socd_hook(address,settings,(row+1u)*(col+1u));
-        }
+        /* A new layer or advanced setting cannot reinterpret a held key. */
+        if(event==11u)socd_end(key,blocked);
         return 0;
     }
     /* Leave scanner history intact, but do not dispatch a controller-only
@@ -854,7 +964,8 @@ static void keyboard_policy_update(void) {
      * once, regardless of its current layer/usage/event byte. */
     uint32_t saved=irq_lock();
     state.held_keys&=~added;
-    state.socd_pressed&=~added;
+    state.native_socd&=~added;
+    socd_reconcile_suppression(blocked);
     uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
     uint32_t remaining=keyboard_policy_compact(RAM(STOCK_KEYBOARD_LEDGER),count,added);
     if(remaining!=count) {

@@ -49,10 +49,12 @@ bool gp_storage_read(const uint8_t *image,uint8_t profile,uint8_t wire[GP_WIRE_B
 bool gp_storage_matches(const uint8_t *image,uint8_t profile,const uint8_t wire[GP_WIRE_BYTES]) {
     return record_integrity(image,profile)&&same(image+GP_STORAGE_HEADER,wire,GP_WIRE_BYTES);
 }
-bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool usb_enabled,uint32_t revision,
-                       gp_storage_program_fn program,const uint8_t *mapped) {
-    uintptr_t address=gp_storage_address(profile);
-    if(!address||!program||!mapped||!wire_valid(wire,revision))return false;
+/* Isolate the aligned program buffers from the semantic decoder's stack. */
+static __attribute__((noinline)) bool program_record(uintptr_t address,uint8_t profile,
+                                                      const uint8_t wire[GP_WIRE_BYTES],
+                                                      bool usb_enabled,uint32_t revision,
+                                                      gp_storage_program_fn program,
+                                                      const uint8_t *mapped) {
     _Alignas(4) uint8_t header[GP_STORAGE_HEADER]={ 'G','P','R','2',2,0,0,0,GP_WIRE_BYTES&255u,GP_WIRE_BYTES>>8,0,0 };
     _Alignas(4) uint8_t payload[GP_WIRE_BYTES];
     copy(payload,wire,GP_WIRE_BYTES);header[5]=profile;header[6]=usb_enabled?1u:0u;
@@ -60,7 +62,16 @@ bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool us
     program(address+GP_STORAGE_HEADER,GP_WIRE_BYTES,payload);
     if(!same(mapped+GP_STORAGE_HEADER,payload,GP_WIRE_BYTES))return false;
     program(address,GP_STORAGE_HEADER,header);
-    return same(mapped,header,GP_STORAGE_HEADER)&&valid(mapped,profile);
+    /* Verify both parts again. The header program may have disturbed the
+     * mapped payload. Exact equality to the validated record also proves
+     * its header fields and CRC without decoding the mapping again. */
+    return same(mapped,header,GP_STORAGE_HEADER)&&same(mapped+GP_STORAGE_HEADER,payload,GP_WIRE_BYTES);
+}
+bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool usb_enabled,uint32_t revision,
+                       gp_storage_program_fn program,const uint8_t *mapped) {
+    uintptr_t address=gp_storage_address(profile);
+    if(!address||!program||!mapped||!wire_valid(wire,revision))return false;
+    return program_record(address,profile,wire,usb_enabled,revision,program,mapped);
 }
 uintptr_t gp_usb_storage_address(uint8_t profile) {
     return profile<GP_STORAGE_PROFILES?stock_keymap_address(profile)+GP_USB_STORAGE_OFFSET:0;

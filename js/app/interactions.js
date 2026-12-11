@@ -5,6 +5,26 @@
  * with the other application files; keep the order in index.html intact.
  * Stages form edits and binds controls created by the active page renderer.
  */
+async function readStorageStatus() {
+  const connection = state.transport, status = document.querySelector("#storageStatus");
+  const button = document.querySelector("#readStorageStatus");
+  if (state.page !== "diagnostics" || !status || !button || button.disabled || !connection?.connected ||
+      !state.hardware.info?.customFirmware || toolOperationBusy()) return;
+  button.disabled = true;
+  status.hidden = false;
+  status.textContent = "Reading transactional storage status…";
+  const isCurrent = () => state.page === "diagnostics" && state.transport === connection && document.querySelector("#storageStatus") === status;
+  try {
+    const result = await window.AE64GamepadProtocol.readStorageStatus(connection);
+    if (isCurrent()) status.textContent = result
+      ? "Transactional storage is disabled. This keyboard uses its existing profile storage."
+      : "This firmware does not report transactional storage status.";
+  } catch (error) {
+    if (isCurrent()) status.textContent = `Storage status unavailable. ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
 function stagePerformance(field, value) {
   stagePerformanceFields({ [field]: value });
 }
@@ -969,6 +989,7 @@ function bindPage() {
   }
   if (state.page === "diagnostics") {
     bindFlashInventory();
+    document.querySelector("#readStorageStatus")?.addEventListener("click", readStorageStatus);
     document
       .querySelector("#readLayoutStyle")
       ?.addEventListener("click", readLayoutStyle);

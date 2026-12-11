@@ -13,7 +13,8 @@ enum ae64_tx_result {
     AE64_TX_TOO_LARGE,
     AE64_TX_IO,
     AE64_TX_VERIFY,
-    AE64_TX_AMBIGUOUS
+    AE64_TX_AMBIGUOUS,
+    AE64_TX_UNCERTAIN
 };
 
 /* Domains 0 and 1 must be independently erasable and must never alias.
@@ -24,7 +25,7 @@ enum ae64_tx_result {
  * complete. Erase or programming in one domain must leave the other domain
  * byte-for-byte intact, including during power loss. The caller owns the
  * physical address mapping.
- * v0.13.b provides no device backend for this interface. */
+ * The firmware build provides no device backend for this interface. */
 struct ae64_tx_store {
     void *context;
     size_t domain_bytes;
@@ -35,9 +36,10 @@ struct ae64_tx_store {
 };
 
 /* The payload is the caller's complete indivisible record. Supply immutable
- * input outside the two flash domains while saving. A failed commit can leave
- * the old or the new record recoverable. Recover before retrying after an I/O
- * error if the caller needs to know which generation survived. */
+ * input outside the two flash domains while saving. An exact committed match
+ * returns OK without changing either domain or advancing the generation.
+ * UNCERTAIN means the commit marker was attempted, but its final state could
+ * not be read back. Recover before acknowledging a generation to the caller. */
 enum ae64_tx_result ae64_tx_save(const struct ae64_tx_store *store,
                                  const uint8_t *payload, size_t length);
 

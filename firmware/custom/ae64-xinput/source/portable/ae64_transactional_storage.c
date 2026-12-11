@@ -147,6 +147,19 @@ enum ae64_tx_result ae64_tx_save(const struct ae64_tx_store *store,
     const size_t marker=store->domain_bytes-unit;
     uint8_t block[TX_MAX_PROGRAM_BYTES], header[TX_HEADER_BYTES];
 
+    if (result==AE64_TX_OK && previous.length==length) {
+        /* Match bytes after validating the committed record. A CRC match
+         * by itself cannot establish that an ambiguous retry is identical. */
+        const size_t start=header_span(unit);
+        size_t i=0;
+        for (;i<length;) {
+            const size_t chunk=length-i>sizeof(block)?sizeof(block):length-i;
+            if (!store->read(store->context,active,start+i,block,chunk)) return AE64_TX_IO;
+            if (memcmp(block,payload+i,chunk)) break;
+            i+=chunk;
+        }
+        if (i==length) return AE64_TX_OK;
+    }
     if (!store->erase(store->context,target)) return AE64_TX_IO;
     /* Verify the marker was erased before staging any replacement. This
      * prevents a stale marker from publishing a record in an incompletely
@@ -167,10 +180,10 @@ enum ae64_tx_result ae64_tx_save(const struct ae64_tx_store *store,
     if (result!=AE64_TX_OK) return result;
 
     memset(block,0,unit);
-    if (!store->program(store->context,target,marker,block)) return AE64_TX_IO;
+    if (!store->program(store->context,target,marker,block)) return AE64_TX_UNCERTAIN;
     struct record committed;
     result=read_record(store,target,&committed);
-    if (result!=AE64_TX_OK) return result;
+    if (result!=AE64_TX_OK) return AE64_TX_UNCERTAIN;
     return committed.valid && committed.generation==generation && committed.length==length
         ? AE64_TX_OK : AE64_TX_VERIFY;
 }

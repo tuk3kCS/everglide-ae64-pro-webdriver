@@ -7,6 +7,8 @@ let checks = 0;
 function check(value, message) { checks++; assert.ok(value, message); }
 function equal(a, b, message) { checks++; assert.deepEqual(a, b, message); }
 const root = path.resolve(__dirname, "../.."), catalog = JSON.parse(fs.readFileSync(path.join(root, "firmware/catalog.json"), "utf8"));
+const stockRelease = catalog.firmwares.find((entry) => entry.kind === "stock");
+const readImage = (entry) => fs.readFileSync(path.join(root, "firmware", entry.file));
 function fixtureImage(size = F.HEADER + 117) {
   const bytes = new Uint8Array(size), header = new DataView(bytes.buffer);
   bytes.fill(0xa5, F.HEADER);
@@ -50,7 +52,7 @@ class Keyboard {
 }
 async function open(k) { const t = new AE64HidTransport(k); await t.open(); return t; }
 async function updater(k, options = {}) {
-  const events = [], t = await open(k), prepared = await F.prepare(fixtureImage(), { name: "Test image", appVersion: "0.1.0.0" });
+  const events = [], t = await open(k), prepared = await F.prepare(readImage(stockRelease), stockRelease);
   const update = new F.Updater({ delay: async () => {}, progress: (e) => events.push(e), reconnect: async () => ({ transport: await open(k), explicit: false }), ...options });
   return { update, t, prepared, events };
 }
@@ -67,23 +69,23 @@ async function main() {
   const wrong = fixtureImage();new DataView(wrong.buffer).setUint32(4, 0x12345678, true);assert.throws(() => F.inspect(wrong), /different keyboard/);checks++;
   assert.throws(() => F.inspect(new Uint8Array(4096)), /size/);checks++;
   assert.throws(() => F.packet(2, 0, new Uint8Array(57)), /chunk/);checks++;
-  await assert.rejects(F.prepare(fixtureImage(), { sha256: "0".repeat(64) }), /hash/);checks++;
+  await assert.rejects(F.prepare(readImage(stockRelease), { sha256: "0".repeat(64) }), /hash/);checks++;
   const substitute = new Uint8Array(146856), substituteHeader = new DataView(substitute.buffer);
   substitute.set(fixtureImage());
   substitute.set([65, 69, 54, 52, 1, 0, 13, 0, 0], 4096);
   substituteHeader.setUint32(12, substitute.length - 4096, true);
   substituteHeader.setUint32(16, F.crc32(substitute.subarray(4096)), true);
-  assert.throws(() => F.inspect(substitute), /development image/);checks++;
-  await assert.rejects(F.prepareTest(substitute, "replacement.candidate"), /differs from the verified v0\.13/);checks++;
+  assert.throws(() => F.inspect(substitute), /not approved/);checks++;
+  await assert.rejects(F.prepareTest(substitute, "replacement.candidate"), /not approved/);checks++;
   const startupRevision = substitute.slice();
   startupRevision[4096 + 7] = 1;
   new DataView(startupRevision.buffer).setUint32(16, F.crc32(startupRevision.subarray(4096)), true);
-  await assert.rejects(F.prepare(startupRevision, { file: "renamed.bin" }), /development image/);checks++;
-  await assert.rejects(F.prepareTest(startupRevision, "startup.candidate"), /differs from the verified v0\.13/);checks++;
+  await assert.rejects(F.prepare(startupRevision, { file: "renamed.bin" }), /not approved/);checks++;
+  await assert.rejects(F.prepareTest(startupRevision, "startup.candidate"), /not approved/);checks++;
   const unapproved = new Keyboard(), rejected = await updater(unapproved);
   rejected.prepared.bytes = substitute;
   rejected.prepared.entry.kind = "development";
-  await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /differs from the verified v0\.13/);
+  await assert.rejects(rejected.update.run(rejected.prepared, rejected.t), /not approved/);
   equal(unapproved.sent.length, 0);await rejected.t.close();
   const candidates = [
     { file: process.env.AE64_TEST_CANDIDATE ||
@@ -96,12 +98,12 @@ async function main() {
   for (const { file, version } of candidates) {
     if (!fs.existsSync(file)) continue;
     const image = fs.readFileSync(file);
-    assert.throws(() => F.inspect(image), /development image/);checks++;
+    assert.throws(() => F.inspect(image), /not approved/);checks++;
     const modified = Uint8Array.from(image);
     modified[modified.length - 1] ^= 1;
     new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(4096)), true);
-    await assert.rejects(F.prepareTest(modified, path.basename(file)), /differs from the verified v0\.13/);checks++;
-    await assert.rejects(F.prepare(modified, { sha256: F.RELEASED_V013.sha256 }), /development image/);checks++;
+    await assert.rejects(F.prepareTest(modified, path.basename(file)), /not approved/);checks++;
+    await assert.rejects(F.prepare(modified, { sha256: F.RELEASED_V013.sha256 }), /not approved/);checks++;
     const candidate = await F.prepareTest(image, path.basename(file));
     const candidateKeyboard = new Keyboard(), testRun = await updater(candidateKeyboard);
     candidateKeyboard.customVersion = version;
@@ -120,24 +122,42 @@ async function main() {
     equal(changed.sent.length, 0);
     await attempt.t.close();
   }
+  const markerPrefix = Buffer.from("4145363401", "hex");
+  const renamed = Uint8Array.from(readImage(catalog.firmwares.find((entry) => entry.version === "0.14.2")));
+  for (let i = 0; i <= renamed.length - markerPrefix.length; ++i) {
+    if (markerPrefix.every((byte, offset) => renamed[i + offset] === byte)) renamed[i] ^= 1;
+  }
+  new DataView(renamed.buffer).setUint32(16, F.crc32(renamed.subarray(F.HEADER)), true);
+  await assert.rejects(F.prepare(renamed, { file: stockRelease.file, kind: "stock" }), /not approved/);checks++;
+  for (const version of [[0, 14, 3, 0], [255, 0, 0, 0]]) {
+    const future = fixtureImage();
+    future.set([...markerPrefix, ...version], F.HEADER);
+    new DataView(future.buffer).setUint32(16, F.crc32(future.subarray(F.HEADER)), true);
+    await assert.rejects(F.prepare(future), new RegExp(version.join("[.]") + " is not approved"));checks++;
+    await assert.rejects(F.prepareTest(future, "future.candidate"), /not approved/);checks++;
+  }
   // Lease excludes ordinary configuration calls and restores them after release.
   const leaseKeyboard = new Keyboard(), leased = await open(leaseKeyboard), lease = await leased.acquireExclusive();
   await assert.rejects(leased.getDeviceInfo(), /reserved/);checks++;equal(leaseKeyboard.sent.length, 0);
   equal((await F.identity(lease)).boardId, F.BOARD);await lease.release();equal((await leased.getDeviceInfo()).runMode, 0);await leased.close();
   const bankBytes = 256 * 1024, fullBank = fixtureImage(bankBytes), oversized = fixtureImage(bankBytes + 1);
   equal(F.MAX_IMAGE, bankBytes);
-  equal(F.inspect(fullBank).payloadBytes, 252 * 1024);
+  equal(F.inspectContainer(fullBank).payloadBytes, 252 * 1024);
   assert.throws(() => F.inspect(oversized), /size/);checks++;
   assert.throws(() => F.packet(F.COMMAND.WRITE, bankBytes - 8, new Uint8Array(9)), /chunk/);checks++;
   const fullBankKeyboard = new Keyboard(), fullBankRun = await updater(fullBankKeyboard);
   const tooLarge = { ...fullBankRun.prepared, bytes: oversized };
   await assert.rejects(fullBankRun.update.run(tooLarge, fullBankRun.t), /size/);checks++;
   equal(fullBankKeyboard.sent.length, 0);
-  const fullBankPrepared = await F.prepare(fullBank, { name: "Full bank test fixture" });
-  const fullBankResult = await fullBankRun.update.run(fullBankPrepared, fullBankRun.t);
-  equal(fullBankKeyboard.chunks.at(-1).length, 8);
-  equal(Buffer.concat(fullBankKeyboard.chunks), Buffer.from(fullBank));
-  await fullBankResult.transport.close();
+  await assert.rejects(F.prepare(fullBank), /not approved/);checks++;
+  const chunks = [];
+  for (let offset = 0; offset < fullBank.length; offset += F.CHUNK) {
+    const data = fullBank.subarray(offset, offset + F.CHUNK);
+    chunks.push(F.packet(F.COMMAND.WRITE, offset, data).slice(8, 8 + data.length));
+  }
+  equal(chunks.at(-1).length, 8);
+  equal(Buffer.concat(chunks), Buffer.from(fullBank));
+  await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
   equal(releases.map((entry) => entry.version).sort(), ["0.10", "0.12", "0.13", "0.14.2"]);
@@ -154,14 +174,13 @@ async function main() {
           `${release.name} contains its cataloged DeviceInfo marker.`);
     const prepared = await F.prepare(image, release);
     equal(prepared.entry.kind, "custom");
-    if (release === originalRelease) {
-      const modified = Uint8Array.from(image);
-      modified[modified.length - 1] ^= 1;
-      new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(F.HEADER)), true);
-      const forged = { ...prepared, bytes: modified, sha256: crypto.createHash("sha256").update(modified).digest("hex") };
-      await assert.rejects(flash.update.run(forged, flash.t), /development image/);checks++;
-      equal(keyboard.sent.length, 0);
-    }
+    const modified = Uint8Array.from(image);
+    modified[modified.length - 1] ^= 1;
+    new DataView(modified.buffer).setUint32(16, F.crc32(modified.subarray(F.HEADER)), true);
+    const forged = { ...prepared, bytes: modified, sha256: crypto.createHash("sha256").update(modified).digest("hex"), entry: { ...prepared.entry, kind: "stock" } };
+    await assert.rejects(F.prepare(modified, { ...release, sha256: forged.sha256 }), /not approved/);checks++;
+    await assert.rejects(flash.update.run(forged, flash.t), /not approved/);checks++;
+    equal(keyboard.sent.length, 0);
     const result = await flash.update.run(prepared, flash.t);
     equal(result.info.customFirmware, release.customFirmware);
     equal(Buffer.concat(keyboard.chunks), image);
@@ -177,16 +196,14 @@ async function main() {
   equal(success.events.at(-1).percent, 100);check(!success.update.running);await answer.transport.close();
   const markedRelease = catalog.firmwares.find((entry) => entry.version === "0.10");
   equal(markedRelease.customFirmware, "0.10.0.0");
-  const marked = new Keyboard(), markedUpdate = await updater(marked);
-  marked.customVersion = [0, 10, 0, 0];
-  markedUpdate.prepared.entry.customFirmware = markedRelease.customFirmware;
-  const markedResult = await markedUpdate.update.run(markedUpdate.prepared, markedUpdate.t);
-  equal(markedResult.info.customFirmware, "0.10.0.0");await markedResult.transport.close();
+  const markedImage = await F.prepare(readImage(markedRelease), { ...markedRelease, kind: "stock", customFirmware: "" });
+  equal(markedImage.entry.kind, "custom");
+  equal(markedImage.entry.customFirmware, markedRelease.customFirmware);
   const unmarkedUpdate = await updater(new Keyboard());
-  unmarkedUpdate.prepared.entry.customFirmware = markedRelease.customFirmware;
-  await assert.rejects(unmarkedUpdate.update.run(unmarkedUpdate.prepared, unmarkedUpdate.t), /did not confirm custom firmware/);checks++;
+  await assert.rejects(unmarkedUpdate.update.run(markedImage, unmarkedUpdate.t), /did not confirm custom firmware/);checks++;
+  const marked = new Keyboard();marked.customVersion = [0, 10, 0, 0];
   const stockUpdate = await updater(marked);
-  marked.chunks = [];stockUpdate.prepared.entry.kind = "stock";
+  stockUpdate.prepared.entry.kind = "custom";
   await assert.rejects(stockUpdate.update.run(stockUpdate.prepared, stockUpdate.t), /factory image could not be confirmed/);checks++;
   // Full automatic flow with new HID objects in both modes and another AE64.
   const originalApp = new Keyboard(), autoBoot = new Keyboard({ mode: 255 }), autoApp = new Keyboard(), secondKeyboard = new Keyboard({ mode: 255, serial: 2 });
@@ -261,7 +278,8 @@ async function main() {
   const { list } = require("../../scripts/build-firmware-catalog.cjs");
   fs.writeFileSync(path.join(fixture, "AE64-Pro-v0.14-Tung-beo.bin"), "retired image");
   fs.writeFileSync(path.join(fixture, "AE64-Pro-v0.14.1-Tung-beo.bin"), "retired image");
-  equal(list(fixture), [packaged], "The catalog skips private readbacks and retired images.");
+  fs.writeFileSync(path.join(fixture, "AE64-Pro-v0.14.3-Tung-beo.candidate"), "unapproved candidate");
+  equal(list(fixture), [packaged], "The catalog skips private readbacks, retired images and unapproved candidates.");
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });
   console.log(`PASS: ${checks} firmware checks; simulated lifecycle, isolation, failure handling, all ${catalog.firmwares.length} binary streams and deployment. No hardware accessed.`);

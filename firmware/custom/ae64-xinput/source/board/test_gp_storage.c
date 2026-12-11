@@ -6,6 +6,7 @@
 #include <string.h>
 
 static unsigned checks,calls,fail_call,partial_call,active_profile;
+static bool corrupt_payload_on_header;
 static _Alignas(4) uint8_t flash[GP_STORAGE_PROFILES][0x2000],neighbors[GP_STORAGE_PROFILES][0x2000];
 static uintptr_t expected;
 #define CHECK(x) do { checks++;if(!(x)){fprintf(stderr,"FAIL gp storage:%d: %s\n",__LINE__,#x);exit(1);} }while(0)
@@ -18,6 +19,7 @@ static void program(uintptr_t address,uint32_t length,const uint8_t *data) {
     if(calls==fail_call)return;
     if(calls==partial_call)length/=2;
     for(unsigned i=0;i<length;i++)image()[address-expected+i]&=data[i];
+    if(calls==2&&corrupt_payload_on_header)image()[GP_STORAGE_HEADER]&=(uint8_t)~1u;
 }
 static void erase_fixture(unsigned profile) {
     active_profile=profile;expected=UINT32_C(0x800b3c00)+(uintptr_t)profile*0x4000u;
@@ -25,6 +27,7 @@ static void erase_fixture(unsigned profile) {
     for(unsigned p=0;p<GP_STORAGE_PROFILES;p++)memset(flash[p]+0x1700,0x33,0x480);
     memset(image(),0xff,GP_STORAGE_BYTES);memcpy(neighbors,flash,sizeof(flash));
     calls=fail_call=partial_call=0;
+    corrupt_payload_on_header=false;
 }
 static void unchanged_neighbors(void) {
     for(unsigned p=0;p<GP_STORAGE_PROFILES;p++)for(unsigned i=0;i<0x2000;i++)
@@ -116,11 +119,17 @@ int main(void) {
     CHECK(!gp_storage_append(0,NULL,true,1,program,image()));CHECK(calls==0);
     CHECK(!gp_storage_append(0,wire,true,1,NULL,image()));CHECK(calls==0);
     CHECK(!gp_storage_append(0,wire,true,1,program,NULL));CHECK(calls==0);
+    /* Passing the first readback does not cover damage during the header write. */
+    corrupt_payload_on_header=true;
+    CHECK(!gp_storage_append(0,wire,true,1,program,image()));CHECK(calls==2);
+    CHECK(!gp_storage_read(image(),0,restored,&enabled,&revision));
+    unchanged_neighbors();
+    erase_fixture(0);
     wire[4]=1;CHECK(!gp_storage_append(0,wire,true,1,program,image()));CHECK(calls==0);
     CHECK(!gp_storage_read(NULL,0,restored,&enabled,&revision));
     CHECK(!gp_storage_read(image(),0,NULL,&enabled,&revision));
     CHECK(!gp_storage_read(image(),0,restored,NULL,&revision));
     CHECK(!gp_storage_read(image(),0,restored,&enabled,NULL));
-    printf("PASS: %u persistent gamepad checks; all 4 profiles, enabled/disabled, every trailer bit, valid-CRC malformed fields, partial/failed programs, alignment and native/Fn/neighbor preservation.\n",checks);
+    printf("PASS: %u persistent gamepad checks; all 4 profiles, enabled/disabled, every trailer bit, valid-CRC malformed fields, partial/failed programs, alignment, post-header payload damage and native/Fn/neighbor preservation.\n",checks);
     return 0;
 }

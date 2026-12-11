@@ -127,6 +127,8 @@ def main():
     hook(0x58dc,'efe0dfe9','board_key_press_action')
     hook(0x59ba,'930a8004','board_key_release_trampoline')
     hook(0x5aa2,'efe07fe9','board_fn_release_trampoline')
+    hook(0x4f1e,'eff0df95','board_native_socd_release')
+    hook(0xc8ac,'ef70efbc','board_advanced_config_copy')
     hook(0x4938,'eff26fad','board_keyboard_reset_hook',0)
     hook(0x5b16,'eff04fba','board_socd_hook')
     if payload[0x5aa6:0x5ab0]!=bytes.fromhex('0545efe0dfadeff08fe5'):
@@ -161,8 +163,8 @@ def main():
     if max(frames.values())>MAX_DIRECT_FRAME:raise ValueError('Direct stack frame budget exceeded')
     if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-v0.14.2-Tung-beo.bin';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.2.0','release_name':'v0.14.2-Tung-beo','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    binary=out/'AE64-Pro-v0.14.3-Tung-beo-hardening.candidate';binary.write_bytes(header+payload)
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':'0.14.3.0','release_name':'v0.14.3-Tung-beo','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]

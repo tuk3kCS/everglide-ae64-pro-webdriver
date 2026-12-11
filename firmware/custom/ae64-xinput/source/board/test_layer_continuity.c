@@ -715,6 +715,187 @@ static void socd_fn_policy_and_reset(bool boot) {
     key_edge(W_KEY,false);
 }
 
+static void replace_socd_payload(unsigned key_id,uint8_t strategy,uint16_t action,bool remove) {
+    const uintptr_t settings=socd_settings(key_id);
+    const unsigned destination=(unsigned)settings+STOCK_SOCD_PARTNER_ROW;
+    const unsigned request=STOCK_VENDOR_REQUEST+5;
+    memcpy(ram+request,ram+destination,16);
+    ram[request+STOCK_SOCD_STRATEGY-STOCK_SOCD_PARTNER_ROW]=strategy;
+    p16(request+STOCK_SOCD_ACTION-STOCK_SOCD_PARTNER_ROW,action);
+    if(remove)ram[settings+STOCK_ADVANCED_TYPE]=0;
+    CHECK(board_advanced_config_copy(destination,request,16)==destination);
+}
+
+static void socd_configuration_edits(bool boot) {
+    setup_socd_fn(boot,GP_OFF,true);
+    press_w();
+    replace_socd_payload(W_KEY,0,B_USAGE,false);
+    CHECK(host_has(W_USAGE)&&!host_has(B_USAGE));
+    release_w();
+    p16(socd_settings(S_KEY)+STOCK_SOCD_PARTNER_ACTION,B_USAGE);
+    key_edge(W_KEY,true);
+    CHECK(host_has(B_USAGE)&&!host_has(W_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(!host_has(B_USAGE));
+
+    for(unsigned release_loser_first=0;release_loser_first<2;release_loser_first++) {
+        setup_socd_fn(boot,GP_OFF,true);
+        key_edge(W_KEY,true);
+        key_edge(S_KEY,true);
+        replace_socd_payload(W_KEY,1,B_USAGE,false);
+        replace_socd_payload(S_KEY,0,C_USAGE,true);
+        key_edge(FN2_KEY,true);
+        if(release_loser_first)key_edge(W_KEY,false);
+        key_edge(S_KEY,false);
+        CHECK(!host_has(S_USAGE)&&!host_has(C_USAGE));
+        CHECK(host_has(W_USAGE)==!release_loser_first);
+        key_edge(FN2_KEY,false);
+        if(!release_loser_first)key_edge(W_KEY,false);
+        CHECK(ledger_count()==0&&!host_has(B_USAGE));
+    }
+
+    setup_socd_fn(boot,GP_OFF,true);
+    key_edge(W_KEY,true);
+    write_socd_member(W_KEY,AUX_KEY,B_USAGE,C_USAGE);
+    write_socd_member(AUX_KEY,W_KEY,C_USAGE,B_USAGE);
+    key_edge(AUX_KEY,true);
+    CHECK(host_has(W_USAGE)&&host_has(C_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(!host_has(W_USAGE)&&host_has(C_USAGE));
+    key_edge(W_KEY,true);
+    CHECK(host_has(B_USAGE)&&!host_has(C_USAGE));
+    key_edge(W_KEY,false);
+    CHECK(!host_has(B_USAGE)&&host_has(C_USAGE));
+    key_edge(AUX_KEY,false);
+    CHECK(ledger_count()==0);
+}
+
+static void enable_selective_suppression(bool block_w,bool block_s) {
+    wasd_wire[16+4*8]=block_s?S_KEY:GP_NONE;
+    wasd_wire[16+5*8]=block_w?W_KEY:GP_NONE;
+    set_mode(GP_CONTROLLER_ONLY);
+    queue_report();
+}
+
+static void socd_policy_handoff(bool boot) {
+    setup_socd_fn(boot,GP_MIXED,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    enable_selective_suppression(false,true);
+    CHECK(host_has(W_USAGE)&&!host_has(S_USAGE)&&ledger_count()==1);
+    set_mode(GP_MIXED);
+    edge_at_depth(S_KEY,KEY_EVENT_HELD,true,2500);
+    CHECK(host_has(W_USAGE)&&!host_has(S_USAGE));
+    key_edge(S_KEY,false);
+    key_edge(S_KEY,true);
+    CHECK(!host_has(W_USAGE)&&host_has(S_USAGE));
+    key_edge(S_KEY,false);
+    release_w();
+
+    setup_socd_fn(boot,GP_MIXED,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    enable_selective_suppression(true,true);
+    CHECK(!host_has(W_USAGE)&&!host_has(S_USAGE));
+    set_mode(GP_MIXED);
+    key_edge(S_KEY,false);
+    key_edge(W_KEY,false);
+    CHECK(ledger_count()==0);
+
+    setup_socd_fn(boot,GP_MIXED,true);
+    key_edge(W_KEY,true);
+    key_edge(S_KEY,true);
+    key(W_KEY,2600,false);
+    enable_selective_suppression(false,true);
+    CHECK(!host_has(W_USAGE)&&!host_has(S_USAGE));
+    edge_at_depth(W_KEY,KEY_EVENT_UP,false,2600);
+    key_edge(S_KEY,false);
+    CHECK(ledger_count()==0);
+}
+
+static void storage_availability(void) {
+    fixture();
+    uint8_t *request=ram+STOCK_VENDOR_REQUEST;
+    memset(request,0,64);
+    request[0]=0x10;request[1]=0x2e;request[2]=1;memcpy(request+4,"AGP1",4);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==2&&last_reply[10]==1&&last_reply[11]==0);
+    request[8]=1;
+    board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_FORMAT&&last_reply[9]==0);
+}
+
+/* Factory 0x80025EBA strategy decisions and the actual shared release hook. */
+static void stock_socd_semantics(uintptr_t address,uintptr_t settings,uint32_t owner) {
+    const unsigned row=ram[settings+STOCK_SOCD_PARTNER_ROW];
+    const unsigned col=ram[settings+STOCK_SOCD_PARTNER_COLUMN];
+    CHECK(row<6&&col<21);
+    const uintptr_t peer=RECORD_BASE+row*STOCK_RECORD_ROW_STRIDE+col*STOCK_RECORD_COLUMN_STRIDE;
+    const uint8_t strategy=ram[settings+STOCK_SOCD_STRATEGY], event=ram[address+9], other=ram[peer+9];
+    const unsigned self=ram[settings+STOCK_SOCD_ACTION]|ram[settings+STOCK_SOCD_ACTION+1]<<8;
+    const unsigned partner=ram[settings+STOCK_SOCD_PARTNER_ACTION]|ram[settings+STOCK_SOCD_PARTNER_ACTION+1]<<8;
+    if(event==KEY_EVENT_UP) {
+        stock_key_release_action(self,owner);
+    } else if(event==KEY_EVENT_DOWN&&strategy<2) {
+        stock_key_press_action(self,owner);
+        board_native_socd_release(partner,(row+1u)*(col+1u));
+    } else if((event==KEY_EVENT_DOWN&&other==0)||
+              (event==KEY_EVENT_HELD&&strategy!=1&&other==KEY_EVENT_UP)) {
+        stock_key_press_action(self,owner);
+    } else if(event==KEY_EVENT_HELD&&strategy==3&&other==KEY_EVENT_DOWN) {
+        board_native_socd_release(self,owner);
+    }
+}
+
+static void native_strategies(bool boot) {
+    /* Row 3/column 1 and row 1/column 3 share legacy owner byte 8. */
+    const unsigned peer=3;
+    for(uint8_t strategy=1;strategy<=3;strategy++) {
+        setup_socd(boot,GP_OFF,A_KEY,peer,0x1200u|A_USAGE,0x1200u|B_USAGE);
+        socd_model=stock_socd_semantics;
+        ram[socd_settings(A_KEY)+STOCK_SOCD_STRATEGY]=strategy;
+        ram[socd_settings(peer)+STOCK_SOCD_STRATEGY]=strategy;
+        key_edge(A_KEY,true);
+        CHECK(host_has(A_USAGE)&&host_has(SHIFT_USAGE));
+        key_edge(peer,true);
+        if(strategy==1) {
+            CHECK(!host_has(A_USAGE)&&host_has(B_USAGE)&&host_has(SHIFT_USAGE));
+            key_edge(peer,false);
+            CHECK(!host_has(A_USAGE)&&!host_has(B_USAGE)&&!host_has(SHIFT_USAGE));
+            edge_at_depth(A_KEY,KEY_EVENT_HELD,true,2400);
+            CHECK(!host_has(A_USAGE));
+        } else {
+            CHECK(host_has(A_USAGE)&&!host_has(B_USAGE));
+            edge_at_depth(A_KEY,KEY_EVENT_HELD,true,2400);
+            CHECK(host_has(A_USAGE)==(strategy==2));
+            key_edge(peer,false);
+            edge_at_depth(A_KEY,KEY_EVENT_HELD,true,2500);
+            CHECK(host_has(A_USAGE)&&host_has(SHIFT_USAGE)&&!host_has(B_USAGE));
+        }
+        key_edge(A_KEY,false);
+        CHECK(ledger_count()==0);
+    }
+
+    setup_socd(boot,GP_OFF,A_KEY,peer,A_USAGE,B_USAGE);
+    ram[socd_settings(A_KEY)+STOCK_SOCD_STRATEGY]=1;
+    ram[socd_settings(peer)+STOCK_SOCD_STRATEGY]=1;
+    socd_model=stock_socd_semantics;
+    key_edge(A_KEY,true);
+    replace_socd_payload(A_KEY,1,A_USAGE,false);
+    queue_report();
+    CHECK(host_has(A_USAGE));
+    replace_socd_payload(peer,2,C_USAGE,false);
+    queue_report();
+    CHECK(!host_has(A_USAGE)&&ledger_count()==0);
+    edge_at_depth(A_KEY,KEY_EVENT_HELD,true,2500);
+    CHECK(!host_has(A_USAGE));
+    key_edge(A_KEY,false);
+    key_edge(A_KEY,true);
+    CHECK(host_has(A_USAGE));
+    key_edge(A_KEY,false);
+    CHECK(ledger_count()==0);
+}
+
 int main(void) {
     for(unsigned boot=0;boot<2;boot++) {
         apex_sequence(boot!=0,true,false,false);
@@ -729,7 +910,11 @@ int main(void) {
         socd_held_across_fn(boot!=0);
         socd_release_during_fn(boot!=0);
         socd_fn_policy_and_reset(boot!=0);
+        socd_configuration_edits(boot!=0);
+        socd_policy_handoff(boot!=0);
+        native_strategies(boot!=0);
     }
-    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, Last Override A/D handoff in both directions, and W/S continuity across Fn. No hardware accessed.\n",checks);
+    storage_availability();
+    printf("PASS: %u Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, Last Override A/D handoff in both directions, W/S continuity across Fn, live SOCD edits, suppression handoff and native strategy ownership. No hardware accessed.\n",checks);
     return 0;
 }

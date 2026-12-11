@@ -2,10 +2,7 @@
 // Actual updater, reconnect loop, HID transport and page handoff; simulated USB only.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const F = require("../../js/firmware/flasher.js"), R = require("../../js/firmware/reconnect.js"), { AE64HidTransport } = require("../../protocol.js");
-function image() {
-  const b = new Uint8Array(4213), d = new DataView(b.buffer); b.fill(0x69,4096);
-  [0xbeaf5aa5,F.BOARD,4096,117,F.crc32(b.subarray(4096))].forEach((v,i)=>d.setUint32(i*4,v,true));return b;
-}
+const stockImage = fs.readFileSync(path.join(__dirname, "../../firmware/XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin"));
 async function fixture(options = {}) {
   const world = { phase:"app", time:0, permissions:!options.permission, requests:0, inspected:0, writes:0, polls:0, logs:[], renders:0, nextChoice:null };
   class Device {
@@ -44,7 +41,7 @@ async function fixture(options = {}) {
     render(){world.renders++},renderStatus(){},showToast(){},log:(...x)=>world.logs.push(x),
     async connectKeyboard(device){const t=new AE64HidTransport(device,{allowBootloader:true});await t.open();state.transport=t;return true},
   };c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(__dirname,"../../js/app/firmware-page.js"),"utf8"),c);
-  const prepared=await F.prepare(image(),{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
+  const prepared=await F.prepare(stockImage,{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
   vm.runInContext("firmwareView.prepared=prepared;firmwareView.selectedId='local';",c);
   return{world,state,app,boot,restarted,wrong,c,node,prepared,run:code=>vm.runInContext(code,c),async close(){if(state.transport)await state.transport.close()}};
 }

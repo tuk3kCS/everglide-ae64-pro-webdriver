@@ -81,6 +81,10 @@ static void (*socd_model)(uintptr_t,uintptr_t,uint32_t);
 void stock_socd_action(uintptr_t record,uintptr_t parameters,uint32_t owner) {
     if(socd_model)socd_model(record,parameters,owner);
 }
+uintptr_t stock_advanced_config_copy_original(uintptr_t destination,uintptr_t source,uint32_t length) {
+    memmove(test_stock_ram(destination),test_stock_ram(source),length);
+    return destination;
+}
 void stock_keyboard_reset_original(void) {
     memset(ram+0x805e8,0,0x220);memset(ram+0x8d1f8,0,8);
 }
@@ -233,7 +237,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,14,2,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,14,3,0};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);

@@ -34,6 +34,29 @@ async function main() {
     raw: async (request) => { if (request[1] !== Protocol.CMD.INFO) { writes++; throw new Error("Unexpected configuration write"); } const r = request.slice(); r[9] = 20; r.set([10, 0, 48, 0, 34, 24, 1, 0], 10); makeView(r).setUint16(24, 208, true); return r; },
     getPerformance: async (position) => { queried.push([position.row, position.col]); return { axisRangeMax: 3310, calibrate: 1 }; },
   };
+  const commands = [];
+  function storageTransport({ diagnostics, payload = [1, 0], status = 0 }) {
+    return { raw: async (command) => {
+      commands.push(command[1]);
+      if (command[1] === Protocol.CMD.INFO) {
+        const reply = await limitedTransport.raw(command);
+        if (diagnostics) reply[14] |= 64;
+        return reply;
+      }
+      assert.equal(command[1], 0x2e);
+      assert.equal(command[9], 0);
+      const reply = command.slice();
+      reply[8] = status;reply[9] = payload.length;reply.set(payload, 10);
+      return reply;
+    } };
+  }
+  equal(await Protocol.readStorageStatus(unsupported), null);
+  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: false })), null);
+  equal(commands.splice(0), [Protocol.CMD.INFO]);
+  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: true })), { schema: 1, available: false });
+  equal(commands.splice(0), [Protocol.CMD.INFO, 0x2e]);
+  equal(await Protocol.readStorageStatus(storageTransport({ diagnostics: true, status: 1 })), null);
+  await assert.rejects(Protocol.readStorageStatus(storageTransport({ diagnostics: true, payload: [1, 1] })), /Unsupported transactional storage status reply/);checks++;
   const older = { raw: async (request) => { const reply = await limitedTransport.raw(request); reply[14] &= ~32; return reply; } };
   equal((await Protocol.probe(older)).curvePoints, false);
   await assert.rejects(Protocol.reportTuning(older), Protocol.UnsupportedFirmwareError); checks++;

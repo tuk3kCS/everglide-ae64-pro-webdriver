@@ -3,11 +3,24 @@
   "use strict";
   const { decodeCustomFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 256 * 1024;
-  const DEVELOPMENT_MARKER = [65, 69, 54, 52, 1, 0, 13];
-  const RELEASED_V013 = Object.freeze({
-    bytes: 146856, sha256: "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
-    appVersion: "0.1.0.0", customFirmware: "0.13.0.0",
-  });
+  const CUSTOM_MARKER = [65, 69, 54, 52, 1]; // DeviceInfo marker format, independent of the four version bytes.
+  // Exact release identities are independent of filenames and downloaded catalog metadata.
+  const RELEASE_IMAGES = Object.freeze([
+    [116464, "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785", "0.0.5.0"],
+    [116608, "f950df33cb39f21b73a8d836262453561b11f95b4152409efde620fac6c04c85", "0.0.6.0"],
+    [116992, "4381feb550b632cd5e9aaf9e7737a7ac039bd0cbf771bd28795be02151919042", "0.0.7.0"],
+    [118232, "3fcca6d179cba068cb9204dd0cc5fd673f277560781844bd003a54ff4f94d522", "0.0.8.0"],
+    [118776, "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d", "0.1.0.0"],
+    [145440, "ec90108b7f9eb6c6933c185d08083c2b54eebacd901d3e8df8ece139252444da", "0.1.0.0", "0.10.0.0"],
+    [148480, "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4", "0.1.0.0", "0.12.0.0"],
+    [146856, "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f", "0.1.0.0", "0.13.0.0"],
+    [149048, "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b", "0.1.0.0", "0.14.0.0"],
+    [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
+    [150104, "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964", "0.1.0.0", "0.14.2.0"],
+  ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
+    bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
+  })));
+  const RELEASED_V013 = RELEASE_IMAGES.find((entry) => entry.customFirmware === "0.13.0.0");
   // Archived builds remain available through the explicit local-file test flow.
   const TEST_IMAGES = Object.freeze([{
     ...RELEASED_V013, kind: "development", name: "v0.13 Reliability", releaseName: "v0.13",
@@ -44,51 +57,46 @@
     if (d.getUint32(16, true) !== crc) throw new Error("Firmware checksum failed. Choose an intact binary file.");
     return Object.freeze({ boardId: BOARD, bytes: bytes.length, payloadBytes: bytes.length - HEADER, crc32: crc });
   }
-  function hasDevelopmentMarker(bytes) {
-    for (let i = bytes.indexOf(DEVELOPMENT_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(DEVELOPMENT_MARKER[0], i + 1)) {
-      if (i + 9 <= bytes.length && DEVELOPMENT_MARKER.every((value, index) => bytes[i + index] === value)) return true;
+  function customMarker(bytes) {
+    for (let i = bytes.indexOf(CUSTOM_MARKER[0], HEADER); i >= 0; i = bytes.indexOf(CUSTOM_MARKER[0], i + 1)) {
+      if (i + 9 <= bytes.length && CUSTOM_MARKER.every((value, index) => bytes[i + index] === value))
+        return Array.from(bytes.subarray(i + CUSTOM_MARKER.length, i + 9)).join(".");
     }
-    return false;
+    return undefined;
   }
-  function requireRelease(bytes, sha256) {
-    if (hasDevelopmentMarker(bytes) && (bytes.length !== RELEASED_V013.bytes || sha256 !== RELEASED_V013.sha256))
-      throw new Error("This is a v0.13 development image. Only an explicitly approved .candidate can be loaded for manual testing.");
+  function requireApproval(bytes, sha256, manualTest = false) {
+    const version = customMarker(bytes), allowlist = manualTest ? TEST_IMAGES : RELEASE_IMAGES;
+    const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 && entry.customFirmware === version);
+    if (approved) return approved;
+    if (manualTest) throw new Error("This development image is not approved for local testing.");
+    if (version) throw new Error(`Custom firmware v${version} is not approved for this update.`);
+    // A missing marker does not establish that an unknown binary came from the factory.
+    throw new Error("This firmware image is not approved. Choose an exact factory or approved custom image.");
   }
-  // The catalog generator supplies a SHA-256 it computed from this input.
-  // Browser preparation and transfer both compute their own SHA-256.
+  // Used by the catalog generator with a digest it computes independently.
+  // Browser preparation and transfer both recompute the actual digest.
   function inspect(input, sha256) {
     const bytes = bytesOf(input), info = inspectContainer(bytes);
-    requireRelease(bytes, sha256);
+    requireApproval(bytes, sha256);
     return info;
   }
   async function digest(bytes) {
     if (!root.crypto?.subtle) throw new Error("Secure file checks require HTTPS or localhost.");
     return Array.from(new Uint8Array(await root.crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
   }
-  async function inspectHashedImage(bytes) {
-    return { info: inspectContainer(bytes), sha256: await digest(bytes) };
-  }
-  async function inspectRelease(bytes) {
-    const result = await inspectHashedImage(bytes);
-    requireRelease(bytes, result.sha256);
-    return result;
+  async function inspectApprovedImage(bytes, manualTest) {
+    const info = inspectContainer(bytes), sha256 = await digest(bytes);
+    return { info, sha256, approved: requireApproval(bytes, sha256, manualTest) };
   }
   async function prepare(input, entry = {}) {
-    const bytes = bytesOf(input).slice(), { info, sha256 } = await inspectRelease(bytes);
+    const bytes = bytesOf(input).slice(), { info, sha256, approved } = await inspectApprovedImage(bytes, false);
     if (entry.bytes !== undefined && entry.bytes !== info.bytes) throw new Error("Firmware size differs from its catalog entry.");
     if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("Firmware hash differs from its catalog entry. Reload the firmware list.");
-    return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry } };
-  }
-  async function inspectTestImage(bytes) {
-    const { info, sha256 } = await inspectHashedImage(bytes);
-    const entry = TEST_IMAGES.find((candidate) => candidate.bytes === info.bytes && candidate.sha256 === sha256);
-    if (!entry || !hasDevelopmentMarker(bytes))
-      throw new Error("This file differs from the verified v0.13-series test candidates.");
-    return { info, entry };
+    return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry, ...approved } };
   }
   async function prepareTest(input, file) {
-    const bytes = bytesOf(input).slice(), { info, entry } = await inspectTestImage(bytes);
-    return { bytes, info, sha256: entry.sha256, name: entry.name, entry: { ...entry, file } };
+    const bytes = bytesOf(input).slice(), { info, sha256, approved } = await inspectApprovedImage(bytes, true);
+    return { bytes, info, sha256, name: approved.name, entry: { ...approved, file } };
   }
   function packet(command, offset = 0, data = new Uint8Array()) {
     if (!Object.values(COMMAND).includes(command)) throw new Error("Unknown firmware command.");
@@ -131,10 +139,8 @@
       const image = prepared.bytes.slice();
       try {
         // Revalidate a private copy immediately before any device operation.
-        const manual = prepared.entry.kind === "development" ? await inspectTestImage(image) : null;
-        const { info, sha256 } = manual ? { info: manual.info, sha256: manual.entry.sha256 } : await inspectRelease(image);
+        const { info, sha256, approved: expected } = await inspectApprovedImage(image, prepared.entry.kind === "development");
         if (sha256 !== prepared.sha256) throw new Error("The selected image changed after validation.");
-        const expected = manual?.entry ?? prepared.entry;
         if (!active?.connected) throw new Error("Connect the intended keyboard or its bootloader first.");
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
@@ -191,7 +197,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, crc32, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, RELEASED_V013, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

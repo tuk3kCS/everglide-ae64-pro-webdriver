@@ -79,7 +79,7 @@ CALLBACK_BINDINGS = {
     # save_active_trailers passes the board flash wrapper to each storage API.
     'fn_storage_append': {0xe6: (18, 'program_active_trailer'), 0x116: (18, 'program_active_trailer')},
     'main_rgb_append': {0xf2: (18, 'program_active_trailer'), 0x134: (18, 'program_active_trailer')},
-    'gp_storage_append': {0xb8: (22, 'program_active_trailer'), 0xe8: (22, 'program_active_trailer')},
+    'program_record': {0x94: (18, 'program_active_trailer'), 0xc6: (18, 'program_active_trailer')},
     'gp_usb_storage_append': {0x7a: (19, 'program_active_trailer')},
     # The board's XUSB I/O table binds the IN submitter. No rumble or LED
     # function is supplied by that constructor.

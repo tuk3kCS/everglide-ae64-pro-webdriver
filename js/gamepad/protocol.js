@@ -7,7 +7,7 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29 });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   let sequence = 0;
@@ -100,6 +100,20 @@
     const counters = Object.fromEntries(names.map((name, index) => [name, data.getUint32(9 + index * 4, true)]));
     return { profile: p[1], mode: MODES[p[2]], enabled: Boolean(p[3]), targetEnabled: Boolean(p[4]),
       savedEnabled: Boolean(p[5]), phase: p[6], outcome: p[7], outcomeLabel: outcomes[p[7]], needsRelease: Boolean(p[8]), ...counters };
+  }
+  async function readStorageStatus(transport) {
+    try {
+      if (!(await probe(transport)).diagnostics) return null;
+      const reply = await request(transport, CMD.STORAGE_STATUS);
+      if (reply.length !== 2 || reply[0] !== 1 || reply[1] !== 0)
+        throw new Error("Unsupported transactional storage status reply.");
+      return { schema: 1, available: false };
+    } catch (error) {
+      if (error instanceof UnsupportedFirmwareError ||
+          (error instanceof KeyboardRejectedError && error.command === CMD.STORAGE_STATUS && error.status === 1))
+        return null;
+      throw error;
+    }
   }
   async function reportTuning(transport, rate) {
     if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("Choose 250, 500, or 1000 Hz.");
@@ -206,7 +220,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

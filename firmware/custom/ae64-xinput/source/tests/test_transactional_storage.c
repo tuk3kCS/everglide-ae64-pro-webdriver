@@ -12,7 +12,7 @@ struct flash {
     uint8_t data[2][DOMAIN_BYTES];
     size_t unit, mutation_count, read_count, program_count, erase_count;
     size_t stop_before, fail_read, skip_byte_on_program;
-    bool leave_erase_byte;
+    bool leave_erase_byte, lose_marker_ack;
 };
 
 static unsigned checks, mutation_cases, read_cases, corruption_cases;
@@ -53,7 +53,7 @@ static bool program_flash(void *context, unsigned domain, size_t offset, const u
         CHECK((*cell & data[i])==data[i]); /* NOR can only clear bits. */
         if (f->program_count!=f->skip_byte_on_program || i!=0) *cell=data[i];
     }
-    return true;
+    return offset!=DOMAIN_BYTES-f->unit || !f->lose_marker_ack;
 }
 static struct ae64_tx_store make_store(struct flash *f) {
     return (struct ae64_tx_store){f,DOMAIN_BYTES,f->unit,read_flash,erase_flash,program_flash};
@@ -67,6 +67,7 @@ static void clear_faults(struct flash *f) {
     f->fail_read=0;
     f->skip_byte_on_program=0;
     f->leave_erase_byte=false;
+    f->lose_marker_ack=false;
 }
 static void init(struct flash *f, size_t unit) {
     memset(f->data,0xff,sizeof(f->data));
@@ -118,7 +119,8 @@ static void every_interruption(size_t unit, unsigned old_commits) {
         working=baseline;
         clear_faults(&working);
         working.stop_before=cut;
-        CHECK(ae64_tx_save(&store,next,next_len)==AE64_TX_IO);
+        const enum ae64_tx_result expected=cut>=mutations-unit?AE64_TX_UNCERTAIN:AE64_TX_IO;
+        CHECK(ae64_tx_save(&store,next,next_len)==expected);
         CHECK(working.mutation_count==cut);
         CHECK(memcmp(working.data[target^1u],baseline.data[target^1u],DOMAIN_BYTES)==0);
         clear_faults(&working);
@@ -133,8 +135,9 @@ static void every_interruption(size_t unit, unsigned old_commits) {
         working=baseline;
         clear_faults(&working);
         working.fail_read=fault;
-        CHECK(ae64_tx_save(&store,next,next_len)==AE64_TX_IO);
+        const enum ae64_tx_result result=ae64_tx_save(&store,next,next_len);
         const bool committed=working.mutation_count==mutations;
+        CHECK(result==(committed?AE64_TX_UNCERTAIN:AE64_TX_IO));
         CHECK(memcmp(working.data[target^1u],baseline.data[target^1u],DOMAIN_BYTES)==0);
         clear_faults(&working);
         if (committed) expect_load(&store,next,next_len,old_commits);
@@ -236,14 +239,48 @@ static void record_validation(void) {
     CHECK(ae64_tx_save(&store,out,1)==AE64_TX_OK);
     expect_load(&store,out,1,1);
 }
+static void idempotent_retry(void) {
+    struct flash f;
+    init(&f,32);
+    struct ae64_tx_store store=make_store(&f);
+    uint8_t old[PAYLOAD_BYTES],next[PAYLOAD_BYTES];
+    fill(old,sizeof(old),11);
+    memcpy(next,old,sizeof(next));
+    next[sizeof(next)-1]^=1;
+    CHECK(ae64_tx_save(&store,old,sizeof(old))==AE64_TX_OK);
+    clear_faults(&f);
+    CHECK(ae64_tx_save(&store,old,sizeof(old))==AE64_TX_OK);
+    expect_load(&store,old,sizeof(old),0);
+    CHECK(f.erase_count==0&&f.program_count==0);
+    f.lose_marker_ack=true;
+    CHECK(ae64_tx_save(&store,next,sizeof(next))==AE64_TX_UNCERTAIN);
+    CHECK(f.erase_count==1&&f.program_count>0);
+    clear_faults(&f);
+    /* A reboot can recover the fully committed generation and retry without
+     * erasing even when the original save could not confirm success. */
+    expect_load(&store,next,sizeof(next),1);
+    CHECK(ae64_tx_save(&store,next,sizeof(next))==AE64_TX_OK);
+    CHECK(f.erase_count==0&&f.program_count==0);
+    expect_load(&store,next,sizeof(next),1);
+
+    clear_faults(&f);
+    CHECK(ae64_tx_save(&store,next,sizeof(next))==AE64_TX_OK);
+    const size_t comparison_reads=f.read_count;
+    clear_faults(&f);
+    f.fail_read=comparison_reads;
+    CHECK(ae64_tx_save(&store,next,sizeof(next))==AE64_TX_IO);
+    CHECK(f.erase_count==0&&f.program_count==0);
+}
+
 int main(void) {
     every_interruption(8,0);
     every_interruption(8,2);
     every_interruption(32,3);
     every_interruption(256,2);
     record_validation();
+    idempotent_retry();
     printf("PASS: %u portable A/B checks, %u byte-offset power cuts, %u injected read failures, "
-           "%u single-bit corruptions; no physical backend.\n",
+           "%u single-bit corruptions, including lost-commit-ack recovery and idempotent retries; no physical backend.\n",
            checks,mutation_cases,read_cases,corruption_cases);
     return 0;
 }

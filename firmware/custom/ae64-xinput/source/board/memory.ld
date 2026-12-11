@@ -15,6 +15,7 @@ SECTIONS {
                .text.board_key_context_trampoline .text.board_timed_context_trampoline .text.board_key_action_trampoline
                .text.board_key_press_action .text.board_key_release_trampoline
                .text.board_key_dispatch_trampoline .text.board_fn_release_trampoline
+               .text.board_native_socd_release .text.board_advanced_config_copy
                .text.board_keyboard_reset_hook .text.board_socd_hook
                .text.board_keyboard_press_hook .text.board_keyboard_release_hook .text.board_advanced_key_hook
                .text.board_fn_render_hook .text.board_fn_load_hook .text.board_fn_save_hook .text.board_rgb_save_shared
@@ -33,6 +34,7 @@ stock_key_process = 0x800265B2;
 stock_key_press_action = 0x80025778;
 stock_key_release_action = 0x8002587A;
 stock_socd_action = 0x80025EBA;
+stock_advanced_config_copy_original = 0x80024C7A;
 stock_key_dispatch_generic = 0x800267D8;
 stock_key_release_done = 0x800269E4;
 stock_fn_release_continue = 0x80026AB0;

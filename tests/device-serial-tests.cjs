@@ -64,6 +64,9 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0 } = {}) {
   const socdFn = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 14, 2, 0] });
   assert.equal(socdFn.customFirmware, "0.14.2.0");
   assert.equal(socdFn.firmwareDisplay, "v0.14.2-Tung-beo");
+  const hardening = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 14, 3, 0] });
+  assert.equal(hardening.customFirmware, "0.14.3.0");
+  assert.equal(hardening.firmwareDisplay, "v0.14.3-Tung-beo");
   assert.equal((await decode(mixed, { marker, runMode: 255 })).customFirmware, null);
   assert.equal((await decode(mixed, { marker, board: 0x0b })).customFirmware, null);
   marker[4] = 2;
