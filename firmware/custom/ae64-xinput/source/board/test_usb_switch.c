@@ -8,9 +8,11 @@
 #include "fn_storage.h"
 static bool fail_read;
 static unsigned read_attempts;
+static uint8_t *staged_out;
 int stock_read(uint8_t bus,uint8_t endpoint,uint8_t *bytes,uint32_t length) {
     read_attempts++;
     if(fail_read)return -2;
+    staged_out=bytes;
     return fixture_stock_read(bus,endpoint,bytes,length);
 }
 static void request(uint8_t command,bool enabled,uint32_t revision) {
@@ -88,9 +90,46 @@ static void prime_timeout_with_late_completion(void) {
     usb_registers[0x1b0/4]=xusb_in;
     tick(100);tick(20);transport_diagnostics();
     CHECK(last_reply[11]==4&&transport_counter(8)==0&&transport_counter(12)==1);
-    /* No FLUSH was issued, so an idle-looking status alone is insufficient. */
-    usb_registers[0x1b0/4]=0;tick(1);CHECK(writes==sent);
-    complete();tick(1);CHECK(writes==sent+1&&owned);complete();
+    /* A genuine completion before any late flush still retires the report. */
+    tick(1);CHECK(writes==sent&&usb_registers[0x1b4/4]==0);
+    complete();usb_registers[0x1b0/4]=0;
+    tick(1);CHECK(writes==sent+1&&owned);complete();
+}
+static void prime_timeout_without_completion(void) {
+    const uint32_t xusb_in=1u<<21,native_in=1u<<17;
+    const unsigned prime=0x1b0/4,flush=0x1b4/4,active=0x1b8/4,latch=0x1bc/4;
+    fixture();event_callback(0,7);board_scan_hook();board_scan_hook();
+    key(15,3500,true);board_scan_hook();tick(1);CHECK(owned&&last_packet[4]==255);
+    const unsigned sent=writes;
+    uint8_t marked[20];memcpy(marked,owned,sizeof(marked));
+    usb_registers[prime]=xusb_in;
+    tick(100);tick(20);tick(1000);
+    transport_diagnostics();
+    CHECK(last_reply[11]==4&&transport_counter(12)==1&&transport_counter(8)==0);
+    CHECK(writes==sent&&usb_registers[flush]==0&&!memcmp(owned,marked,sizeof(marked)));
+    usb_registers[prime]=0;usb_registers[active]=native_in|xusb_in;
+    tick(1);
+    CHECK(usb_registers[flush]==xusb_in&&writes==sent);
+    transport_diagnostics();CHECK(last_reply[11]==2&&transport_counter(8)==1);
+    tick(19);
+    transport_diagnostics();CHECK(last_reply[11]==2&&transport_counter(12)==1);
+    tick(1);
+    transport_diagnostics();CHECK(last_reply[11]==3&&transport_counter(12)==2);
+    tick(50);CHECK(writes==sent&&!memcmp(owned,marked,sizeof(marked)));
+    usb_registers[flush]=0;tick(1);CHECK(writes==sent); /* Status still owns old IN. */
+    usb_registers[active]=native_in;usb_registers[latch]=native_in|xusb_in;
+    tick(1);CHECK(writes==sent&&usb_registers[latch]==xusb_in);
+    CHECK(!memcmp(owned,marked,sizeof(marked)));
+    /* The model retires DMA and emulates W1C. No old completion is delivered. */
+    owned=NULL;usb_registers[latch]=native_in;
+    board_scan_hook();tick(1);
+    CHECK(writes==sent+1&&owned);
+    for(unsigned i=2;i<20;i++)CHECK(last_packet[i]==0);
+    transport_diagnostics();CHECK(last_reply[11]==0&&transport_counter(8)==1);
+    complete();
+    board_scan_hook();CHECK(board_test_report()->lt==0);
+    key(15,0,false);board_scan_hook();key(15,3500,true);board_scan_hook();
+    tick(1);CHECK(writes==sent+2&&last_packet[4]==255);complete();
 }
 static void reset_with_owned_transfers(void) {
     const uint32_t xusb_in=1u<<21,xusb_out=1u<<5;
@@ -120,6 +159,23 @@ static void retry_out_submission(void) {
     event_callback(0,5);tick(8);CHECK(read_attempts==attempted+3);
     fail_read=false;event_callback(0,6);CHECK(read_attempts==attempted+4&&reads==accepted+2);
 }
+static void transport_session_evidence(void) {
+    fixture();event_callback(0,7);
+    request(0x2d,false,0);CHECK(last_reply[9]==9&&last_reply[11]==0);
+    tick(1);CHECK(owned);
+    request(0x2d,false,0);CHECK(last_reply[11]==0); /* Queued IN alone proves no host traffic. */
+    complete();
+    request(0x2d,false,0);CHECK(last_reply[11]==1);
+    CHECK(staged_out);staged_out[0]=1;staged_out[1]=9;
+    ep_out->callback(0,5,3);
+    request(0x2d,false,0);CHECK(last_reply[11]==1); /* Invalid OUT is not driver evidence. */
+    staged_out[0]=1;staged_out[1]=3;staged_out[2]=0;
+    ep_out->callback(0,5,3);
+    request(0x2d,false,0);CHECK(last_reply[11]==3);
+    event_callback(0,1);event_callback(0,7);
+    request(0x2d,false,0);CHECK(last_reply[11]==0); /* New bus session. */
+}
+
 static void staging_request(bool fn,uint8_t command) {
     uint8_t *q=ram+0x8115c;memset(q,0,64);q[0]=0x10;q[1]=command;q[2]=1;q[3]=75;
     memcpy(q+4,fn?"FNR1":"AGP1",4);
@@ -198,6 +254,29 @@ static unsigned startup_state(void) {
     request(0x2c,false,0);
     CHECK(last_reply[8]==0&&last_reply[9]==2&&last_reply[10]==1);
     return last_reply[11];
+}
+
+static void retry_saved_preference_without_write(void) {
+    memset(profile_flash,0xff,sizeof(profile_flash));reboot(0,true,0);
+    const unsigned saves=fn_saves,programs=flash_program_attempts;
+    request(0x27,false,0);CHECK(last_reply[8]==0);
+    ram[0x8d2b0]=1;tick(1501); /* Persisted, but ACK never reached the host. */
+    request(0x26,false,0);
+    CHECK(last_reply[15]==1&&last_reply[17]==0&&revision()==1);
+    CHECK(fn_saves==saves+1&&flash_program_attempts>programs);
+    const unsigned stored=flash_program_attempts;
+    ram[0x8d2b1]=1;
+    fail_flash=true;request(0x27,false,1);fail_flash=false;
+    CHECK(last_reply[8]==0&&revision()==2);
+    finish(false);
+    CHECK(fn_saves==saves+1&&flash_program_attempts==stored);
+    request(0x2d,false,0);CHECK(last_reply[9]==9&&transport_counter(5)==1);
+    board_fn_save_hook(); /* Another save still preserves generation 1. */
+    bool enabled;uint32_t generation;
+    CHECK(gp_usb_storage_read(profile_flash[0]+GP_USB_STORAGE_OFFSET,0,&enabled,&generation));
+    CHECK(!enabled&&generation==1);
+    reboot(0,false,1);
+    request(0x27,true,1);CHECK(last_reply[8]==0);finish(true);
 }
 
 static void startup_falls_back_once(void) {
@@ -364,8 +443,11 @@ int main(void) {
     missing_in_completion();
     missing_completion_with_queued_buttons();
     prime_timeout_with_late_completion();
+    prime_timeout_without_completion();
     reset_with_owned_transfers();
     retry_out_submission();
+    transport_session_evidence();
+    retry_saved_preference_without_write();
     startup_falls_back_once();
     startup_preserves_working_or_suspended_hosts();
     startup_failures_stay_bounded();

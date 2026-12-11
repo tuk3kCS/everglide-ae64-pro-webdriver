@@ -1,5 +1,18 @@
-"""Conservative stack sum for statically linked calls between custom RV32 functions."""
+"""Report linked RV32 stack paths and separately identify stock observations."""
+import hashlib
 import struct
+from typing import NamedTuple
+
+
+STOCK_SHA256 = '3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d'
+STOCK_PAYLOAD_BASE = 0x80021000
+
+
+class Transfer(NamedTuple):
+    address: int
+    target: int | None
+    register: int | None
+    link: bool
 
 
 def signed(value, bits):
@@ -7,20 +20,23 @@ def signed(value, bits):
 
 
 def transfers(code, address):
-    """Decode JAL, compressed jumps and the assembler's AUIPC/JALR pair."""
+    """Decode fixed transfers and distinguish indirect calls from returns."""
     offset = 0
     upper = None
     while offset + 2 <= len(code):
         pc = address + offset
         half, = struct.unpack_from('<H', code, offset)
         if half & 3 != 3:
-            if half & 0xe003 in (0x2001, 0xa001):
+            jump = half & 0xe003
+            if jump in (0x2001, 0xa001):
                 imm = ((half >> 12 & 1) << 11 | (half >> 11 & 1) << 4 | (half >> 9 & 3) << 8 |
                        (half >> 8 & 1) << 10 | (half >> 7 & 1) << 6 | (half >> 6 & 1) << 7 |
                        (half >> 3 & 7) << 1 | (half >> 2 & 1) << 5)
-                yield pc + signed(imm, 12)
-            elif half & 0xe07f == 0x8002 and (half >> 7 & 31) not in (0, 1, 5):
-                yield None
+                yield Transfer(pc, pc + signed(imm, 12), None, jump == 0x2001)
+            elif half & 0xe07f == 0x8002:
+                register, link = half >> 7 & 31, bool(half & 0x1000)
+                if register and (link or register not in (1, 5)):
+                    yield Transfer(pc, None, register, link)
             width = 2
         else:
             if offset + 4 > len(code):
@@ -30,39 +46,60 @@ def transfers(code, address):
             if opcode == 0x6f:
                 imm = ((word >> 31) << 20 | (word >> 12 & 255) << 12 |
                        (word >> 20 & 1) << 11 | (word >> 21 & 1023) << 1)
-                yield pc + signed(imm, 21)
-            elif opcode == 0x67:
-                if upper and upper[0] == pc - 4 and upper[1] == rs1:
-                    yield (upper[2] + signed(word >> 20, 12)) & ~1
-                elif rs1 not in (1, 5) or rd:
-                    yield None
+                yield Transfer(pc, pc + signed(imm, 21), None, bool(rd))
+            elif opcode == 0x67 and (word >> 12 & 7) == 0:
+                displacement = signed(word >> 20, 12)
+                if upper and upper[0] == pc - 4 and upper[1] == rs1 and rs1:
+                    yield Transfer(pc, (upper[2] + displacement) & ~1, rs1, bool(rd))
+                elif rd or rs1 not in (1, 5) or displacement:
+                    yield Transfer(pc, None, rs1, bool(rd))
             if opcode == 0x17:
                 upper = pc, rd, pc + signed(word & 0xfffff000, 32)
             width = 4
         offset += width
 
 
-def linked_stack(elf, sections, symbols, frames):
-    text = next(section for section in sections if section['name'] == '.text')
-    origin = text['address']
-    functions = {name: s for name, s in symbols.items()
-                 if s['bytes'] and origin <= s['address'] < origin + text['bytes']}
-    names = {s['address']: name for name, s in functions.items()}
-    children, indirect, external = {}, [], {}
-    for name, s in functions.items():
-        address = s['address']
-        offset = text['offset'] + address - origin
-        children[name] = set()
-        for target in transfers(elf[offset:offset + s['bytes']], address):
-            if target is None:
-                if name not in indirect:
-                    indirect.append(name)
-            elif target in names and target != address:
-                children[name].add(names[target])
-            elif target < origin or target >= origin + text['bytes']:
-                external.setdefault(name, set()).add(f'{target:#010x}')
+# Production bindings from board_port.c. Offsets and registers are from the
+# linked RV32 image, and must be checked again when the compiler or callback
+# callers change. Unknown calls and jumps never inherit a binding by name alone.
+CALLBACK_BINDINGS = {
+    # gp_load_current publishes install as the board's sole AGP installer.
+    'gp_vendor_handle': {0x648: (14, 'install')},
+    # board_usb_initialize passes these three callbacks to fn_rgb_init.
+    'process': {
+        0xa6: (15, 'fn_read_metadata'),
+        0x18a: (15, 'fn_read_metadata'),
+        0x348: (15, 'fn_read_metadata'),
+        0x3b0: (14, 'rgb_storage_read_range'),
+        0x4b4: (14, 'fn_read_metadata'),
+        0x502: (9, 'fn_install'),
+        0x520: (14, 'fn_read_metadata'),
+    },
+    'payload_crc': {0x48: (14, 'rgb_storage_read_range')},
+    # save_active_trailers passes the board flash wrapper to each storage API.
+    'fn_storage_append': {0xe6: (18, 'program_active_trailer'), 0x116: (18, 'program_active_trailer')},
+    'main_rgb_append': {0xf2: (18, 'program_active_trailer'), 0x134: (18, 'program_active_trailer')},
+    'gp_storage_append': {0xb8: (22, 'program_active_trailer'), 0xe8: (22, 'program_active_trailer')},
+    'gp_usb_storage_append': {0x7a: (19, 'program_active_trailer')},
+    # The board's XUSB I/O table binds the IN submitter. No rumble or LED
+    # function is supplied by that constructor.
+    'ae64_xusb_submit': {0x5e: (14, 'usb_start')},
+}
 
+REGISTER_NAMES = (
+    'zero', 'ra', 'sp', 'gp', 'tp', 't0', 't1', 't2', 's0', 's1', 'a0', 'a1', 'a2', 'a3', 'a4', 'a5',
+    'a6', 'a7', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 't3', 't4', 't5', 't6',
+)
+
+ENTRY_POINTS = (
+    'board_scan_hook', 'board_schedule_hook', 'board_dispatch_hook', 'board_fn_save_hook',
+    'board_fn_load_hook', 'board_usb_initialize', 'in_complete', 'out_complete', 'event',
+)
+
+
+def summarize_paths(children, frames):
     paths = {}
+
     def longest(name, ancestors):
         if name in paths:
             return paths[name]
@@ -72,15 +109,123 @@ def linked_stack(elf, sections, symbols, frames):
         paths[name] = frames.get(name, 0) + cost, [name, *path]
         return paths[name]
 
-    largest, path = max(longest(name, set()) for name in sorted(functions))
-    roots = ('board_scan_hook', 'board_schedule_hook', 'board_dispatch_hook', 'board_fn_save_hook',
-             'board_fn_load_hook', 'board_usb_initialize', 'in_complete', 'out_complete', 'event')
+    largest, path = max(longest(name, set()) for name in sorted(children))
     return {
         'largest_bytes': largest,
         'largest_path': path,
-        'entry_paths': {name: {'bytes': paths[name][0], 'path': paths[name][1]} for name in roots if name in paths},
-        'indirect_transfer_functions': sorted(indirect),
-        'external_targets_by_function': {name: sorted(targets) for name, targets in sorted(external.items())},
-        'method': 'Sum of largest immediate linked frames along statically decoded custom edges, including tail edges conservatively.',
+        'entry_paths': {
+            name: {'bytes': paths[name][0], 'path': paths[name][1]} for name in ENTRY_POINTS if name in paths
+        },
+    }
+
+
+def stock_stack_observations(stock, custom_entry_paths=None):
+    """Record proven stack adjustments for the exact factory container."""
+    if hashlib.sha256(stock).hexdigest() != STOCK_SHA256:
+        raise ValueError('Native stack observations require the pinned stock firmware')
+    # This table is pinned by the container digest. The first word of each
+    # observed prologue routes to a native register-save stub via t0. Some stock
+    # prologues use a further runtime sub sp,sp,t1; count only fixed allocations.
+    observations = (
+        ('native task running scan and vendor dispatch', 0xd890, 16, (0xd890, 0x3c0e, 0xd8ac, 0xd8b0)),
+        ('native task body around scan, key processing and scheduler hooks', 0x6dec, 16,
+         (0x6dec, 0x3c0e, 0x6e08, 0x6e20, 0x6e60)),
+        ('native task vendor service', 0xbabe, 16, (0xbabe, 0x3c0e, 0xbaca)),
+        ('native polled vendor handler', 0xd804, 16, (0xd804, 0x3c0e, 0xd81a)),
+        ('native USB hardware enable', 0xea90, 16, (0xea90, 0x3c0e, 0xeae4)),
+        ('native USB application registration', 0xe9c0, 16, (0xe9c0, 0x3c0e, 0xea70)),
+        ('stock_scan', 0x5ece, 128, (0x5ece, 0x3bde, 0x3c08, 0x5ed2)),
+        ('stock_key_process', 0x55b2, 128, (0x55b2, 0x3bde, 0x3c08, 0x55c2)),
+        ('stock_schedule on its non-leaf branch', 0x53f4, 64, (0x5404, 0x3bf4, 0x3c08)),
+        ('stock_usb_initialize', 0x105de, 16, (0x105de, 0x3c0e)),
+        ('stock_usb_event', 0xe888, 16, (0xe888, 0x3c0e)),
+        ('stock_usb_ep0 factory continuation, including the original caller save', 0xf752, 96,
+         (0xf752, 0x3bde, 0x3c08, 0xf75e)),
+        ('stock_usb_write on its non-leaf branch', 0xf2e4, 16, (0xf324, 0x3c0e)),
+        ('stock_usb_read on its non-leaf branch', 0xf33e, 16, (0xf37e, 0x3c0e)),
+        ('stock_flash_program_absolute', 0x12a42, 32, (0x12a42, 0x3c0e, 0x12a46, 0x12a4e)),
+    )
+    return {
+        'stock_sha256': STOCK_SHA256,
+        'method': 'Fixed decrements of sp in pinned stock prologues and their register-save stubs.',
+        'mixed_entry_paths': [
+            {'custom_entry': name, 'custom_chain_bytes': path['bytes'],
+             'fixed_native_caller_bytes': len(call_sites) * 16,
+             'sum_bytes': path['bytes'] + len(call_sites) * 16, 'custom_path': path['path'],
+             'native_call_sites': [f'{STOCK_PAYLOAD_BASE + site:#010x}' for site in call_sites]}
+            for name, call_sites in (
+                ('board_scan_hook', (0xd8ac, 0x6e08)),
+                ('board_schedule_hook', (0xd8ac, 0x6e60)),
+                ('board_dispatch_hook', (0xd8b0, 0xbaca, 0xd81a)),
+                ('board_usb_initialize', (0xeae4, 0xea70)),
+            )
+            if (path := (custom_entry_paths or {}).get(name))
+        ],
+        'observations': [
+            {'function': name, 'entry': f'{STOCK_PAYLOAD_BASE + entry:#010x}', 'fixed_bytes': count,
+             'evidence_addresses': [f'{STOCK_PAYLOAD_BASE + offset:#010x}' for offset in evidence]}
+            for name, entry, count, evidence in observations
+        ],
+        'excludes': [
+            'runtime t1 stack subtraction in shared large-save stub',
+            'other native caller and callee frames, ROM, and asynchronous or nested interrupt frames',
+        ],
+    }
+
+
+def linked_stack(elf, sections, symbols, frames, *, stock=None):
+    text = next(section for section in sections if section['name'] == '.text')
+    origin = text['address']
+    functions = {name: s for name, s in symbols.items()
+                 if s['bytes'] and origin <= s['address'] < origin + text['bytes']}
+    names = {s['address']: name for name, s in functions.items()}
+    children = {name: set() for name in functions}
+    indirect, external = [], {}
+    for name, s in functions.items():
+        address = s['address']
+        offset = text['offset'] + address - origin
+        for transfer in transfers(elf[offset:offset + s['bytes']], address):
+            if transfer.target is None:
+                indirect.append((name, transfer.address - address, transfer))
+            elif transfer.target in names and transfer.target != address:
+                children[name].add(names[transfer.target])
+            elif transfer.target < origin or transfer.target >= origin + text['bytes']:
+                external.setdefault(name, set()).add(f'{transfer.target:#010x}')
+
+    expanded = {name: callees.copy() for name, callees in children.items()}
+    expected = {(name, offset): binding for name, sites in CALLBACK_BINDINGS.items()
+                for offset, binding in sites.items()}
+    resolved, unresolved = [], []
+    for name, offset, transfer in sorted(indirect):
+        site = {'caller': name, 'offset': f'{offset:#x}', 'address': f'{transfer.address:#010x}',
+                'register': REGISTER_NAMES[transfer.register], 'kind': 'call' if transfer.link else 'jump'}
+        register, target = expected.get((name, offset), (None, None))
+        if transfer.link and register == transfer.register and target in functions:
+            expanded[name].add(target)
+            resolved.append({**site, 'target': target})
+            del expected[name, offset]
+        else:
+            unresolved.append(site)
+
+    callback_paths = summarize_paths(expanded, frames)
+    return {
+        **summarize_paths(children, frames),
+        'method': 'Sum of immediate linked custom frames along decoded fixed edges, including tail edges conservatively.',
         'excludes': ['native callers and callees', 'indirect callback edges', 'asynchronous or nested interrupt frames'],
+        'indirect_transfer_functions': sorted({name for name, _, _ in indirect}),
+        'external_targets_by_function': {name: sorted(targets) for name, targets in sorted(external.items())},
+        'callback_expanded': {
+            **callback_paths,
+            'method': 'Same frame sum plus source-bound production callbacks matched against their linked call sites.',
+            'resolved_sites': resolved,
+            'unresolved_sites': unresolved,
+            'unmatched_expected_sites': [
+                {'caller': name, 'offset': f'{offset:#x}', 'register': REGISTER_NAMES[register], 'target': target}
+                for (name, offset), (register, target) in sorted(expected.items())
+            ],
+            'excludes': ['unresolved transfers', 'native frame depths', 'asynchronous or nested interrupt frames'],
+        },
+        'native_partial': (
+            stock_stack_observations(stock, callback_paths['entry_paths']) if stock is not None else None
+        ),
     }

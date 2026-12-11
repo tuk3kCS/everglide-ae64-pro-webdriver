@@ -11,13 +11,14 @@ PATCH_RAM=(0x8a960,0x8b960)
 MIN_STATIC_HEADROOM=256
 MAX_DIRECT_FRAME=1024
 MAX_LINKED_CHAIN=2048
+MAX_CALLBACK_CHAIN=2432
 def sha(b):return hashlib.sha256(b).hexdigest()
 def source_hashes(root):
     """Hash tracked build and test text independent of checkout line endings."""
     files=(*root.glob('*.py'),*root.glob('*.json'),*root.glob('*.cjs'),
            *(root/'include').glob('*.h'),*(root/'src').glob('*.c'),
            *(root/'board').glob('*.h'),*(root/'board').glob('*.c'),
-           *(root/'board').glob('*.S'),*(root/'board').glob('*.ld'),*(root/'tests').glob('*.c'))
+           *(root/'board').glob('*.S'),*(root/'board').glob('*.ld'),*(root/'portable').glob('*.c'),*(root/'tests').glob('*.c'))
     return {file.relative_to(root).as_posix():sha(file.read_bytes().replace(b'\r\n',b'\n')) for file in sorted(set(files))}
 def jal(pc,target,rd=1):
     d=target-pc
@@ -143,13 +144,18 @@ def main():
     reserved_used=symbols['__state_end']['address']-PATCH_RAM[0]
     frames=direct_stack_frames(e,sections,symbols)
     from audit_stack import linked_stack
-    stack=linked_stack(e,sections,symbols,frames)
+    stack=linked_stack(e,sections,symbols,frames,stock=stock)
+    callback_stack=stack['callback_expanded']
+    if callback_stack['unmatched_expected_sites']:
+        raise ValueError('Linked callback layout changed: '+str(callback_stack['unmatched_expected_sites']))
+    if callback_stack['largest_bytes']>MAX_CALLBACK_CHAIN:
+        raise ValueError('Linked custom callback stack chain budget exceeded')
     if 4096-reserved_used<MIN_STATIC_HEADROOM:raise ValueError('Static RAM headroom budget exceeded')
     if max(frames.values())>MAX_DIRECT_FRAME:raise ValueError('Direct stack frame budget exceeded')
     if stack['largest_bytes']>MAX_LINKED_CHAIN:raise ValueError('Linked custom stack chain budget exceeded')
     header=bytearray(stock[:4096]);struct.pack_into('<II',header,12,len(payload),zlib.crc32(payload))
-    binary=out/'AE64-Pro-v0.13.a-startup.candidate';binary.write_bytes(header+payload)
-    result={'status':'OFFLINE_CANDIDATE_NOT_FLASH_APPROVED','version':'0.13.1.0','release_name':'v0.13.a','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    binary=out/'AE64-Pro-v0.13.b-reliability.candidate';binary.write_bytes(header+payload)
+    result={'status':'OFFLINE_CANDIDATE_NOT_FLASH_APPROVED','version':'0.13.2.0','release_name':'v0.13.b','flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]
@@ -164,7 +170,8 @@ def main():
         'direct_stack_frame_bytes':frames,
         'linked_known_custom_stack':stack,
         'budgets':{'minimum_static_headroom_bytes':MIN_STATIC_HEADROOM,'direct_frame_bytes':MAX_DIRECT_FRAME,
-                   'linked_known_custom_chain_bytes':MAX_LINKED_CHAIN,'absolute_container_bytes':0x40000,
+                   'linked_known_custom_chain_bytes':MAX_LINKED_CHAIN,'callback_chain_bytes':MAX_CALLBACK_CHAIN,
+                   'absolute_container_bytes':0x40000,
                    'candidate_container_bytes':CANDIDATE_IMAGE_BUDGET},
     }
     (out/'build-manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')

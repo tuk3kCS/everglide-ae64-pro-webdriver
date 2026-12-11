@@ -111,6 +111,37 @@ static void partial_scan_keeps_release_guard(void) {
     ram[0x8d2d0]|=1;key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
     key(15,0,false);board_scan_hook();CHECK(neutral());
 }
+static bool early_button_down,early_button_changes,late_trigger_down;
+static void armed_partial_scan_model(void) {
+    key(0,early_button_down?3500:0,early_button_down);
+    /* A change at the first key defers the last key's next sample. */
+    if(early_button_changes) {
+        ram[0x8d2d0]|=1;
+        return;
+    }
+    key(63,late_trigger_down?3500:0,late_trigger_down);
+}
+static void armed_partial_pass_preserves_digital_edges(void) {
+    fixture();event_callback(0,7);
+    uint8_t wire[GP_WIRE_BYTES];memcpy(wire,default_profile,sizeof wire);wire[5]=GP_MIXED;
+    wire[16]=63;wire[GP_WIRE_DIGITAL_OFFSET]=0;
+    CHECK(board_test_install(wire));board_scan_hook();CHECK(neutral());
+
+    scan_model=armed_partial_scan_model;
+    early_button_down=false;early_button_changes=false;
+    late_trigger_down=true;board_scan_hook();CHECK(board_test_report()->lt>0);
+
+    late_trigger_down=false;
+    early_button_down=true;early_button_changes=true;board_scan_hook();
+    CHECK(board_test_report()->buttons==1); /* No full pass required for the fresh native edge. */
+    CHECK(board_test_report()->lt>0); /* Characterize the still unread final key. */
+    ram[0x8d2d0]&=(uint8_t)~1u;
+    early_button_down=false;board_scan_hook();
+    CHECK(board_test_report()->buttons==0&&board_test_report()->lt>0);
+    ram[0x8d2d0]&=(uint8_t)~1u;
+    early_button_changes=false;board_scan_hook();CHECK(neutral());
+    scan_model=NULL;
+}
 static void sensor_diagnostics(uint8_t reason,uint8_t key_id,uint16_t consecutive) {
     uint8_t *q=ram+0x8115c;memset(q,0,64);
     q[0]=0x10;q[1]=0x2b;q[2]=1;memcpy(q+4,"AGP1",4);
@@ -118,6 +149,10 @@ static void sensor_diagnostics(uint8_t reason,uint8_t key_id,uint16_t consecutiv
     CHECK(last_reply[8]==0&&last_reply[9]==5&&last_reply[10]==1);
     CHECK(last_reply[11]==reason&&last_reply[12]==key_id);
     CHECK((last_reply[13]|last_reply[14]<<8)==consecutive);
+    q[1]=0x2d;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==9&&last_reply[10]==1);
+    CHECK(last_reply[12]==(consecutive?2:1));
+    CHECK(last_reply[13]==(consecutive?reason:0)&&last_reply[14]==(consecutive?key_id:GP_NONE));
 }
 static void calibration_faults_require_full_release(void) {
     fixture();event_callback(0,7);board_scan_hook();
@@ -143,10 +178,18 @@ static void calibration_faults_require_full_release(void) {
         key(15,0,false);key(17,0,false);board_scan_hook();CHECK(neutral());
     }
     key(15,3500,true);board_scan_hook();CHECK(board_test_report()->lt>0);
+    event_callback(0,1); /* Bus reset discards current scan evidence. */
+    uint8_t *q=ram+0x8115c;
+    q[1]=0x2d;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==9&&last_reply[10]==1);
+    CHECK(last_reply[12]==0&&last_reply[13]==0&&last_reply[14]==GP_NONE);
+    q[1]=0x2b;board_dispatch_hook();
+    CHECK(last_reply[8]==0&&last_reply[9]==5&&last_reply[10]==1);
+    CHECK(last_reply[11]==6&&last_reply[12]==15&&last_reply[13]==0&&last_reply[14]==0);
 }
 int main(void) {
     quiet_scans();stock_fn_transitions();reset_during_evaluation();watchdog_rejects_stale_frame();
-    all_sparse_record_addresses();partial_scan_keeps_release_guard();calibration_faults_require_full_release();
-    printf("PASS: %u scan-policy checks; all sparse addresses, early-return rearm guard, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);
+    all_sparse_record_addresses();partial_scan_keeps_release_guard();armed_partial_pass_preserves_digital_edges();calibration_faults_require_full_release();
+    printf("PASS: %u scan-policy checks; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.\n",checks);
     return 0;
 }

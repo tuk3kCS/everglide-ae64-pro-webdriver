@@ -109,25 +109,37 @@ static void mode_passthrough(void) {
     normal_event(29,1,true);step();CHECK(keyboard_held[29]);
     normal_event(29,11,false);step();CHECK(!keyboard_held[29]);
 }
-static bool host_held[64],queued_held[64],drop_packet;
-static unsigned host_frames;
+static bool host_held[64],queued_held[64];
+static unsigned host_frames,drop_packets;
+static uint8_t host_modifiers,queued_modifiers;
+static bool host_a_usage,queued_a_usage;
 static void keyboard_send(void) {
     if(!(ram[0x8081c]&3))return;
     bool boot=(ram[0x8d2d5]&1)!=0;
     CHECK((ram[0x8081c]&3)==(boot?1:2));
     ram[0x8081c]&=(uint8_t)~3u;
-    if(!boot) {
-        if(ram[0x8d200] && !memcmp(queued_held,keyboard_held,sizeof(queued_held)))return;
-        memcpy(queued_held,keyboard_held,sizeof(queued_held));ram[0x8d200]=1;
+    uint8_t modifiers=0;
+    bool a_usage=false;
+    for(unsigned i=0;i<ledger_count();i++) {
+        const unsigned usage=ram[0x80608+2*i];
+        if(usage>=0xe0u&&usage<=0xe7u)modifiers|=(uint8_t)(1u<<(usage-0xe0u));
+        if(usage==0x04u)a_usage=true;
     }
-    if(drop_packet){drop_packet=false;return;}
+    if(!boot) {
+        if(ram[0x8d200]&&queued_modifiers==modifiers&&queued_a_usage==a_usage&&
+           !memcmp(queued_held,keyboard_held,sizeof(queued_held)))return;
+        memcpy(queued_held,keyboard_held,sizeof(queued_held));ram[0x8d200]=1;
+        queued_modifiers=modifiers;queued_a_usage=a_usage;
+    }
+    if(drop_packets){drop_packets--;return;}
+    host_modifiers=modifiers;host_a_usage=a_usage;
     memcpy(host_held,keyboard_held,sizeof(host_held));host_frames++;
 }
 static void setup_keyboard_reports(bool boot) {
     setup_keyboard();schedule_model=keyboard_send;memset(host_held,0,sizeof(host_held));host_frames=0;
     ram[0x8d2d5]=(uint8_t)boot;
     ram[0x8d2d1]=2; /* Native schedule active. */
-    drop_packet=false;
+    drop_packets=0;host_modifiers=0;host_a_usage=false;
 }
 static void keyboard_schedule_at(uint32_t tick) {
     now=tick;
@@ -141,9 +153,9 @@ static void drop_native_release(unsigned key) {
     ram[0x8081c]|=(ram[0x8d2d5]&1)?1:2;
     ram[0x8d200]=0;
     unsigned before=host_frames;
-    drop_packet=true;
+    drop_packets=1;
     keyboard_schedule_at(now);
-    CHECK(!drop_packet && host_held[key] && host_frames==before);
+    CHECK(!drop_packets && host_held[key] && host_frames==before);
 }
 static void lost_release_reconciliation(void) {
     for(unsigned boot=0;boot<2;boot++) {
@@ -290,10 +302,63 @@ static void dropped_release_around_persona(void) {
         }
     }
 }
+static void consecutive_losses_preserve_modifier_ownership(void) {
+    for(unsigned boot=0;boot<2;boot++) {
+        setup_keyboard_reports(boot!=0);
+        switch_mode(GP_MIXED);
+        keyboard_schedule_at(50);keyboard_schedule_at(100);keyboard_schedule_at(150);
+
+        /* Model a shifted A action and an unbound key owning left Shift
+         * independently. A second unbound key owns right Shift. */
+        ledger_append(0x04u,30);ledger_append(0xe1u,30);
+        ledger_append(0xe1u,42);ledger_append(0xe5u,55);
+        sync_keyboard();
+        const uint8_t format=boot?1u:2u,shifts=(1u<<1)|(1u<<5);
+        ram[0x8081c]=format;
+        keyboard_schedule_at(160);
+        const unsigned before=host_frames;
+        CHECK(host_a_usage&&host_held[29]&&host_held[41]&&host_held[54]&&host_modifiers==shifts);
+
+        switch_mode(GP_CONTROLLER_ONLY);
+        sync_keyboard();
+        CHECK(ledger_count()==2&&!keyboard_held[29]&&keyboard_held[41]&&keyboard_held[54]);
+        /* Switching to an unbound profile here removes gamepad suppression.
+         * The pending keyboard delivery still needs reconciliation. */
+        memset(profile_flash[1],0xff,sizeof(profile_flash[1]));
+        ram[0x82ba8]=1;board_fn_load_hook();board_scan_hook();
+        const uintptr_t ring=boot?0x8d224u:0x8d21cu;
+        ram[ring]=3;ram[ring+1]=2;
+        ram[0x8081c]=0x18u;
+        drop_packets=2;
+        keyboard_schedule_at(210);keyboard_schedule_at(260);
+        CHECK(drop_packets==2&&host_frames==before&&host_held[29]&&ram[0x8081c]==0x18u);
+
+        event_callback(0,5);
+        ram[ring+1]=ram[ring];
+        keyboard_schedule_at(700);
+        CHECK(drop_packets==2&&host_frames==before&&host_held[29]);
+        event_callback(0,6);
+        keyboard_schedule_at(700);CHECK(drop_packets==1&&host_frames==before&&host_held[29]);
+        keyboard_schedule_at(749);CHECK(drop_packets==1&&host_frames==before);
+        keyboard_schedule_at(750);CHECK(drop_packets==0&&host_frames==before&&host_held[29]);
+        keyboard_schedule_at(799);CHECK(host_frames==before&&host_held[29]);
+        keyboard_schedule_at(800);
+        CHECK(host_frames==before+1&&!host_held[29]&&host_held[41]&&host_held[54]);
+        CHECK(!host_a_usage&&host_modifiers==shifts&&ram[0x8081c]==0x18u);
+        keyboard_schedule_at(850);CHECK(host_frames==before+1);
+
+        /* After reconciliation, releasing the remaining owner clears only
+         * its modifier. A different modifier retains its independent owner. */
+        ledger_remove(0xe1u,42);sync_keyboard();
+        ram[0x8081c]|=format;
+        keyboard_schedule_at(851);
+        CHECK(host_frames==before+2&&!host_held[41]&&host_held[54]&&host_modifiers==(1u<<5));
+    }
+}
 int main(void) {
     existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();lost_release_reconciliation();
     dropped_release_mode_transitions();dropped_release_mapping_and_profile();dropped_release_transport_gates();
-    dropped_release_around_resume();dropped_release_around_persona();
-    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, queue guards and wrap; %u checks.\n",checks);
+    dropped_release_around_resume();dropped_release_around_persona();consecutive_losses_preserve_modifier_ownership();
+    printf("PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, and wrap; %u checks.\n",checks);
     return 0;
 }

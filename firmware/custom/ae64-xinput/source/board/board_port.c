@@ -22,7 +22,7 @@
 #define XUSB_OUT_RETRY_MS 8u
 #define XUSB_OUT_PACKET_BYTES 32u
 #define CUSTOM_MINOR 13u
-#define CUSTOM_PATCH 1u /* v0.13.a */
+#define CUSTOM_PATCH 2u /* v0.13.b */
 #define USB_STARTUP_GRACE_MS 5000u
 enum usb_startup_state {
     USB_STARTUP_OFF, USB_STARTUP_WAIT_BUS, USB_STARTUP_WAIT_CONFIG,
@@ -70,7 +70,7 @@ struct board_state {
     _Alignas(64) uint8_t out[64];
     uint32_t last_submit,last_keyboard_refresh,physical_generation;
     uintptr_t usb_base;
-    uint32_t usb_revision,usb_requested_at,usb_phase_at,usb_interrupt_mask;
+    uint32_t usb_revision,usb_saved_revision,usb_requested_at,usb_phase_at,usb_interrupt_mask;
     uint32_t usb_startup_at;
     uint8_t usb_startup;
     uint8_t usb_phase;
@@ -80,6 +80,8 @@ struct board_state {
     uint32_t evaluations, invalid_frames, submissions, completions, busy_slots;
     uint8_t scan_fault_key,scan_fault_reason;
     uint16_t consecutive_invalid_frames;
+    bool scan_observed;
+    uint8_t xusb_traffic;
     uint32_t rejected_submissions, unexpected_completions, watchdogs;
     uint32_t in_recovery_at,last_out_attempt;
     uint32_t in_timeouts,in_flushes,in_recovery_failures,out_rejections,in_max_latency;
@@ -150,7 +152,7 @@ static void capture_digital_transition(const struct gp_report *report,uint32_t n
 static void reset_physical(void) {
     uint32_t saved=irq_lock();
     state.physical_generation++;
-    state.consecutive_invalid_frames=0;
+    state.consecutive_invalid_frames=0;state.scan_observed=false;
     discard_digital_queue();
     state.neutral_pending|=state.submitted_active;
     gp_physical_reset(&state.physical);state.report=(struct gp_report){0};
@@ -158,7 +160,7 @@ static void reset_physical(void) {
 }
 static bool xbox_active(void) { return state.usb_enabled && state.usb_phase==0; }
 static void usb_persona(bool enabled) {
-    state.usb_enabled=enabled;
+    state.usb_enabled=enabled;state.xusb_traffic=0;
     capture_keyboard_rearm();
     state.previous_suppression=0;
     keyboard_reconcile_request();
@@ -249,14 +251,20 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
             config_expire(&config_upload,now);
             if(config_upload.owner!=CONFIG_NONE)status=GP_VENDOR_CONFLICT;
             else if(state.usb_enabled!=(bool)q[14] || state.usb_preference_enabled!=(bool)q[14]) {
+                const bool enabled=(bool)q[14],persist=state.usb_preference_enabled!=enabled;
                 if(!state.initialized||!state.profile_valid||state.profile!=load8(STOCK_ACTIVE_PROFILE))status=GP_VENDOR_CONFLICT;
-                else if(!save_profile(state.vendor.active,state.vendor.revision,(bool)q[14],state.usb_revision+1u)) {
+                else if(persist&&!save_profile(state.vendor.active,state.vendor.revision,enabled,state.usb_saved_revision+1u)) {
                     state.usb_outcome=USB_STORAGE_FAILED;status=GP_VENDOR_STORAGE;
                 }
                 else {
                     if(state.usb_startup==USB_STARTUP_WAIT_BUS||state.usb_startup==USB_STARTUP_WAIT_CONFIG)
                         state.usb_startup=USB_STARTUP_OFF;
-                    state.usb_preference_enabled=state.usb_target=(bool)q[14];state.usb_revision++;
+                    if(persist) {
+                        state.usb_preference_enabled=enabled;state.usb_saved_revision++;
+                    }
+                    /* Each accepted live transition gets a new host revision.
+                     * Retrying the durable choice does not change its generation. */
+                    state.usb_target=enabled;state.usb_revision++;
                     state.usb_requested_at=stock_tick();state.usb_phase=1;state.usb_outcome=USB_PENDING;
                     reset_physical();
                 }
@@ -272,11 +280,19 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 }
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
-    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    if(q[0]!=0x10||(q[1]!=0x28 && q[1]!=0x2a && q[1]!=0x2c && q[1]!=0x2d)||q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
     clear(r,64);copy(r,q,8);
     if(q[2]!=1||q[8]||q[9]) { r[8]=GP_VENDOR_FORMAT;return true; }
     uint32_t saved=irq_lock();
     uint8_t *p=r+10;p[0]=1;
+    if(q[1]==0x2d) {
+        /* Separate current evaluated fault from history in AGP1 0x2b. */
+        bool fault=state.scan_observed&&state.consecutive_invalid_frames;
+        r[9]=9;p[1]=state.xusb_traffic;p[2]=state.scan_observed?(fault?2:1):0;
+        p[3]=fault?state.scan_fault_reason:0;p[4]=fault?state.scan_fault_key:GP_NONE;
+        usb_put32(p+5,state.usb_saved_revision);
+        irq_unlock(saved);return true;
+    }
     if(q[1]==0x2c) {
         r[9]=2;p[1]=state.usb_startup;
         irq_unlock(saved);return true;
@@ -402,7 +418,7 @@ static bool save_active_trailers(const uint8_t *wire,uint32_t revision,bool enab
 void board_fn_save_hook(void) {
     if(state.initialized && state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     const uint8_t *wire=state.initialized&&state.profile_valid?state.vendor.active:0;
-    fn_save_ok=save_active_trailers(wire,state.vendor.revision,state.usb_preference_enabled,state.usb_revision,0,0);
+    fn_save_ok=save_active_trailers(wire,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,0,0);
 }
 static bool save_profile(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision) {
     return state.profile_valid&&state.profile==load8(STOCK_ACTIVE_PROFILE)&&
@@ -454,7 +470,7 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
             while(i<MAIN_RGB_BYTES&&stored.source[i]==colors[i])i++;
             if(i==MAIN_RGB_BYTES)return true;
         }
-        if(!save_active_trailers(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,state.usb_revision,colors,revision+1u))return false;
+        if(!save_active_trailers(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,colors,revision+1u))return false;
         copy(RAM(MAIN_RGB_MATRIX),colors,MAIN_RGB_BYTES);
         store32(STOCK_RGB_REFRESH_AT,0);
         return true;
@@ -676,7 +692,7 @@ static bool install(void *user,const struct gp_physical_config *mapping,uint8_t 
     if(i==GP_WIRE_BYTES&&gp_storage_matches(RAM(gp_storage_address(state.profile)),state.profile,wire))return true;
     /* Save the native keymap once, preserving both independent trailers.
      * Install only after mapped flash readback confirms the complete record. */
-    if(!save_profile(wire,mapping->revision,state.usb_preference_enabled,state.usb_revision))return false;
+    if(!save_profile(wire,mapping->revision,state.usb_preference_enabled,state.usb_saved_revision))return false;
     uint32_t saved=irq_lock();state.mapping=*mapping;mapping_changed();
     reset_physical();irq_unlock(saved);
     return true;
@@ -710,6 +726,7 @@ static void in_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
         state.digital_count--;state.queued_in_flight=false;
     }
     state.completions++;
+    state.xusb_traffic|=1u;
 }
 static void out_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
     (void)bus;
@@ -717,7 +734,7 @@ static void out_complete(uint8_t bus,uint8_t endpoint,uint32_t count) {
         state.unexpected_completions++;return;
     }
     state.out_armed=false;
-    if(count<=XUSB_OUT_PACKET_BYTES)ae64_xusb_out(&state.xusb,endpoint,state.out,count);
+    if(count<=XUSB_OUT_PACKET_BYTES && ae64_xusb_out(&state.xusb,endpoint,state.out,count))state.xusb_traffic|=2u;
     arm_out(stock_tick());
 }
 static uint32_t usb_transfer_activity(uint32_t mask) {
@@ -755,14 +772,17 @@ static void usb_in_watchdog(uint32_t now) {
             state.in_health=IN_READY;return;
         }
     }
-    if(state.in_health>=IN_QUARANTINED_FLUSH)return;
-    if((uint32_t)(now-state.in_recovery_at)>=XUSB_FLUSH_TIMEOUT_MS) {
+    if(state.in_health<IN_QUARANTINED_FLUSH &&
+       (uint32_t)(now-state.in_recovery_at)>=XUSB_FLUSH_TIMEOUT_MS) {
         state.in_recovery_failures++;
         state.in_health=state.in_health==IN_FLUSHING?IN_QUARANTINED_FLUSH:IN_QUARANTINED_PRIME;
-    } else if(state.in_health==IN_WAIT_PRIME &&
-              !(load32(state.usb_base+USB_PRIME)&USB_XUSB_IN)) {
-        /* Native close also flushes one direction, but spins and changes
-         * endpoint control. Issue one IN-only flush and poll on later ticks. */
+    }
+    if((state.in_health==IN_WAIT_PRIME || state.in_health==IN_QUARANTINED_PRIME) &&
+       !(load32(state.usb_base+USB_PRIME)&USB_XUSB_IN)) {
+        /* PRIME clearance permits an IN-only flush. DMA ownership continues
+         * until the flush, activity and completion latch all drain. A late
+         * flush receives its own deadline and is issued only once. */
+        if(state.in_health==IN_QUARANTINED_PRIME)state.in_recovery_at=now;
         store32(state.usb_base+USB_FLUSH,USB_XUSB_IN);
         state.in_flushes++;state.in_health=IN_FLUSHING;
     }
@@ -778,7 +798,7 @@ static void event(uint8_t bus,uint8_t value) {
         }
         /* Native reset invokes this event before the controller flush.
          * Check the fence from the scheduler after the IRQ has returned. */
-        state.suspended=false;state.xusb.configured=false;
+        state.suspended=false;state.xusb.configured=false;state.xusb_traffic=0;
         state.usb_reset_pending=state.xusb.in_flight||state.out_armed;
         state.out_retry_pending=false;
         state.submitted_active=false;
@@ -845,6 +865,7 @@ int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8
             state.usb_preference_enabled=enabled;state.usb_revision=revision;preference_found=true;
         }
     }
+    state.usb_saved_revision=state.usb_revision;
     state.usb_target=state.usb_preference_enabled;usb_persona(state.usb_target);
     /* 10000 is a temporary protocol-validation ceiling, not sensor calibration.
      * Scan frames use each native calibrated maximum; missing calibration is neutral.
@@ -960,7 +981,7 @@ __attribute__((noinline)) static void board_scan_evaluate(void) {
 #endif
     saved=irq_lock();
     if(generation==state.physical_generation) {
-        state.evaluations++;
+        state.evaluations++;state.scan_observed=true;
         if(valid_frame)state.consecutive_invalid_frames=0;
         else {
             state.invalid_frames++;
@@ -1018,6 +1039,7 @@ void board_schedule_hook(void) {
     usb_switch_tick(now);
     if(gp_physical_watchdog(&state.physical,now,50,&state.report)) {
         state.physical_generation++;
+        state.scan_observed=false;state.consecutive_invalid_frames=0;
         state.watchdogs++;discard_digital_queue();state.neutral_pending|=state.submitted_active;
     }
     if(xbox_active() && !state.suspended && state.xusb.configured) {
