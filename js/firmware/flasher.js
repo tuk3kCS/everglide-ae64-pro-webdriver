@@ -40,6 +40,12 @@
     file: "custom/ae64-xinput/v0.15.1/AE64-Pro-v0.15.1-native-rgb.candidate",
     sha256: "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
     description: "Local test of faster native Main and strip LED encoding with exact 24-bit color. Physical timing, update acceptance, and recovery are unverified.",
+  }, {
+    kind: "development", name: "v0.16", releaseName: "v0.16",
+    appVersion: "0.1.0.0", customFirmware: "0.16.0.0", bytes: 159792,
+    file: "custom/ae64-xinput/v0.16/AE64-Pro-v0.16-input-pipeline.candidate",
+    sha256: "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+    description: "Local test of faster ADC filtering and sensor lookup, input diagnostics, and the Profile Cycle keymap action.",
   }].map(Object.freeze));
   const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, ...developmentDownloads]);
   function isLoopback() {
@@ -47,6 +53,9 @@
   }
   function localTestFirmwares() {
     return isLoopback() ? LOCAL_TEST_IMAGES : [];
+  }
+  function localDevelopmentDownloads() {
+    return isLoopback() ? developmentDownloads : [];
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -217,7 +226,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

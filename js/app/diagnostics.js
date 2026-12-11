@@ -12,10 +12,53 @@ function diagnosticsPage() {
     </div>
     <div class="diagnostics-tools">
       ${runtimeDiagnosticsPanel(live, supportsRuntime)}
+      ${info.customFirmware === PROFILE_CYCLE_FIRMWARE ? adcPipelinePanel() : ""}
       ${flashInventoryPanel(Boolean(info.customFirmware))}
     </div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
   </div>`;
+}
+
+function adcPipelinePanel() {
+  return `<section class="panel" aria-labelledby="adcPipelineTitle">
+    <div class="panel-head"><h2 id="adcPipelineTitle">ADC and scanner counters</h2></div>
+    <button class="button ghost" id="readAdcPipeline" type="button">Read snapshot</button>
+    <p class="diagnostics-feedback" id="adcPipelineStatus" role="status"></p>
+    <dl class="diagnostics-facts" id="adcPipelineSnapshot" hidden></dl>
+  </section>`;
+}
+
+async function readAdcPipeline() {
+  const button = document.querySelector("#readAdcPipeline");
+  const panel = document.querySelector("#adcPipelineSnapshot");
+  const status = document.querySelector("#adcPipelineStatus");
+  if (!button || button.disabled || !profileCycleAvailable() || toolOperationBusy()) return;
+  const transport = state.transport;
+  button.disabled = true;
+  panel.hidden = true;
+  status.textContent = "Reading keyboard…";
+  const guard = () => {
+    if (transport !== state.transport || state.page !== "diagnostics" || toolOperationBusy() || !profileCycleAvailable())
+      throw new Error("The keyboard or diagnostics view changed.");
+  };
+  try {
+    const r = await window.AE64GamepadProtocol.readAdcPipeline(transport, guard);
+    guard();
+    const rows = [
+      ["ADC helper invocations", r.helperInvocations],
+      ["Completed filter publications", r.filterPublications],
+      ["Primary scanner invocations", r.scannerInvocations],
+      ["Completed software traversals", r.completedTraversals],
+      ["Scan calls overlapping publication", r.publicationOverlaps],
+      ["Verified fresh physical matrices", r.freshAcquisitions],
+      ["Machine timer ticks", r.machineTimer],
+    ];
+    panel.innerHTML = rows.map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${value === null ? "Unavailable" : value.toLocaleString()}</dd></div>`).join("");
+    panel.hidden = false;
+    status.textContent = "";
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
 }
 
 function diagnosticsDevicePanel(live, info, protocol) {

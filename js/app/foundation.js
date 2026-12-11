@@ -111,6 +111,10 @@ const keys = layout
     })),
   )
   .map((key, id) => ({ ...key, id }));
+const PROFILE_CYCLE_KEYCODE = 0xf204, PROFILE_CYCLE_FIRMWARE = "0.16.0.0";
+const profileCycleAvailable = () => Boolean(state.transport?.connected &&
+  state.hardware.info?.customFirmware === PROFILE_CYCLE_FIRMWARE);
+const keymapCodeSupported = (code) => Number(code) !== PROFILE_CYCLE_KEYCODE || profileCycleAvailable();
 const KEYCODE_GROUPS = {
   keyboard: [
     ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -230,6 +234,7 @@ const KEYCODE_GROUPS = {
     ["Switch to Windows layout (hold)", 0xf201],
     ["Switch to macOS layout (hold)", 0xf202],
     ["Calibrate Hall sensors (hold)", 0xf203],
+    ["Profile Cycle", PROFILE_CYCLE_KEYCODE],
     ["Switch to configuration 1", 0xf205],
     ["Switch to configuration 2", 0xf206],
     ["Switch to configuration 3", 0xf207],

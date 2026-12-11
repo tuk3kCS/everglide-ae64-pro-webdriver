@@ -740,7 +740,10 @@ async function main() {
     if (settingsEnums.keyboardCodes.includes(unsupportedKeyboardCode)) throw new Error(`Non-standard keyboard mapping remains selectable: ${unsupportedKeyboardCode}.`);
   for (const unsupportedKeyboardCode of [102, 103, 120, 121, 122, 123, 124, 125, 126, 133, 134, 160, 161])
     if (settingsEnums.keyboardCodes.includes(unsupportedKeyboardCode)) throw new Error(`Non-Windows, non-standard keyboard mapping remains selectable: ${unsupportedKeyboardCode}.`);
-  equal(settingsEnums.vendorCatalog, {
+  const legacyCatalog = { ...settingsEnums.vendorCatalog,
+    firmware: settingsEnums.vendorCatalog.firmware.filter((code) => code !== 0xf204) };
+  equal(settingsEnums.vendorCatalog.firmware.filter((code) => code === 0xf204), [0xf204], "Profile Cycle must have one custom catalog entry.");
+  equal(legacyCatalog, {
     system: [0x1152, 0x1329, 0x1807, 0x1808, 0x1815],
     media: [0x206f, 0x2070, 0x20b5, 0x20b6, 0x20b7, 0x20cd, 0x20e2, 0x20e9, 0x20ea, 0x2183, 0x218a, 0x2192, 0x2194, 0x2223],
     mouse: [0x4000, 0x4100, 0x4200, 0x4300, 0x4400, 0x4500, 0x4600, 0x4700, 0x4800, 0x4900, 0x4a01, 0x4b01],

@@ -122,6 +122,22 @@ async function wire() {
     return Uint8Array.of(0x10, 0xff);
   } }), null);
   assert.deepEqual(stockCommands, [Protocol.CMD.INFO], "the existing capability probe remains the default");
+  const adcTransport = (flags) => ({ async raw(outgoing, options) {
+    options.beforeSend();
+    assert.deepEqual(Array.from(outgoing.slice(0, 3)), [0x10, 0x38, 1]);
+    const reply = frame(outgoing, { scans: 0xffffffff, tick: 20, flags, length: 36 });
+    const data = new DataView(reply.buffer);
+    [32, 31, 4, 500].forEach((value, i) => data.setUint32(22 + 4 * i, value, true));
+    data.setBigUint64(38, 9007199254740993n, true);
+    return reply;
+  } });
+  assert.deepEqual(await Protocol.readAdcPipeline(adcTransport(0x5f), beforeSend), {
+    helperInvocations: 0xffffffff, filterPublications: 20, scannerInvocations: 32,
+    completedTraversals: 31, publicationOverlaps: 4, tick: 500,
+    machineTimer: 9007199254740993n, freshAcquisitions: null,
+  });
+  assert.equal((await Protocol.readAdcPipeline(adcTransport(0x1f), beforeSend)).machineTimer, null);
+  await assert.rejects(Protocol.readAdcPipeline(adcTransport(0x7f), beforeSend), /Invalid ADC/);
 }
 
 async function measurements() {

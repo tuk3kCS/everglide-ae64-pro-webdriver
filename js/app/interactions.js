@@ -991,9 +991,8 @@ function bindPage() {
     bindFlashInventory();
     document.querySelector("#readStorageStatus")?.addEventListener("click", readStorageStatus);
     document.querySelector("#readRuntimeDiagnostics")?.addEventListener("click", readRuntimeDiagnostics);
-    document
-      .querySelector("#readLayoutStyle")
-      ?.addEventListener("click", readLayoutStyle);
+    document.querySelector("#readAdcPipeline")?.addEventListener("click", readAdcPipeline);
+    document.querySelector("#readLayoutStyle")?.addEventListener("click", readLayoutStyle);
     document.querySelector("#exportLog")?.addEventListener("click", exportLog);
   }
 }

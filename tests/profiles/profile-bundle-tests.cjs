@@ -4,6 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { AE64HidTransport } = require("../../protocol");
+const gamepad = require("../../js/gamepad/protocol");
 
 const saved = new Map(), notices = [];
 let quota = false, nextId = 0;
@@ -33,6 +35,23 @@ for (const file of [
 ]) run(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
 
 (async () => {
+  const leasePackets = [];
+  const device = { opened: true, async sendReport(_, bytes) {
+    leasePackets.push(bytes);
+    const reply = new Uint8Array(64);
+    reply.set(bytes.slice(0, 8));
+    transport.onInputReport({ data: new DataView(reply.buffer) });
+  } };
+  const transport = new AE64HidTransport(device);
+  await gamepad.updateProfileWriteLease(transport, 2, 0x12345678, true);
+  assert.deepEqual(Array.from(leasePackets[0].slice(8, 15)), [1, 5, 2, 0x78, 0x56, 0x34, 0x12]);
+  transport.profileWriteGuard = (packet) => {
+    if (packet[1] !== gamepad.CMD.PROFILE_WRITE_LEASE) throw new Error("Reservation expired");
+  };
+  await assert.rejects(transport.setKeyCode({ row: 1, col: 2 }, 0xf204, 3), /Reservation expired/);
+  assert.equal(leasePackets.length, 1, "An expired guarded write must not reach HID");
+  await gamepad.updateProfileWriteLease(transport, 2, 0x12345678, false);
+  assert.deepEqual(Array.from(leasePackets[1].slice(8, 15)), [0, 5, 2, 0x78, 0x56, 0x34, 0x12]);
   run(`
     const matrix = Array.from({ length: 126 }, () => ({ r: 12, g: 34, b: 56, custom: true }));
     const bundleData = { format: "ae64-control-profile", version: 2, device: { vendorId: "1CA6", productId: "300A" },
@@ -52,6 +71,15 @@ for (const file of [
   assert.throws(() => run("profileImportPolicy(custom, factory, { swap: true })"), /same firmware family/);
   assert.throws(() => run("parseProfileBundle({ ...bundleData, device: { ...bundleData.device, productId: 'FFFF' } })"), /AE64 Pro/);
   assert.throws(() => run("parseProfileBundle({ ...bundleData, custom: { fnLighting: [{ enabled: true, colors: ['#fff'] }] } })"), /incomplete/);
+  run(`
+    const cycleProfile = { ...custom, firmware: { ...custom.firmware, version: "0.16.0.0" },
+      profile: { ...custom.profile, keycodes: { ...custom.profile.keycodes,
+        3: { ...custom.profile.keycodes[3], 0: PROFILE_CYCLE_KEYCODE } } } };
+  `);
+  assert.equal(run("cycleProfile.profile.keycodes[3][0]"), 0xf204);
+  assert.equal(run("profileImportPolicy(cycleProfile, factory).profileCycle"), false);
+  assert.ok(run("profileImportPolicy(cycleProfile, factory).skipped.includes('Profile Cycle key assignments')"));
+  assert.equal(run("profileImportPolicy(cycleProfile, cycleProfile).profileCycle"), true);
 
   run(`
     state.transport = { connected: true };

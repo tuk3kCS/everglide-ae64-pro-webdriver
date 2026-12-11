@@ -118,7 +118,7 @@ async function main() {
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
   ];
   try {
-    equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1"]);
+    equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1", "v0.16"]);
     for (const entry of catalog.developmentDownloads) {
       const image = readImage(entry);
       globalThis.location = new URL("https://localhost.example.test/");

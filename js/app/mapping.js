@@ -60,13 +60,14 @@ function mappingPickerEntries(group = state.mappingPickerGroup, search = state.m
   if (query) {
     return KEYMAP_SELECTABLE_GROUPS.flatMap((category) =>
       KEYCODE_GROUPS[category]
-        .filter((entry) => entry.label.toLowerCase().includes(query))
+        .filter((entry) => keymapCodeSupported(entry.code) && entry.label.toLowerCase().includes(query))
         .map((entry) => ({ ...entry, category })),
     );
   }
   const source = KEYCODE_GROUPS[group] || KEYCODE_GROUPS.keyboard;
   const keyboardGroup = KEYBOARD_MAPPING_GROUPS.find((item) => item.id === state.mappingKeyboardGroup) || KEYBOARD_MAPPING_GROUPS[0];
-  return group === "keyboard" ? source.filter((entry) => keyboardGroup.test(Number(entry.code))) : source;
+  return source.filter((entry) => keymapCodeSupported(entry.code) &&
+    (group !== "keyboard" || keyboardGroup.test(Number(entry.code))));
 }
 
 function mappingKeyboardGroupForCode(code) {
@@ -134,6 +135,7 @@ function openMappingPicker() {
 }
 
 function applyMappingPickerKeycode(code) {
+  if (!keymapCodeSupported(code)) return showToast("Profile Cycle requires compatible AE64 Pro firmware.", true);
   selectedKeyIds().forEach((id) => {
     state.profile.keycodes[state.profile.layer][id] = Number(code);
     state.dirty.mapping.add(`${state.profile.layer}:${id}`);
@@ -221,7 +223,7 @@ const VIRTUAL_KEYCODE_LABELS = new Map([
   [0x4000, "M Rel"], [0x4100, "M Left"], [0x4200, "M Right"], [0x4300, "M Mid"], [0x4400, "M Fwd"], [0x4500, "M Back"],
   [0x4600, "M ←"], [0x4700, "M →"], [0x4800, "M ↑"], [0x4900, "M ↓"], [0x4a01, "Whl +"], [0x4b01, "Whl -"],
   [0, "Empty"], [1, "Trans"], [0xf100, "Main"], [0xf101, "Fn1"], [0xf102, "Fn2"], [0xf103, "Fn3"],
-  [0xf200, "Reset"], [0xf201, "Win Mode"], [0xf202, "Mac Mode"], [0xf203, "Calibrate"], [0xf205, "P1"], [0xf206, "P2"], [0xf207, "P3"], [0xf208, "P4"], [0xf209, "Win Lock"],
+  [0xf200, "Reset"], [0xf201, "Win Mode"], [0xf202, "Mac Mode"], [0xf203, "Calibrate"], [PROFILE_CYCLE_KEYCODE, "P Cycle"], [0xf205, "P1"], [0xf206, "P2"], [0xf207, "P3"], [0xf208, "P4"], [0xf209, "Win Lock"],
   [0xf300, "RGB Mode"], [0xf301, "RGB Color"], [0xf302, "RGB Br +"], [0xf303, "RGB Br -"], [0xf304, "RGB Spd +"], [0xf305, "RGB Spd -"], [0xf306, "RGB Prev"], [0xf307, "RGB On/Off"], [0xf308, "RGB Dir"],
   ...Array.from({ length: 3 }, (_, index) => {
     const area = index + 1, base = 0xf300 + area * 0x10;

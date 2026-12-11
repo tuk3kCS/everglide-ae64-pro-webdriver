@@ -34,7 +34,7 @@ function scanRatePanel() {
       <div class="scan-rate-axis" id="scanRateAxis" hidden aria-hidden="true"><span>Oldest</span><span>Latest</span></div>
     </figure>
     <p id="scanRateStatus" class="diagnostics-feedback" role="status">Connect a keyboard to measure scan rate.</p>
-    <p class="scan-rate-note">Includes partial scan passes. Full matrix, ADC, and USB polling rates are unavailable.</p>
+    <p class="scan-rate-note">Includes partial scan passes. Physical acquisition and USB polling rates are unavailable.</p>
   </section>`;
 }
 

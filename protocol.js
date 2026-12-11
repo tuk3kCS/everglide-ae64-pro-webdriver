@@ -186,9 +186,11 @@
         return Promise.reject(new Error("This keyboard connection is reserved for a firmware update."));
       const timeout = settings.timeout || 1500;
       const request = Array.from(payload);
+      const profileWriteGuard = this.profileWriteGuard;
       const matcher = settings.matcher || ((reply) => reply[0] === request[0] && reply[1] === request[1]);
       const run = async () => {
         settings.beforeSend?.();
+        profileWriteGuard?.(request);
         if (!this.connected) throw new Error("AE64 Pro is not connected.");
         return new Promise(async (resolve, reject) => {
           const timer = setTimeout(() => {
@@ -251,6 +253,7 @@
         "0.14.7.0": "v0.14.7-Tung-beo",
         "0.15.0.0": "v0.15",
         "0.15.1.0": "v0.15.1",
+        "0.16.0.0": "v0.16",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

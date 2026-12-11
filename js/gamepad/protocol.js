@@ -7,10 +7,10 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37 });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, PROFILE_WRITE_LEASE: 0x3d });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
-  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0"]);
+  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0"]);
   function supportsNativeDiagnostics(info) {
     return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware);
   }
@@ -60,9 +60,10 @@
     if (payload.length > 54) throw new RangeError("AGP1 payload exceeds 54 bytes.");
     const bytes = new Uint8Array(64); bytes.set([FAMILY, command, VERSION, seq, ...MAGIC, 0, payload.length]); bytes.set(payload, 10); return bytes;
   }
-  async function request(transport, command, payload = [], beforeSend) {
+  async function request(transport, command, payload = [], beforeSend, operation = 0) {
     if (!transport?.raw) throw new Error("A connected AE64 transport is required.");
     const outgoing = packet(command, payload);
+    outgoing[8] = operation;
     const reply = await transport.raw(outgoing, { beforeSend, timeout: 1500, matcher: (b) => (b[0] === FAMILY && b[1] === 255) || (b[0] === FAMILY && b[1] === command && b[3] === outgoing[3] && MAGIC.every((v, i) => b[4 + i] === v)) });
     if (reply[0] === FAMILY && reply[1] === 255) throw new UnsupportedFirmwareError();
     if (reply.length !== 64 || reply[0] !== FAMILY || reply[1] !== command || reply[2] !== VERSION || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("Invalid custom-firmware reply.");
@@ -176,6 +177,29 @@
     const pair = await diagnosticCounterPair(transport, CMD.NATIVE_WATCHDOG, beforeSend);
     return pair && { boot: pair[0], sharedEp2: pair[1] };
   }
+  async function readAdcPipeline(transport, beforeSend) {
+    const reply = await request(transport, CMD.ADC_PIPELINE, [], beforeSend);
+    if (reply.length !== 36 || reply[0] !== 1 || (reply[1] & ~0x40) !== 0x1f || reply[2] || reply[3])
+      throw new Error("Invalid ADC pipeline snapshot.");
+    const data = view(reply);
+    return {
+      helperInvocations: data.getUint32(4, true), filterPublications: data.getUint32(8, true),
+      scannerInvocations: data.getUint32(12, true), completedTraversals: data.getUint32(16, true),
+      publicationOverlaps: data.getUint32(20, true), tick: data.getUint32(24, true),
+      machineTimer: reply[1] & 0x40 ? data.getBigUint64(28, true) : null,
+      freshAcquisitions: null,
+    };
+  }
+  async function updateProfileWriteLease(transport, slot, token, acquire) {
+    if (!Number.isInteger(slot) || slot < 0 || slot > 3 ||
+        !Number.isInteger(token) || token <= 0 || token > 0xffffffff)
+      throw new RangeError("Invalid profile write lease.");
+    const payload = new Uint8Array(5);
+    payload[0] = slot;
+    view(payload).setUint32(1, token, true);
+    const reply = await request(transport, CMD.PROFILE_WRITE_LEASE, payload, undefined, Number(Boolean(acquire)));
+    if (reply.length) throw new Error("Invalid profile write lease reply.");
+  }
   async function reportTuning(transport, rate) {
     if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("Choose 250, 500, or 1000 Hz.");
     if (!(await probe(transport)).reportTuning) throw new UnsupportedFirmwareError("This firmware does not provide controller report tuning.");
@@ -281,7 +305,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

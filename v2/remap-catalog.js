@@ -2,7 +2,7 @@
 
 // Wootility's categories, populated with AE64 keycodes that this driver can write.
 const reloadedRemapIsExtended = ({ code }) => code === 50 || code === 100;
-const reloadedRemapIsProfile = ({ code }) => code >= 0xf205 && code <= 0xf208;
+const reloadedRemapIsProfile = ({ code }) => code >= PROFILE_CYCLE_KEYCODE && code <= 0xf208;
 const reloadedRemapGroups = [
   { id: "basic", label: "Basic Characters", keys: KEYCODE_GROUPS.keyboard.filter((key) => !reloadedRemapIsExtended(key)) },
   { id: "extended", label: "Extended Characters", keys: KEYCODE_GROUPS.keyboard.filter(reloadedRemapIsExtended) },
@@ -57,7 +57,7 @@ function paintReloadedRemapCatalog(intro, board) {
             <span class="reloaded-category-icon">${reloadedRemapIcon(id)}</span>${label}<span class="reloaded-catalog-chevron" aria-hidden="true"></span>
           </button></h3>
           <div id="reloaded-catalog-${id}" class="reloaded-group-body"><div>
-            <div class="reloaded-keycodes">${bindings.map(({ code, label: name }) => {
+            <div class="reloaded-keycodes">${bindings.filter(({ code }) => keymapCodeSupported(code)).map(({ code, label: name }) => {
               const icon = reloadedRemapIcon(reloadedRemapGlyphs.get(code));
               return `<button type="button" draggable="true" data-keyboard-input="allow" data-catalog-code="${code}" aria-label="${esc(name)}" title="${esc(name)}">${icon || esc(name)}</button>`;
             }).join("")}</div>
@@ -91,7 +91,7 @@ function paintReloadedRemapCatalog(intro, board) {
     entries.querySelector(".reloaded-catalog-empty").hidden = groups.some((group) => !group.hidden);
   }
   function assign(code, id) {
-    if (toolOperationBusy() || !keys[id] || !reloadedRemapCodes.has(code)) return;
+    if (toolOperationBusy() || !keys[id] || !reloadedRemapCodes.has(code) || !keymapCodeSupported(code)) return;
     state.profile.selected = id;
     state.selectedKeys = new Set([id]);
     applyMappingPickerKeycode(code);

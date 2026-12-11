@@ -174,6 +174,8 @@ function parseProfileBundle(data) {
 async function assertProfileTransferTarget(transport, slot, reader = transport) {
   if (transport !== state.transport || !connected() || await reader.getCurrentConfig() !== slot || transport !== state.transport)
     throw new Error("The onboard profile changed or disconnected during the transfer.");
+  if (reader === transport && state.profileWriteLease?.transport === transport)
+    await renewProfileWriteLease(state.profileWriteLease);
 }
 
 function profileAdvancedFromKeyboard(id, value) {
@@ -286,6 +288,9 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
   if (swap && source.systemMode !== destination.systemMode)
     throw new Error("Switch the keyboard to the profile's Windows or macOS mode before swapping it.");
   const skipped = [];
+  const profileCycle = destination.firmware.family === "custom" && destination.firmware.version === PROFILE_CYCLE_FIRMWARE;
+  if (!profileCycle && profileLayers.some((layer) => Object.values(source.profile?.keycodes?.[layer] || {})
+    .includes(PROFILE_CYCLE_KEYCODE))) skipped.push("Profile Cycle key assignments");
   const native = source.firmware.family !== "unknown" && destination.firmware.family !== "unknown" &&
     source.firmware.baseVersion === destination.firmware.baseVersion ? source.native : {};
   if (native !== source.native && (source.native.advanced || source.native.macros)) skipped.push("advanced keys and macros");
@@ -300,7 +305,7 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
   const sharedMain = !swap && sameFamily && destination.sharedMain ? source.sharedMain : undefined;
   if (!swap && source.sharedMain && !sharedMain) skipped.push("shared Main RGB");
   if (swap && (skipped.length || !native.advanced || !native.macros)) throw new Error("This inactive profile cannot fully replace the current slot on this firmware. Use JSON Import to load supported settings.");
-  return { native, custom, skipped, sharedMain, sharedStrip: !swap && destination.sharedStrip ? source.sharedStrip : undefined };
+  return { native, custom, skipped, profileCycle, sharedMain, sharedStrip: !swap && destination.sharedStrip ? source.sharedStrip : undefined };
 }
 
 function profileStageLighting(target, incoming, defaultModes, dirtyBase, dirtyPalette, skipped) {
@@ -374,6 +379,7 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
     }
     for (const layer of profileLayers) {
       const code = next.keycodes[layer][id];
+      if (code === PROFILE_CYCLE_KEYCODE && !policy.profileCycle) continue;
       if (code !== previous.keycodes[layer][id] && (policy.native.macros || macroSlotFromKeycode(code) === null)) {
         profile.keycodes[layer][id] = code;
         state.dirty.mapping.add(layer + ":" + id);

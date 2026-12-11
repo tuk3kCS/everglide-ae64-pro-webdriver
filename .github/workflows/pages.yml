@@ -42,6 +42,8 @@ jobs:
           node tests/firmware/reconnect-tests.cjs
           node tests/firmware/recovery-tests.cjs
           node tests/firmware/handoff-tests.cjs
+          node tests/profiles/profile-bundle-tests.cjs
+          node tests/profiles/settings-refresh-tests.cjs
           node tests/gamepad/tests.cjs
           node tests/gamepad/protocol-tests.cjs
           node tests/gamepad/travel-limits-tests.cjs

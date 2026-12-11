@@ -64,9 +64,12 @@ function firmwareDevelopmentEntries(local = window.AE64Firmware.localTestFirmwar
 }
 function firmwareDownloadPanel(entries) {
   if (!entries?.length) return "";
-  const links = entries.map((entry) => `<a class="button ghost" href="${esc(firmwareFileUrl(entry.file, ".candidate"))}" download>Download ${esc(entry.name)}</a>`).join("");
+  const local = window.AE64Firmware.localDevelopmentDownloads();
+  const links = entries.map((entry) => local.some(({ file }) => file === entry.file)
+    ? `<button class="button ghost" type="button" data-local-development="${esc(entry.file)}"${firmwareView.loading || state.firmwareBusy ? " disabled" : ""}>Load ${esc(entry.name)} for review</button>`
+    : `<a class="button ghost" href="${esc(firmwareFileUrl(entry.file, ".candidate"))}" download>Download ${esc(entry.name)}</a>`).join("");
   return `<section class="panel"><div class="panel-head"><div><h2>Development downloads</h2>
-    <p>To test a downloaded image, use Choose local firmware on localhost.</p></div></div>
+    <p>${local.length ? "Load a candidate, connect the keyboard and review the update." : "To test a downloaded image, use Choose local firmware on localhost."}</p></div></div>
     <div class="apply-row">${links}</div>
   </section>`;
 }
@@ -137,10 +140,11 @@ async function loadFirmwareCatalog() {
 }
 async function selectCatalogFirmware(id) {
   const local = window.AE64Firmware.localTestFirmwares();
-  const localEntry = local.find((e) => e.id === id);
+  const exactDownload = window.AE64Firmware.localDevelopmentDownloads().find((e) => e.file === id);
+  const localEntry = local.find((e) => e.id === id) || exactDownload;
   const entry = localEntry || firmwareView.catalog?.firmwares.find((e) => e.id === id);
   const test = firmwareDevelopmentEntries(local).find((e) => e.id === id);
-  firmwareView.selectedId = id;
+  firmwareView.selectedId = exactDownload ? "local" : id;
   firmwareView.prepared = test ? firmwareView.localTestImages.get(firmwareTestIdentity(test)) || null : null;
   firmwareView.selectionError = "";
   const generation = ++firmwareView.loadGeneration;
@@ -273,6 +277,8 @@ async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
 }
 function bindFirmwarePage() {
   document.querySelector("#firmwareSelect")?.addEventListener("change", (e) => selectCatalogFirmware(e.target.value));
+  document.querySelectorAll("[data-local-development]").forEach((button) =>
+    button.addEventListener("click", () => selectCatalogFirmware(button.dataset.localDevelopment)));
   document.querySelector("#reloadFirmwareCatalog")?.addEventListener("click", () => { firmwareView.catalog = null; loadFirmwareCatalog(); });
   document.querySelector("#firmwareConnect")?.addEventListener("click", connectFirmwareDevice);
   document.querySelector("#reconnectFirmware")?.addEventListener("click", connectFirmwareDevice);

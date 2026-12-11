@@ -218,6 +218,29 @@ function requestApplyChanges() {
   openDialog(dialog);
 }
 
+async function renewProfileWriteLease(lease) {
+  if (lease.error) throw lease.error;
+  if (lease.pending) return lease.pending;
+  const start = performance.now();
+  if (start < lease.renewAt) return;
+  lease.pending = window.AE64GamepadProtocol.updateProfileWriteLease(lease.transport, lease.slot, lease.token, true);
+  try {
+    await lease.pending;
+    lease.safeUntil = start + 4000;
+    lease.renewAt = start + 1500;
+  } finally { lease.pending = null; }
+}
+
+function maintainProfileWriteLease(lease) {
+  if (!lease.active) return;
+  lease.timer = setTimeout(async () => {
+    try {
+      await renewProfileWriteLease(lease);
+      maintainProfileWriteLease(lease);
+    } catch (error) { lease.error = error; }
+  }, Math.max(0, lease.renewAt - performance.now()));
+}
+
 async function applyChanges({ automatic = false } = {}) {
   if (toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy) return false;
   clearTimeout(state.timers.autoApply);
@@ -239,8 +262,14 @@ async function applyChanges({ automatic = false } = {}) {
     automatic ? "Auto applying changes" : "Applying staged changes",
     "Reading existing records and preserving firmware-owned fields.",
   );
+  let profileWriteLease = null;
   try {
     const transport = state.transport, profileIndex = Number(state.profile.profileIndex), transfer = state.profileTransfer;
+    const mappingTokens = [...state.dirty.mapping];
+    if (mappingTokens.some((token) => {
+      const [layer, id] = token.split(":").map(Number);
+      return !keymapCodeSupported(state.profile.keycodes[layer][id]);
+    })) throw new Error("Profile Cycle requires compatible AE64 Pro firmware. Remove the staged Profile Cycle assignments to continue.");
     if (transfer && (transfer.transport !== transport || transfer.slot !== profileIndex))
       throw new Error("The imported settings belong to a different keyboard session or onboard slot. Revert and import them again.");
     if (transfer && typeof pendingGamepad !== "undefined" && pendingGamepad && !canApplyGamepadChange())
@@ -248,6 +277,20 @@ async function applyChanges({ automatic = false } = {}) {
     if (state.dirty.customLighting.size && expectsProfileMainRgb()) requireProfileMainRgb();
     if (await transport.getCurrentConfig() !== profileIndex || transport !== state.transport)
       throw new Error("The onboard profile changed. Return to the staged profile on the keyboard or revert the edits.");
+    if (profileCycleAvailable()) {
+      const [token] = crypto.getRandomValues(new Uint32Array(1));
+      profileWriteLease = { transport, slot: profileIndex, token: token || 1, renewAt: -Infinity, active: true };
+      await renewProfileWriteLease(profileWriteLease);
+      state.profileWriteLease = profileWriteLease;
+      transport.profileWriteGuard = (request) => {
+        if (request[0] === 0x10 && request[1] === window.AE64GamepadProtocol.CMD.PROFILE_WRITE_LEASE) return;
+        if (!profileWriteLease.active || profileWriteLease.error || performance.now() >= profileWriteLease.safeUntil ||
+            transport !== state.transport || Number(state.profile.profileIndex) !== profileIndex) {
+          throw new Error("The active profile write reservation expired or the keyboard changed. Check the onboard slot before retrying.");
+        }
+      };
+      maintainProfileWriteLease(profileWriteLease);
+    }
     if (transfer) await applyProfileNativeRecords(transport, profileIndex, transfer);
     const performanceIds = [...state.dirty.performance],
       performanceNormalizations = [];
@@ -256,7 +299,7 @@ async function applyChanges({ automatic = false } = {}) {
         key = keys[id];
       document.querySelector("#progressDetail").textContent =
         `Performance ${index + 1} of ${performanceIds.length}: ${key.n}`;
-      if (transfer) await assertProfileTransferTarget(transport, profileIndex);
+      if (transfer || profileWriteLease) await assertProfileTransferTarget(transport, profileIndex);
       const current =
         state.hardware.performance.get(id) ||
         (await state.transport.getPerformance(position(key)));
@@ -298,22 +341,23 @@ async function applyChanges({ automatic = false } = {}) {
     // that can invoke it. A failed sequence therefore cannot leave a host key
     // pointing at a partially written slot.
     if (state.dirty.macro) await applyMacroDraft(state.macroDraft);
-    const mappingTokens = [...state.dirty.mapping];
     for (let index = 0; index < mappingTokens.length; index += 1) {
       const [layer, id] = mappingTokens[index].split(":").map(Number),
         key = keys[id],
         expected = state.profile.keycodes[layer][id];
       document.querySelector("#progressDetail").textContent =
         `Key mapping ${index + 1} of ${mappingTokens.length}: ${key.n}`;
-      if (transfer) await assertProfileTransferTarget(transport, profileIndex);
+      if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
       await state.transport.setKeyCode(position(key), expected, layer);
       const verified = await state.transport.getKeyCode(position(key), layer);
       if (verified.keycode !== expected)
         throw new Error(`Mapping verification failed for ${key.n}.`);
       state.hardware.keycodes.set(`${layer}:${id}`, expected);
     }
-    if (mappingTokens.length)
+    if (mappingTokens.length) {
+      if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
       await state.transport.saveParameters(SAVE_GROUP.LAYOUT);
+    }
     const advancedRemovalKeys = [...state.dirty.advancedRemovals]
       .map((id) => keys[Number(id)])
       .filter(Boolean);
@@ -592,6 +636,7 @@ async function applyChanges({ automatic = false } = {}) {
       restartIdentity = window.AE64Firmware.decodeInfo(await transport.raw([1, 2]));
       window.AE64Firmware.checkIdentity(restartIdentity, 0);
     }
+    if (profileWriteLease) await assertProfileTransferTarget(transport, profileIndex);
     state.original = clone(state.profile);
     if (pollingRateChanged) state.original.settings.reportRate = previousRate;
     clearDirty();
@@ -643,6 +688,19 @@ async function applyChanges({ automatic = false } = {}) {
     );
     return false;
   } finally {
+    if (profileWriteLease) {
+      state.profileWriteLease = null;
+      profileWriteLease.active = false;
+      clearTimeout(profileWriteLease.timer);
+      await profileWriteLease.pending?.catch(() => {});
+      profileWriteLease.transport.profileWriteGuard = null;
+      if (profileWriteLease.transport.connected) {
+        try {
+          const { transport, slot, token } = profileWriteLease;
+          await window.AE64GamepadProtocol.updateProfileWriteLease(transport, slot, token, false);
+        } catch (error) { log("Profile write lease release", error.message); }
+      }
+    }
     state.writeInFlight = false;
     hideProgress();
     if (connected()) startProfilePolling();

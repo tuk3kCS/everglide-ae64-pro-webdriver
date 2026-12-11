@@ -11,7 +11,10 @@ function fixture() {
     switchAssignmentKeys: new Set(), dirty: { performance: new Set(), mapping: new Set(), customLighting: new Set(), decorativeLighting: new Set(), advancedRemovals: new Set(), settings: new Set() } },
     writes = [], stored = new Map(), nodes = new Map(), notices = [];
   let isConnected = false;
-  const context = { state, keys, KEYCODE_GROUPS: { keyboard: [{ code: 4, label: "A" }] },
+  const context = { state, keys, KEYCODE_GROUPS: { keyboard: [{ code: 4, label: "A" }], media: [], mouse: [], lighting: [],
+    firmware: [{ code: 0xf204, label: "Profile Cycle" }] },
+    PROFILE_CYCLE_KEYCODE: 0xf204, profileCycleAvailable: () => state.hardware.info?.customFirmware === "0.16.0.0",
+    keymapCodeSupported: (code) => Number(code) !== 0xf204 || state.hardware.info?.customFirmware === "0.16.0.0",
     driverStorage: { getItem: () => null, setItem: (...args) => stored.set(...args) },
     document: { querySelector: (selector) => { if (!nodes.has(selector)) nodes.set(selector, { innerHTML: "", textContent: "", showModal() {}, close() {} }); return nodes.get(selector); } },
     defaultProfile: profile, clone: (value) => JSON.parse(JSON.stringify(value)), mergeDecorative: (base, saved) => ({ ...base, ...saved }),
@@ -30,6 +33,18 @@ function fixture() {
   return { state, writes, stored, notices, context, run: (code) => vm.runInContext(code, context), connect: () => { isConnected = true; } };
 }
 (async () => {
+  const cycle = fixture();
+  assert.equal(cycle.run("mappingPickerEntries('firmware', 'cycle').length"), 0);
+  cycle.run("applyMappingPickerKeycode(0xf204)");
+  assert.equal(cycle.state.dirty.mapping.size, 0);
+  cycle.state.hardware.info = { customFirmware: "0.16.0.0" };
+  assert.equal(cycle.run("mappingPickerEntries('firmware', 'cycle')[0].code"), 0xf204);
+  assert.equal(cycle.run("virtualKeycodeLabel(0xf204)"), "P Cycle");
+  for (const layer of [0, 1, 2, 3]) {
+    cycle.state.profile.layer = layer;
+    cycle.run("applyMappingPickerKeycode(0xf204)");
+    assert.equal(cycle.state.profile.keycodes[layer][0], 0xf204);
+  }
   for (const code of [0xf101, 0xf102, 0xf103]) {
     const f = fixture(), untouched = [0,1,2,3].map((layer) => f.state.profile.keycodes[layer][1]);
     f.run("state.selectedKeys = new Set([0,2])");f.run(`applyMappingPickerKeycode(${code})`);
