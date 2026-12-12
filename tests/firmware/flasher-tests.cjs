@@ -116,6 +116,7 @@ async function main() {
   const previousLocation = globalThis.location;
   const diagnostics = [
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
+    ["custom/ae64-xinput/v0.17-endgame/local-managed-usb/AE64-Pro-v0.17-managed-usb.candidate", [0, 17, 0, 7]],
   ];
   try {
     equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1", "v0.16", "v0.17-endgame"]);
@@ -128,7 +129,7 @@ async function main() {
       globalThis.location = new URL("https://localhost.example.test/");
       await assert.rejects(F.prepareTest(image, entry.file), /not approved/);checks++;
       globalThis.location = new URL("http://127.0.0.1:4173/");
-      equal(F.localTestFirmwares().map(({ id }) => id), ["local-base-performance"]);
+      equal(F.localTestFirmwares().map(({ id }) => id), ["local-base-performance", "local-v017-managed-usb"]);
       await assert.rejects(F.prepare(image), /not approved/);checks++;
       const prepared = await F.prepareTest(image, entry.file);
       equal(prepared.entry.customFirmware, entry.customFirmware);
@@ -315,6 +316,7 @@ async function main() {
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14-Tung-beo.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of [...catalog.firmwares, ...catalog.developmentDownloads]) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
+  for (const [file] of diagnostics) equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   const fixture = path.join(destination, "catalog-fixture");
   const privateCaptures = path.join(fixture, "stock firmware");
   fs.mkdirSync(privateCaptures, { recursive: true });

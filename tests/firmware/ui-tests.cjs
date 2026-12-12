@@ -147,7 +147,13 @@ async function main() {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(endgame.file)})`, context);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.0.0");
     assert.equal(starts.length, 2);
-    const [base] = F.localTestFirmwares();
+    const [base, managed] = F.localTestFirmwares();
+    await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", managed.file)), path.basename(managed.file)));
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), managed.id);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.0.7");
+    assert.match(vm.runInContext("firmwarePage()", context), /Hardware test for v0\.17 Managed USB/);
+    assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
+    assert.equal(starts.length, 2);
     const file = path.join(root, "firmware", base.file);
     const { releaseName } = base;
     const before = starts.length;
@@ -266,7 +272,7 @@ async function main() {
   diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
   assert.match(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
   context.state.page = "firmware";
-  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[4567]-|local-base-performance/);
+  assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /local-v014[4567]-|local-base-performance|local-v017-managed-usb/);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
@@ -274,7 +280,7 @@ async function main() {
     context.document.baseURI = globalThis.location.href;
     vm.runInContext("firmwareView.localTestImages.clear()", context);
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-base-performance"]);
+    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), ["local-base-performance", "local-v017-managed-usb"]);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

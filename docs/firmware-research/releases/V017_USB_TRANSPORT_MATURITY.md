@@ -1,6 +1,6 @@
 # v0.17 managed USB transport readiness
 
-The hardened managed transport is a separate comparison build. It compiled to 165,368 bytes with SHA-256 `50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9`. The regular v0.17-endgame candidate rebuilt to the same SHA-256 `8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8` and still uses the v0.16 USB transport. Both Web Driver editions can decode the managed diagnostics if the experiment is already running. The experiment remains outside the firmware catalog and flash allowlist.
+The hardened managed transport is a separate comparison build. It compiled to 165,368 bytes with SHA-256 `50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9`. The regular v0.17-endgame candidate rebuilt to the same SHA-256 `8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8` and still uses the v0.16 USB transport. Both Web Driver editions can decode the managed diagnostics if the experiment is already running. The exact hardened image is available for a manually confirmed hardware test through **Choose local firmware** on localhost. It remains outside the public firmware catalog and release allowlist.
 
 ## Implemented changes
 

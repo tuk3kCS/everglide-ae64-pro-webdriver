@@ -64,7 +64,8 @@ const flasher = require(script);
     await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
     globalThis.location = new URL('http://127.0.0.1:4173/');
-    const exact = flasher.developmentDownloads.find(entry => entry.sha256 === createHash('sha256').update(image).digest('hex'));
+    const exact = [...flasher.localTestFirmwares(), ...flasher.localDevelopmentDownloads()]
+        .find(entry => entry.sha256 === createHash('sha256').update(image).digest('hex'));
     if (exact) assert.equal((await flasher.prepareTest(image, exact.file)).entry.customFirmware, exact.customFirmware);
     else await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
 })().catch(error => { console.error(error); process.exitCode = 1; });"""
