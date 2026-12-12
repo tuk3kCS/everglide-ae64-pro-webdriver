@@ -22,13 +22,19 @@
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
-  const developmentDownloads = Object.freeze([Object.freeze({
+  const developmentDownloads = Object.freeze([{
+    id: "v0.17.5-endgame", name: "v0.17.5 Endgame", customFirmware: "0.17.5.63",
+    file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate", bytes: 171776,
+    sha256: "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
+    description: "USB recovery for partial transfers and delayed descriptor writeback. Physical qualification is pending. Use the local Web Driver for manual testing.",
+    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.17.5 Endgame",
+  }, {
     id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: "0.16.1.0",
     file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
     sha256: "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
     description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode.",
     kind: "development", appVersion: "0.1.0.0", releaseName: "v0.16.1 Safe Mode",
-  })]);
+  }].map(Object.freeze));
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }

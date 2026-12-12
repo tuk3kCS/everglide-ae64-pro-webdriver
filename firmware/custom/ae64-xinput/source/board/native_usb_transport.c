@@ -14,10 +14,10 @@ enum {
     ENDPOINT_LIST = 0x158u, PORT_STATUS = 0x184u, PORT_ATTACHED = 1u, ENDPOINT_CONTROL = 0x1c0u, USB_RUN = 1u,
     ENDPOINT_TX_ENABLED = 1u << 23, ENDPOINT_TX_STALLED = 1u << 16,
     MANAGED_MASK = (1u << 17) | (1u << 18), TRANSFER_TIMEOUT = 100u,
-    RECOVERY_TIMEOUT = 20u, MAX_FLUSH_REQUESTS = 3u, MAX_NKRO_BURST = 4u,
+    PENDING_WRITEBACK_TIMEOUT_MS = 2u, RECOVERY_TIMEOUT = 20u, MAX_FLUSH_REQUESTS = 3u, MAX_NKRO_BURST = 4u,
     DTD_ACTIVE = 0x80u, DTD_HALTED = 0x40u, DTD_ERRORS = 0x68u,
     DTD_INTERRUPT = 0x8000u, DTD_RESIDUAL = 0x7fffu,
-    PENDING_BUS_CHANGE = (1u<<6)|(1u<<8)
+    PENDING_BUS_CHANGE = (1u<<6)|(1u<<8), COMPLETION_BUS_CHANGE = PENDING_BUS_CHANGE | (1u<<2)
 };
 
 enum phase { IDLE, RESERVED, SUBMITTING, IN_FLIGHT, NEED_FLUSH, FLUSHING, DRAINING };
@@ -38,12 +38,13 @@ static const struct ring_abi rings[] = {
 
 struct endpoint_owner {
     volatile uint32_t started;
-    uint32_t generation;
+    uint32_t generation, pending_since;
     uint16_t count[COUNTERS];
     volatile uint8_t phase;
     uint8_t ring, slot, refresh_slot, peak, flush_requests;
     bool committed, has_descriptor, quarantined, refresh_owner, reconcile, tag_next, refresh_queued;
-    bool queue_invalidated, premature_complete;
+    bool queue_invalidated, terminal_accounted;
+    volatile bool pending_writeback;
 };
 
 static struct {
@@ -129,7 +130,7 @@ static struct {
     uint16_t predicates, successful;
     uint8_t available, state, irq_seen, factory_prime_skipped;
     volatile uint8_t pending_service;
-    uint8_t success_width, success_flags;
+    uint8_t success_width, success_flags, writeback_flags;
 } ep2_trace;
 _Static_assert(sizeof(ep2_trace)<=412u,"EP2 trace must fit the removed configuration workspace");
 
@@ -146,7 +147,7 @@ static void ep2_stage(unsigned stage, uint32_t token, bool token_sampled) {
     p[14]=reg(USB_COMPLETE); p[15]=reg(USB_STATUS);
     p[16]=dma_address(1); p[17]=e->generation; p[18]=transport.generation;
     const uint32_t flags=e->committed | (e->has_descriptor<<1) |
-        (e->premature_complete<<2) | (e->queue_invalidated<<3);
+        (e->pending_writeback<<2) | (e->queue_invalidated<<3);
     p[19]=e->ring | ((uint32_t)e->slot<<8) | ((uint32_t)e->phase<<16) |
         (flags<<20) | ((uint32_t)transfer_width(1u,e->ring)<<24);
     ep2_trace.available|=(uint8_t)bit;
@@ -177,6 +178,8 @@ static void ep2_irq_sample(const struct endpoint_owner *e, uint32_t token,
 static void ep2_retired(const struct endpoint_owner *e, bool advanced) {
     /* Keep a compact success summary separate from the first frozen failure. */
     if(ep2_trace.successful!=UINT16_MAX)++ep2_trace.successful;
+    if(ep2_trace.state==TRACE_FAILURE && (ep2_trace.available&(1u<<NEXT_SERVICE)))
+        ep2_trace.state=TRACE_FROZEN;
     ep2_trace.success_width=(uint8_t)transfer_width(1u,e->ring);
     ep2_trace.success_flags=(ep2_trace.success_flags&EP2_SUCCESS_INITIAL_SYNC) |
         (advanced ? EP2_SUCCESS_ADVANCED : 0u) |
@@ -373,13 +376,14 @@ static bool commit_head(struct endpoint_owner *e, unsigned kind, bool accepted) 
 }
 
 static void forget_uncertain_auxiliary(struct endpoint_owner *e) {
-    if(!e->has_descriptor || e->ring<2u || e->queue_invalidated)return;
+    if(!e->has_descriptor || e->ring<2u || e->queue_invalidated || e->terminal_accounted)return;
     (void)commit_head(e,1u,false);
     ++transport.auxiliary_uncertain;
     native_usb_aux_request(&transport.auxiliary,e->ring);
 }
 
 static void begin_recovery(struct endpoint_owner *e, uint32_t now) {
+    e->pending_writeback=false;
     if(e->phase<NEED_FLUSH) {
         if(transport.keyboard_sync && e->ring<2u && !e->queue_invalidated) {
             discard_ring(e->ring);
@@ -390,25 +394,33 @@ static void begin_recovery(struct endpoint_owner *e, uint32_t now) {
     mark_fault(e);
 }
 
-/* This is the contract for the descriptor published to hardware and for a
- * STAT acceptance observation. Only an attributed, clean IRQ may allow
- * terminal pointer advancement. Word 7 still has to match in full. */
-static uint16_t descriptor_predicates(unsigned kind, unsigned ring, uint32_t next,
-                                      uint32_t buffer, uint32_t length, bool allow_advanced) {
-    const unsigned width=transfer_width(kind,ring);
-    const uint32_t start=dma_address(kind);
-    const bool fits=transfer_fits(start,width);
-    return (next!=1u ? EP2_NEXT : 0u) |
-        (!fits || (buffer!=start && !(allow_advanced && buffer==start+width)) ? EP2_BUFFER : 0u) |
+/* Word 7 is software-owned in full. Hardware owns the token and buffer
+ * writeback. The sample is ordered, not an atomic controller snapshot. */
+struct descriptor_sample { uint32_t token, next, buffer, length; };
+
+static inline struct descriptor_sample read_descriptor(unsigned kind) {
+    const uintptr_t address=td(kind);
+    const uint32_t token=read32(address+4u);
+    const uint32_t next=read32(address);
+    const uint32_t buffer=read32(address+8u);
+    const uint32_t length=read32(address+28u);
+    return (struct descriptor_sample){token,next,buffer,length};
+}
+
+static inline uint16_t immutable_predicates(struct descriptor_sample sample, unsigned width) {
+    return (sample.next!=1u ? EP2_NEXT : 0u) |
         (!width ? EP2_INVALID_RING : 0u) |
-        ((uint16_t)length!=width ? EP2_LENGTH_LOW : 0u) |
-        (length>>16 ? EP2_LENGTH_HIGH : 0u);
+        ((uint16_t)sample.length!=width ? EP2_LENGTH_LOW : 0u) |
+        (sample.length>>16 ? EP2_LENGTH_HIGH : 0u);
 }
 
 static bool accepted_descriptor(unsigned kind, const struct endpoint_owner *e) {
-    const uintptr_t descriptor=td(kind);
-    return !descriptor_predicates(kind,e->ring,read32(descriptor),read32(descriptor+8u),
-                                  read32(descriptor+28u),false);
+    const unsigned width=transfer_width(kind,e->ring);
+    const uint32_t start=dma_address(kind);
+    const uintptr_t address=td(kind);
+    const struct descriptor_sample sample={.next=read32(address), .buffer=read32(address+8u),
+                                           .length=read32(address+28u)};
+    return transfer_fits(start,width) && !immutable_predicates(sample,width) && sample.buffer==start;
 }
 
 static bool keyboard_owner_pending(void) {
@@ -419,83 +431,138 @@ static bool keyboard_owner_pending(void) {
     return false;
 }
 
-static bool terminal_success(uint32_t token) {
-    return !(token&(DTD_ACTIVE|DTD_ERRORS)) && !((token>>16)&DTD_RESIDUAL);
+enum transfer_result { ACTIVE_SAMPLE, CLEAN_RETIREMENT, FAILED_RETIREMENT, TERMINAL_ANOMALY, INVALID_DESCRIPTOR };
+
+struct terminal_sample {
+    enum transfer_result result;
+    uint16_t predicates;
+    bool advanced;
+};
+
+static inline struct terminal_sample check_terminal(struct descriptor_sample sample, unsigned kind, unsigned ring) {
+    const unsigned width=transfer_width(kind,ring);
+    const uint32_t start=dma_address(kind);
+    const uint32_t offset=sample.buffer-start;
+    uint16_t predicates=immutable_predicates(sample,width);
+    const bool active=(sample.token&DTD_ACTIVE)!=0;
+    const unsigned residual=(sample.token>>16)&DTD_RESIDUAL;
+    const bool failed=residual || (sample.token&DTD_ERRORS);
+    const bool valid_buffer=transfer_fits(start,width) && offset<sizeof(dma_reports[0]);
+    if(!valid_buffer || (active && offset) || (!active && !failed && offset && offset!=width))
+        predicates|=EP2_BUFFER;
+    if(predicates)return (struct terminal_sample){INVALID_DESCRIPTOR,predicates,false};
+    if(active)return (struct terminal_sample){ACTIVE_SAMPLE,0,false};
+    if(!failed)return (struct terminal_sample){CLEAN_RETIREMENT,0,offset!=0};
+    /* The original pointer marks a recognized failure. Even exact partial
+     * progress is an anomaly until this controller's error writeback is known. */
+    if(offset || residual>width)return (struct terminal_sample){TERMINAL_ANOMALY,EP2_UNVERIFIED_TERMINAL,false};
+    return (struct terminal_sample){FAILED_RETIREMENT,0,false};
 }
 
-static bool capture_terminal(unsigned kind, uint32_t now, bool irq_observed) {
-    struct endpoint_owner *e=transport.endpoint+kind;
-    const uintptr_t desc=td(kind);
-    const uint32_t token=read32(desc+4u);
-    const uint32_t next=read32(desc), buffer=read32(desc+8u), length=read32(desc+28u);
-    const bool clean=terminal_success(token);
-    const bool current=e->has_descriptor && !e->queue_invalidated && e->generation==transport.generation &&
+static inline bool current_owner(const struct endpoint_owner *e) {
+    return e->has_descriptor && !e->queue_invalidated && e->generation==transport.generation &&
         (e->phase==SUBMITTING || e->phase==IN_FLIGHT);
-    const uint16_t predicates=descriptor_predicates(kind,e->ring,next,buffer,length,
-                                                   irq_observed && current && clean);
-    /* COMPLETE can race dTD writeback. A still-active token cannot change
-     * the owners, even if this endpoint's IRQ has already been acknowledged. */
-#ifdef AE64_EP2_DIAGNOSTIC
-    if(kind==1u && irq_observed)
-        ep2_irq_sample(e,token,next,buffer,length,predicates);
-#endif
-    if(!e->has_descriptor || predicates || (token&DTD_ACTIVE)) {
-        if(e->has_descriptor && (token&DTD_ACTIVE))e->premature_complete=true;
-        ++e->count[STALE];
-        if(e->phase==DRAINING)e->phase=FLUSHING;
-        return false;
-    }
-    if(clean && !irq_observed) {
-        begin_recovery(e,now);
-        return true;
-    }
+}
 
-    if(!clean)++e->count[ERROR];
-    if(!current) {
-        if(!e->queue_invalidated) {
-            if(clean) {
-                if(!commit_head(e,kind,true)) {
-                    ++e->count[ERROR];
-#ifdef AE64_EP2_DIAGNOSTIC
-                    ep2_queue_failure(kind);
-#endif
-                }
-            } else forget_uncertain_auxiliary(e);
-        }
-        e->has_descriptor=false;
-        ++e->count[STALE];
-        if(e->phase==DRAINING)e->phase=FLUSHING;
-        return false;
-    }
+static inline bool pending_expired(const struct endpoint_owner *e, uint32_t now) {
+    return now-e->pending_since>=PENDING_WRITEBACK_TIMEOUT_MS || now-e->started>=TRANSFER_TIMEOUT;
+}
 
-    if(!clean || !commit_head(e,kind,true)) {
-        if(clean) {
-            ++e->count[ERROR];
+static bool expire_pending(unsigned kind, struct endpoint_owner *e, uint32_t now) {
 #ifdef AE64_EP2_DIAGNOSTIC
-            ep2_queue_failure(kind);
+    if(kind==1u && ep2_trace.state!=TRACE_FROZEN)ep2_trace.predicates|=EP2_PENDING_EXPIRED;
+#else
+    (void)kind;
 #endif
-        }
-        forget_uncertain_auxiliary(e);
-        begin_recovery(e,now);
-        e->has_descriptor=false;
-        return true;
+    ++e->count[STALE];
+    begin_recovery(e,now);
+    return true;
+}
+
+static bool fail_owned(unsigned kind, struct endpoint_owner *e, uint32_t now) {
+#ifdef AE64_EP2_DIAGNOSTIC
+    ep2_before_recovery(kind);
+#else
+    (void)kind;
+#endif
+    ++e->count[ERROR];
+    forget_uncertain_auxiliary(e);
+    e->terminal_accounted=true;
+    begin_recovery(e,now);
+    /* Hold the descriptor and DMA buffer through the quiescence fence. */
+    return true;
+}
+
+static bool deliver_owned(unsigned kind, struct endpoint_owner *e, uint32_t now, bool advanced) {
+    if(!commit_head(e,kind,true)) {
+#ifdef AE64_EP2_DIAGNOSTIC
+        ep2_queue_failure(kind);
+#endif
+        return fail_owned(kind,e,now);
     }
     ++e->count[COMPLETE];
 #ifdef AE64_EP2_DIAGNOSTIC
-    if(kind==1u)ep2_retired(e,buffer!=dma_address(kind));
+    if(kind==1u)ep2_retired(e,advanced);
+#else
+    (void)advanced;
 #endif
     if(e->refresh_owner) {
         e->reconcile=false;
         if(transport.keyboard_sync) {
             transport.keyboard_sync=false;
-            /* Physical input may have moved while the initial current-state
-             * snapshot was in flight. Regenerate from the live ledger. */
+            /* Recompose input that changed while the initial report was owned. */
             write8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
         }
     }
+    e->pending_writeback=false;
     e->refresh_owner=false;
     e->has_descriptor=false;
     e->phase=IDLE;
+    return false;
+}
+
+static bool capture_terminal(unsigned kind, uint32_t now, bool controller_session) {
+    struct endpoint_owner *e=transport.endpoint+kind;
+    const struct descriptor_sample sample=read_descriptor(kind);
+    const struct terminal_sample terminal=check_terminal(sample,kind,e->ring);
+    controller_session=controller_session && !(reg(USB_STATUS)&COMPLETION_BUS_CHANGE);
+    const bool current=controller_session && current_owner(e);
+#ifdef AE64_EP2_DIAGNOSTIC
+    if(kind==1u)ep2_irq_sample(e,sample.token,sample.next,sample.buffer,sample.length,terminal.predicates);
+#endif
+    const bool failed=terminal.result==FAILED_RETIREMENT || terminal.result==TERMINAL_ANOMALY;
+    if(current && failed)return fail_owned(kind,e,now);
+    if(current && e->pending_writeback && pending_expired(e,now))
+        return expire_pending(kind,e,now);
+    if(current && terminal.result==ACTIVE_SAMPLE) {
+        if(!e->pending_writeback) {
+            e->pending_since=now;
+            e->pending_writeback=true;
+#ifdef AE64_EP2_DIAGNOSTIC
+            if(kind==1u && ep2_trace.state!=TRACE_FROZEN)ep2_trace.writeback_flags|=EP2_WRITEBACK_TRUSTED;
+#endif
+        }
+        return false;
+    }
+    if(current && terminal.result==CLEAN_RETIREMENT)return deliver_owned(kind,e,now,terminal.advanced);
+
+    /* A retired descriptor in recovery is evidence about its old owner only.
+     * Late accounting is restricted to a surviving queue and generation. */
+    if(controller_session && e->has_descriptor && !e->terminal_accounted &&
+       !e->queue_invalidated && e->phase>=NEED_FLUSH &&
+       (e->generation==transport.generation || (failed && e->ring>=2u))) {
+        if(terminal.result==CLEAN_RETIREMENT) {
+            if(commit_head(e,kind,true))e->terminal_accounted=true;
+            else {
+#ifdef AE64_EP2_DIAGNOSTIC
+                ep2_queue_failure(kind);
+#endif
+                (void)fail_owned(kind,e,now);
+            }
+        } else if(failed)(void)fail_owned(kind,e,now);
+    }
+    ++e->count[STALE];
+    if(e->phase==DRAINING)e->phase=FLUSHING;
     return false;
 }
 
@@ -512,8 +579,11 @@ uint32_t board_native_usb_completion_capture(uintptr_t controller) {
     io_fence();
     const uint32_t now=stock_tick();
     bool fault=false;
+    const bool controller_session=!transport.bus_stopped && !transport.paused;
     for(unsigned kind=0; kind<2u; ++kind)
-        if(managed&ep_mask(kind))fault|=capture_terminal(kind,now,true);
+        if(managed&ep_mask(kind))fault|=capture_terminal(kind,now,controller_session);
+    /* A second event on the same latch can coalesce before W1C. Never
+     * fabricate a successful completion from a later production poll. */
     mmio(USB_COMPLETE,managed);
     io_fence();
     irq_unlock(saved);
@@ -523,26 +593,59 @@ uint32_t board_native_usb_completion_capture(uintptr_t controller) {
     return captured&~managed;
 }
 
+#ifdef AE64_USB_DEFERRED_PROBE
+/* Qualification only. Backing-dTD retirement following an early IRQ needs
+ * physical evidence before production can infer delivery this way. */
+static __attribute__((noinline)) bool deferred_probe_quiet(unsigned kind, uint32_t mask) {
+    if(activity(mask) || !controller_ready())return false;
+    const uint32_t current=read32(qh(kind)+4u)&~31u;
+    const uint32_t next=read32(qh(kind)+8u);
+    const uint32_t overlay=read32(qh(kind)+12u);
+    io_fence();
+    return (!current || current==td(kind)) && next==1u &&
+        !(overlay&(DTD_ACTIVE|DTD_ERRORS|(DTD_RESIDUAL<<16))) &&
+        !activity(mask) && !(reg(USB_COMPLETE)&mask) && !(reg(USB_STATUS)&COMPLETION_BUS_CHANGE);
+}
+#endif
+
 static bool advance_slow(unsigned kind) {
     struct endpoint_owner *e=transport.endpoint+kind;
     const uint32_t saved=irq_lock();
     const uint32_t now=stock_tick();
     const uint32_t mask=ep_mask(kind);
     bool fault=false;
-    if(e->has_descriptor && e->premature_complete && !(reg(USB_COMPLETE)&mask)) {
-        io_fence();
-        const uint32_t token=read32(td(kind)+4u);
-        if(!(token&DTD_ACTIVE) && accepted_descriptor(kind,e)) {
-            if(!terminal_success(token))fault=capture_terminal(kind,now,false);
-            else if(e->phase<NEED_FLUSH) {
-                /* A late clean token with only the earlier ambiguous IRQ
-                 * is not proof of delivery. Keep the lease through FLUSH. */
-                begin_recovery(e,now);
-                fault=true;
+    if(e->pending_writeback) {
+        if(!current_owner(e) || transport.bus_stopped || transport.paused ||
+           (reg(USB_STATUS)&COMPLETION_BUS_CHANGE)) {
+            begin_recovery(e,now); fault=true;
+        } else if(pending_expired(e,now)) {
+            fault=expire_pending(kind,e,now);
+        } else if(!(reg(USB_COMPLETE)&mask)) {
+            io_fence();
+            const struct descriptor_sample sample=read_descriptor(kind);
+            const struct terminal_sample terminal=check_terminal(sample,kind,e->ring);
+            if(!(reg(USB_COMPLETE)&mask) && !(reg(USB_STATUS)&COMPLETION_BUS_CHANGE)) {
+                if(terminal.result==FAILED_RETIREMENT || terminal.result==TERMINAL_ANOMALY) {
+#ifdef AE64_EP2_DIAGNOSTIC
+                    if(kind==1u && ep2_trace.state!=TRACE_FROZEN)
+                        ep2_trace.predicates|=terminal.predicates |
+                            ((sample.token&DTD_ERRORS) ? EP2_TOKEN_ERROR : 0u) |
+                            (((sample.token>>16)&DTD_RESIDUAL) ? EP2_RESIDUAL : 0u);
+#endif
+                    fault=fail_owned(kind,e,now);
+                }
+#ifdef AE64_USB_DEFERRED_PROBE
+                else if(terminal.result==CLEAN_RETIREMENT && deferred_probe_quiet(kind,mask)) {
+                    fault=deliver_owned(kind,e,now,terminal.advanced);
+#ifdef AE64_EP2_DIAGNOSTIC
+                    if(!fault && kind==1u)ep2_trace.writeback_flags|=EP2_WRITEBACK_DEFERRED;
+#endif
+                }
+#endif
             }
         }
     }
-    if(e->phase==SUBMITTING && (reg(USB_ENDPOINT_STATUS)&mask)) {
+    if(e->phase==SUBMITTING && !e->pending_writeback && (reg(USB_ENDPOINT_STATUS)&mask)) {
         io_fence();
 #ifdef AE64_EP2_DIAGNOSTIC
         if(kind==1u)ep2_stage(ACCEPTANCE,0,false);
@@ -559,7 +662,7 @@ static bool advance_slow(unsigned kind) {
             }
         }
     }
-    if(e->phase==SUBMITTING || e->phase==IN_FLIGHT) {
+    if((e->phase==SUBMITTING || e->phase==IN_FLIGHT) && !e->pending_writeback) {
         if(now-e->started>=TRANSFER_TIMEOUT) {
 #ifdef AE64_EP2_DIAGNOSTIC
             ep2_before_recovery(kind);
@@ -601,7 +704,7 @@ static bool advance_slow(unsigned kind) {
                     if(token&(DTD_ACTIVE|DTD_HALTED))write32(overlay,token&~(DTD_ACTIVE|DTD_HALTED));
                     io_fence();
                     forget_uncertain_auxiliary(e);
-                    e->phase=IDLE; e->has_descriptor=false;
+                    e->phase=IDLE; e->has_descriptor=false; e->pending_writeback=false;
                     e->quarantined=false; ++e->count[RECOVERED];
                 }
             }
@@ -620,7 +723,7 @@ static inline bool advance(unsigned kind, uint32_t now) {
     /* A completion racing the in-flight fast path can wait for the next
      * service pass: the ISR already released or quarantined that owner. */
     if(phase==IDLE)return true;
-    if(phase==IN_FLIGHT && !e->premature_complete && now-e->started<TRANSFER_TIMEOUT)return false;
+    if(phase==IN_FLIGHT && !e->pending_writeback && now-e->started<TRANSFER_TIMEOUT)return false;
     return advance_slow(kind);
 }
 
@@ -676,7 +779,7 @@ static void submit(unsigned kind) {
     }
     e->generation=transport.generation;
     e->ring=(uint8_t)index; e->slot=(uint8_t)out; e->committed=false;
-    e->queue_invalidated=false; e->premature_complete=false;
+    e->queue_invalidated=false; e->pending_writeback=false; e->terminal_accounted=false;
     e->phase=RESERVED;
     irq_unlock(reserve);
     const volatile uint8_t *source=RAM(r->backing+out*r->width);
@@ -782,7 +885,7 @@ void board_native_usb_consume(void) {
 static void discard_auxiliary_session(void) {
     struct endpoint_owner *e=transport.endpoint+1;
     if(e->has_descriptor && e->ring>=2u && !e->queue_invalidated) {
-        ++transport.auxiliary_uncertain;
+        if(!e->terminal_accounted)++transport.auxiliary_uncertain;
         e->queue_invalidated=true;
     }
     for(unsigned i=2u;i<NATIVE_USB_AUX_END;++i)discard_ring(i);
@@ -796,6 +899,7 @@ static void invalidate_owners(uint32_t now) {
     if(transport.keyboard_sync)discard_ring(transport.boot_protocol?0u:1u);
     for(unsigned kind=0;kind<2u;++kind) {
         struct endpoint_owner *e=transport.endpoint+kind;
+        e->pending_writeback=false;
         if(transport.keyboard_sync && e->phase!=IDLE && e->ring<2u)e->queue_invalidated=true;
         if(e->phase==RESERVED)e->phase=IDLE;
         if(e->phase!=IDLE) {
@@ -912,6 +1016,7 @@ void board_native_ep2_trace_page(unsigned page, uint8_t out[NATIVE_EP2_TRACE_PAG
         out[7]=ep2_trace.success_flags;
         put16(out+8,ep2_trace.successful);
         out[10]=ep2_trace.success_width;
+        out[11]=ep2_trace.writeback_flags;
     } else if(page<NATIVE_EP2_TRACE_PAGES && ep2_trace.state==TRACE_FROZEN) {
         const unsigned stage=(page-1u)/2u, offset=((page-1u)%2u)*10u;
         if(ep2_trace.available&(1u<<stage)) {

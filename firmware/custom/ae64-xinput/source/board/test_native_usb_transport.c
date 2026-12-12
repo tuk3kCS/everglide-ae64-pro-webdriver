@@ -242,7 +242,7 @@ static void early_terminal_and_reconcile(void) {
     board_native_usb_consume();
     usb[USB_COMPLETE/4]|=EP(0);
     CHECK(board_native_usb_completion_capture(CTX)==((1u<<19)|1u));
-    CHECK(stat(0,5)==2u&&stat(0,3)==1u);
+    CHECK(stat(0,5)==1u&&stat(0,3)==1u);
     immutable(0);
     complete(0,0x18000u);
     CHECK((flags()&0x44u)==0x44u&&stat(0,4)==1u&&faults==1u);
@@ -378,7 +378,7 @@ static void late_mouse_across_suspend(void) {
     CHECK(primes[1]==1u&&stat(1,1)==0u);
     board_native_usb_bus_event(5);
     complete(1,0x8000u);
-    CHECK(ram[rings[4]+1u]==1u&&sample(52)==0u);
+    CHECK(ram[rings[4]+1u]==0u&&sample(52)==0u);
     board_native_usb_bus_event(6);
     board_native_usb_consume();
     CHECK(flushes[1]==1u&&primes[1]==1u);
@@ -387,6 +387,7 @@ static void late_mouse_across_suspend(void) {
     on_prime[1]=ARM_DMA;
     board_native_usb_consume();
     CHECK(primes[1]==2u&&wire[1][2]==8u&&wire[1][4]==2u);
+    CHECK(sample(52)==1u);
     complete(1,0x8000u);
 }
 
@@ -802,7 +803,7 @@ static void reproduced_ep2_mutations(void) {
                 completion_irq(1);
                 board_native_usb_consume();
                 now+=100;
-            }
+            } else now+=2u;
             board_native_usb_consume();
             CHECK(flushes[1]==transfer+1u);
             flush_complete(1);
@@ -812,7 +813,7 @@ static void reproduced_ep2_mutations(void) {
             CHECK(stat(1,5)==transfer+1u && stat(1,RECOVERY_COUNT)==transfer+1u);
             CHECK(stat(1,TIMEOUT_COUNT)==(mode==0?0:transfer+1u));
 #ifdef AE64_EP2_DIAGNOSTIC
-            CHECK(ep2_trace_header(31)==(mode==0?EP2_ACTIVE:mode==1?EP2_BUFFER:EP2_LENGTH_HIGH));
+            CHECK(ep2_trace_header(31)==(mode==0?(EP2_ACTIVE|EP2_PENDING_EXPIRED):mode==1?EP2_BUFFER:EP2_LENGTH_HIGH));
             CHECK(ep2_trace_word(0,2)==BUF(1) && ep2_trace_word(0,16)==BUF(1));
             CHECK(ep2_trace_word(2,14)&EP(1));
             CHECK(ep2_trace_word(2,2)==BUF(1)+(mode==1?16u:0u));
@@ -867,7 +868,9 @@ static void retirement_writeback_matrix(void) {
             if(bad==7)set32(TD(kind)+28u,width|0x55aa0000u);
             if(bad==8)set32(TD(kind),TD(kind)+32u);
             completion_irq(kind);
-            CHECK(!stat(kind,COMPLETE_COUNT) && stat(kind,5)==1 && !ram[rings[ring]+1u]);
+            CHECK(!stat(kind,COMPLETE_COUNT) && stat(kind,ERROR_COUNT)==(bad>0u && bad<6u));
+            CHECK(stat(kind,5)==(bad==0u || bad>=6u));
+            CHECK(ram[rings[ring]+1u]==(ring>=2u && bad>0u && bad<6u));
         }
         fixture();
         on_prime[kind]=PRIME_STALL;
@@ -928,14 +931,184 @@ static void advancement_needs_completion_irq(void) {
         CHECK(push(1,42));
         board_native_usb_consume();
         completion_irq(1); /* ACTIVE and still owned. */
-        CHECK(!stat(1,COMPLETE_COUNT) && stat(1,5)==1);
+        CHECK(!stat(1,COMPLETE_COUNT) && !stat(1,5));
         descriptor_writeback(1,IOC);
         set32(TD(1)+8u,BUF(1)+17u);
         if(second_irq)completion_irq(1);
         now+=101;
         board_native_usb_consume();
-        CHECK(stat(1,COMPLETE_COUNT)==second_irq && stat(1,TIMEOUT_COUNT)==!second_irq);
+        CHECK(stat(1,COMPLETE_COUNT)==second_irq && !stat(1,TIMEOUT_COUNT));
         CHECK(flushes[1]==!second_irq);
+    }
+}
+
+/* Explicit hardware writes update the assertion baseline. Software may not
+ * subsequently mutate the dTD or the pinned payload while recovery owns it. */
+static void hardware_word(unsigned kind, unsigned offset, uint32_t value) {
+    descriptor_unchanged(kind);
+    set32(TD(kind)+offset,value);
+    memcpy(pinned_descriptor[kind]+offset,&value,4);
+}
+
+static void partial_writeback_matrix(void) {
+    const unsigned errors[]={0u,0x08u,0x20u,0x40u,0x68u};
+    for(unsigned ring=0;ring<5u;++ring) {
+        const unsigned kind=ring!=0, width=widths[ring], start=BUF(kind);
+        for(unsigned accepted=0;accepted<2u;++accepted) {
+            for(unsigned left=0;left<=width+2u;++left) {
+                const unsigned residual=left==width+2u?0x7fffu:left;
+                const uint32_t offsets[]={0,width,left<=width?width-left:1u,1,31};
+                for(unsigned pointer=0;pointer<sizeof(offsets)/sizeof(offsets[0]);++pointer) {
+                    for(unsigned error=0;error<sizeof(errors)/sizeof(errors[0]);++error) {
+                        fixture();
+                        on_prime[kind]=accepted?ARM_DMA:PRIME_STALL;
+                        CHECK(push(ring,0x62));
+                        board_native_usb_consume();
+                        CHECK(stat(kind,1)==accepted);
+                        descriptor_writeback(kind,IOC | errors[error] | (residual<<16));
+                        memcpy(pinned_descriptor[kind],ram+TD(kind),32);
+                        hardware_word(kind,8,start+offsets[pointer]);
+                        hardware_word(kind,12,0x8c3deu);
+                        completion_irq(kind);
+                        const bool failed=errors[error] || residual;
+                        const bool clean=!failed && (offsets[pointer]==0 || offsets[pointer]==width);
+                        CHECK(stat(kind,COMPLETE_COUNT)==clean && stat(kind,ERROR_COUNT)==failed);
+                        CHECK(stat(kind,1)==(accepted||clean));
+                        CHECK(ram[rings[ring]+1u]==(accepted||clean||(failed&&ring>=2u)));
+                        descriptor_unchanged(kind);
+                        if(failed) {
+                            completion_irq(kind);
+                            CHECK(stat(kind,ERROR_COUNT)==1 && !stat(kind,TIMEOUT_COUNT));
+                            board_native_usb_consume();
+                            CHECK(flushes[kind]==1 && primes[kind]==1);
+                            descriptor_unchanged(kind);
+                        }
+                    }
+                }
+            }
+            for(unsigned bad=0;bad<8u;++bad) {
+                fixture();
+                on_prime[kind]=accepted?ARM_DMA:PRIME_STALL;
+                CHECK(push(ring,0x62));
+                board_native_usb_consume();
+                if(bad<6u) {
+                    descriptor_writeback(kind,IOC|0x40u|(1u<<16));
+                    if(bad==0u)set32(TD(kind)+8u,start-1u);
+                    if(bad==1u)set32(TD(kind)+8u,start+33u);
+                    if(bad==2u)set32(TD(kind)+8u,BUF(kind^1u));
+                    if(bad==3u)set32(TD(kind),2u);
+                    if(bad==4u)set32(TD(kind)+28u,width+1u);
+                    if(bad==5u)set32(TD(kind)+28u,width|0x12340000u);
+                } else if(bad==6u)hardware_word(kind,4,IOC|0x80u);
+                completion_irq(kind);
+                CHECK(!stat(kind,COMPLETE_COUNT) && !stat(kind,ERROR_COUNT));
+                CHECK(stat(kind,5)==(bad<6u));
+                CHECK(ram[rings[ring]+1u]==accepted && !flushes[kind]);
+            }
+        }
+    }
+}
+
+static void delayed_writeback_matrix(void) {
+    for(unsigned order=0;order<3u;++order) {
+        for(unsigned delay=0;delay<4u;++delay) {
+            fixture();
+            now=UINT32_MAX;
+            CHECK(push(1,42));
+            board_native_usb_consume();
+            completion_irq(1);
+            if(order==0u)hardware_word(1,4,IOC);
+            if(order==1u)hardware_word(1,8,BUF(1)+17u);
+            if(order<2u) {
+                board_native_usb_consume();
+                CHECK(!stat(1,COMPLETE_COUNT) && !flushes[1]);
+                immutable(1);
+            }
+            now+=delay==0u?0u:delay<=2u?1u:2u;
+            if(delay==2u)completion_irq(1); /* A second early or mixed observation cannot extend the deadline. */
+            descriptor_writeback(1,IOC);
+            set32(TD(1)+8u,BUF(1)+17u);
+            set32(QH(1)+8u,1u);
+            set32(QH(1)+12u,IOC);
+            board_native_usb_consume();
+#ifdef AE64_USB_DEFERRED_PROBE
+            const bool deferred=delay<3u && !(order==0u && delay==2u);
+#else
+            const bool deferred=false;
+#endif
+            /* A second IRQ may see the original pointer and a clean token,
+             * which is already an individually verified terminal form. */
+            const bool fresh=order==0u && delay==2u;
+            CHECK(stat(1,COMPLETE_COUNT)==(deferred||fresh));
+            CHECK(!stat(1,TIMEOUT_COUNT) && flushes[1]==(delay==3u));
+            if(!deferred && !fresh && delay<3u) {
+                now=1u; board_native_usb_consume();
+                CHECK(flushes[1]==1 && !stat(1,COMPLETE_COUNT));
+            }
+        }
+    }
+    for(unsigned scenario=0;scenario<5u;++scenario) {
+        fixture();
+        if(scenario!=0u) {
+            CHECK(push(1,42)); board_native_usb_consume();
+            if(scenario==1u)hardware_word(1,28,0x12340011u);
+            if(scenario==2u)board_native_usb_model_generation(1u);
+            if(scenario==3u)usb[USB_STATUS/4]|=1u<<6;
+            if(scenario!=4u)completion_irq(1);
+            usb[USB_STATUS/4]=0;
+            if(scenario==1u)hardware_word(1,28,17u);
+            descriptor_writeback(1,IOC);
+            set32(QH(1)+8u,1u);
+        } else completion_irq(1);
+        now+=2u; board_native_usb_consume();
+        CHECK(!flushes[1] && !stat(1,COMPLETE_COUNT));
+        if(scenario) {
+            now+=98u; board_native_usb_consume();
+            CHECK(flushes[1]==1 && stat(1,TIMEOUT_COUNT)==1);
+        }
+    }
+    fixture();
+    CHECK(push(0,41)&&push(1,42));
+    board_native_usb_consume();
+    usb[USB_COMPLETE/4]|=EP(0)|EP(1)|(1u<<21);
+    CHECK(board_native_usb_completion_capture(CTX)==1u<<21);
+    CHECK(usb[USB_COMPLETE/4]==1u<<21);
+    complete(0,IOC);
+    now+=2u; board_native_usb_consume(); immutable(1);
+    CHECK(stat(0,COMPLETE_COUNT)==1 && !flushes[0] && flushes[1]==1 && !stat(1,COMPLETE_COUNT));
+
+    fixture();
+    CHECK(push(1,42)); board_native_usb_consume(); completion_irq(1);
+    usb[USB_COMPLETE/4]|=EP(1); /* A latched second event cannot extend the deadline. */
+    now+=2u; board_native_usb_consume(); immutable(1);
+    CHECK(flushes[1]==1 && !stat(1,COMPLETE_COUNT) && !stat(1,TIMEOUT_COUNT));
+}
+
+static void pending_lifecycle_boundaries(void) {
+    for(unsigned boundary=0;boundary<8u;++boundary) {
+        fixture();
+        protocol(false);
+        board_native_usb_bus_event(7);
+        CHECK(publish_refresh(1,42));
+        board_native_usb_consume();
+        completion_irq(1);
+        switch(boundary) {
+        case 0: board_native_usb_bus_event(1); break;
+        case 1: board_native_usb_bus_event(4); break;
+        case 2: board_native_usb_bus_event(5); break;
+        case 3: board_native_usb_bus_event(5); board_native_usb_bus_event(6); break;
+        case 4: protocol(true); break;
+        case 5: board_native_usb_keyboard_reset(); break;
+        case 6: board_native_usb_pause(true); board_native_usb_pause(false); break;
+        default: board_native_usb_bus_event(7); break;
+        }
+        descriptor_writeback(1,IOC);
+        set32(TD(1)+8u,BUF(1)+17u);
+        set32(QH(1)+8u,1u);
+        board_native_usb_consume();
+        completion_irq(1);
+        CHECK(!stat(1,COMPLETE_COUNT) && board_native_usb_keyboard_sync_pending());
+        CHECK(primes[1]==1);
     }
 }
 
@@ -983,8 +1156,8 @@ static void ep2_predicate_matrix(void) {
     CHECK(!flushes[1]);
     now+=100;
     board_native_usb_consume();
-    CHECK(ep2_trace_header(31)==EP2_ACTIVE);
-    CHECK(stat(1,TIMEOUT_COUNT)==1 && stat(1,COMPLETE_COUNT)==0);
+    CHECK(ep2_trace_header(31)==(EP2_ACTIVE|EP2_PENDING_EXPIRED));
+    CHECK(!stat(1,TIMEOUT_COUNT) && stat(1,COMPLETE_COUNT)==0);
 }
 #endif
 
@@ -1012,6 +1185,9 @@ int main(void) {
     retirement_writeback_matrix();
     physical_nkro_retirement();
     advancement_needs_completion_irq();
+    partial_writeback_matrix();
+    delayed_writeback_matrix();
+    pending_lifecycle_boundaries();
 #ifdef AE64_EP2_DIAGNOSTIC
     ep2_predicate_matrix();
 #endif

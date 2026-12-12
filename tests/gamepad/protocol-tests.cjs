@@ -243,6 +243,14 @@ async function main() {
   const successful = await Protocol.readEp2Trace(retirementHeader);
   equal(successful.schema, 2); equal(successful.failedPredicates, []);
   equal(successful.success, { count: 0x1234, latestLength: 17, latestPointerAdvanced: true, initialSyncCompleted: true });
+  const writeback = await Protocol.readEp2Trace({ raw: async (request) => {
+    const reply = await retirementHeader.raw(request);
+    reply[15] = 0xc0;
+    reply[21] = 3;
+    return reply;
+  } });
+  equal(writeback.writeback, { trustedPending: true, deferredRetirement: true });
+  equal(writeback.failedPredicates, ["Unverified terminal writeback", "Pending writeback deadline expired"]);
   await assert.rejects(Protocol.readEp2Trace({ raw: async (request) => {
     const reply = await retirementHeader.raw(request);
     reply[20] = 8;

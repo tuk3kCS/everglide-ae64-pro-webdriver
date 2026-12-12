@@ -1,0 +1,70 @@
+{
+  "source_baseline_commit": "aba3183a2c75619e41e8cfe22d9c8669abac1155",
+  "final_normalized_source_sha256": "e7355b1d7a5f163c625d25098c5d6576a0ed422fec7057b883bd59ec4555c4f0",
+  "original_elf_preservation": "Local build preserves the original ELF. GitHub ELFs normalize local paths only in nonloaded debug data.",
+  "toolchain": {
+    "version": "0.17.0",
+    "target": "riscv32-freestanding-none",
+    "cpu": "generic_rv32+m+a+c",
+    "abi": "ilp32",
+    "zig_executable_sha256": "f54b14f02a4d7d8ac62a94a0663486eb166bba3745d85b466238c1b93e723d46"
+  },
+  "images": {
+    "baseline-v0174": {
+      "image_sha256": "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f",
+      "linked_elf_sha256": "60fff39e66e69b94a91f52fe86b2571058b3399d093215cdc1316fdf3053f2c1",
+      "archived_elf_sha256": "ec6fccd0f25b044f1788f634a6c4646fd74600cda6b9bc814aaf709bd03a2318"
+    },
+    "production": {
+      "image_sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
+      "linked_elf_sha256": "d2d2c591f46bfdbe8358063252cd38a73e38a4201aab2f3793049da3f6b041c3",
+      "archived_elf_sha256": "3bd8ebda32efa1255eb7b098c3d33c5835435afc1d23d3822f09c23e7be2e4af"
+    },
+    "diagnostic": {
+      "image_sha256": "920a28a2d612c9edf62510f2339016a6d55f367f3a93f69cc609066ced413fb6",
+      "linked_elf_sha256": "7f214df29886eba819078042615696b9ac9597f618794d94805c2cb6a4c8bd80",
+      "archived_elf_sha256": "7f214df29886eba819078042615696b9ac9597f618794d94805c2cb6a4c8bd80"
+    }
+  },
+  "pinned_dependencies": {
+    "firmware/XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+    "firmware/AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin": "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4",
+    "firmware/AE64-Pro-v0.13-reliability.bin": "56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f",
+    "firmware/AE64-Pro-v0.14.7-Tung-beo.bin": "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d",
+    "firmware/AE64-Pro-v0.14.2-Tung-beo.bin": "2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964",
+    "firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate": "9e5688d0bd851ccaceca540baf53896c91dd3eb3a246a805356f62a0ed62e5ad",
+    "firmware/custom/ae64-xinput/v0.14.7/ae64-xinput-experimental.elf": "0e3b0facb30bc17a31b32bec56033bb4ae6e75700d513fd241d966c7ec86c92a",
+    "firmware/custom/ae64-xinput/portable-reference/tests/protocol_harness.c": "41a7f6886b0aa38360d2e4d7ea1048a1954d9411112137ea69d6adab294adbab"
+  },
+  "replay_tools": {
+    "bench_dual_usb_routes_rv32.py": "24f7dfa20c976fb18cca30637981fd73b31cd6530a8079ed1aa2ca71726f09d7",
+    "bench_dual_usb_switch_registers_rv32.py": "72773bb17e382737f486fafcd9d05740850fbc587402529981cb9beb28346c73",
+    "bench_endgame_concurrency.py": "07a66a66beb424f50d6a9c773c41f5a8aa74025a07ab50dd38f72eb6c01e008b",
+    "bench_endgame_managed_arrivals.py": "971bf70d17e275f4692c88382ec41abb3ea06fe8dcb3d40569dfec3a1551a8ce",
+    "bench_endgame_travel_math_rv32.py": "e919191b06dfb509f81ce0a5b7edf97c56ab22b5ebe80900851248d344ae01f4",
+    "bench_ep2_diagnosis_rv32.py": "43b1a4a1581aa26658c52b54cf1e7f5989b29f9e0a4efd5c4282a1048b2e2388",
+    "bench_execution_rv32.py": "19fad1902d6423ebca282540f54b7189986b02a9587ac10d24cdbf7d6f10c159",
+    "bench_keyboard_rv32.py": "7fd68368788b94bc689aaa9fc17dec17f0b53c6d752541f3e6c3ba8d3c2c7165",
+    "bench_native_adc_filter.py": "cc260253e4dc01cc9a9d5e686bb3447f333b88e7605052488a1314a573390c42",
+    "bench_native_adc_interleave.py": "f6ff692c704b0dbc00ed3399080031061be72ae99c6456af6d3ab03ce2ff646d",
+    "bench_native_adc_lookup.py": "be88125411c9e4e13e18699fcb4bdb34720b7ec0bec3e1bfdc039d5660eb911c",
+    "bench_native_key_rv32.py": "889652906fa76ac97521e4304bd3575c3e514a57aaa6b0b262659b9af20b9d71",
+    "bench_native_math_rv32.py": "9d5036f05dc6e3dd401b9c7123a64e11701e31437a9b468df16f0150b95a4b0f",
+    "bench_native_profile_cycle.py": "8d591eb5d5e4ab496353d6650fba2e5f69242ffcfc4195c807625c934d5998d3",
+    "bench_native_rgb_effects.py": "73a249e2b727fbe250727f5a4e0f6c8bf6574fe8dbf4a9fdc3eacc49ff7aa262",
+    "bench_native_rgb_encoder.py": "377dbd3a7d147e40b35ec13d8ce82f307768a456f9e9f4f6f00e79813952b0aa",
+    "bench_native_rgb_rv32.py": "d5a0dfd072b0b78549b446e61ea3367cfa64c501fbd23bece5bd60fcc92cdd72",
+    "bench_native_scanner_rv32.py": "05b3311270879741c140cd8bb05c432ccb326da6e3c7b8a0da17d56840f80539",
+    "bench_native_usb_dma_rv32.py": "458d3b4e6ea7841f1d2c161bf1ab23277f07a2d7fda1b23b7e34ebfa1f221bed",
+    "bench_power_on_keymap.py": "fd7ec84e8c0d939ae004df885480b20a1191280d1edef00ee423c521842959ab",
+    "bench_power_on_sensor_rv32.py": "5ef670cc508b3ad3c23a5c40a5e351fbdeaee5f0254047130d2b2273aa0c7f91",
+    "bench_power_on_startup_rv32.py": "68c1e8a9182dc52fbf959283aef3fee4b0434c9169b4178135126e96466de110",
+    "bench_transport_final_rv32.py": "8299cc3b694948cbc4b56c2c90cb142fbb97e2353d9fa5b93c5b9f0a2dd6c4c2",
+    "bench_transport_maturity_rv32.py": "8c804344e15f3a143d85377cb5adabd25fb7d1ebf28c5dd04e3e74ae08955c79",
+    "bench_v0175_writeback_rv32.py": "dcc4df138c8e2f03e2bfc7b7a6ba5a6aae752a8b386bd6c9ce4eef4107246426",
+    "bench_v017_boot_validation.py": "6df9379d09c5e8cf560aab25767f18df125bb6d6ece37939395249fd2288ee8c",
+    "bench_v017_usb_transport.py": "cbd50485d73583b43de0fa447552e3d449774853c98bdabf55be0e2316d4439c"
+  },
+  "physical_qualification": "pending",
+  "flash_approved": false
+}

@@ -26,6 +26,7 @@ def trace_page(unit, page):
 
 def replay(metadata, payload, fault=None, *, corrected=False):
     schema = metadata.get("ep2_diagnostic", {}).get("trace_schema", 1)
+    bounded_pending = metadata.get("build_profile") in ("combined-production", "combined-usb-probe")
     rejected = fault and (fault != "buffer" or not (corrected or schema == 2))
     unit = Controller(payload, metadata["symbols"])
     service = unit.addr("board_dual_usb_consume")
@@ -52,7 +53,7 @@ def replay(metadata, payload, fault=None, *, corrected=False):
     if fault == "early":
         unit.retire_descriptor(SHARED, IOC, irq=False)
     scheduler = unit.execute(service)
-    if fault in ("buffer", "length_high"):
+    if fault in ("buffer", "length_high") or (fault == "early" and bounded_pending):
         unit.words(TICK, 104)
         unit.service()
     if rejected:
@@ -76,7 +77,8 @@ def replay(metadata, payload, fault=None, *, corrected=False):
         assert header[:4] == bytes((schema, 0, 2, 31))
         assert header[6] == int(metadata["ep2_diagnostic"]["publisher"] == "factory")
         mask = struct.unpack_from("<H", header, 4)[0]
-        assert mask == {"early": 1 << 6, "buffer": 1 << 3, "length_high": 1 << 5}[fault]
+        assert mask == {"early": (1 << 6) | ((1 << 15) if bounded_pending else 0),
+                        "buffer": 1 << 3, "length_high": 1 << 5}[fault]
         stages = []
         for stage in range(5):
             a, b = (trace_page(unit, stage * 2 + offset) for offset in (1, 2))

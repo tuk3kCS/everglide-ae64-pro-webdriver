@@ -11,7 +11,7 @@ from unicorn import UC_HOOK_MEM_READ
 
 from bench_native_usb_dma_rv32 import (
     BUS, COMPLETE, DESC, ISR, PRIME, READY, STATUS, USB0, Replay,
-    descriptor_addresses, descriptor_words, endpoint_mask, jal_target, reg,
+    descriptor_addresses, descriptor_words, endpoint_mask, jal_target, reg, select_managed_mode,
 )
 
 
@@ -141,8 +141,10 @@ class Transport(Replay):
         return report[1], struct.unpack_from("<25H", report, 2)
 
 
-def healthy(payload, managed):
+def healthy(payload, managed, symbols=None):
     machine = Transport(payload, managed)
+    if symbols:
+        select_managed_mode(machine, symbols)
     # Both native callsites are measured through the actual linked entry.
     service = jal_target(payload, 0x8002CAC6)
     assert service == jal_target(payload, 0x80026E58)
@@ -177,6 +179,7 @@ def publish(payload, target, managed):
 
 def all_formats(payload, symbols):
     machine = Transport(payload, True)
+    select_managed_mode(machine, symbols)
     service, snapshot = (symbols[k]["address"] for k in
                          ("board_native_usb_consume", "board_native_usb_snapshot"))
     for i, width in enumerate(WIDTHS):
@@ -197,6 +200,7 @@ def all_formats(payload, symbols):
 
 def delayed_and_late(payload, symbols):
     machine = Transport(payload, True)
+    select_managed_mode(machine, symbols)
     service, snapshot = (symbols[k]["address"] for k in
                          ("board_native_usb_consume", "board_native_usb_snapshot"))
     first, second = b"\x04\x00\x0f\x00\x00", b"\x04\x00\x00\x0f\x00"
@@ -244,7 +248,7 @@ def main():
     assert hashlib.sha256(candidate).hexdigest() == manifest["image_sha256"]
     candidate = candidate[4096:]
     result = {"baseline_sha256": V016, "candidate_sha256": manifest["image_sha256"],
-              "baseline": healthy(baseline[4096:], False), "managed": healthy(candidate, True)}
+              "baseline": healthy(baseline[4096:], False), "managed": healthy(candidate, True, manifest["symbols"])}
     result["queue_publication"] = {
         "baseline": publish(baseline[4096:], 0x80033962, False),
         "managed": publish(candidate, manifest["symbols"]["board_native_usb_push"]["address"], True),

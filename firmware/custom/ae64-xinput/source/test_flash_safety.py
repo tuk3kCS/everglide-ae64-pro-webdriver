@@ -54,7 +54,7 @@ def main():
     endgame=tuple(label for label,at in controls.items() if
                   image[HEADER+at:HEADER+at+4]!=stock[HEADER+at:HEADER+at+4])
     build = json.loads(args.manifest.read_bytes()) if args.manifest else {}
-    context = {field: build[field] for field in ("ep2_diagnostic","version","power_on_safe_mode") if field in build}
+    context = {field: build[field] for field in ("ep2_diagnostic","version","power_on_safe_mode","build_profile") if field in build}
     settings = {**manifest(image, features=features, endgame=endgame), **context}
     checked = check_image(stock, baseline, image, elf, settings)
     assert checked["within_baseline_footprint"] == (checked["logical_program_range"][1] <= BASELINE_END)
@@ -156,6 +156,27 @@ def main():
     if build.get("ep2_diagnostic", {}).get("publisher") == "factory":
         cases.append(("changed factory PRIME hook", "Invalid JAL", stock,
                       recalc(flip(image, HEADER + 0xefb2)), elf, None))
+    if checked["combined_image"]:
+        reference = build["symbols"]["power_on_references"]["address"]
+        ref_elf = field(rodata, 4) + reference - field(rodata, 3)
+        ref_image = HEADER + reference - APP
+        cases.append(("changed linked recovery calibration", "recovery thresholds differ", stock,
+                      recalc(flip(image, ref_image + 4)), flip(elf, ref_elf + 4), None))
+        base_settings = {**manifest(image, checked["native_scanner"], checked["native_rgb_encoder"], features, endgame),
+                         **context}
+        if not checked["deferred_writeback_probe"]:
+            mislabeled = {key: value for key, value in base_settings.items() if key != "build_profile"}
+            mislabeled["version"] = "0.17.99.63"
+            with_version = (("renamed combined build", "DeviceInfo identity", mislabeled),
+                            ("renamed build with invalid fallback declaration", "missing features",
+                             {**mislabeled, "power_on_safe_mode": {"fixed_pair_only": True}}))
+            for label, error, supplied in with_version:
+                try:
+                    check_image(stock, baseline, image, elf, supplied)
+                except ValueError as exc:
+                    assert error in str(exc), f"{label}: {exc}"
+                else:
+                    raise AssertionError(f"Accepted invalid image: {label}")
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features, endgame=endgame))
     except ValueError as exc:

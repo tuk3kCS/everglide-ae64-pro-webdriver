@@ -1,0 +1,300 @@
+{
+  "candidate_sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
+  "native_reference_sha256": "8cf2a120308df3820d0583b44b6c47079986eeb925fcb757405bbc65b9cdaa41",
+  "managed_reference_sha256": "5fc33a7ca4f5f2444720a945bcba431ba6bd4669757ea198c3c0cc870627aba0",
+  "patch_site_observations": 15,
+  "safe": {
+    "queue_writes": 20,
+    "history_sites": 8,
+    "history_sequences": 2,
+    "service": 20,
+    "busy_native_guard": 4,
+    "preempted_native_guard": 2,
+    "completion_values": 10,
+    "completion_irq": 8,
+    "route_overhead": {
+      "publish": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_site": {
+        "added_instructions": [
+          12
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_sequence": {
+        "added_instructions": [
+          48
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "service": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "busy_guard": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion_irq": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "preempted_guard": {
+        "added_instructions": [
+          20
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      }
+    }
+  },
+  "normal": {
+    "queue_writes": 20,
+    "history_sites": 8,
+    "history_sequences": 2,
+    "service": 20,
+    "busy_native_guard": 0,
+    "preempted_native_guard": 0,
+    "completion_values": 10,
+    "completion_irq": 8,
+    "route_overhead": {
+      "publish": {
+        "added_instructions": [
+          11,
+          12
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "history_site": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_sequence": {
+        "added_instructions": [
+          40
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "service": {
+        "added_instructions": [
+          47
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion": {
+        "added_instructions": [
+          -6,
+          39,
+          54,
+          55
+        ],
+        "additional_stack_bytes": [
+          -16,
+          16
+        ]
+      },
+      "completion_irq": {
+        "added_instructions": [
+          54
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      }
+    }
+  },
+  "pending_native": {
+    "queue_writes": 20,
+    "history_sites": 8,
+    "history_sequences": 2,
+    "service": 20,
+    "busy_native_guard": 4,
+    "preempted_native_guard": 2,
+    "completion_values": 10,
+    "completion_irq": 8,
+    "route_overhead": {
+      "publish": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_site": {
+        "added_instructions": [
+          12
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_sequence": {
+        "added_instructions": [
+          48
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "service": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "busy_guard": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion_irq": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "preempted_guard": {
+        "added_instructions": [
+          20
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      }
+    }
+  },
+  "invalid_selector_native": {
+    "queue_writes": 20,
+    "history_sites": 8,
+    "history_sequences": 2,
+    "service": 20,
+    "busy_native_guard": 4,
+    "preempted_native_guard": 2,
+    "completion_values": 10,
+    "completion_irq": 8,
+    "route_overhead": {
+      "publish": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_site": {
+        "added_instructions": [
+          12
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "history_sequence": {
+        "added_instructions": [
+          48
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "service": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "busy_guard": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          16
+        ]
+      },
+      "completion_irq": {
+        "added_instructions": [
+          10
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      },
+      "preempted_guard": {
+        "added_instructions": [
+          20
+        ],
+        "additional_stack_bytes": [
+          0
+        ]
+      }
+    }
+  },
+  "scope": "Linked RV32 with recorded Hall input and modeled MMIO, DMA and interrupts."
+}

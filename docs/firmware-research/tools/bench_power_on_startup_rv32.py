@@ -181,7 +181,7 @@ def main():
             cases["partial_escape_with_space_released"] = partial[:10] + rest[10:], 3
             cases["timeout_after_pressed_samples"] = bytes((held[0] | 8, held[1])) + held[2:], 3
             cases["invalid_space_calibration_with_escape_released"] = rest[:16] + bytes((0,)) + rest[17:], 3
-        if manifest["version"] == "0.17.4.63":
+        if manifest["version"] == "0.17.4.63" or manifest.get("build_profile") in ("combined-production", "combined-usb-probe"):
             for key, offset in (("escape", 2), ("space", 10)):
                 for name, samples, low, high, reason in (
                     ("pressed_limit", held, 26900, 27000, 2),

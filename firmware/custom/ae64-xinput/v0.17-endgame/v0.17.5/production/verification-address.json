@@ -1,0 +1,563 @@
+{
+  "offline_only": true,
+  "host_runtime": "native",
+  "image_sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
+  "image_bytes": 171776,
+  "static_checks": "container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip",
+  "fn_tests": {
+    "power-on-sensor": "PASS: startup ADC capture for all 64 physical selectors and 62 sparse slots, wrap, independent fixed/assigned validity, stale DMA, conflicting cursors, rail/tag rejection, invalid calibration, ADC errors, and bounded timeout with stopped timer.",
+    "adc-observation": "PASS: read-only pipeline snapshot, mixed interval count, 32-bit counter wrap and unsupported hardware fields.",
+    "profile-cycle": "PASS: 19847 Profile Cycle checks; slot rotation, logical release, finite leases, native conflicts and reset lifetime. Synthetic keyboard only.",
+    "native-usb-transport": "PASS: 139484 managed native USB controller, ownership, wrap and recovery checks.",
+    "native-usb-ep2-diagnostic": "PASS: 139715 managed native USB controller, ownership, wrap and recovery checks.",
+    "native-usb-writeback-probe": "PASS: 139683 managed native USB controller, ownership, wrap and recovery checks.",
+    "native-usb-aux": "PASS: 252176 auxiliary absolute-state and motion exclusion assertions.",
+    "runtime-memory": "PASS: 48042 RAM copy, fill and overlap cases across alignments, guard bytes and exact allocation ends.",
+    "rgb565": "PASS: RGB565 primary colors, rounding, all 65536 canonical round trips and all paired native expansions.",
+    "led-encode24": "PASS: all 16,777,216 packed 24-bit LED colors, 24 output bytes and adjacent guards.",
+    "fn-protocol": "PASS: 1240 Fn RGB protocol checks; 12 isolated profiles and malformed transfers.",
+    "vendor-malformed": "PASS: 100000 malformed vendor mutations (97058 recognized), guarded workspace, immutable request and no persistent callbacks.",
+    "fn-storage": "20676 Fn storage and legacy migration checks passed",
+    "gp-storage": "PASS: 1628076 persistent gamepad checks; all 4 profiles, enabled/disabled, every trailer bit, valid-CRC malformed fields, partial/failed programs, alignment, post-header payload damage and native/Fn/neighbor preservation.",
+    "gp-board": "PASS: 2359 persistent board checks; real commit/readback, cold reboot, hidden-Xbox commits, 3.31mm output, replay ownership, Fn/native saves, profile isolation and failed/corrupt records.",
+    "main-rgb": "PASS: synthetic board integration, 3796 checks; no hardware exercised.\nPASS: 6002 Main RGB board checks, 4 slots, migration, read-back, stale/wrong-profile/invalid write rejection, 21 interrupted or failed trailer saves, native and strip saves, clears, and corrupt-record fallback.",
+    "fn-board": "PASS: synthetic board integration, 3796 checks; no hardware exercised.\nPASS: 13094 Fn board checks; native fallback, ARGB frames, profile isolation, lazy migration, no-op saves and failed writes.",
+    "usb-switch": "PASS: 16775 synthetic USB startup fallback, persona, recovery, DMA ownership, and OUT retry checks; no hardware accessed.",
+    "rollover": "PASS: scanner event history; all WASD press/release orders, diagonals, opposites, depth updates, keyboard modes and profile guards; 446524 checks.",
+    "keyboard-release": "PASS: keyboard held-list releases, consumed/idle events, unbound keys, digital latches, sensor faults, mode passthrough, dropped packets around mode/mapping/profile changes, rearm, USB persona changes, suspend/resume, consecutive drops, congested rings, duplicate modifier ownership, wrap, post-budget reconciliation, native transfer fences and runtime diagnostics; 230206 checks.",
+    "layer-continuity": "PASS: 494830 Fn-continuity checks; stock failure reproduced, zero premature W release reports with the fix, boot and NKRO, Fn1-3, logical Rapid Trigger, duplicate and modifier owners, advanced and macro paths, gamepad modes, USB lifecycle, Last Override A/D handoff in both directions, W/S continuity across Fn, live SOCD edits, suppression handoff native strategy ownership and delegated releases across Fn. No hardware accessed.",
+    "native-input": "PASS: exact physical append/release gates, 6000 spam cycles, colliding-owner aliases, held-key rearm, scoped timed/direct contexts, all 9,072 record bytes, Fn0-3 origins and immediate RGB deadline; 487437 checks.",
+    "scan-performance": "Idle mapped scans=10000; simulated native-RAM accesses=310000; forced input frames=0; forced records=0; changed event bytes=0.\nEmpty-mapping scans=10000; simulated native-RAM accesses=10000. Counts exclude native scanner cost and are not timing measurements.\nPASS: 3002804 scan-policy and scan-rate checks; native invocation counts, partial scans, all controller modes, wrapping and reboot snapshots; all sparse addresses, early-return rearm guard, mixed-age active scan and direct digital edges, deterministic calibration faults and scan/watchdog generation discard. No physical latency claim.",
+    "ledger-policy": "PASS: 12434 working-ledger policy checks; aliases/modifiers, duplicate owners, macro ownership, all physical bits, capacity/guards and stable compaction. No hardware accessed.",
+    "physical-cache": "Cached physical evaluator: 4812370 checks / 163969 differential frames and 928786 stick vectors passed; context 208 -> 264 bytes (+56); no hardware accessed.",
+    "transactional-storage": "PASS: 1044383 portable A/B checks, 6096 byte-offset power cuts, 417 injected read failures, 2656 single-bit corruptions, including lost-commit-ack recovery and idempotent retries; no physical backend.",
+    "real-timing": "PASS: hardware-ms cadence at 250/500/1000 Hz targets, ordered digital taps, overflow, expiry, DMA ownership, watchdog and clock wrap; 308130 checks.",
+    "browser_firmware": "PASS: browser client \u2194 compiled C firmware, 423 real packets; four Main maps and 4\u00d73 Fn isolation, read-back, stale revisions and disable.",
+    "gamepad_browser_firmware": "PASS: 126 codec/identity/atomic-transfer checks against compiled C staging engine."
+  },
+  "board_test_stdout": "PASS: synthetic board integration, 3796 checks; no hardware exercised.",
+  "board_test_command": [
+    "<home>\\Documents\\Codex\\2026-10-28\\https-www-xsyd-top-v2-app\\work\\toolchains\\zig-x86_64-windows-0.17.0\\zig.exe",
+    "cc",
+    "-UNDEBUG",
+    "-fsanitize=address",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\lib\\x64\\clang_rt.asan_dynamic-x86_64.lib",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\lib\\x64\\clang_rt.asan_dynamic_runtime_thunk-x86_64.lib",
+    "-DAE64_ADC_OBSERVATION",
+    "-DAE64_PROFILE_CYCLE",
+    "-DAE64_INPUT_CONCURRENCY",
+    "-DAE64_NATIVE_USB",
+    "-DAE64_POWER_ON_SAFE_MODE",
+    "-DAE64_CUSTOM_MINOR=17",
+    "-DAE64_CUSTOM_PATCH=5",
+    "-DAE64_V016_VARIANT=63",
+    "-DAE64_NATIVE_USB_MODEL",
+    "-DAE64_DUAL_USB",
+    "-DAE64_POWER_ON_FIXED_PAIR_ONLY",
+    "-DAE64_HOST_TEST",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\include",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_fn_rgb.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad_physical.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_gamepad_protocol.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\src\\ae64_xusb.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\board_port.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\fn_storage.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\gp_storage.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\test_board.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\native_usb_transport.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\power_on_safe_mode.c",
+    "<repo>\\firmware\\custom\\ae64-xinput\\source\\board\\test_power_on_safe_mode_fixture.c",
+    "-o",
+    "<qualification>\\host-asan\\board-tests.exe"
+  ],
+  "flash_packets": 3068,
+  "hardware_boot": false,
+  "windows_xinput": false,
+  "bootloader_acceptance": false,
+  "flashed": false,
+  "range_regression_stdout": "PASS: synthetic board integration, 3796 checks; no hardware exercised.\nPASS: live 3.31mm range regression; default 3.50mm rejected, 3.00mm profile committed. 4336 checks.",
+  "board_test_feature_flags": [
+    "-DAE64_ADC_OBSERVATION",
+    "-DAE64_PROFILE_CYCLE",
+    "-DAE64_INPUT_CONCURRENCY",
+    "-DAE64_NATIVE_USB",
+    "-DAE64_POWER_ON_SAFE_MODE",
+    "-DAE64_CUSTOM_MINOR=17",
+    "-DAE64_CUSTOM_PATCH=5",
+    "-DAE64_V016_VARIANT=63",
+    "-DAE64_NATIVE_USB_MODEL",
+    "-DAE64_DUAL_USB",
+    "-DAE64_POWER_ON_FIXED_PAIR_ONLY"
+  ],
+  "production_board_suites": [
+    "board-integration",
+    "range-regression",
+    "adc-observation",
+    "profile-cycle",
+    "gp-board",
+    "main-rgb",
+    "fn-board",
+    "usb-switch",
+    "rollover",
+    "keyboard-release",
+    "layer-continuity",
+    "native-input",
+    "scan-performance",
+    "real-timing"
+  ],
+  "production_board_managed_linkage": [
+    "board/native_usb_transport.c",
+    "board/power_on_safe_mode.c",
+    "board/test_power_on_safe_mode_fixture.c"
+  ],
+  "managed_transport_model": "PASS: 139484 managed native USB controller, ownership, wrap and recovery checks.",
+  "sanitizer": "address",
+  "sanitizer_runtime": "MSVC x64 14.51.36231",
+  "flash_audit": {
+    "logical_program_range": [
+      2147618816,
+      2147786496
+    ],
+    "baseline_logical_program_range": [
+      2147618816,
+      2147763200
+    ],
+    "within_baseline_footprint": false,
+    "within_captured_max_container": false,
+    "captured_max_container_bytes": 149416,
+    "transferred_container_bytes": 171776,
+    "payload_bytes": 167680,
+    "bootloader_program_block_bytes": 256,
+    "padded_container_program_range": [
+      2147614720,
+      2147786496
+    ],
+    "bootloader_erase_sector_bytes": 4096,
+    "covered_sectors_lower_bound": 42,
+    "erase_sectors": null,
+    "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
+    "native_scanner": "record-pointer+positive-finite",
+    "native_rgb_encoder": "lut4",
+    "development_features": [
+      "adc-lookup",
+      "adc-filter",
+      "adc-observation",
+      "profile-cycle",
+      "adc-report-guard"
+    ],
+    "endgame_features": [
+      "travel-math",
+      "input-concurrency",
+      "native-usb",
+      "safe-mode"
+    ],
+    "combined_image": true,
+    "deferred_writeback_probe": false,
+    "flash_approved": false,
+    "sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7"
+  },
+  "flash_negative_tests": "PASS: 40 malformed-image rejections; pinned baseline and absent hardware flash approval.",
+  "stack_audit_tests": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK",
+  "web_driver_image_gate": "Factory and approved releases pass. Development candidates require an exact localhost test allowlist match.",
+  "trampoline_audit": {
+    "offline_only": true,
+    "elf_sha256": "d2d2c591f46bfdbe8358063252cd38a73e38a4201aab2f3793049da3f6b041c3",
+    "executed_linked_trampoline_variants": 288,
+    "helper_calls": 176,
+    "skipped_helper_calls": 112,
+    "results": [
+      {
+        "trampoline": "board_key_action_trampoline",
+        "helper": "board_key_action",
+        "variants": 64,
+        "continuations": [
+          "0x800267f8"
+        ],
+        "helper_calls": 64,
+        "skipped_helper_calls": 0,
+        "fast_path_steps": [],
+        "steps": [
+          29,
+          29
+        ],
+        "save_frame_bytes": 48,
+        "stack_stores_and_restores": [
+          [
+            11,
+            11
+          ]
+        ],
+        "distinct_encodings": 29
+      },
+      {
+        "trampoline": "board_key_dispatch_trampoline",
+        "helper": "board_key_has_lock",
+        "variants": 32,
+        "continuations": [
+          "0x800266e6",
+          "0x800267d8"
+        ],
+        "helper_calls": 8,
+        "skipped_helper_calls": 24,
+        "fast_path_steps": [
+          2
+        ],
+        "steps": [
+          2,
+          38
+        ],
+        "save_frame_bytes": 64,
+        "stack_stores_and_restores": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "distinct_encodings": 39
+      },
+      {
+        "trampoline": "board_key_release_trampoline",
+        "helper": "board_key_release_action",
+        "variants": 32,
+        "continuations": [
+          "0x800269be",
+          "0x800269e4"
+        ],
+        "helper_calls": 32,
+        "skipped_helper_calls": 0,
+        "fast_path_steps": [],
+        "steps": [
+          39,
+          40
+        ],
+        "save_frame_bytes": 64,
+        "stack_stores_and_restores": [
+          [
+            16,
+            16
+          ]
+        ],
+        "distinct_encodings": 41
+      },
+      {
+        "trampoline": "board_fn_release_trampoline",
+        "helper": "board_fn_release_cleanup",
+        "variants": 32,
+        "continuations": [
+          "0x80026ab0"
+        ],
+        "helper_calls": 32,
+        "skipped_helper_calls": 0,
+        "fast_path_steps": [],
+        "steps": [
+          36,
+          36
+        ],
+        "save_frame_bytes": 64,
+        "stack_stores_and_restores": [
+          [
+            16,
+            16
+          ]
+        ],
+        "distinct_encodings": 36
+      },
+      {
+        "trampoline": "board_key_context_active_trampoline",
+        "helper": "board_key_context",
+        "variants": 64,
+        "continuations": [
+          "0x800266c8",
+          "0x80026888"
+        ],
+        "helper_calls": 32,
+        "skipped_helper_calls": 32,
+        "fast_path_steps": [
+          2
+        ],
+        "steps": [
+          2,
+          41
+        ],
+        "save_frame_bytes": 64,
+        "stack_stores_and_restores": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "distinct_encodings": 41
+      },
+      {
+        "trampoline": "board_timed_context_active_trampoline",
+        "helper": "board_key_context",
+        "variants": 64,
+        "continuations": [
+          "0x80026748",
+          "0x80026794"
+        ],
+        "helper_calls": 8,
+        "skipped_helper_calls": 56,
+        "fast_path_steps": [
+          3
+        ],
+        "steps": [
+          3,
+          42
+        ],
+        "save_frame_bytes": 64,
+        "stack_stores_and_restores": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "distinct_encodings": 42
+      }
+    ],
+    "native_action_liveness": {
+      "stock_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+      "action_continuation": "0x800267f8",
+      "omitted_register_numbers": [
+        5,
+        6,
+        10,
+        12,
+        15
+      ],
+      "states_checked": 1631,
+      "direct_call_edges": [
+        [
+          "0x80024fcc",
+          "0x80024c0e"
+        ],
+        [
+          "0x80024fd2",
+          "0x80033b92"
+        ],
+        [
+          "0x8002501e",
+          "0x80024c0e"
+        ],
+        [
+          "0x80025022",
+          "0x80024fcc"
+        ],
+        [
+          "0x80025028",
+          "0x8002c376"
+        ],
+        [
+          "0x8002503c",
+          "0x8002e86a"
+        ],
+        [
+          "0x80025370",
+          "0x80024c0e"
+        ],
+        [
+          "0x80025390",
+          "0x80024cc6"
+        ],
+        [
+          "0x800253a8",
+          "0x80024d48"
+        ],
+        [
+          "0x8002577e",
+          "0x80024be6"
+        ],
+        [
+          "0x80025884",
+          "0x80024be6"
+        ],
+        [
+          "0x80025bd2",
+          "0x80024bf4"
+        ],
+        [
+          "0x80025c70",
+          "0x80024c0e"
+        ],
+        [
+          "0x80025c86",
+          "0x80025778"
+        ],
+        [
+          "0x80025c94",
+          "0x8002587a"
+        ],
+        [
+          "0x80025c9e",
+          "0x80024bf4"
+        ],
+        [
+          "0x80025d6e",
+          "0x80024bf4"
+        ],
+        [
+          "0x80025df4",
+          "0x80024bf4"
+        ],
+        [
+          "0x80025eba",
+          "0x80024bf4"
+        ],
+        [
+          "0x80025fea",
+          "0x80024bf4"
+        ],
+        [
+          "0x80026846",
+          "0x800253dc"
+        ],
+        [
+          "0x800268dc",
+          "0x80025778"
+        ],
+        [
+          "0x80026998",
+          "0x800253dc"
+        ],
+        [
+          "0x80026a44",
+          "0x80025508"
+        ],
+        [
+          "0x80026a50",
+          "0x8002587a"
+        ],
+        [
+          "0x80026a6e",
+          "0x80024cb6"
+        ],
+        [
+          "0x80026ac2",
+          "0x80025370"
+        ],
+        [
+          "0x80026ada",
+          "0x80025bd2"
+        ],
+        [
+          "0x80026ae6",
+          "0x80025c4e"
+        ],
+        [
+          "0x80026af2",
+          "0x80025c9e"
+        ],
+        [
+          "0x80026afe",
+          "0x80025d6e"
+        ],
+        [
+          "0x80026b0a",
+          "0x80025df4"
+        ],
+        [
+          "0x80026b16",
+          "0x80025eba"
+        ],
+        [
+          "0x80026b22",
+          "0x80025fea"
+        ],
+        [
+          "0x8002c376",
+          "0x80024bf4"
+        ],
+        [
+          "0x8002e4b2",
+          "0x80024c0e"
+        ],
+        [
+          "0x8002e4c0",
+          "0x80033962"
+        ],
+        [
+          "0x8002e840",
+          "0x80024c0e"
+        ],
+        [
+          "0x8002e856",
+          "0x80024cb6"
+        ],
+        [
+          "0x8002e860",
+          "0x8002e4b2"
+        ],
+        [
+          "0x8002e86a",
+          "0x80024c0e"
+        ],
+        [
+          "0x8002e880",
+          "0x80024cb6"
+        ],
+        [
+          "0x8002e886",
+          "0x8002e4b2"
+        ],
+        [
+          "0x800359a0",
+          "0x80024c0e"
+        ],
+        [
+          "0x800359cc",
+          "0x8002e86a"
+        ]
+      ],
+      "resolved_indirect_sites": [
+        "0x80024e8c",
+        "0x800253ce",
+        "0x80025c82",
+        "0x800266fc"
+      ],
+      "scope": "Native RV32 control flow, pinned tables and modeled assembly-hook ABI boundaries"
+    },
+    "scope": "RV32I/C assembly boundary with ABI-clobbering C helper model and pinned native continuation liveness; no hardware or C helper execution",
+    "native_record_pointer_paths": {
+      "variants": 504,
+      "instruction_pairs": {
+        "pending_flag_scan": [
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "ordinary_record_scan": [
+          [
+            8,
+            6
+          ]
+        ]
+      },
+      "scope": "Pinned factory and candidate instruction blocks at matching native joins, all registers and memory"
+    }
+  },
+  "baseline_trampoline_variants": 224
+}

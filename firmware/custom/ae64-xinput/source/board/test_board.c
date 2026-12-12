@@ -453,7 +453,8 @@ static void integrated_managed_transport(void) {
     memcpy(req,(uint8_t[]){0x10,0x39,1,9,'A','G','P','1'},8);
     board_dispatch_hook();
     CHECK(!last_reply[8]&&last_reply[9]==NATIVE_USB_SNAPSHOT_BYTES&&last_reply[10]==2);
-    CHECK(last_reply[48]==1&&last_reply[46]==2);
+    /* The failed retirement belonged to the invalidated session. */
+    CHECK(last_reply[48]==0&&last_reply[50]==1&&last_reply[46]==2);
 }
 #ifdef AE64_DUAL_USB
 void board_endgame_publish_now(void);

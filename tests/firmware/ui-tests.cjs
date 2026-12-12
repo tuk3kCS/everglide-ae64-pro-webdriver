@@ -38,7 +38,7 @@ async function main() {
   assert.throws(() => vm.runInContext("firmwareFileUrl('../outside.bin')", context), /invalid firmware path/);
   assert.throws(() => vm.runInContext("firmwareFileUrl('https://other.test/firmware.bin')", context), /invalid firmware path/);
   const [featured] = catalog.firmwares;
-  const [native] = catalog.developmentDownloads;
+  const native = catalog.developmentDownloads.find((entry) => entry.customFirmware === "0.16.1.0");
   const endgame = featured;
   const developmentIds = catalog.developmentDownloads.map(({ id }) => id);
   const firmwareIds = [...catalog.firmwares.map(({ id }) => id), ...developmentIds];

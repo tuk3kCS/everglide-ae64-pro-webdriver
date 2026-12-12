@@ -10,7 +10,7 @@
   const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
-  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.16.1.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12", "0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56", "0.17.3.52", "0.17.3.56", "0.17.3.57", "0.17.4.56", "0.17.4.58", "0.17.4.63"]);
+  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.16.1.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12", "0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56", "0.17.3.52", "0.17.3.56", "0.17.3.57", "0.17.4.56", "0.17.4.58", "0.17.4.63", "0.17.5.63", "0.17.5.64"]);
   function supportsNativeDiagnostics(info) {
     return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware);
   }
@@ -222,7 +222,7 @@
     const predicates = ["No descriptor owner", "Invalid owner phase", "Next dTD mismatch",
       "Buffer pointer mismatch", "Length low halfword mismatch", "Length upper halfword mismatch",
       "ACTIVE token", "Generation mismatch", "Completion during recovery", "Duplicate completion", "Queue commit failed",
-      "Transfer token error", "Nonzero residual", "Invalid report ring"];
+      "Transfer token error", "Nonzero residual", "Invalid report ring", "Unverified terminal writeback", "Pending writeback deadline expired"];
     const labels = ["beforePrime", "controllerAcceptance", "completionInterrupt", "nextScheduler", "beforeRecovery"];
     const read = async (page) => {
       const bytes = await request(transport, CMD.EP2_TRACE, [page], beforeSend);
@@ -234,7 +234,8 @@
     const mask = view(header).getUint16(4, true), available = header[3], frozen = header[2] === 2;
     const schema = header[0], successCount = schema === 2 ? view(header).getUint16(8, true) : 0;
     if (mask >> (schema === 1 ? 11 : predicates.length) || header[6] > 1 ||
-        (schema === 2 && (header[7] & ~3 || (successCount ? ![3, 5, 17].includes(header[10]) : header[7] || header[10]))))
+        (schema === 2 && (header[7] & ~3 || header[11] & ~3 ||
+          (successCount ? ![3, 5, 17].includes(header[10]) : header[7] || header[10]))))
       throw new Error("Invalid EP2 diagnostic header.");
     const stages = {};
     for (const [index, label] of labels.entries()) {
@@ -248,18 +249,24 @@
         for (let i = 0; i < 10; i++) words.push(data.getUint32(4 + i * 4, true));
       }
       const [expectedDma, generation, transportGeneration, owner] = words.slice(16);
+      const expectedLength = owner >>> 24, residual = words[1] >>> 16 & 0x7fff;
+      const validProgress = [3, 5, 17].includes(expectedLength) && residual <= expectedLength &&
+        expectedDma > 0 && expectedDma % 32 === 0 && (expectedDma & 0xfff) + expectedLength < 4096;
       stages[label] = { rawWords: words, dtd: words.slice(0, 8),
+        residual, expectedProgressPointer: validProgress ? expectedDma + expectedLength - residual : null,
         dqh: { current: words[8], next: words[9], token: words[10] },
         registers: { prime: words[11], flush: words[12], stat: words[13], complete: words[14], usbStatus: words[15] },
         owner: { expectedDma, generation, transportGeneration, ring: owner & 255, slot: owner >>> 8 & 255,
           phase: owner >>> 16 & 15, committed: Boolean(owner & (1 << 20)), hasDescriptor: Boolean(owner & (1 << 21)),
           prematureComplete: Boolean(owner & (1 << 22)), queueInvalidated: Boolean(owner & (1 << 23)),
-          expectedLength: owner >>> 24 } };
+          expectedLength } };
     }
     return { schema, publisher: header[6] ? "factory" : "custom",
       state: ["armed", "capturing", "frozen"][header[2]], mask, available, stages,
       ...(schema === 2 ? { success: { count: successCount, latestLength: header[10] || null,
         latestPointerAdvanced: Boolean(header[7] & 1), initialSyncCompleted: Boolean(header[7] & 2) } } : {}),
+      ...(schema === 2 && header[11] ? { writeback: { trustedPending: Boolean(header[11] & 1),
+        deferredRetirement: Boolean(header[11] & 2) } } : {}),
       failedPredicates: predicates.filter((_, i) => mask & (1 << i)) };
   }
   async function readPowerOnSafeMode(transport, beforeSend) {

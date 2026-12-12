@@ -1,0 +1,12 @@
+[
+  {
+    "slot": 21, "status": 1, "bottom": 25519,
+    "pressed_min": 1, "pressed_max": 27000,
+    "rest_min": 50000, "rest_max": 65534
+  },
+  {
+    "slot": 111, "status": 1, "bottom": 26449,
+    "pressed_min": 1, "pressed_max": 27000,
+    "rest_min": 50000, "rest_max": 65534
+  }
+]

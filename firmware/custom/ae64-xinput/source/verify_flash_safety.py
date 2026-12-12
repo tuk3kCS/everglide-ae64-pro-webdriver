@@ -91,6 +91,12 @@ def elf_layout(data):
                             inside(value, length, *SRAM), "Invalid USB diagnostic or upload workspace")
                     symbols[label] = value
                     workspace_sizes[label] = length
+                if label in ("dma_reports", "transport"):
+                    require(info & 15 == 1 and 0 < section < shnum and length > 0
+                            and name(names, shdrs[section][0]) == ".bss" and inside(value, length, *SRAM),
+                            "USB ownership object outside reserved SRAM")
+                    symbols[label] = value
+                    workspace_sizes[label] = length
                 if label in ("stock_ep2_dtd_builder","stock_usb_prime"):
                     require(section == 0xfff1 and length == 0, "Invalid absolute publisher symbol")
                     symbols[label] = value
@@ -99,7 +105,7 @@ def elf_layout(data):
                             and name(names, shdrs[section][0]) == ".rodata",
                             "ADC inverse table outside read-only flash")
                     symbols["adc_sensor_to_slot"] = value
-                if label == "power_on_references":
+                if label in ("power_on_references", "board_device_info.identity"):
                     require(info & 15 == 1 and 0 < section < shnum
                             and name(names, shdrs[section][0]) == ".rodata",
                             "Safe Mode references outside read-only flash")
@@ -166,6 +172,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 and "board_power_on_safe_usb_selected" in symbols,
                 "Missing dual USB native consumer or boot selector")
     ep2 = manifest.get("ep2_diagnostic")
+    probe = "deferred_probe_quiet" in symbols
     diagnostic_rules = []
     require(("ep2_trace" in symbols) == (ep2 is not None), "EP2 diagnostic manifest is missing or unexpected")
     if ep2 is not None:
@@ -174,10 +181,12 @@ def check_image(factory, baseline, candidate, elf, manifest):
         diagnostic_schema = ep2.get("trace_schema", 1)
         diagnostic_patch = {1: 3, 2: 4}.get(diagnostic_schema) if type(diagnostic_schema) is int else None
         expected_variants = (57,) if ep2["publisher"] == "factory" else (56, 58) if diagnostic_schema == 2 else (56,)
-        require(diagnostic_patch is not None and
+        diagnostic_versions = ({"0.17.5.64"} if probe else
+                               {f"0.17.{diagnostic_patch}.{variant}" for variant in expected_variants})
+        require(diagnostic_patch is not None and bool(ep2.get("deferred_writeback_probe")) == probe and
                 set(endgame) == {"travel-math","input-concurrency","native-usb","safe-mode"} and
                 manifest.get("power_on_safe_mode",{}).get("fixed_pair_only") and
-                manifest.get("version") in {f"0.17.{diagnostic_patch}.{variant}" for variant in expected_variants} and
+                manifest.get("version") in diagnostic_versions and
                 "config_upload" not in symbols and "ep2_trace" in symbols and
                 sections[".bss"][0]+sections[".bss"][2]<=SRAM[1]-256 and
                 ep2.get("snapshot_bytes") == workspace_sizes["ep2_trace"] == (408 if diagnostic_schema == 1 else 412),
@@ -254,19 +263,42 @@ def check_image(factory, baseline, candidate, elf, manifest):
             and manifest.get("image_bytes") == len(candidate)
             and manifest.get("payload_bytes") == len(payload) and manifest.get("logical_program_range") == write_range,
             "Write-range manifest differs from the actual container")
-    if manifest.get("version") == "0.17.4.63":
+    # Derive the combined layout from linked production features as well as the
+    # declared build profile. Only the exact older research image keeps old bands.
+    linked_combination = {"board_power_on_safe_usb_selected", "endgame_travel_clamp",
+                          "board_endgame_publish_now", "board_native_usb_completion_capture"} <= symbols.keys()
+    profile = manifest.get("build_profile")
+    archived = sha(candidate) == "497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1"
+    combined = profile in ("combined-production", "combined-usb-probe") or probe or (
+        linked_combination and ep2 is None and not archived)
+    if combined:
         safe_mode = manifest.get("power_on_safe_mode", {})
-        require(ep2 is None and set(endgame) == {"travel-math", "input-concurrency", "native-usb", "safe-mode"}
+        require(linked_combination and set(endgame) == {"travel-math", "input-concurrency", "native-usb", "safe-mode"}
                 and set(features) == allowed_features and scanner == "record-pointer+positive-finite" and encoder == "lut4"
                 and safe_mode.get("fixed_pair_only") and safe_mode.get("requires_released_pair")
-                and workspace_sizes.get("config_upload") == 412,
+                and ((ep2 is None and not probe and workspace_sizes.get("config_upload") == 412)
+                     or (probe and ep2 is not None and workspace_sizes.get("ep2_trace") == 412))
+                and (profile is None or profile == ("combined-usb-probe" if probe else "combined-production")),
                 "Combined Endgame is missing features or the configuration workspace")
         address, _, _, contents = sections[".rodata"]
+        require("board_device_info.identity" in symbols, "Combined Endgame has no linked DeviceInfo identity")
+        identity = block(contents, symbols["board_device_info.identity"] - address, 9)
+        require(identity[:5] == b"AE64\x01" and ".".join(map(str, identity[5:])) == manifest.get("version"),
+                "Combined Endgame DeviceInfo identity differs from its manifest")
         references = struct.pack("<5H2B5H2B", 25519, 1, 27000, 50000, 65534, 21, 1,
                                  26449, 1, 27000, 50000, 65534, 111, 1)
         require("power_on_references" in symbols and
                 block(contents, symbols["power_on_references"] - address, len(references)) == references,
                 "Combined Endgame recovery thresholds differ from the requested ADC ranges")
+        bss, _, size, _ = sections[".bss"]
+        dma = symbols.get("dma_reports", 0)
+        regions = sorted((symbols[key], symbols[key]+workspace_sizes[key]) for key in
+                         ("dma_reports", "transport", "ep2_trace" if probe else "config_upload") if key in symbols)
+        require(workspace_sizes.get("dma_reports") == 64 and not dma % 32 and
+                (dma & 0xfff)+32+17 < 4096 and len(regions) == 3 and
+                all(inside(lo, hi-lo, bss, bss+size) for lo, hi in regions) and
+                all(a[1] <= b[0] for a, b in zip(regions,regions[1:])) and bss+size <= SRAM[1]-256,
+                "Combined Endgame DMA allocations or static headroom differ from policy")
     bank = APP - HEADER
     end = bank + len(candidate)
     program_end = (end + PROGRAM_BYTES - 1) & -PROGRAM_BYTES
@@ -283,6 +315,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
             "native_scanner": scanner, "native_rgb_encoder": encoder, "development_features": features,
             "endgame_features": endgame,
+            "combined_image": combined, "deferred_writeback_probe": probe,
             "flash_approved": False, "sha256": sha(candidate)}
 
 

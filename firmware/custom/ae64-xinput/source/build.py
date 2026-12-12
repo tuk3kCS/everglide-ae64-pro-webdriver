@@ -144,7 +144,9 @@ def main():
     p.add_argument('--ep2-diagnostic',choices=('custom','factory'),
                    help='Build the v0.17.4 retirement diagnostic with the selected descriptor publisher')
     p.add_argument('--endgame-combined-candidate',action='store_true',
-                   help='Build the complete v0.17.4 Endgame candidate with upload workspace restored')
+                   help='Build the full v0.17.5 Endgame candidate')
+    p.add_argument('--usb-writeback-probe',action='store_true',
+                   help='Build the separate deferred-writeback qualification image')
     p.add_argument('--native-endgame-rollback',action='store_true',
                    help='Retain Endgame input improvements with the native USB transport')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -154,6 +156,8 @@ def main():
     dual_usb='native-usb' in endgame and 'safe-mode' in endgame
     v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
     math_control='travel-math' not in endgame
+    if a.usb_writeback_probe and not a.endgame_combined_candidate:
+        p.error('The USB writeback probe requires the combined candidate configuration')
     if a.endgame_combined_candidate and (
             endgame!=('travel-math','input-concurrency','native-usb','safe-mode') or
             features!=DEVELOPMENT_FEATURES or a.stock_scanner or a.stock_rgb_encoder or
@@ -197,7 +201,9 @@ def main():
     if a.ep2_diagnostic:
         version_patch=4
     if a.endgame_combined_candidate:
-        version_patch,variant=4,63
+        version_patch,variant=5,64 if a.usb_writeback_probe else 63
+        if a.usb_writeback_probe:
+            a.ep2_diagnostic='custom'
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -236,6 +242,8 @@ def main():
         command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
         if a.ep2_diagnostic:
             command.append('-DAE64_EP2_DIAGNOSTIC')
+        if a.usb_writeback_probe and source.name=='native_usb_transport.c':
+            command.append('-DAE64_USB_DEFERRED_PROBE')
         if a.ep2_diagnostic=='factory' and source.name=='native_usb_transport.c':
             command.extend(('-DAE64_EP2_FACTORY_BUILDER','-DAE64_DUAL_USB'))
         if source.name in ('adc_lookup.S','power_on_safe_mode.c'):
@@ -434,7 +442,7 @@ def main():
     if math_control and (a.ep2_diagnostic or a.native_endgame_rollback):
         name+='-math-control';release=name
     if a.endgame_combined_candidate:
-        name='v0.17.4-Endgame';release=name
+        name='v0.17.5-Endgame'+('-USB-writeback-probe' if a.usb_writeback_probe else '');release=name
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
@@ -442,9 +450,13 @@ def main():
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
+    if a.endgame_combined_candidate:
+        result['build_profile']='combined-usb-probe' if a.usb_writeback_probe else 'combined-production'
     if a.ep2_diagnostic:
         result['ep2_diagnostic']={'publisher':a.ep2_diagnostic,'trace_schema':2,'snapshot_bytes':symbols['ep2_trace']['bytes'],
                                   'replaced_config_workspace_bytes':412,'qualification':'offline only'}
+        if a.usb_writeback_probe:
+            result['ep2_diagnostic']['deferred_writeback_probe']=True
     if 'safe-mode' in endgame:
         result['power_on_safe_mode']={'reference_count':reference_count,
             'reference_input_sha256':sha(a.safe_mode_references.read_bytes()) if a.safe_mode_references else None}

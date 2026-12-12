@@ -259,7 +259,8 @@ const flasher = require(script);
         print(fn_tests[name])
     transport_model=root/'board/test_native_usb_transport.c'
     if transport_model.exists():
-        for name, flags in (('native-usb-transport',[]),('native-usb-ep2-diagnostic',['-DAE64_EP2_DIAGNOSTIC'])):
+        for name, flags in (('native-usb-transport',[]),('native-usb-ep2-diagnostic',['-DAE64_EP2_DIAGNOSTIC']),
+                            ('native-usb-writeback-probe',['-DAE64_EP2_DIAGNOSTIC','-DAE64_USB_DEFERRED_PROBE'])):
             binary=work/(name+suffix)
             subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-DAE64_NATIVE_USB_MODEL',*flags,
                             '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),

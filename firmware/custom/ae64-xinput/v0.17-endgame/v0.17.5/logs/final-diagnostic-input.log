@@ -1,0 +1,78 @@
+PASS: exact linked ledger and composer forced-preemption cases.
+{
+  "candidate_sha256": "920a28a2d612c9edf62510f2339016a6d55f367f3a93f69cc609066ced413fb6",
+  "entry_assertion_cases": 96,
+  "mode_encoding": {
+    "0": "pending native",
+    "1": "confirmed native",
+    "2": "managed",
+    "255": "invalid native"
+  },
+  "bridge_instructions_excluding_site_and_destination": {
+    "0": {
+      "0x5e58": 10,
+      "0xbac6": 10,
+      "0x54e0": 10,
+      "0x552e": 10,
+      "0x556a": 10,
+      "0x5588": 10,
+      "0x55a4": 10,
+      "0xb6b2": 12,
+      "0xb6c6": 12,
+      "0xb6f0": 12,
+      "0xb708": 12,
+      "0xf48e": 10
+    },
+    "1": {
+      "0x5e58": 10,
+      "0xbac6": 10,
+      "0x54e0": 10,
+      "0x552e": 10,
+      "0x556a": 10,
+      "0x5588": 10,
+      "0x55a4": 10,
+      "0xb6b2": 12,
+      "0xb6c6": 12,
+      "0xb6f0": 12,
+      "0xb708": 12,
+      "0xf48e": 10
+    },
+    "2": {
+      "0x5e58": 10,
+      "0xbac6": 10,
+      "0x54e0": 10,
+      "0x552e": 10,
+      "0x556a": 12,
+      "0x5588": 12,
+      "0x55a4": 12,
+      "0xb6b2": 10,
+      "0xb6c6": 10,
+      "0xb6f0": 10,
+      "0xb708": 10,
+      "0xf48e": 10
+    },
+    "255": {
+      "0x5e58": 10,
+      "0xbac6": 10,
+      "0x54e0": 10,
+      "0x552e": 10,
+      "0x556a": 10,
+      "0x5588": 10,
+      "0x55a4": 10,
+      "0xb6b2": 12,
+      "0xb6c6": 12,
+      "0xb6f0": 12,
+      "0xb708": 12,
+      "0xf48e": 10
+    }
+  },
+  "temporary_stack_bytes": 16,
+  "temporary_stack_write_bytes": 4,
+  "mstatus_preserved": true,
+  "factory_bss_bytes_cleared": 52720,
+  "factory_bss_nonzero_prefills": [
+    34,
+    255
+  ],
+  "scope": "Linked instructions executed in Unicorn with distinct mode/register fixtures. Cold/warm hardware effects unmeasured."
+}

@@ -7,6 +7,7 @@ import json
 import math
 import random
 import struct
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -418,9 +419,13 @@ def main():
     cli.add_argument("--arithmetic-samples", type=int, default=400000)
     cli.add_argument("--control", type=Path, help="linked scanner control with only travel math disabled")
     cli.add_argument("--control-manifest", type=Path)
+    cli.add_argument("--same-link-control", action="store_true",
+                     help="In memory only, restore the pinned factory math calls in the exact candidate link")
     args = cli.parse_args()
     if bool(args.control) != bool(args.control_manifest):
         cli.error("--control and --control-manifest must be used together")
+    if args.same_link_control and args.control:
+        cli.error("Choose either a separate linked control or the same-link replay control")
     factory_container, stock = read_container(args.stock)
     baseline_container, baseline = read_container(args.baseline)
     candidate_container, candidate = read_container(args.candidate)
@@ -435,6 +440,19 @@ def main():
         control_container, control = read_container(args.control)
         control_manifest = json.loads(args.control_manifest.read_text(encoding="utf-8"))
         require(control_manifest["image_sha256"] == sha(control_container), "control image/manifest mismatch")
+    elif args.same_link_control:
+        # Preserve every linked code and RAM address, including the diagnostic
+        # workspace. Only the known travel calls change in this replay fixture.
+        control = bytearray(candidate)
+        for address in CALLS:
+            offset = address - scanner.BASE
+            control[offset:offset+4] = absolute_bytes(stock, address, 4)
+        control = bytes(control)
+        header = bytearray(candidate_container[:4096])
+        struct.pack_into("<I", header, 16, zlib.crc32(control))
+        control_container = bytes(header) + control
+        control_manifest = {**manifest, "endgame_features": [name for name in manifest["endgame_features"]
+                                                              if name != "travel-math"]}
     require(set(manifest["endgame_features"]) == set(control_manifest.get("endgame_features", [])) | {"travel-math"}
             and "travel-math" not in control_manifest.get("endgame_features", []),
             "scanner control must disable only the travel math feature")
@@ -453,6 +471,7 @@ def main():
     output = {
         "stock_sha256": sha(factory_container), "v016_baseline_sha256": sha(baseline_container),
         "scanner_control_sha256": sha(control_container),
+        "scanner_control_kind": "same-link replay only" if args.same_link_control else "linked build",
         "candidate_sha256": sha(candidate_container), "patches": hooks,
         "scope": "Linked RV32 application code with synthetic firmware RAM. Instruction counts, not physical cycles.",
         "full_and_partial_scanner_frames": comparison.frame_number,

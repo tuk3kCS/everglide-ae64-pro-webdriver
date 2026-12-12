@@ -1,0 +1,33 @@
+Firmware catalog: 4 verified images.
+Validated 82 switch profiles and their local artwork.
+Smoke test passed: WebHID packets, RGB mappings, Pages packaging, languages, integrated tools, and update isolation verified.
+PASS: historical tuples, live-format append, dry run, repeat, legacy retention, malformed data and board isolation.
+PASS: DeviceInfo serial, native version, custom build marker, stock fallback and recovery/unknown marker handling. No hardware accessed.
+PASS: stock/custom native Route decoding, idle-selection regression, explicit selection scope, simultaneous reads, sparse Enter position, exact travel clamping, release and all-key fallback. No custom commands or writes.
+Firmware catalog: 4 verified images.
+PASS: 11880 firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed.
+PASS: both verified binary exports, legacy inventories, low-flash scope, corrupt reads and partial JSON.
+PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed.
+PASS: scan-rate and watchdog codecs, two-second send cadence, no overlap, clock and counter wrap, reboot, visibility, page/device changes, busy gates, delayed and stale replies, and stock silence.
+PASS: automatic app/boot reconnect, changed HID objects, transient errors, two-keyboard identity isolation, duplicate identities and permission failure. No chooser or hardware accessed.
+PASS: recovery connects through normal chooser, unplug/replug/startup recovery, fresh image requirement, identity-only preflight and error-only reconnect prompt. No hardware accessed.
+PASS: real updater handoff without refresh/reselection; automatic boot/app reconnect, lost entry ACK, browser authorization, transient opens, rejected choices, cancel/denial, and retained image after errors. Simulated USB only.
+PASS: versioned profile format, firmware isolation, release-independent library, backup-before-write, and failed-swap retention.
+PASS: settings refresh interval, focus and draft guards, cancellation, complete snapshots and read-only packets.
+PASS: 8072 model and integrated-UI checks.
+PASS: 97 codec/identity/atomic-transfer checks (C harness not selected).
+PASS: connect-time travel fitting and shared refresh bounds without extra reads or writes.
+PASS: UR Ice defaults, mixed switches, new assignments, legacy migration, manual windows, reloads and actual keyboard limits. No hardware writes.
+PASS: all 24 icon files/directions, picker/key/preview artwork, Overview draft/active/off states, stale connections and sidebar order.
+PASS: read-only discovery and refresh preserve local drafts, handle capability and connection changes, and upload only on Apply.
+PASS: automatic profile adoption, unsaved-draft preservation, 64 fresh travel reads despite caches, range fitting, retry/disposal guards, no preview controls and no automatic writes.
+PASS: Overview binds key clicks, selects all keyboard rows including Enter/Fn/arrows, reads selected settings, ignores background/invalid clicks and keeps the mapping picker closed.
+PASS: Xbox USB switch capability gating, packet validation, stale revisions, no-op/wraparound, upload mutual exclusion, reconnect verification, uncertain/disconnected results and draft preservation. Simulated devices only.
+PASS: same-identity Xbox USB reconnect, idle no-op, ACK-only rejection, target/phase/identity/duplicate failures with closed probes, draft/client preservation, preflight guards, mutual exclusion and busy cleanup. Simulated devices only.
+Fn lighting UI: capability gating, stale probes, per-profile/layer isolation and five Space LEDs passed.
+PASS: automatic keyboard/strip settings and matrices, all three Fn layers and keymaps, dirty-draft protection, original-state baseline, profile isolation, retry/deduplication/stale guards and stock-firmware gating. Reads only.
+PASS: Fn drag/click/Ctrl/Meta selection, cancel/cleanup, single preview, Space LEDs, active profile isolation and cross-layer save revisions; normal per-key selection retained.
+PASS: Fn1/2/3 release inheritance, multi-key/nested assignment, import, apply review/write verification, idempotence and unrelated-key preservation. No hardware.
+PASS: Fn RGB client validation and factory/forged capability rejection. C cross-protocol harness runs in firmware verify.py.
+PASS: all 20 distinct browser effects, brightness/palette/direction/speed, live-vs-draft priority, overrides, unsupported modes and live-painter isolation. No hardware.
+Passed all 31 commands from the GitHub Pages test step.

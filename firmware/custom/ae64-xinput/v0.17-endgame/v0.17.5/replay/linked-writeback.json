@@ -1,0 +1,4095 @@
+{
+  "scope": "Linked RV32 instructions and modeled writeback. No physical timing or completion attribution.",
+  "replay_tool_sha256": "dcc4df138c8e2f03e2bfc7b7a6ba5a6aae752a8b386bd6c9ce4eef4107246426",
+  "baseline": {
+    "image_sha256": "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f",
+    "elf_sha256": "60fff39e66e69b94a91f52fe86b2571058b3399d093215cdc1316fdf3053f2c1",
+    "timing": {
+      "idle": {
+        "instructions": 316,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 80,
+        "dlm_writes": 65,
+        "peak_critical_instructions": 14,
+        "stack_span_in_replay": 128
+      },
+      "publish": {
+        "instructions": 423,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 66,
+        "dlm_writes": 48,
+        "peak_critical_instructions": 158,
+        "stack_span_in_replay": 96
+      },
+      "submit": {
+        "instructions": 1001,
+        "device_reads": 24,
+        "device_writes": 1,
+        "dlm_reads": 182,
+        "dlm_writes": 135,
+        "peak_critical_instructions": 263,
+        "stack_span_in_replay": 144
+      },
+      "busy": {
+        "instructions": 211,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 59,
+        "dlm_writes": 52,
+        "peak_critical_instructions": 16,
+        "stack_span_in_replay": 128
+      },
+      "healthy_irq": {
+        "instructions": 322,
+        "device_reads": 5,
+        "device_writes": 3,
+        "dlm_reads": 57,
+        "dlm_writes": 38,
+        "peak_critical_instructions": 322,
+        "stack_span_in_replay": 160
+      },
+      "partial_irq": {
+        "instructions": 296,
+        "device_reads": 5,
+        "device_writes": 3,
+        "dlm_reads": 52,
+        "dlm_writes": 31,
+        "peak_critical_instructions": 296,
+        "stack_span_in_replay": 128
+      },
+      "partial_next_service": {
+        "instructions": 211,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 59,
+        "dlm_writes": 52,
+        "peak_critical_instructions": 16,
+        "stack_span_in_replay": 128
+      }
+    },
+    "physical_descriptor_replays": [
+      {
+        "capture_sha256": "4f236539beb5ecbbe26b467ac748b4bd33865d742d5244f0bf1a3dad414f6096",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          571249,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "capture_sha256": "ad329959d80a3d5412846e1cc0ba619ac5fca8a9eb6f58a2817d224039727ccf",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          571249,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      }
+    ]
+  },
+  "production": {
+    "image_sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
+    "elf_sha256": "d2d2c591f46bfdbe8358063252cd38a73e38a4201aab2f3793049da3f6b041c3",
+    "timing": {
+      "idle": {
+        "instructions": 322,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 82,
+        "dlm_writes": 67,
+        "peak_critical_instructions": 14,
+        "stack_span_in_replay": 128
+      },
+      "publish": {
+        "instructions": 424,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 66,
+        "dlm_writes": 48,
+        "peak_critical_instructions": 159,
+        "stack_span_in_replay": 96
+      },
+      "submit": {
+        "instructions": 990,
+        "device_reads": 24,
+        "device_writes": 1,
+        "dlm_reads": 186,
+        "dlm_writes": 139,
+        "peak_critical_instructions": 243,
+        "stack_span_in_replay": 160
+      },
+      "busy": {
+        "instructions": 217,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 61,
+        "dlm_writes": 54,
+        "peak_critical_instructions": 16,
+        "stack_span_in_replay": 128
+      },
+      "healthy_irq": {
+        "instructions": 320,
+        "device_reads": 6,
+        "device_writes": 3,
+        "dlm_reads": 57,
+        "dlm_writes": 37,
+        "peak_critical_instructions": 320,
+        "stack_span_in_replay": 144
+      },
+      "partial_irq": {
+        "instructions": 348,
+        "device_reads": 6,
+        "device_writes": 3,
+        "dlm_reads": 62,
+        "dlm_writes": 43,
+        "peak_critical_instructions": 348,
+        "stack_span_in_replay": 128
+      },
+      "partial_next_service": {
+        "instructions": 297,
+        "device_reads": 8,
+        "device_writes": 1,
+        "dlm_reads": 76,
+        "dlm_writes": 57,
+        "peak_critical_instructions": 85,
+        "stack_span_in_replay": 128
+      }
+    },
+    "partial": [
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 8,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 7,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 8,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 7,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 17,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 16,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 17,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 16,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 5,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 4,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 5,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 4,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      }
+    ],
+    "pending": {
+      "coalesced": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 367,
+            "device_reads": 4,
+            "device_writes": 0,
+            "dlm_reads": 87,
+            "dlm_writes": 58,
+            "peak_critical_instructions": 153,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 371,
+            "device_reads": 9,
+            "device_writes": 1,
+            "dlm_reads": 93,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 146,
+            "stack_span_in_replay": 144
+          }
+        }
+      },
+      "single_irq": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 367,
+            "device_reads": 4,
+            "device_writes": 0,
+            "dlm_reads": 87,
+            "dlm_writes": 58,
+            "peak_critical_instructions": 153,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 371,
+            "device_reads": 9,
+            "device_writes": 1,
+            "dlm_reads": 93,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 146,
+            "stack_span_in_replay": 144
+          }
+        }
+      },
+      "fresh_irq": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "fresh_irq": {
+            "instructions": 329,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 61,
+            "dlm_writes": 37,
+            "peak_critical_instructions": 329,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 324,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 83,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 324,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 83,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "missing": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 371,
+            "device_reads": 9,
+            "device_writes": 1,
+            "dlm_reads": 93,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 146,
+            "stack_span_in_replay": 144
+          },
+          "deadline_service": {
+            "instructions": 286,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 74,
+            "dlm_writes": 54,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "deadline": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 371,
+            "device_reads": 9,
+            "device_writes": 1,
+            "dlm_reads": 93,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 146,
+            "stack_span_in_replay": 144
+          },
+          "deadline_service": {
+            "instructions": 286,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 74,
+            "dlm_writes": 54,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "invalid_metadata": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 1,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 296,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 54,
+            "dlm_writes": 29,
+            "peak_critical_instructions": 296,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 217,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 61,
+            "dlm_writes": 54,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 356,
+            "device_reads": 8,
+            "device_writes": 1,
+            "dlm_reads": 88,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 127,
+            "stack_span_in_replay": 144
+          }
+        }
+      },
+      "protocol_reset": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 172,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 172,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 290,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 52,
+            "dlm_writes": 30,
+            "peak_critical_instructions": 290,
+            "stack_span_in_replay": 112
+          },
+          "first_service": {
+            "instructions": 297,
+            "device_reads": 8,
+            "device_writes": 1,
+            "dlm_reads": 76,
+            "dlm_writes": 57,
+            "peak_critical_instructions": 85,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 286,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 74,
+            "dlm_writes": 54,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "port_change": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 1,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "first_service": {
+            "instructions": 217,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 61,
+            "dlm_writes": 54,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 356,
+            "device_reads": 8,
+            "device_writes": 1,
+            "dlm_reads": 88,
+            "dlm_writes": 68,
+            "peak_critical_instructions": 127,
+            "stack_span_in_replay": 144
+          }
+        }
+      }
+    },
+    "physical_descriptor_replays": [
+      {
+        "capture_sha256": "4f236539beb5ecbbe26b467ac748b4bd33865d742d5244f0bf1a3dad414f6096",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          571249,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "capture_sha256": "ad329959d80a3d5412846e1cc0ba619ac5fca8a9eb6f58a2817d224039727ccf",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          571249,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      }
+    ]
+  },
+  "diagnostic": {
+    "image_sha256": "920a28a2d612c9edf62510f2339016a6d55f367f3a93f69cc609066ced413fb6",
+    "elf_sha256": "7f214df29886eba819078042615696b9ac9597f618794d94805c2cb6a4c8bd80",
+    "timing": {
+      "idle": {
+        "instructions": 328,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 85,
+        "dlm_writes": 69,
+        "peak_critical_instructions": 14,
+        "stack_span_in_replay": 128
+      },
+      "publish": {
+        "instructions": 424,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 66,
+        "dlm_writes": 48,
+        "peak_critical_instructions": 159,
+        "stack_span_in_replay": 96
+      },
+      "submit": {
+        "instructions": 1289,
+        "device_reads": 34,
+        "device_writes": 1,
+        "dlm_reads": 235,
+        "dlm_writes": 188,
+        "peak_critical_instructions": 385,
+        "stack_span_in_replay": 160
+      },
+      "busy": {
+        "instructions": 223,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 64,
+        "dlm_writes": 56,
+        "peak_critical_instructions": 16,
+        "stack_span_in_replay": 128
+      },
+      "healthy_irq": {
+        "instructions": 620,
+        "device_reads": 11,
+        "device_writes": 3,
+        "dlm_reads": 110,
+        "dlm_writes": 81,
+        "peak_critical_instructions": 620,
+        "stack_span_in_replay": 208
+      },
+      "partial_irq": {
+        "instructions": 766,
+        "device_reads": 16,
+        "device_writes": 3,
+        "dlm_reads": 132,
+        "dlm_writes": 106,
+        "peak_critical_instructions": 766,
+        "stack_span_in_replay": 176
+      },
+      "partial_next_service": {
+        "instructions": 478,
+        "device_reads": 13,
+        "device_writes": 1,
+        "dlm_reads": 108,
+        "dlm_writes": 84,
+        "peak_critical_instructions": 158,
+        "stack_span_in_replay": 144
+      }
+    },
+    "partial": [
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 8,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 7,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 8,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 7,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 84,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 0,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 16,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 17,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 16,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 17,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 16,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 1,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 2,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 3,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 2,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 3,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8000",
+        "offset": 5,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x18040",
+        "offset": 4,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": false,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 0,
+        "counters": {
+          "attempted": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 1,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8000",
+        "offset": 5,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x18040",
+        "offset": 4,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x28000",
+        "offset": 0,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x7fff8020",
+        "offset": 31,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 1,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 1
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8008",
+        "offset": -1,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "ring": 4,
+        "stat": true,
+        "token": "0x8040",
+        "offset": 32,
+        "previous_cursor": 1,
+        "counters": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      }
+    ],
+    "pending": {
+      "coalesced": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 819,
+            "device_reads": 21,
+            "device_writes": 0,
+            "dlm_reads": 165,
+            "dlm_writes": 115,
+            "peak_critical_instructions": 324,
+            "stack_span_in_replay": 192
+          },
+          "deadline_service": {
+            "instructions": 330,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 86,
+            "dlm_writes": 69,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "single_irq": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 819,
+            "device_reads": 21,
+            "device_writes": 0,
+            "dlm_reads": 165,
+            "dlm_writes": 115,
+            "peak_critical_instructions": 324,
+            "stack_span_in_replay": 192
+          },
+          "deadline_service": {
+            "instructions": 330,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 86,
+            "dlm_writes": 69,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "fresh_irq": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 1,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 0,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "fresh_irq": {
+            "instructions": 420,
+            "device_reads": 6,
+            "device_writes": 3,
+            "dlm_reads": 84,
+            "dlm_writes": 52,
+            "peak_critical_instructions": 420,
+            "stack_span_in_replay": 208
+          },
+          "first_service": {
+            "instructions": 494,
+            "device_reads": 5,
+            "device_writes": 0,
+            "dlm_reads": 114,
+            "dlm_writes": 92,
+            "peak_critical_instructions": 163,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 330,
+            "device_reads": 0,
+            "device_writes": 0,
+            "dlm_reads": 86,
+            "dlm_writes": 69,
+            "peak_critical_instructions": 16,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "missing": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 712,
+            "device_reads": 19,
+            "device_writes": 1,
+            "dlm_reads": 151,
+            "dlm_writes": 117,
+            "peak_critical_instructions": 322,
+            "stack_span_in_replay": 144
+          },
+          "deadline_service": {
+            "instructions": 292,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 77,
+            "dlm_writes": 56,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "deadline": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 712,
+            "device_reads": 19,
+            "device_writes": 1,
+            "dlm_reads": 151,
+            "dlm_writes": 117,
+            "peak_critical_instructions": 322,
+            "stack_span_in_replay": 144
+          },
+          "deadline_service": {
+            "instructions": 292,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 77,
+            "dlm_writes": 56,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "invalid_metadata": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 1,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 543,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 97,
+            "dlm_writes": 65,
+            "peak_critical_instructions": 543,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 382,
+            "device_reads": 5,
+            "device_writes": 0,
+            "dlm_reads": 91,
+            "dlm_writes": 78,
+            "peak_critical_instructions": 158,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 539,
+            "device_reads": 13,
+            "device_writes": 1,
+            "dlm_reads": 120,
+            "dlm_writes": 96,
+            "peak_critical_instructions": 304,
+            "stack_span_in_replay": 144
+          }
+        }
+      },
+      "protocol_reset": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 172,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 172,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "early_irq": {
+            "instructions": 545,
+            "device_reads": 11,
+            "device_writes": 3,
+            "dlm_reads": 95,
+            "dlm_writes": 67,
+            "peak_critical_instructions": 545,
+            "stack_span_in_replay": 144
+          },
+          "first_service": {
+            "instructions": 623,
+            "device_reads": 18,
+            "device_writes": 1,
+            "dlm_reads": 132,
+            "dlm_writes": 105,
+            "peak_critical_instructions": 246,
+            "stack_span_in_replay": 144
+          },
+          "deadline_service": {
+            "instructions": 292,
+            "device_reads": 8,
+            "device_writes": 0,
+            "dlm_reads": 77,
+            "dlm_writes": 56,
+            "peak_critical_instructions": 74,
+            "stack_span_in_replay": 128
+          }
+        }
+      },
+      "port_change": {
+        "first": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 32,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "final": {
+          "attempted": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "complete": 0,
+          "error": 0,
+          "stale": 1,
+          "timeout": 1,
+          "flush": 1,
+          "recovered": 0,
+          "full": 0,
+          "flags": 168,
+          "depth": 0,
+          "uncertain_aux": 0
+        },
+        "execution": {
+          "first_service": {
+            "instructions": 382,
+            "device_reads": 5,
+            "device_writes": 0,
+            "dlm_reads": 91,
+            "dlm_writes": 78,
+            "peak_critical_instructions": 158,
+            "stack_span_in_replay": 128
+          },
+          "deadline_service": {
+            "instructions": 539,
+            "device_reads": 13,
+            "device_writes": 1,
+            "dlm_reads": 120,
+            "dlm_writes": 96,
+            "peak_critical_instructions": 304,
+            "stack_span_in_replay": 144
+          }
+        }
+      }
+    },
+    "physical_descriptor_replays": [
+      {
+        "capture_sha256": "4f236539beb5ecbbe26b467ac748b4bd33865d742d5244f0bf1a3dad414f6096",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "first_success_header": [
+          2,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          3,
+          1,
+          0,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      },
+      {
+        "capture_sha256": "ad329959d80a3d5412846e1cc0ba619ac5fca8a9eb6f58a2817d224039727ccf",
+        "original_dtd": [
+          1,
+          32768,
+          570865,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "replayed_dtd": [
+          1,
+          32768,
+          570865,
+          574527,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "first_success_header": [
+          2,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          3,
+          1,
+          0,
+          17
+        ],
+        "final_counters": {
+          "attempted": 2,
+          "accepted": 2,
+          "rejected": 0,
+          "complete": 2,
+          "error": 0,
+          "stale": 0,
+          "timeout": 0,
+          "flush": 0,
+          "recovered": 0,
+          "full": 0,
+          "flags": 4,
+          "depth": 0,
+          "uncertain_aux": 0
+        }
+      }
+    ]
+  }
+}

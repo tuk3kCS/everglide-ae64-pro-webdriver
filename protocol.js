@@ -269,6 +269,8 @@
         "0.17.4.56": "v0.17.4 EP2 retirement diagnostic",
         "0.17.4.58": "v0.17.4 EP2 diagnostic with adjusted Space threshold",
         "0.17.4.63": "v0.17.4 Endgame",
+        "0.17.5.63": "v0.17.5 Endgame",
+        "0.17.5.64": "v0.17.5 USB writeback probe",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

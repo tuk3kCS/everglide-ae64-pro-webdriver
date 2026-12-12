@@ -1,0 +1,1 @@
+PASS: 3068 exact bootloader chunk acknowledgments, 671 programmed blocks, 7 interruption points, 4 startup bank combinations, valid-CRC unresponsive handoff, 6 native USB wait scenarios, CRC rejection and backup restoration.

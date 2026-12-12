@@ -128,7 +128,7 @@ async function main() {
     "custom/ae64-xinput/v0.17-endgame/ep2-retirement/r4/AE64-Pro-v0.17.4-ep2-custom-r4.candidate",
   ];
   try {
-    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware), ["0.16.1.0"]);
+    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware), ["0.17.5.63", "0.16.1.0"]);
     globalThis.location = new URL("http://127.0.0.1:4173/");
     equal(F.localTestFirmwares().map(({ id }) => id), catalog.developmentDownloads.map(({ id }) => id));
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
@@ -147,11 +147,17 @@ async function main() {
       await assert.rejects(F.prepare(image), /not approved/);checks++;
       const prepared = await F.prepareTest(image, entry.file);
       equal(prepared.entry.customFirmware, entry.customFirmware);
-      const devDevice = new Keyboard({ mode: 255 }), devAttempt = await updater(devDevice);
+      const directUpgrade = entry.customFirmware === "0.17.5.63";
+      const devDevice = new Keyboard({ mode: directUpgrade ? 0 : 255 }), devAttempt = await updater(devDevice);
+      if (directUpgrade) devDevice.customVersion = [0, 17, 4, 63];
       devDevice.restartVersion = entry.customFirmware.split(".").map(Number);
       const result = await devAttempt.update.run(prepared, devAttempt.t);
       equal(result.info.customFirmware, entry.customFirmware);
       equal(Buffer.concat(devDevice.chunks), image);
+      if (directUpgrade) {
+        equal(devDevice.sent.filter((packet) => packet[0] === 0x10 && packet[1] === 0x3b), []);
+        check(devDevice.sent.some((packet) => packet[0] === 8 && packet[1] === F.COMMAND.ENTER));
+      }
       await result.transport.close();
       const edited = Uint8Array.from(image);
       edited[edited.length - 1] ^= 1;

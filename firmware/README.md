@@ -39,6 +39,8 @@ The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner a
 
 **v0.17.4 Endgame** combines travel math, input concurrency, Managed USB and Esc + Space Safe Mode. It includes corrected USB completion handling and the gamepad and RGB configuration workspace. Both Web Driver editions list `0.17.4.63` under **Custom Firmware**. [Build and verification report](../docs/firmware-research/releases/V0174_ENDGAME.md) · [Complete source bundle](custom/ae64-xinput/v0.17-endgame/combined/AE64-Pro-v0.17.4-Endgame-complete-source.txt)
 
+**v0.17.5 Endgame** adds bounded recovery for partial transfers and delayed descriptor writeback. Download it under **Development builds** and use the local Web Driver to flash the exact candidate for physical testing. [Verification and hardware checklist](../docs/firmware-research/releases/V0175_ENDGAME.md)
+
 **v0.16.1 Safe Mode** builds on v0.16, which optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
 
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
@@ -49,7 +51,7 @@ The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner a
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The Firmware and Recovery pages use `catalog.json`. **Custom Firmware** offers v0.17.4 Endgame and v0.14.7-Tung-beo. **Development builds** offers the optional v0.16.1 Safe Mode image for local manual flashing. [v0.16.1 Safe Mode](../docs/firmware-research/releases/V0161_SAFE_MODE.md)
+The Firmware and Recovery pages use `catalog.json`. **Custom Firmware** offers v0.17.4 Endgame and v0.14.7-Tung-beo. **Development builds** offers v0.17.5 Endgame and the optional v0.16.1 Safe Mode image for local manual flashing. [v0.16.1 Safe Mode](../docs/firmware-research/releases/V0161_SAFE_MODE.md)
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 

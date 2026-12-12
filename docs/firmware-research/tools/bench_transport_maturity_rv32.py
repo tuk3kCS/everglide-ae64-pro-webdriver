@@ -113,7 +113,7 @@ def suspend_late_relative(payload, symbols, hardened):
     fixture.execute(symbols["event"], 5)
     fixture.retire(SHARED_EP)
     committed_during_suspend = fixture.cursor(MOUSE_RING)
-    assert committed_during_suspend == (1 if hardened else 0)
+    assert committed_during_suspend == int(hardened and not symbols.get("qualify_late_completion"))
     fixture.execute(symbols["event"], 6)
     fixture.execute(symbols["consume"])
     assert fixture.read(FLUSH)[0] & SHARED_MASK
@@ -271,6 +271,8 @@ def run(directory, hardened):
     if selector := manifest["symbols"].get("board_power_on_safe_usb_selected"):
         symbols["board_power_on_safe_usb_selected"] = selector
         symbols["consume"] = manifest["symbols"]["board_dual_usb_consume"]["address"]
+    if manifest.get("build_profile") in ("combined-production", "combined-usb-probe"):
+        symbols["qualify_late_completion"] = True
     if "board_native_usb_keyboard_sync_pending" in manifest["symbols"]:
         symbols.update({name: manifest["symbols"][symbol]["address"] for name, symbol in (
             ("new_session_sync", "board_native_usb_keyboard_sync_pending"),
