@@ -361,6 +361,36 @@ async function main() {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;
   }
+  try {
+    const live = "https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/";
+    globalThis.location = new URL(live + "#firmware");
+    context.document.baseURI = live + "_releases/snapshot/";
+    vm.runInContext("firmwareView.localTestImages.clear()", context);
+    const hosted = catalog.developmentDownloads.find(({ customFirmware }) => customFirmware === "0.17.5.63");
+    const beforeHosted = starts.length;
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(hosted.id)})`, context);
+    assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + hosted.file);
+    assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), hosted.sha256);
+    const hostedMarkup = vm.runInContext("firmwarePage()", context);
+    assert.doesNotMatch(hostedMarkup, /id="reviewFirmware" disabled/);
+    assert.match(hostedMarkup, /id="startFirmwareUpdate" disabled/);
+    assert.equal(starts.length, beforeHosted);
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(native.id)})`, context);
+    assert.match(vm.runInContext("firmwarePage()", context), /Download v0\.16\.1 Safe Mode/);
+    assert.match(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
+    await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", hosted.file)), path.basename(hosted.file)));
+    assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), hosted.sha256);
+    vm.runInContext("bindFirmwarePage()", context);
+    node("#reviewFirmware").listeners.click();start.listeners.click();
+    assert.equal(starts.length, beforeHosted);
+    acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(starts.length, beforeHosted + 1);
+    assert.equal(starts.at(-1).entry.customFirmware, "0.17.5.63");
+  } finally {
+    if (previousLocation === undefined) delete globalThis.location;
+    else globalThis.location = previousLocation;
+  }
   console.log("PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed.");
 }
 main().catch((e) => { console.error(e);process.exitCode = 1; });

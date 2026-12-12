@@ -1,6 +1,6 @@
 # AE64 Pro v0.17.5 Endgame
 
-DeviceInfo `0.17.5.63` is the offline-qualified USB stabilization candidate. The Firmware page keeps v0.17.4 as a custom release and offers v0.17.5 under **Development builds**. The hosted Web Driver offers the candidate for download. The local Web Driver accepts the exact image for manual testing. The firmware manifest records `flash_approved: false` and physical qualification is pending. [Hosted Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) · [Candidate](../../../firmware/custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate) · [Complete build source](../../../firmware/custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame-complete-source.txt)
+DeviceInfo `0.17.5.63` is the offline-qualified USB stabilization candidate. Select **v0.17.5 Endgame** under **Development builds** for manual flashing on GitHub Pages or localhost. Both editions accept an exact copy of the downloaded `.candidate` file. v0.17.4 remains under **Custom Firmware**. The firmware manifest records `flash_approved: false` and physical qualification is pending. [Hosted Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) · [Candidate](../../../firmware/custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate) · [Complete build source](../../../firmware/custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame-complete-source.txt)
 
 ## USB delivery and recovery
 

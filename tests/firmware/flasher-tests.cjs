@@ -164,6 +164,27 @@ async function main() {
       new DataView(edited.buffer).setUint32(16, F.crc32(edited.subarray(F.HEADER)), true);
       await assert.rejects(F.prepareTest(edited, entry.file), /not approved/);checks++;
     }
+    const hostedCandidate = catalog.developmentDownloads.find(({ customFirmware }) => customFirmware === "0.17.5.63");
+    const hostedImage = readImage(hostedCandidate);
+    for (const url of ["http://tuk3kcs.github.io/everglide-ae64-pro-webdriver/", "https://tuk3kcs.github.io/another-project/", "https://example.test/everglide-ae64-pro-webdriver/"]) {
+      globalThis.location = new URL(url);
+      await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
+    }
+    globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
+    equal(F.testFirmwares().map(({ customFirmware }) => customFirmware), ["0.17.5.63"]);
+    const hostedPrepared = await F.prepareTest(hostedImage, hostedCandidate.file);
+    const native = catalog.developmentDownloads.find(({ customFirmware }) => customFirmware === "0.16.1.0");
+    const probe = readImage({ file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/diagnostic/AE64-Pro-v0.17.5-Endgame-USB-writeback-probe.candidate" });
+    await assert.rejects(F.prepareTest(readImage(native), native.file), /not approved/);checks++;
+    await assert.rejects(F.prepareTest(probe, hostedCandidate.file), /not approved/);checks++;
+    const hostedDevice = new Keyboard(), hostedAttempt = await updater(hostedDevice);
+    hostedDevice.customVersion = [0, 17, 4, 63];
+    hostedDevice.restartVersion = [0, 17, 5, 63];
+    const hostedResult = await hostedAttempt.update.run(hostedPrepared, hostedAttempt.t);
+    equal(hostedResult.info.customFirmware, "0.17.5.63");
+    equal(Buffer.concat(hostedDevice.chunks), hostedImage);
+    await hostedResult.transport.close();
+    globalThis.location = new URL("http://127.0.0.1:4173/");
     for (const file of [
       ...removedCandidates.filter((file) => !file.includes("/v0.17-endgame/")),
       "AE64-Pro-v0.13-reliability.bin",

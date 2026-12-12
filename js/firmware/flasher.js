@@ -26,8 +26,8 @@
     id: "v0.17.5-endgame", name: "v0.17.5 Endgame", customFirmware: "0.17.5.63",
     file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate", bytes: 171776,
     sha256: "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
-    description: "USB recovery for partial transfers and delayed descriptor writeback. Physical qualification is pending. Use the local Web Driver for manual testing.",
-    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.17.5 Endgame",
+    description: "USB recovery for partial transfers and delayed descriptor writeback. Available for manual testing while physical qualification is pending.",
+    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.17.5 Endgame", hostedTest: true,
   }, {
     id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: "0.16.1.0",
     file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
@@ -44,8 +44,14 @@
   function localDevelopmentDownloads() {
     return localTestFirmwares();
   }
+  function testFirmwares() {
+    if (isLoopback()) return localTestFirmwares();
+    const site = root.location;
+    return site?.origin === "https://tuk3kcs.github.io" && site.pathname.startsWith("/everglide-ae64-pro-webdriver/")
+      ? developmentDownloads.filter((entry) => entry.hostedTest) : [];
+  }
   function localFileTestFirmwares() {
-    return localTestFirmwares();
+    return testFirmwares();
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -82,7 +88,7 @@
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;
-    if (manualTest) throw new Error("This development image is not approved for local testing.");
+    if (manualTest) throw new Error("This development image is not approved for flashing from this page.");
     if (base) throw new Error('This development image is not approved for a release update.');
     if (version) throw new Error(`Custom firmware v${version} is not approved for this update.`);
     // A missing marker does not establish that an unknown binary came from the factory.
@@ -215,7 +221,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

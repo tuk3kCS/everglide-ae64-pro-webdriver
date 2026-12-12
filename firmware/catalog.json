@@ -54,10 +54,11 @@
       "file": "custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate",
       "bytes": 171776,
       "sha256": "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
-      "description": "USB recovery for partial transfers and delayed descriptor writeback. Physical qualification is pending. Use the local Web Driver for manual testing.",
+      "description": "USB recovery for partial transfers and delayed descriptor writeback. Available for manual testing while physical qualification is pending.",
       "kind": "development",
       "appVersion": "0.1.0.0",
       "releaseName": "v0.17.5 Endgame",
+      "hostedTest": true,
       "boardId": "0030000A",
       "payloadCrc32": "832448ec"
     },
