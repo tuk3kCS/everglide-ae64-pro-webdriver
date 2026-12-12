@@ -102,12 +102,12 @@
   function usbSwitchSupported() { return Boolean(transport?.connected && capabilities?.verified === true && capabilities.protocolVersion === 1 && capabilities.boardId === 0x0030000a && capabilities.usbDeviceSwitch === true); }
   function draftDiffersFromKeyboard() { return Boolean(hardwareProfile && profileFingerprint(config) !== profileFingerprint(hardwareProfile)); }
   function updateUsbSwitch() {
-    const supported = usbSwitchSupported(), toggle = $("usbDeviceEnabled");
+    const supported = usbSwitchSupported(), toggle = $("usbDeviceEnabled"), restriction = options.usbSwitchRestriction?.();
     $("usbDeviceHint").textContent = capabilities?.usbDevicePersistent
       ? "The keyboard saves this choice across unplugging, restarts and power loss. Changing it briefly reconnects the whole keyboard over USB. Output mode “Gamepad off” mutes controller input."
       : "Changing this briefly reconnects the whole keyboard over USB. Older custom firmware keeps this choice until power is disconnected. Output mode “Gamepad off” mutes controller input.";
     toggle.checked = Boolean(usbState && (usbSwitchPending ? usbState.targetEnabled : usbState.enabled));
-    toggle.disabled = busy || usbSwitchPending || !supported || !usbState || usbState.phase !== 0;
+    toggle.disabled = busy || usbSwitchPending || Boolean(restriction) || !supported || !usbState || usbState.phase !== 0;
     const diagnostics = $("readControllerDiagnostics"), diagnosticStatus = $("controllerDiagnosticsStatus");
     const tuning = $("controllerReportSettings");
     if (tuning) {
@@ -120,11 +120,11 @@
       diagnostics.disabled = busy || usbSwitchPending;
       if (diagnostics.hidden && diagnosticStatus) diagnosticStatus.hidden = true;
     }
-    $("usbDeviceStatus").textContent = usbSwitchPending ? "USB reconnecting… Xbox device change is not confirmed yet."
+    $("usbDeviceStatus").textContent = restriction || (usbSwitchPending ? "USB reconnecting… Xbox device change is not confirmed yet."
       : usbSwitchError ? `Xbox device state unavailable: ${usbSwitchError}`
       : !supported ? transport?.connected ? "Requires custom firmware with Xbox USB device switching support." : "Connect compatible custom firmware to change Xbox device visibility."
       : !usbState ? "Reading Xbox USB device state…"
-      : usbState.enabled ? "Enabled · Xbox controller device is exposed over USB." : "Disabled · Xbox controller device is absent from the active USB connection.";
+      : usbState.enabled ? "Enabled · Xbox controller device is exposed over USB." : "Disabled · Xbox controller device is absent from the active USB connection.");
   }
   function updateCompatibility() {
     updateUsbSwitch();
@@ -267,7 +267,7 @@
     if (!profileLoaded) await refreshTravelDefaults();
   }
   async function changeUsbDevice() {
-    if (disposed || busy || usbSwitchPending || !usbSwitchSupported() || !usbState || usbState.phase !== 0) { updateCompatibility(); return; }
+    if (disposed || busy || usbSwitchPending || options.usbSwitchRestriction?.() || !usbSwitchSupported() || !usbState || usbState.phase !== 0) { updateCompatibility(); return; }
     const enabled = Boolean($("usbDeviceEnabled").checked), connection = transport, previousCaps = capabilities, revision = usbState.revision;
     usbState = { ...usbState, targetEnabled: enabled }; usbSwitchPending = true; usbSwitchError = "";
     stopLive(true); setBusy(true); updateCompatibility();

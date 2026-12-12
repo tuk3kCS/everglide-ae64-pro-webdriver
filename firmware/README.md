@@ -49,15 +49,15 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The Web Driver's Firmware tab uses `catalog.json` for factory and approved custom flash selections and for public development downloads. Custom source, build evidence and limitations are under `custom/ae64-xinput/`.
+The Firmware and Recovery pages use `catalog.json` to offer v0.14.7-Tung-beo, v0.16.1 Safe Mode and v0.17 Endgame Managed USB with Safe Mode. Custom source, build evidence and limitations are under `custom/ae64-xinput/`.
 
-Add packaged application `.bin` files under this directory and run `node scripts/build-firmware-catalog.cjs` from the repository root. The script verifies the AE64 board header and payload CRC, then records the file's size and SHA-256. Invalid images fail catalog generation. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git, the catalog, and site packaging because device readbacks can contain saved settings.
+Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog from the listed releases. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the three listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-For a manual hardware test of v0.13.a or v0.13.b, use **Choose local firmware** and select its original `.candidate` file from the source repository. The driver checks the board, size, CRC, and pinned SHA-256 and asks for confirmation before starting.
+The two development images are downloadable from the hosted selector and use manual review on localhost. The v0.17 updater verifies that the connected keyboard has entered Esc + Space Safe Mode on v0.16.1 before sending any update command. v0.16.1 remains available for rollback in Recovery. [Upgrade sequence](../docs/firmware-research/releases/V0161_SAFE_MODE.md) · [Managed USB problem report](../docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
 
-The UI also supports choosing a local binary directly. It validates the header, board ID, exact payload length and CRC before enabling review. Catalog selections must match the catalog's SHA-256 and file size. A local binary inherits its release type only when its SHA-256 matches a catalog entry. Custom and unverified images require acknowledgment of the risks before the final flash confirmation.
+The UI accepts local copies of the three listed binaries. It validates the header, board ID, payload length, CRC, and SHA-256 before review. Flashing a listed image requires acknowledgment and explicit confirmation.
 
 The updater accepts application containers up to 256 KiB, including the 4 KiB header. Full-bank transfer has been tested offline. [Application-bank limit and bootloader evidence](../docs/firmware-research/protocol/BOOTLOADER_READBACK.md#application-bank-size)
 

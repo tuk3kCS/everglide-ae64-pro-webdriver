@@ -1,0 +1,9 @@
+{
+  "image_sha256": "dc06e4b257bba0bf4ef4afd1fcaaab730dc9b1f02ca7ee85bb3d666781c31fd5",
+  "physical_positions": 64,
+  "persisted_profile_bank_position_cases": 512,
+  "rejected_selection_cases": 10,
+  "stock_dispatch_flag_cases": 4,
+  "normal_runtime_no_keyboard_usage_cases": 384,
+  "modeled_flash_stores": 0
+}

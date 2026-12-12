@@ -49,7 +49,7 @@ def main():
             signature = bytes.fromhex(rule["stock"])
             if image[at:at + len(signature)] != signature:
                 features.add(rule["feature"])
-    controls={"travel-math":0x62f6,"input-concurrency":0x57c0,"native-usb":0xf48e}
+    controls={"travel-math":0x62f6,"input-concurrency":0x57c0,"native-usb":0xf48e,"safe-mode":0xd962}
     endgame=tuple(label for label,at in controls.items() if
                   image[HEADER+at:HEADER+at+4]!=stock[HEADER+at:HEADER+at+4])
     checked = check_image(stock, baseline, image, elf, manifest(image, features=features, endgame=endgame))
@@ -138,9 +138,17 @@ def main():
     if "input-concurrency" in endgame:
         cases.append(("changed ownership padding", "Unauthorized application change", stock,
                       recalc(flip(image, HEADER + 0x57c4)), elf, None))
+    if "safe-mode" in endgame:
+        cases.append(("changed early startup hook", "Invalid JAL", stock,
+                      recalc(flip(image, HEADER + 0xd962)), elf, None))
     if "native-usb" in endgame:
         cases.append(("changed auxiliary scheduler tail", "Unauthorized application change", stock,
                       recalc(flip(image, HEADER + 0x556e)), elf, None))
+        if "safe-mode" in endgame:
+            cases.append(("changed dual USB consumer", "Invalid JAL", stock,
+                          recalc(flip(image, HEADER + 0x5e58)), elf, None))
+            cases.append(("changed dual USB history continuation", "Invalid JAL", stock,
+                          recalc(flip(image, HEADER + 0xb6b2)), elf, None))
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features, endgame=endgame))
     except ValueError as exc:

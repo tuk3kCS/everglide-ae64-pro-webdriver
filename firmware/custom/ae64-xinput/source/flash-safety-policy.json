@@ -332,6 +332,13 @@
   ],
   "endgame_patches": [
     {
+      "offset": "0xd962",
+      "stock": "ef50801d",
+      "jal": "board_power_on_startup",
+      "rd": 1,
+      "feature": "safe-mode"
+    },
+    {
       "offset": "0x57c0",
       "stock": "eff04f9db7d70800238a071eeff09fc2",
       "jal": "board_endgame_publish_now",
@@ -463,6 +470,7 @@
       "offset": "0x5e58",
       "stock": "ef50900e",
       "jal": "board_native_usb_consume",
+      "dual_jal": "board_dual_usb_consume",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -470,6 +478,7 @@
       "offset": "0xbac6",
       "stock": "eff0bfc7",
       "jal": "board_native_usb_consume",
+      "dual_jal": "board_dual_usb_consume",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -477,6 +486,7 @@
       "offset": "0x54e0",
       "stock": "efd02048",
       "jal": "board_native_usb_push",
+      "dual_jal": "board_dual_usb_push_boot",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -484,6 +494,7 @@
       "offset": "0x556a",
       "stock": "efd0803f",
       "jal": "board_native_usb_publish_aux",
+      "dual_jal": "board_dual_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -491,6 +502,7 @@
       "offset": "0x556e",
       "stock": "83470400ed9bf1bf",
       "literal": "6ff07ffe01000100",
+      "dual_stock": true,
       "feature": "native-usb",
       "reason": "Return after atomic auxiliary staging flag claim"
     },
@@ -498,6 +510,7 @@
       "offset": "0x5588",
       "stock": "efd0a03d",
       "jal": "board_native_usb_publish_aux",
+      "dual_jal": "board_dual_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -505,6 +518,7 @@
       "offset": "0x558c",
       "stock": "83470400dd9b7dbf",
       "literal": "6ff09ffc01000100",
+      "dual_stock": true,
       "feature": "native-usb",
       "reason": "Return after atomic auxiliary staging flag claim"
     },
@@ -512,6 +526,7 @@
       "offset": "0x55a4",
       "stock": "efd0e03b",
       "jal": "board_native_usb_publish_aux",
+      "dual_jal": "board_dual_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -519,6 +534,7 @@
       "offset": "0x55a8",
       "stock": "83470400bd9b4db7",
       "literal": "6ff0dffa01000100",
+      "dual_stock": true,
       "feature": "native-usb",
       "reason": "Return after atomic auxiliary staging flag claim"
     },
@@ -526,6 +542,8 @@
       "offset": "0xb6b2",
       "stock": "ef70002b",
       "literal": "13000000",
+      "dual_jal": "board_dual_usb_history_boot_press",
+      "dual_rd": 0,
       "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
@@ -533,6 +551,8 @@
       "offset": "0xb6c6",
       "stock": "ef70c029",
       "literal": "13000000",
+      "dual_jal": "board_dual_usb_history_boot_release",
+      "dual_rd": 0,
       "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
@@ -540,6 +560,8 @@
       "offset": "0xb6f0",
       "stock": "ef702027",
       "literal": "13000000",
+      "dual_jal": "board_dual_usb_history_nkro_press",
+      "dual_rd": 0,
       "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
@@ -547,6 +569,8 @@
       "offset": "0xb708",
       "stock": "ef70a025",
       "literal": "13000000",
+      "dual_jal": "board_dual_usb_history_nkro_release",
+      "dual_rd": 0,
       "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
@@ -554,6 +578,7 @@
       "offset": "0x552e",
       "stock": "efd04043",
       "jal": "board_native_usb_push_nkro",
+      "dual_jal": "board_dual_usb_push_nkro",
       "rd": 1,
       "feature": "native-usb"
     },
@@ -561,6 +586,7 @@
       "offset": "0xf48e",
       "stock": "eff03f95",
       "jal": "board_native_usb_completion_capture",
+      "dual_jal": "board_dual_usb_capture_completion",
       "rd": 1,
       "feature": "native-usb"
     }

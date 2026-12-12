@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-**v0.14.7-Tung-beo is the current custom release.** It reduces native scanner and keyboard processing work and preserves held keys through Fn transitions. The Firmware selector also offers v0.12, v0.10 and five factory releases. [Firmware library](firmware/README.md) · [v0.14.7 offline verification](docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
+The Firmware and Recovery pages list **v0.14.7-Tung-beo**, **v0.16.1 Safe Mode**, and **v0.17 Endgame Managed USB with Safe Mode**. v0.14.7 is the custom release. The other two are development downloads with manual review on localhost. [Firmware library](firmware/README.md) · [v0.14.7 verification](docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.
@@ -182,7 +182,7 @@ Bootloader and application transitions reconnect automatically when the browser 
 
 The normal **Connect keyboard** flow also accepts recovery mode. A recovery keyboard opens Firmware, clears the previous image selection, and requires a fresh firmware choice and explicit Start. Ordinary configuration pages remain unavailable in recovery mode. An authorized recovery replug is detected when no other keyboard session is active. Reconnecting through the Firmware panel after a failed update retains the selected image for review and a complete fresh transfer. Interrupted partial transfers are not silently resumed.
 
-To add or replace a packaged firmware image, put its `.bin` under `firmware/` and regenerate the catalog. The local `firmware/stock firmware/` folder is reserved for private readbacks.
+The catalog generator reads the pinned release and development entries. GitHub Pages packages the three listed binaries. The local `firmware/stock firmware/` folder is reserved for private readbacks.
 
 ~~~powershell
 node scripts/build-firmware-catalog.cjs
@@ -190,7 +190,7 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
-**Firmware → Development downloads** offers v0.15 and v0.15.1. To test either candidate, download it and open the file through **Choose local firmware** on a localhost copy of the Web Driver. The driver verifies the exact image and asks for confirmation before flashing. [v0.15 execution and lighting](docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 RGB encoder](docs/firmware-research/releases/V0151_RGB_ENCODER.md)
+To try v0.17 on localhost, first install **v0.16.1 Safe Mode**. Reconnect with Esc + Space fully held and confirm **Safe USB Mode — Native transport active** in Diagnostics. While that keyboard is still in Safe Mode, select v0.17. The updater requires this live check before entering Recovery and verifies the keyboard's identity again before writing. v0.16.1 remains available as the native rollback image. The v0.17 normal boot has a known EP2 completion failure. [Safe Mode qualification](docs/firmware-research/releases/V0161_SAFE_MODE.md) · [EP2 problem report](docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
 
 ## Validation and limitations
 

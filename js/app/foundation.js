@@ -111,9 +111,7 @@ const keys = layout
     })),
   )
   .map((key, id) => ({ ...key, id }));
-const PROFILE_CYCLE_KEYCODE = 0xf204, PROFILE_CYCLE_FIRMWARE = new Set(["0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12"]);
-const profileCycleAvailable = () => Boolean(state.transport?.connected && PROFILE_CYCLE_FIRMWARE.has(state.hardware.info?.customFirmware));
-const keymapCodeSupported = (code) => Number(code) !== PROFILE_CYCLE_KEYCODE || profileCycleAvailable();
+const POWER_ON_SAFE_MODE_KEYCODE = 0xf20b, PROFILE_CYCLE_KEYCODE = 0xf204;
 const KEYCODE_GROUPS = {
   keyboard: [
     ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -240,6 +238,7 @@ const KEYCODE_GROUPS = {
     ["Switch to configuration 4", 0xf208],
     ["Lock Win key", 0xf209],
     ["Link key", 0xf20a],
+    ["Power-on Safe Mode", POWER_ON_SAFE_MODE_KEYCODE],
     ["FnNum key", 0xf20c],
   ].map(([label, code]) => ({ label, code })),
   lighting: [
@@ -859,6 +858,8 @@ const state = {
   language: driverStorage.getItem(LANGUAGE_KEY) || "en",
   hardware: {
     info: null,
+    powerOnSafeMode: null,
+    powerOnSafeModeCapture: null,
     feature: null,
     protocol: null,
     precision: 0.001,

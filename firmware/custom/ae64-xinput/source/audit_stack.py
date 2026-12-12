@@ -100,6 +100,7 @@ ENTRY_POINTS = (
     'board_keyboard_release_hook', 'board_keyboard_reset_hook', 'board_native_usb_consume',
     'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_publish_aux',
     'board_native_usb_completion_capture',
+    'board_power_on_startup',
 )
 
 
@@ -168,6 +169,7 @@ def stock_stack_observations(stock, custom_entry_paths=None):
                 ('board_schedule_hook', (0xd8ac, 0x6e60)),
                 ('board_dispatch_hook', (0xd8b0, 0xbaca, 0xd81a)),
                 ('board_usb_initialize', (0xeae4, 0xea70)),
+                ('board_power_on_startup', (0xd962,)),
             )
             if (path := (custom_entry_paths or {}).get(name))
         ],

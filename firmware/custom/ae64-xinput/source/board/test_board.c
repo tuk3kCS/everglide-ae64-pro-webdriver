@@ -1,6 +1,12 @@
 /* Synthetic board/USB integration tests. No hardware access. SPDX-License-Identifier: MIT */
 #include "board_port.h"
 #include "stock_runtime_abi.h"
+#ifdef AE64_POWER_ON_SAFE_MODE
+#include "gp_storage.h"
+#include "power_on_safe_mode.h"
+#include "power_on_keymap.h"
+#include "power_on_sensor.h"
+#endif
 #ifdef AE64_NATIVE_USB
 #include "native_usb_transport.h"
 #endif
@@ -62,6 +68,9 @@ static struct {
 } managed_dma[2];
 static unsigned managed_primes[2],managed_flushes[2];
 static void (*managed_receive)(unsigned,const uint8_t *,unsigned);
+#ifdef AE64_DUAL_USB
+static bool safe_test_protocol_ep0;
+#endif
 
 static uint32_t managed_ram_word(uint32_t a) { uint32_t v;memcpy(&v,ram+a,4);return v; }
 static void managed_ram_store(uint32_t a,uint32_t v) { memcpy(ram+a,&v,4); }
@@ -179,6 +188,9 @@ void stock_link_reports(void) {}
 #ifndef AE64_CUSTOM_MINOR
 #define AE64_CUSTOM_MINOR 16
 #endif
+#ifndef AE64_CUSTOM_PATCH
+#define AE64_CUSTOM_PATCH 0
+#endif
 #ifndef AE64_V016_VARIANT
 #define AE64_V016_VARIANT 0
 #endif
@@ -222,6 +234,13 @@ void stock_device_info(void) {
     reply[8]=0;reply[9]=1;reply[10]=0;reply[11]=0;reply[16]=0;
 }
 bool stock_ep0_original(uint8_t bus,const struct ae64_usb_setup *s,uint8_t **d,uint32_t *n) {
+#ifdef AE64_DUAL_USB
+    if(safe_test_protocol_ep0 && bus==0 && s && s->request_type==0x21u && s->request==0x0bu) {
+        managed_ram_store(STOCK_KEYBOARD_PROTOCOL,s->value?0u:0x100u);
+        ep0_count++;
+        return true;
+    }
+#endif
     (void)bus;(void)s;(void)d;(void)n;ep0_count++;return false;
 }
 void stock_add_interface(uint8_t b,struct stock_interface *i) { CHECK(b==0);i->number=3; }
@@ -375,7 +394,7 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,0,AE64_V016_VARIANT};
+    const uint8_t marker[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,AE64_CUSTOM_PATCH,AE64_V016_VARIANT};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
@@ -436,11 +455,245 @@ static void integrated_managed_transport(void) {
     CHECK(!last_reply[8]&&last_reply[9]==NATIVE_USB_SNAPSHOT_BYTES&&last_reply[10]==2);
     CHECK(last_reply[48]==1&&last_reply[46]==2);
 }
+#ifdef AE64_DUAL_USB
+void board_endgame_publish_now(void);
+
+static void integrated_pending_transport(void) {
+    /* A reset BSS byte cannot expose managed endpoints or accept a persona
+     * request before the detector commits the startup decision. */
+    board_power_on_safe_usb_selected=0;
+    fixture();
+    CHECK(board_power_on_safe_usb_selected==0 && !board_power_on_managed_usb());
+    CHECK(board_configuration(1)[4]==3);
+    ram[KEYBOARD_BOOT_RING]=1;
+    event_callback(0,7);
+    CHECK(ram[KEYBOARD_BOOT_RING]==1&&!board_native_usb_keyboard_sync_pending());
+    uint8_t *request=ram+STOCK_VENDOR_REQUEST;
+    memset(request,0,64);
+    memcpy(request,(uint8_t[]){0x10,0x27,1,9,'A','G','P','1',0,10,0x0a,0,0x30,0,1},15);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    /* Subsequent fixtures start a distinct simulated boot. */
+    board_power_on_safe_usb_selected=2;
+}
+
+static void compose_native_keyboard_formats(void) {
+    ram[KEYBOARD_REPORT_FLAGS]|=3u;
+}
+
+static void native_safe_keyboard_schedule(void) {
+    const uint8_t flags=ram[KEYBOARD_REPORT_FLAGS]&3u;
+    const uint8_t report[17]={0};
+    if(flags&1u)CHECK(board_keyboard_write(0,0x81u,report,8u)==0);
+    if(flags&2u)CHECK(board_keyboard_write(0,0x82u,report,17u)==0);
+    ram[KEYBOARD_REPORT_FLAGS]&=(uint8_t)~3u;
+}
+
+static void integrated_safe_transport(void) {
+    /* Firmware hooks see a fixed boot mode throughout reset, suspend,
+     * resume, configuration, protocol switching and report production. */
+    CHECK(!board_native_usb_keyboard_sync_pending());
+    for(unsigned i=0;i<5u;i++)ram[managed_ring[i]]=1u;
+    ram[KEYBOARD_REPORT_FLAGS]=0x1fu;
+    const uint8_t lifecycle[]={7u,5u,6u,4u,1u,7u,12u,7u};
+    for(unsigned i=0;i<sizeof(lifecycle);i++) {
+        event_callback(0,lifecycle[i]);
+        CHECK(board_power_on_safe_usb() && board_configuration(1)[4]==3);
+        CHECK(!board_native_usb_keyboard_sync_pending());
+        for(unsigned kind=0;kind<5u;kind++)
+            CHECK(ram[managed_ring[kind]]==1u&&ram[managed_ring[kind]+1u]==0);
+        CHECK(ram[KEYBOARD_REPORT_FLAGS]==0x1fu);
+    }
+    board_keyboard_reset_hook();
+    CHECK(!board_native_usb_keyboard_sync_pending());
+    for(unsigned kind=0;kind<5u;kind++)
+        CHECK(ram[managed_ring[kind]]==1u&&ram[managed_ring[kind]+1u]==0);
+
+    struct ae64_usb_setup setup={0x21,0x0b,0,0,0};
+    uint8_t *data=NULL;
+    uint32_t length=0;
+    safe_test_protocol_ep0=true;
+    CHECK(board_ep0_hook(0,&setup,&data,&length));
+    CHECK(managed_ram_word(STOCK_KEYBOARD_PROTOCOL)==0x100u);
+    CHECK(!board_native_usb_keyboard_sync_pending());
+    for(unsigned kind=0;kind<5u;kind++)
+        CHECK(ram[managed_ring[kind]]==1u&&ram[managed_ring[kind]+1u]==0);
+    for(unsigned kind=0;kind<5u;kind++)ram[managed_ring[kind]]=0;
+
+    /* The native idle test should use its own ready/ring/busy bits. A
+     * blocked boot endpoint delays reconciliation until its native fence. */
+    schedule_model=native_safe_keyboard_schedule;
+    compose_model=compose_native_keyboard_formats;
+    ram[KEYBOARD_REPORT_FLAGS]=0;
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
+    usb_registers[USB_ENDPOINT_STATUS/4u]=managed_bit(0);
+    now=50u;
+    board_schedule_hook();
+    usb_registers[USB_ENDPOINT_STATUS/4u]=0;
+    board_schedule_hook();
+    board_keyboard_complete(0,0x81u,8u);
+    setup.value=1;
+    CHECK(board_ep0_hook(0,&setup,&data,&length));
+    CHECK(managed_ram_word(STOCK_KEYBOARD_PROTOCOL)==0);
+    safe_test_protocol_ep0=false;
+    now=100u;
+    board_schedule_hook();
+    board_keyboard_complete(0,0x82u,17u);
+    ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
+    board_endgame_publish_now();
+    CHECK(ram[STOCK_KEYBOARD_LEDGER_DIRTY]==0 && !board_native_usb_keyboard_sync_pending());
+    CHECK(!managed_primes[0]&&!managed_primes[1]&&!managed_flushes[0]&&!managed_flushes[1]);
+
+    uint8_t *request=ram+STOCK_VENDOR_REQUEST;
+    memset(request,0,64);
+    memcpy(request,(uint8_t[]){0x10,0x39,1,9,'A','G','P','1'},8);
+    board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_UNSUPPORTED&&!last_reply[9]);
+    request[1]=0x2f;
+    board_dispatch_hook();
+    CHECK(!last_reply[8]&&last_reply[9]==54u&&(last_reply[11]&0xb0u)==0xb0u);
+    CHECK(last_reply[36]==2u&&last_reply[40]==2u); /* Two native writes per format. */
+    CHECK(last_reply[56]==1u&&last_reply[60]==1u); /* Both native completions. */
+    CHECK(last_reply[26]==1u); /* Exactly one attempted refresh was deferred. */
+    CHECK(board_keyboard_boot_timeout(170u)==170u && board_keyboard_ep2_timeout(190u)==190u);
+    request[1]=0x37;
+    board_dispatch_hook();
+    CHECK(!last_reply[8]&&last_reply[9]==12u&&last_reply[11]==1u);
+    CHECK(last_reply[14]==1u&&last_reply[18]==1u);
+    schedule_model=NULL;
+    compose_model=NULL;
+}
 #endif
+#endif
+#ifdef AE64_POWER_ON_SAFE_MODE
+extern const struct power_on_reference *power_on_references;
+extern unsigned power_on_reference_count;
+extern struct power_on_sensor_capture power_on_test_samples;
+extern uint8_t power_on_test_slot;
+
+static void power_on_safe_mode(void)
+{
+    enum { SLOT_Q = 43 };
+    const struct power_on_reference bands[] = {
+        {1008, 1000, 1020, 2000, 2010, POWER_ON_ESCAPE_SLOT, 1},
+        {3308, 3300, 3320, 2110, 2120, POWER_ON_SPACE_SLOT, 1},
+        {1208, 1200, 1220, 2300, 2310, SLOT_Q, 1},
+    };
+    const uint8_t fresh = POWER_ON_SENSOR_CONFIG_VALID | POWER_ON_SENSOR_BANKS_ADVANCED |
+        POWER_ON_SENSOR_COMPLETE | POWER_ON_SENSOR_FIXED_COMPLETE | POWER_ON_SENSOR_ASSIGNED_COMPLETE;
+    power_on_references = bands;
+    power_on_reference_count = sizeof(bands)/sizeof(bands[0]);
+    power_on_test_slot = SLOT_Q;
+    power_on_test_samples = (struct power_on_sensor_capture){
+        .flags=fresh, .fresh_cycles=8,
+        .keys={{2002,2004,1008,1,POWER_ON_ESCAPE_SLOT},
+               {2112,2118,3308,1,POWER_ON_SPACE_SLOT}, {1202,1218,1208,1,SLOT_Q}}
+    };
+    struct power_on_sensor_capture *capture=&power_on_test_samples;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,0)==BOOT_INDETERMINATE);
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_ASSIGNED_KEY);
+    capture->fresh_cycles=7;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->fresh_cycles=8;
+    capture->keys[2].status=0;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->keys[2].status=1;
+    capture->keys[2].bottom++;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->keys[2].bottom--;
+    capture->keys[2].maximum=1800;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->keys[2].minimum=2302;
+    capture->keys[2].maximum=2308;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_NORMAL);
+    capture->keys[0].minimum=1002;capture->keys[0].maximum=1008;
+    CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_NORMAL);
+    capture->keys[1].minimum=3302;capture->keys[1].maximum=3308;
+    CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_ESCAPE_SPACE);
+    capture->flags=(uint8_t)(fresh & ~POWER_ON_SENSOR_ASSIGNED_COMPLETE);
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_ESCAPE_SPACE);
+    capture->flags=(uint8_t)(fresh & ~POWER_ON_SENSOR_FIXED_COMPLETE);
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->flags=fresh | POWER_ON_SENSOR_TIMEOUT;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->flags=fresh | POWER_ON_SENSOR_ADC_FAULT;
+    CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_INDETERMINATE);
+    capture->flags=fresh;
+
+    fixture();
+    const uint8_t preference_slot=3u;
+    const uintptr_t preference_address=gp_usb_storage_address(preference_slot);
+    uint8_t *const preference=test_stock_ram(preference_address);
+    memset(preference,0xff,GP_USB_STORAGE_BYTES);
+    CHECK(gp_usb_storage_append(preference_slot,true,7u,stock_flash_program,preference));
+    unsigned previous_flash=flash_program_attempts;
+    board_power_on_detect();
+    CHECK(board_power_on_safe_usb());
+    CHECK(board_power_on_amber(now+0) && !board_power_on_amber(now+180));
+    CHECK(board_power_on_amber(now+320) && !board_power_on_amber(now+500));
+    CHECK(board_power_on_amber(now+640) && !board_power_on_amber(now+820));
+    CHECK(board_usb_initialize(0,0xf300c000,stock_usb_event)==0);
+    CHECK(board_power_on_safe_usb());
+    CHECK(board_configuration(1)[2]==91 && board_configuration(1)[4]==3);
+    CHECK(memcmp(board_configuration(1)+9,ram+STOCK_CONFIGURATION_DESCRIPTOR+9,82)==0);
+#ifdef AE64_DUAL_USB
+    integrated_safe_transport();
+#endif
+    event_callback(0,7);event_callback(0,5);event_callback(0,6);event_callback(0,1);
+    CHECK(board_power_on_safe_usb() && board_configuration(1)[4]==3);
+    uint8_t *request=ram+STOCK_VENDOR_REQUEST;
+    memset(request,0,64);
+    memcpy(request,(uint8_t[]){0x10,POWER_ON_STATUS_COMMAND,1,9,'A','G','P','1'},8);
+    board_dispatch_hook();
+    uint8_t reported_key=16,reported_slot=SLOT_Q,reported_flags=fresh;
+#ifdef AE64_POWER_ON_FIXED_PAIR_ONLY
+    reported_key=0;reported_slot=POWER_ON_KEYMAP_NO_SLOT;
+    reported_flags &= (uint8_t)~POWER_ON_SENSOR_ASSIGNED_COMPLETE;
+#endif
+    const uint8_t status[]={1,1,BOOT_ESCAPE_SPACE,2,1,reported_key,reported_flags,0};
+    CHECK(!last_reply[8] && last_reply[9]==sizeof(status) && !memcmp(last_reply+10,status,sizeof(status)));
+    request[1]=POWER_ON_CAPTURE_COMMAND;board_dispatch_hook();
+    CHECK(!last_reply[8] && last_reply[9]==POWER_ON_CAPTURE_BYTES &&
+          last_reply[10]==1 && last_reply[11]==reported_flags && last_reply[12]==8 &&
+          last_reply[21]==POWER_ON_ESCAPE_SLOT && last_reply[29]==POWER_ON_SPACE_SLOT && last_reply[37]==reported_slot);
+    request[9]=1;board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_FORMAT);
+    request[1]=0x26;request[9]=0;board_dispatch_hook();
+    CHECK(!last_reply[8] && !last_reply[15] && !last_reply[16] && last_reply[18]==7u);
+    request[1]=0x27;request[9]=10;
+    request[10]=0x0a;request[12]=0x30;request[14]=1;request[16]=7u;board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_CONFLICT);
+    request[14]=0;board_dispatch_hook();
+    CHECK(last_reply[8]==GP_VENDOR_CONFLICT && flash_program_attempts==previous_flash);
+    request[0]=0x33;
+    unsigned previous_dispatch=dispatch_count;
+    board_dispatch_hook();
+    CHECK(dispatch_count==previous_dispatch+1);
+
+    capture->keys[0].minimum=2002;capture->keys[0].maximum=2004;
+    board_power_on_detect();
+    CHECK(!board_power_on_safe_usb() && !board_power_on_amber(now));
+    CHECK(board_usb_initialize(0,0xf300c000,stock_usb_event)==0);
+    CHECK(board_configuration(1)[4]==4 && flash_program_attempts==previous_flash);
+    bool enabled=false;
+    uint32_t revision=0;
+    CHECK(gp_usb_storage_read(preference,preference_slot,&enabled,&revision)&&enabled&&revision==7u);
+    power_on_reference_count=0;
+    board_power_on_detect();
+    CHECK(!board_power_on_safe_usb());
+}
+#endif
+
 int main(void) {
+#ifdef AE64_DUAL_USB
+    integrated_pending_transport();
+#endif
     fixture();descriptors();analog();digital();protocol();
 #ifdef AE64_NATIVE_USB
     integrated_managed_transport();
+#endif
+#ifdef AE64_POWER_ON_SAFE_MODE
+    power_on_safe_mode();
 #endif
     printf("PASS: synthetic board integration, %u checks; no hardware exercised.\n",checks);return 0;
 }

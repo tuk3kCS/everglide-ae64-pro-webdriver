@@ -6,6 +6,7 @@
   const BASE_PERFORMANCE = "v0.1.0.0-base-performance";
   const BASE_PERFORMANCE_MARKER = [65, 69, 80, 66, 1, 0, 1, 0, 0];
   const CUSTOM_MARKER = [65, 69, 54, 52, 1]; // DeviceInfo marker format, independent of the four version bytes.
+  const SAFE_MODE_BASE = "0.16.1.0";
   // Exact release identities are independent of filenames and downloaded catalog metadata.
   const RELEASE_IMAGES = Object.freeze([
     [116464, "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785", "0.0.5.0"],
@@ -21,53 +22,28 @@
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
-  const LOCAL_TEST_IMAGES = Object.freeze([{
-    id: "local-base-performance", kind: "development", name: BASE_PERFORMANCE,
-    releaseName: BASE_PERFORMANCE, appVersion: "0.1.0.0", basePerformanceFirmware: BASE_PERFORMANCE,
-    file: "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", bytes: 120352,
-    sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
-    description: "Factory v0.1.0.0 with performance telemetry. Use it to compare native scan rate, timing, and USB report activity. Physical validation is pending.",
-  }, {
-    id: "local-v017-managed-usb", kind: "development", name: "v0.17 Endgame Managed USB",
-    releaseName: "v0.17 Endgame Managed USB", appVersion: "0.1.0.0", customFirmware: "0.17.0.8",
-    file: "custom/ae64-xinput/v0.17-endgame/managed-final/AE64-Pro-v0.17-endgame-managed-usb.candidate", bytes: 167480,
-    sha256: "5fc33a7ca4f5f2444720a945bcba431ba6bd4669757ea198c3c0cc870627aba0",
-    description: "Manual hardware test with native travel math, input concurrency and corrected managed USB. Physical boot and independent recovery are unverified.",
-  }].map(Object.freeze));
   const developmentDownloads = Object.freeze([{
-    kind: "development", name: "v0.15", releaseName: "v0.15",
-    appVersion: "0.1.0.0", customFirmware: "0.15.0.0", bytes: 156784,
-    file: "custom/ae64-xinput/v0.15/AE64-Pro-v0.15-native-lighting.candidate",
-    sha256: "959f5d70cdb07357a10df2b768f279c25e29171f373042fa5a57fe59b367ae8f",
-    description: "Local test of native keyboard traversal, Fn lighting conversion, and calibrated travel. Physical timing, update acceptance, and recovery are unverified.",
+    id: "v0.16.1-safe-mode", kind: "development", name: "v0.16.1 Safe Mode",
+    releaseName: "v0.16.1 Safe Mode", appVersion: "0.1.0.0", customFirmware: SAFE_MODE_BASE,
+    file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
+    sha256: "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
+    description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode. Verify this recovery gesture before testing v0.17.",
   }, {
-    kind: "development", name: "v0.15.1", releaseName: "v0.15.1",
-    appVersion: "0.1.0.0", customFirmware: "0.15.1.0", bytes: 157040,
-    file: "custom/ae64-xinput/v0.15.1/AE64-Pro-v0.15.1-native-rgb.candidate",
-    sha256: "ce0da1ecf5e32da4e7d0161e8d43f8340e79acdb48019c2f0b9f56152a5dcbb7",
-    description: "Local test of faster native Main and strip LED encoding with exact 24-bit color. Physical timing, update acceptance, and recovery are unverified.",
-  }, {
-    kind: "development", name: "v0.16", releaseName: "v0.16",
-    appVersion: "0.1.0.0", customFirmware: "0.16.0.0", bytes: 159792,
-    file: "custom/ae64-xinput/v0.16/AE64-Pro-v0.16-input-pipeline.candidate",
-    sha256: "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
-    description: "Local test of faster ADC filtering and sensor lookup, input diagnostics, and the Profile Cycle keymap action.",
-  }, {
-    kind: "development", name: "v0.17-endgame", releaseName: "v0.17-endgame",
-    appVersion: "0.1.0.0", customFirmware: "0.17.0.0", bytes: 161040,
-    file: "custom/ae64-xinput/v0.17-endgame/AE64-Pro-v0.17-endgame.candidate",
-    sha256: "8946f819e76846711281d0e9da29cd5bd9df3a6f3265ecb78bfa0fdaabc5cbe8",
-    description: "Local review of exact Hall travel optimization and input concurrency fixes with the v0.16 USB transport. Physical boot and recovery are pending.",
+    id: "v0.17-endgame", kind: "development", name: "v0.17 Endgame Managed USB with Safe Mode",
+    releaseName: "v0.17 Endgame Managed USB with Safe Mode", appVersion: "0.1.0.0", customFirmware: "0.17.2.56",
+    file: "custom/ae64-xinput/v0.17-endgame/managed-safe-mode/AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate", bytes: 170816,
+    sha256: "497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1",
+    requiresSafeMode: true,
+    description: "Managed USB DMA, input concurrency and optimized travel math. Hardware testing found a persistent USB completion failure on normal startup. For local testing after a verified v0.16.1 Safe Mode boot.",
   }].map(Object.freeze));
-  const LOCAL_FILE_TEST_IMAGES = Object.freeze([...LOCAL_TEST_IMAGES, ...developmentDownloads]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
   function localTestFirmwares() {
-    return isLoopback() ? LOCAL_TEST_IMAGES : [];
+    return isLoopback() ? developmentDownloads : [];
   }
   function localDevelopmentDownloads() {
-    return isLoopback() ? developmentDownloads : [];
+    return localTestFirmwares();
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -100,7 +76,7 @@
     const offset = markerOffset(bytes, CUSTOM_MARKER);
     const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
     const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
-    const localFileImages = isLoopback() ? LOCAL_FILE_TEST_IMAGES : [];
+    const localFileImages = localTestFirmwares();
     const allowlist = manualTest ? localFileImages : RELEASE_IMAGES;
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
@@ -156,6 +132,24 @@
     };
   }
   async function identity(lease) { return decodeInfo(await lease.request([1, 2], { timeout: 2000 })); }
+  function upgradePrerequisite(entry, info, boot) {
+    if (!entry?.requiresSafeMode) return "";
+    if (info?.runMode !== 0 || info.customFirmware !== SAFE_MODE_BASE)
+      return "Install v0.16.1 Safe Mode and connect to it before testing v0.17.";
+    if (!boot?.safe || boot.reason !== "esc-space")
+      return "Unplug USB, hold Esc + Space fully down, then reconnect and confirm Safe USB Mode on v0.16.1.";
+    return "";
+  }
+  async function qualifyUpgrade(lease, expected, original) {
+    if (!expected.requiresSafeMode) return;
+    if (original.runMode !== 0 || original.customFirmware !== SAFE_MODE_BASE)
+      throw new Error(upgradePrerequisite(expected, original));
+    const api = typeof module !== "undefined" && module.exports ? require("../gamepad/protocol.js") : root.AE64GamepadProtocol;
+    const boot = await api.readPowerOnSafeMode({ raw: lease.request }).catch(() => null);
+    const blocked = upgradePrerequisite(expected, original, boot);
+    if (blocked) throw new Error(blocked);
+    if (!original.serial) throw new Error("The keyboard must report its serial to verify the same device through the recovery handoff.");
+  }
   function checkIdentity(info, mode, original, explicit = false) {
     if (info.boardId !== BOARD) throw new Error("The selected keyboard has the wrong board ID; no firmware was written.");
     if (info.runMode !== mode) throw new Error(mode === 255 ? "The selected keyboard is still running its app. Select its bootloader to continue." : "The keyboard has not restarted into its application.");
@@ -184,6 +178,7 @@
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
         if (original.boardId !== BOARD || ![0, 255].includes(original.runMode)) throw new Error("The connected device did not identify a supported AE64 Pro application or bootloader.");
+        await qualifyUpgrade(lease, expected, original);
         if (original.runMode === 0) {
           this.progress({ phase: "entering", percent: 0, written: 0, total: image.length });
           try { await command(lease, COMMAND.ENTER, undefined, undefined, 10000); }
@@ -193,6 +188,8 @@
           const found = await this.reconnect({ mode: 255, original, preferred: active.device });
           active = found.transport; lease = await active.acquireExclusive();
           const bootInfo = await identity(lease);
+          if (expected.requiresSafeMode && bootInfo.serial !== original.serial)
+            throw new Error("Recovery did not identify the v0.16.1 keyboard that passed the Safe Mode check.");
           checkIdentity(bootInfo, 255, original, Boolean(found.explicit));
           if (found.explicit && bootInfo.serial !== original.serial) reconnectIdentity = bootInfo;
         } else checkIdentity(original, 255);
@@ -238,7 +235,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, upgradePrerequisite, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -87,6 +87,11 @@ def elf_layout(data):
                             and name(names, shdrs[section][0]) == ".rodata",
                             "ADC inverse table outside read-only flash")
                     symbols["adc_sensor_to_slot"] = value
+                if sn and info & 15 == 1 and name(names_local, sn) == "board_power_on_safe_usb_selected":
+                    require(length == 1 and 0 < section < shnum
+                            and name(names, shdrs[section][0]) == ".bss"
+                            and inside(value, length, *SRAM), "Boot transport selector outside reserved SRAM")
+                    symbols["board_power_on_safe_usb_selected"] = value
                 if sn and length and info & 15 == 2 and 0 < section < shnum:
                     require(shdrs[section][2] == 6 and inside(value, length, shdrs[section][3],
                             shdrs[section][3] + shdrs[section][5]), "Function outside executable section")
@@ -138,6 +143,11 @@ def check_image(factory, baseline, candidate, elf, manifest):
             and len(set(endgame)) == len(endgame)
             and ("native-usb" not in endgame or "input-concurrency" in endgame),
             "Invalid v0.17 comparison features")
+    dual_usb = "native-usb" in endgame and "safe-mode" in endgame
+    if dual_usb:
+        require("adc-report-guard" in features and "board_adc_report_consumer" in symbols
+                and "board_power_on_safe_usb_selected" in symbols,
+                "Missing dual USB native consumer or boot selector")
     if "adc-lookup" in features:
         selectors = struct.unpack_from("<126H", original, 0x1A638)
         native_selectors = [bank << 12 | mux << 8 | channel
@@ -161,6 +171,11 @@ def check_image(factory, baseline, candidate, elf, manifest):
             continue
         if "native_rgb_encoder" in rule and rule["native_rgb_encoder"] != encoder:
             continue
+        if dual_usb and rule.get("feature") == "native-usb":
+            if rule.get("dual_stock"):
+                continue
+            require("dual_jal" in rule, f"Missing dual USB route at {off:#x}")
+            rule = {"jal": rule["dual_jal"], "rd": rule.get("dual_rd", 1)}
         if "literal" in rule:
             patch = bytes.fromhex(rule["literal"])
         elif "pointer" in rule:

@@ -13,7 +13,7 @@ MAX_DIRECT_FRAME=1024
 MAX_LINKED_CHAIN=2048
 MAX_CALLBACK_CHAIN=2432
 DEVELOPMENT_FEATURES=('adc-lookup','adc-filter','adc-observation','profile-cycle','adc-report-guard')
-ENDGAME_FEATURES=('travel-math','input-concurrency','native-usb','timing')
+ENDGAME_FEATURES=('travel-math','input-concurrency','native-usb','timing','safe-mode')
 ENDGAME_RELEASE_FEATURES=('travel-math','input-concurrency')
 ENDGAME_BASELINE='6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da'
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -30,6 +30,34 @@ def generate_adc_sensor_table(stock, destination):
         inverse[index]=slot
     if set(inverse)!=set(range(64)):raise ValueError('Incomplete factory ADC inventory')
     destination.write_text('.byte '+', '.join(str(inverse[i]) for i in range(64))+'\n',encoding='ascii')
+
+
+def generate_safe_mode_references(stock, references_path, destination, fixed_pair_only=False):
+    references=json.loads(references_path.read_bytes()) if references_path else []
+    if not isinstance(references,list) or len(references)>64:
+        raise ValueError('Safe Mode references must be an array of up to 64 measurements')
+    selectors=struct.unpack_from('<126H',stock,4096+0x1a638)
+    slots=set()
+    rows=[]
+    fields=('bottom','pressed_min','pressed_max','rest_min','rest_max','slot','status')
+    for entry in references:
+        if not isinstance(entry,dict) or set(entry)!=set(fields) or any(type(x) is not int for x in entry.values()):
+            raise ValueError('Each Safe Mode reference needs the defined integer fields')
+        bottom,pressed_min,pressed_max,rest_min,rest_max,slot,status=(entry[name] for name in fields)
+        if (not 0<=slot<len(selectors) or selectors[slot]==0xffff or slot in slots or
+                status!=1 or not 0<bottom<65535 or
+                not 0<pressed_min<=pressed_max<65535 or not 0<rest_min<=rest_max<65535 or
+                not (pressed_max<rest_min or rest_max<pressed_min)):
+            raise ValueError('Invalid Safe Mode reference identity or overlapping ADC intervals')
+        slots.add(slot)
+        rows.append('    {'+', '.join(str(entry[name]) for name in fields)+'},\n')
+    if fixed_pair_only and slots!={21,111}:
+        raise ValueError('Fixed Esc + Space requires measured reference bands for slots 21 and 111')
+    destination.write_text('static const struct power_on_reference power_on_references[] = {\n'+
+                           (''.join(rows) or '    {0},\n')+
+                           '};\nstatic const unsigned power_on_reference_count = '+str(len(rows))+';\n',
+                           encoding='ascii')
+    return len(rows)
 
 def source_hashes(root):
     """Hash tracked build and test text independent of checkout line endings."""
@@ -107,15 +135,41 @@ def main():
                    help='Build only the listed v0.16 changes for differential comparison')
     p.add_argument('--endgame-features',nargs='*',choices=ENDGAME_FEATURES,default=ENDGAME_RELEASE_FEATURES,
                    help='Select v0.17 features or pass an empty list to restore the v0.16 control image')
+    p.add_argument('--safe-mode-references',type=Path,
+                   help='Optional same-keyboard, physically measured cold-boot ADC bands')
+    p.add_argument('--safe-mode-fixed-pair-only',action='store_true',
+                   help='Recognize only the physically measured Esc + Space chord')
+    p.add_argument('--safe-mode-reference-revision',type=int,default=0,
+                   help='DeviceInfo patch number for revised fixed-pair reference bands')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     features=tuple(name for name in DEVELOPMENT_FEATURES if name in a.features)
     endgame=tuple(name for name in ENDGAME_FEATURES if name in a.endgame_features or
                   name=='input-concurrency' and 'native-usb' in a.endgame_features)
+    dual_usb='native-usb' in endgame and 'safe-mode' in endgame
+    v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
+    if dual_usb and (not a.safe_mode_fixed_pair_only or 'adc-report-guard' not in features):
+        p.error('Managed USB recovery requires the measured fixed chord and the guarded native report consumer')
+    if a.safe_mode_references and 'safe-mode' not in endgame:
+        p.error('Measured references require the safe-mode feature')
+    version_patch=a.safe_mode_reference_revision
+    if not 0<=version_patch<=255 or (version_patch and not a.safe_mode_fixed_pair_only):
+        p.error('Reference revision must fit one byte and apply to a fixed-pair build')
     variant=0 if features==DEVELOPMENT_FEATURES and not a.stock_scanner and not a.stock_rgb_encoder and a.evaluator_opt=='O2' else (
         1+sum(1<<i for i,feature in enumerate(DEVELOPMENT_FEATURES) if feature in features))
     version_minor=17 if endgame else 16
     if endgame and (variant or endgame!=ENDGAME_RELEASE_FEATURES):
         variant=(0x80 if variant else 0)+1+sum(1<<i for i,feature in enumerate(ENDGAME_FEATURES) if feature in endgame)
+    if a.safe_mode_fixed_pair_only:
+        if v016_safe:
+            if variant!=17 or version_patch not in (0,1):
+                p.error('v0.16.1 requires the complete v0.16 input pipeline and fixed-pair revision 1')
+            version_minor,version_patch,variant=16,1,0
+        elif variant in ((23,24) if dual_usb else (18,)):
+            variant|=0x20
+        else:
+            p.error('Fixed pair mode requires measured references and the native qualification or managed recovery features')
+        if not a.safe_mode_references:
+            p.error('Fixed pair mode requires the measured Esc + Space references')
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -134,25 +188,39 @@ def main():
         sources.append(root/'board/adc_observation.S')
     if 'profile-cycle' in features:
         sources.append(root/'board/profile_cycle.S')
-    if 'adc-report-guard' in features and 'native-usb' not in endgame:
+    if 'adc-report-guard' in features and ('native-usb' not in endgame or dual_usb):
         sources.append(root/'board/adc_report_consumer.S')
     if 'travel-math' in endgame:
         sources.append(root/'board/endgame_travel_math.S')
     if 'native-usb' in endgame:
         sources.extend((root/'board/native_usb_transport.c',root/'board/native_usb_push_nkro.S'))
+    if dual_usb:
+        sources.append(root/'board/native_usb_boot_switch.S')
+    if 'safe-mode' in endgame:
+        reference_count=generate_safe_mode_references(stock,a.safe_mode_references,out/'power_on_references.inc',
+                                                       a.safe_mode_fixed_pair_only)
+        sources.extend(root/'board'/name for name in ('power_on_startup.S','power_on_safe_mode.c',
+                                                       'power_on_keymap.c','power_on_sensor.c'))
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
         optimization='-'+a.evaluator_opt if source.name=='ae64_gamepad_physical.c' else '-Os'
         command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
-        if source.name=='adc_lookup.S':
+        if source.name in ('adc_lookup.S','power_on_safe_mode.c'):
             command.extend(('-I',str(out)))
+        if source.name=='power_on_safe_mode.c' and a.safe_mode_fixed_pair_only:
+            command.append('-DAE64_POWER_ON_FIXED_PAIR_ONLY')
+        if source.name=='power_on_safe_mode.c' and dual_usb:
+            command.append('-DAE64_DUAL_USB')
         if source.name=='board_port.c':
             command.append(f'-DAE64_V016_VARIANT={variant}')
-            if endgame:command.append('-DAE64_CUSTOM_MINOR=17')
+            if dual_usb:command.append('-DAE64_DUAL_USB')
+            if version_patch:command.append(f'-DAE64_CUSTOM_PATCH={version_patch}')
+            if endgame:command.append(f'-DAE64_CUSTOM_MINOR={version_minor}')
             if 'input-concurrency' in endgame:command.append('-DAE64_INPUT_CONCURRENCY')
             if 'native-usb' in endgame:command.append('-DAE64_NATIVE_USB')
             if 'timing' in endgame:command.append('-DAE64_ENDGAME_TIMING')
+            if 'safe-mode' in endgame:command.append('-DAE64_POWER_ON_SAFE_MODE')
             if 'adc-observation' in features:command.append('-DAE64_ADC_OBSERVATION')
             if 'profile-cycle' in features:command.append('-DAE64_PROFILE_CYCLE')
         subprocess.run(command,check=True);commands.append(command);objects.append(obj)
@@ -221,6 +289,13 @@ def main():
         if rule['feature'] not in endgame:continue
         offset=int(rule['offset'],16)
         before=bytes.fromhex(rule['stock'])
+        if dual_usb and rule['feature']=='native-usb':
+            if 'dual_jal' in rule:
+                patch(offset,before,jal(BASE+offset,symbols[rule['dual_jal']]['address'],rule.get('dual_rd',1)),
+                      rule['dual_jal'])
+            elif not rule.get('dual_stock'):
+                raise ValueError(f'Dual USB policy missing route at {offset:#x}')
+            continue
         if 'jal' in rule:
             after=jal(BASE+offset,symbols[rule['jal']]['address'],rule['rd'])+bytes.fromhex(rule.get('pad',''))
         else:
@@ -302,13 +377,32 @@ def main():
     name='v0.17-endgame' if endgame else 'v0.16-input-pipeline'
     if endgame==('travel-math','input-concurrency','native-usb') and variant==8:
         name='v0.17-endgame-managed-usb';release=name;feature_suffix=''
+    if endgame==('travel-math','safe-mode') and variant==18:
+        name='v0.17-power-on-safe-mode';release=name;feature_suffix=''
+        if reference_count:
+            name+='-measured'
+    if a.safe_mode_fixed_pair_only:
+        name='v0.17-esc-space-safe-mode';release=name;feature_suffix=''
+        if version_patch:
+            name+=f'-r{version_patch}';release=name
+    if dual_usb:
+        name='v0.17-endgame-managed-usb-safe-mode';release=name;feature_suffix=''
+        if 'travel-math' not in endgame:
+            name+='-math-control'
+    if v016_safe:
+        name='v0.16.1-safe-mode';release=name;feature_suffix=''
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
-    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.0.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
+    result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
     result['native_scanner']='factory' if a.stock_scanner else 'record-pointer+positive-finite'
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
+    if 'safe-mode' in endgame:
+        result['power_on_safe_mode']={'reference_count':reference_count,
+            'reference_input_sha256':sha(a.safe_mode_references.read_bytes()) if a.safe_mode_references else None}
+        if a.safe_mode_fixed_pair_only:
+            result['power_on_safe_mode']['fixed_pair_only']=True
     result['endgame_baseline_sha256']=ENDGAME_BASELINE
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]

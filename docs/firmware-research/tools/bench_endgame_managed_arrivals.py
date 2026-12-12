@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from bench_native_usb_dma_rv32 import READY, descriptor_addresses, endpoint_mask
+from bench_native_usb_dma_rv32 import READY, descriptor_addresses, endpoint_mask, select_managed_mode
 from bench_v017_usb_transport import FLUSH, RING_CONTROL, Transport, reg
 
 EP = 0x82
@@ -45,6 +45,8 @@ def scenario(directory, trace, cost, cadence, interval, outage):
     address = lambda name: symbols[name]["address"]
     arrivals, windows, end = arrival_timeline(trace, cost, cadence)
     fixture = Transport(image[4096:], True)
+    select_managed_mode(fixture, symbols)
+    consume = address("board_dual_usb_consume" if "board_dual_usb_consume" in symbols else "board_native_usb_consume")
     first = min(arrivals, default=0)
     # Phase-lock the deliberate host outage to the fixture, not its scan
     # speed. Heartbeats keep scheduler service available during backpressure.
@@ -76,7 +78,7 @@ def scenario(directory, trace, cost, cadence, interval, outage):
                 accepted.append(report)
             else:
                 rejected+=1
-        fixture.execute(address("board_native_usb_consume"))
+        fixture.execute(consume)
         write, read = fixture.cpu.mem_read(RING_CONTROL[1], 2)
         maximum_depth=max(maximum_depth,(write-read)&7)
         if fixture.read(FLUSH)[0]&MASK:

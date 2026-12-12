@@ -14,7 +14,7 @@ from pathlib import Path
 
 from bench_native_usb_dma_rv32 import (
     CALLBACK, CALLBACK_TABLE, CPU_REGISTERS, CTX, ISR, IRQ_RETURN, COMPLETE,
-    PRIME, READY, STATUS, USB0, descriptor_addresses, descriptor_words, endpoint_mask, reg,
+    PRIME, READY, STATUS, USB0, descriptor_addresses, descriptor_words, endpoint_mask, reg, select_managed_mode,
 )
 from bench_v017_usb_transport import FLUSH, MIE, RING_CONTROL, Transport, WIDTHS
 
@@ -36,6 +36,7 @@ REPAIR_MOUSE = bytes.fromhex("04 01 00 00 00")
 class Controller(Transport):
     def __init__(self, payload, symbols):
         super().__init__(payload, True)
+        select_managed_mode(self, symbols)
         self.symbols = symbols
         self.trigger = None
         self.pending_event = None
@@ -101,7 +102,8 @@ class Controller(Transport):
         return self.symbols[name]["address"]
 
     def service(self):
-        self.execute(self.addr("board_native_usb_consume"))
+        name = "board_dual_usb_consume" if "board_dual_usb_consume" in self.symbols else "board_native_usb_consume"
+        self.execute(self.addr(name))
 
     def event(self, value):
         self.execute(self.addr("board_native_usb_bus_event"), value, in_irq=True)
@@ -485,7 +487,8 @@ def main():
     archive, before = read_build(args.archive)
     combined, after = read_build(args.combined)
     assert archive["image_sha256"] == ARCHIVE_SHA
-    assert set(combined["endgame_features"]) == {"travel-math", "input-concurrency", "native-usb"}
+    features = set(combined["endgame_features"])
+    assert features - {"safe-mode"} == {"travel-math", "input-concurrency", "native-usb"}
     old, final = archive["symbols"], combined["symbols"]
     report = {
         "scope": "Linked RV32 firmware and modeled USB state, not physical DMA or board validation.",

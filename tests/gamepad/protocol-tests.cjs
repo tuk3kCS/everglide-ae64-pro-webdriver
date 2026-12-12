@@ -121,6 +121,32 @@ async function main() {
   });
   timing[1] |= 0x80;
   await assert.rejects(Protocol.readStageTiming(timerSnapshot()), /Invalid stage timing snapshot/);checks++;
+  const bootSnapshot = (payload) => diagnosticTransport({ opcode: Protocol.CMD.POWER_ON_SAFE_MODE, payload: Uint8Array.from(payload) });
+  equal(await Protocol.readPowerOnSafeMode(bootSnapshot([1, 1, 1, 3, 1, 64, 7, 0])), {
+    safe: true, reason: "assigned-key", profile: 3, bank: 1, ordinal: 64, flags: 7,
+  });
+  equal(await Protocol.readPowerOnSafeMode(bootSnapshot([1, 0, 3, 255, 255, 0, 0, 0])), {
+    safe: false, reason: "indeterminate", profile: null, bank: null, ordinal: null, flags: 0,
+  });
+  for (const malformed of [[2, 1, 1, 1, 1, 1, 1, 0], [1, 0, 1, 4, 1, 1, 1, 0], [1, 0, 3, 0, 0, 65, 0, 0]]) {
+    await assert.rejects(Protocol.readPowerOnSafeMode(bootSnapshot(malformed)), /Invalid Power-on Safe Mode snapshot/); checks++;
+  }
+  const capture = Uint8Array.from([1, 127, 6, 0, 100, 0, 200, 3, 244, 1, 2, 0,
+    255, 255, 0, 0, 0, 0, 1, 10, 255, 255, 0, 0, 0, 0, 0, 255]);
+  const captureSnapshot = (payload) => diagnosticTransport({ opcode: Protocol.CMD.SAFE_MODE_CAPTURE, payload });
+  equal(await Protocol.readSafeModeCapture(captureSnapshot(capture)), {
+    flags: 127, adcConfigurationValid: true, banksAdvanced: true, complete: true, timeout: true, adcFault: true,
+    fixedComplete: true, assignedComplete: true, cycles: 6,
+    records: [{ key: "Esc", slot: 0, min: 100, max: 968, nativeBottom: 500, calibrationStatus: 2 },
+      { key: "Space", slot: 10, min: null, max: null, nativeBottom: 0, calibrationStatus: 1 },
+      { key: "Assigned key", slot: null, min: null, max: null, nativeBottom: null, calibrationStatus: null }],
+  });
+  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture.slice(0, 27))), /Invalid Safe Mode acquisition/); checks++;
+  capture[6] = 99; capture[7] = 0;
+  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture)), /Invalid Safe Mode sensor range/); checks++;
+  equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.0.18" }), true);
+  equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.1.50" }), true);
+  equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.2.56" }), true);
   equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.0.0" }), true);
   equal(Protocol.supportsNativeDiagnostics({ firmware: "0.1.0.0" }), false);
   const older = { raw: async (request) => { const reply = await limitedTransport.raw(request); reply[14] &= ~32; return reply; } };

@@ -40,15 +40,23 @@ def main():
     active={*flash_audit['development_features'],*flash_audit['endgame_features']}
     definitions={'adc-observation':'AE64_ADC_OBSERVATION','profile-cycle':'AE64_PROFILE_CYCLE',
                  'input-concurrency':'AE64_INPUT_CONCURRENCY','timing':'AE64_ENDGAME_TIMING',
-                 'native-usb':'AE64_NATIVE_USB'}
+                 'native-usb':'AE64_NATIVE_USB','safe-mode':'AE64_POWER_ON_SAFE_MODE'}
     board_flags=['-D'+define for feature,define in definitions.items() if feature in active]
-    if flash_audit['endgame_features']:board_flags+=['-DAE64_CUSTOM_MINOR=17']
-    board_flags+=['-DAE64_V016_VARIANT='+manifest['version'].split('.')[-1]]
+    minor,patch,variant=manifest['version'].split('.')[-3:]
+    if flash_audit['endgame_features']:board_flags+=['-DAE64_CUSTOM_MINOR='+minor]
+    board_flags+=['-DAE64_CUSTOM_PATCH='+patch,'-DAE64_V016_VARIANT='+variant]
     managed_fixture=[]
     production_board_suites=['board-integration']
     if 'native-usb' in active:
         board_flags+=['-DAE64_NATIVE_USB_MODEL']
         managed_fixture=[root/'board/native_usb_transport.c']
+    if 'safe-mode' in active:
+        managed_fixture.extend(root/'board'/name for name in
+                               ('power_on_safe_mode.c','test_power_on_safe_mode_fixture.c'))
+        if 'native-usb' in active:
+            board_flags+=['-DAE64_DUAL_USB']
+        if manifest.get('power_on_safe_mode',{}).get('fixed_pair_only'):
+            board_flags+=['-DAE64_POWER_ON_FIXED_PAIR_ONLY']
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -225,6 +233,14 @@ const flasher = require(script);
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
+    if 'safe-mode' in active and not a.wasi:
+        binary=work/('power-on-sensor'+suffix)
+        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_POWER_ON_SENSOR_TEST',
+                        '-std=c11','-O2','-Wall','-Wextra','-Werror',
+                        str(root/'board/power_on_sensor.c'),str(root/'board/test_power_on_sensor.c'),
+                        '-o',str(binary)],check=True)
+        fn_tests['power-on-sensor']=subprocess.check_output([*run_test(binary),str(a.stock)],text=True).strip()
+        print(fn_tests['power-on-sensor'])
     for name, define, source in (
         ('adc-observation','AE64_ADC_OBSERVATION','test_adc_observation.c'),
         ('profile-cycle','AE64_PROFILE_CYCLE','test_profile_cycle.c'),

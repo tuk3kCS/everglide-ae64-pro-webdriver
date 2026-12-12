@@ -13,6 +13,8 @@ function fixture() {
   let isConnected = false;
   const context = { state, keys, KEYCODE_GROUPS: { keyboard: [{ code: 4, label: "A" }], media: [], mouse: [], lighting: [],
     firmware: [{ code: 0xf204, label: "Profile Cycle" }] },
+    POWER_ON_SAFE_MODE_KEYCODE: 0xf20b, powerOnSafeModeAvailable: () => false, powerOnSafeModeKeymapError: () => "",
+    KEYCODE_LABELS: new Map([[0xf204, "Profile Cycle"]]),
     PROFILE_CYCLE_KEYCODE: 0xf204, profileCycleAvailable: () => state.hardware.info?.customFirmware === "0.16.0.0",
     keymapCodeSupported: (code) => Number(code) !== 0xf204 || state.hardware.info?.customFirmware === "0.16.0.0",
     driverStorage: { getItem: () => null, setItem: (...args) => stored.set(...args) },

@@ -237,7 +237,7 @@ function paintReloadedProfiles(page) {
 function paintReloadedFirmware(page) {
   const intro = page.querySelector(".firmware-intro");
   intro.querySelector("h2").textContent = "Flash or recover firmware";
-  intro.querySelector("p").textContent = "Install a factory or custom release, or recover an AE64 Pro already in recovery mode.";
+  intro.querySelector("p").textContent = "Install a listed firmware or recover an AE64 Pro already in recovery mode.";
   const grid = page.querySelector(".firmware-page .page-grid");
   const [image, flash] = grid.children;
   image.querySelector("h2").textContent = "2. Choose an image";
@@ -261,7 +261,7 @@ function paintReloadedRecovery(page) {
   intro.outerHTML = `<header class="recovery-header">
     <button id="exitRecovery" type="button" class="button ghost">← Back to welcome</button>
     <h1>Flash or recover firmware</h1>
-    <p>Connect your AE64 Pro in normal or recovery mode, then choose a factory or custom firmware image.</p>
+    <p>Connect your AE64 Pro in normal or recovery mode, then choose a listed firmware image.</p>
   </header>`;
   const grid = recovery.querySelector(".page-grid");
   const [image, flash] = grid.children;

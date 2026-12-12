@@ -58,49 +58,40 @@ function firmwareReviewDialog(prepared) {
     </div>
   </dialog>`;
 }
-const firmwareTestIdentity = (entry) => entry.customFirmware || entry.basePerformanceFirmware;
-function firmwareDevelopmentEntries(local = window.AE64Firmware.localTestFirmwares()) {
-  return [...local, ...(firmwareView.catalog?.development || [])];
+function firmwareDevelopmentEntries() {
+  return firmwareView.catalog?.developmentDownloads ?? window.AE64Firmware.localTestFirmwares();
 }
-function firmwareDownloadPanel(entries) {
-  if (!entries?.length) return "";
-  const local = window.AE64Firmware.localDevelopmentDownloads();
-  const links = entries.map((entry) => local.some(({ file }) => file === entry.file)
-    ? `<button class="button ghost" type="button" data-local-development="${esc(entry.file)}"${firmwareView.loading || state.firmwareBusy ? " disabled" : ""}>Load ${esc(entry.name)} for review</button>`
-    : `<a class="button ghost" href="${esc(firmwareFileUrl(entry.file, ".candidate"))}" download>Download ${esc(entry.name)}</a>`).join("");
-  return `<section class="panel"><div class="panel-head"><div><h2>Development downloads</h2>
-    <p>${local.length ? "Load a candidate, connect the keyboard and review the update." : "To test a downloaded image, use Choose local firmware on localhost."}</p></div></div>
-    <div class="apply-row">${links}</div>
-  </section>`;
+function firmwareUpgradePrerequisite(entry) {
+  return window.AE64Firmware.upgradePrerequisite(entry, state.hardware.info, state.hardware.powerOnSafeMode);
 }
 function firmwarePage() {
   const v = firmwareView, p = v.prepared, catalog = v.catalog?.firmwares || [];
   const localTest = window.AE64Firmware.localTestFirmwares();
-  const development = firmwareDevelopmentEntries(localTest);
+  const development = firmwareDevelopmentEntries();
   const candidate = development.find((entry) => entry.id === v.selectedId);
-  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${v.localTestImages.has(firmwareTestIdentity(entry)) ? "file loaded" : (entry.testInstructions || localTest.includes(entry)) ? "manual test" : "flashing unavailable"}</option>`).join("")}</optgroup>` : "";
-  const options = ["custom", "stock"].map((kind) => `<optgroup label="${kind === "stock" ? "Factory firmware" : "Custom firmware"}">${catalog.filter((e) => e.kind === kind).map((e) => `<option value="${esc(e.id)}" ${v.selectedId === e.id ? "selected" : ""}>${esc(e.name)} · ${esc(e.date)}</option>`).join("")}</optgroup>`).join("");
+  const block = p ? firmwareUpgradePrerequisite(p.entry) : "";
+  const developmentOptions = development.length ? `<optgroup label="Development builds">${development.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)} · ${v.localTestImages.has(entry.sha256) ? "file loaded" : localTest.some((local) => local.id === entry.id) ? "manual test" : "download"}</option>`).join("")}</optgroup>` : "";
+  const options = catalog.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)}</option>`).join("");
   return `<div class="firmware-page">
-    <section class="panel firmware-intro"><div><span class="eyebrow">KEYBOARD FIRMWARE</span><h2>Choose the firmware for your AE64 Pro</h2><p>Install a factory release or the experimental XInput build. Files are served from this project's firmware folder.</p></div><span class="badge">AE64 PRO ONLY</span></section>
+    <section class="panel firmware-intro"><div><span class="eyebrow">KEYBOARD FIRMWARE</span><h2>Choose the firmware for your AE64 Pro</h2><p>Install a supported release or review a development build.</p></div><span class="badge">AE64 PRO ONLY</span></section>
     ${v.recoveryRequired ? `<section class="panel firmware-recovery" role="alert"><span class="badge experimental">RECOVERY MODE</span><h2>Install firmware to finish recovering your keyboard</h2><p>${esc(v.recoveryMessage || "Choose an intact firmware below, then review and start the update.")}</p></section>` : ""}
     <div class="page-grid">
       <section class="panel"><div class="panel-head"><div><h2>1. Choose an image</h2><p>File integrity and keyboard compatibility are checked before writing.</p></div></div>
-        <label class="field"><span>Firmware in /firmware</span><select id="firmwareSelect" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "Loading firmware list…" : "Choose a firmware release"}</option>${developmentOptions}${options}${v.selectedId === "local" ? '<option value="local" selected>Selected local binary</option>' : ""}</select></label>
+        <label class="field"><span>Firmware</span><select id="firmwareSelect" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "Loading firmware list…" : "Choose a firmware release"}</option>${options}${developmentOptions}${v.selectedId === "local" ? '<option value="local" selected>Selected local binary</option>' : ""}</select></label>
         <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>Refresh list</button><label class="button ghost firmware-file-label">Choose local firmware<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
-        <p class="form-hint">Choose a bundled release or load a local copy of an approved image.</p>
+        <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
-        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div><div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl></article>` : candidate ? `<article class="firmware-selection"><div><span class="badge experimental">DEVELOPMENT BUILD</span><h3>${esc(candidate.name)}</h3><p>${esc(candidate.description)}</p><p>${esc(candidate.testInstructions || candidate.flashStatus)}</p></div></article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
+        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div><div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl></article>` : candidate ? `<article class="firmware-selection"><div><span class="badge experimental">DEVELOPMENT BUILD</span><h3>${esc(candidate.name)}</h3><p>${esc(candidate.description)}</p>${localTest.length || v.loading ? "" : `<p>Use a localhost copy of the Web Driver for hardware testing.</p><a class="button ghost" href="${esc(firmwareFileUrl(candidate.file, ".candidate"))}" download>Download ${esc(candidate.name)}</a>`}</div></article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
       </section>
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
         <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>
         ${firmwareHasPendingChanges() && !state.bootloaderConnected ? '<p class="firmware-note">Keyboard edits are still staged. Apply or revert them before flashing. <button class="text-button" data-goto="settings" type="button">Review device settings →</button></p>' : ""}
-        ${!p && candidate?.testInstructions ? `<p class="firmware-note" role="status">Load the .candidate with <strong>Choose local firmware</strong> to enable firmware review.</p>` : ""}
-        <button class="button primary firmware-start" type="button" id="reviewFirmware" ${!p || !state.transport?.connected || v.loading || toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected) ? "disabled" : ""}>Review and flash firmware →</button>
+        ${block ? `<p class="firmware-note" role="status">${esc(block)}</p>` : ""}
+        <button class="button primary firmware-start" type="button" id="reviewFirmware" ${!p || block || !state.transport?.connected || v.loading || toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected) ? "disabled" : ""}>Review and flash firmware →</button>
         <div class="firmware-progress" aria-live="polite"><strong id="firmwarePhase"></strong><progress id="firmwareProgress" max="100" value="${v.percent}" aria-label="Firmware update progress"></progress><p id="firmwareDetail"></p><button class="button primary hidden" type="button" id="authorizeFirmware">Allow recovery keyboard</button><button class="button ghost hidden" type="button" id="reconnectFirmware">Reconnect keyboard</button></div>
         <p class="form-hint">A failed validation leaves the keyboard in bootloader mode. Select an intact image and start a fresh update. USB recovery is not guaranteed if the bootloader is unavailable.</p>
       </section>
     </div>
-    ${firmwareDownloadPanel(v.catalog?.developmentDownloads)}
     ${firmwareReviewDialog(p)}
   </div>`;
 }
@@ -131,7 +122,6 @@ async function loadFirmwareCatalog() {
     if (!response.ok) throw new Error("Firmware catalog is unavailable. Build the catalog, then refresh the list.");
     const catalog = await response.json();
     if (catalog.schema !== 1 || catalog.boardId !== "0030000A" || !Array.isArray(catalog.firmwares)) throw new Error("Unsupported firmware catalog.");
-    if (catalog.development !== undefined && !Array.isArray(catalog.development)) throw new Error("Unsupported development firmware catalog.");
     if (catalog.developmentDownloads !== undefined && !Array.isArray(catalog.developmentDownloads)) throw new Error("Unsupported development downloads.");
     catalog.developmentDownloads?.forEach((e) => firmwareFileUrl(e.file, ".candidate"));
     catalog.firmwares.forEach((e) => firmwareFileUrl(e.file)); firmwareView.catalog = catalog;
@@ -139,13 +129,10 @@ async function loadFirmwareCatalog() {
   finally { firmwareView.catalogLoading = false; if (isFirmwarePage() && !state.firmwareBusy) render(); }
 }
 async function selectCatalogFirmware(id) {
-  const local = window.AE64Firmware.localTestFirmwares();
-  const exactDownload = window.AE64Firmware.localDevelopmentDownloads().find((e) => e.file === id);
-  const localEntry = local.find((e) => e.id === id) || exactDownload;
+  const localEntry = window.AE64Firmware.localTestFirmwares().find((entry) => entry.id === id);
   const entry = localEntry || firmwareView.catalog?.firmwares.find((e) => e.id === id);
-  const test = firmwareDevelopmentEntries(local).find((e) => e.id === id);
-  firmwareView.selectedId = exactDownload ? "local" : id;
-  firmwareView.prepared = test ? firmwareView.localTestImages.get(firmwareTestIdentity(test)) || null : null;
+  firmwareView.selectedId = id;
+  firmwareView.prepared = localEntry ? firmwareView.localTestImages.get(localEntry.sha256) || null : null;
   firmwareView.selectionError = "";
   const generation = ++firmwareView.loadGeneration;
   if (!entry || firmwareView.prepared) { firmwareView.loading = false; render(); return; }
@@ -158,7 +145,7 @@ async function selectCatalogFirmware(id) {
       await window.AE64Firmware.prepare(bytes, entry);
     if (generation === firmwareView.loadGeneration) {
       firmwareView.prepared = prepared;
-      if (localEntry) firmwareView.localTestImages.set(firmwareTestIdentity(entry), prepared);
+      if (localEntry) firmwareView.localTestImages.set(entry.sha256, prepared);
     }
   } catch (error) { if (generation === firmwareView.loadGeneration) firmwareView.selectionError = error.message; }
   finally { if (generation === firmwareView.loadGeneration) firmwareView.loading = false; if (isFirmwarePage() && !state.firmwareBusy) render(); }
@@ -277,8 +264,6 @@ async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
 }
 function bindFirmwarePage() {
   document.querySelector("#firmwareSelect")?.addEventListener("change", (e) => selectCatalogFirmware(e.target.value));
-  document.querySelectorAll("[data-local-development]").forEach((button) =>
-    button.addEventListener("click", () => selectCatalogFirmware(button.dataset.localDevelopment)));
   document.querySelector("#reloadFirmwareCatalog")?.addEventListener("click", () => { firmwareView.catalog = null; loadFirmwareCatalog(); });
   document.querySelector("#firmwareConnect")?.addEventListener("click", connectFirmwareDevice);
   document.querySelector("#reconnectFirmware")?.addEventListener("click", connectFirmwareDevice);
@@ -293,18 +278,17 @@ function bindFirmwarePage() {
       const prepared = manualTest ? await window.AE64Firmware.prepareTest(bytes, file.name) :
         await window.AE64Firmware.prepare(bytes, { file: file.name });
       const match = !manualTest && firmwareView.catalog?.firmwares.find((entry) => entry.sha256 === prepared.sha256);
+      if (!manualTest && !match) throw new Error("Choose one of the firmware builds listed on this page.");
       if (match) {
         prepared.name = match.name;
-        prepared.entry = { ...match, ...prepared.entry };
+        prepared.entry = { ...prepared.entry, ...match };
       }
       if (generation === firmwareView.loadGeneration) {
         firmwareView.prepared = prepared;
         if (manualTest) {
-          const version = firmwareTestIdentity(prepared.entry);
-          firmwareView.localTestImages.set(version, prepared);
-          const listing = firmwareDevelopmentEntries().find((entry) => firmwareTestIdentity(entry) === version);
-          if (listing) firmwareView.selectedId = listing.id;
-        }
+          firmwareView.localTestImages.set(prepared.sha256, prepared);
+          firmwareView.selectedId = prepared.entry.id;
+        } else firmwareView.selectedId = match.id;
       }
     } catch (error) { if (generation === firmwareView.loadGeneration) firmwareView.selectionError = error.message; }
     finally { if (generation === firmwareView.loadGeneration) firmwareView.loading = false; if (isFirmwarePage()) render(); }
@@ -314,7 +298,7 @@ function bindFirmwarePage() {
     const start = document.querySelector("#startFirmwareUpdate");
     const acknowledgment = isFactoryFirmware(reviewedImage.entry) ? null : document.querySelector("#firmwareRiskAcknowledgment");
     document.querySelector("#reviewFirmware")?.addEventListener("click", () => {
-      if (dialog.open) return;
+      if (dialog.open || firmwareUpgradePrerequisite(reviewedImage.entry)) return;
       if (acknowledgment) { acknowledgment.checked = false; start.disabled = true; }
       dialog.showModal();
     });

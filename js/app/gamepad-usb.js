@@ -1,9 +1,18 @@
 "use strict";
 
+function powerOnSafeModeUsbRestriction() {
+  if (!powerOnSafeModeAvailable()) return "";
+  const boot = state.hardware.powerOnSafeMode;
+  if (!boot) return "Reconnect the keyboard to read its startup state before changing Xbox visibility.";
+  if (boot.safe) return "Power-on Safe Mode hides Xbox for this power cycle. The saved preference is preserved.";
+  return "";
+}
+
 // USB visibility is independent of the mapping's output mode. A SET reply only
 // acknowledges a queued transition; success requires identity and state readback.
 async function changeGamepadUsbDevice(enabled) {
-  const connection = state.transport;
+  const connection = state.transport, restriction = powerOnSafeModeUsbRestriction();
+  if (restriction) throw new Error(restriction);
   if (typeof enabled !== "boolean" || !connection?.connected || state.usbSwitchBusy ||
       state.firmwareBusy || state.fnLightingBusy || state.writeInFlight)
     throw new Error("The keyboard is not ready to change its Xbox device state.");

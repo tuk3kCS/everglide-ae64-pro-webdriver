@@ -188,6 +188,7 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   const background = reader !== transport;
   const firmware = profileFirmwareIdentity(), performance = {}, keycodes = {}, native = { advanced: [], macros: [] }, custom = {};
   const advanced = new Map(), fnRevisions = [];
+  const initialOsBank = firmware.version === POWER_ON_SAFE_MODE_FIRMWARE ? await reader.getSystemMode() : null;
   const rows = [...new Set(keys.map((key) => position(key).row))];
   for (const layer of profileLayers) {
     const records = new Map();
@@ -245,6 +246,8 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   const sharedStrip = includeShared ? await reader.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1) : undefined;
   const name = (await reader.getConfigName(slot)) || "Profile " + (slot + 1);
   const systemMode = await reader.getSystemMode();
+  if (initialOsBank !== null && systemMode !== initialOsBank)
+    throw new Error("The keyboard OS layout changed while reading the profile. Try again once the layout is stable.");
   await assertProfileTransferTarget(transport, slot, reader);
   const data = { format: profileFileFormat, version: 2, device: { vendorId: "1CA6", productId: "300A" },
     firmware, name, systemMode, profile: { keycodes, performance, lighting }, native, custom, sharedMain, sharedStrip };
@@ -291,6 +294,12 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
   const profileCycle = destination.firmware.family === "custom" && PROFILE_CYCLE_FIRMWARE.has(destination.firmware.version);
   if (!profileCycle && profileLayers.some((layer) => Object.values(source.profile?.keycodes?.[layer] || {})
     .includes(PROFILE_CYCLE_KEYCODE))) skipped.push("Profile Cycle key assignments");
+  const powerOnSafeMode = destination.firmware.family === "custom" && destination.firmware.version === POWER_ON_SAFE_MODE_FIRMWARE;
+  if (powerOnSafeMode) {
+    const error = powerOnSafeModeKeymapError(source.profile.keycodes);
+    if (error) throw new Error(error);
+  } else if (profileLayers.some((layer) => Object.values(source.profile.keycodes[layer] || {})
+    .includes(POWER_ON_SAFE_MODE_KEYCODE))) skipped.push("Power-on Safe Mode key assignment");
   const native = source.firmware.family !== "unknown" && destination.firmware.family !== "unknown" &&
     source.firmware.baseVersion === destination.firmware.baseVersion ? source.native : {};
   if (native !== source.native && (source.native.advanced || source.native.macros)) skipped.push("advanced keys and macros");
@@ -305,7 +314,7 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
   const sharedMain = !swap && sameFamily && destination.sharedMain ? source.sharedMain : undefined;
   if (!swap && source.sharedMain && !sharedMain) skipped.push("shared Main RGB");
   if (swap && (skipped.length || !native.advanced || !native.macros)) throw new Error("This inactive profile cannot fully replace the current slot on this firmware. Use JSON Import to load supported settings.");
-  return { native, custom, skipped, profileCycle, sharedMain, sharedStrip: !swap && destination.sharedStrip ? source.sharedStrip : undefined };
+  return { native, custom, skipped, profileCycle, powerOnSafeMode, sharedMain, sharedStrip: !swap && destination.sharedStrip ? source.sharedStrip : undefined };
 }
 
 function profileStageLighting(target, incoming, defaultModes, dirtyBase, dirtyPalette, skipped) {
@@ -379,7 +388,8 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
     }
     for (const layer of profileLayers) {
       const code = next.keycodes[layer][id];
-      if (code === PROFILE_CYCLE_KEYCODE && !policy.profileCycle) continue;
+      if ((code === PROFILE_CYCLE_KEYCODE && !policy.profileCycle) ||
+          (code === POWER_ON_SAFE_MODE_KEYCODE && !policy.powerOnSafeMode)) continue;
       if (code !== previous.keycodes[layer][id] && (policy.native.macros || macroSlotFromKeycode(code) === null)) {
         profile.keycodes[layer][id] = code;
         state.dirty.mapping.add(layer + ":" + id);

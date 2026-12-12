@@ -254,10 +254,15 @@
         "0.15.0.0": "v0.15",
         "0.15.1.0": "v0.15.1",
         "0.16.0.0": "v0.16",
+        "0.16.1.0": "v0.16.1 Safe Mode",
         "0.17.0.0": "v0.17-endgame",
         "0.17.0.7": "v0.17 USB transport comparison",
         "0.17.0.8": "v0.17 Endgame Managed USB",
         "0.17.0.12": "v0.17 timing comparison",
+        "0.17.0.18": "v0.17 Power-on Safe Mode",
+        "0.17.0.50": "v0.17 Esc + Space Safe Mode",
+        "0.17.1.50": "v0.17 Esc + Space Safe Mode r1",
+        "0.17.2.56": "v0.17 Endgame Managed USB with Safe Mode",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

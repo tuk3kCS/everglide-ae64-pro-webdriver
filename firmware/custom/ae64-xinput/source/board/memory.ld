@@ -30,7 +30,8 @@ SECTIONS {
                .text.board_native_usb_consume .text.board_native_usb_push .text.board_native_usb_push_nkro
                .text.board_native_usb_publish_aux
                .text.board_native_usb_completion_capture
-               .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release))
+               .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release
+               .text.board_power_on_startup .text.board_dual_usb_*))
         *(.text .text.*)
     } > PATCH
     .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
@@ -50,6 +51,13 @@ stock_adc_helper_save = 0x80024BDE;
 stock_adc_helper_restore = 0x80024C1A;
 stock_adc_traversal_continue = 0x80027CCA;
 stock_adc_report_consumer = 0x8002C740;
+stock_native_usb_push = 0x80033962;
+stock_native_usb_read_completion = 0x8002FDE0;
+stock_native_usb_scheduler_finish = 0x80026554;
+stock_native_usb_history_boot_press_return = 0x8002C6B6;
+stock_native_usb_history_boot_release_return = 0x8002C6CA;
+stock_native_usb_history_nkro_press_return = 0x8002C6F4;
+stock_native_usb_history_nkro_release_return = 0x8002C70C;
 stock_link_reports = 0x8002C68C;
 stock_nkro_skip_rejected_cache = 0x8002654A;
 stock_math_u32_to_binary32 = 0x80024998;
@@ -93,6 +101,7 @@ stock_read = 0x8003033E;
 stock_vendor_reply = 0x8002E4D8;
 /* GPTMR channel 1 at 0xF000C000: clock/1000 reload, ISR increments 0x8D2F4. */
 stock_tick = 0x80033B92;
+stock_power_on_rgb = 0x80033B3A;
 stock_fn_render = 0x8003556A;
 stock_save8 = 0x80024BF4;
 stock_fn_load_continue = 0x8002BE62;

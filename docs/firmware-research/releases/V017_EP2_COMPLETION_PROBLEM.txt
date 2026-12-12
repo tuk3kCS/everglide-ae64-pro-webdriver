@@ -1,0 +1,66 @@
+AE64 Pro v0.17 managed USB completion failure
+Observed December 11, 2026
+
+Firmware
+--------
+DeviceInfo 0.17.2.56
+Image AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate
+SHA-256 497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1
+
+Physical observation
+--------------------
+The connected keyboard reported Normal startup — Managed USB active.
+The Web Driver read two consecutive live transport snapshots.
+
+Shared EP2 counter                     First read  Second read
+Submission attempts                           214          299
+Controller acceptances                        210          292
+Submission rejections                           4            7
+Successful controller completions               0            0
+Stale completions                             214          299
+Timeouts                                      213          298
+Flushes                                       213          298
+Recoveries                                    213          298
+Transfer errors                                 0            0
+Queue full                                      0            0
+
+Reconciliation was still pending on both reads. The firmware kept cycling
+through timeout, flush and retry without recording a successful completion.
+Controller acceptance is a submission milestone. It does not establish
+successful delivery of an individual HID report.
+
+The same keyboard also completed an Esc + Space boot on 0.17.2.56. In that
+test the Web Driver connected through the native Safe Mode transport and
+read the successful startup capture.
+
+What the counters can establish
+-------------------------------
+The managed implementation was executing on the normal boot. EP2 was
+submitting reports, the queue had room, and the watchdog was recovering
+transfers repeatedly. The telemetry shows repeated completion failures.
+It does not establish whether any of the submitted reports reached Windows.
+
+The firmware's stale-completion counter combines several conditions,
+including an absent descriptor owner, a descriptor identity mismatch, an
+ACTIVE token at completion capture, or a completion from an expired
+generation or recovery phase. The available snapshots do not distinguish
+these cases. The root cause is open.
+
+Diagnostic work
+---------------
+Capture the EP2 COMPLETE, STAT, PRIME and FLUSH bits plus the dTD token,
+descriptor identity, current dQH pointer, owner phase and generation at
+submission, interrupt entry and the first scheduler pass afterward. That
+trace can distinguish early IRQ/writeback ordering from a descriptor or
+lease mismatch. Physical verification should also correlate those events
+with delivered keyboard reports. Existing offline models passed their
+completion and recovery scenarios.
+
+Recovery and trial order
+------------------------
+Use v0.14.7-Tung-beo as the listed release or v0.16.1 Safe Mode as the
+native USB test and rollback image. The local Web Driver requires the same
+keyboard to report a confirmed Esc + Space boot on v0.16.1 before it sends
+any v0.17 update command. v0.17 remains a development build with the known
+EP2 issue. The included builds use the Hall reference bands measured on
+the tested keyboard. Qualification is checked separately on each device.

@@ -265,11 +265,20 @@ async function applyChanges({ automatic = false } = {}) {
   let profileWriteLease = null;
   try {
     const transport = state.transport, profileIndex = Number(state.profile.profileIndex), transfer = state.profileTransfer;
-    const mappingTokens = [...state.dirty.mapping];
-    if (mappingTokens.some((token) => {
+    const mappingCode = (token) => {
       const [layer, id] = token.split(":").map(Number);
-      return !keymapCodeSupported(state.profile.keycodes[layer][id]);
-    })) throw new Error("Profile Cycle requires compatible AE64 Pro firmware. Remove the staged Profile Cycle assignments to continue.");
+      return state.profile.keycodes[layer][id];
+    };
+    const mappingTokens = [...state.dirty.mapping];
+    const unsupported = mappingTokens.find((token) => !keymapCodeSupported(mappingCode(token)));
+    if (unsupported) throw new Error(`${keycodeLabel(mappingCode(unsupported))} requires compatible AE64 Pro firmware. Remove the staged assignment to continue.`);
+    const isSafeModeMapping = (token) => Number(mappingCode(token)) === POWER_ON_SAFE_MODE_KEYCODE ||
+      state.hardware.keycodes.get(token) === POWER_ON_SAFE_MODE_KEYCODE;
+    const safeModeMappingChanged = powerOnSafeModeAvailable() && mappingTokens.some(isSafeModeMapping);
+    const assertSafeModeOsBank = async () => {
+      if (Number(await transport.getSystemMode()) !== Number(state.profile.settings.systemMode))
+        throw new Error("The keyboard OS layout changed. Reconnect before applying the Power-on Safe Mode assignment.");
+    };
     if (transfer && (transfer.transport !== transport || transfer.slot !== profileIndex))
       throw new Error("The imported settings belong to a different keyboard session or onboard slot. Revert and import them again.");
     if (transfer && typeof pendingGamepad !== "undefined" && pendingGamepad && !canApplyGamepadChange())
@@ -291,6 +300,7 @@ async function applyChanges({ automatic = false } = {}) {
       };
       maintainProfileWriteLease(profileWriteLease);
     }
+    if (safeModeMappingChanged) await prepareSafeModeKeymapWrites(mappingTokens, mappingCode, assertSafeModeOsBank);
     if (transfer) await applyProfileNativeRecords(transport, profileIndex, transfer);
     const performanceIds = [...state.dirty.performance],
       performanceNormalizations = [];
@@ -348,6 +358,7 @@ async function applyChanges({ automatic = false } = {}) {
       document.querySelector("#progressDetail").textContent =
         `Key mapping ${index + 1} of ${mappingTokens.length}: ${key.n}`;
       if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
+      if (safeModeMappingChanged && isSafeModeMapping(mappingTokens[index])) await assertSafeModeOsBank();
       await state.transport.setKeyCode(position(key), expected, layer);
       const verified = await state.transport.getKeyCode(position(key), layer);
       if (verified.keycode !== expected)
@@ -356,6 +367,7 @@ async function applyChanges({ automatic = false } = {}) {
     }
     if (mappingTokens.length) {
       if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
+      if (safeModeMappingChanged) await assertSafeModeOsBank();
       await state.transport.saveParameters(SAVE_GROUP.LAYOUT);
     }
     const advancedRemovalKeys = [...state.dirty.advancedRemovals]
@@ -628,6 +640,7 @@ async function applyChanges({ automatic = false } = {}) {
       if (normalize(await transport[read]()) !== value)
         throw new Error(`${field} did not match the keyboard's read-back.`);
     }
+    if (settingsToWrite.includes("systemMode") && powerOnSafeModeAvailable()) await readSelectedOsKeymap();
     // The controller restarts its HID interface immediately after this write.
     // Keep it last, then close our old session instead of issuing any stale
     // commands while the keyboard re-enumerates.
@@ -923,6 +936,11 @@ async function importProfile(file) {
     const imported = data.profile || data;
     if (!imported.performance || !imported.keycodes || !imported.lighting)
       throw new Error("Not an AE64 Control profile.");
+    const safeModeError = powerOnSafeModeKeymapError(imported.keycodes);
+    if (safeModeError) throw new Error(safeModeError);
+    if (!keymapCodeSupported(POWER_ON_SAFE_MODE_KEYCODE) && Object.values(imported.keycodes).some((mappings) =>
+      Object.values(mappings).some((code) => Number(code) === POWER_ON_SAFE_MODE_KEYCODE)))
+      throw new Error("Power-on Safe Mode requires compatible AE64 Pro firmware.");
     const base = defaultProfile();
     state.profile = {
       ...base,

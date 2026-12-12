@@ -138,6 +138,8 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       : await AE64HidTransport.request({ allowBootloader: true });
     if (targetDevice) await state.transport.open();
     const connectionInfo = await state.transport.getDeviceInfo();
+    state.hardware.powerOnSafeMode = null;
+    state.hardware.powerOnSafeModeCapture = null;
     if (connectionInfo.boardId !== window.AE64Firmware.BOARD || ![0, 255].includes(connectionInfo.runMode))
       throw new Error("This device is not a supported AE64 Pro application or recovery keyboard.");
     if (connectionInfo.runMode === 255) {
@@ -146,6 +148,15 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     await optional("open-web-driver handshake", () =>
       state.transport.openWebDriver(),
     );
+    if (powerOnSafeModeAvailable(connectionInfo)) {
+      const transport = state.transport;
+      const boot = await optional("Power-on Safe Mode", () => window.AE64GamepadProtocol.readPowerOnSafeMode(transport));
+      const capture = boot && await optional("Safe Mode acquisition", () => window.AE64GamepadProtocol.readSafeModeCapture(transport));
+      if (transport === state.transport) {
+        state.hardware.powerOnSafeMode = boot;
+        state.hardware.powerOnSafeModeCapture = capture;
+      }
+    }
     const [
       protocol,
       info,

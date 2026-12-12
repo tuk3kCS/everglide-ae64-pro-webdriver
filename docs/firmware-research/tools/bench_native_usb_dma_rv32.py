@@ -60,6 +60,13 @@ def descriptor_words(length, source):
     )
 
 
+def select_managed_mode(machine, symbols):
+    """Model the post-probe selector for tests that start inside the USB task."""
+    selector = symbols.get("board_power_on_safe_usb_selected")
+    if selector:
+        machine.cpu.mem_write(selector["address"], bytes((2,)))
+
+
 class Replay:
     def __init__(self, payload):
         self.cpu = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
@@ -263,6 +270,7 @@ def jal_target(payload, address):
 
 def check_linked_completion(payload, symbols, retain_current):
     machine = InterruptedReplay(payload, symbols["stock_tick"]["address"], retain_current)
+    select_managed_mode(machine, symbols)
     machine.words(USB0 + 0x140, 1)
     machine.words(USB0 + 0x158, DESC)
     machine.words(USB0 + 0x184, 1)
@@ -281,7 +289,8 @@ def check_linked_completion(payload, symbols, retain_current):
     machine.words(CALLBACK_TABLE + 0x280 + 36, CALLBACK)
 
     machine.cpu.reg_write(reg.UC_RISCV_REG_MSTATUS, 8)
-    machine.run(symbols["board_native_usb_consume"]["address"])
+    consume = symbols.get("board_dual_usb_consume", symbols["board_native_usb_consume"])
+    machine.run(consume["address"])
     assert machine.irq_count == 1
     assert machine.read(0x8D224) == (0x08100102,)
     assert machine.cpu.mem_read(machine.bounce, 8) == first
@@ -300,10 +309,11 @@ def check_linked_completion(payload, symbols, retain_current):
 
 
 def check_linked_preemption(payload, symbols):
-    consume = symbols["board_native_usb_consume"]["address"]
+    consume = symbols.get("board_dual_usb_consume", symbols["board_native_usb_consume"])["address"]
     assert jal_target(payload, 0x80026E58) == consume
     assert jal_target(payload, 0x8002CAC6) == consume
-    assert jal_target(payload, 0x8003048E) == symbols["board_native_usb_completion_capture"]["address"]
+    complete = symbols.get("board_dual_usb_capture_completion", symbols["board_native_usb_completion_capture"])
+    assert jal_target(payload, 0x8003048E) == complete["address"]
     for retain_current in (True, False):
         check_linked_completion(payload, symbols, retain_current)
     print("linked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME")

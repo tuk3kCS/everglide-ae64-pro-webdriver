@@ -51,6 +51,7 @@ function fixture(options = {}) {
       const transport = wrap(d); inspected.push(transport);
       return { transport, info: info(d) };
     },
+    powerOnSafeModeAvailable: () => false,
     connected: () => Boolean(state.transport?.connected), localStorage: { getItem: () => null }, esc: String,
   };
   c.window = c; vm.createContext(c);

@@ -11,6 +11,7 @@ function diagnosticsPage() {
       ${diagnosticsDevicePanel(live, info, protocol)}
     </div>
     <div class="diagnostics-tools">
+      ${live && powerOnSafeModeAvailable(info) ? powerOnSafeModePanel() : ""}
       ${runtimeDiagnosticsPanel(live, supportsRuntime)}
       ${PROFILE_CYCLE_FIRMWARE.has(info.customFirmware) ? adcPipelinePanel() : ""}
       ${endgameDiagnosticPanel(info.customFirmware)}
@@ -18,6 +19,64 @@ function diagnosticsPage() {
     </div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
   </div>`;
+}
+
+function powerOnSafeModeSummary(boot, managed = false) {
+  if (!boot) return "Power-on Safe Mode status unavailable";
+  if (boot.reason === "indeterminate") return "Power-on detection indeterminate";
+  if (boot.safe) return "Safe USB Mode — Native transport active";
+  return managed ? "Normal startup — Managed USB active" : "Normal startup — Native transport active";
+}
+function powerOnSafeModePanel() {
+  const boot = state.hardware.powerOnSafeMode, capture = state.hardware.powerOnSafeModeCapture;
+  const fixedPair = POWER_ON_FIXED_PAIR_FIRMWARE.has(state.hardware.info?.customFirmware);
+  const managed = state.hardware.info?.customFirmware === POWER_ON_MANAGED_USB_FIRMWARE;
+  const reason = {
+    "assigned-key": "Assigned recovery key detected at power-on.",
+    "esc-space": "Esc + Space detected at power-on.",
+    indeterminate: fixedPair
+      ? `The startup readings did not qualify the chord. The keyboard is using ${managed ? "managed USB" : "its normal USB configuration"}.`
+      : "The detector could not verify the startup key state. This qualification build uses native USB. Thresholds need startup captures with the key released, partially pressed, and fully pressed.",
+    normal: "No recovery trigger was detected. The keyboard is using its normal USB configuration.",
+  }[boot?.reason] || "Reconnect the keyboard to read its startup status.";
+  const location = [
+    boot?.profile == null ? "" : `Profile ${boot.profile + 1}`,
+    boot?.bank == null ? "" : ["Windows", "macOS"][boot.bank],
+    boot?.ordinal == null ? "" : `Physical key ${boot.ordinal}`,
+  ].filter(Boolean).join(" · ");
+  const captureFacts = capture ? [
+    ["Fresh acquisition cycles", capture.cycles],
+    ["ADC acquisition configuration", capture.adcConfigurationValid ? "Valid" : "Unverified"],
+    ["Esc + Space samples", capture.fixedComplete ? "Complete" : "Incomplete"],
+    ...(fixedPair ? [] : [["Assigned key samples", capture.records[2]?.slot == null ? "No key at startup" : capture.assignedComplete ? "Complete" : "Incomplete"]]),
+    ["ADC acquisition", capture.adcFault ? "Fault" : capture.timeout ? "Timed out" : capture.complete ? "Complete" : "Incomplete"],
+    ...capture.records.slice(0, fixedPair ? 2 : 3).map(({ key, slot, min, max }, index) => {
+      const complete = index === 2 ? capture.assignedComplete : capture.fixedComplete;
+      return [key, min === null ? "Range unavailable" : `${min}–${max} raw (slot ${slot}${complete ? "" : ", partial"})`];
+    }),
+  ] : [];
+  return `<section class="panel" aria-labelledby="powerOnSafeModeTitle">
+    <div class="panel-head"><div>
+      <h2 id="powerOnSafeModeTitle">${powerOnSafeModeSummary(boot, managed)}</h2>
+      <p>${reason}</p>
+    </div></div>
+    ${location ? `<p>${location}</p>` : ""}
+    ${fixedPair && !boot?.safe ? "<p>To request Safe Mode, hold Esc and Space fully down while reconnecting USB.</p>" : ""}
+    ${boot?.safe ? "<p>Xbox is hidden for this power cycle. To return to normal, disconnect and reconnect USB without holding a recovery key. Use Firmware to install a known-good image if needed.</p>" : ""}
+    ${capture ? `<dl class="diagnostics-facts">${captureFacts.map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+      <div class="apply-row diagnostics-actions"><button class="button ghost" id="exportSafeModeCapture" type="button">Export startup capture</button></div>`
+      : "<p>Startup acquisition snapshot unavailable.</p>"}
+  </section>`;
+}
+
+function exportSafeModeCapture() {
+  const status = state.hardware.powerOnSafeMode, acquisition = state.hardware.powerOnSafeModeCapture;
+  if (!connected() || !powerOnSafeModeAvailable() || !status || !acquisition) return;
+  downloadJson("ae64-power-on-safe-mode.json", {
+    format: "ae64-power-on-safe-mode", version: 1, exportedAt: new Date().toISOString(),
+    firmware: state.hardware.info.customFirmware, status, acquisition,
+  });
 }
 
 function adcPipelinePanel() {
@@ -62,8 +121,13 @@ async function readAdcPipeline() {
   finally { button.disabled = false; }
 }
 
+function endgameSnapshotAvailable(version) {
+  if (version === POWER_ON_MANAGED_USB_FIRMWARE) return state.hardware.powerOnSafeMode?.safe === false;
+  return ["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version);
+}
+
 function endgameDiagnosticPanel(version) {
-  if (!["0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version)) return "";
+  if (version !== "0.17.0.0" && !endgameSnapshotAvailable(version)) return "";
   const heading = version === "0.17.0.12" ? "Machine timer" : "Keyboard transport";
   return `<section class="panel" aria-labelledby="endgameDiagnosticTitle">
     <div class="panel-head"><h2 id="endgameDiagnosticTitle">${heading}</h2></div>
@@ -79,7 +143,7 @@ async function readEndgameDiagnostic() {
   const status = document.querySelector("#endgameDiagnosticStatus");
   if (!button || button.disabled || !connected() || toolOperationBusy()) return;
   const version = state.hardware.info?.customFirmware, transport = state.transport;
-  if (!["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version)) return;
+  if (!endgameSnapshotAvailable(version)) return;
   const guard = () => {
     if (transport !== state.transport || !connected() || state.page !== "diagnostics" || toolOperationBusy())
       throw new Error("The keyboard or diagnostics view changed.");
@@ -191,4 +255,25 @@ function diagnosticsReferencePanel(features) {
       <pre class="raw-output" tabindex="0" data-keyboard-input="allow" aria-label="Layout metadata and recent log">${esc(JSON.stringify(logData, null, 2))}</pre>
     </details>
   </section>`;
+}
+
+async function readStorageStatus() {
+  const connection = state.transport, status = document.querySelector("#storageStatus");
+  const button = document.querySelector("#readStorageStatus");
+  if (state.page !== "diagnostics" || !status || !button || button.disabled || !connection?.connected ||
+      !state.hardware.info?.customFirmware || toolOperationBusy()) return;
+  button.disabled = true;
+  status.hidden = false;
+  status.textContent = "Reading transactional storage status…";
+  const isCurrent = () => state.page === "diagnostics" && state.transport === connection && document.querySelector("#storageStatus") === status;
+  try {
+    const result = await window.AE64GamepadProtocol.readStorageStatus(connection);
+    if (isCurrent()) status.textContent = result
+      ? "Transactional storage is disabled. This keyboard uses its existing profile storage."
+      : "This firmware does not report transactional storage status.";
+  } catch (error) {
+    if (isCurrent()) status.textContent = `Storage status unavailable. ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
 }

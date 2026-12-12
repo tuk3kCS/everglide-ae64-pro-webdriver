@@ -6,7 +6,8 @@ const reloadedRemapIsProfile = ({ code }) => code >= PROFILE_CYCLE_KEYCODE && co
 const reloadedRemapGroups = [
   { id: "basic", label: "Basic Characters", keys: KEYCODE_GROUPS.keyboard.filter((key) => !reloadedRemapIsExtended(key)) },
   { id: "extended", label: "Extended Characters", keys: KEYCODE_GROUPS.keyboard.filter(reloadedRemapIsExtended) },
-  { id: "functions", label: "Functions", keys: [...KEYCODE_GROUPS.firmware.filter((key) => !reloadedRemapIsProfile(key)), ...KEYCODE_GROUPS.lighting] },
+  { id: "functions", label: "Functions", keys: [...KEYCODE_GROUPS.firmware.filter((key) => key.code !== POWER_ON_SAFE_MODE_KEYCODE && !reloadedRemapIsProfile(key)), ...KEYCODE_GROUPS.lighting] },
+  { id: "firmware", label: "Firmware", keys: KEYCODE_GROUPS.firmware.filter(({ code }) => code === POWER_ON_SAFE_MODE_KEYCODE) },
   { id: "profiles", label: "Profiles", keys: KEYCODE_GROUPS.firmware.filter(reloadedRemapIsProfile) },
   { id: "media", label: "Media and Audio Control", keys: KEYCODE_GROUPS.media },
   { id: "mouse", label: "Mouse", keys: KEYCODE_GROUPS.mouse },
@@ -54,13 +55,14 @@ function paintReloadedRemapCatalog(intro, board) {
       ${reloadedRemapGroups.map(({ id, label, keys: bindings }) => `
         <section class="reloaded-remap-group" data-catalog-group="${id}">
           <h3><button type="button" data-keyboard-input="allow" data-expand-catalog aria-expanded="false" aria-controls="reloaded-catalog-${id}">
-            <span class="reloaded-category-icon">${reloadedRemapIcon(id)}</span>${label}<span class="reloaded-catalog-chevron" aria-hidden="true"></span>
+            <span class="reloaded-category-icon">${reloadedRemapIcon(id === "firmware" ? "functions" : id)}</span>${label}<span class="reloaded-catalog-chevron" aria-hidden="true"></span>
           </button></h3>
           <div id="reloaded-catalog-${id}" class="reloaded-group-body"><div>
             <div class="reloaded-keycodes">${bindings.filter(({ code }) => keymapCodeSupported(code)).map(({ code, label: name }) => {
               const icon = reloadedRemapIcon(reloadedRemapGlyphs.get(code));
               return `<button type="button" draggable="true" data-keyboard-input="allow" data-catalog-code="${code}" aria-label="${esc(name)}" title="${esc(name)}">${icon || esc(name)}</button>`;
             }).join("")}</div>
+            ${id === "firmware" ? `<p class="capture-note"><span>${powerOnSafeModeAssignmentHelp}</span></p>` : ""}
           </div></div>
         </section>`).join("")}
       <p class="reloaded-catalog-empty" role="status" hidden>No matching keys.</p>

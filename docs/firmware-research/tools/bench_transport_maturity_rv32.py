@@ -20,6 +20,7 @@ from bench_native_usb_dma_rv32 import (
     descriptor_addresses,
     endpoint_mask,
     reg,
+    select_managed_mode,
 )
 from bench_v017_usb_transport import FLUSH, RING_CONTROL, RING_SLOTS, Transport
 
@@ -55,8 +56,9 @@ class OverlayReplay(Transport):
         super().on_write(cpu, access, address, size, value, data)
 
 
-def fresh(payload, replay=Transport):
+def fresh(payload, symbols, replay=Transport):
     fixture = replay(payload, True)
+    select_managed_mode(fixture, symbols)
     fixture.words(PORTSC, 1)
     return fixture
 
@@ -69,7 +71,7 @@ def push(fixture, symbols, ring, report):
 
 
 def not_attached(payload, symbols, hardened):
-    fixture = fresh(payload)
+    fixture = fresh(payload, symbols)
     fixture.seed(MOUSE_RING, FIRST_MOUSE)
     fixture.words(PORTSC, 0)
     fixture.execute(symbols["event"], 4)
@@ -103,7 +105,7 @@ def not_attached(payload, symbols, hardened):
 
 
 def suspend_late_relative(payload, symbols, hardened):
-    fixture = fresh(payload)
+    fixture = fresh(payload, symbols)
     fixture.seed(MOUSE_RING, FIRST_MOUSE, NEXT_MOUSE)
     fixture.result = "prime_stall"
     fixture.execute(symbols["consume"])
@@ -128,7 +130,7 @@ def suspend_late_relative(payload, symbols, hardened):
 
 
 def overlay_after_abort(payload, symbols, hardened):
-    fixture = fresh(payload, OverlayReplay)
+    fixture = fresh(payload, symbols, OverlayReplay)
     fixture.seed(MOUSE_RING, FIRST_MOUSE, NEXT_MOUSE)
     fixture.execute(symbols["consume"])
     head, _ = descriptor_addresses(SHARED_EP)
@@ -151,7 +153,7 @@ def overlay_after_abort(payload, symbols, hardened):
 def saturated_releases(payload, symbols, hardened):
     results = {}
     for ring, name, held, rejected_release, repair in AUXILIARY_CASES:
-        fixture = fresh(payload)
+        fixture = fresh(payload, symbols)
         admitted = RING_SLOTS[ring] - 1
         for _ in range(admitted):
             assert push(fixture, symbols, ring, held)
@@ -170,7 +172,7 @@ def saturated_releases(payload, symbols, hardened):
 
 
 def continuous_nkro(payload, symbols, hardened):
-    fixture = fresh(payload)
+    fixture = fresh(payload, symbols)
     for ring, _, held, _, _ in AUXILIARY_CASES:
         assert push(fixture, symbols, ring, held)
     for _ in range(24):
@@ -189,7 +191,7 @@ def continuous_nkro(payload, symbols, hardened):
 
 def sticky_status_after_flush(payload, symbols, hardened):
     """Observe a flush that clears its command bit before clearing STAT."""
-    fixture = fresh(payload)
+    fixture = fresh(payload, symbols)
     fixture.seed(MOUSE_RING, FIRST_MOUSE, NEXT_MOUSE)
     fixture.execute(symbols["consume"])
     original_head, original_td = descriptor_addresses(SHARED_EP)
@@ -219,9 +221,12 @@ def scheduler_aux_producer_overlap(payload, symbols, hardened):
     outcomes = {}
     flags = 0x8081C
     stages = (0x80836, 0x80839, 0x8083C)
-    returns = (0x8002656E, 0x8002658C, 0x800265A8)
+    # In the dual image the managed wrapper resumes at the common scheduler
+    # epilogue. Its first caller instruction replaces each old aux tail.
+    returns = ((0x80026554,) * 3 if "board_power_on_safe_usb_selected" in symbols else
+               (0x8002656E, 0x8002658C, 0x800265A8))
     for (ring, name, press, release, _), stage, boundary in zip(AUXILIARY_CASES, stages, returns):
-        fixture = fresh(payload)
+        fixture = fresh(payload, symbols)
         mask = 1 << ring
         fixture.cpu.mem_write(stage, press)
         fixture.cpu.mem_write(flags, bytes([mask]))
@@ -263,6 +268,9 @@ def run(directory, hardened):
         ("event", "board_native_usb_bus_event"),
         ("push", "board_native_usb_push"),
     )}
+    if selector := manifest["symbols"].get("board_power_on_safe_usb_selected"):
+        symbols["board_power_on_safe_usb_selected"] = selector
+        symbols["consume"] = manifest["symbols"]["board_dual_usb_consume"]["address"]
     if "board_native_usb_keyboard_sync_pending" in manifest["symbols"]:
         symbols.update({name: manifest["symbols"][symbol]["address"] for name, symbol in (
             ("new_session_sync", "board_native_usb_keyboard_sync_pending"),

@@ -23,15 +23,15 @@ const browser = {
   crypto: { randomUUID: () => "profile-" + ++nextId },
   document: { querySelector: () => null },
   addEventListener() {},
-  render() {},
+  render() {}, closeDialog() {},
   showToast(message) { notices.push(message); },
 };
 browser.window = browser;
 vm.createContext(browser);
 function run(source) { return vm.runInContext(source, browser); }
 for (const file of [
-  "protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/app/foundation.js",
-  "js/app/macro.js", "js/app/fn-lighting.js", "js/app/profile-files.js", "v2/inactive-profiles.js",
+  "protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/app/foundation.js", "js/app/firmware-capabilities.js",
+  "js/app/macro.js", "js/app/fn-lighting.js", "js/app/mapping.js", "js/app/profile-files.js", "v2/inactive-profiles.js", "v2/remap-catalog.js",
 ]) run(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
 
 (async () => {
@@ -82,6 +82,46 @@ for (const file of [
   assert.equal(run("profileImportPolicy(cycleProfile, cycleProfile).profileCycle"), true);
   assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.0" } }).profileCycle'), true);
   assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.132" } }).profileCycle'), false);
+
+  run(`
+    const recoveryBundle = parseProfileBundle({ ...bundleData,
+      firmware: { ...bundleData.firmware, version: "0.17.0.18" }, systemMode: 1,
+      profile: { ...custom.profile, keycodes: { ...custom.profile.keycodes,
+        0: { ...custom.profile.keycodes[0], 63: POWER_ON_SAFE_MODE_KEYCODE } } } });
+  `);
+  assert.equal(run("recoveryBundle.profile.keycodes[0][63]"), 0xf20b);
+  assert.equal(run("profileImportPolicy(recoveryBundle, recoveryBundle).powerOnSafeMode"), true);
+  assert.equal(run("profileImportPolicy(recoveryBundle, cycleProfile).powerOnSafeMode"), false);
+  assert.ok(run("profileImportPolicy(recoveryBundle, factory).skipped.includes('Power-on Safe Mode key assignment')"));
+  assert.throws(() => run("profileImportPolicy(recoveryBundle, { ...recoveryBundle, systemMode: 0 }, { swap: true })"), /Windows or macOS/);
+  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 1: { 0: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), /physical key on Main/);
+  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 0: { 0: POWER_ON_SAFE_MODE_KEYCODE, 63: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), /one key per profile and OS layout/);
+  assert.equal(run("keys.every(({ id }) => powerOnSafeModeKeymapError({ 0: { [id]: POWER_ON_SAFE_MODE_KEYCODE } }) === '')"), true);
+  assert.match(run("powerOnSafeModeKeymapError({ 0: { 64: POWER_ON_SAFE_MODE_KEYCODE } })"), /physical key on Main/);
+  assert.equal(run("reloadedRemapGroups.find(({ id }) => id === 'firmware').keys[0].code"), 0xf20b);
+  run(`
+    state.transport = { connected: true };
+    state.hardware.info = { customFirmware: "0.17.0.8" };
+  `);
+  assert.equal(run("mappingPickerEntries('firmware', 'safe mode').length"), 0);
+  run(`
+    state.hardware.info.customFirmware = "0.17.0.18";
+    state.profile.layer = 2;
+    state.selectedKeys = new Set([3]);
+    applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);
+  `);
+  assert.match(notices.at(-1), /physical key on Main/);
+  assert.equal(run("mappingPickerEntries('firmware', 'safe mode')[0].code"), 0xf20b);
+  run(`state.profile.layer = 0; state.selectedKeys = new Set([3, 4]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
+  assert.match(notices.at(-1), /one key per profile and OS layout/);
+  assert.equal(run("state.dirty.mapping.size"), 0);
+  run(`state.selectedKeys = new Set([3]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
+  assert.equal(run("state.profile.keycodes[0][3]"), 0xf20b);
+  run(`state.selectedKeys = new Set([4]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
+  assert.match(notices.at(-1), /Clear the existing assignment/);
+  assert.equal(run("state.dirty.mapping.size"), 1);
+  run(`state.profile = defaultProfile(); state.dirty.mapping.clear();`);
+
 
   run(`
     state.transport = { connected: true };

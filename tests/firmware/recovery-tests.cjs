@@ -3,8 +3,8 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../..");
 class Device {
-  constructor({ mode = 255, bootCollection = true, board = 0x0030000a } = {}) {
-    this.vendorId = 0x1ca6;this.productId = 0x300a;this.board = board;this.mode = mode;this.opened = false;this.sent = [];
+  constructor({ mode = 255, bootCollection = true, board = 0x0030000a, safeMode = false } = {}) {
+    this.vendorId = 0x1ca6;this.productId = 0x300a;this.board = board;this.mode = mode;this.safeMode = safeMode;this.opened = false;this.sent = [];
     this.collections = [{ usagePage: bootCollection ? 0xff80 : 0xffb0, usage: 1 }];this.listeners = new Set();
   }
   async open() { this.opened = true; }
@@ -17,6 +17,16 @@ class Device {
     if (this.mode === 255) assert.deepEqual(Array.from(bytes.slice(0, 2)), [1, 2], "Recovery only reads identity, never app settings or handshake.");
     const response = new Uint8Array(64);response.set(bytes.slice(0, 2));
     if (bytes[0] === 1 && bytes[1] === 2) { new DataView(response.buffer).setUint32(4, this.board, false);response.set([0, 1, 0, 0], 8);response[16] = this.mode;response[17] = 47; }
+    if (this.safeMode && bytes[0] === 1 && bytes[1] === 2)
+      response.set([0x41, 0x45, 0x36, 0x34, 1, 0, 17, 0, 18], 48);
+    if (bytes[0] === 0x10 && (bytes[1] === 0x3b || bytes[1] === 0x3c)) {
+      assert.equal(this.safeMode, true, "The startup capture is attempted on the exact Safe Mode build.");
+      assert.equal(bytes[8], 0); assert.equal(bytes[9], 0);
+      const payload = bytes[1] === 0x3b ? [1, 0, 3, 0, 0, 0, 0, 0] : [1, 0, 0, 0, ...Array(24).fill(255)];
+      response.set(bytes.slice(0, 8));
+      response[9] = payload.length;
+      response.set(payload, 10);
+    }
     queueMicrotask(() => this.listeners.forEach((fn) => fn({ data: new DataView(response.buffer) })));
   }
 }
@@ -44,13 +54,14 @@ function fixture() {
     window: null, stopPolling: no, stopTravelPolling: no, stopLightingPolling: no, resetCalibrationSession: no, resetFnLightingCapability: no,
     render: () => { renders++; }, renderStatus: no, log: (...args) => logs.push(args), dirtyCount: () => 0, esc: String,
     connected: () => Boolean(state.transport?.connected && !state.bootloaderConnected),
+    powerOnSafeModeAvailable: (info) => info?.customFirmware === "0.17.0.18",
     requestApplyChanges: no, revertChanges: no, setAutoApply: no, switchProfile: no, openProfileRename: no, closeDialog: no, applyChanges: no,
     setLanguage: no, setTheme: no, importProfile: no, stopCalibration: no, renameProfile: no, keyboardHtml: () => "",
     loadLanguages: () => new Promise(no), loadSwitchCatalog: () => Promise.resolve(),
     scrollTo: no, addEventListener: no,
   };
   c.window = c;vm.createContext(c);
-  for (const file of ["protocol.js", "js/firmware/flasher.js", "js/firmware/reconnect.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/device.js", "app.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), c);
+  for (const file of ["protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/firmware/flasher.js", "js/firmware/reconnect.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/device.js", "app.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), c);
   return { c, state, node, logs, run: (code) => vm.runInContext(code, c), choose: (d) => { selected = d; }, authorize: (d) => { authorized = d; }, requests,
     event: (type, device) => hidListeners.get(type)({ device }), dispose: () => pendingTimers.forEach(clearTimeout), renders: () => renders, showcase: () => showcase };
 }
@@ -112,6 +123,18 @@ async function main() {
     assert.equal(f.run("localStorage.getItem(FIRMWARE_SHOWCASE_RELEASE_KEY)"), "release-a");
     assert.equal(await f.run("connectKeyboard()"), true);
     assert.equal(f.showcase(), showcase, "Another successful connection does not reopen the showcase.");
+    assert.equal(f.state.hardware.powerOnSafeMode, null);
+    const qualification = new Device({ mode: 0, bootCollection: false, safeMode: true });
+    f.choose(qualification);
+    assert.equal(await f.run("connectKeyboard(null, { choose: true })"), true);
+    assert.equal(f.state.hardware.powerOnSafeMode.reason, "indeterminate");
+    assert.equal(f.state.hardware.powerOnSafeModeCapture.cycles, 0);
+    assert.equal(qualification.sent.filter((bytes) => bytes[0] === 0x10 && bytes[1] === 0x3b).length, 1);
+    assert.equal(qualification.sent.filter((bytes) => bytes[0] === 0x10 && bytes[1] === 0x3c).length, 1);
+    f.choose(app);
+    assert.equal(await f.run("connectKeyboard(null, { choose: true })"), true);
+    assert.equal(f.state.hardware.powerOnSafeMode, null, "A later connection clears the previous boot status.");
+    assert.equal(f.state.hardware.powerOnSafeModeCapture, null);
     showcase.returnValue = "close";
     showcase.listeners.close();
     assert.equal(f.run("firmwareShowcaseSeen=false; maybeShowFirmwareShowcase()"), false, "The same release stays dismissed after reload.");

@@ -51,7 +51,7 @@ function bindGamepadPage() {
   if (typeof offerSavedGamepadDraft === "function") offerSavedGamepadDraft();
   document.querySelector("[data-gamepad-hardware]")?.addEventListener("click", () => document.querySelector("#gamepadHardware")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   document.querySelector("#openHardwareFirmware")?.addEventListener("click", () => {
-    firmwareView.selectedId = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.12.bin";
+    firmwareView.selectedId = firmwareView.catalog?.firmwares[0]?.id || "AE64-Pro-v0.14.7-Tung-beo.bin";
     firmwareView.loadGeneration++; firmwareView.loading = false; firmwareView.prepared = null; firmwareView.selectionError = "";
     state.page = "firmware"; render();
   });
@@ -68,6 +68,7 @@ function bindGamepadPage() {
     getKeyTravel: gamepadSwitchTravel,
     onRead: rememberGamepadProfile, onApplied: rememberGamepadProfile,
     onUsbDeviceChange: changeGamepadUsbDevice,
+    usbSwitchRestriction: powerOnSafeModeUsbRestriction,
     onCapabilities: updateHardwareSolutionInfo,
     readKeyTravel: async (key, transport) => gamepadSwitchTravel(key, await transport.getPerformance(position(gamepadPhysicalKey(key)))),
     getUploadOptions: () => ({ resolvePosition: (key) => position(gamepadPhysicalKey(key)), profileIndex: Number(state.profile.profileIndex) }),

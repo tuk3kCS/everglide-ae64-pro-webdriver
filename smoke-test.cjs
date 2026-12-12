@@ -17,6 +17,7 @@ const APP_FILES = [
   "js/firmware/reconnect.js",
   "js/lighting/fn-rgb.js",
   "js/app/foundation.js",
+  "js/app/firmware-capabilities.js",
   "js/app/i18n.js",
   "js/app/switches.js",
   "js/app/theme.js",
@@ -741,8 +742,9 @@ async function main() {
   for (const unsupportedKeyboardCode of [102, 103, 120, 121, 122, 123, 124, 125, 126, 133, 134, 160, 161])
     if (settingsEnums.keyboardCodes.includes(unsupportedKeyboardCode)) throw new Error(`Non-Windows, non-standard keyboard mapping remains selectable: ${unsupportedKeyboardCode}.`);
   const legacyCatalog = { ...settingsEnums.vendorCatalog,
-    firmware: settingsEnums.vendorCatalog.firmware.filter((code) => code !== 0xf204) };
-  equal(settingsEnums.vendorCatalog.firmware.filter((code) => code === 0xf204), [0xf204], "Profile Cycle must have one custom catalog entry.");
+    firmware: settingsEnums.vendorCatalog.firmware.filter((code) => ![0xf204, 0xf20b].includes(code)) };
+  equal(settingsEnums.vendorCatalog.firmware.filter((code) => [0xf204, 0xf20b].includes(code)), [0xf204, 0xf20b],
+    "Profile Cycle and Power-on Safe Mode must each have one custom catalog entry.");
   equal(legacyCatalog, {
     system: [0x1152, 0x1329, 0x1807, 0x1808, 0x1815],
     media: [0x206f, 0x2070, 0x20b5, 0x20b6, 0x20b7, 0x20cd, 0x20e2, 0x20e9, 0x20ea, 0x2183, 0x218a, 0x2192, 0x2194, 0x2223],

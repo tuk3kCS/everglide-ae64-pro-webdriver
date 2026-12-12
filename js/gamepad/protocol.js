@@ -7,10 +7,10 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, PROFILE_WRITE_LEASE: 0x3d });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d });
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
-  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12"]);
+  const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.16.1.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12", "0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56"]);
   function supportsNativeDiagnostics(info) {
     return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware);
   }
@@ -218,6 +218,34 @@
     });
     return { stages, bracket: reply[1] & 8 ? word(40) : null };
   }
+  async function readPowerOnSafeMode(transport, beforeSend) {
+    const reply = await request(transport, CMD.POWER_ON_SAFE_MODE, [], beforeSend);
+    const [schema, safe, reason, profile, bank, ordinal, flags, reserved] = reply;
+    if (reply.length !== 8 || schema !== 1 || safe > 1 || reason > 3 ||
+        (profile > 3 && profile !== 255) || (bank > 1 && bank !== 255) || ordinal > 64 || reserved)
+      throw new Error("Invalid Power-on Safe Mode snapshot.");
+    return { safe: Boolean(safe), reason: ["normal", "assigned-key", "esc-space", "indeterminate"][reason],
+      profile: profile === 255 ? null : profile, bank: bank === 255 ? null : bank,
+      ordinal: ordinal || null, flags };
+  }
+  async function readSafeModeCapture(transport, beforeSend) {
+    const reply = await request(transport, CMD.SAFE_MODE_CAPTURE, [], beforeSend);
+    if (reply.length !== 28 || reply[0] !== 1 || reply[1] & 0x80 || reply[3])
+      throw new Error("Invalid Safe Mode acquisition snapshot.");
+    const flags = reply[1], data = view(reply);
+    const records = ["Esc", "Space", "Assigned key"].map((key, i) => {
+      const offset = 4 + 8 * i, slot = reply[offset + 7];
+      const min = data.getUint16(offset, true), max = data.getUint16(offset + 2, true);
+      const available = slot !== 255 && min !== 65535;
+      if (available && min > max) throw new Error("Invalid Safe Mode sensor range.");
+      return { key, slot: slot === 255 ? null : slot, min: available ? min : null,
+        max: available ? max : null, nativeBottom: slot === 255 ? null : data.getUint16(offset + 4, true),
+        calibrationStatus: slot === 255 ? null : reply[offset + 6] };
+    });
+    return { flags, adcConfigurationValid: Boolean(flags & 1), banksAdvanced: Boolean(flags & 2),
+      complete: Boolean(flags & 4), timeout: Boolean(flags & 8), adcFault: Boolean(flags & 16),
+      fixedComplete: Boolean(flags & 32), assignedComplete: Boolean(flags & 64), cycles: reply[2], records };
+  }
   async function updateProfileWriteLease(transport, slot, token, acquire) {
     if (!Number.isInteger(slot) || slot < 0 || slot > 3 ||
         !Number.isInteger(token) || token <= 0 || token > 0xffffffff)
@@ -333,7 +361,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readPowerOnSafeMode, readSafeModeCapture, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
