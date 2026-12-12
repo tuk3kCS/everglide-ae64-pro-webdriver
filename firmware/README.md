@@ -31,15 +31,15 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-**v0.14.7-Tung-beo** reduces native Hall scanner and keyboard-processing work while preserving held Fn and SOCD behavior. The public selector includes v0.14.7, v0.12, v0.10 and the bundled factory images. On localhost, Development builds lists v0.1.0.0 base performance. [v0.14.7 build and offline measurements](../docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
+**v0.14.7-Tung-beo** is the listed custom release. It reduces native Hall scanner and keyboard-processing work while preserving held Fn and SOCD behavior. [v0.14.7 build and offline measurements](../docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
 
-**v0.1.0.0-base-performance** adds read-only measurement to the factory application. It is available for a manually confirmed test on localhost. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
+**v0.1.0.0-base-performance** is archived with its read-only measurement changes to the factory application. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
 
-**v0.15 and v0.15.1** are available under **Firmware → Development downloads**. v0.15 optimizes keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. For a manual test, use **Choose local firmware** on localhost. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
+The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
 
-**v0.17-endgame** is available on the local development checkout for explicitly confirmed review. It optimizes native Hall travel and serializes shared keyboard report production. The separate managed USB comparison is excluded from the local flashing allowlist. [Development report](../docs/firmware-research/releases/V017_ENDGAME.md) · [Verification](../docs/firmware-research/releases/V017_VERIFICATION.md)
+The original **v0.17-endgame** archive optimizes native Hall travel and serializes shared keyboard report production. [Development report](../docs/firmware-research/releases/V017_ENDGAME.md) · [Verification](../docs/firmware-research/releases/V017_VERIFICATION.md)
 
-**v0.16** is available on the development checkout for an explicitly confirmed localhost test. It optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
+**v0.16.1 Safe Mode** builds on v0.16, which optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
 
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 
@@ -49,15 +49,15 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The Firmware and Recovery pages use `catalog.json` to offer v0.14.7-Tung-beo, v0.16.1 Safe Mode and v0.17 Endgame Managed USB with Safe Mode. Custom source, build evidence and limitations are under `custom/ae64-xinput/`.
+The Firmware and Recovery pages use `catalog.json`. Alongside the custom release, **Development builds** offers v0.16.1 Safe Mode, the v0.17.2.56 managed baseline, v0.17.3.56 with the custom EP2 publisher, v0.17.3.57 with the factory EP2 publisher, and v0.17.3.52 for native USB rollback. Custom source, build evidence and limitations are under `custom/ae64-xinput/`. [EP2 diagnostic report](../docs/firmware-research/releases/V0173_EP2_DIAGNOSIS.md)
 
-Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog from the listed releases. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the three listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
+Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-The two development images are downloadable from the hosted selector and use manual review on localhost. The v0.17 updater verifies that the connected keyboard has entered Esc + Space Safe Mode on v0.16.1 before sending any update command. v0.16.1 remains available for rollback in Recovery. [Upgrade sequence](../docs/firmware-research/releases/V0161_SAFE_MODE.md) · [Managed USB problem report](../docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
+Development images are downloadable from the hosted selector and use manual review on localhost. The managed v0.17 builds require the connected keyboard to enter Esc + Space Safe Mode on v0.16.1 before the updater sends any upgrade command. v0.16.1 and v0.17.3.52 remain available for local rollback in Recovery. [Upgrade sequence](../docs/firmware-research/releases/V0161_SAFE_MODE.md) · [Managed USB problem report](../docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
 
-The UI accepts local copies of the three listed binaries. It validates the header, board ID, payload length, CRC, and SHA-256 before review. Flashing a listed image requires acknowledgment and explicit confirmation.
+The UI accepts exact local copies of listed images. It validates the header, board ID, payload length, CRC, and SHA-256 before review. Flashing a listed image requires acknowledgment and explicit confirmation.
 
 The updater accepts application containers up to 256 KiB, including the 4 KiB header. Full-bank transfer has been tested offline. [Application-bank limit and bootloader evidence](../docs/firmware-research/protocol/BOOTLOADER_READBACK.md#application-bank-size)
 

@@ -22,32 +22,37 @@
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
+  const ep2Archive = "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis";
   const developmentDownloads = Object.freeze([{
-    id: "v0.16.1-safe-mode", kind: "development", name: "v0.16.1 Safe Mode",
-    releaseName: "v0.16.1 Safe Mode", appVersion: "0.1.0.0", customFirmware: SAFE_MODE_BASE,
+    id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: SAFE_MODE_BASE,
     file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
     sha256: "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
     description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode. Verify this recovery gesture before testing v0.17.",
   }, {
-    id: "v0.17-endgame", kind: "development", name: "v0.17 Endgame Managed USB with Safe Mode",
-    releaseName: "v0.17 Endgame Managed USB with Safe Mode", appVersion: "0.1.0.0", customFirmware: "0.17.2.56",
+    id: "v0.17-endgame", name: "v0.17 Endgame Managed USB with Safe Mode", customFirmware: "0.17.2.56",
     file: "custom/ae64-xinput/v0.17-endgame/managed-safe-mode/AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate", bytes: 170816,
     sha256: "497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1",
     requiresSafeMode: true,
     description: "Managed USB DMA, input concurrency and optimized travel math. Hardware testing found a persistent USB completion failure on normal startup. For local testing after a verified v0.16.1 Safe Mode boot.",
-  }].map(Object.freeze));
-  // Manually selected on localhost. These are excluded from the public catalog.
-  const localEp2Images = Object.freeze([
-    [169848, "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0", "0.17.3.56",
-      "v0.17.3 EP2 diagnostic (custom publisher)", true],
-    [170112, "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe", "0.17.3.57",
-      "v0.17.3 EP2 diagnostic (factory publisher)", true],
-    [163560, "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35", "0.17.3.52",
-      "v0.17.3 Endgame native USB rollback", false],
-  ].map(([bytes, sha256, customFirmware, name, requiresSafeMode]) => Object.freeze({
-    bytes, sha256, customFirmware, name, requiresSafeMode, kind: "development", appVersion: "0.1.0.0",
-    description: requiresSafeMode ? "Read-only EP2 capture build with the known completion failure under investigation."
-      : "Native USB with Endgame travel math, input concurrency and Esc + Space Safe Mode.",
+  }, {
+    id: "v0.17.3-ep2-custom", name: "v0.17.3.56 EP2 diagnostic (custom publisher)", customFirmware: "0.17.3.56",
+    file: `${ep2Archive}/custom/AE64-Pro-v0.17.3-ep2-custom.candidate`, bytes: 169848,
+    sha256: "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0",
+    requiresSafeMode: true,
+    description: "Captures EP2 completion failures with the custom descriptor publisher. Test locally after a verified v0.16.1 Safe Mode boot.",
+  }, {
+    id: "v0.17.3-ep2-factory", name: "v0.17.3.57 EP2 diagnostic (factory publisher)", customFirmware: "0.17.3.57",
+    file: `${ep2Archive}/factory/AE64-Pro-v0.17.3-ep2-factory.candidate`, bytes: 170112,
+    sha256: "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe",
+    requiresSafeMode: true,
+    description: "Captures EP2 completion failures with the factory descriptor publisher and the managed queue. Test locally after a verified v0.16.1 Safe Mode boot.",
+  }, {
+    id: "v0.17.3-native-usb-rollback", name: "v0.17.3.52 Endgame native USB rollback", customFirmware: "0.17.3.52",
+    file: `${ep2Archive}/rollback/AE64-Pro-v0.17.3-native-usb-rollback.candidate`, bytes: 163560,
+    sha256: "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35",
+    description: "Native USB with Endgame travel math, input concurrency and Esc + Space Safe Mode. Available for local rollback.",
+  }].map((entry) => Object.freeze({
+    ...entry, kind: "development", appVersion: "0.1.0.0", releaseName: entry.name,
   })));
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
@@ -59,7 +64,7 @@
     return localTestFirmwares();
   }
   function localFileTestFirmwares() {
-    return isLoopback() ? [...developmentDownloads, ...localEp2Images] : [];
+    return localTestFirmwares();
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {

@@ -129,8 +129,10 @@ async function main() {
     "custom/ae64-xinput/v0.17-endgame/esc-space-safe-mode/r1/AE64-Pro-v0.17-esc-space-safe-mode-r1.candidate",
   ];
   try {
-    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware), ["0.16.1.0", "0.17.2.56"]);
+    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware),
+      ["0.16.1.0", "0.17.2.56", "0.17.3.56", "0.17.3.57", "0.17.3.52"]);
     globalThis.location = new URL("http://127.0.0.1:4173/");
+    equal(F.localTestFirmwares().map(({ id }) => id), catalog.developmentDownloads.map(({ id }) => id));
     const usbExperiment = readImage({ file: "custom/ae64-xinput/v0.17-endgame/comparisons/transport/AE64-Pro-v0.17-endgame-input-concurrency-native-usb.candidate" });
     assert.equal(F.inspectContainer(usbExperiment).boardId, F.BOARD);checks++;
     await assert.rejects(F.prepareTest(usbExperiment, "AE64-Pro-v0.17-endgame.candidate"), /not approved/);checks++;
@@ -139,10 +141,14 @@ async function main() {
       globalThis.location = new URL("https://localhost.example.test/");
       await assert.rejects(F.prepareTest(image, entry.file), /not approved/);checks++;
       globalThis.location = new URL("http://127.0.0.1:4173/");
-      equal(F.localTestFirmwares().map(({ id }) => id), ["v0.16.1-safe-mode", "v0.17-endgame"]);
       await assert.rejects(F.prepare(image), /not approved/);checks++;
       const prepared = await F.prepareTest(image, entry.file);
       equal(prepared.entry.customFirmware, entry.customFirmware);
+      if (entry.requiresSafeMode) {
+        const unqualified = new Keyboard({ mode: 255 }), attempt = await updater(unqualified);
+        await assert.rejects(attempt.update.run(prepared, attempt.t), /Install v0\.16\.1/);checks++;
+        equal(unqualified.sent.filter((packet) => packet[0] === 8), []);
+      }
       const devDevice = new Keyboard({ mode: entry.requiresSafeMode ? 0 : 255 }), devAttempt = await updater(devDevice);
       devDevice.restartVersion = entry.customFirmware.split(".").map(Number);
       if (entry.requiresSafeMode) {
@@ -334,6 +340,6 @@ async function main() {
     equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });
-  console.log(`PASS: ${checks} firmware checks; simulated lifecycle, isolation, failure handling, all ${catalog.firmwares.length} binary streams and deployment. No hardware accessed.`);
+  console.log(`PASS: ${checks} firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed.`);
 }
 main().catch((error) => { console.error(error);process.exitCode = 1; });

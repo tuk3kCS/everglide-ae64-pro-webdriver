@@ -39,15 +39,17 @@ async function main() {
   assert.throws(() => vm.runInContext("firmwareFileUrl('https://other.test/firmware.bin')", context), /invalid firmware path/);
   const [featured] = catalog.firmwares;
   const [native, endgame] = catalog.developmentDownloads;
+  const developmentIds = catalog.developmentDownloads.map(({ id }) => id);
+  const firmwareIds = [featured.id, ...developmentIds];
   context.customId = featured.id;
   await vm.runInContext("selectCatalogFirmware(customId)", context);
   assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), featured.id);
   assert.equal(starts.length, 0);
   const markup = vm.runInContext("firmwarePage()", context);assert.ok(markup.includes("Review and flash firmware"));assert.ok(markup.includes(featured.sha256));
   const visible = (html) => [...html.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(visible(markup), [featured.id, native.id, endgame.id]);
+  assert.deepEqual(visible(markup), firmwareIds);
   context.state.page = "recovery";
-  assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [featured.id, native.id, endgame.id]);
+  assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
   context.state.page = "firmware";
   for (const candidate of catalog.developmentDownloads) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
@@ -339,7 +341,7 @@ async function main() {
   delete context.state.hardware.powerOnSafeMode;
   delete context.state.hardware.powerOnSafeModeCapture;
   context.state.page = "firmware";
-  assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [featured.id, native.id, endgame.id]);
+  assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
   const previousLocation = globalThis.location;
   const beforeLocal = starts.length;
   try {
@@ -347,7 +349,7 @@ async function main() {
     context.document.baseURI = globalThis.location.href;
     vm.runInContext("firmwareView.localTestImages.clear()", context);
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({id}) => id), [native.id, endgame.id]);
+    assert.deepEqual(F.localTestFirmwares().map(({ id }) => id), developmentIds);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

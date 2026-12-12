@@ -57,7 +57,7 @@ These counts are emulator instructions for matching fixtures, including the nati
 
 ## Physical trial
 
-1. Use **Choose local firmware** in the localhost Web Driver. The managed images require an Esc + Space boot on v0.16.1 from the same keyboard before each update. Keep the native rollback image accessible.
+1. Select a v0.17.3 image under **Development builds** in the localhost Web Driver. The hosted Web Driver offers the same files as downloads. The managed images require an Esc + Space boot on v0.16.1 from the same keyboard before each update. Keep the native rollback image accessible.
 2. Start with **0.17.3.56**. Reconnect normally with both keys released. Leave the persona, hardware, USB connection, polling configuration, and settings the same for both managed runs.
 3. Open **Diagnostics → EP2 completion capture → Export EP2 capture**. If it reports an armed capture, exercise ordinary keys and export again. Keep the separate Windows input report capture for comparison.
 4. Repeat with **0.17.3.57**. Record whether initial reconciliation finishes and the EP2 completed counter advances without the stale/timeout/flush cycle. Repeat on the native rollback and record Windows HID delivery. A successful native fallback has no managed EP2 trace.
