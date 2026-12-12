@@ -236,6 +236,11 @@ const flasher = require(script);
                         str(root/'board/native_usb_transport.c'),str(transport_model),'-o',str(binary)],check=True)
         fn_tests['native-usb-transport']=subprocess.check_output(run_test(binary),text=True).strip()
         print(fn_tests['native-usb-transport'])
+    binary=work/('native-usb-aux'+suffix)
+    subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror',
+                    str(root/'board/test_native_usb_aux.c'),'-o',str(binary)],check=True)
+    fn_tests['native-usb-aux']=subprocess.check_output(run_test(binary),text=True).strip()
+    print(fn_tests['native-usb-aux'])
     runtime_test=work/('runtime-memory'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-Os','-Wall','-Wextra','-Werror','-fno-builtin',
                     '-Dmemcpy=ae64_runtime_memcpy','-Dmemset=ae64_runtime_memset','-Dmemmove=ae64_runtime_memmove',

@@ -2,6 +2,8 @@
 
 This experiment implements a separate transport for boot keyboard IN `0x81` and shared HID IN `0x82`. Build it with `--endgame-features input-concurrency native-usb` to compare it against v0.16. The default v0.17 build retains the v0.16 native USB transport. The comparison image is an offline development artifact pending physical ownership, recovery and latency verification. [Factory transport and completion audit](V017_USB_DMA_OWNERSHIP.md)
 
+The follow-up changed the managed comparison and added a bench qualification plan. The measurements below refer to the original archived comparison. [Managed transport readiness follow-up](V017_USB_TRANSPORT_MATURITY.md)
+
 ## Native queue integration
 
 Both native task and ADC report consumers enter the same managed owner. The nine original queue-push call sites use the original five ring headers and backing buffers, with one empty slot distinguishing full from empty. Every payload is written before the producer publishes its next cursor. The writer rejects a full ring and increments a counter. Failed boot and NKRO queue entries request current-state reconciliation. The NKRO wrapper bypasses the factory cache update on a rejected publication. Boot has no equivalent post-push cache update. The original EP2 service priority is NKRO, system, consumer, then mouse. Keyboard deduplication otherwise remains native. [Transport implementation](../../../firmware/custom/ae64-xinput/source/board/native_usb_transport.c) · [NKRO wrapper](../../../firmware/custom/ae64-xinput/source/board/native_usb_push_nkro.S)

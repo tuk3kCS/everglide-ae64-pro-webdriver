@@ -483,23 +483,44 @@
     {
       "offset": "0x556a",
       "stock": "efd0803f",
-      "jal": "board_native_usb_push",
+      "jal": "board_native_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
+    },
+    {
+      "offset": "0x556e",
+      "stock": "83470400ed9bf1bf",
+      "literal": "6ff07ffe01000100",
+      "feature": "native-usb",
+      "reason": "Return after atomic auxiliary staging flag claim"
     },
     {
       "offset": "0x5588",
       "stock": "efd0a03d",
-      "jal": "board_native_usb_push",
+      "jal": "board_native_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
     },
     {
+      "offset": "0x558c",
+      "stock": "83470400dd9b7dbf",
+      "literal": "6ff09ffc01000100",
+      "feature": "native-usb",
+      "reason": "Return after atomic auxiliary staging flag claim"
+    },
+    {
       "offset": "0x55a4",
       "stock": "efd0e03b",
-      "jal": "board_native_usb_push",
+      "jal": "board_native_usb_publish_aux",
       "rd": 1,
       "feature": "native-usb"
+    },
+    {
+      "offset": "0x55a8",
+      "stock": "83470400bd9b4db7",
+      "literal": "6ff0dffa01000100",
+      "feature": "native-usb",
+      "reason": "Return after atomic auxiliary staging flag claim"
     },
     {
       "offset": "0xb6b2",

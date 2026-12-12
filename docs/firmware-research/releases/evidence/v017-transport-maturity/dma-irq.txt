@@ -1,0 +1,10 @@
+boot: 330 RV32 instructions, 40 tracked stores
+NKRO: 330 RV32 instructions, 40 tracked stores
+system: 330 RV32 instructions, 40 tracked stores
+consumer: 330 RV32 instructions, 40 tracked stores
+mouse: 330 RV32 instructions, 40 tracked stores
+page-crossing test fixture: 330 RV32 instructions, 40 tracked stores
+native write: null and disabled errors, masked builder failure, PRIME without acceptance
+native ISR: 7 cases covering residual, active, errors and captured completion across setup
+linked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME
+each committed boot once and forwarded vendor with retained or cleared dQH.current

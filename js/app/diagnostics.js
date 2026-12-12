@@ -100,7 +100,8 @@ async function readEndgameDiagnostic() {
       for (const [label, endpoint] of [["Boot", result.boot], ["Shared EP2", result.ep2]])
         for (const [key, name] of Object.entries(metrics))
           rows.push([`${label} ${name}`, typeof endpoint[key] === "boolean" ? (endpoint[key] ? "Yes" : "No") : endpoint[key]]);
-      rows.push(["Auxiliary queue drops", result.auxiliaryFull]);
+      rows.push(["Auxiliary queue rejections", result.auxiliaryFull],
+        ["Auxiliary deliveries with unknown outcome", result.auxiliaryUncertain]);
     } else {
       const result = await api.readStageTiming(transport, guard);
       rows.push(["Empty bracket (ticks)", result.bracket]);

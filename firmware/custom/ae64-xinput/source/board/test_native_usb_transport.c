@@ -44,7 +44,7 @@ static uint32_t word(uintptr_t a) { uint32_t r; memcpy(&r,ram+a,4); return r; }
 static uint16_t sample(unsigned offset) {
     uint8_t p[NATIVE_USB_SNAPSHOT_BYTES];
     board_native_usb_snapshot(p);
-    CHECK(p[0]==1u);
+    CHECK(p[0]==2u);
     return p[offset]|(uint16_t)p[offset+1u]<<8;
 }
 static uint8_t flags(void) {
@@ -146,7 +146,7 @@ static void fixture(void) {
     ram[NATIVE_USB_STATE]=3u; set32(STOCK_FLAGS,STOCK_FLAG_KEYBOARD_READY);
     set32(0x8d2c4u,1);
     ram[0x876dcu+32u]=1u; ram[0x876dcu+52u]=1u;
-    usb[USB_COMMAND/4]=1u; usb[LIST/4]=0x8e000u;
+    usb[USB_COMMAND/4]=1u; usb[0x184/4]=1u; usb[LIST/4]=0x8e000u;
     usb[(CTRL+4u)/4]=ARMED; usb[(CTRL+8u)/4]=ARMED;
 }
 static bool push(unsigned ring, uint8_t value) {
@@ -232,8 +232,8 @@ static void watchdog_and_late_completion(void) {
     flush_complete(0);
     usb[USB_ENDPOINT_STATUS/4]|=EP(0);
     for(unsigned i=0;i<3u;++i)board_native_usb_consume();
-    CHECK(primes[0]==1u);
-    usb[USB_ENDPOINT_STATUS/4]&=~EP(0);
+    CHECK(primes[0]==1u&&flushes[0]==2u);
+    flush_complete(0);
     board_native_usb_consume();
     usb[USB_COMPLETE/4]|=EP(0);
     CHECK(board_native_usb_completion_capture(CTX)==0);
@@ -278,18 +278,16 @@ static void lifecycle_and_acceptance(void) {
     CHECK(primes[0]==0u&&ram[rings[0]+1u]==0u&&stat(0,2)==1u);
     CHECK(word(TD(0))==0u);
     board_native_usb_bus_event(7);
-    board_native_usb_consume(); CHECK(flushes[0]==1u);
-    flush_complete(0);
-    board_native_usb_consume(); board_native_usb_consume();
+    board_native_usb_consume(); CHECK(flushes[0]==0u);
     CHECK(primes[0]==1u&&wire[0][0]==41u&&ram[rings[0]+1u]==1u);
     board_native_usb_bus_event(5);
     board_native_usb_consume(); immutable(0);
-    CHECK(flushes[0]==1u);
+    CHECK(flushes[0]==0u);
     board_native_usb_bus_event(6);
-    board_native_usb_consume(); CHECK(flushes[0]==2u);
+    board_native_usb_consume(); CHECK(flushes[0]==1u);
     flush_complete(0);
     board_native_usb_consume(); board_native_usb_consume();
-    CHECK(stat(0,8)==2u);
+    CHECK(stat(0,8)==1u);
     CHECK(push(0,42)); board_native_usb_pause(true); board_native_usb_consume();
     CHECK(primes[0]==1u);
     board_native_usb_pause(false);
@@ -301,7 +299,7 @@ static void lifecycle_and_acceptance(void) {
     board_native_usb_consume();
     CHECK(primes[0]==2u&&ram[rings[0]+1u]==1u&&stat(0,1)==1u);
     now+=101u;
-    board_native_usb_consume(); CHECK(flushes[0]==3u);
+    board_native_usb_consume(); CHECK(flushes[0]==2u);
     flush_complete(0);
     board_native_usb_consume(); on_prime[0]=ARM_DMA; board_native_usb_consume();
     CHECK(primes[0]==3u&&wire[0][0]==42u&&ram[rings[0]+1u]==2u);
@@ -324,6 +322,138 @@ static void lifecycle_invalidates_in_progress_refresh(void) {
     board_native_usb_consume();
     CHECK(stat(0,3)==2u&&!(flags()&4u));
 }
+static bool mouse(uint8_t buttons, uint8_t x, uint8_t wheel) {
+    const uint8_t data[]={4,buttons,x,0,wheel};
+    return board_native_usb_push(rings[4],data);
+}
+
+static void late_mouse_across_suspend(void) {
+    fixture();
+    on_prime[1]=PRIME_STALL;
+    CHECK(mouse(1,4,1)&&mouse(0,8,2));
+    board_native_usb_consume();
+    CHECK(primes[1]==1u&&stat(1,1)==0u);
+    board_native_usb_bus_event(5);
+    complete(1,0x8000u);
+    CHECK(ram[rings[4]+1u]==1u&&sample(52)==0u);
+    board_native_usb_bus_event(6);
+    board_native_usb_consume();
+    CHECK(flushes[1]==1u&&primes[1]==1u);
+    flush_complete(1);
+    board_native_usb_consume();
+    on_prime[1]=ARM_DMA;
+    board_native_usb_consume();
+    CHECK(primes[1]==2u&&wire[1][2]==8u&&wire[1][4]==2u);
+    complete(1,0x8000u);
+}
+
+static void uncertain_motion_repairs_buttons_only(void) {
+    fixture();
+    on_prime[1]=PRIME_STALL;
+    CHECK(mouse(1,10,3));
+    board_native_usb_consume();
+    CHECK(!stat(1,1));
+    usb[USB_PRIME/4]&=~EP(1);
+    now+=101u;
+    board_native_usb_consume();
+    CHECK(flushes[1]==1u);
+    flush_complete(1);
+    set32(QH(1)+12u,0x4a8000c0u);
+    board_native_usb_consume();
+    CHECK(word(QH(1)+12u)==0x4a8000c0u&&primes[1]==1u);
+    on_prime[1]=ARM_DMA;
+    board_native_usb_consume();
+    CHECK(word(QH(1)+12u)==0x4a800000u&&primes[1]==2u);
+    CHECK(!memcmp(wire[1],(uint8_t[]){4,1,0,0,0},5));
+    CHECK(sample(52)==1u&&stat(1,1)==1u);
+    complete(1,0x8000u);
+}
+
+static void bounded_reflush_does_not_touch_other_endpoints(void) {
+    fixture();
+    CHECK(mouse(0,9,0));
+    board_native_usb_consume();
+    now+=101u;
+    board_native_usb_consume();
+    for(unsigned retry=1;retry<=3u;++retry) {
+        CHECK(flushes[1]==retry&&primes[1]==1u&&flushes[0]==0u);
+        immutable(1);
+        usb[USB_FLUSH/4]&=~EP(1);
+        board_native_usb_consume();
+    }
+    CHECK((flags()&2u)&&stat(1,8)==0u);
+    immutable(1);
+    flush_complete(1);
+    board_native_usb_consume();
+    board_native_usb_consume();
+    CHECK(flushes[1]==3u&&stat(1,8)==1u&&!(flags()&2u));
+}
+
+static void attachment_epoch_does_not_inherit_motion(void) {
+    fixture();
+    on_prime[1]=PRIME_STALL;
+    CHECK(mouse(1,13,1)&&mouse(1,14,1));
+    board_native_usb_consume();
+    board_native_usb_bus_event(4);
+    usb[0x184/4]=0;
+    CHECK(!mouse(1,15,1)&&sample(6)==0u);
+    immutable(1);
+    board_native_usb_bus_event(6);
+    usb[0x184/4]=1;
+    board_native_usb_consume();
+    CHECK(primes[1]==1u&&flushes[1]==0u);
+    board_native_usb_bus_event(7);
+    CHECK(mouse(0,26,0));
+    complete(1,0x8000u);
+    CHECK(sample(6)==1u&&sample(52)==1u);
+    board_native_usb_consume();
+    flush_complete(1);
+    board_native_usb_consume();
+    on_prime[1]=ARM_DMA;
+    board_native_usb_consume();
+    CHECK(primes[1]==2u&&wire[1][2]==26u);
+    complete(1,0x8000u);
+}
+
+static void saturation_and_fairness(void) {
+    fixture();
+    const uint8_t system_release[]={3,0,0};
+    const uint8_t system_press[]={3,1,0};
+    for(unsigned i=0;i<3u;++i)CHECK(board_native_usb_push(rings[2],system_press));
+    CHECK(!board_native_usb_push(rings[2],system_release));
+    for(unsigned i=0;i<7u;++i)CHECK(push(1,1));
+    for(unsigned i=0;i<7u;++i)CHECK(mouse(1,(uint8_t)(i+1u),0));
+    CHECK(!mouse(0,65,5));
+    unsigned system_frames=0, mouse_frames=0, motion=0;
+    for(unsigned i=0;i<24u;++i) {
+        board_native_usb_consume();
+        const uint8_t id=wire[1][0];
+        if(!model_owned[1])break;
+        if(i<4u)CHECK(id==1u);
+        if(i==4u)CHECK(id==3u);
+        if(i==8u)CHECK(id==4u);
+        if(id==3u) {
+            ++system_frames;
+            CHECK(wire[1][1]==(system_frames<4u));
+        }
+        if(id==4u) {
+            ++mouse_frames;
+            CHECK(wire[1][1]==(mouse_frames<8u)&&wire[1][4]==0u);
+            motion+=wire[1][2];
+        }
+        complete(1,0x8000u);
+    }
+    CHECK(sample(6)==0u&&sample(50)==2u);
+    CHECK(system_frames==4u&&mouse_frames==8u&&motion==28u);
+    CHECK(!memcmp(wire[1],(uint8_t[]){4,0,0,0,0},5));
+
+    fixture();
+    CHECK(push(1,1)&&mouse(0,6,0));
+    ram[rings[1]+2u]=0; /* Invalid NKRO header must not starve mouse. */
+    board_native_usb_consume();
+    CHECK(primes[1]==1u&&wire[1][2]==6u);
+    complete(1,0x8000u);
+}
 int main(void) {
     queue_and_priority();
     early_terminal_and_reconcile();
@@ -331,6 +461,11 @@ int main(void) {
     late_relative_report_is_not_replayed();
     lifecycle_and_acceptance();
     lifecycle_invalidates_in_progress_refresh();
+    late_mouse_across_suspend();
+    uncertain_motion_repairs_buttons_only();
+    bounded_reflush_does_not_touch_other_endpoints();
+    attachment_epoch_does_not_inherit_motion();
+    saturation_and_fairness();
     printf("PASS: %u managed native USB controller, ownership, wrap and recovery checks.\n",tests);
     return 0;
 }

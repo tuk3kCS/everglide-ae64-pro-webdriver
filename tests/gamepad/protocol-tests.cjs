@@ -100,6 +100,14 @@ async function main() {
   const transport = await Protocol.readKeyboardTransport(transportSnapshot(transportPayload));
   equal([transport.boot.depth, transport.boot.peak, transport.boot.accepted, transport.ep2.completed, transport.auxiliaryFull], [1, 7, 10, 100, 65535]);
   equal([transport.boot.quarantined, transport.boot.reconcile, transport.ep2.owned, transport.boot.recovering], [true, true, true, true]);
+  equal(transport.auxiliaryUncertain, null);
+  const extendedTransport = new Uint8Array(54);
+  extendedTransport.set(transportPayload);
+  extendedTransport[0] = 2;
+  makeView(extendedTransport).setUint16(52, 73, true);
+  equal((await Protocol.readKeyboardTransport(transportSnapshot(extendedTransport))).auxiliaryUncertain, 73);
+  await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(extendedTransport.slice(0, 52))),
+    /Invalid keyboard transport snapshot/);checks++;
   transportPayload[6] = 21;
   await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(transportPayload)), /Invalid transport queue occupancy/);checks++;
   const timing = new Uint8Array(44);

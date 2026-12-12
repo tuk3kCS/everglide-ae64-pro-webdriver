@@ -265,6 +265,7 @@ def check_linked_completion(payload, symbols, retain_current):
     machine = InterruptedReplay(payload, symbols["stock_tick"]["address"], retain_current)
     machine.words(USB0 + 0x140, 1)
     machine.words(USB0 + 0x158, DESC)
+    machine.words(USB0 + 0x184, 1)
     machine.words(USB0 + 0x1C4, 1 << 23)
     machine.words(0x8D2C4, 1)
     machine.words(0x8D2D0, 0x200)
@@ -293,7 +294,7 @@ def check_linked_completion(payload, symbols, retain_current):
     output = 0x97A00
     machine.run(symbols["board_native_usb_snapshot"]["address"], output)
     report = machine.cpu.mem_read(output, 52)
-    assert report[0] == 1 and not (report[1] & (1 | 4 | 16 | 64))
+    assert report[0] in (1, 2) and not (report[1] & (1 | 4 | 16 | 64))
     assert struct.unpack_from("<H", report, 2) == (1,)
     assert struct.unpack_from("<4H", report, 10) == (1, 1, 0, 1)
 

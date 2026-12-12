@@ -138,6 +138,9 @@ def main():
     if "input-concurrency" in endgame:
         cases.append(("changed ownership padding", "Unauthorized application change", stock,
                       recalc(flip(image, HEADER + 0x57c4)), elf, None))
+    if "native-usb" in endgame:
+        cases.append(("changed auxiliary scheduler tail", "Unauthorized application change", stock,
+                      recalc(flip(image, HEADER + 0x556e)), elf, None))
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features, endgame=endgame))
     except ValueError as exc:

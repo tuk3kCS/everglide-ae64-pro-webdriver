@@ -98,7 +98,8 @@ ENTRY_POINTS = (
     'board_profile_deferred', 'board_profile_scan_release',
     'board_endgame_publish_now', 'board_endgame_link_reports', 'board_keyboard_press_hook',
     'board_keyboard_release_hook', 'board_keyboard_reset_hook', 'board_native_usb_consume',
-    'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_completion_capture',
+    'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_publish_aux',
+    'board_native_usb_completion_capture',
 )
 
 
@@ -179,6 +180,7 @@ def stock_stack_observations(stock, custom_entry_paths=None):
                 ('board_endgame_link_reports',16,0xb932),
                 ('board_native_usb_consume',16,0xbac6),
                 ('board_native_usb_push',32,0x54e0),
+                ('board_native_usb_publish_aux',32,0x556a),
                 ('board_native_usb_completion_capture',48,0xf48e),
             )
             if (path := (custom_entry_paths or {}).get(name))

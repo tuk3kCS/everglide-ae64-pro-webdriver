@@ -192,7 +192,8 @@
   }
   async function readKeyboardTransport(transport, beforeSend) {
     const reply = await request(transport, CMD.KEYBOARD_TRANSPORT, [], beforeSend);
-    if (reply.length !== 52 || reply[0] !== 1) throw new Error("Invalid keyboard transport snapshot.");
+    const schemas = { 1: 52, 2: 54 };
+    if (reply.length !== schemas[reply[0]]) throw new Error("Invalid keyboard transport snapshot.");
     const data = view(reply), word = (offset) => data.getUint16(offset, true);
     const names = ["attempts", "accepted", "rejected", "completed", "errors", "stale",
       "timeouts", "flushes", "recoveries", "queueFull"];
@@ -203,7 +204,8 @@
         owned: Boolean(flags & 16), recovering: Boolean(flags & 64),
         ...Object.fromEntries(names.map((name, i) => [name, word(10 + 20 * index + 2 * i)])) };
     }
-    return { boot: endpoint(0, 15), ep2: endpoint(1, 20), auxiliaryFull: word(50) };
+    return { boot: endpoint(0, 15), ep2: endpoint(1, 20), auxiliaryFull: word(50),
+      auxiliaryUncertain: reply[0] === 2 ? word(52) : null };
   }
   async function readStageTiming(transport, beforeSend) {
     const reply = await request(transport, CMD.STAGE_TIMING, [], beforeSend);

@@ -1,0 +1,155 @@
+{
+  "baseline_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "candidate_sha256": "50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9",
+  "baseline": {
+    "idle": {
+      "instructions": 109,
+      "device_reads": 0,
+      "device_writes": 0,
+      "dlm_reads": 22,
+      "dlm_writes": 7,
+      "peak_critical_instructions": 6,
+      "stack_span_in_replay": 32
+    },
+    "boot_submit_armed": {
+      "instructions": 628,
+      "device_reads": 0,
+      "device_writes": 1,
+      "dlm_reads": 95,
+      "dlm_writes": 90,
+      "peak_critical_instructions": 6,
+      "stack_span_in_replay": 176
+    },
+    "boot_busy_with_next_queued": {
+      "instructions": 108,
+      "device_reads": 0,
+      "device_writes": 0,
+      "dlm_reads": 23,
+      "dlm_writes": 7,
+      "peak_critical_instructions": 6,
+      "stack_span_in_replay": 32
+    },
+    "boot_completion_isr": {
+      "instructions": 506,
+      "device_reads": 4,
+      "device_writes": 2,
+      "dlm_reads": 28,
+      "dlm_writes": 12,
+      "peak_critical_instructions": 506,
+      "stack_span_in_replay": 64
+    }
+  },
+  "managed": {
+    "idle": {
+      "instructions": 270,
+      "device_reads": 0,
+      "device_writes": 0,
+      "dlm_reads": 69,
+      "dlm_writes": 56,
+      "peak_critical_instructions": 9,
+      "stack_span_in_replay": 128
+    },
+    "boot_submit_armed": {
+      "instructions": 870,
+      "device_reads": 21,
+      "device_writes": 1,
+      "dlm_reads": 155,
+      "dlm_writes": 112,
+      "peak_critical_instructions": 189,
+      "stack_span_in_replay": 128
+    },
+    "boot_busy_with_next_queued": {
+      "instructions": 236,
+      "device_reads": 0,
+      "device_writes": 0,
+      "dlm_reads": 56,
+      "dlm_writes": 43,
+      "peak_critical_instructions": 9,
+      "stack_span_in_replay": 128
+    },
+    "boot_completion_isr": {
+      "instructions": 250,
+      "device_reads": 5,
+      "device_writes": 3,
+      "dlm_reads": 51,
+      "dlm_writes": 36,
+      "peak_critical_instructions": 250,
+      "stack_span_in_replay": 144
+    }
+  },
+  "queue_publication": {
+    "baseline": {
+      "normal": {
+        "instructions": 86,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 22,
+        "dlm_writes": 9,
+        "peak_critical_instructions": 0,
+        "stack_span_in_replay": 0
+      },
+      "full": {
+        "instructions": 87,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 22,
+        "dlm_writes": 9,
+        "peak_critical_instructions": 0,
+        "stack_span_in_replay": 0
+      },
+      "full_cursors": [
+        0,
+        0
+      ]
+    },
+    "managed": {
+      "normal": {
+        "instructions": 221,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 37,
+        "dlm_writes": 31,
+        "peak_critical_instructions": 104,
+        "stack_span_in_replay": 96
+      },
+      "full": {
+        "instructions": 110,
+        "device_reads": 0,
+        "device_writes": 0,
+        "dlm_reads": 18,
+        "dlm_writes": 17,
+        "peak_critical_instructions": 60,
+        "stack_span_in_replay": 64
+      },
+      "full_cursors": [
+        15,
+        0
+      ]
+    }
+  },
+  "recovery": {
+    "prime_without_acceptance": {
+      "instructions": 688,
+      "device_reads": 21,
+      "device_writes": 1,
+      "dlm_reads": 122,
+      "dlm_writes": 98,
+      "peak_critical_instructions": 148,
+      "stack_span_in_replay": 128
+    },
+    "watchdog_while_prime_stuck": {
+      "instructions": 267,
+      "device_reads": 8,
+      "device_writes": 0,
+      "dlm_reads": 65,
+      "dlm_writes": 51,
+      "peak_critical_instructions": 94,
+      "stack_span_in_replay": 128
+    }
+  },
+  "scenarios_passed": [
+    "boot healthy and busy",
+    "boot + exact EP2 order",
+    "stuck PRIME, late mouse retirement, FLUSH then new owner"
+  ]
+}

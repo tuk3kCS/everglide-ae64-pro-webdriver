@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9",
+  "host_suites": [
+    {
+      "sanitizer": null,
+      "runtime": "node-wasi",
+      "model": "PASS: 1474 managed native USB controller, ownership, wrap and recovery checks.",
+      "aux": "PASS: 252176 auxiliary absolute-state and motion exclusion assertions.",
+      "image_negative_tests": "PASS: 36 malformed-image rejections; pinned baseline and absent hardware flash approval.",
+      "test_suites": 26,
+      "flash_packets": 2953,
+      "full_local_report_sha256": "6e679e026e0c41684f8212fe07d5eddd9fe59ea1398de9aaf5aac075df5f08cb"
+    },
+    {
+      "sanitizer": "undefined",
+      "runtime": "node-wasi",
+      "model": "PASS: 1474 managed native USB controller, ownership, wrap and recovery checks.",
+      "aux": "PASS: 252176 auxiliary absolute-state and motion exclusion assertions.",
+      "image_negative_tests": "PASS: 36 malformed-image rejections; pinned baseline and absent hardware flash approval.",
+      "test_suites": 26,
+      "flash_packets": 2953,
+      "full_local_report_sha256": "d13adb108fbabaabca3e6342f91e5792ca4067276e7e2f33a215f68fff808406"
+    },
+    {
+      "sanitizer": "address",
+      "runtime": "native",
+      "model": "PASS: 1474 managed native USB controller, ownership, wrap and recovery checks.",
+      "aux": "PASS: 252176 auxiliary absolute-state and motion exclusion assertions.",
+      "image_negative_tests": "PASS: 36 malformed-image rejections; pinned baseline and absent hardware flash approval.",
+      "test_suites": 26,
+      "flash_packets": 2953,
+      "full_local_report_sha256": "ea53479fa47c7d4dc783681710367751235cca0b698a7f99c669041d9975417a"
+    }
+  ],
+  "web_driver_workflow_commands_passed": 31,
+  "physical_flash_or_dma_verified": false
+}

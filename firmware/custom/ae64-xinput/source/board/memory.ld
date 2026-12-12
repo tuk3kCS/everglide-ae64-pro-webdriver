@@ -28,6 +28,7 @@ SECTIONS {
                .text.board_endgame_publish_now .text.board_endgame_link_reports
                .text.endgame_*
                .text.board_native_usb_consume .text.board_native_usb_push .text.board_native_usb_push_nkro
+               .text.board_native_usb_publish_aux
                .text.board_native_usb_completion_capture
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release))
         *(.text .text.*)

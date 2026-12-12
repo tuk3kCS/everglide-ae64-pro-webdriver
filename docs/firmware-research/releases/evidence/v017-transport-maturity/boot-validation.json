@@ -1,0 +1,43 @@
+{
+  "boot_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
+  "baseline_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "candidate_sha256": "50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9",
+  "candidate_bytes": 165368,
+  "accepted_chunks": 2953,
+  "programmed_blocks": 646,
+  "erased_sectors": 41,
+  "interrupted_transfers": [
+    {
+      "accepted_reports": 1,
+      "restored_blocks": 0
+    },
+    {
+      "accepted_reports": 4,
+      "restored_blocks": 0
+    },
+    {
+      "accepted_reports": 5,
+      "restored_blocks": 1024
+    },
+    {
+      "accepted_reports": 73,
+      "restored_blocks": 1024
+    },
+    {
+      "accepted_reports": 74,
+      "restored_blocks": 1024
+    },
+    {
+      "accepted_reports": 2853,
+      "restored_blocks": 1024
+    },
+    {
+      "accepted_reports": 2952,
+      "restored_blocks": 1024
+    }
+  ],
+  "crc_corruption_rejected": true,
+  "invalid_banks_wait_in_recovery": true,
+  "update_marker_waits_in_recovery": true,
+  "scope": "Exact bootloader command and startup RV32 logic with simulated NOR service boundaries. No device was opened. The modeled flash operations are atomic."
+}

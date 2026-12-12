@@ -44,6 +44,7 @@ class Transport(Replay):
             self.words(address, (width << 24) | (slots << 16), backing)
         self.words(USB0 + 0x140, 1)
         self.words(USB0 + 0x158, DESC)
+        self.words(USB0 + 0x184, 1)
         self.words(USB0 + 0x1C4, 1 << 23, 1 << 23)
         self.words(0x8D2C4, 1)
         self.words(0x8D2D0, 0x200)
@@ -136,7 +137,7 @@ class Transport(Replay):
         area = 0x97A00
         self.execute(addr, area)
         report = bytes(self.cpu.mem_read(area, 52))
-        assert report[0] == 1
+        assert report[0] in (1, 2)
         return report[1], struct.unpack_from("<25H", report, 2)
 
 

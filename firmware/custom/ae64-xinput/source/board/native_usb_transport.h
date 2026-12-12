@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define NATIVE_USB_SNAPSHOT_BYTES 52u
+#define NATIVE_USB_SNAPSHOT_BYTES 54u
 
 /* kind 0 is boot / EP1. kind 1 is NKRO and auxiliary reports / EP2. */
 void board_native_usb_consume(void);
