@@ -1,5 +1,7 @@
 # v0.17 Endgame Managed USB pre-flash verification
 
+This report describes a retired build. [Current v0.17.4 Endgame release](V0174_ENDGAME.md)
+
 The final combined build enables `travel-math input-concurrency native-usb`. It retains the previously verified native travel mathematics. The corrected USB-only image is the matched diagnostic control. The regular v0.17-endgame image using the v0.16 transport still rebuilds to its historical SHA-256. Public update approval stays disabled, and localhost review matches the exact combined candidate with manual confirmation. No keyboard was flashed during this work.
 
 ## Exact builds
@@ -18,7 +20,7 @@ python firmware/custom/ae64-xinput/source/build.py --zig ZIG_EXE --stock FACTORY
 python firmware/custom/ae64-xinput/source/verify.py --zig ZIG_EXE --stock FACTORY_APP --image-dir build-endgame --work host-wasi --wasi
 ```
 
-[Combined and control builds, manifests and offline reports](../../../firmware/custom/ae64-xinput/v0.17-endgame/managed-final/)
+[Combined and control builds, manifests and offline reports](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/tree/8de6aeb3138debbd5faa6cad3176f13e21f6a077/firmware/custom/ae64-xinput/v0.17-endgame/managed-final/)
 
 ## Ownership and completion corrections
 
@@ -46,7 +48,7 @@ The faster scan concentrates report arrivals when scanner completion drives prod
 
 The exact combined binary passed the complete standard/WASI, WASI UBSan, and Windows x64 ASan runs. All 14 applicable board suites used ADC observation, Profile Cycle, input concurrency, `AE64_NATIVE_USB`, and the v0.17 version marker, with the real managed transport linked. Deterministic controller fixtures exercised initialization, event callbacks, selected-format reconciliation, queue admission, descriptor ownership and persona switching. Full standard verification included 229,917 keyboard-release checks, 494,245 Fn-continuity checks with zero premature W releases in the modeled Apex sequence, 4,109 standalone native USB assertions, and 252,176 auxiliary assertions. Both browser/C protocol suites and all 31 Web Driver workflow commands passed.
 
-The linked image uses 47,612 B of text and 1,084 B of read-only data. Its existing 4,096 B static reservation uses 3,744 B including the 32-byte overhead, leaving 352 B. The callback-expanded custom stack estimate is 2,176 B. No target memory partition or installed bootloader is changed. The independent application-byte reconstruction audited exact hooks, container CRC, bank boundaries and rejected 36 malformed images. USB controller timing and deployed stack high-water still need physical measurement. [Standard, sanitizer and static audit files](../../../firmware/custom/ae64-xinput/v0.17-endgame/managed-final/)
+The linked image uses 47,612 B of text and 1,084 B of read-only data. Its existing 4,096 B static reservation uses 3,744 B including the 32-byte overhead, leaving 352 B. The callback-expanded custom stack estimate is 2,176 B. No target memory partition or installed bootloader is changed. The independent application-byte reconstruction audited exact hooks, container CRC, bank boundaries and rejected 36 malformed images. USB controller timing and deployed stack high-water still need physical measurement. [Standard, sanitizer and static audit files](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/tree/8de6aeb3138debbd5faa6cad3176f13e21f6a077/firmware/custom/ae64-xinput/v0.17-endgame/managed-final/)
 
 ## Recovery and release boundary
 

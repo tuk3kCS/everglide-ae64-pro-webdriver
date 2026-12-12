@@ -169,7 +169,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-The Firmware and Recovery pages offer **v0.14.7-Tung-beo** as the custom release. **Development builds** lists v0.16.1 Safe Mode, the v0.17.2.56 managed baseline, the two v0.17.3 EP2 diagnostic builds, and the v0.17.3 native USB rollback. GitHub Pages provides the development downloads. Use the localhost Web Driver for manual review and flashing. [Firmware library](firmware/README.md) · [v0.17.3 diagnostic report](docs/firmware-research/releases/V0173_EP2_DIAGNOSIS.md)
+The Firmware and Recovery pages list **v0.17.4 Endgame** and **v0.14.7-Tung-beo** under **Custom Firmware**. The optional **v0.16.1 Safe Mode** development download uses the local Web Driver for manual flashing. [Firmware library](firmware/README.md) · [Endgame build and verification](docs/firmware-research/releases/V0174_ENDGAME.md)
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.
@@ -190,7 +190,7 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
-To try a managed v0.17 build on localhost, first install **v0.16.1 Safe Mode**. Reconnect with Esc + Space fully held and confirm **Safe USB Mode — Native transport active** in Diagnostics. While that keyboard is still in Safe Mode, select the managed build. The updater checks the live startup status before entering Recovery and verifies the keyboard's identity again before writing. v0.16.1 and the v0.17.3.52 native rollback remain available for local recovery. The managed baseline has a known EP2 completion failure. [Safe Mode qualification](docs/firmware-research/releases/V0161_SAFE_MODE.md) · [EP2 problem report](docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
+Select **v0.17.4 Endgame** on the Firmware page to update directly from your current firmware or Recovery. After installing, reconnect with Esc and Space released for Managed USB. Hold both keys while reconnecting to request native Safe USB Mode. [Startup behavior and qualification status](docs/firmware-research/releases/V0174_ENDGAME.md)
 
 ## Validation and limitations
 

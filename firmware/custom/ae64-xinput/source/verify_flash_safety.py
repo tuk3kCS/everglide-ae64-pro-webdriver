@@ -64,6 +64,7 @@ def elf_layout(data):
 
     sections = {}
     symbols = {}
+    workspace_sizes = {}
     for s in shdrs:
         n, ty, sf, addr, off, size, link, _, _, entsize = s
         if not size:
@@ -84,10 +85,12 @@ def elf_layout(data):
             for sn, value, length, info, _, section in struct.iter_unpack("<IIIBBH", block(data, off, size)):
                 label = name(names_local, sn) if sn else ""
                 if label in ("ep2_trace", "config_upload"):
-                    require(info & 15 == 1 and length == (408 if label == "ep2_trace" else 412) and
+                    sizes = (408, 412) if label == "ep2_trace" else (412,)
+                    require(info & 15 == 1 and length in sizes and
                             0 < section < shnum and name(names, shdrs[section][0]) == ".bss" and
                             inside(value, length, *SRAM), "Invalid USB diagnostic or upload workspace")
                     symbols[label] = value
+                    workspace_sizes[label] = length
                 if label in ("stock_ep2_dtd_builder","stock_usb_prime"):
                     require(section == 0xfff1 and length == 0, "Invalid absolute publisher symbol")
                     symbols[label] = value
@@ -96,6 +99,11 @@ def elf_layout(data):
                             and name(names, shdrs[section][0]) == ".rodata",
                             "ADC inverse table outside read-only flash")
                     symbols["adc_sensor_to_slot"] = value
+                if label == "power_on_references":
+                    require(info & 15 == 1 and 0 < section < shnum
+                            and name(names, shdrs[section][0]) == ".rodata",
+                            "Safe Mode references outside read-only flash")
+                    symbols[label] = value
                 if sn and info & 15 == 1 and name(names_local, sn) == "board_power_on_safe_usb_selected":
                     require(length == 1 and 0 < section < shnum
                             and name(names, shdrs[section][0]) == ".bss"
@@ -124,7 +132,7 @@ def elf_layout(data):
         require(len(matches) == 1 and matches[0] not in seen, "Unexpected loadable segment")
         seen.add(matches[0])
     require(seen == sections.keys(), "Incomplete loadable segment coverage")
-    return sections, symbols
+    return sections, symbols, workspace_sizes
 
 
 def check_image(factory, baseline, candidate, elf, manifest):
@@ -135,7 +143,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
     require(APP + len(known) == BASELINE_END, "Inconsistent baseline footprint")
     require(candidate[:12] == factory[:12] and candidate[20:HEADER] == factory[20:HEADER],
             "Unauthorized container header changes")
-    sections, symbols = elf_layout(elf)
+    sections, symbols, workspace_sizes = elf_layout(elf)
     expected = bytearray(original)
     scanner = manifest.get("native_scanner")
     require(scanner in ("factory", "record-pointer+positive-finite"), "Missing or invalid native scanner mode")
@@ -161,12 +169,18 @@ def check_image(factory, baseline, candidate, elf, manifest):
     diagnostic_rules = []
     require(("ep2_trace" in symbols) == (ep2 is not None), "EP2 diagnostic manifest is missing or unexpected")
     if ep2 is not None:
-        require(isinstance(ep2, dict) and ep2.get("publisher") in ("custom","factory") and
+        require(isinstance(ep2, dict) and ep2.get("publisher") in ("custom","factory"),
+                "Unexpected EP2 diagnostic publisher")
+        diagnostic_schema = ep2.get("trace_schema", 1)
+        diagnostic_patch = {1: 3, 2: 4}.get(diagnostic_schema) if type(diagnostic_schema) is int else None
+        expected_variants = (57,) if ep2["publisher"] == "factory" else (56, 58) if diagnostic_schema == 2 else (56,)
+        require(diagnostic_patch is not None and
                 set(endgame) == {"travel-math","input-concurrency","native-usb","safe-mode"} and
                 manifest.get("power_on_safe_mode",{}).get("fixed_pair_only") and
-                manifest.get("version") == ("0.17.3.57" if ep2["publisher"] == "factory" else "0.17.3.56") and
+                manifest.get("version") in {f"0.17.{diagnostic_patch}.{variant}" for variant in expected_variants} and
                 "config_upload" not in symbols and "ep2_trace" in symbols and
-                sections[".bss"][0]+sections[".bss"][2]<=SRAM[1]-256 and ep2.get("snapshot_bytes")==408,
+                sections[".bss"][0]+sections[".bss"][2]<=SRAM[1]-256 and
+                ep2.get("snapshot_bytes") == workspace_sizes["ep2_trace"] == (408 if diagnostic_schema == 1 else 412),
                 "Unexpected EP2 diagnostic image or RAM ownership")
         if ep2["publisher"] == "factory":
             require(symbols.get("stock_ep2_dtd_builder")==0x8002FE74 and
@@ -240,6 +254,19 @@ def check_image(factory, baseline, candidate, elf, manifest):
             and manifest.get("image_bytes") == len(candidate)
             and manifest.get("payload_bytes") == len(payload) and manifest.get("logical_program_range") == write_range,
             "Write-range manifest differs from the actual container")
+    if manifest.get("version") == "0.17.4.63":
+        safe_mode = manifest.get("power_on_safe_mode", {})
+        require(ep2 is None and set(endgame) == {"travel-math", "input-concurrency", "native-usb", "safe-mode"}
+                and set(features) == allowed_features and scanner == "record-pointer+positive-finite" and encoder == "lut4"
+                and safe_mode.get("fixed_pair_only") and safe_mode.get("requires_released_pair")
+                and workspace_sizes.get("config_upload") == 412,
+                "Combined Endgame is missing features or the configuration workspace")
+        address, _, _, contents = sections[".rodata"]
+        references = struct.pack("<5H2B5H2B", 25519, 1, 27000, 50000, 65534, 21, 1,
+                                 26449, 1, 27000, 50000, 65534, 111, 1)
+        require("power_on_references" in symbols and
+                block(contents, symbols["power_on_references"] - address, len(references)) == references,
+                "Combined Endgame recovery thresholds differ from the requested ADC ranges")
     bank = APP - HEADER
     end = bank + len(candidate)
     program_end = (end + PROGRAM_BYTES - 1) & -PROGRAM_BYTES

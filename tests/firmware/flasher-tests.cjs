@@ -36,10 +36,6 @@ class Keyboard {
       new DataView(r.buffer).setUint32(4, this.board, false); r.set(this.applicationVersion, 8); r[16] = this.mode; r[17] = this.serial;
       if (this.mode === 0 && this.customVersion) r.set([0x41, 0x45, 0x36, 0x34, 1, ...this.customVersion], 48);
       if (this.mode === 0 && this.basePerformance) r.set([0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0], 48);
-    } else if (bytes[0] === 0x10 && bytes[1] === 0x3b) {
-      r.set(bytes.slice(0, 8));
-      r[9] = 8;
-      r.set([1, this.safeMode ? 1 : 0, this.safeMode ? 2 : 0, 0, 0, 0, 39, 0], 10);
     } else if (bytes[0] === 8) {
       if (bytes[1] === F.COMMAND.ENTER) this.mode = 255;
       if (bytes[1] === F.COMMAND.WRITE) {
@@ -127,16 +123,23 @@ async function main() {
     "custom/ae64-xinput/v0.17-endgame/AE64-Pro-v0.17-endgame.candidate",
     "custom/ae64-xinput/v0.17-endgame/power-on-safe-mode/AE64-Pro-v0.17-power-on-safe-mode.candidate",
     "custom/ae64-xinput/v0.17-endgame/esc-space-safe-mode/r1/AE64-Pro-v0.17-esc-space-safe-mode-r1.candidate",
+    "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/custom/AE64-Pro-v0.17.3-ep2-custom.candidate",
+    "custom/ae64-xinput/v0.17-endgame/managed-safe-mode/AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate",
+    "custom/ae64-xinput/v0.17-endgame/ep2-retirement/r4/AE64-Pro-v0.17.4-ep2-custom-r4.candidate",
   ];
   try {
-    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware),
-      ["0.16.1.0", "0.17.2.56", "0.17.3.56", "0.17.3.57", "0.17.3.52"]);
+    equal(catalog.developmentDownloads.map(({ customFirmware }) => customFirmware), ["0.16.1.0"]);
     globalThis.location = new URL("http://127.0.0.1:4173/");
     equal(F.localTestFirmwares().map(({ id }) => id), catalog.developmentDownloads.map(({ id }) => id));
-    const usbExperiment = readImage({ file: "custom/ae64-xinput/v0.17-endgame/comparisons/transport/AE64-Pro-v0.17-endgame-input-concurrency-native-usb.candidate" });
-    assert.equal(F.inspectContainer(usbExperiment).boardId, F.BOARD);checks++;
-    await assert.rejects(F.prepareTest(usbExperiment, "AE64-Pro-v0.17-endgame.candidate"), /not approved/);checks++;
-    for (const entry of catalog.developmentDownloads) {
+    for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
+      const retired = fixtureImage();
+      retired.set([...markerPrefix, ...version], F.HEADER);
+      new DataView(retired.buffer).setUint32(16, F.crc32(retired.subarray(F.HEADER)), true);
+      await assert.rejects(F.prepare(retired, { sha256: crypto.createHash("sha256").update(retired).digest("hex") }), /not approved/);
+      await assert.rejects(F.prepareTest(retired, "retired.candidate"), /not approved/);
+      checks += 2;
+    }
+    for (const entry of F.localTestFirmwares()) {
       const image = readImage(entry);
       globalThis.location = new URL("https://localhost.example.test/");
       await assert.rejects(F.prepareTest(image, entry.file), /not approved/);checks++;
@@ -144,17 +147,8 @@ async function main() {
       await assert.rejects(F.prepare(image), /not approved/);checks++;
       const prepared = await F.prepareTest(image, entry.file);
       equal(prepared.entry.customFirmware, entry.customFirmware);
-      if (entry.requiresSafeMode) {
-        const unqualified = new Keyboard({ mode: 255 }), attempt = await updater(unqualified);
-        await assert.rejects(attempt.update.run(prepared, attempt.t), /Install v0\.16\.1/);checks++;
-        equal(unqualified.sent.filter((packet) => packet[0] === 8), []);
-      }
-      const devDevice = new Keyboard({ mode: entry.requiresSafeMode ? 0 : 255 }), devAttempt = await updater(devDevice);
+      const devDevice = new Keyboard({ mode: 255 }), devAttempt = await updater(devDevice);
       devDevice.restartVersion = entry.customFirmware.split(".").map(Number);
-      if (entry.requiresSafeMode) {
-        devDevice.customVersion = [0, 16, 1, 0];
-        devDevice.safeMode = true;
-      }
       const result = await devAttempt.update.run(prepared, devAttempt.t);
       equal(result.info.customFirmware, entry.customFirmware);
       equal(Buffer.concat(devDevice.chunks), image);
@@ -165,13 +159,9 @@ async function main() {
       await assert.rejects(F.prepareTest(edited, entry.file), /not approved/);checks++;
     }
     for (const file of [
-      ...removedCandidates,
+      ...removedCandidates.filter((file) => !file.includes("/v0.17-endgame/")),
       "AE64-Pro-v0.13-reliability.bin",
       "AE64-Pro-v0.14.2-Tung-beo.bin",
-      "custom/ae64-xinput/v0.17-endgame/esc-space-safe-mode/AE64-Pro-v0.17-esc-space-safe-mode.candidate",
-      "custom/ae64-xinput/v0.17-endgame/managed-final/AE64-Pro-v0.17-endgame-managed-usb.candidate",
-      "custom/ae64-xinput/v0.17-endgame/local-managed-usb/AE64-Pro-v0.17-managed-usb.candidate",
-      "custom/ae64-xinput/v0.17-endgame/managed-final/usb-diagnostic/AE64-Pro-v0.17-endgame-input-concurrency-native-usb.candidate",
       "custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate",
       "custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate",
       "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate",
@@ -184,23 +174,32 @@ async function main() {
       await assert.rejects(F.prepare(retired, { file }), /not approved/);checks++;
       await assert.rejects(F.prepareTest(retired, file), /not approved/);checks++;
     }
-    const endgame = catalog.developmentDownloads.find((entry) => entry.requiresSafeMode);
-    const managed = await F.prepareTest(readImage(endgame), endgame.file);
-    for (const [mode, version, message] of [
-      [0, [0, 16, 0, 0], /Install v0\.16\.1/],
-      [0, [0, 16, 1, 0], /hold Esc \+ Space/],
-      [255, undefined, /Install v0\.16\.1/],
-    ]) {
-      const device = new Keyboard({ mode }), attempt = await updater(device);
-      device.customVersion = version;
-      await assert.rejects(attempt.update.run(managed, attempt.t), message); checks++;
-      equal(device.sent.filter((packet) => packet[0] === 8), [], "Preflight blocks the first update command.");
-    }
-    const verified = new Keyboard(), different = new Keyboard({ mode: 255, serial: 2 });
-    verified.customVersion = [0, 16, 1, 0]; verified.safeMode = true;
-    const handoff = await updater(verified, { reconnect: async () => ({ transport: await open(different), explicit: true }) });
-    await assert.rejects(handoff.update.run(managed, handoff.t), /keyboard that passed the Safe Mode check/); checks++;
-    equal(different.chunks.length, 0);
+    globalThis.location = new URL("https://example.test/");
+    const endgame = catalog.firmwares.find((entry) => entry.customFirmware === "0.17.4.63");
+    const direct = await F.prepare(readImage(endgame), endgame);
+    await assert.rejects(F.prepareTest(readImage(endgame), endgame.file), /not approved/);
+    checks++;
+    const directKeyboard = new Keyboard(), selectedBootloader = new Keyboard({ mode: 255, serial: 2 });
+    const unconfirmedHandoff = await updater(directKeyboard, { reconnect: async () => ({ transport: await open(selectedBootloader), explicit: false }) });
+    await assert.rejects(unconfirmedHandoff.update.run(direct, unconfirmedHandoff.t), /different keyboard/); checks++;
+    equal(selectedBootloader.chunks.length, 0);
+    const app = new Keyboard();
+    selectedBootloader.restartVersion = [0, 17, 4, 63];
+    const directHandoff = await updater(app, {
+      reconnect: async ({ mode }) => ({ transport: await open(selectedBootloader), explicit: mode === 255 }),
+    });
+    const directResult = await directHandoff.update.run(direct, directHandoff.t);
+    equal(directResult.info.customFirmware, "0.17.4.63");
+    equal(app.sent.filter((packet) => packet[0] === 0x10 && packet[1] === 0x3b), []);
+    check(app.sent.some((packet) => packet[0] === 8 && packet[1] === F.COMMAND.ENTER));
+    equal(Buffer.concat(selectedBootloader.chunks), readImage(endgame));
+    await directResult.transport.close();
+    const recoveryOnly = new Keyboard({ mode: 255, serial: 0 }), recoveryAttempt = await updater(recoveryOnly);
+    recoveryOnly.restartVersion = [0, 17, 4, 63];
+    const recoveryResult = await recoveryAttempt.update.run(direct, recoveryAttempt.t);
+    equal(recoveryResult.info.customFirmware, "0.17.4.63");
+    equal(Buffer.concat(recoveryOnly.chunks), readImage(endgame));
+    await recoveryResult.transport.close();
   } finally {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;
@@ -230,7 +229,7 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version).sort(), ["0.14.7"]);
+  equal(releases.map((entry) => entry.version), ["0.17.4", "0.14.7"]);
   const hotfixRelease = releases.find((entry) => entry.version === "0.14.7");
   equal(hotfixRelease.name, "v0.14.7-Tung-beo");
   equal(hotfixRelease.customFirmware, "0.14.7.0");

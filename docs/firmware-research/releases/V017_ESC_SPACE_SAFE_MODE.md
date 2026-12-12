@@ -1,5 +1,7 @@
 # AE64 Pro v0.17 Esc + Space Safe Mode
 
+This report describes a retired build. [Current v0.17.4 Endgame release](V0174_ENDGAME.md)
+
 Version `0.17.1.50` (r1) is a local test image for the keyboard that supplied the cold-boot captures. It retains native USB and the v0.17 travel arithmetic. The physical Esc + Space chord is independent of onboard profile, OS layout, and keymap.
 
 ## Measurements

@@ -4,6 +4,27 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
+      "id": "AE64-Pro-v0.17.4-Endgame.bin",
+      "file": "AE64-Pro-v0.17.4-Endgame.bin",
+      "name": "v0.17.4 Endgame",
+      "kind": "custom",
+      "experimental": true,
+      "version": "0.17.4",
+      "appVersion": "0.1.0.0",
+      "customFirmware": "0.17.4.63",
+      "sha256": "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f",
+      "date": "2026-12-12",
+      "description": "Full Endgame with optimized Hall travel math, input concurrency, Managed USB and Esc + Space Safe Mode. Restores gamepad and RGB configuration writes. Physical qualification is ongoing.",
+      "changelog": [
+        "Corrected USB descriptor completion and preserved held keys through Fn transitions.",
+        "Added Esc + Space native USB fallback with inclusive cold-boot thresholds.",
+        "Restored gamepad and Main/Fn RGB configuration writes."
+      ],
+      "bytes": 171032,
+      "boardId": "0030000A",
+      "payloadCrc32": "05952629"
+    },
+    {
       "id": "AE64-Pro-v0.14.7-Tung-beo.bin",
       "file": "AE64-Pro-v0.14.7-Tung-beo.bin",
       "name": "v0.14.7-Tung-beo",
@@ -33,71 +54,12 @@
       "file": "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate",
       "bytes": 162312,
       "sha256": "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
-      "description": "The v0.16 input pipeline with native USB and Esc + Space Safe Mode. Verify this recovery gesture before testing v0.17.",
+      "description": "The v0.16 input pipeline with native USB and Esc + Space Safe Mode.",
       "kind": "development",
       "appVersion": "0.1.0.0",
       "releaseName": "v0.16.1 Safe Mode",
       "boardId": "0030000A",
       "payloadCrc32": "8f120048"
-    },
-    {
-      "id": "v0.17-endgame",
-      "name": "v0.17 Endgame Managed USB with Safe Mode",
-      "customFirmware": "0.17.2.56",
-      "file": "custom/ae64-xinput/v0.17-endgame/managed-safe-mode/AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate",
-      "bytes": 170816,
-      "sha256": "497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1",
-      "requiresSafeMode": true,
-      "description": "Managed USB DMA, input concurrency and optimized travel math. Hardware testing found a persistent USB completion failure on normal startup. For local testing after a verified v0.16.1 Safe Mode boot.",
-      "kind": "development",
-      "appVersion": "0.1.0.0",
-      "releaseName": "v0.17 Endgame Managed USB with Safe Mode",
-      "boardId": "0030000A",
-      "payloadCrc32": "c576af75"
-    },
-    {
-      "id": "v0.17.3-ep2-custom",
-      "name": "v0.17.3.56 EP2 diagnostic (custom publisher)",
-      "customFirmware": "0.17.3.56",
-      "file": "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/custom/AE64-Pro-v0.17.3-ep2-custom.candidate",
-      "bytes": 169848,
-      "sha256": "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0",
-      "requiresSafeMode": true,
-      "description": "Captures EP2 completion failures with the custom descriptor publisher. Test locally after a verified v0.16.1 Safe Mode boot.",
-      "kind": "development",
-      "appVersion": "0.1.0.0",
-      "releaseName": "v0.17.3.56 EP2 diagnostic (custom publisher)",
-      "boardId": "0030000A",
-      "payloadCrc32": "6158e30b"
-    },
-    {
-      "id": "v0.17.3-ep2-factory",
-      "name": "v0.17.3.57 EP2 diagnostic (factory publisher)",
-      "customFirmware": "0.17.3.57",
-      "file": "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/factory/AE64-Pro-v0.17.3-ep2-factory.candidate",
-      "bytes": 170112,
-      "sha256": "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe",
-      "requiresSafeMode": true,
-      "description": "Captures EP2 completion failures with the factory descriptor publisher and the managed queue. Test locally after a verified v0.16.1 Safe Mode boot.",
-      "kind": "development",
-      "appVersion": "0.1.0.0",
-      "releaseName": "v0.17.3.57 EP2 diagnostic (factory publisher)",
-      "boardId": "0030000A",
-      "payloadCrc32": "8859ff62"
-    },
-    {
-      "id": "v0.17.3-native-usb-rollback",
-      "name": "v0.17.3.52 Endgame native USB rollback",
-      "customFirmware": "0.17.3.52",
-      "file": "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/rollback/AE64-Pro-v0.17.3-native-usb-rollback.candidate",
-      "bytes": 163560,
-      "sha256": "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35",
-      "description": "Native USB with Endgame travel math, input concurrency and Esc + Space Safe Mode. Available for local rollback.",
-      "kind": "development",
-      "appVersion": "0.1.0.0",
-      "releaseName": "v0.17.3.52 Endgame native USB rollback",
-      "boardId": "0030000A",
-      "payloadCrc32": "7d97b2a2"
     }
   ]
 }

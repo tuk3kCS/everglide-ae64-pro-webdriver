@@ -142,7 +142,9 @@ def main():
     p.add_argument('--safe-mode-reference-revision',type=int,default=0,
                    help='DeviceInfo patch number for revised fixed-pair reference bands')
     p.add_argument('--ep2-diagnostic',choices=('custom','factory'),
-                   help='Capture one EP2 failure with the selected descriptor publisher')
+                   help='Build the v0.17.4 retirement diagnostic with the selected descriptor publisher')
+    p.add_argument('--endgame-combined-candidate',action='store_true',
+                   help='Build the complete v0.17.4 Endgame candidate with upload workspace restored')
     p.add_argument('--native-endgame-rollback',action='store_true',
                    help='Retain Endgame input improvements with the native USB transport')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -152,9 +154,16 @@ def main():
     dual_usb='native-usb' in endgame and 'safe-mode' in endgame
     v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
     math_control='travel-math' not in endgame
+    if a.endgame_combined_candidate and (
+            endgame!=('travel-math','input-concurrency','native-usb','safe-mode') or
+            features!=DEVELOPMENT_FEATURES or a.stock_scanner or a.stock_rgb_encoder or
+            a.evaluator_opt!='O2' or a.ep2_diagnostic or a.native_endgame_rollback or
+            not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision!=5):
+        p.error('The combined candidate requires the full input pipeline, Endgame features and fixed-pair revision 5')
+    ep2_reference_revisions=(3,4) if a.ep2_diagnostic=='custom' else (3,)
     if a.ep2_diagnostic and (tuple(f for f in endgame if f!='travel-math')!=('input-concurrency','native-usb','safe-mode') or
-                            not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision!=3):
-        p.error('EP2 diagnosis requires native USB, input concurrency and fixed-pair revision 3')
+                            not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision not in ep2_reference_revisions):
+        p.error('EP2 diagnosis requires native USB, input concurrency and a supported fixed-pair reference revision')
     if a.native_endgame_rollback and (tuple(f for f in endgame if f!='travel-math')!=('input-concurrency','safe-mode') or
                                       not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision!=3):
         p.error('Endgame rollback requires input concurrency and fixed-pair revision 3')
@@ -183,6 +192,12 @@ def main():
             p.error('Fixed pair mode requires the measured Esc + Space references')
     if a.ep2_diagnostic=='factory':
         variant=59 if math_control else 57
+    elif a.ep2_diagnostic=='custom' and a.safe_mode_reference_revision==4:
+        variant=60 if math_control else 58
+    if a.ep2_diagnostic:
+        version_patch=4
+    if a.endgame_combined_candidate:
+        version_patch,variant=4,63
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -411,11 +426,15 @@ def main():
     if v016_safe:
         name='v0.16.1-safe-mode';release=name;feature_suffix=''
     if a.ep2_diagnostic:
-        name=f'v0.17.3-ep2-{a.ep2_diagnostic}';release=name;feature_suffix=''
+        name=f'v0.17.4-ep2-{a.ep2_diagnostic}';release=name;feature_suffix=''
+        if a.safe_mode_reference_revision==4:
+            name+='-r4';release=name
     if a.native_endgame_rollback:
         name='v0.17.3-native-usb-rollback';release=name;feature_suffix=''
     if math_control and (a.ep2_diagnostic or a.native_endgame_rollback):
         name+='-math-control';release=name
+    if a.endgame_combined_candidate:
+        name='v0.17.4-Endgame';release=name
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
@@ -424,13 +443,15 @@ def main():
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
     if a.ep2_diagnostic:
-        result['ep2_diagnostic']={'publisher':a.ep2_diagnostic,'snapshot_bytes':symbols['ep2_trace']['bytes'],
+        result['ep2_diagnostic']={'publisher':a.ep2_diagnostic,'trace_schema':2,'snapshot_bytes':symbols['ep2_trace']['bytes'],
                                   'replaced_config_workspace_bytes':412,'qualification':'offline only'}
     if 'safe-mode' in endgame:
         result['power_on_safe_mode']={'reference_count':reference_count,
             'reference_input_sha256':sha(a.safe_mode_references.read_bytes()) if a.safe_mode_references else None}
         if a.safe_mode_fixed_pair_only:
             result['power_on_safe_mode']['fixed_pair_only']=True
+        if dual_usb:
+            result['power_on_safe_mode']['requires_released_pair']=True
     result['endgame_baseline_sha256']=ENDGAME_BASELINE
     result['heap']={'original_begin':'0x87964','original_end':'0x8b964','new_end':'0x8a960','remaining_bytes':0x8a960-0x87964,'reserved_bytes':0x8b964-0x8a960}
     result['logical_program_range']=[BASE,BASE+len(payload)]

@@ -169,7 +169,8 @@ def main():
     if args.fixed_pair_captures:
         cases = dict(fixed_pair_cases(*args.fixed_pair_captures, args.additional_full_press,
                                       2 if args.additional_result == "safe" else 3))
-        conservative = bool(manifest.get("ep2_diagnostic"))
+        conservative = bool(manifest.get("ep2_diagnostic") or
+                            manifest.get("power_on_safe_mode", {}).get("requires_released_pair"))
         if conservative:
             for name, (samples, reason) in list(cases.items()):
                 if "only" in name:
@@ -180,6 +181,19 @@ def main():
             cases["partial_escape_with_space_released"] = partial[:10] + rest[10:], 3
             cases["timeout_after_pressed_samples"] = bytes((held[0] | 8, held[1])) + held[2:], 3
             cases["invalid_space_calibration_with_escape_released"] = rest[:16] + bytes((0,)) + rest[17:], 3
+        if manifest["version"] == "0.17.4.63":
+            for key, offset in (("escape", 2), ("space", 10)):
+                for name, samples, low, high, reason in (
+                    ("pressed_limit", held, 26900, 27000, 2),
+                    ("above_pressed_limit", held, 27000, 27001, 3),
+                    ("released_limit", rest, 50000, 50100, 0),
+                    ("below_released_limit", rest, 49999, 50000, 3),
+                    ("zero", held, 0, 1, 3),
+                    ("highest_valid_code", rest, 65533, 65534, 0),
+                    ("saturated", rest, 65534, 65535, 3),
+                ):
+                    capture = samples[:offset] + struct.pack("<HH", low, high) + samples[offset+4:]
+                    cases[f"{key}_{name}"] = capture, reason
         depths = [replay(image, symbols, state, False, assigned, measured, pair, conservative)
                   for state in (0x1800, 0x1808) for assigned in (False, True) for pair in cases.values()]
     else:

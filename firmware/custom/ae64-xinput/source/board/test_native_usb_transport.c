@@ -78,11 +78,14 @@ static void descriptor_writeback(unsigned kind, uint32_t token) {
     usb[USB_ENDPOINT_STATUS/4]&=~EP(kind);
     model_owned[kind]=false;
 }
-static void complete(unsigned kind, uint32_t token) {
-    descriptor_writeback(kind,token);
+static void completion_irq(unsigned kind) {
     usb[USB_COMPLETE/4]|=EP(kind);
     CHECK((board_native_usb_completion_capture(CTX)&EP(kind))==0);
     CHECK(!(usb[USB_COMPLETE/4]&EP(kind)));
+}
+static void complete(unsigned kind, uint32_t token) {
+    descriptor_writeback(kind,token);
+    completion_irq(kind);
 }
 uint32_t stock_tick(void) { return now; }
 void board_keyboard_transport_fault(void) { ++faults; }
@@ -765,17 +768,11 @@ static void initial_keyboard_reconciliation_recomposes(void) {
     CHECK(!board_native_usb_keyboard_sync_pending());
 }
 
-static void ep2_irq(void) {
-    usb[USB_COMPLETE/4]|=EP(1);
-    CHECK((board_native_usb_completion_capture(CTX)&EP(1))==0);
-    CHECK(!(usb[USB_COMPLETE/4]&EP(1)));
-}
-
 #ifdef AE64_EP2_DIAGNOSTIC
 static unsigned ep2_trace_header(unsigned stages) {
     uint8_t data[NATIVE_EP2_TRACE_PAGE_BYTES]={0};
     board_native_ep2_trace_page(0,data);
-    CHECK(data[0]==1 && data[1]==0 && data[2]==2 && data[3]==stages);
+    CHECK(data[0]==2 && data[1]==0 && data[2]==2 && data[3]==stages);
     return data[4] | (unsigned)data[5]<<8;
 }
 
@@ -797,12 +794,12 @@ static void reproduced_ep2_mutations(void) {
             CHECK(push(1,(uint8_t)(1u+transfer)));
             board_native_usb_consume();
             CHECK(primes[1]==transfer+1u && model_owned[1]);
-            if(mode==0)ep2_irq();
+            if(mode==0)completion_irq(1);
             descriptor_writeback(1,IOC);
             if(mode!=0) {
-                if(mode==1)set32(TD(1)+8u,BUF(1)+17u);
+                if(mode==1)set32(TD(1)+8u,BUF(1)+16u);
                 else set32(TD(1)+28u,0xbaba0011u);
-                ep2_irq();
+                completion_irq(1);
                 board_native_usb_consume();
                 now+=100;
             }
@@ -818,11 +815,127 @@ static void reproduced_ep2_mutations(void) {
             CHECK(ep2_trace_header(31)==(mode==0?EP2_ACTIVE:mode==1?EP2_BUFFER:EP2_LENGTH_HIGH));
             CHECK(ep2_trace_word(0,2)==BUF(1) && ep2_trace_word(0,16)==BUF(1));
             CHECK(ep2_trace_word(2,14)&EP(1));
-            CHECK(ep2_trace_word(2,2)==BUF(1)+(mode==1?17u:0u));
+            CHECK(ep2_trace_word(2,2)==BUF(1)+(mode==1?16u:0u));
             CHECK(ep2_trace_word(2,7)==(mode==2?0xbaba0011u:17u));
             CHECK(ep2_trace_word(3,1)==IOC && !(ep2_trace_word(3,14)&EP(1)));
 #endif
         }
+    }
+}
+
+static void retirement_writeback_matrix(void) {
+    for(unsigned ring=0;ring<5u;++ring) {
+        const unsigned kind=ring!=0, width=widths[ring], dma=BUF(kind);
+        for(unsigned after_stat=0;after_stat<2u;++after_stat) {
+            /* Includes every intermediate offset, the containing allocation
+             * boundary, and the start of the neighboring allocation. */
+            for(int delta=-32;delta<=33;++delta) {
+                fixture();
+                on_prime[kind]=after_stat?ARM_DMA:PRIME_STALL;
+                CHECK(push(ring,0x62));
+                board_native_usb_consume();
+                CHECK(primes[kind]==1 && stat(kind,1)==after_stat);
+                immutable(kind);
+                descriptor_writeback(kind,IOC);
+                set32(TD(kind)+8u,dma+delta);
+                completion_irq(kind);
+                const bool clean=delta==0 || delta==(int)width;
+                CHECK(stat(kind,COMPLETE_COUNT)==clean && stat(kind,5)==!clean);
+                CHECK(ram[rings[ring]+1u]==(clean||after_stat));
+                CHECK(!memcmp(pinned_packet[kind],ram+dma,width));
+                if(clean) {
+                    completion_irq(kind);
+                    now+=101;
+                    board_native_usb_consume();
+                    CHECK(primes[kind]==1 && !flushes[kind] && !stat(kind,TIMEOUT_COUNT));
+                    CHECK(stat(kind,COMPLETE_COUNT)==1 && stat(kind,5)==1);
+                }
+            }
+        }
+        const uint32_t invalid_tokens[]={IOC|0x80u,IOC|0x40u,IOC|0x08u,IOC|0x20u,
+                                          IOC|0x10000u,IOC|0x7fff0000u};
+        for(unsigned bad=0;bad<9u;++bad) {
+            fixture();
+            on_prime[kind]=PRIME_STALL;
+            CHECK(push(ring,0x62));
+            board_native_usb_consume();
+            const uint32_t token=bad<sizeof(invalid_tokens)/sizeof(invalid_tokens[0])
+                ? invalid_tokens[bad] : IOC;
+            descriptor_writeback(kind,token);
+            set32(TD(kind)+8u,dma+width);
+            if(bad==6)set32(TD(kind)+28u,width+1u);
+            if(bad==7)set32(TD(kind)+28u,width|0x55aa0000u);
+            if(bad==8)set32(TD(kind),TD(kind)+32u);
+            completion_irq(kind);
+            CHECK(!stat(kind,COMPLETE_COUNT) && stat(kind,5)==1 && !ram[rings[ring]+1u]);
+        }
+        fixture();
+        on_prime[kind]=PRIME_STALL;
+        CHECK(push(ring,0x62));
+        board_native_usb_consume();
+        board_native_usb_model_generation(1);
+        descriptor_writeback(kind,IOC);
+        set32(TD(kind)+8u,dma+width);
+        completion_irq(kind);
+        CHECK(!stat(kind,COMPLETE_COUNT) && stat(kind,5)==1 && !ram[rings[ring]+1u]);
+    }
+}
+
+static void physical_nkro_retirement(void) {
+    /* Real dTD words from the two frozen 0.17.3.56 captures. Relocate only
+     * buffer[0] to the host model's separate private DMA allocation. */
+    static const uint32_t before[]={1,0x00118080,0x8b5e0,0x8c000,0x8d000,0x8e000,0x8f000,17};
+    static const uint32_t irq[][8]={
+        {1,0x00008000,0x8b5f1,0x8c3de,0x8d000,0x8e000,0x8f000,17},
+        {1,0x00008000,0x8b5f1,0x8c43f,0x8d000,0x8e000,0x8f000,17},
+    };
+    for(unsigned i=0;i<2u;++i) {
+        fixture();
+        protocol(false);
+        board_native_usb_bus_event(7);
+        CHECK(board_native_usb_keyboard_sync_pending() && !push(1,0x12));
+        CHECK(publish_refresh(1,0x54));
+        on_prime[1]=i?ARM_DMA:PRIME_STALL;
+        board_native_usb_consume();
+        CHECK(stat(1,1)==i && model_owned[1]);
+        CHECK(word(TD(1)+4u)==before[1] && length[1]==before[7]);
+        descriptor_writeback(1,irq[i][1]);
+        for(unsigned j=0;j<8u;++j)
+            set32(TD(1)+4u*j,j==2u ? BUF(1)+(irq[i][j]-before[j]) : irq[i][j]);
+        set32(QH(1)+4u,TD(1)); set32(QH(1)+8u,1u); set32(QH(1)+12u,IOC);
+        completion_irq(1);
+        CHECK(!board_native_usb_keyboard_sync_pending());
+        CHECK(stat(1,COMPLETE_COUNT)==1 && stat(1,1)==1 && ram[rings[1]+1u]==1);
+#ifdef AE64_EP2_DIAGNOSTIC
+        uint8_t header[NATIVE_EP2_TRACE_PAGE_BYTES]={0};
+        board_native_ep2_trace_page(0,header);
+        CHECK(header[0]==2 && !header[4] && !header[5] && header[8]==1 && header[10]==17);
+        CHECK(header[7]==(EP2_SUCCESS_ADVANCED|EP2_SUCCESS_INITIAL_SYNC));
+#endif
+        CHECK(push(1,0x57));
+        on_prime[1]=ARM_DMA;
+        board_native_usb_consume();
+        CHECK(wire[1][0]==0x57 && primes[1]==2);
+        complete(1,IOC);
+        now+=101; board_native_usb_consume();
+        CHECK(stat(1,COMPLETE_COUNT)==2 && !stat(1,TIMEOUT_COUNT) && !flushes[1]);
+    }
+}
+
+static void advancement_needs_completion_irq(void) {
+    for(unsigned second_irq=0;second_irq<2u;++second_irq) {
+        fixture();
+        CHECK(push(1,42));
+        board_native_usb_consume();
+        completion_irq(1); /* ACTIVE and still owned. */
+        CHECK(!stat(1,COMPLETE_COUNT) && stat(1,5)==1);
+        descriptor_writeback(1,IOC);
+        set32(TD(1)+8u,BUF(1)+17u);
+        if(second_irq)completion_irq(1);
+        now+=101;
+        board_native_usb_consume();
+        CHECK(stat(1,COMPLETE_COUNT)==second_irq && stat(1,TIMEOUT_COUNT)==!second_irq);
+        CHECK(flushes[1]==!second_irq);
     }
 }
 
@@ -835,7 +948,7 @@ static void ep2_predicate_matrix(void) {
     set32(TD(1)+8u,BUF(1)+11u);
     set32(TD(1)+28u,0x9876000bu);
     board_native_usb_bus_event(5);
-    ep2_irq();
+    completion_irq(1);
     board_native_usb_consume();
     CHECK(stat(1,COMPLETE_COUNT)==0 && stat(1,5)==1 && flushes[1]==0);
     board_native_usb_bus_event(6);
@@ -847,7 +960,7 @@ static void ep2_predicate_matrix(void) {
     CHECK(push(1,1));
     board_native_usb_consume();
     complete(1,IOC);
-    ep2_irq();
+    completion_irq(1);
     board_native_usb_consume();
     CHECK(ep2_trace_header(15)==(EP2_NO_OWNER|EP2_OWNER_PHASE|EP2_DUPLICATE));
     CHECK(stat(1,COMPLETE_COUNT)==1 && !flushes[1]);
@@ -865,7 +978,7 @@ static void ep2_predicate_matrix(void) {
     fixture();
     CHECK(push(1,1));
     board_native_usb_consume();
-    ep2_irq();
+    completion_irq(1);
     board_native_usb_consume();
     CHECK(!flushes[1]);
     now+=100;
@@ -896,6 +1009,9 @@ int main(void) {
     active_owner_survives_generation_wrap();
     initial_keyboard_reconciliation_recomposes();
     reproduced_ep2_mutations();
+    retirement_writeback_matrix();
+    physical_nkro_retirement();
+    advancement_needs_completion_irq();
 #ifdef AE64_EP2_DIAGNOSTIC
     ep2_predicate_matrix();
 #endif

@@ -1,0 +1,361 @@
+{
+  "format": "ae64-ep2-completion",
+  "version": 1,
+  "exportedAt": "2026-12-12T04:20:41.675Z",
+  "firmware": "0.17.3.56",
+  "boot": {
+    "safe": false,
+    "reason": "normal",
+    "profile": 3,
+    "bank": 0,
+    "ordinal": null,
+    "flags": 39
+  },
+  "trace": {
+    "schema": 1,
+    "publisher": "custom",
+    "state": "frozen",
+    "mask": 8,
+    "available": 31,
+    "stages": {
+      "beforePrime": {
+        "rawWords": [
+          1,
+          1147008,
+          570848,
+          573440,
+          577536,
+          581632,
+          585728,
+          17,
+          0,
+          584960,
+          0,
+          0,
+          0,
+          16,
+          0,
+          128,
+          570848,
+          2,
+          2,
+          287440897
+        ],
+        "dtd": [
+          1,
+          1147008,
+          570848,
+          573440,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "dqh": {
+          "current": 0,
+          "next": 584960,
+          "token": 0
+        },
+        "registers": {
+          "prime": 0,
+          "flush": 0,
+          "stat": 16,
+          "complete": 0,
+          "usbStatus": 128
+        },
+        "owner": {
+          "expectedDma": 570848,
+          "generation": 2,
+          "transportGeneration": 2,
+          "ring": 1,
+          "slot": 0,
+          "phase": 2,
+          "committed": false,
+          "hasDescriptor": true,
+          "prematureComplete": false,
+          "queueInvalidated": false,
+          "expectedLength": 17
+        }
+      },
+      "controllerAcceptance": {
+        "rawWords": [
+          1,
+          1147008,
+          570848,
+          573440,
+          577536,
+          581632,
+          585728,
+          17,
+          584960,
+          1,
+          1147008,
+          0,
+          0,
+          262160,
+          0,
+          128,
+          570848,
+          2,
+          2,
+          287440897
+        ],
+        "dtd": [
+          1,
+          1147008,
+          570848,
+          573440,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "dqh": {
+          "current": 584960,
+          "next": 1,
+          "token": 1147008
+        },
+        "registers": {
+          "prime": 0,
+          "flush": 0,
+          "stat": 262160,
+          "complete": 0,
+          "usbStatus": 128
+        },
+        "owner": {
+          "expectedDma": 570848,
+          "generation": 2,
+          "transportGeneration": 2,
+          "ring": 1,
+          "slot": 0,
+          "phase": 2,
+          "committed": false,
+          "hasDescriptor": true,
+          "prematureComplete": false,
+          "queueInvalidated": false,
+          "expectedLength": 17
+        }
+      },
+      "completionInterrupt": {
+        "rawWords": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17,
+          584960,
+          1,
+          32768,
+          0,
+          0,
+          16,
+          262144,
+          128,
+          570848,
+          2,
+          2,
+          288555009
+        ],
+        "dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "dqh": {
+          "current": 584960,
+          "next": 1,
+          "token": 32768
+        },
+        "registers": {
+          "prime": 0,
+          "flush": 0,
+          "stat": 16,
+          "complete": 262144,
+          "usbStatus": 128
+        },
+        "owner": {
+          "expectedDma": 570848,
+          "generation": 2,
+          "transportGeneration": 2,
+          "ring": 1,
+          "slot": 0,
+          "phase": 3,
+          "committed": true,
+          "hasDescriptor": true,
+          "prematureComplete": false,
+          "queueInvalidated": false,
+          "expectedLength": 17
+        }
+      },
+      "nextScheduler": {
+        "rawWords": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17,
+          584960,
+          1,
+          32768,
+          0,
+          0,
+          16,
+          0,
+          128,
+          570848,
+          2,
+          2,
+          288555009
+        ],
+        "dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "dqh": {
+          "current": 584960,
+          "next": 1,
+          "token": 32768
+        },
+        "registers": {
+          "prime": 0,
+          "flush": 0,
+          "stat": 16,
+          "complete": 0,
+          "usbStatus": 128
+        },
+        "owner": {
+          "expectedDma": 570848,
+          "generation": 2,
+          "transportGeneration": 2,
+          "ring": 1,
+          "slot": 0,
+          "phase": 3,
+          "committed": true,
+          "hasDescriptor": true,
+          "prematureComplete": false,
+          "queueInvalidated": false,
+          "expectedLength": 17
+        }
+      },
+      "beforeRecovery": {
+        "rawWords": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17,
+          584960,
+          1,
+          32768,
+          0,
+          0,
+          16,
+          0,
+          128,
+          570848,
+          2,
+          2,
+          288555009
+        ],
+        "dtd": [
+          1,
+          32768,
+          570865,
+          574430,
+          577536,
+          581632,
+          585728,
+          17
+        ],
+        "dqh": {
+          "current": 584960,
+          "next": 1,
+          "token": 32768
+        },
+        "registers": {
+          "prime": 0,
+          "flush": 0,
+          "stat": 16,
+          "complete": 0,
+          "usbStatus": 128
+        },
+        "owner": {
+          "expectedDma": 570848,
+          "generation": 2,
+          "transportGeneration": 2,
+          "ring": 1,
+          "slot": 0,
+          "phase": 3,
+          "committed": true,
+          "hasDescriptor": true,
+          "prematureComplete": false,
+          "queueInvalidated": false,
+          "expectedLength": 17
+        }
+      }
+    },
+    "failedPredicates": [
+      "Buffer pointer mismatch"
+    ]
+  },
+  "counters": {
+    "boot": {
+      "depth": 0,
+      "peak": 0,
+      "quarantined": false,
+      "reconcile": true,
+      "owned": false,
+      "recovering": false,
+      "attempts": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "completed": 0,
+      "errors": 0,
+      "stale": 0,
+      "timeouts": 0,
+      "flushes": 0,
+      "recoveries": 0,
+      "queueFull": 0
+    },
+    "ep2": {
+      "depth": 0,
+      "peak": 1,
+      "quarantined": false,
+      "reconcile": true,
+      "owned": true,
+      "recovering": false,
+      "attempts": 437,
+      "accepted": 304,
+      "rejected": 133,
+      "completed": 0,
+      "errors": 0,
+      "stale": 437,
+      "timeouts": 436,
+      "flushes": 436,
+      "recoveries": 436,
+      "queueFull": 0
+    },
+    "auxiliaryFull": 0,
+    "auxiliaryUncertain": 0
+  }
+}

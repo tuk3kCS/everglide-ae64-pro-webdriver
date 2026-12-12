@@ -2,7 +2,7 @@
 
 Start with the [v0.12 project state](PROJECT_STATE_V012.md) for the current release, flash map, bootloader and serial findings, and archived experiments. See [v0.14-Tung-beo](releases/V014_TUNG_BEO.md) for the Fn held-key debugging build and [v0.13.b](releases/V013B_RELIABILITY.md) for the preceding reliability work.
 
-The v0.17-endgame candidate optimizes native Hall travel and fixes reproduced keyboard ledger and composer races. The separate managed USB comparison remains experimental. [v0.17 report](releases/V017_ENDGAME.md) · [Verification and remaining hardware tests](releases/V017_VERIFICATION.md)
+The v0.17.4 Endgame release combines optimized native Hall travel, input concurrency, Managed USB and Esc + Space Safe Mode. [Build and verification](releases/V0174_ENDGAME.md)
 
 The v0.16 development build reduces work inside the ADC interrupt, adds software pipeline counters and adds the Profile Cycle keymap action. [Native input pipeline and verification](releases/V016_INPUT_PIPELINE.md)
 

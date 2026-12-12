@@ -1,5 +1,7 @@
 # v0.17.3 physical EP2 completion diagnosis
 
+This report describes a retired build. [Current v0.17.4 Endgame release](V0174_ENDGAME.md)
+
 The measured v0.17.2.56 baseline recorded 299 EP2 submission attempts, 292 controller acceptances, zero successful completions, 299 stale completions, and 298 timeouts. The physical keyboard also booted through Esc + Space using the native USB route. The v0.17.3 candidates instrument the managed route while preserving its existing ownership, generation, queue-commit, and timeout policy. [Physical baseline report](V017_EP2_COMPLETION_PROBLEM.txt)
 
 ## Candidates
@@ -14,7 +16,7 @@ The measured v0.17.2.56 baseline recorded 299 EP2 submission attempts, 292 contr
 | 0.17.3.57 | 170,112 | `e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe` | 284 B |
 | 0.17.3.52 | 163,560 | `bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35` | 504 B |
 
-[Candidates, linked ELF files, and verification records](../../../firmware/custom/ae64-xinput/v0.17-endgame/ep2-diagnosis)
+[Candidates, linked ELF files, and verification records](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/tree/8de6aeb3138debbd5faa6cad3176f13e21f6a077/firmware/custom/ae64-xinput/v0.17-endgame/ep2-diagnosis)
 
 The published ELF files use generic paths in their debug sections. Each build manifest records the original ELF hash and the archive hash. The linked executable sections and candidate binaries retain their verified bytes.
 
@@ -53,18 +55,20 @@ The permanent controller corpus passed 4,397 baseline and 4,624 diagnostic asser
 | Buffer-mismatch completion IRQ | 209 | 452 | 452 |
 | First scheduler service after healthy IRQ | 318 | 470 | 466 |
 
-These counts are emulator instructions for matching fixtures, including the native ISR. The added reads can affect the physical race. Neither count nor linked stack size establishes physical latency or interrupt duration. The callback-expanded custom stack estimate is 2,000 bytes for each diagnostic and 2,176 bytes for rollback, under the existing 2,432-byte budget. The separate linked bootloader replay accepted 3,033 and 3,038 reports across 42 erased sectors for the diagnostic pair. Rollback accepted 2,921 reports across 40 sectors. All program ranges remained in the active bank. The bootloader code and physical board were not modified by these checks. [Linked replay with synthetic raw snapshots](../../../firmware/custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/linked-ep2.json)
+These counts are emulator instructions for matching fixtures, including the native ISR. The added reads can affect the physical race. Neither count nor linked stack size establishes physical latency or interrupt duration. The callback-expanded custom stack estimate is 2,000 bytes for each diagnostic and 2,176 bytes for rollback, under the existing 2,432-byte budget. The separate linked bootloader replay accepted 3,033 and 3,038 reports across 42 erased sectors for the diagnostic pair. Rollback accepted 2,921 reports across 40 sectors. All program ranges remained in the active bank. The bootloader code and physical board were not modified by these checks. [Linked replay with synthetic raw snapshots](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/8de6aeb3138debbd5faa6cad3176f13e21f6a077/firmware/custom/ae64-xinput/v0.17-endgame/ep2-diagnosis/linked-ep2.json)
 
 ## Physical trial
 
-1. Select a v0.17.3 image under **Development builds** in the localhost Web Driver. The hosted Web Driver offers the same files as downloads. The managed images require an Esc + Space boot on v0.16.1 from the same keyboard before each update. Keep the native rollback image accessible.
-2. Start with **0.17.3.56**. Reconnect normally with both keys released. Leave the persona, hardware, USB connection, polling configuration, and settings the same for both managed runs.
-3. Open **Diagnostics → EP2 completion capture → Export EP2 capture**. If it reports an armed capture, exercise ordinary keys and export again. Keep the separate Windows input report capture for comparison.
-4. Repeat with **0.17.3.57**. Record whether initial reconciliation finishes and the EP2 completed counter advances without the stale/timeout/flush cycle. Repeat on the native rollback and record Windows HID delivery. A successful native fallback has no managed EP2 trace.
-5. Before any production correction, compare physical press and release reports, W/Fn1/F1 continuation, mixed NKRO/media/mouse delivery, and ownership across reconnect, suspend, reset and persona changes. Save the managed JSON before a cold boot clears it.
+The comparison procedure specified the archived v0.17.3 custom and factory publishers, the same USB profile and polling configuration, and the EP2 capture in Diagnostics. [Archived trial procedure](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/8de6aeb3138debbd5faa6cad3176f13e21f6a077/docs/firmware-research/releases/V0173_EP2_DIAGNOSIS.md#physical-trial)
 
-The evidence still needed is the first physical snapshot and the corresponding host report sequence for each publisher. A corrected managed candidate requires that evidence. The current images are prepared for manual local diagnosis.
+## Physical result for the custom publisher
+
+On December 11, 2026, the connected keyboard reported `0.17.3.56` on a normal boot with Managed USB active. The exported snapshot recorded 437 shared EP2 attempts, 304 controller acceptances, 437 stale completions, 436 timeouts and zero completions counted by the firmware.
+
+The first frozen interrupt shows the EP2 COMPLETE bit set (`0x40000`), with the token changing from `0x00118080` before PRIME to `0x00008000` at completion. The active bit had cleared and the token reported zero bytes remaining. The descriptor's first buffer pointer changed from the submitted `0x0008B5E0` to `0x0008B5F1`, a 17-byte advance that matched the submitted report length. The frozen diagnostic classified only the buffer pointer check as failed. The scheduler still had the same owner and descriptor in the following sample.
+
+This capture reproduces the completion-accounting failure on the custom publisher. Host input delivery and the corresponding factory-publisher capture still require separate verification.
 
 ## Reproduction
 
-Use Zig 0.17.0 and the pinned factory v0.1.0.0 image. Common build arguments are `--safe-mode-fixed-pair-only --safe-mode-reference-revision 3` and `--safe-mode-references firmware/custom/ae64-xinput/v0.17-endgame/managed-safe-mode/esc-space-references-r2.json`. Set `--endgame-features travel-math input-concurrency native-usb safe-mode` and use `--ep2-diagnostic custom` or `--ep2-diagnostic factory`. Set `--endgame-features travel-math input-concurrency safe-mode --native-endgame-rollback` for the native rollback.
+Use Zig 0.17.0 and the pinned factory v0.1.0.0 image. Common build arguments are `--safe-mode-fixed-pair-only --safe-mode-reference-revision 3` and `--safe-mode-references firmware/custom/ae64-xinput/v0.16.1/esc-space-references.json`. Set `--endgame-features travel-math input-concurrency native-usb safe-mode` and use `--ep2-diagnostic custom` or `--ep2-diagnostic factory`. Set `--endgame-features travel-math input-concurrency safe-mode --native-endgame-rollback` for the native rollback.

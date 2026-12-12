@@ -6,7 +6,6 @@
   const BASE_PERFORMANCE = "v0.1.0.0-base-performance";
   const BASE_PERFORMANCE_MARKER = [65, 69, 80, 66, 1, 0, 1, 0, 0];
   const CUSTOM_MARKER = [65, 69, 54, 52, 1]; // DeviceInfo marker format, independent of the four version bytes.
-  const SAFE_MODE_BASE = "0.16.1.0";
   // Exact release identities are independent of filenames and downloaded catalog metadata.
   const RELEASE_IMAGES = Object.freeze([
     [116464, "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785", "0.0.5.0"],
@@ -19,46 +18,22 @@
     [149048, "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b", "0.1.0.0", "0.14.0.0"],
     [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
     [156528, "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", "0.1.0.0", "0.14.7.0"],
+    [171032, "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", "0.1.0.0", "0.17.4.63"],
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
-  const ep2Archive = "custom/ae64-xinput/v0.17-endgame/ep2-diagnosis";
-  const developmentDownloads = Object.freeze([{
-    id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: SAFE_MODE_BASE,
+  const developmentDownloads = Object.freeze([Object.freeze({
+    id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: "0.16.1.0",
     file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
     sha256: "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
-    description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode. Verify this recovery gesture before testing v0.17.",
-  }, {
-    id: "v0.17-endgame", name: "v0.17 Endgame Managed USB with Safe Mode", customFirmware: "0.17.2.56",
-    file: "custom/ae64-xinput/v0.17-endgame/managed-safe-mode/AE64-Pro-v0.17-endgame-managed-usb-safe-mode.candidate", bytes: 170816,
-    sha256: "497948a57af8fc6a7b211eab19459f859b4abb858a133e314e1062ca81a675f1",
-    requiresSafeMode: true,
-    description: "Managed USB DMA, input concurrency and optimized travel math. Hardware testing found a persistent USB completion failure on normal startup. For local testing after a verified v0.16.1 Safe Mode boot.",
-  }, {
-    id: "v0.17.3-ep2-custom", name: "v0.17.3.56 EP2 diagnostic (custom publisher)", customFirmware: "0.17.3.56",
-    file: `${ep2Archive}/custom/AE64-Pro-v0.17.3-ep2-custom.candidate`, bytes: 169848,
-    sha256: "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0",
-    requiresSafeMode: true,
-    description: "Captures EP2 completion failures with the custom descriptor publisher. Test locally after a verified v0.16.1 Safe Mode boot.",
-  }, {
-    id: "v0.17.3-ep2-factory", name: "v0.17.3.57 EP2 diagnostic (factory publisher)", customFirmware: "0.17.3.57",
-    file: `${ep2Archive}/factory/AE64-Pro-v0.17.3-ep2-factory.candidate`, bytes: 170112,
-    sha256: "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe",
-    requiresSafeMode: true,
-    description: "Captures EP2 completion failures with the factory descriptor publisher and the managed queue. Test locally after a verified v0.16.1 Safe Mode boot.",
-  }, {
-    id: "v0.17.3-native-usb-rollback", name: "v0.17.3.52 Endgame native USB rollback", customFirmware: "0.17.3.52",
-    file: `${ep2Archive}/rollback/AE64-Pro-v0.17.3-native-usb-rollback.candidate`, bytes: 163560,
-    sha256: "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35",
-    description: "Native USB with Endgame travel math, input concurrency and Esc + Space Safe Mode. Available for local rollback.",
-  }].map((entry) => Object.freeze({
-    ...entry, kind: "development", appVersion: "0.1.0.0", releaseName: entry.name,
-  })));
+    description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode.",
+    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.16.1 Safe Mode",
+  })]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
   function localTestFirmwares() {
-    return isLoopback() ? developmentDownloads : [];
+    return isLoopback() ? [...developmentDownloads] : [];
   }
   function localDevelopmentDownloads() {
     return localTestFirmwares();
@@ -152,24 +127,6 @@
     };
   }
   async function identity(lease) { return decodeInfo(await lease.request([1, 2], { timeout: 2000 })); }
-  function upgradePrerequisite(entry, info, boot) {
-    if (!entry?.requiresSafeMode) return "";
-    if (info?.runMode !== 0 || info.customFirmware !== SAFE_MODE_BASE)
-      return "Install v0.16.1 Safe Mode and connect to it before testing v0.17.";
-    if (!boot?.safe || boot.reason !== "esc-space")
-      return "Unplug USB, hold Esc + Space fully down, then reconnect and confirm Safe USB Mode on v0.16.1.";
-    return "";
-  }
-  async function qualifyUpgrade(lease, expected, original) {
-    if (!expected.requiresSafeMode) return;
-    if (original.runMode !== 0 || original.customFirmware !== SAFE_MODE_BASE)
-      throw new Error(upgradePrerequisite(expected, original));
-    const api = typeof module !== "undefined" && module.exports ? require("../gamepad/protocol.js") : root.AE64GamepadProtocol;
-    const boot = await api.readPowerOnSafeMode({ raw: lease.request }).catch(() => null);
-    const blocked = upgradePrerequisite(expected, original, boot);
-    if (blocked) throw new Error(blocked);
-    if (!original.serial) throw new Error("The keyboard must report its serial to verify the same device through the recovery handoff.");
-  }
   function checkIdentity(info, mode, original, explicit = false) {
     if (info.boardId !== BOARD) throw new Error("The selected keyboard has the wrong board ID; no firmware was written.");
     if (info.runMode !== mode) throw new Error(mode === 255 ? "The selected keyboard is still running its app. Select its bootloader to continue." : "The keyboard has not restarted into its application.");
@@ -198,7 +155,6 @@
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
         if (original.boardId !== BOARD || ![0, 255].includes(original.runMode)) throw new Error("The connected device did not identify a supported AE64 Pro application or bootloader.");
-        await qualifyUpgrade(lease, expected, original);
         if (original.runMode === 0) {
           this.progress({ phase: "entering", percent: 0, written: 0, total: image.length });
           try { await command(lease, COMMAND.ENTER, undefined, undefined, 10000); }
@@ -208,8 +164,6 @@
           const found = await this.reconnect({ mode: 255, original, preferred: active.device });
           active = found.transport; lease = await active.acquireExclusive();
           const bootInfo = await identity(lease);
-          if (expected.requiresSafeMode && bootInfo.serial !== original.serial)
-            throw new Error("Recovery did not identify the v0.16.1 keyboard that passed the Safe Mode check.");
           checkIdentity(bootInfo, 255, original, Boolean(found.explicit));
           if (found.explicit && bootInfo.serial !== original.serial) reconnectIdentity = bootInfo;
         } else checkIdentity(original, 255);
@@ -255,7 +209,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, upgradePrerequisite, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -60,16 +60,18 @@ def main():
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142] = process.argv.slice(1);
+const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142, endgame] = process.argv.slice(1);
 const flasher = require(script);
 (async () => {
-    for (const file of [stock, baseline, release]) {
+    for (const file of [stock, baseline, release, endgame]) {
         const prepared = await flasher.prepare(fs.readFileSync(file));
         assert.equal(prepared.info.boardId, flasher.BOARD);
     }
     const image = fs.readFileSync(candidate);
     if (image.equals(fs.readFileSync(release))) {
         assert.equal((await flasher.prepare(image)).entry.customFirmware, '0.14.7.0');
+    } else if (image.equals(fs.readFileSync(endgame))) {
+        assert.equal((await flasher.prepare(image)).entry.customFirmware, '0.17.4.63');
     } else {
         await assert.rejects(flasher.prepare(image), /not approved/);
     }
@@ -90,7 +92,8 @@ const flasher = require(script);
                     str(firmware_dir/'AE64-Pro-v0.13-reliability.bin'),
                     str(firmware_dir/'AE64-Pro-v0.14.7-Tung-beo.bin'),
                     str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate'),
-                    str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin')],check=True)
+                    str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin'),
+                    str(firmware_dir/'AE64-Pro-v0.17.4-Endgame.bin')],check=True)
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),

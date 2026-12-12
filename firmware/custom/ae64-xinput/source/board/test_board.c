@@ -607,7 +607,14 @@ static void power_on_safe_mode(void)
     capture->keys[2].maximum=2308;
     CHECK(power_on_classify(capture,SLOT_Q,bands,3)==BOOT_NORMAL);
     capture->keys[0].minimum=1002;capture->keys[0].maximum=1008;
+#ifdef AE64_DUAL_USB
+    CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_INDETERMINATE);
+    capture->keys[0].minimum=1500;capture->keys[0].maximum=1508;
+    CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_INDETERMINATE);
+    capture->keys[0].minimum=1002;capture->keys[0].maximum=1008;
+#else
     CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_NORMAL);
+#endif
     capture->keys[1].minimum=3302;capture->keys[1].maximum=3308;
     CHECK(power_on_classify(capture,POWER_ON_KEYMAP_NO_SLOT,bands,3)==BOOT_ESCAPE_SPACE);
     capture->flags=(uint8_t)(fresh & ~POWER_ON_SENSOR_ASSIGNED_COMPLETE);
@@ -671,6 +678,7 @@ static void power_on_safe_mode(void)
     CHECK(dispatch_count==previous_dispatch+1);
 
     capture->keys[0].minimum=2002;capture->keys[0].maximum=2004;
+    capture->keys[1].minimum=2112;capture->keys[1].maximum=2118;
     board_power_on_detect();
     CHECK(!board_power_on_safe_usb() && !board_power_on_amber(now));
     CHECK(board_usb_initialize(0,0xf300c000,stock_usb_event)==0);
@@ -680,7 +688,17 @@ static void power_on_safe_mode(void)
     CHECK(gp_usb_storage_read(preference,preference_slot,&enabled,&revision)&&enabled&&revision==7u);
     power_on_reference_count=0;
     board_power_on_detect();
+#ifdef AE64_DUAL_USB
+    CHECK(board_power_on_safe_usb() && board_power_on_safe_usb_selected==1u);
+    /* Other board suites call base_board_tests() before exercising normal USB and RGB. */
+    power_on_reference_count = sizeof(bands)/sizeof(bands[0]);
+    board_power_on_detect();
+    CHECK(!board_power_on_safe_usb() && board_power_on_managed_usb());
+#else
     CHECK(!board_power_on_safe_usb());
+#endif
+    power_on_references = NULL;
+    power_on_reference_count = 0;
 }
 #endif
 

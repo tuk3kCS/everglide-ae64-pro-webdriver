@@ -1,5 +1,7 @@
 # AE64 Pro v0.17 Endgame Managed USB with Safe Mode
 
+This report describes a retired build. [Current v0.17.4 Endgame release](V0174_ENDGAME.md)
+
 The local `0.17.2.56` candidate combines native travel arithmetic, input concurrency, managed USB DMA and the fixed Esc + Space recovery chord. A normal cold boot selects managed USB. A confirmed Esc + Space boot selects the guarded native transport and a keyboard-only USB configuration for that power cycle. The choice is fixed before application USB initializes. The native vendor and updater interfaces stay available, and the saved Xbox preference remains in storage.
 
 ## Physical qualification and the r2 ranges

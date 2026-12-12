@@ -1,6 +1,0 @@
-b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0  custom/AE64-Pro-v0.17.3-ep2-custom.candidate
-76b1dbc1cdf1e529e124c2a76732895174f0fe4aeb3a6f1d692f4d141a4dccc1  custom/ae64-xinput-experimental.elf
-e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe  factory/AE64-Pro-v0.17.3-ep2-factory.candidate
-f54e5d05889bdff86c4be01c6834d4d365e9a3654c450809ee3b948f23eba2fa  factory/ae64-xinput-experimental.elf
-bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35  rollback/AE64-Pro-v0.17.3-native-usb-rollback.candidate
-c726a091cfb330ee72a441f6ef44a8230ac7a14d6692dd528ecf212084be143c  rollback/ae64-xinput-experimental.elf

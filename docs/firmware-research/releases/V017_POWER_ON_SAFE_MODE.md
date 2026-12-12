@@ -1,5 +1,7 @@
 # AE64 Pro v0.17 Power-on Safe Mode
 
+This report describes a retired build. [Current v0.17.4 Endgame release](V0174_ENDGAME.md)
+
 This build qualifies the power-on Hall detector with the v0.16 native USB transport and v0.17 native travel arithmetic. Its feature flags are `--endgame-features travel-math safe-mode`. Existing v0.16 ADC, Profile Cycle and guarded native reporting features stay enabled. Managed USB DMA, the v0.17 input-concurrency changes and the timing variant are deferred until the physical detector is qualified.
 
 The measured [Esc + Space test image](V017_ESC_SPACE_SAFE_MODE.md) uses the revised cold-boot captures from one keyboard.

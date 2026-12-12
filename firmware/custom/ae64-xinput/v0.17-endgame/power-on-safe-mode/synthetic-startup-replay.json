@@ -1,7 +1,0 @@
-{
-  "candidate_sha256": "968b7e72521ca92f20fce58ce908d6c98bc051d4002c38ea23746ca3375fec00",
-  "cases": 8,
-  "maximum_wrapper_stack_bytes_with_modeled_acquisition": 112,
-  "measured_reference_fixture": true,
-  "scope": "Exact startup instructions and classifier. Native initializer bodies and physical ADC inputs modeled."
-}

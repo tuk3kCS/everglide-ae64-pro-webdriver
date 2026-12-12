@@ -233,6 +233,21 @@ async function main() {
     if (request[10]) reply[13] = 0;
     return reply;
   } }), /changed during readback/); checks++;
+  const retirementHeader = { raw: async (request) => {
+    equal(request[10], 0);
+    const reply = request.slice();
+    reply.fill(0, 10); reply[9] = 44;
+    reply.set([2, 0, 0, 0, 0, 0, 0, 3, 0x34, 0x12, 17], 10);
+    return reply;
+  } };
+  const successful = await Protocol.readEp2Trace(retirementHeader);
+  equal(successful.schema, 2); equal(successful.failedPredicates, []);
+  equal(successful.success, { count: 0x1234, latestLength: 17, latestPointerAdvanced: true, initialSyncCompleted: true });
+  await assert.rejects(Protocol.readEp2Trace({ raw: async (request) => {
+    const reply = await retirementHeader.raw(request);
+    reply[20] = 8;
+    return reply;
+  } }), /Invalid EP2 diagnostic header/); checks++;
   if (process.argv[2]) {
     const target = process.argv[2], wasi = target.endsWith(".wasm");
     const args = wasi ? [require("node:path").resolve(__dirname, "../../firmware/custom/ae64-xinput/source/run-wasi.cjs"), target] : [];

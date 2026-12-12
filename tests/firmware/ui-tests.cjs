@@ -38,9 +38,10 @@ async function main() {
   assert.throws(() => vm.runInContext("firmwareFileUrl('../outside.bin')", context), /invalid firmware path/);
   assert.throws(() => vm.runInContext("firmwareFileUrl('https://other.test/firmware.bin')", context), /invalid firmware path/);
   const [featured] = catalog.firmwares;
-  const [native, endgame] = catalog.developmentDownloads;
+  const [native] = catalog.developmentDownloads;
+  const endgame = featured;
   const developmentIds = catalog.developmentDownloads.map(({ id }) => id);
-  const firmwareIds = [featured.id, ...developmentIds];
+  const firmwareIds = [...catalog.firmwares.map(({ id }) => id), ...developmentIds];
   context.customId = featured.id;
   await vm.runInContext("selectCatalogFirmware(customId)", context);
   assert.equal(vm.runInContext("firmwareView.prepared.entry.id", context), featured.id);
@@ -67,7 +68,8 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /v0\.11|v0\.15\.1|v0\.17 Esc \+ Space Safe Mode/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version).sort(), ["0.14.7"]);
+  assert.deepEqual(releases.map((entry) => entry.version), ["0.17.4", "0.14.7"]);
+  assert.match(markup, /<optgroup label="Custom Firmware"><option value="AE64-Pro-v0.17.4-Endgame.bin"/);
   assert.match(releases.find((entry) => entry.version === "0.14.7").description, /chiều con vợ tùng không cằn nhằn/);
   for (const entry of releases) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
@@ -160,17 +162,11 @@ async function main() {
     assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.16.1.0");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(endgame.id)})`, context);
-    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.2.56");
-    assert.match(vm.runInContext("firmwarePage()", context), /Install v0\.16\.1 Safe Mode/);
-    assert.match(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
-    assert.equal(starts.length, 2);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.4.63");
+    assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled|Install v0\.16\.1 Safe Mode/);
+    assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
     await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", endgame.file)), path.basename(endgame.file)));
     assert.equal(vm.runInContext("firmwareView.selectedId", context), endgame.id);
-    context.state.hardware.info = { firmware: "0.1.0.0", runMode: 0, customFirmware: "0.16.1.0" };
-    assert.match(vm.runInContext("firmwarePage()", context), /hold Esc \+ Space fully down/);
-    context.state.hardware.powerOnSafeMode = { safe: true, reason: "esc-space" };
-    assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
-    assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
     assert.equal(starts.length, 2);
     const file = path.join(root, "firmware", native.file);
     const { releaseName } = native;
@@ -349,7 +345,8 @@ async function main() {
     context.document.baseURI = globalThis.location.href;
     vm.runInContext("firmwareView.localTestImages.clear()", context);
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /v0\.13 Reliability|v0\.14\.4-Tung-beo/);
-    assert.deepEqual(F.localTestFirmwares().map(({ id }) => id), developmentIds);
+    assert.deepEqual(F.localTestFirmwares().map(({ id }) => id),
+      developmentIds);
     for (const entry of F.localTestFirmwares()) {
       assert.ok(vm.runInContext("firmwarePage()", context).includes(entry.name + " · manual test"));
       await vm.runInContext("selectCatalogFirmware(" + JSON.stringify(entry.id) + ")", context);

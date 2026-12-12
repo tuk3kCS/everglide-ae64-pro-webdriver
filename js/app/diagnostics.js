@@ -33,7 +33,7 @@ function powerOnSafeModePanel() {
   const boot = state.hardware.powerOnSafeMode, capture = state.hardware.powerOnSafeModeCapture;
   const fixedPair = POWER_ON_FIXED_PAIR_FIRMWARE.has(state.hardware.info?.customFirmware);
   const version = state.hardware.info?.customFirmware;
-  const managed = version === POWER_ON_MANAGED_USB_FIRMWARE || EP2_DIAGNOSTIC_FIRMWARE.has(version);
+  const managed = MANAGED_USB_FIRMWARE.has(version);
   const reason = {
     "assigned-key": "Assigned recovery key detected at power-on.",
     "esc-space": "Esc + Space detected at power-on.",
@@ -127,16 +127,19 @@ async function readAdcPipeline() {
 }
 
 function endgameSnapshotAvailable(version) {
-  if (version === POWER_ON_MANAGED_USB_FIRMWARE || EP2_DIAGNOSTIC_FIRMWARE.has(version))
+  if (MANAGED_USB_FIRMWARE.has(version))
     return state.hardware.powerOnSafeMode?.safe === false;
   return ["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version);
 }
 function ep2TracePanel(version) {
   if (!EP2_DIAGNOSTIC_FIRMWARE.has(version)) return "";
   const managed = endgameSnapshotAvailable(version);
+  const description = EP2_RETIREMENT_FIRMWARE.has(version)
+    ? "Export successful EP2 retirements, initial keyboard synchronization, and the raw state of the first failure."
+    : "The firmware freezes the first failure. Export its raw controller and descriptor state for analysis.";
   return `<section class="panel" aria-labelledby="ep2TraceTitle">
     <div class="panel-head"><h2 id="ep2TraceTitle">EP2 completion capture</h2></div>
-    <p>${managed ? "The firmware freezes the first failure. Export its raw controller and descriptor state for analysis." : "Reconnect without holding Esc or Space to capture managed USB."}</p>
+    <p>${managed ? description : "Reconnect without holding Esc or Space to capture managed USB."}</p>
     <button class="button ghost" id="exportEp2Trace" type="button" ${managed ? "" : "disabled"}>Export EP2 capture</button>
     <p class="diagnostics-feedback" id="ep2TraceStatus" role="status"></p>
   </section>`;
@@ -160,9 +163,12 @@ async function exportEp2Trace() {
     guard();
     downloadJson("ae64-ep2-completion.json", { format: "ae64-ep2-completion", version: 1,
       exportedAt: new Date().toISOString(), firmware: version, boot: state.hardware.powerOnSafeMode, trace, counters });
-    status.textContent = trace.state === "frozen"
+    const failure = trace.state === "frozen"
       ? trace.failedPredicates.join(", ") || "Capture saved with no named completion predicate."
-      : "No frozen failure yet. The export contains current transport counters.";
+      : "No frozen failure yet.";
+    status.textContent = trace.success
+      ? `Recorded ${trace.success.count} successful EP2 retirements. Initial synchronization ${trace.success.initialSyncCompleted ? "completed" : "pending"}. ${failure}`
+      : failure;
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 }

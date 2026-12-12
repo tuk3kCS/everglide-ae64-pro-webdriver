@@ -110,14 +110,26 @@ static inline unsigned next_slot(unsigned slot, unsigned slots) {
 }
 static inline unsigned endpoint_for_ring(unsigned ring) { return ring!=0; }
 
+static unsigned transfer_width(unsigned kind, unsigned ring) {
+    if(ring>=sizeof(rings)/sizeof(rings[0]) || endpoint_for_ring(ring)!=kind)return 0;
+    return rings[ring].width;
+}
+
+static bool transfer_fits(uint32_t start, unsigned width) {
+    /* The complete report and its terminal pointer stay inside the private
+     * bounce buffer and on the page used at publication. */
+    return width && width<sizeof(dma_reports[0]) && (start&0xfffu)+width<0x1000u;
+}
+
 #ifdef AE64_EP2_DIAGNOSTIC
 enum ep2_stage { BEFORE_PRIME, ACCEPTANCE, COMPLETION_IRQ, NEXT_SERVICE, BEFORE_RECOVERY };
 enum ep2_trace_state { TRACE_ARMED, TRACE_FAILURE, TRACE_FROZEN };
 static struct {
     uint32_t stage[5][20];
-    uint16_t predicates;
+    uint16_t predicates, successful;
     uint8_t available, state, irq_seen, factory_prime_skipped;
     volatile uint8_t pending_service;
+    uint8_t success_width, success_flags;
 } ep2_trace;
 _Static_assert(sizeof(ep2_trace)<=412u,"EP2 trace must fit the removed configuration workspace");
 
@@ -136,16 +148,8 @@ static void ep2_stage(unsigned stage, uint32_t token, bool token_sampled) {
     const uint32_t flags=e->committed | (e->has_descriptor<<1) |
         (e->premature_complete<<2) | (e->queue_invalidated<<3);
     p[19]=e->ring | ((uint32_t)e->slot<<8) | ((uint32_t)e->phase<<16) |
-        (flags<<20) | ((uint32_t)rings[e->ring].width<<24);
+        (flags<<20) | ((uint32_t)transfer_width(1u,e->ring)<<24);
     ep2_trace.available|=(uint8_t)bit;
-}
-
-static uint16_t ep2_descriptor_predicates(uint32_t next, uint32_t buffer, uint32_t length,
-                                        const struct endpoint_owner *e) {
-    return (next!=1u ? EP2_NEXT : 0u) |
-        (buffer!=dma_address(1) ? EP2_BUFFER : 0u) |
-        ((uint16_t)length!=rings[e->ring].width ? EP2_LENGTH_LOW : 0u) |
-        (length>>16 ? EP2_LENGTH_HIGH : 0u);
 }
 
 static void ep2_irq_sample(const struct endpoint_owner *e, uint32_t token,
@@ -162,10 +166,21 @@ static void ep2_irq_sample(const struct endpoint_owner *e, uint32_t token,
         (token&DTD_ACTIVE ? EP2_ACTIVE : 0u) |
         (e->generation!=transport.generation ? EP2_GENERATION : 0u) |
         (e->phase>=NEED_FLUSH ? EP2_RECOVERY : 0u) |
-        (ep2_trace.irq_seen ? EP2_DUPLICATE : 0u);
+        (ep2_trace.irq_seen ? EP2_DUPLICATE : 0u) |
+        (!(token&DTD_ACTIVE) && (token&DTD_ERRORS) ? EP2_TOKEN_ERROR : 0u) |
+        (!(token&DTD_ACTIVE) && ((token>>16)&DTD_RESIDUAL) ? EP2_RESIDUAL : 0u);
     ep2_trace.irq_seen=1;
     ep2_trace.pending_service=1;
     if(ep2_trace.predicates)ep2_trace.state=TRACE_FAILURE;
+}
+
+static void ep2_retired(const struct endpoint_owner *e, bool advanced) {
+    /* Keep a compact success summary separate from the first frozen failure. */
+    if(ep2_trace.successful!=UINT16_MAX)++ep2_trace.successful;
+    ep2_trace.success_width=(uint8_t)transfer_width(1u,e->ring);
+    ep2_trace.success_flags=(ep2_trace.success_flags&EP2_SUCCESS_INITIAL_SYNC) |
+        (advanced ? EP2_SUCCESS_ADVANCED : 0u) |
+        (e->refresh_owner && transport.keyboard_sync ? EP2_SUCCESS_INITIAL_SYNC : 0u);
 }
 
 static void ep2_queue_failure(unsigned kind) {
@@ -375,11 +390,25 @@ static void begin_recovery(struct endpoint_owner *e, uint32_t now) {
     mark_fault(e);
 }
 
-static bool descriptor_matches(unsigned kind, const struct endpoint_owner *e) {
+/* This is the contract for the descriptor published to hardware and for a
+ * STAT acceptance observation. Only an attributed, clean IRQ may allow
+ * terminal pointer advancement. Word 7 still has to match in full. */
+static uint16_t descriptor_predicates(unsigned kind, unsigned ring, uint32_t next,
+                                      uint32_t buffer, uint32_t length, bool allow_advanced) {
+    const unsigned width=transfer_width(kind,ring);
+    const uint32_t start=dma_address(kind);
+    const bool fits=transfer_fits(start,width);
+    return (next!=1u ? EP2_NEXT : 0u) |
+        (!fits || (buffer!=start && !(allow_advanced && buffer==start+width)) ? EP2_BUFFER : 0u) |
+        (!width ? EP2_INVALID_RING : 0u) |
+        ((uint16_t)length!=width ? EP2_LENGTH_LOW : 0u) |
+        (length>>16 ? EP2_LENGTH_HIGH : 0u);
+}
+
+static bool accepted_descriptor(unsigned kind, const struct endpoint_owner *e) {
     const uintptr_t descriptor=td(kind);
-    return read32(descriptor)==1u &&
-           read32(descriptor+8u)==dma_address(kind) &&
-           read32(descriptor+28u)==rings[e->ring].width;
+    return !descriptor_predicates(kind,e->ring,read32(descriptor),read32(descriptor+8u),
+                                  read32(descriptor+28u),false);
 }
 
 static bool keyboard_owner_pending(void) {
@@ -391,36 +420,38 @@ static bool keyboard_owner_pending(void) {
 }
 
 static bool terminal_success(uint32_t token) {
-    return !(token&DTD_ERRORS) && !((token>>16)&DTD_RESIDUAL);
+    return !(token&(DTD_ACTIVE|DTD_ERRORS)) && !((token>>16)&DTD_RESIDUAL);
 }
 
-static bool capture_terminal(unsigned kind, uint32_t now) {
+static bool capture_terminal(unsigned kind, uint32_t now, bool irq_observed) {
     struct endpoint_owner *e=transport.endpoint+kind;
-    const uint32_t token=read32(td(kind)+4u);
+    const uintptr_t desc=td(kind);
+    const uint32_t token=read32(desc+4u);
+    const uint32_t next=read32(desc), buffer=read32(desc+8u), length=read32(desc+28u);
+    const bool clean=terminal_success(token);
+    const bool current=e->has_descriptor && !e->queue_invalidated && e->generation==transport.generation &&
+        (e->phase==SUBMITTING || e->phase==IN_FLIGHT);
+    const uint16_t predicates=descriptor_predicates(kind,e->ring,next,buffer,length,
+                                                   irq_observed && current && clean);
     /* COMPLETE can race dTD writeback. A still-active token cannot change
      * the owners, even if this endpoint's IRQ has already been acknowledged. */
 #ifdef AE64_EP2_DIAGNOSTIC
-    bool matches=false;
-    if(kind==1u) {
-        const uintptr_t desc=td(kind);
-        const uint32_t next=read32(desc), buffer=read32(desc+8u), length=read32(desc+28u);
-        const uint16_t predicates=ep2_descriptor_predicates(next,buffer,length,e);
-        matches=predicates==0;
+    if(kind==1u && irq_observed)
         ep2_irq_sample(e,token,next,buffer,length,predicates);
-    } else if(e->has_descriptor)matches=descriptor_matches(kind,e);
-    if(!e->has_descriptor || !matches || (token&DTD_ACTIVE)) {
-#else
-    if(!e->has_descriptor || !descriptor_matches(kind,e) || (token&DTD_ACTIVE)) {
 #endif
+    if(!e->has_descriptor || predicates || (token&DTD_ACTIVE)) {
         if(e->has_descriptor && (token&DTD_ACTIVE))e->premature_complete=true;
         ++e->count[STALE];
         if(e->phase==DRAINING)e->phase=FLUSHING;
         return false;
     }
+    if(clean && !irq_observed) {
+        begin_recovery(e,now);
+        return true;
+    }
 
-    const bool clean=terminal_success(token);
     if(!clean)++e->count[ERROR];
-    if(e->phase>=NEED_FLUSH || e->generation!=transport.generation) {
+    if(!current) {
         if(!e->queue_invalidated) {
             if(clean) {
                 if(!commit_head(e,kind,true)) {
@@ -450,6 +481,9 @@ static bool capture_terminal(unsigned kind, uint32_t now) {
         return true;
     }
     ++e->count[COMPLETE];
+#ifdef AE64_EP2_DIAGNOSTIC
+    if(kind==1u)ep2_retired(e,buffer!=dma_address(kind));
+#endif
     if(e->refresh_owner) {
         e->reconcile=false;
         if(transport.keyboard_sync) {
@@ -479,7 +513,7 @@ uint32_t board_native_usb_completion_capture(uintptr_t controller) {
     const uint32_t now=stock_tick();
     bool fault=false;
     for(unsigned kind=0; kind<2u; ++kind)
-        if(managed&ep_mask(kind))fault|=capture_terminal(kind,now);
+        if(managed&ep_mask(kind))fault|=capture_terminal(kind,now,true);
     mmio(USB_COMPLETE,managed);
     io_fence();
     irq_unlock(saved);
@@ -498,8 +532,8 @@ static bool advance_slow(unsigned kind) {
     if(e->has_descriptor && e->premature_complete && !(reg(USB_COMPLETE)&mask)) {
         io_fence();
         const uint32_t token=read32(td(kind)+4u);
-        if(!(token&DTD_ACTIVE) && descriptor_matches(kind,e)) {
-            if(!terminal_success(token))fault=capture_terminal(kind,now);
+        if(!(token&DTD_ACTIVE) && accepted_descriptor(kind,e)) {
+            if(!terminal_success(token))fault=capture_terminal(kind,now,false);
             else if(e->phase<NEED_FLUSH) {
                 /* A late clean token with only the earlier ambiguous IRQ
                  * is not proof of delivery. Keep the lease through FLUSH. */
@@ -514,7 +548,7 @@ static bool advance_slow(unsigned kind) {
         if(kind==1u)ep2_stage(ACCEPTANCE,0,false);
 #endif
         if(e->generation==transport.generation &&
-           (read32(qh(kind)+4u)&~31u)==td(kind) && descriptor_matches(kind,e)) {
+           (read32(qh(kind)+4u)&~31u)==td(kind) && accepted_descriptor(kind,e)) {
             if(commit_head(e,kind,true))e->phase=IN_FLIGHT;
             else {
                 ++e->count[ERROR];
@@ -633,7 +667,7 @@ static void submit(unsigned kind) {
     const uint32_t mask=ep_mask(kind);
     const unsigned index=select_ring(kind);
     unsigned in, out;
-    if(index==NATIVE_USB_AUX_END || !currently_writable(kind,mask))return;
+    if(!transfer_fits(dma_address(kind),transfer_width(kind,index)) || !currently_writable(kind,mask))return;
     const struct ring_abi *r=rings+index;
     const uint32_t reserve=irq_lock();
     if(e->phase!=IDLE || transport.paused || transport.bus_stopped ||
@@ -869,12 +903,15 @@ static void put16(uint8_t *out, uint16_t value) {
 #ifdef AE64_EP2_DIAGNOSTIC
 void board_native_ep2_trace_page(unsigned page, uint8_t out[NATIVE_EP2_TRACE_PAGE_BYTES]) {
     const uint32_t saved=irq_lock();
-    out[0]=1; out[1]=(uint8_t)page; out[2]=ep2_trace.state; out[3]=ep2_trace.available;
+    out[0]=2; out[1]=(uint8_t)page; out[2]=ep2_trace.state; out[3]=ep2_trace.available;
     if(!page) {
         put16(out+4,ep2_trace.predicates);
 #ifdef AE64_EP2_FACTORY_BUILDER
         out[6]=1;
 #endif
+        out[7]=ep2_trace.success_flags;
+        put16(out+8,ep2_trace.successful);
+        out[10]=ep2_trace.success_width;
     } else if(page<NATIVE_EP2_TRACE_PAGES && ep2_trace.state==TRACE_FROZEN) {
         const unsigned stage=(page-1u)/2u, offset=((page-1u)%2u)*10u;
         if(ep2_trace.available&(1u<<stage)) {

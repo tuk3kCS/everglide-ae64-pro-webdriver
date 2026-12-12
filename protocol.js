@@ -266,6 +266,9 @@
         "0.17.3.52": "v0.17.3 Endgame native USB rollback",
         "0.17.3.56": "v0.17.3 EP2 diagnostic (custom publisher)",
         "0.17.3.57": "v0.17.3 EP2 diagnostic (factory publisher)",
+        "0.17.4.56": "v0.17.4 EP2 retirement diagnostic",
+        "0.17.4.58": "v0.17.4 EP2 diagnostic with adjusted Space threshold",
+        "0.17.4.63": "v0.17.4 Endgame",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

@@ -37,7 +37,7 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
 
-The original **v0.17-endgame** archive optimizes native Hall travel and serializes shared keyboard report production. [Development report](../docs/firmware-research/releases/V017_ENDGAME.md) · [Verification](../docs/firmware-research/releases/V017_VERIFICATION.md)
+**v0.17.4 Endgame** combines travel math, input concurrency, Managed USB and Esc + Space Safe Mode. It includes corrected USB completion handling and the gamepad and RGB configuration workspace. Both Web Driver editions list `0.17.4.63` under **Custom Firmware**. [Build and verification report](../docs/firmware-research/releases/V0174_ENDGAME.md) · [Complete source bundle](custom/ae64-xinput/v0.17-endgame/combined/AE64-Pro-v0.17.4-Endgame-complete-source.txt)
 
 **v0.16.1 Safe Mode** builds on v0.16, which optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
 
@@ -49,13 +49,13 @@ The original **v0.17-endgame** archive optimizes native Hall travel and serializ
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The Firmware and Recovery pages use `catalog.json`. Alongside the custom release, **Development builds** offers v0.16.1 Safe Mode, the v0.17.2.56 managed baseline, v0.17.3.56 with the custom EP2 publisher, v0.17.3.57 with the factory EP2 publisher, and v0.17.3.52 for native USB rollback. Custom source, build evidence and limitations are under `custom/ae64-xinput/`. [EP2 diagnostic report](../docs/firmware-research/releases/V0173_EP2_DIAGNOSIS.md)
+The Firmware and Recovery pages use `catalog.json`. **Custom Firmware** offers v0.17.4 Endgame and v0.14.7-Tung-beo. **Development builds** offers the optional v0.16.1 Safe Mode image for local manual flashing. [v0.16.1 Safe Mode](../docs/firmware-research/releases/V0161_SAFE_MODE.md)
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-Development images are downloadable from the hosted selector and use manual review on localhost. The managed v0.17 builds require the connected keyboard to enter Esc + Space Safe Mode on v0.16.1 before the updater sends any upgrade command. v0.16.1 and v0.17.3.52 remain available for local rollback in Recovery. [Upgrade sequence](../docs/firmware-research/releases/V0161_SAFE_MODE.md) · [Managed USB problem report](../docs/firmware-research/releases/V017_EP2_COMPLETION_PROBLEM.txt)
+The updater can install v0.17.4 directly from an existing AE64 Pro application or its Recovery interface.
 
 The UI accepts exact local copies of listed images. It validates the header, board ID, payload length, CRC, and SHA-256 before review. Flashing a listed image requires acknowledgment and explicit confirmation.
 

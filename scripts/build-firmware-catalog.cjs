@@ -3,6 +3,14 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
 const directory = path.resolve(__dirname, "../firmware");
+const endgameFile = "AE64-Pro-v0.17.4-Endgame.bin";
+const endgame = {
+  id: endgameFile, file: endgameFile, name: "v0.17.4 Endgame",
+  kind: "custom", experimental: true, version: "0.17.4", appVersion: "0.1.0.0", customFirmware: "0.17.4.63",
+  sha256: "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", date: "2026-12-12",
+  description: "Full Endgame with optimized Hall travel math, input concurrency, Managed USB and Esc + Space Safe Mode. Restores gamepad and RGB configuration writes. Physical qualification is ongoing.",
+  changelog: ["Corrected USB descriptor completion and preserved held keys through Fn transitions.", "Added Esc + Space native USB fallback with inclusive cold-boot thresholds.", "Restored gamepad and Main/Fn RGB configuration writes."],
+};
 const releaseFile = "AE64-Pro-v0.14.7-Tung-beo.bin";
 const release = {
   id: releaseFile, file: releaseFile, name: "v0.14.7-Tung-beo",
@@ -22,7 +30,7 @@ function verifiedEntry(entry, extension) {
   return { ...entry, bytes: info.bytes, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0") };
 }
 function generate() {
-  const firmwares = [verifiedEntry(release, ".bin")];
+  const firmwares = [endgame, release].map((entry) => verifiedEntry(entry, ".bin"));
   const developmentDownloads = F.developmentDownloads.map((entry) => verifiedEntry(entry, ".candidate"));
   const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, developmentDownloads };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
