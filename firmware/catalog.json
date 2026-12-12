@@ -44,6 +44,106 @@
       "bytes": 156528,
       "boardId": "0030000A",
       "payloadCrc32": "d3c1f187"
+    },
+    {
+      "id": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
+      "name": "Factory v0.1.0.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.1.0.0",
+      "appVersion": "0.1.0.0",
+      "date": "2026-09-30",
+      "bytes": 118776,
+      "sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Expanded the shared NKRO input report to 17 bytes, including the report ID, with explicit modifier-key bits.",
+        "Added a previous-report comparison and cache to skip unchanged reports in the shared send path."
+      ],
+      "changelogTitle": "Reconstructed changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "e7e8a423"
+    },
+    {
+      "id": "XS117_C048P010_AE64Pro_App_v0.0.8.0_20260901a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.0.8.0_20260901a.bin",
+      "name": "Factory v0.0.8.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.0.8.0",
+      "appVersion": "0.0.8.0",
+      "date": "2026-09-01",
+      "bytes": 118232,
+      "sha256": "3fcca6d179cba068cb9204dd0cc5fd673f277560781844bd003a54ff4f94d522",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Limited performance modes to Normal, Rapid Trigger and Interval Rapid Trigger.",
+        "Started tracking shake optimization changes in the configuration save path.",
+        "Added Num Lock, Caps Lock and Scroll Lock LED output to the shared NKRO report."
+      ],
+      "changelogTitle": "Reconstructed changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "ae146e4d"
+    },
+    {
+      "id": "XS117_C048P010_AE64Pro_App_v0.0.7.0_20260625a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.0.7.0_20260625a.bin",
+      "name": "Factory v0.0.7.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.0.7.0",
+      "appVersion": "0.0.7.0",
+      "date": "2026-06-25",
+      "bytes": 116992,
+      "sha256": "4381feb550b632cd5e9aaf9e7737a7ac039bd0cbf771bd28795be02151919042",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Cleared a key’s calibration status when its selected switch changes.",
+        "Reworked keyboard report construction with explicit bounds and duplicate checks for ordinary key bits."
+      ],
+      "changelogTitle": "Reconstructed changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "157ec1ea"
+    },
+    {
+      "id": "XS117_C048P010_AE64Pro_App_v0.0.6.0_20260519a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.0.6.0_20260519a.bin",
+      "name": "Factory v0.0.6.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.0.6.0",
+      "appVersion": "0.0.6.0",
+      "date": "2026-05-19",
+      "bytes": 116608,
+      "sha256": "f950df33cb39f21b73a8d836262453561b11f95b4152409efde620fac6c04c85",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Added exception diagnostics and profile-specific configuration events.",
+        "Changed USB connection tracking, keyboard report reset logic and the startup RAM layout."
+      ],
+      "changelogTitle": "Reconstructed changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "518247de"
+    },
+    {
+      "id": "XS117_C048P010_AE64Pro_App_v0.0.5.0_20260305a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.0.5.0_20260305a.bin",
+      "name": "Factory v0.0.5.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.0.5.0",
+      "appVersion": "0.0.5.0",
+      "date": "2026-03-05",
+      "bytes": 116464,
+      "sha256": "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Earliest archived build. Already includes Hall tuning, key layout settings, WebHID configuration and updater entry."
+      ],
+      "changelogTitle": "Reconstructed changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "872a56bd"
     }
   ],
   "developmentDownloads": [

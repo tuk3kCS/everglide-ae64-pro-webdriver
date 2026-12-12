@@ -51,6 +51,18 @@ async function main() {
   assert.deepEqual(visible(markup), firmwareIds);
   context.state.page = "recovery";
   assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+  const factory = catalog.firmwares.filter(({ kind }) => kind === "stock");
+  assert.deepEqual(factory.map(({ appVersion }) => appVersion), ["0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
+  for (const entry of factory) {
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
+    const selected = vm.runInContext("firmwarePage()", context);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "stock");
+    assert.match(selected, /Reconstructed changelog/);
+    assert.ok(entry.changelog.length && entry.changelog.every((note) => selected.includes(note)));
+    assert.match(selected, /id="startFirmwareUpdate"[^>]*>Flash factory firmware/);
+    assert.doesNotMatch(selected, /id="startFirmwareUpdate"[^>]*disabled/);
+  }
+  assert.equal(starts.length, 0);
   context.state.page = "firmware";
   for (const candidate of catalog.developmentDownloads) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
@@ -130,8 +142,12 @@ async function main() {
   acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(starts.length, 2);assert.equal(starts[1].entry.kind, "custom");
-  const oldStock = "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin";
-  await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", oldStock)), oldStock));
+  const stock = factory[0];
+  await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", stock.file)), stock.file));
+  assert.equal(vm.runInContext("firmwareView.selectedId", context), stock.id);
+  assert.match(vm.runInContext("firmwarePage()", context), /Reconstructed changelog/);
+  const unlistedFirmware = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin";
+  await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", unlistedFirmware)), unlistedFirmware));
   assert.match(vm.runInContext("firmwarePage()", context), /Choose one of the firmware builds listed/);
   const unverified = Uint8Array.from(bytes);unverified[4096] ^= 1;
   new DataView(unverified.buffer).setUint32(16, F.crc32(unverified.subarray(4096)), true);

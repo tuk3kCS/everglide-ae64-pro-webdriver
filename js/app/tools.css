@@ -28,6 +28,8 @@
 .firmware-selection dl>div { display: grid; grid-template-columns: 5rem minmax(0,1fr); gap: 1rem; border-bottom: 1px solid var(--line-soft); padding: .7rem 0; }
 .firmware-selection dt { color: var(--muted); }
 .firmware-selection dd { margin: 0; overflow-wrap: anywhere; }
+.firmware-changelog h4 { margin: 0 0 .4rem; font-size: .9rem; }
+.firmware-changelog ul { margin: 0; padding-inline-start: 1.2rem; color: var(--muted); font-size: .85rem; line-height: 1.6; }
 .firmware-hash { font-family: ui-monospace,monospace; font-size: .72rem; }
 .firmware-note { padding: 1rem; border-left: 2px solid var(--amber); background: color-mix(in srgb,var(--amber) 7%,transparent); color: var(--text)!important; font-size: .8rem; line-height: 1.75; }
 .firmware-start { width: 100%; margin: 1.3rem 0; }

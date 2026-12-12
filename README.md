@@ -171,6 +171,8 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 The Firmware and Recovery pages list **v0.17.4 Endgame** and **v0.14.7-Tung-beo** under **Custom Firmware**. Select **v0.17.5 Endgame** under **Development builds** for manual flashing on GitHub Pages or localhost. **v0.16.1 Safe Mode** is flashable from localhost. [Firmware library](firmware/README.md) · [v0.17.5 verification and hardware checklist](docs/firmware-research/releases/V0175_ENDGAME.md)
 
+To revert, choose one of the five archived releases under **Factory firmware**. Each image has a reconstructed changelog on the Firmware and Recovery pages. [Factory firmware changelog](docs/firmware-research/CHANGELOG_RECONSTRUCTED.md)
+
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.
 3. Review its identity, size, and hash, then choose **Start firmware update**.

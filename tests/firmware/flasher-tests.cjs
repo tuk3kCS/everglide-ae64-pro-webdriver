@@ -48,7 +48,8 @@ class Keyboard {
       if (bytes[1] === F.COMMAND.VALIDATE) r[2] = this.validate ? 1 : 0;
       if (bytes[1] === F.COMMAND.RESTART) {
         this.mode = 0;
-        if (this.restartVersion) this.customVersion = this.restartVersion;
+        if (this.restartVersion !== undefined) this.customVersion = this.restartVersion;
+        if (this.restartAppVersion) this.applicationVersion = this.restartAppVersion;
       }
     }
     queueMicrotask(() => this.listeners.forEach((listener) => listener({ data: new DataView(r.buffer) })));
@@ -299,6 +300,26 @@ async function main() {
   const stockUpdate = await updater(marked);
   stockUpdate.prepared.entry.kind = "custom";
   await assert.rejects(stockUpdate.update.run(stockUpdate.prepared, stockUpdate.t), /factory image could not be confirmed/);checks++;
+  const factoryReleases = catalog.firmwares.filter(({ kind }) => kind === "stock");
+  equal(factoryReleases.map(({ appVersion }) => appVersion), ["0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
+  for (const entry of factoryReleases) {
+    const image = readImage(entry);
+    const prepared = await F.prepare(image, entry);
+    equal([prepared.entry.kind, prepared.entry.experimental], ["stock", false]);
+    for (const mode of [0, 255]) {
+      const device = new Keyboard({ mode });
+      device.customVersion = [0, 17, 5, 63];
+      device.restartVersion = null;
+      device.restartAppVersion = entry.appVersion.split(".").map(Number);
+      const attempt = await updater(device);
+      const result = await attempt.update.run(prepared, attempt.t);
+      equal(result.info.firmware, entry.appVersion);
+      check(!result.info.customFirmware);
+      equal(Buffer.concat(device.chunks), image);
+      equal(device.sent.some((packet) => packet[0] === 8 && packet[1] === F.COMMAND.ENTER), mode === 0);
+      await result.transport.close();
+    }
+  }
   // Full automatic flow with new HID objects in both modes and another AE64.
   const originalApp = new Keyboard(), autoBoot = new Keyboard({ mode: 255 }), autoApp = new Keyboard(), secondKeyboard = new Keyboard({ mode: 255, serial: 2 });
   const automatic = await updater(originalApp, { delay: async () => { throw new Error("Fixed mode delays must not be used"); }, reconnect: async (expected) => {
@@ -362,7 +383,7 @@ async function main() {
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14-Tung-beo.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of [...catalog.firmwares, ...catalog.developmentDownloads]) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
-  for (const file of [...removedCandidates, stockRelease.file, markedRelease.file, "stock firmware"])
+  for (const file of [...removedCandidates, markedRelease.file, "stock firmware"])
     equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });

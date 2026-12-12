@@ -2,7 +2,31 @@
 // Only firmware offered by the Firmware and Recovery pages is packaged.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
+const factory = require("../firmware/manifest.json");
 const directory = path.resolve(__dirname, "../firmware");
+// Summaries from docs/firmware-research/CHANGELOG_RECONSTRUCTED.md.
+const factoryNotes = {
+  "v0.1.0.0": [
+    "Expanded the shared NKRO input report to 17 bytes, including the report ID, with explicit modifier-key bits.",
+    "Added a previous-report comparison and cache to skip unchanged reports in the shared send path.",
+  ],
+  "v0.0.8.0": [
+    "Limited performance modes to Normal, Rapid Trigger and Interval Rapid Trigger.",
+    "Started tracking shake optimization changes in the configuration save path.",
+    "Added Num Lock, Caps Lock and Scroll Lock LED output to the shared NKRO report.",
+  ],
+  "v0.0.7.0": [
+    "Cleared a key’s calibration status when its selected switch changes.",
+    "Reworked keyboard report construction with explicit bounds and duplicate checks for ordinary key bits.",
+  ],
+  "v0.0.6.0": [
+    "Added exception diagnostics and profile-specific configuration events.",
+    "Changed USB connection tracking, keyboard report reset logic and the startup RAM layout.",
+  ],
+  "v0.0.5.0": [
+    "Earliest archived build. Already includes Hall tuning, key layout settings, WebHID configuration and updater entry.",
+  ],
+};
 const endgameFile = "AE64-Pro-v0.17.4-Endgame.bin";
 const endgame = {
   id: endgameFile, file: endgameFile, name: "v0.17.4 Endgame",
@@ -30,7 +54,18 @@ function verifiedEntry(entry, extension) {
   return { ...entry, bytes: info.bytes, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0") };
 }
 function generate() {
-  const firmwares = [endgame, release].map((entry) => verifiedEntry(entry, ".bin"));
+  const factoryReleases = factory.firmwares.map((entry) => {
+    const { firmware_name: file, firmware_version: version, firmware_time: date, bytes, sha256 } = entry;
+    const remark = entry.remark?.trim();
+    return {
+      id: file, file, name: `Factory ${version}`, kind: "stock", experimental: false, version, appVersion: version.slice(1),
+      date: String(date).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"), bytes, sha256,
+      description: "Original manufacturer firmware for the AE64 Pro.",
+      changelog: remark ? [remark] : factoryNotes[version] || [],
+      changelogTitle: remark ? "Manufacturer changelog" : "Reconstructed changelog",
+    };
+  });
+  const firmwares = [endgame, release, ...factoryReleases].map((entry) => verifiedEntry(entry, ".bin"));
   const developmentDownloads = F.developmentDownloads.map((entry) => verifiedEntry(entry, ".candidate"));
   const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, developmentDownloads };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
