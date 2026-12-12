@@ -1,0 +1,7354 @@
+{
+  "scanner_control_sha256": "663b1af2bda84a2403359407053569e9c235bfad4265700feaee547848ab211c",
+  "candidate_sha256": "5fc33a7ca4f5f2444720a945bcba431ba6bd4669757ea198c3c0cc870627aba0",
+  "traces": {
+    "idle": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11685,
+        "candidate_instructions": 11685,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11685,
+        "candidate_instructions": 11685,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11685,
+        "candidate_instructions": 11685,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11685,
+        "candidate_instructions": 11685,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11685,
+        "candidate_instructions": 11685,
+        "logical_events": []
+      }
+    ],
+    "invalid_selector_and_disabled_physical": [
+      {
+        "control_instructions": 11484,
+        "candidate_instructions": 11484,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11540,
+        "candidate_instructions": 11540,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11540,
+        "candidate_instructions": 11540,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11540,
+        "candidate_instructions": 11540,
+        "logical_events": []
+      }
+    ],
+    "alternate_control": [
+      {
+        "control_instructions": 2776,
+        "candidate_instructions": 2776,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 2776,
+        "candidate_instructions": 2776,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 2776,
+        "candidate_instructions": 2776,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 2776,
+        "candidate_instructions": 2776,
+        "logical_events": []
+      }
+    ],
+    "W_and_Shift_NKRO": [
+      {
+        "control_instructions": 13276,
+        "candidate_instructions": 12225,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 14052,
+        "candidate_instructions": 12357,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13337,
+        "candidate_instructions": 12068,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13301,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13275,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4318,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4265,
+        "candidate_instructions": 3627,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9560,
+        "candidate_instructions": 8309,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8481,
+        "candidate_instructions": 7874,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12300,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13332,
+        "candidate_instructions": 12056,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13324,
+        "candidate_instructions": 12047,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13318,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13273,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4305,
+        "candidate_instructions": 3678,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4266,
+        "candidate_instructions": 3628,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8548,
+        "candidate_instructions": 7910,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8478,
+        "candidate_instructions": 7871,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12300,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13310,
+        "candidate_instructions": 12057,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13315,
+        "candidate_instructions": 12047,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13312,
+        "candidate_instructions": 12026,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13287,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4303,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4250,
+        "candidate_instructions": 3627,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8548,
+        "candidate_instructions": 7910,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8478,
+        "candidate_instructions": 7871,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      }
+    ],
+    "W_and_Shift_boot": [
+      {
+        "control_instructions": 13276,
+        "candidate_instructions": 12225,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 14052,
+        "candidate_instructions": 12357,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13337,
+        "candidate_instructions": 12068,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13301,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13275,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4318,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4265,
+        "candidate_instructions": 3627,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9560,
+        "candidate_instructions": 8309,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8481,
+        "candidate_instructions": 7874,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12300,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13332,
+        "candidate_instructions": 12056,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13324,
+        "candidate_instructions": 12047,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13318,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13273,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4305,
+        "candidate_instructions": 3678,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4266,
+        "candidate_instructions": 3628,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8548,
+        "candidate_instructions": 7910,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8478,
+        "candidate_instructions": 7871,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12300,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13310,
+        "candidate_instructions": 12057,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13315,
+        "candidate_instructions": 12047,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13312,
+        "candidate_instructions": 12026,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13287,
+        "candidate_instructions": 12025,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3261,
+        "candidate_instructions": 3261,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3263,
+        "candidate_instructions": 3263,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7522,
+        "candidate_instructions": 7522,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4303,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4250,
+        "candidate_instructions": 3627,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8548,
+        "candidate_instructions": 7910,
+        "logical_events": [
+          [
+            84,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8478,
+        "candidate_instructions": 7871,
+        "logical_events": [
+          [
+            84,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12280,
+        "candidate_instructions": 11667,
+        "logical_events": []
+      }
+    ],
+    "rapid_trigger_AD": [
+      {
+        "control_instructions": 13278,
+        "candidate_instructions": 12227,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 14145,
+        "candidate_instructions": 12450,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13339,
+        "candidate_instructions": 12070,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13303,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13277,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5470,
+        "candidate_instructions": 5470,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5551,
+        "candidate_instructions": 5551,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5908,
+        "candidate_instructions": 5908,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6502,
+        "candidate_instructions": 5861,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6442,
+        "candidate_instructions": 5815,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7837,
+        "candidate_instructions": 6586,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6763,
+        "candidate_instructions": 6156,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12282,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12302,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13334,
+        "candidate_instructions": 12058,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13326,
+        "candidate_instructions": 12049,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13320,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13275,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5470,
+        "candidate_instructions": 5470,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5551,
+        "candidate_instructions": 5551,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5908,
+        "candidate_instructions": 5908,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6489,
+        "candidate_instructions": 5862,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6437,
+        "candidate_instructions": 5814,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6825,
+        "candidate_instructions": 6187,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6760,
+        "candidate_instructions": 6153,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12282,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12302,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13312,
+        "candidate_instructions": 12059,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13317,
+        "candidate_instructions": 12049,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13314,
+        "candidate_instructions": 12028,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13289,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5470,
+        "candidate_instructions": 5470,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5551,
+        "candidate_instructions": 5551,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5908,
+        "candidate_instructions": 5908,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6487,
+        "candidate_instructions": 5861,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6434,
+        "candidate_instructions": 5814,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6825,
+        "candidate_instructions": 6187,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6760,
+        "candidate_instructions": 6153,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12282,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12302,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13328,
+        "candidate_instructions": 12059,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13308,
+        "candidate_instructions": 12048,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13312,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13281,
+        "candidate_instructions": 12027,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5470,
+        "candidate_instructions": 5470,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5551,
+        "candidate_instructions": 5551,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5908,
+        "candidate_instructions": 5908,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6495,
+        "candidate_instructions": 5862,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6448,
+        "candidate_instructions": 5815,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6825,
+        "candidate_instructions": 6187,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6767,
+        "candidate_instructions": 6160,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12282,
+        "candidate_instructions": 11669,
+        "logical_events": []
+      }
+    ],
+    "alternating_AD": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5806,
+        "candidate_instructions": 5806,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 5484,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7121,
+        "candidate_instructions": 6057,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6852,
+        "candidate_instructions": 6215,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6854,
+        "candidate_instructions": 6217,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      }
+    ],
+    "native_SOCD_last_override": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5806,
+        "candidate_instructions": 5806,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 5484,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7121,
+        "candidate_instructions": 6057,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6852,
+        "candidate_instructions": 6215,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6854,
+        "candidate_instructions": 6217,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      }
+    ],
+    "native_SOCD_A_priority": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5806,
+        "candidate_instructions": 5806,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 5484,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7121,
+        "candidate_instructions": 6057,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6852,
+        "candidate_instructions": 6215,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6854,
+        "candidate_instructions": 6217,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      }
+    ],
+    "native_SOCD_D_priority": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5806,
+        "candidate_instructions": 5806,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 5484,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7121,
+        "candidate_instructions": 6057,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6852,
+        "candidate_instructions": 6215,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6854,
+        "candidate_instructions": 6217,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      }
+    ],
+    "native_SOCD_neutral": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 5806,
+        "candidate_instructions": 5806,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 5484,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7121,
+        "candidate_instructions": 6057,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6852,
+        "candidate_instructions": 6215,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6511,
+        "candidate_instructions": 5874,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6471,
+        "candidate_instructions": 5834,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6854,
+        "candidate_instructions": 6217,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5447,
+        "candidate_instructions": 5447,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      }
+    ],
+    "last_matrix_position": [
+      {
+        "control_instructions": 11628,
+        "candidate_instructions": 11628,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13602,
+        "candidate_instructions": 12550,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12288,
+        "candidate_instructions": 11656,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12264,
+        "candidate_instructions": 11636,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12266,
+        "candidate_instructions": 11635,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11189,
+        "candidate_instructions": 11189,
+        "logical_events": [
+          [
+            119,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 11191,
+        "candidate_instructions": 11191,
+        "logical_events": [
+          [
+            119,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 11279,
+        "candidate_instructions": 11279,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12246,
+        "candidate_instructions": 11606,
+        "logical_events": [
+          [
+            119,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12187,
+        "candidate_instructions": 11555,
+        "logical_events": [
+          [
+            119,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12285,
+        "candidate_instructions": 11648,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11251,
+        "candidate_instructions": 11251,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 11250,
+        "candidate_instructions": 11250,
+        "logical_events": []
+      }
+    ],
+    "calibration": [
+      {
+        "control_instructions": 14574,
+        "candidate_instructions": 14574,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 13105,
+        "candidate_instructions": 13105,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 17581,
+        "candidate_instructions": 14434,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 17213,
+        "candidate_instructions": 14268,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 16500,
+        "candidate_instructions": 13980,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 3573,
+        "candidate_instructions": 3573,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3575,
+        "candidate_instructions": 3575,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 15526,
+        "candidate_instructions": 13602,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 4615,
+        "candidate_instructions": 3984,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3546,
+        "candidate_instructions": 3546,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 12420,
+        "candidate_instructions": 12420,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12423,
+        "candidate_instructions": 12423,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 12439,
+        "candidate_instructions": 12439,
+        "logical_events": []
+      }
+    ],
+    "dense_rollover": [
+      {
+        "control_instructions": 31404,
+        "candidate_instructions": 18792,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 43779,
+        "candidate_instructions": 23454,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 36352,
+        "candidate_instructions": 21120,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 35917,
+        "candidate_instructions": 20606,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 35617,
+        "candidate_instructions": 20605,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 2941,
+        "candidate_instructions": 2941,
+        "logical_events": [
+          [
+            42,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2943,
+        "candidate_instructions": 2943,
+        "logical_events": [
+          [
+            42,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3134,
+        "candidate_instructions": 3134,
+        "logical_events": [
+          [
+            43,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3998,
+        "candidate_instructions": 3358,
+        "logical_events": [
+          [
+            42,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3939,
+        "candidate_instructions": 3307,
+        "logical_events": [
+          [
+            42,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5196,
+        "candidate_instructions": 3921,
+        "logical_events": [
+          [
+            43,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4093,
+        "candidate_instructions": 3486,
+        "logical_events": [
+          [
+            43,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 34820,
+        "candidate_instructions": 20446,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 35060,
+        "candidate_instructions": 20666,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 36123,
+        "candidate_instructions": 21088,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 35855,
+        "candidate_instructions": 20615,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 36063,
+        "candidate_instructions": 20583,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 35702,
+        "candidate_instructions": 20583,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 2941,
+        "candidate_instructions": 2941,
+        "logical_events": [
+          [
+            42,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2943,
+        "candidate_instructions": 2943,
+        "logical_events": [
+          [
+            42,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3134,
+        "candidate_instructions": 3134,
+        "logical_events": [
+          [
+            43,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3986,
+        "candidate_instructions": 3357,
+        "logical_events": [
+          [
+            42,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3950,
+        "candidate_instructions": 3308,
+        "logical_events": [
+          [
+            42,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4160,
+        "candidate_instructions": 3522,
+        "logical_events": [
+          [
+            43,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4090,
+        "candidate_instructions": 3483,
+        "logical_events": [
+          [
+            43,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 34820,
+        "candidate_instructions": 20446,
+        "logical_events": []
+      }
+    ],
+    "randomized_settings_and_sensor_history": [
+      {
+        "control_instructions": 10244,
+        "candidate_instructions": 8140,
+        "logical_events": [
+          [
+            73,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9146,
+        "candidate_instructions": 5783,
+        "logical_events": [
+          [
+            47,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2655,
+        "candidate_instructions": 2023,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2638,
+        "candidate_instructions": 2006,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4586,
+        "candidate_instructions": 2909,
+        "logical_events": [
+          [
+            29,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 784,
+        "candidate_instructions": 784,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 788,
+        "candidate_instructions": 788,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2401,
+        "candidate_instructions": 1361,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 624,
+        "candidate_instructions": 624,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 635,
+        "candidate_instructions": 635,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 794,
+        "candidate_instructions": 794,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 808,
+        "candidate_instructions": 808,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1188,
+        "candidate_instructions": 1188,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1835,
+        "candidate_instructions": 1210,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1795,
+        "candidate_instructions": 1170,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2241,
+        "candidate_instructions": 1201,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1591,
+        "candidate_instructions": 978,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3155,
+        "candidate_instructions": 1917,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3125,
+        "candidate_instructions": 1875,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1803,
+        "candidate_instructions": 1166,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1806,
+        "candidate_instructions": 1184,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4124,
+        "candidate_instructions": 2443,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2318,
+        "candidate_instructions": 1710,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1995,
+        "candidate_instructions": 1387,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2004,
+        "candidate_instructions": 1394,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2369,
+        "candidate_instructions": 1759,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1610,
+        "candidate_instructions": 971,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1635,
+        "candidate_instructions": 1008,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 569,
+        "candidate_instructions": 569,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1802,
+        "candidate_instructions": 1177,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1646,
+        "candidate_instructions": 1003,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1653,
+        "candidate_instructions": 1007,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1770,
+        "candidate_instructions": 1160,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3386,
+        "candidate_instructions": 2151,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3358,
+        "candidate_instructions": 2123,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2013,
+        "candidate_instructions": 1400,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1636,
+        "candidate_instructions": 1019,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1596,
+        "candidate_instructions": 979,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1805,
+        "candidate_instructions": 1188,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1904,
+        "candidate_instructions": 1281,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3741,
+        "candidate_instructions": 2048,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2830,
+        "candidate_instructions": 1579,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2776,
+        "candidate_instructions": 1543,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4032,
+        "candidate_instructions": 2147,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4003,
+        "candidate_instructions": 2159,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2967,
+        "candidate_instructions": 1743,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2984,
+        "candidate_instructions": 1757,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7251,
+        "candidate_instructions": 3701,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6607,
+        "candidate_instructions": 3484,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4396,
+        "candidate_instructions": 2484,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5409,
+        "candidate_instructions": 2911,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8428,
+        "candidate_instructions": 4272,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7785,
+        "candidate_instructions": 4032,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3361,
+        "candidate_instructions": 2121,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1626,
+        "candidate_instructions": 972,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 595,
+        "candidate_instructions": 595,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3394,
+        "candidate_instructions": 2146,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3438,
+        "candidate_instructions": 2151,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4786,
+        "candidate_instructions": 2890,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 999,
+        "candidate_instructions": 999,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 954,
+        "candidate_instructions": 954,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4780,
+        "candidate_instructions": 2875,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 848,
+        "candidate_instructions": 848,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 844,
+        "candidate_instructions": 844,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 879,
+        "candidate_instructions": 879,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2442,
+        "candidate_instructions": 1812,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2405,
+        "candidate_instructions": 1777,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1956,
+        "candidate_instructions": 1313,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 641,
+        "candidate_instructions": 641,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 707,
+        "candidate_instructions": 707,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2037,
+        "candidate_instructions": 1391,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2221,
+        "candidate_instructions": 1575,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2228,
+        "candidate_instructions": 1579,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2396,
+        "candidate_instructions": 1747,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1920,
+        "candidate_instructions": 1282,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1890,
+        "candidate_instructions": 1252,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2288,
+        "candidate_instructions": 1650,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1705,
+        "candidate_instructions": 1082,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1656,
+        "candidate_instructions": 1033,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3078,
+        "candidate_instructions": 1817,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3033,
+        "candidate_instructions": 1772,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4826,
+        "candidate_instructions": 2943,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3737,
+        "candidate_instructions": 2476,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4277,
+        "candidate_instructions": 2378,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4100,
+        "candidate_instructions": 2199,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4096,
+        "candidate_instructions": 2205,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3058,
+        "candidate_instructions": 1818,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3013,
+        "candidate_instructions": 1773,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3061,
+        "candidate_instructions": 1821,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3069,
+        "candidate_instructions": 1825,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4266,
+        "candidate_instructions": 2371,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4980,
+        "candidate_instructions": 3089,
+        "logical_events": [
+          [
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4822,
+        "candidate_instructions": 2931,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3251,
+        "candidate_instructions": 1994,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3265,
+        "candidate_instructions": 2007,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4513,
+        "candidate_instructions": 2604,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 680,
+        "candidate_instructions": 680,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 686,
+        "candidate_instructions": 686,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2317,
+        "candidate_instructions": 1691,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2350,
+        "candidate_instructions": 1724,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2094,
+        "candidate_instructions": 1468,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1708,
+        "candidate_instructions": 1085,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1656,
+        "candidate_instructions": 1033,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3031,
+        "candidate_instructions": 1771,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3252,
+        "candidate_instructions": 1992,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3256,
+        "candidate_instructions": 1996,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5534,
+        "candidate_instructions": 3012,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5484,
+        "candidate_instructions": 2965,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3623,
+        "candidate_instructions": 2378,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3627,
+        "candidate_instructions": 2387,
+        "logical_events": [
+          [
+            26,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3245,
+        "candidate_instructions": 2012,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3074,
+        "candidate_instructions": 1841,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3163,
+        "candidate_instructions": 1909,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3308,
+        "candidate_instructions": 2054,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3908,
+        "candidate_instructions": 2639,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4405,
+        "candidate_instructions": 2482,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4389,
+        "candidate_instructions": 2478,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5990,
+        "candidate_instructions": 3441,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1704,
+        "candidate_instructions": 1055,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1712,
+        "candidate_instructions": 1069,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1922,
+        "candidate_instructions": 1279,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3039,
+        "candidate_instructions": 1773,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2020,
+        "candidate_instructions": 1377,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 975,
+        "candidate_instructions": 975,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2505,
+        "candidate_instructions": 1882,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2476,
+        "candidate_instructions": 1853,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4934,
+        "candidate_instructions": 3035,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4890,
+        "candidate_instructions": 2997,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6131,
+        "candidate_instructions": 3605,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5064,
+        "candidate_instructions": 3156,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1989,
+        "candidate_instructions": 1367,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1937,
+        "candidate_instructions": 1315,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7225,
+        "candidate_instructions": 4074,
+        "logical_events": [
+          [
+            28,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7198,
+        "candidate_instructions": 4046,
+        "logical_events": [
+          [
+            28,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7422,
+        "candidate_instructions": 4265,
+        "logical_events": [
+          [
+            29,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8445,
+        "candidate_instructions": 4649,
+        "logical_events": [
+          [
+            29,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 954,
+        "candidate_instructions": 954,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 967,
+        "candidate_instructions": 967,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 904,
+        "candidate_instructions": 904,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 747,
+        "candidate_instructions": 747,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 966,
+        "candidate_instructions": 966,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 921,
+        "candidate_instructions": 921,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7112,
+        "candidate_instructions": 3984,
+        "logical_events": [
+          [
+            29,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6888,
+        "candidate_instructions": 3933,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7379,
+        "candidate_instructions": 4211,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1670,
+        "candidate_instructions": 1014,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1715,
+        "candidate_instructions": 1069,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3158,
+        "candidate_instructions": 1860,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2102,
+        "candidate_instructions": 1456,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3121,
+        "candidate_instructions": 1837,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1947,
+        "candidate_instructions": 1301,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1997,
+        "candidate_instructions": 1351,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3426,
+        "candidate_instructions": 2123,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2254,
+        "candidate_instructions": 1592,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2316,
+        "candidate_instructions": 1654,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3549,
+        "candidate_instructions": 2236,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5125,
+        "candidate_instructions": 3193,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5219,
+        "candidate_instructions": 3273,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1633,
+        "candidate_instructions": 1005,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1596,
+        "candidate_instructions": 968,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2164,
+        "candidate_instructions": 1530,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2122,
+        "candidate_instructions": 1488,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1890,
+        "candidate_instructions": 1256,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 645,
+        "candidate_instructions": 645,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 728,
+        "candidate_instructions": 728,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1955,
+        "candidate_instructions": 1321,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 565,
+        "candidate_instructions": 565,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1874,
+        "candidate_instructions": 1225,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1882,
+        "candidate_instructions": 1259,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1676,
+        "candidate_instructions": 1025,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1748,
+        "candidate_instructions": 1096,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3021,
+        "candidate_instructions": 1720,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3029,
+        "candidate_instructions": 1734,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3306,
+        "candidate_instructions": 2011,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3303,
+        "candidate_instructions": 2017,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3706,
+        "candidate_instructions": 2417,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1878,
+        "candidate_instructions": 1255,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1830,
+        "candidate_instructions": 1207,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2619,
+        "candidate_instructions": 1996,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5267,
+        "candidate_instructions": 3363,
+        "logical_events": [
+          [
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2049,
+        "candidate_instructions": 1426,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3046,
+        "candidate_instructions": 1790,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4287,
+        "candidate_instructions": 2398,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3140,
+        "candidate_instructions": 1874,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3822,
+        "candidate_instructions": 2552,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3781,
+        "candidate_instructions": 2511,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5001,
+        "candidate_instructions": 3088,
+        "logical_events": [
+          [
+            28,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7227,
+        "candidate_instructions": 4244,
+        "logical_events": [
+          [
+            31,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6842,
+        "candidate_instructions": 4273,
+        "logical_events": [
+          [
+            31,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6144,
+        "candidate_instructions": 4206,
+        "logical_events": [
+          [
+            33,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7314,
+        "candidate_instructions": 4735,
+        "logical_events": [
+          [
+            33,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3375,
+        "candidate_instructions": 2122,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3309,
+        "candidate_instructions": 2056,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 645,
+        "candidate_instructions": 645,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 708,
+        "candidate_instructions": 708,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2675,
+        "candidate_instructions": 2033,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2764,
+        "candidate_instructions": 2122,
+        "logical_events": [
+          [
+            26,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2964,
+        "candidate_instructions": 2327,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 571,
+        "candidate_instructions": 571,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 761,
+        "candidate_instructions": 761,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 645,
+        "candidate_instructions": 645,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 708,
+        "candidate_instructions": 708,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 881,
+        "candidate_instructions": 881,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3362,
+        "candidate_instructions": 2073,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3384,
+        "candidate_instructions": 2080,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3769,
+        "candidate_instructions": 2504,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1908,
+        "candidate_instructions": 1280,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1880,
+        "candidate_instructions": 1252,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3673,
+        "candidate_instructions": 2423,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4955,
+        "candidate_instructions": 3083,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6661,
+        "candidate_instructions": 4115,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5606,
+        "candidate_instructions": 3691,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5624,
+        "candidate_instructions": 3721,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5621,
+        "candidate_instructions": 3723,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3987,
+        "candidate_instructions": 2742,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1168,
+        "candidate_instructions": 1168,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1115,
+        "candidate_instructions": 1115,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3796,
+        "candidate_instructions": 2545,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5051,
+        "candidate_instructions": 3162,
+        "logical_events": [
+          [
+            28,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 645,
+        "candidate_instructions": 645,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 708,
+        "candidate_instructions": 708,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 966,
+        "candidate_instructions": 966,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 974,
+        "candidate_instructions": 974,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5051,
+        "candidate_instructions": 3167,
+        "logical_events": [
+          [
+            28,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5737,
+        "candidate_instructions": 3853,
+        "logical_events": [
+          [
+            31,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1679,
+        "candidate_instructions": 1024,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 621,
+        "candidate_instructions": 621,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 572,
+        "candidate_instructions": 572,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1971,
+        "candidate_instructions": 1353,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1937,
+        "candidate_instructions": 1319,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2156,
+        "candidate_instructions": 1538,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2160,
+        "candidate_instructions": 1542,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2380,
+        "candidate_instructions": 1762,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1970,
+        "candidate_instructions": 1319,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1984,
+        "candidate_instructions": 1351,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2904,
+        "candidate_instructions": 1611,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2942,
+        "candidate_instructions": 1654,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3521,
+        "candidate_instructions": 2246,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3476,
+        "candidate_instructions": 2192,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6236,
+        "candidate_instructions": 3693,
+        "logical_events": [
+          [
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7274,
+        "candidate_instructions": 4127,
+        "logical_events": [
+          [
+            28,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4369,
+        "candidate_instructions": 2443,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4318,
+        "candidate_instructions": 2403,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 10795,
+        "candidate_instructions": 5754,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7111,
+        "candidate_instructions": 3931,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6033,
+        "candidate_instructions": 3507,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7712,
+        "candidate_instructions": 4556,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6688,
+        "candidate_instructions": 4166,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6673,
+        "candidate_instructions": 4150,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7900,
+        "candidate_instructions": 4737,
+        "logical_events": [
+          [
+            31,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8157,
+        "candidate_instructions": 4988,
+        "logical_events": [
+          [
+            32,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6705,
+        "candidate_instructions": 4177,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4930,
+        "candidate_instructions": 3053,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 614,
+        "candidate_instructions": 614,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1887,
+        "candidate_instructions": 1252,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1842,
+        "candidate_instructions": 1207,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3867,
+        "candidate_instructions": 2594,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1875,
+        "candidate_instructions": 1229,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1888,
+        "candidate_instructions": 1243,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2109,
+        "candidate_instructions": 1464,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2053,
+        "candidate_instructions": 1408,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2284,
+        "candidate_instructions": 1639,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2278,
+        "candidate_instructions": 1633,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2109,
+        "candidate_instructions": 1464,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2109,
+        "candidate_instructions": 1464,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3544,
+        "candidate_instructions": 2234,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4640,
+        "candidate_instructions": 2714,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4122,
+        "candidate_instructions": 2237,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 593,
+        "candidate_instructions": 593,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 607,
+        "candidate_instructions": 607,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2077,
+        "candidate_instructions": 1446,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1620,
+        "candidate_instructions": 1009,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1580,
+        "candidate_instructions": 969,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3483,
+        "candidate_instructions": 2241,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 788,
+        "candidate_instructions": 788,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 744,
+        "candidate_instructions": 744,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2307,
+        "candidate_instructions": 1676,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 624,
+        "candidate_instructions": 624,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 628,
+        "candidate_instructions": 628,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4042,
+        "candidate_instructions": 2773,
+        "logical_events": [
+          [
+            28,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6078,
+        "candidate_instructions": 3548,
+        "logical_events": [
+          [
+            28,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7462,
+        "candidate_instructions": 4330,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7989,
+        "candidate_instructions": 4805,
+        "logical_events": [
+          [
+            32,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5552,
+        "candidate_instructions": 3637,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2717,
+        "candidate_instructions": 2086,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2283,
+        "candidate_instructions": 1652,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2229,
+        "candidate_instructions": 1604,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3498,
+        "candidate_instructions": 2247,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3549,
+        "candidate_instructions": 2289,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2821,
+        "candidate_instructions": 2193,
+        "logical_events": [
+          [
+            26,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5639,
+        "candidate_instructions": 3750,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5994,
+        "candidate_instructions": 4100,
+        "logical_events": [
+          [
+            32,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6180,
+        "candidate_instructions": 4313,
+        "logical_events": [
+          [
+            33,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6651,
+        "candidate_instructions": 4151,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5584,
+        "candidate_instructions": 3702,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1235,
+        "candidate_instructions": 1235,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1259,
+        "candidate_instructions": 1259,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6041,
+        "candidate_instructions": 4169,
+        "logical_events": [
+          [
+            32,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2021,
+        "candidate_instructions": 1370,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2017,
+        "candidate_instructions": 1363,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 623,
+        "candidate_instructions": 623,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1648,
+        "candidate_instructions": 999,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1677,
+        "candidate_instructions": 1028,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1958,
+        "candidate_instructions": 1309,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2033,
+        "candidate_instructions": 1372,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2228,
+        "candidate_instructions": 1567,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2178,
+        "candidate_instructions": 1521,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2226,
+        "candidate_instructions": 1569,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2230,
+        "candidate_instructions": 1573,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4620,
+        "candidate_instructions": 3315,
+        "logical_events": [
+          [
+            29,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4795,
+        "candidate_instructions": 3511,
+        "logical_events": [
+          [
+            29,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 10112,
+        "candidate_instructions": 5927,
+        "logical_events": [
+          [
+            32,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1936,
+        "candidate_instructions": 1287,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1887,
+        "candidate_instructions": 1241,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2681,
+        "candidate_instructions": 2026,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2347,
+        "candidate_instructions": 1708,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2281,
+        "candidate_instructions": 1650,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 969,
+        "candidate_instructions": 969,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 922,
+        "candidate_instructions": 922,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2429,
+        "candidate_instructions": 1788,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3531,
+        "candidate_instructions": 2267,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7445,
+        "candidate_instructions": 4295,
+        "logical_events": [
+          [
+            29,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6323,
+        "candidate_instructions": 3806,
+        "logical_events": [
+          [
+            29,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 614,
+        "candidate_instructions": 614,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 686,
+        "candidate_instructions": 686,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 905,
+        "candidate_instructions": 905,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1932,
+        "candidate_instructions": 1305,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1881,
+        "candidate_instructions": 1254,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3357,
+        "candidate_instructions": 2079,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3366,
+        "candidate_instructions": 2092,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 876,
+        "candidate_instructions": 876,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 890,
+        "candidate_instructions": 890,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 624,
+        "candidate_instructions": 624,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 575,
+        "candidate_instructions": 575,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 791,
+        "candidate_instructions": 791,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 796,
+        "candidate_instructions": 796,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 802,
+        "candidate_instructions": 802,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1828,
+        "candidate_instructions": 1185,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1788,
+        "candidate_instructions": 1145,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3052,
+        "candidate_instructions": 1766,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3126,
+        "candidate_instructions": 1830,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3406,
+        "candidate_instructions": 2110,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3344,
+        "candidate_instructions": 2058,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4594,
+        "candidate_instructions": 2668,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4564,
+        "candidate_instructions": 2632,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5857,
+        "candidate_instructions": 3296,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4623,
+        "candidate_instructions": 2679,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4678,
+        "candidate_instructions": 2740,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4873,
+        "candidate_instructions": 2964,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5080,
+        "candidate_instructions": 3164,
+        "logical_events": [
+          [
+            27,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2999,
+        "candidate_instructions": 1738,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2972,
+        "candidate_instructions": 1711,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5917,
+        "candidate_instructions": 3387,
+        "logical_events": [
+          [
+            27,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1982,
+        "candidate_instructions": 1355,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2066,
+        "candidate_instructions": 1439,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6411,
+        "candidate_instructions": 3860,
+        "logical_events": [
+          [
+            29,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6492,
+        "candidate_instructions": 3953,
+        "logical_events": [
+          [
+            29,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6712,
+        "candidate_instructions": 4189,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7766,
+        "candidate_instructions": 4604,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7323,
+        "candidate_instructions": 4126,
+        "logical_events": [
+          [
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5000,
+        "candidate_instructions": 3114,
+        "logical_events": [
+          [
+            27,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3957,
+        "candidate_instructions": 2690,
+        "logical_events": [
+          [
+            27,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4272,
+        "candidate_instructions": 2986,
+        "logical_events": [
+          [
+            28,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4678,
+        "candidate_instructions": 3399,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4656,
+        "candidate_instructions": 3376,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4189,
+        "candidate_instructions": 2938,
+        "logical_events": [
+          [
+            28,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5123,
+        "candidate_instructions": 3241,
+        "logical_events": [
+          [
+            28,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1644,
+        "candidate_instructions": 993,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1722,
+        "candidate_instructions": 1068,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4887,
+        "candidate_instructions": 2953,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4880,
+        "candidate_instructions": 2967,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4822,
+        "candidate_instructions": 2909,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6772,
+        "candidate_instructions": 4222,
+        "logical_events": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6826,
+        "candidate_instructions": 4284,
+        "logical_events": [
+          [
+            30,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7173,
+        "candidate_instructions": 4631,
+        "logical_events": [
+          [
+            32,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7233,
+        "candidate_instructions": 4698,
+        "logical_events": [
+          [
+            32,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7207,
+        "candidate_instructions": 4675,
+        "logical_events": [
+          [
+            32,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9030,
+        "candidate_instructions": 5440,
+        "logical_events": [
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5339,
+        "candidate_instructions": 3418,
+        "logical_events": [
+          [
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5333,
+        "candidate_instructions": 3415,
+        "logical_events": [
+          [
+            28,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 11789,
+        "candidate_instructions": 6926,
+        "logical_events": [
+          [
+            43,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4925,
+        "candidate_instructions": 2979,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5005,
+        "candidate_instructions": 3064,
+        "logical_events": [
+          [
+            26,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3115,
+        "candidate_instructions": 1841,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3077,
+        "candidate_instructions": 1803,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4352,
+        "candidate_instructions": 2423,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4422,
+        "candidate_instructions": 2488,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8029,
+        "candidate_instructions": 4826,
+        "logical_events": [
+          [
+            30,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8003,
+        "candidate_instructions": 4794,
+        "logical_events": [
+          [
+            30,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 10595,
+        "candidate_instructions": 6134,
+        "logical_events": [
+          [
+            33,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4628,
+        "candidate_instructions": 2685,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3314,
+        "candidate_instructions": 2023,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4313,
+        "candidate_instructions": 2388,
+        "logical_events": [
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4558,
+        "candidate_instructions": 2631,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2086,
+        "candidate_instructions": 1429,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1966,
+        "candidate_instructions": 1309,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2029,
+        "candidate_instructions": 1372,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2208,
+        "candidate_instructions": 1551,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 575,
+        "candidate_instructions": 575,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1675,
+        "candidate_instructions": 1020,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1732,
+        "candidate_instructions": 1090,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 573,
+        "candidate_instructions": 573,
+        "logical_events": [
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 794,
+        "candidate_instructions": 794,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 749,
+        "candidate_instructions": 749,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2342,
+        "candidate_instructions": 1714,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3377,
+        "candidate_instructions": 2107,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 969,
+        "candidate_instructions": 969,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 970,
+        "candidate_instructions": 970,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 978,
+        "candidate_instructions": 978,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3636,
+        "candidate_instructions": 2354,
+        "logical_events": [
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3601,
+        "candidate_instructions": 2329,
+        "logical_events": [
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3039,
+        "candidate_instructions": 1773,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1660,
+        "candidate_instructions": 1014,
+        "logical_events": [
+          [
+            21,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 675,
+        "candidate_instructions": 675,
+        "logical_events": [
+          [
+            21,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 896,
+        "candidate_instructions": 896,
+        "logical_events": [
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 968,
+        "candidate_instructions": 968,
+        "logical_events": [
+          [
+            22,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1143,
+        "candidate_instructions": 1143,
+        "logical_events": [
+          [
+            23,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2560,
+        "candidate_instructions": 1934,
+        "logical_events": [
+          [
+            25,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2644,
+        "candidate_instructions": 2010,
+        "logical_events": [
+          [
+            25,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2558,
+        "candidate_instructions": 1924,
+        "logical_events": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2502,
+        "candidate_instructions": 1874,
+        "logical_events": [
+          [
+            25,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1370,
+        "candidate_instructions": 1370,
+        "logical_events": [
+          [
+            24,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1420,
+        "candidate_instructions": 1420,
+        "logical_events": [
+          [
+            24,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1844,
+        "candidate_instructions": 1844,
+        "logical_events": [
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1210,
+        "candidate_instructions": 1210,
+        "logical_events": [
+          [
+            23,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1292,
+        "candidate_instructions": 1292,
+        "logical_events": [
+          [
+            23,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2476,
+        "candidate_instructions": 1837,
+        "logical_events": [
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 2281,
+        "candidate_instructions": 1653,
+        "logical_events": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1902,
+        "candidate_instructions": 1263,
+        "logical_events": [
+          [
+            22,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 1867,
+        "candidate_instructions": 1228,
+        "logical_events": [
+          [
+            22,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 622,
+        "candidate_instructions": 622,
+        "logical_events": [
+          [
+            21,
+            11
+          ]
+        ]
+      }
+    ],
+    "coefficient_0_boundary_history": [
+      {
+        "control_instructions": 3371,
+        "candidate_instructions": 3371,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3295,
+        "candidate_instructions": 3295,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4176,
+        "candidate_instructions": 3885,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3922,
+        "candidate_instructions": 3686,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6123,
+        "candidate_instructions": 5887,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6161,
+        "candidate_instructions": 5925,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7370,
+        "candidate_instructions": 6843,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5850,
+        "candidate_instructions": 5850,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7597,
+        "candidate_instructions": 7597,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 10635,
+        "candidate_instructions": 9581,
+        "logical_events": [
+          [
+            84,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 13900,
+        "candidate_instructions": 12956,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 7130,
+        "candidate_instructions": 6658,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3289,
+        "candidate_instructions": 3289,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3917,
+        "candidate_instructions": 3681,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3925,
+        "candidate_instructions": 3689,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7093,
+        "candidate_instructions": 6621,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      }
+    ],
+    "coefficient_1_boundary_history": [
+      {
+        "control_instructions": 3371,
+        "candidate_instructions": 3371,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3295,
+        "candidate_instructions": 3295,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4864,
+        "candidate_instructions": 3864,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4317,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6483,
+        "candidate_instructions": 5880,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6513,
+        "candidate_instructions": 5917,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8404,
+        "candidate_instructions": 6816,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5850,
+        "candidate_instructions": 5850,
+        "logical_events": [
+          [
+            66,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7597,
+        "candidate_instructions": 7597,
+        "logical_events": [
+          [
+            84,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9475,
+        "candidate_instructions": 7206,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7554,
+        "candidate_instructions": 6286,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7483,
+        "candidate_instructions": 6238,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3289,
+        "candidate_instructions": 3289,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4300,
+        "candidate_instructions": 3672,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4317,
+        "candidate_instructions": 3680,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8877,
+        "candidate_instructions": 6967,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      }
+    ],
+    "coefficient_1000_boundary_history": [
+      {
+        "control_instructions": 3371,
+        "candidate_instructions": 3371,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3295,
+        "candidate_instructions": 3295,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4906,
+        "candidate_instructions": 3840,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 15656,
+        "candidate_instructions": 12920,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 4301,
+        "candidate_instructions": 3647,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4315,
+        "candidate_instructions": 3661,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6533,
+        "candidate_instructions": 5879,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5501,
+        "candidate_instructions": 5501,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5844,
+        "candidate_instructions": 5844,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4314,
+        "candidate_instructions": 3677,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4253,
+        "candidate_instructions": 3628,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7498,
+        "candidate_instructions": 6271,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5461,
+        "candidate_instructions": 5461,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9535,
+        "candidate_instructions": 7226,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8891,
+        "candidate_instructions": 7010,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 15386,
+        "candidate_instructions": 12883,
+        "logical_events": []
+      }
+    ],
+    "coefficient_65535_boundary_history": [
+      {
+        "control_instructions": 3371,
+        "candidate_instructions": 3371,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 3295,
+        "candidate_instructions": 3295,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4890,
+        "candidate_instructions": 3863,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 15574,
+        "candidate_instructions": 12904,
+        "logical_events": []
+      },
+      {
+        "control_instructions": 4278,
+        "candidate_instructions": 3660,
+        "logical_events": [
+          [
+            44,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4292,
+        "candidate_instructions": 3674,
+        "logical_events": [
+          [
+            44,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 6510,
+        "candidate_instructions": 5892,
+        "logical_events": [
+          [
+            64,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5501,
+        "candidate_instructions": 5501,
+        "logical_events": [
+          [
+            64,
+            2
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5844,
+        "candidate_instructions": 5844,
+        "logical_events": [
+          [
+            66,
+            1
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4311,
+        "candidate_instructions": 3687,
+        "logical_events": [
+          [
+            44,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 4258,
+        "candidate_instructions": 3637,
+        "logical_events": [
+          [
+            44,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 7582,
+        "candidate_instructions": 6303,
+        "logical_events": [
+          [
+            64,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 5433,
+        "candidate_instructions": 5433,
+        "logical_events": [
+          [
+            64,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 9561,
+        "candidate_instructions": 7276,
+        "logical_events": [
+          [
+            66,
+            11
+          ]
+        ]
+      },
+      {
+        "control_instructions": 8939,
+        "candidate_instructions": 7048,
+        "logical_events": [
+          [
+            66,
+            0
+          ]
+        ]
+      },
+      {
+        "control_instructions": 15451,
+        "candidate_instructions": 12926,
+        "logical_events": []
+      }
+    ]
+  }
+}

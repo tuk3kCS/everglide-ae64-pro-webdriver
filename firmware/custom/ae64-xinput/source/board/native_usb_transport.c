@@ -13,7 +13,8 @@ enum {
     MANAGED_MASK = (1u << 17) | (1u << 18), TRANSFER_TIMEOUT = 100u,
     RECOVERY_TIMEOUT = 20u, MAX_FLUSH_REQUESTS = 3u, MAX_NKRO_BURST = 4u,
     DTD_ACTIVE = 0x80u, DTD_HALTED = 0x40u, DTD_ERRORS = 0x68u,
-    DTD_INTERRUPT = 0x8000u, DTD_RESIDUAL = 0x7fffu
+    DTD_INTERRUPT = 0x8000u, DTD_RESIDUAL = 0x7fffu,
+    PENDING_BUS_CHANGE = (1u<<6)|(1u<<8)
 };
 
 enum phase { IDLE, RESERVED, SUBMITTING, IN_FLIGHT, NEED_FLUSH, FLUSHING, DRAINING };
@@ -39,16 +40,17 @@ struct endpoint_owner {
     volatile uint8_t phase;
     uint8_t ring, slot, refresh_slot, peak, flush_requests;
     bool committed, has_descriptor, quarantined, refresh_owner, reconcile, tag_next, refresh_queued;
-    bool auxiliary_session_ended;
+    bool queue_invalidated, premature_complete;
 };
 
 static struct {
     struct endpoint_owner endpoint[2];
-    uint32_t generation;
+    uint32_t generation, keyboard_epoch, publish_epoch, publish_generation;
     struct native_usb_aux auxiliary;
     uint16_t auxiliary_full, auxiliary_uncertain;
     uint8_t next_auxiliary, nkro_burst;
     bool consuming, bus_stopped, paused, needs_configuration;
+    bool protocol_known, boot_protocol, keyboard_sync, publishing;
 } transport;
 /* These are private even when stock reconfiguration edits its old scratch. */
 static _Alignas(32) uint8_t dma_reports[2][32];
@@ -113,6 +115,11 @@ static bool read_ring(unsigned index, unsigned *writer, unsigned *reader) {
            *writer<r->slots && *reader<r->slots && read32(r->control+4u)==r->backing;
 }
 
+static void discard_ring(unsigned index) {
+    unsigned in,out;
+    if(read_ring(index,&in,&out))write8(rings[index].control+1u,(uint8_t)in);
+}
+
 static unsigned queue_depth(unsigned kind) {
     const unsigned first=kind?1u:0u, stop=kind?5u:1u;
     unsigned count=0;
@@ -138,7 +145,12 @@ bool board_native_usb_push(uintptr_t control, const uint8_t *report) {
     const unsigned kind=endpoint_for_ring(index);
     struct endpoint_owner *e=transport.endpoint+kind;
     const uint32_t saved=irq_lock();
-    if(index>=2u && transport.needs_configuration) {
+    if(transport.needs_configuration ||
+       (transport.publishing &&
+        (transport.publish_generation!=transport.generation ||
+         (index<2u && transport.publish_epoch!=transport.keyboard_epoch))) ||
+       (index<2u && transport.keyboard_sync &&
+        (!e->tag_next || index!=(transport.boot_protocol?0u:1u)))) {
         irq_unlock(saved);
         return false;
     }
@@ -196,7 +208,7 @@ static inline uint32_t activity(uint32_t mask) {
 static inline bool controller_ready(void) {
     return read32(CONTROLLER)==USB_BASE && read32(CONTROLLER+4u)==DESCRIPTORS &&
            (reg(ENDPOINT_LIST)&~0x7ffu)==DESCRIPTORS && (reg(USB_COMMAND)&USB_RUN) &&
-           (reg(PORT_STATUS)&PORT_ATTACHED);
+           (reg(PORT_STATUS)&PORT_ATTACHED) && !(reg(USB_STATUS)&PENDING_BUS_CHANGE);
 }
 static inline bool can_send(unsigned kind) {
     return !transport.paused && !transport.bus_stopped && read8(NATIVE_USB_STATE)==3u &&
@@ -238,14 +250,18 @@ static bool commit_head(struct endpoint_owner *e, unsigned kind, bool accepted) 
 }
 
 static void forget_uncertain_auxiliary(struct endpoint_owner *e) {
-    if(!e->has_descriptor || e->ring<2u || e->auxiliary_session_ended)return;
-    if(!commit_head(e,1u,false))++e->count[ERROR];
+    if(!e->has_descriptor || e->ring<2u || e->queue_invalidated)return;
+    (void)commit_head(e,1u,false);
     ++transport.auxiliary_uncertain;
     native_usb_aux_request(&transport.auxiliary,e->ring);
 }
 
 static void begin_recovery(struct endpoint_owner *e, uint32_t now) {
     if(e->phase<NEED_FLUSH) {
+        if(transport.keyboard_sync && e->ring<2u && !e->queue_invalidated) {
+            discard_ring(e->ring);
+            e->queue_invalidated=true;
+        }
         e->phase=NEED_FLUSH; e->started=now; e->flush_requests=0;
     }
     mark_fault(e);
@@ -258,44 +274,64 @@ static bool descriptor_matches(unsigned kind, const struct endpoint_owner *e) {
            read32(descriptor+28u)==rings[e->ring].width;
 }
 
+static bool keyboard_owner_pending(void) {
+    for(unsigned kind=0;kind<2u;++kind) {
+        const struct endpoint_owner *e=transport.endpoint+kind;
+        if(e->phase!=IDLE && e->ring<2u && e->queue_invalidated)return true;
+    }
+    return false;
+}
+
+static bool terminal_success(uint32_t token) {
+    return !(token&DTD_ERRORS) && !((token>>16)&DTD_RESIDUAL);
+}
+
 static bool capture_terminal(unsigned kind, uint32_t now) {
     struct endpoint_owner *e=transport.endpoint+kind;
     const uint32_t token=read32(td(kind)+4u);
-    /* The overlay may have discarded Current dTD by retirement. With a
-     * single dTD, the stock ISR also inspects the fixed endpoint descriptor. */
-    if(e->has_descriptor && !(token&DTD_ACTIVE) && descriptor_matches(kind,e)) {
-        const bool clean=!(token&DTD_ERRORS) && !((token>>16)&DTD_RESIDUAL);
-        if(e->phase>=NEED_FLUSH || e->generation!=transport.generation) {
-            /* Same-ring suspend keeps ownership of the old head. Hard
-             * session transitions can repopulate that slot independently. */
-            if(e->ring>=2u && !e->auxiliary_session_ended) {
-                if(clean) {
-                    if(!commit_head(e,kind,true))++e->count[ERROR];
-                } else forget_uncertain_auxiliary(e);
-            } else if(e->ring<2u && clean && e->generation==transport.generation) {
-                if(!commit_head(e,kind,true))++e->count[ERROR];
-            }
-            e->has_descriptor=false;
-            ++e->count[STALE];
-            if(e->phase==DRAINING)e->phase=FLUSHING;
-            return false;
-        }
-        if(!clean || !commit_head(e,kind,true)) {
-            ++e->count[ERROR];
-            forget_uncertain_auxiliary(e);
-            begin_recovery(e,now);
-            e->has_descriptor=false;
-            return true;
-        }
-        ++e->count[COMPLETE];
-        if(e->refresh_owner)e->reconcile=false;
-        e->refresh_owner=false;
-        e->has_descriptor=false;
-        e->phase=IDLE;
+    /* COMPLETE can race dTD writeback. A still-active token cannot change
+     * the owners, even if this endpoint's IRQ has already been acknowledged. */
+    if(!e->has_descriptor || !descriptor_matches(kind,e) || (token&DTD_ACTIVE)) {
+        if(e->has_descriptor && (token&DTD_ACTIVE))e->premature_complete=true;
+        ++e->count[STALE];
+        if(e->phase==DRAINING)e->phase=FLUSHING;
         return false;
     }
-    ++e->count[STALE];
-    if(e->phase==DRAINING)e->phase=FLUSHING;
+
+    const bool clean=terminal_success(token);
+    if(!clean)++e->count[ERROR];
+    if(e->phase>=NEED_FLUSH || e->generation!=transport.generation) {
+        if(!e->queue_invalidated) {
+            if(clean) {
+                if(!commit_head(e,kind,true))++e->count[ERROR];
+            } else forget_uncertain_auxiliary(e);
+        }
+        e->has_descriptor=false;
+        ++e->count[STALE];
+        if(e->phase==DRAINING)e->phase=FLUSHING;
+        return false;
+    }
+
+    if(!clean || !commit_head(e,kind,true)) {
+        if(clean)++e->count[ERROR];
+        forget_uncertain_auxiliary(e);
+        begin_recovery(e,now);
+        e->has_descriptor=false;
+        return true;
+    }
+    ++e->count[COMPLETE];
+    if(e->refresh_owner) {
+        e->reconcile=false;
+        if(transport.keyboard_sync) {
+            transport.keyboard_sync=false;
+            /* Physical input may have moved while the initial current-state
+             * snapshot was in flight. Regenerate from the live ledger. */
+            write8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+        }
+    }
+    e->refresh_owner=false;
+    e->has_descriptor=false;
+    e->phase=IDLE;
     return false;
 }
 
@@ -329,6 +365,19 @@ static bool advance_slow(unsigned kind) {
     const uint32_t now=stock_tick();
     const uint32_t mask=ep_mask(kind);
     bool fault=false;
+    if(e->has_descriptor && e->premature_complete && !(reg(USB_COMPLETE)&mask)) {
+        io_fence();
+        const uint32_t token=read32(td(kind)+4u);
+        if(!(token&DTD_ACTIVE) && descriptor_matches(kind,e)) {
+            if(!terminal_success(token))fault=capture_terminal(kind,now);
+            else if(e->phase<NEED_FLUSH) {
+                /* A late clean token with only the earlier ambiguous IRQ
+                 * is not proof of delivery. Keep the lease through FLUSH. */
+                begin_recovery(e,now);
+                fault=true;
+            }
+        }
+    }
     if(e->phase==SUBMITTING && (reg(USB_ENDPOINT_STATUS)&mask)) {
         io_fence();
         if(e->generation==transport.generation &&
@@ -366,11 +415,16 @@ static bool advance_slow(unsigned kind) {
                  * completed abort. Clear only those bits after quiescence. */
                 const uintptr_t overlay=qh(kind)+12u;
                 const uint32_t token=read32(overlay);
-                if(token&(DTD_ACTIVE|DTD_HALTED))write32(overlay,token&~(DTD_ACTIVE|DTD_HALTED));
                 io_fence();
-                forget_uncertain_auxiliary(e);
-                e->phase=IDLE; e->has_descriptor=false;
-                e->quarantined=false; ++e->count[RECOVERED];
+                if(activity(mask) || (reg(USB_COMPLETE)&mask) || (reg(USB_STATUS)&PENDING_BUS_CHANGE)) {
+                    e->phase=FLUSHING;
+                } else {
+                    if(token&(DTD_ACTIVE|DTD_HALTED))write32(overlay,token&~(DTD_ACTIVE|DTD_HALTED));
+                    io_fence();
+                    forget_uncertain_auxiliary(e);
+                    e->phase=IDLE; e->has_descriptor=false;
+                    e->quarantined=false; ++e->count[RECOVERED];
+                }
             }
         }
         if(e->phase>=NEED_FLUSH && now-e->started>=RECOVERY_TIMEOUT)e->quarantined=true;
@@ -387,7 +441,7 @@ static inline bool advance(unsigned kind, uint32_t now) {
     /* A completion racing the in-flight fast path can wait for the next
      * service pass: the ISR already released or quarantined that owner. */
     if(phase==IDLE)return true;
-    if(phase==IN_FLIGHT && now-e->started<TRANSFER_TIMEOUT)return false;
+    if(phase==IN_FLIGHT && !e->premature_complete && now-e->started<TRANSFER_TIMEOUT)return false;
     return advance_slow(kind);
 }
 
@@ -403,6 +457,7 @@ static inline bool ring_has_entry(unsigned index) {
 
 static unsigned select_ring(unsigned kind) {
     if(!kind)return ring_has_entry(0)?0u:NATIVE_USB_AUX_END;
+    if(transport.keyboard_sync&&!transport.boot_protocol)return ring_has_entry(1)?1u:NATIVE_USB_AUX_END;
     if(transport.nkro_burst<MAX_NKRO_BURST && ring_has_entry(1))return 1;
     unsigned next=transport.next_auxiliary;
     for(unsigned i=0;i<3u;++i) {
@@ -442,7 +497,7 @@ static void submit(unsigned kind) {
     }
     e->generation=transport.generation;
     e->ring=(uint8_t)index; e->slot=(uint8_t)out; e->committed=false;
-    e->auxiliary_session_ended=false;
+    e->queue_invalidated=false; e->premature_complete=false;
     e->phase=RESERVED;
     irq_unlock(reserve);
     const volatile uint8_t *source=RAM(r->backing+out*r->width);
@@ -462,7 +517,6 @@ static void submit(unsigned kind) {
     const uintptr_t desc=td(kind);
     const uint32_t address=dma_address(kind), page=address&~0xfffu;
     const uintptr_t status=STOCK_ENDPOINT_TABLE+20u+kind*20u;
-    ++e->count[ATTEMPTED];
     if(index>=2u) {
         transport.next_auxiliary=index==4u?0u:(uint8_t)(index-1u);
         transport.nkro_burst=0;
@@ -482,6 +536,17 @@ static void submit(unsigned kind) {
     write32(desc+4u,(uint32_t)r->width<<16|DTD_ACTIVE|DTD_INTERRUPT);
     write32(qh(kind)+8u,(uint32_t)desc);
     io_fence();
+    if(reg(USB_STATUS)&PENDING_BUS_CHANGE) {
+        /* Hardware can signal reset/suspend even with CPU IRQs masked.
+         * Do not publish PRIME, and retain the prepared slot until a fence. */
+        e->has_descriptor=false;
+        ++e->count[REJECTED];
+        begin_recovery(e,now);
+        irq_unlock(saved);
+        board_keyboard_transport_fault();
+        return;
+    }
+    ++e->count[ATTEMPTED];
     mmio(USB_PRIME,mask);
     irq_unlock(saved);
     /* Controller STAT or a terminal owned descriptor provides acceptance.
@@ -490,6 +555,7 @@ static void submit(unsigned kind) {
 }
 
 void board_native_usb_consume(void) {
+    board_native_usb_poll_protocol();
     const uint32_t saved=irq_lock();
     if(transport.consuming) { irq_unlock(saved); return; }
     transport.consuming=true;
@@ -507,22 +573,22 @@ void board_native_usb_consume(void) {
 
 static void discard_auxiliary_session(void) {
     struct endpoint_owner *e=transport.endpoint+1;
-    if(e->has_descriptor && e->ring>=2u && !e->auxiliary_session_ended) {
+    if(e->has_descriptor && e->ring>=2u && !e->queue_invalidated) {
         ++transport.auxiliary_uncertain;
-        e->auxiliary_session_ended=true;
+        e->queue_invalidated=true;
     }
-    for(unsigned i=2u;i<NATIVE_USB_AUX_END;++i) {
-        unsigned in, out;
-        if(read_ring(i,&in,&out))write8(rings[i].control+1u,(uint8_t)in);
-    }
+    for(unsigned i=2u;i<NATIVE_USB_AUX_END;++i)discard_ring(i);
+    write8(KEYBOARD_REPORT_FLAGS,read8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~0x1cu);
     transport.auxiliary=(struct native_usb_aux){0};
     transport.next_auxiliary=transport.nkro_burst=0;
 }
 
 static void invalidate_owners(uint32_t now) {
     ++transport.generation;
+    if(transport.keyboard_sync)discard_ring(transport.boot_protocol?0u:1u);
     for(unsigned kind=0;kind<2u;++kind) {
         struct endpoint_owner *e=transport.endpoint+kind;
+        if(transport.keyboard_sync && e->phase!=IDLE && e->ring<2u)e->queue_invalidated=true;
         if(e->phase==RESERVED)e->phase=IDLE;
         if(e->phase!=IDLE) {
             e->phase=NEED_FLUSH; e->started=now; e->flush_requests=0;
@@ -531,12 +597,67 @@ static void invalidate_owners(uint32_t now) {
     }
 }
 
+static void discard_keyboard_session(uint32_t now) {
+    ++transport.keyboard_epoch;
+    transport.keyboard_sync=true;
+    for(unsigned kind=0;kind<2u;++kind) {
+        discard_ring(kind);
+        struct endpoint_owner *e=transport.endpoint+kind;
+        mark_fault(e);
+        if(e->phase!=IDLE && e->ring<2u) {
+            e->queue_invalidated=true;
+            if(e->phase==RESERVED)e->phase=IDLE;
+            else begin_recovery(e,now);
+        }
+    }
+    write8(KEYBOARD_REPORT_FLAGS,read8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u);
+    write8(KEYBOARD_NKRO_CACHE_VALID,0);
+    write8(STOCK_KEYBOARD_COMPOSED_PROTOCOL,0xffu);
+    write8(STOCK_KEYBOARD_LEDGER_DIRTY,1);
+}
+
+void board_native_usb_keyboard_reset(void) {
+    const uint32_t saved=irq_lock();
+    discard_keyboard_session(stock_tick());
+    irq_unlock(saved);
+}
+
+void board_native_usb_poll_protocol(void) {
+    const uint32_t saved=irq_lock();
+    const bool boot=(read32(STOCK_KEYBOARD_PROTOCOL)&0x100u)!=0;
+    if(transport.protocol_known && boot!=transport.boot_protocol)
+        discard_keyboard_session(stock_tick());
+    transport.boot_protocol=boot;
+    transport.protocol_known=true;
+    irq_unlock(saved);
+}
+
+void board_native_usb_publish_begin(void) {
+    board_native_usb_poll_protocol();
+    const uint32_t saved=irq_lock();
+    transport.publish_generation=transport.generation;
+    transport.publish_epoch=transport.keyboard_epoch;
+    transport.publishing=true;
+    irq_unlock(saved);
+}
+
+void board_native_usb_publish_end(void) {
+    const uint32_t saved=irq_lock();
+    transport.publishing=false;
+    irq_unlock(saved);
+}
+
+bool board_native_usb_keyboard_sync_pending(void) {
+    return transport.keyboard_sync;
+}
+
 void board_native_usb_bus_event(uint8_t value) {
     if(value!=1u && value!=4u && value!=5u && value!=6u && value!=7u && value!=12u)return;
     const uint32_t saved=irq_lock();
     const bool hard=value==1u||value==4u||value==7u||value==12u;
     if(hard) {
         discard_auxiliary_session();
+        discard_keyboard_session(stock_tick());
         transport.needs_configuration=value!=7u;
     }
     transport.bus_stopped=value==5u || transport.needs_configuration;
@@ -552,8 +673,11 @@ void board_native_usb_pause(bool paused) {
 }
 
 bool board_native_usb_idle(unsigned kind) {
-    return kind<2u && transport.endpoint[kind].phase==IDLE &&
-           !queue_depth(kind) && currently_writable(kind,ep_mask(kind));
+    if(kind>=2u || transport.endpoint[kind].phase!=IDLE)return false;
+    if(transport.keyboard_sync) {
+        if(kind!=(transport.boot_protocol?0u:1u) || keyboard_owner_pending() || ring_has_entry(kind))return false;
+    } else if(queue_depth(kind))return false;
+    return currently_writable(kind,ep_mask(kind));
 }
 
 void board_native_usb_refresh_begin(unsigned kind) {
@@ -587,6 +711,8 @@ void board_native_usb_snapshot(uint8_t out[NATIVE_USB_SNAPSHOT_BYTES]) {
 }
 
 #ifdef AE64_NATIVE_USB_MODEL
+void board_native_usb_model_generation(uint32_t value) { transport.generation=value; }
+
 void board_native_usb_model_reset(void) {
     for(unsigned i=0;i<sizeof(transport);++i)((uint8_t *)&transport)[i]=0;
 }

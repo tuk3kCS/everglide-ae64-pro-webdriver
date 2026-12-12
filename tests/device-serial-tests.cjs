@@ -104,7 +104,7 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0, firmware
   const inputPipeline = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 16, 0, 0] });
   assert.equal(inputPipeline.customFirmware, "0.16.0.0");
   assert.equal(inputPipeline.firmwareDisplay, "v0.16");
-  for (const [variant, label] of [[0, "v0.17-endgame"], [7, "v0.17 USB transport comparison"], [12, "v0.17 timing comparison"]]) {
+  for (const [variant, label] of [[0, "v0.17-endgame"], [7, "v0.17 USB transport comparison"], [8, "v0.17 Endgame Managed USB"], [12, "v0.17 timing comparison"]]) {
     const endgame = await decode(mixed, { marker: [0x41, 0x45, 0x36, 0x34, 1, 0, 17, 0, variant] });
     assert.equal(endgame.customFirmware, `0.17.0.${variant}`);
     assert.equal(endgame.firmwareDisplay, label);

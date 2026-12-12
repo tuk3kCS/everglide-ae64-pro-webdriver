@@ -39,9 +39,16 @@ def main():
     flash_audit=check_image(stock,baseline.read_bytes(),image,linked.read_bytes(),manifest)
     active={*flash_audit['development_features'],*flash_audit['endgame_features']}
     definitions={'adc-observation':'AE64_ADC_OBSERVATION','profile-cycle':'AE64_PROFILE_CYCLE',
-                 'input-concurrency':'AE64_INPUT_CONCURRENCY','timing':'AE64_ENDGAME_TIMING'}
+                 'input-concurrency':'AE64_INPUT_CONCURRENCY','timing':'AE64_ENDGAME_TIMING',
+                 'native-usb':'AE64_NATIVE_USB'}
     board_flags=['-D'+define for feature,define in definitions.items() if feature in active]
     if flash_audit['endgame_features']:board_flags+=['-DAE64_CUSTOM_MINOR=17']
+    board_flags+=['-DAE64_V016_VARIANT='+manifest['version'].split('.')[-1]]
+    managed_fixture=[]
+    production_board_suites=['board-integration']
+    if 'native-usb' in active:
+        board_flags+=['-DAE64_NATIVE_USB_MODEL']
+        managed_fixture=[root/'board/native_usb_transport.c']
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -207,13 +214,14 @@ const flasher = require(script);
     check(baseline_trampolines['executed_linked_trampoline_variants']==224,'Baseline trampoline coverage')
     (out/'baseline-trampoline-verification.json').write_text(json.dumps(baseline_trampolines,indent=2)+'\n')
     (out/'input-trampoline-verification.json').write_text(json.dumps(trampoline_evidence,indent=2)+'\n')
-    sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_board.c'];exe=work/('board-tests'+suffix)
+    sources=[*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_board.c',*managed_fixture];exe=work/('board-tests'+suffix)
     compile_command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in sources],'-o',str(exe)]
     subprocess.run(compile_command,check=True);test=subprocess.run(run_test(exe),check=True,text=True,capture_output=True);print(test.stdout.strip())
     range_source=root/'board/test_range_regression.c';range_stdout=None
     if range_source.exists():
+        production_board_suites.append('range-regression')
         range_file=work/('range-tests'+suffix)
-        range_command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',range_source]],'-o',str(range_file)]
+        range_command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',range_source,*managed_fixture]],'-o',str(range_file)]
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
@@ -221,9 +229,10 @@ const flasher = require(script);
         ('adc-observation','AE64_ADC_OBSERVATION','test_adc_observation.c'),
         ('profile-cycle','AE64_PROFILE_CYCLE','test_profile_cycle.c'),
     ):
+        production_board_suites.append(name)
         binary=work/(name+suffix)
         sources=[*(root/'src').glob('*.c'),*(root/'board'/item for item in
-                  ('board_port.c','fn_storage.c','gp_storage.c',source))]
+                  ('board_port.c','fn_storage.c','gp_storage.c',source)),*managed_fixture]
         subprocess.run([str(a.zig.resolve()),'cc',*host_target,*[flag for flag in board_flags if flag!='-D'+define],'-DAE64_HOST_TEST','-D'+define,
                         '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
                         *(str(item) for item in sources),'-o',str(binary)],check=True)
@@ -256,7 +265,10 @@ const flasher = require(script);
                     str(root/'board/test_led_encode.c'),'-o',str(led_test)],check=True)
     fn_tests['led-encode24']=subprocess.check_output(run_test(led_test),text=True).strip();print(fn_tests['led-encode24'])
     for name,extra in [('fn-protocol',[root/'board/test_fn_rgb.c']),('vendor-malformed',[root/'board/test_vendor_malformed.c']),('fn-storage',[root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_storage.c']),('gp-storage',[root/'board/gp_storage.c',root/'board/test_gp_storage.c']),('gp-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_gp_board.c']),('main-rgb',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_main_rgb.c']),('fn-board',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_fn_board.c']),('usb-switch',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_usb_switch.c']),('rollover',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_rollover.c']),('keyboard-release',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_keyboard_release.c']),('layer-continuity',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_layer_continuity.c']),('native-input',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_native_input.c']),('scan-performance',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_scan_performance.c']),('ledger-policy',[root/'board/test_ledger_policy.c']),('physical-cache',[root/'tests/test_physical_cached.c']),('transactional-storage',[root/'portable/ae64_transactional_storage.c',root/'tests/test_transactional_storage.c']),('real-timing',[root/'board/board_port.c',root/'board/fn_storage.c',root/'board/gp_storage.c',root/'board/test_real_timing.c'])]:
-        command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra]],'-o',str(work/(name+suffix))]
+        has_board=root/'board/board_port.c' in extra
+        if has_board:production_board_suites.append(name)
+        fixture=managed_fixture if has_board else []
+        command=[str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST','-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),*[str(x) for x in [*(root/'src').glob('*.c'),*extra,*fixture]],'-o',str(work/(name+suffix))]
         subprocess.run(command,check=True)
         result=subprocess.check_output(run_test(work/(name+suffix)),text=True).strip();print(result);fn_tests[name]=result
     harness=work/('fn-harness'+suffix)
@@ -278,6 +290,8 @@ const flasher = require(script);
     evidence={'offline_only':True,'host_runtime':'node-wasi' if a.wasi else 'native','image_sha256':manifest['image_sha256'],'image_bytes':len(image),'static_checks':'container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip','fn_tests':fn_tests,'board_test_stdout':test.stdout.strip(),'board_test_command':compile_command,'flash_packets':count,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}
     if range_stdout:evidence['range_regression_stdout']=range_stdout.strip()
     evidence.update(board_test_feature_flags=board_flags,
+                    production_board_suites=production_board_suites,
+                    production_board_managed_linkage=[file.relative_to(root).as_posix() for file in managed_fixture],
                     managed_transport_model=fn_tests.get('native-usb-transport'),
                     sanitizer=a.sanitizer,
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),

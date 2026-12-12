@@ -1,5 +1,9 @@
 /* Synthetic board/USB integration tests. No hardware access. SPDX-License-Identifier: MIT */
 #include "board_port.h"
+#include "stock_runtime_abi.h"
+#ifdef AE64_NATIVE_USB
+#include "native_usb_transport.h"
+#endif
 #include "default_profile.h"
 #include "example_profile.h"
 #include <stdio.h>
@@ -7,7 +11,8 @@
 #include <string.h>
 static unsigned checks;
 #define CHECK(x) do { checks++;if(!(x)){fprintf(stderr,"FAIL %s:%d: %s\n",__FILE__,__LINE__,#x);exit(1);} }while(0)
-static uint8_t ram[0x100000],last_packet[20],last_reply[64];
+static _Alignas(32) uint8_t ram[0x100000];
+static uint8_t last_packet[20],last_reply[64];
 static uint32_t usb_registers[0x400/4];
 static uint32_t now;
 static unsigned scan_count,schedule_count,dispatch_count,ep0_count,writes,reads,events;
@@ -43,6 +48,93 @@ void *test_stock_ram(uintptr_t a) {
     }
     CHECK(a<sizeof(ram));return ram+a;
 }
+#ifdef AE64_NATIVE_USB
+void board_native_usb_model_reset(void);
+enum { KB_CONTROLLER=0x8d800, KB_QUEUE_HEAD_LIST=0x8e000, KB_LIST_REGISTER=0x158,
+       KB_PORT_REGISTER=0x184, KB_ENDPOINT_REGISTER=0x1c4, KB_ENDPOINT_TABLE=0x876dc };
+static const uint32_t managed_ring[]={0x8d224u,0x8d21cu,0x8d214u,0x8d20cu,0x8d204u};
+static const uint32_t managed_backing[]={0x80920u,0x80898u,0x8088cu,0x80880u,0x80858u};
+static const uint8_t managed_capacity[]={16,8,4,4,8},managed_width[]={8,17,3,3,5};
+static struct {
+    unsigned length;
+    uint8_t bytes[17];
+    bool owned;
+} managed_dma[2];
+static unsigned managed_primes[2],managed_flushes[2];
+static void (*managed_receive)(unsigned,const uint8_t *,unsigned);
+
+static uint32_t managed_ram_word(uint32_t a) { uint32_t v;memcpy(&v,ram+a,4);return v; }
+static void managed_ram_store(uint32_t a,uint32_t v) { memcpy(ram+a,&v,4); }
+static uint32_t managed_bit(unsigned ep) { return 1u<<(17u+ep); }
+static uint32_t managed_td(unsigned ep) { return 0x8eb00u+0x200u*ep; }
+static uint32_t managed_qh(unsigned ep) { return 0x8e0c0u+0x80u*ep; }
+static uint32_t managed_buffer(unsigned ep) { return 0x8b800u+32u*ep; }
+
+uint32_t board_native_usb_model_read(uint32_t offset) {
+    CHECK(!(offset&3) && offset<sizeof(usb_registers));
+    return usb_registers[offset/4u];
+}
+void board_native_usb_model_staged(unsigned ep) { CHECK(!managed_dma[ep].owned); }
+void board_native_usb_model_write(uint32_t offset,uint32_t value) {
+    if(offset==USB_COMPLETE) {
+        CHECK(!(value&~(managed_bit(0)|managed_bit(1))));
+        usb_registers[offset/4u]&=~value;
+        return;
+    }
+    CHECK(value==managed_bit(0)||value==managed_bit(1));
+    const unsigned ep=value==managed_bit(1);
+    if(offset==USB_FLUSH) {
+        CHECK(!(usb_registers[USB_PRIME/4u]&value));
+        managed_flushes[ep]++;
+        usb_registers[offset/4u]|=value;
+        return;
+    }
+    CHECK(offset==USB_PRIME&&!managed_dma[ep].owned);
+    CHECK(!((usb_registers[USB_PRIME/4u]|usb_registers[USB_FLUSH/4u]|
+             usb_registers[USB_ENDPOINT_STATUS/4u]|usb_registers[USB_COMPLETE/4u])&value));
+    const uint32_t td=managed_td(ep),qh=managed_qh(ep),buffer=managed_buffer(ep);
+    unsigned length=managed_ram_word(td+28u);
+    CHECK((ep==0&&length==8u)||(ep==1&&(length==17u||length==3u||length==5u)));
+    CHECK(managed_ram_word(qh+8u)==td&&managed_ram_word(td+8u)==buffer);
+    CHECK(managed_ram_word(td+4u)==(((uint32_t)length<<16)|0x8080u));
+    managed_dma[ep].length=length;managed_dma[ep].owned=true;
+    memcpy(managed_dma[ep].bytes,ram+buffer,length);
+    managed_ram_store(qh+4u,td);
+    usb_registers[USB_ENDPOINT_STATUS/4u]|=value;
+    managed_primes[ep]++;
+}
+static void complete_managed(unsigned ep,uint32_t token) {
+    const uint32_t bit=managed_bit(ep);
+    CHECK(managed_dma[ep].owned);
+    CHECK(!memcmp(managed_dma[ep].bytes,ram+managed_buffer(ep),managed_dma[ep].length));
+    managed_dma[ep].owned=false;
+    managed_ram_store(managed_td(ep)+4u,token);
+    managed_ram_store(managed_qh(ep)+4u,0);
+    usb_registers[USB_ENDPOINT_STATUS/4u]&=~bit;
+    usb_registers[USB_COMPLETE/4u]|=bit;
+    CHECK(!(board_native_usb_completion_capture(KB_CONTROLLER)&bit));
+    CHECK(!(usb_registers[USB_COMPLETE/4u]&bit));
+    if(token==0x8000u&&managed_receive)managed_receive(ep,managed_dma[ep].bytes,managed_dma[ep].length);
+}
+
+static void setup_managed_controller(uintptr_t base) {
+    for(unsigned i=0;i<5u;i++) {
+        managed_ram_store(managed_ring[i],(uint32_t)managed_capacity[i]<<16|(uint32_t)managed_width[i]<<24);
+        managed_ram_store(managed_ring[i]+4u,managed_backing[i]);
+    }
+    managed_ram_store(KB_CONTROLLER,(uint32_t)base);
+    managed_ram_store(KB_CONTROLLER+4u,KB_QUEUE_HEAD_LIST);
+    usb_registers[KB_LIST_REGISTER/4u]=KB_QUEUE_HEAD_LIST;
+    usb_registers[KB_PORT_REGISTER/4u]=1;
+    managed_ram_store(STOCK_FLAGS,managed_ram_word(STOCK_FLAGS)|STOCK_FLAG_KEYBOARD_READY);
+    managed_ram_store(0x8d2c4u,1u);
+    for(unsigned ep=0;ep<2u;ep++) {
+        ram[KB_ENDPOINT_TABLE+32u+ep*20u]=1;
+        ram[KEYBOARD_ENDPOINT_READY+ep]=1;
+        usb_registers[(KB_ENDPOINT_REGISTER+4u*ep)/4u]=1u<<23;
+    }
+}
+#endif
 void stock_fn_render(void) {
     fn_renders++;for(unsigned i=0;i<360;i++)ram[0x8d084+i]=0x5a;
 }
@@ -86,6 +178,9 @@ void stock_link_reports(void) {}
 #endif
 #ifndef AE64_CUSTOM_MINOR
 #define AE64_CUSTOM_MINOR 16
+#endif
+#ifndef AE64_V016_VARIANT
+#define AE64_V016_VARIANT 0
 #endif
 void stock_scan(void) { scan_count++;if(scan_model)scan_model(); }
 void stock_schedule(void) { schedule_count++;if(schedule_model)schedule_model(); }
@@ -134,7 +229,11 @@ void stock_add_endpoint(uint8_t b,const struct stock_endpoint *e) {
     CHECK(b==0);if(e->address==0x85)ep_in=e;else { CHECK(e->address==5);ep_out=e; }
 }
 int stock_usb_initialize(uint8_t b,uintptr_t base,void (*cb)(uint8_t,uint8_t)) {
-    CHECK(b==0 && base==0xf300c000);event_callback=cb;return 0;
+    CHECK(b==0 && base==0xf300c000);event_callback=cb;
+#ifdef AE64_NATIVE_USB
+    setup_managed_controller(base);
+#endif
+    return 0;
 }
 void stock_usb_event(uint8_t b,uint8_t e) { CHECK(b==0);if(e==1)ram[0x80584]=1;else if(e==7||e==6)ram[0x80584]=3;events++; }
 int stock_write(uint8_t bus,uint8_t ep,const uint8_t *bytes,uint32_t n) {
@@ -181,6 +280,13 @@ static void fixture(void) {
     schedule_model=NULL;compose_model=NULL;keyboard_completion_calls=0;
     process_model=NULL;press_model=NULL;release_model=NULL;advanced_model=NULL;evaluation_model=NULL;
     memset(ram,0,sizeof(ram));owned=NULL;now=0;
+#ifdef AE64_NATIVE_USB
+    board_native_usb_model_reset();
+    memset(managed_dma,0,sizeof(managed_dma));
+    memset(managed_primes,0,sizeof(managed_primes));
+    memset(managed_flushes,0,sizeof(managed_flushes));
+    managed_receive=NULL;
+#endif
     memset(usb_registers,0,sizeof(usb_registers));usb_registers[0x140/4]=1;usb_registers[0x148/4]=0x157;
     const uint8_t configuration[91]={
       9,2,91,0,3,1,0,0xa0,100,9,4,0,0,1,3,1,1,0,
@@ -269,12 +375,72 @@ static void protocol(void) {
     uint8_t original[64],*reply=ram+0x8111c;
     memset(reply,0,64);stock_device_info();memcpy(original,reply,64);
     board_device_info();
-    const uint8_t marker[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,0,0};
+    const uint8_t marker[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,0,AE64_V016_VARIANT};
     CHECK(memcmp(reply,original,48)==0);
     CHECK(memcmp(reply+48,marker,sizeof(marker))==0);
     CHECK(memcmp(reply+57,original+57,7)==0);
 }
+#ifdef AE64_NATIVE_USB
+static uint8_t managed_authoritative_usage;
+static void compose_managed_nkro(void) {
+    uint8_t *report=ram+KEYBOARD_REPORT_FLAGS+9u;
+    memset(report,0,17);
+    report[0]=1;
+    const unsigned bit=managed_authoritative_usage-4u;
+    report[1u+bit/8u]|=(uint8_t)(1u<<(bit%8u));
+    ram[KEYBOARD_REPORT_FLAGS]|=2;
+}
+static void managed_service(void) {
+    if(ram[KEYBOARD_REPORT_FLAGS]&2u) {
+        (void)board_native_usb_push(managed_ring[1],ram+KEYBOARD_REPORT_FLAGS+9u);
+        ram[KEYBOARD_REPORT_FLAGS]&=(uint8_t)~2u;
+    }
+    board_native_usb_consume();
+}
+static void integrated_managed_transport(void) {
+    fixture();
+    schedule_model=managed_service;
+    compose_model=compose_managed_nkro;
+    managed_authoritative_usage=4;
+    event_callback(0,7);
+    const uint8_t stale[17]={1,2};
+    CHECK(!board_native_usb_push(managed_ring[1],stale));
+    board_schedule_hook();
+    CHECK(managed_primes[1]==1&&managed_dma[1].owned&&managed_dma[1].bytes[1]==1u);
+    complete_managed(1,0x8000u);
+    CHECK(!board_native_usb_keyboard_sync_pending());
+
+    /* Simulate software-owned and DMA-owned old state at true reconfiguration. */
+    CHECK(board_native_usb_push(managed_ring[1],stale));
+    board_schedule_hook();
+    CHECK(managed_primes[1]==2&&managed_dma[1].owned);
+    CHECK(board_native_usb_push(managed_ring[1],stale));
+    managed_authoritative_usage=6;
+    event_callback(0,1);
+    event_callback(0,7);
+    CHECK(ram[managed_ring[1]]==ram[managed_ring[1]+1u]);
+    CHECK(managed_dma[1].owned);
+    board_schedule_hook();
+    CHECK(managed_primes[1]==2&&managed_flushes[1]==1);
+    complete_managed(1,0x8040u);
+    usb_registers[USB_FLUSH/4u]=0;
+    board_schedule_hook();board_schedule_hook();board_schedule_hook();
+    CHECK(managed_primes[1]==3&&managed_dma[1].owned);
+    CHECK(managed_dma[1].bytes[1]==4u);
+    complete_managed(1,0x8000u);
+    CHECK(!board_native_usb_keyboard_sync_pending());
+    uint8_t *req=ram+STOCK_VENDOR_REQUEST;
+    memset(req,0,64);
+    memcpy(req,(uint8_t[]){0x10,0x39,1,9,'A','G','P','1'},8);
+    board_dispatch_hook();
+    CHECK(!last_reply[8]&&last_reply[9]==NATIVE_USB_SNAPSHOT_BYTES&&last_reply[10]==2);
+    CHECK(last_reply[48]==1&&last_reply[46]==2);
+}
+#endif
 int main(void) {
     fixture();descriptors();analog();digital();protocol();
+#ifdef AE64_NATIVE_USB
+    integrated_managed_transport();
+#endif
     printf("PASS: synthetic board integration, %u checks; no hardware exercised.\n",checks);return 0;
 }

@@ -63,7 +63,7 @@ async function readAdcPipeline() {
 }
 
 function endgameDiagnosticPanel(version) {
-  if (!["0.17.0.0", "0.17.0.7", "0.17.0.12"].includes(version)) return "";
+  if (!["0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version)) return "";
   const heading = version === "0.17.0.12" ? "Machine timer" : "Keyboard transport";
   return `<section class="panel" aria-labelledby="endgameDiagnosticTitle">
     <div class="panel-head"><h2 id="endgameDiagnosticTitle">${heading}</h2></div>
@@ -79,7 +79,7 @@ async function readEndgameDiagnostic() {
   const status = document.querySelector("#endgameDiagnosticStatus");
   if (!button || button.disabled || !connected() || toolOperationBusy()) return;
   const version = state.hardware.info?.customFirmware, transport = state.transport;
-  if (!["0.17.0.7", "0.17.0.12"].includes(version)) return;
+  if (!["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version)) return;
   const guard = () => {
     if (transport !== state.transport || !connected() || state.page !== "diagnostics" || toolOperationBusy())
       throw new Error("The keyboard or diagnostics view changed.");
@@ -90,7 +90,7 @@ async function readEndgameDiagnostic() {
   try {
     const api = window.AE64GamepadProtocol;
     const rows = [];
-    if (version === "0.17.0.7") {
+    if (version !== "0.17.0.12") {
       const result = await api.readKeyboardTransport(transport, guard);
       const metrics = { depth: "queued", peak: "queue high-water",
         queueFull: "queue full", attempts: "submission attempts", accepted: "controller acceptances",

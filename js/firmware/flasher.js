@@ -28,11 +28,11 @@
     sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
     description: "Factory v0.1.0.0 with performance telemetry. Use it to compare native scan rate, timing, and USB report activity. Physical validation is pending.",
   }, {
-    id: "local-v017-managed-usb", kind: "development", name: "v0.17 Managed USB",
-    releaseName: "v0.17 Managed USB", appVersion: "0.1.0.0", customFirmware: "0.17.0.7",
-    file: "custom/ae64-xinput/v0.17-endgame/local-managed-usb/AE64-Pro-v0.17-managed-usb.candidate", bytes: 165368,
-    sha256: "50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9",
-    description: "Manual hardware test of the hardened keyboard USB transport and auxiliary reports. Physical boot and recovery are pending.",
+    id: "local-v017-managed-usb", kind: "development", name: "v0.17 Endgame Managed USB",
+    releaseName: "v0.17 Endgame Managed USB", appVersion: "0.1.0.0", customFirmware: "0.17.0.8",
+    file: "custom/ae64-xinput/v0.17-endgame/managed-final/AE64-Pro-v0.17-endgame-managed-usb.candidate", bytes: 167480,
+    sha256: "5fc33a7ca4f5f2444720a945bcba431ba6bd4669757ea198c3c0cc870627aba0",
+    description: "Manual hardware test with native travel math, input concurrency and corrected managed USB. Physical boot and independent recovery are unverified.",
   }].map(Object.freeze));
   const developmentDownloads = Object.freeze([{
     kind: "development", name: "v0.15", releaseName: "v0.15",

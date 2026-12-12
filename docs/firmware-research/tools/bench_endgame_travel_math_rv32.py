@@ -367,6 +367,10 @@ class TravelComparison(old_math.MathComparison):
         require(all(register_sets[0][idx] == register_sets[1][idx]
                     for idx in (*ABI_REG_NUMBERS, -1)),
                 f"native callee-saved state or MSTATUS changed in frame {self.frame_number}")
+        for machine, trace in ((self.before,old),(self.after,new)):
+            trace.logical_events=[(slot,machine.get(scanner.RECORD+slot*scanner.RECORD_BYTES+9,1))
+                                  for slot in trace.event_slots]
+        require(old.logical_events==new.logical_events,"logical event values changed")
         return old, new
 
 
@@ -410,6 +414,7 @@ def main():
     cli.add_argument("--baseline-manifest", type=Path, required=True)
     cli.add_argument("--manifest", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--arrival-output", type=Path, help="Save paired scanner work and logical events for the host-poll model")
     cli.add_argument("--arithmetic-samples", type=int, default=400000)
     cli.add_argument("--control", type=Path, help="linked scanner control with only travel math disabled")
     cli.add_argument("--control-manifest", type=Path)
@@ -455,6 +460,13 @@ def main():
         "arithmetic": arithmetic, "cases": {name: summarize_case(cases, seed_table) for name, cases in fixtures.items()},
     }
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+    if args.arrival_output:
+        timeline={"scanner_control_sha256":sha(control_container),"candidate_sha256":sha(candidate_container),
+                  "traces":{name:[{"control_instructions":frame["before"].instructions,
+                                   "candidate_instructions":frame["after"].instructions,
+                                   "logical_events":frame["after"].logical_events} for frame in frames]
+                            for name,frames in fixtures.items()}}
+        args.arrival_output.write_text(json.dumps(timeline,indent=2)+"\n",encoding="utf-8")
     print(f"{comparison.frame_number} scanner frames and {arithmetic['total_linked_helper_comparisons']} linked arithmetic comparisons")
 
 

@@ -150,8 +150,8 @@ async function main() {
     const [base, managed] = F.localTestFirmwares();
     await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", managed.file)), path.basename(managed.file)));
     assert.equal(vm.runInContext("firmwareView.selectedId", context), managed.id);
-    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.0.7");
-    assert.match(vm.runInContext("firmwarePage()", context), /Hardware test for v0\.17 Managed USB/);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.0.8");
+    assert.match(vm.runInContext("firmwarePage()", context), /Hardware test for v0\.17 Endgame Managed USB/);
     assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
     assert.equal(starts.length, 2);
     const file = path.join(root, "firmware", base.file);

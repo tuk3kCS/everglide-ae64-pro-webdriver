@@ -275,6 +275,9 @@ static void usb_switch_tick(uint32_t now) {
             state.usb_outcome=USB_FLUSH_FAILED;state.usb_phase=0;
             if(state.usb_startup==USB_STARTUP_RETRY)state.usb_startup=USB_STARTUP_FAILED;
         } else {
+#ifdef AE64_NATIVE_USB
+            board_native_usb_bus_event(4);
+#endif
             usb_persona(state.usb_target);
             /* Keep old XUSB ownership until native reset and completion drain. */
             state.xusb.configured=false;
@@ -431,7 +434,7 @@ static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
                        overlap=state.adc_scan_overlaps,tick=stock_tick();
         irq_unlock(saved);
         r[9]=36;
-        p[1]=0x1fu; /* Counts 0–4 available. Physical acquisition bit 5 is clear. */
+        p[1]=0x1fu; /* Counts 0â€“4 available. Physical acquisition bit 5 is clear. */
         usb_put32(p+4,invocations);
         usb_put32(p+8,publications);
         usb_put32(p+12,scans);
@@ -1186,6 +1189,9 @@ void board_keyboard_reset_hook(void) {
     state.socd_pressed=0;state.socd_output=0;state.native_socd=0;
     state.native_socd_release_owner=0;
     stock_keyboard_reset_original();
+#ifdef AE64_NATIVE_USB
+    board_native_usb_keyboard_reset();
+#endif
 #ifdef AE64_INPUT_CONCURRENCY
     irq_unlock(saved);
 #endif
@@ -1310,7 +1316,7 @@ __attribute__((noinline)) static void fn_reconcile_active(void) {
         else held|=(uint8_t)(1u<<state.fn_origin[key]);
     }
     /* Four contiguous native RAM bytes, starting on a halfword boundary.
-     * Fn0 clears owners. Only Fn1–3 can contribute held bits. */
+     * Fn0 clears owners. Only Fn1â€“3 can contribute held bits. */
     const uint16_t low=(uint16_t)((held&2u)<<7);
     const uint16_t high=(uint16_t)(((held>>2)&1u)|((held&8u)<<5));
     if(load16(STOCK_FN_HELD_BASE)!=low)store16(STOCK_FN_HELD_BASE,low);
@@ -1668,7 +1674,14 @@ bool board_ep0_hook(uint8_t bus,const struct ae64_usb_setup *setup,uint8_t **dat
             return false;
         }
     }
+#ifdef AE64_NATIVE_USB
+    const bool handled=stock_ep0_original(bus,setup,data,length);
+    if(bus==0 && handled && setup && setup->request_type==0x21 && setup->request==0x0b)
+        board_native_usb_poll_protocol();
+    return handled;
+#else
     return stock_ep0_original(bus,setup,data,length);
+#endif
 }
 /* Disambiguate a changed calibration that still passes the native record
  * checks but makes an installed analog window physically unreachable. */
@@ -1883,8 +1896,16 @@ static void compose_owned_report(void) {
 
 void board_endgame_publish_now(void) {
     if(!report_producer_claim())return;
+#ifdef AE64_NATIVE_USB
+    board_native_usb_publish_begin();
+    if(!board_native_usb_keyboard_sync_pending())compose_owned_report();
+#else
     compose_owned_report();
+#endif
     stock_schedule();
+#ifdef AE64_NATIVE_USB
+    board_native_usb_publish_end();
+#endif
     report_producer_release();
 }
 
@@ -1921,10 +1942,15 @@ static void keyboard_reconcile_tick(uint32_t now
 #endif
 ) {
     const uint32_t age=now-state.last_keyboard_refresh;
-    if(age<KEYBOARD_REFRESH_MS)return;
+#ifdef AE64_NATIVE_USB
+    const bool initial_sync=board_native_usb_keyboard_sync_pending();
+#else
+    const bool initial_sync=false;
+#endif
+    if(!initial_sync&&age<KEYBOARD_REFRESH_MS)return;
     uint32_t saved=irq_lock();
     const bool fast=state.keyboard_reconcile_attempts||keyboard_suppression();
-    if(!(fast||age>=KEYBOARD_IDLE_REFRESH_MS)||state.suspended||state.usb_phase||
+    if(!(initial_sync||fast||age>=KEYBOARD_IDLE_REFRESH_MS)||state.suspended||state.usb_phase||
        load8(NATIVE_USB_STATE)!=3||!(load32(STOCK_FLAGS)&STOCK_FLAG_KEYBOARD_READY)) {
         irq_unlock(saved);
         return;
@@ -1934,13 +1960,17 @@ static void keyboard_reconcile_tick(uint32_t now
     const uint32_t protocol=load32(STOCK_KEYBOARD_PROTOCOL)&0x100u;
     const bool boot=protocol!=0;
     const uint8_t format=boot?1u:2u;
-    if((load8(KEYBOARD_REPORT_FLAGS)&3u)||load8(STOCK_KEYBOARD_LEDGER_DIRTY)||
+    if((!initial_sync&&((load8(KEYBOARD_REPORT_FLAGS)&3u)||load8(STOCK_KEYBOARD_LEDGER_DIRTY)))||
        load32(STOCK_KEYBOARD_LEDGER_COUNT)>KEYBOARD_POLICY_CAPACITY||!keyboard_transport_idle(boot)) {
         state.keyboard_deferred++;
         irq_unlock(saved);
         return;
     }
     const uint32_t generation=state.physical_generation;
+    if(initial_sync) {
+        store8(KEYBOARD_REPORT_FLAGS,load8(KEYBOARD_REPORT_FLAGS)&(uint8_t)~3u);
+        store8(STOCK_KEYBOARD_LEDGER_DIRTY,0);
+    }
     irq_unlock(saved);
 
     /* 0x25994 can clear working scratch then return early on an equal ledger.
@@ -1983,11 +2013,14 @@ void board_schedule_hook(void) {
 #endif
     uint32_t now=stock_tick();
     if(state.initialized)fn_transition();
-#ifdef AE64_INPUT_CONCURRENCY
+#ifdef AE64_NATIVE_USB
+    board_native_usb_pause(state.usb_phase!=0);
+    board_native_usb_publish_begin();
+    if(!board_native_usb_keyboard_sync_pending()&&load8(STOCK_KEYBOARD_LEDGER_DIRTY))compose_owned_report();
+#elif defined(AE64_INPUT_CONCURRENCY)
     if(load8(STOCK_KEYBOARD_LEDGER_DIRTY))compose_owned_report();
 #endif
 #ifdef AE64_NATIVE_USB
-    board_native_usb_pause(state.usb_phase!=0);
     unsigned refresh_kind=2;
     if(state.initialized)keyboard_reconcile_tick(now,&refresh_kind);
 #else
@@ -1999,6 +2032,7 @@ void board_schedule_hook(void) {
     FINISH_STAGE(TIMING_SCHEDULE,schedule_stamp);
 #ifdef AE64_NATIVE_USB
     if(refresh_kind<2u)board_native_usb_refresh_end(refresh_kind);
+    board_native_usb_publish_end();
 #endif
 #ifdef AE64_INPUT_CONCURRENCY
     report_producer_release();
@@ -2086,7 +2120,7 @@ void board_dispatch_hook(void) {
     stock_dispatch_original();
 }
 void board_device_info(void) {
-    /* Native 01:02 uses bytes 0–44 of its cleared 64-byte reply.
+    /* Native 01:02 uses bytes 0â€“44 of its cleared 64-byte reply.
      * Keep the factory version and UID, then add a versioned tail marker. */
     static const uint8_t identity[]={'A','E','6','4',1,0,AE64_CUSTOM_MINOR,CUSTOM_PATCH,AE64_V016_VARIANT};
     stock_device_info();

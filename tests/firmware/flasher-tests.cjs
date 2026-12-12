@@ -116,7 +116,7 @@ async function main() {
   const previousLocation = globalThis.location;
   const diagnostics = [
     ["custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", null],
-    ["custom/ae64-xinput/v0.17-endgame/local-managed-usb/AE64-Pro-v0.17-managed-usb.candidate", [0, 17, 0, 7]],
+    ["custom/ae64-xinput/v0.17-endgame/managed-final/AE64-Pro-v0.17-endgame-managed-usb.candidate", [0, 17, 0, 8]],
   ];
   try {
     equal(catalog.developmentDownloads.map(({ name }) => name), ["v0.15", "v0.15.1", "v0.16", "v0.17-endgame"]);
@@ -147,6 +147,8 @@ async function main() {
     for (const file of [
       "AE64-Pro-v0.13-reliability.bin",
       "AE64-Pro-v0.14.2-Tung-beo.bin",
+      "custom/ae64-xinput/v0.17-endgame/local-managed-usb/AE64-Pro-v0.17-managed-usb.candidate",
+      "custom/ae64-xinput/v0.17-endgame/managed-final/usb-diagnostic/AE64-Pro-v0.17-endgame-input-concurrency-native-usb.candidate",
       "custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate",
       "custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate",
       "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate",

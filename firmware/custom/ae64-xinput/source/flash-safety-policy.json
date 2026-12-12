@@ -525,29 +525,29 @@
     {
       "offset": "0xb6b2",
       "stock": "ef70002b",
-      "jal": "board_native_usb_push",
-      "rd": 1,
+      "literal": "13000000",
+      "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
     {
       "offset": "0xb6c6",
       "stock": "ef70c029",
-      "jal": "board_native_usb_push",
-      "rd": 1,
+      "literal": "13000000",
+      "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
     {
       "offset": "0xb6f0",
       "stock": "ef702027",
-      "jal": "board_native_usb_push",
-      "rd": 1,
+      "literal": "13000000",
+      "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
     {
       "offset": "0xb708",
       "stock": "ef70a025",
-      "jal": "board_native_usb_push",
-      "rd": 1,
+      "literal": "13000000",
+      "reason": "Prevent replay of pre-configuration keyboard history",
       "feature": "native-usb"
     },
     {

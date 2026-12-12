@@ -147,6 +147,39 @@ static void keyboard_compose(void) {
     if(refresh)ram[KEYBOARD_REPORT_FLAGS]|=3u;
     if(compose_overlap)ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
 }
+#ifdef AE64_NATIVE_USB
+/* Encode the fixture's physical owner IDs as ordinary HID usages. The A usage
+ * probe owns an extra bit and the modifier byte keeps its actual report ABI. */
+static unsigned report_usage_at(const uint8_t *packet,bool boot,unsigned usage) {
+    if(boot) {
+        for(unsigned i=2;i<8u;i++)if(packet[i]==usage)return 1u;
+        return 0;
+    }
+    const unsigned bit=usage-4u;
+    return (packet[1u+bit/8u]>>(bit%8u))&1u;
+}
+static void managed_release_receive(unsigned kind,const uint8_t *packet,unsigned length) {
+    const bool boot=kind==0;
+    CHECK(length==(boot?8u:17u));
+    if(!boot)CHECK(packet[0]==1u);
+    if(drop_packets){drop_packets--;return;} /* Models a host missing the completed packet. */
+    for(unsigned i=0;i<64u;i++)host_held[i]=report_usage_at(packet,boot,i+4u)!=0;
+    host_a_usage=report_usage_at(packet,boot,0x70u)!=0;
+    host_modifiers=packet[boot?0:16];
+    host_frames++;
+}
+static void pack_usage(uint8_t *packet,bool boot,unsigned *index,unsigned usage) {
+    if(boot) {
+        CHECK(*index<8u);
+        packet[(*index)++]=(uint8_t)usage;
+    } else {
+        const unsigned bit=usage-4u;
+        packet[1u+bit/8u]|=(uint8_t)(1u<<(bit%8u));
+    }
+}
+static bool managed_release_poll;
+#endif
+
 static void keyboard_send(void) {
     if(!(ram[0x8081c]&3))return;
     bool boot=(ram[0x8d2d5]&1)!=0;
@@ -159,17 +192,30 @@ static void keyboard_send(void) {
         if(usage>=0xe0u&&usage<=0xe7u)modifiers|=(uint8_t)(1u<<(usage-0xe0u));
         if(usage==0x04u)a_usage=true;
     }
+    if(!boot&&ram[0x8d200]&&queued_modifiers==modifiers&&queued_a_usage==a_usage&&
+       !memcmp(queued_held,keyboard_held,sizeof(queued_held)))return;
+#ifdef AE64_NATIVE_USB
+    uint8_t report[17]={0};
+    if(!boot)report[0]=1u;
+    if(!cleared_scratch) {
+        unsigned index=2;
+        report[boot?0:16]=modifiers;
+        for(unsigned i=0;i<64u;i++)if(keyboard_held[i])pack_usage(report,boot,&index,i+4u);
+        if(a_usage)pack_usage(report,boot,&index,0x70u);
+    }
+    if(!board_native_usb_push(boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING,report))return;
+#endif
     if(!boot) {
-        if(ram[0x8d200]&&queued_modifiers==modifiers&&queued_a_usage==a_usage&&
-           !memcmp(queued_held,keyboard_held,sizeof(queued_held)))return;
         memcpy(queued_held,keyboard_held,sizeof(queued_held));ram[0x8d200]=1;
         queued_modifiers=modifiers;queued_a_usage=a_usage;
     }
+#ifndef AE64_NATIVE_USB
     if(drop_packets){drop_packets--;return;}
     host_modifiers=cleared_scratch?0:modifiers;host_a_usage=!cleared_scratch&&a_usage;
     if(cleared_scratch)memset(host_held,0,sizeof(host_held));
     else memcpy(host_held,keyboard_held,sizeof(host_held));
     host_frames++;
+#endif
 }
 static void setup_keyboard_reports(bool boot) {
     setup_keyboard();schedule_model=keyboard_send;compose_model=keyboard_compose;
@@ -177,13 +223,24 @@ static void setup_keyboard_reports(bool boot) {
     ram[0x8d2d5]=(uint8_t)boot;
     ram[0x8d2d1]=2; /* Native schedule active. */
     ram[0x8d280]=ram[0x8d281]=1;
+#ifdef AE64_NATIVE_USB
+    managed_receive=managed_release_receive;
+    managed_release_poll=true;
+#else
     ram[0x8d226]=ram[0x8d21e]=8;
+#endif
     keyboard_write_status=0;
     drop_packets=0;host_modifiers=0;host_a_usage=false;
 }
 static void keyboard_schedule_at(uint32_t tick) {
     now=tick;
     board_schedule_hook();
+#ifdef AE64_NATIVE_USB
+    if(managed_release_poll) {
+        board_native_usb_consume();
+        for(unsigned ep=0;ep<2u;ep++)if(managed_dma[ep].owned)complete_managed(ep,0x8000u);
+    }
+#endif
     if(owned)complete();
 }
 static void drop_native_release(unsigned key) {
@@ -270,9 +327,15 @@ static void dropped_release_transport_gates(void) {
         setup_keyboard_reports(boot!=0);switch_mode(GP_OFF);
         drop_native_release(29);
         uintptr_t ring=boot?0x8d224:0x8d21c;
-        ram[ring]=1;
+        ram[ring]=(uint8_t)((ram[ring]+1u)%ram[ring+2u]);
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=false;
+#endif
         keyboard_schedule_at(50);CHECK(!host_frames && host_held[29]);
-        ram[ring+1]=1;
+        ram[ring+1]=ram[ring];
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=true;
+#endif
         event_callback(0,5);
         keyboard_schedule_at(250);CHECK(!host_frames && host_held[29]);
         event_callback(0,6);
@@ -332,12 +395,22 @@ static void dropped_release_around_persona(void) {
         for(unsigned enabled=0;enabled<2;enabled++) {
             if(!after)drop_native_release(29);
             unsigned before=host_frames;
+#ifdef AE64_NATIVE_USB
+            const unsigned before_primes=managed_primes[1];
+#endif
             switch_persona(enabled!=0,(uint8_t)enabled);
             CHECK(host_frames==before);
             if(after)drop_native_release(29);
             keyboard_schedule_at(now+50);CHECK(!host_held[29] && host_held[41] && host_frames==before+1);
             keyboard_schedule_at(now+50);keyboard_schedule_at(now+50);keyboard_schedule_at(now+50);
+#ifdef AE64_NATIVE_USB
+            /* The first managed report after configuration is already a
+             * tagged refresh, including when the simulated host discards it. */
+            CHECK(managed_primes[1]==before_primes+3);
+            CHECK(host_frames==before+(after?2u:3u));
+#else
             CHECK(host_frames==before+3);
+#endif
         }
     }
 }
@@ -369,7 +442,10 @@ static void consecutive_losses_preserve_modifier_ownership(void) {
         memset(profile_flash[1],0xff,sizeof(profile_flash[1]));
         ram[0x82ba8]=1;board_fn_load_hook();board_scan_hook();
         const uintptr_t ring=boot?0x8d224u:0x8d21cu;
-        ram[ring]=3;ram[ring+1]=2;
+        ram[ring]=(uint8_t)((ram[ring]+1u)%ram[ring+2u]);
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=false;
+#endif
         ram[0x8081c]=0x18u;
         drop_packets=2;
         keyboard_schedule_at(210);keyboard_schedule_at(260);
@@ -377,6 +453,9 @@ static void consecutive_losses_preserve_modifier_ownership(void) {
 
         event_callback(0,5);
         ram[ring+1]=ram[ring];
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=true;
+#endif
         keyboard_schedule_at(700);
         CHECK(drop_packets==2&&host_frames==before&&host_held[29]);
         event_callback(0,6);
@@ -419,17 +498,32 @@ static void idle_lost_release_reconciliation(void) {
 
         const uintptr_t ring=boot?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING;
         const uint32_t own=1u<<(boot?17u:18u);
-        ram[ring]=1;
+        ram[ring]=(uint8_t)((ram[ring]+1u)%ram[ring+2u]);
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=false;
+#endif
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
         ram[ring+1]=ram[ring];
+#ifdef AE64_NATIVE_USB
+        managed_release_poll=true;
+#endif
         ram[STOCK_KEYBOARD_LEDGER_DIRTY]=1;
         compose_overlap=true;
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
         compose_overlap=false;
         ram[STOCK_KEYBOARD_LEDGER_DIRTY]=0;
+#ifdef AE64_NATIVE_USB
+        const unsigned endpoint_control=(KB_ENDPOINT_REGISTER+(boot?0u:4u))/4u;
+        usb_registers[endpoint_control]&=~(1u<<23);
+#else
         ram[KEYBOARD_ENDPOINT_READY+(boot?0u:1u)]=0;
+#endif
         keyboard_schedule_at(400);CHECK(host_held[29]&&host_frames==3);
+#ifdef AE64_NATIVE_USB
+        usb_registers[endpoint_control]|=1u<<23;
+#else
         ram[KEYBOARD_ENDPOINT_READY+(boot?0u:1u)]=1;
+#endif
         const unsigned fences[]={USB_PRIME,USB_FLUSH,USB_ENDPOINT_STATUS,USB_COMPLETE};
         for(unsigned i=0;i<4;i++) {
             usb_registers[fences[i]/4u]=own;
@@ -446,7 +540,11 @@ static void idle_lost_release_reconciliation(void) {
         keyboard_schedule_at(650);
         CHECK(!host_held[29]&&host_held[41]&&host_frames==4);
         runtime_read();
+        #ifdef AE64_NATIVE_USB
+        CHECK(last_reply[11]==0x07u);
+#else
         CHECK(last_reply[11]==0xb7u);
+#endif
         CHECK(last_reply[13u+(boot?0u:2u)]==1u);
         CHECK(runtime_u32(8)==2&&runtime_u32(12)==3&&runtime_u32(16)==7);
     }
@@ -501,7 +599,12 @@ static void refresh_preserves_native_transfer_fences(void) {
     ram[STOCK_VENDOR_REQUEST+1]=0x37;
     CHECK(board_keyboard_ep2_timeout(254)==254);
     board_dispatch_hook();
-    CHECK(last_reply[8]==0&&last_reply[9]==12&&last_reply[10]==1&&last_reply[11]==1);
+    CHECK(last_reply[8]==0&&last_reply[9]==12&&last_reply[10]==1);
+#ifdef AE64_NATIVE_USB
+    CHECK(!last_reply[11]); /* Factory timeout visibility is deliberately unavailable. */
+#else
+    CHECK(last_reply[11]==1);
+#endif
     CHECK(runtime_u32(4)==1&&runtime_u32(8)==2);
     event_callback(0,1);event_callback(0,7);
     board_dispatch_hook();
@@ -560,12 +663,20 @@ static void diagnostic_stage_observations(void) {
     memcpy(ram+STOCK_HEAP_MANAGER,&heap,4);
     memcpy(ram+heap+0x24,&capacity,4);memcpy(ram+heap+0x28,&used,4);memcpy(ram+heap+0x2c,&peak,4);
     runtime_read();
+    #ifdef AE64_NATIVE_USB
+    CHECK(last_reply[11]==0x47u);
+#else
     CHECK(last_reply[11]==0xf7u);
+#endif
     CHECK(runtime_u32(42)==(peak|((capacity-peak)<<16)));
     memcpy(ram+heap+0x2c,&used,4);
     memcpy(ram+heap+0x28,&peak,4); /* Reject inconsistent allocator accounting. */
     runtime_read();
+    #ifdef AE64_NATIVE_USB
+    CHECK(last_reply[11]==0x07u&&runtime_u32(42)==0);
+#else
     CHECK(last_reply[11]==0xb7u&&runtime_u32(42)==0);
+#endif
 }
 int main(void) {
     existing_hold();backspace_is_not_key_up();normal_and_controller();calibration_guards();mode_passthrough();

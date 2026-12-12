@@ -85,8 +85,20 @@ def not_attached(payload, symbols, hardened):
         assert not fixture.packets, "Resume opened a link still waiting for configuration"
         fixture.execute(symbols["event"], 7)
         assert push(fixture, symbols, MOUSE_RING, NEXT_MOUSE)
+        expected = []
+        if "new_session_sync" in symbols:
+            fixture.execute(symbols["consume"])
+            assert not fixture.packets, "Auxiliary report passed the new NKRO session fence"
+            neutral_nkro = b"\x01" + bytes(16)
+            fixture.execute(symbols["refresh_begin"], NKRO_RING)
+            assert push(fixture, symbols, NKRO_RING, neutral_nkro)
+            fixture.execute(symbols["refresh_end"], NKRO_RING)
+            fixture.execute(symbols["consume"])
+            expected.append((SHARED_EP, neutral_nkro))
+            assert fixture.packets == expected
+            fixture.retire(SHARED_EP)
         fixture.execute(symbols["consume"])
-        assert fixture.packets == [(SHARED_EP, NEXT_MOUSE)]
+        assert fixture.packets == [*expected, (SHARED_EP, NEXT_MOUSE)]
     return {"submitted_while_not_attached": detached_submissions}
 
 
@@ -251,6 +263,12 @@ def run(directory, hardened):
         ("event", "board_native_usb_bus_event"),
         ("push", "board_native_usb_push"),
     )}
+    if "board_native_usb_keyboard_sync_pending" in manifest["symbols"]:
+        symbols.update({name: manifest["symbols"][symbol]["address"] for name, symbol in (
+            ("new_session_sync", "board_native_usb_keyboard_sync_pending"),
+            ("refresh_begin", "board_native_usb_refresh_begin"),
+            ("refresh_end", "board_native_usb_refresh_end"),
+        )})
     fixtures = (not_attached, suspend_late_relative, overlay_after_abort,
                 saturated_releases, continuous_nkro, sticky_status_after_flush,
                 scheduler_aux_producer_overlap)

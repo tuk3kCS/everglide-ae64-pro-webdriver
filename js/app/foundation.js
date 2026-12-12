@@ -111,7 +111,7 @@ const keys = layout
     })),
   )
   .map((key, id) => ({ ...key, id }));
-const PROFILE_CYCLE_KEYCODE = 0xf204, PROFILE_CYCLE_FIRMWARE = new Set(["0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.12"]);
+const PROFILE_CYCLE_KEYCODE = 0xf204, PROFILE_CYCLE_FIRMWARE = new Set(["0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12"]);
 const profileCycleAvailable = () => Boolean(state.transport?.connected && PROFILE_CYCLE_FIRMWARE.has(state.hardware.info?.customFirmware));
 const keymapCodeSupported = (code) => Number(code) !== PROFILE_CYCLE_KEYCODE || profileCycleAvailable();
 const KEYCODE_GROUPS = {

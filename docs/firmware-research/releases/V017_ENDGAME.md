@@ -2,6 +2,8 @@
 
 v0.17-endgame combines exact native Hall travel arithmetic with input/report concurrency fixes. DeviceInfo is `0.17.0.0`. The default uses the v0.16 keyboard USB transport and its existing 50 ms and 250 ms watchdog refresh policies. Both Web Driver editions retain factory compatibility. The exact candidate is available for manually confirmed localhost review. This is a development build with no physical flash approval.
 
+The combined pre-flash follow-up enables native travel math, input concurrency and corrected managed USB. [Combined build and verification](V017_ENDGAME_MANAGED_USB.md)
+
 ## Baseline and builds
 
 The baseline is v0.16 at commit `503cacb0987e894210b67eeffc028e679fbcffc0`. Its source bundle reproduced the original 159,792-byte candidate before changes. An empty `--endgame-features` rebuilt those same application bytes after the changes. The baseline SHA-256 is `6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da`. The original and independently rebuilt ELF have identical allocated sections. Their debug information records different source locations. Build with Zig 0.17.0 for RV32IMAC and board `0030000A`. [Original baseline artifacts](../../../firmware/custom/ae64-xinput/v0.16/) · [Comparison index](../../../firmware/custom/ae64-xinput/v0.17-endgame/comparisons.json)

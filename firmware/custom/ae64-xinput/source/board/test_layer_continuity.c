@@ -93,6 +93,21 @@ static void native_report_compose(void) {
     ram[KEYBOARD_REPORT_FLAGS]|=boot_report?1:2;
 }
 
+#ifdef AE64_NATIVE_USB
+static void managed_layer_receive(unsigned kind,const uint8_t *bytes,unsigned length) {
+    CHECK(kind==(boot_report?0u:1u));
+    CHECK(length==(boot_report?8u:17u));
+    memcpy(host_report,bytes,length);
+    report_count++;
+    if(expect_w&&!report_has_usage(bytes,W_USAGE))premature_w_frames++;
+}
+static void layer_managed_service(void) {
+    if(suspend_wire)return;
+    board_native_usb_consume();
+    for(unsigned ep=0;ep<2u;ep++)if(managed_dma[ep].owned)complete_managed(ep,0x8000u);
+}
+#endif
+
 static void native_report_schedule(void) {
     const uint8_t format=boot_report?1:2;
 #ifndef AE64_INPUT_CONCURRENCY
@@ -108,11 +123,16 @@ static void native_report_schedule(void) {
     if(!boot_report) {
         CHECK(next[0]==1);
         if(ram[KEYBOARD_NKRO_CACHE_VALID]&&!memcmp(host_report,next,length))return;
-        ram[KEYBOARD_NKRO_CACHE_VALID]=1;
     }
+#ifdef AE64_NATIVE_USB
+    if(!board_native_usb_push(boot_report?KEYBOARD_BOOT_RING:KEYBOARD_NKRO_RING,next))return;
+#endif
+    if(!boot_report)ram[KEYBOARD_NKRO_CACHE_VALID]=1;
+#ifndef AE64_NATIVE_USB
     memcpy(host_report,next,length);
     report_count++;
     if(expect_w&&!report_has_usage(next,W_USAGE))premature_w_frames++;
+#endif
 }
 
 static void stock_fn_cleanup_model(void) {
@@ -256,11 +276,20 @@ static void setup_layer_fixture(bool boot,uint8_t mode,bool xbox) {
     schedule_model=native_report_schedule;
     compose_model=native_report_compose;
     advanced_model=native_adv_model;
+#ifdef AE64_NATIVE_USB
+    managed_receive=managed_layer_receive;
+    board_schedule_hook();
+    layer_managed_service();
+    report_count=0;
+#endif
 }
 
 static void queue_report(void) {
     now++;
     board_schedule_hook();
+#ifdef AE64_NATIVE_USB
+    layer_managed_service();
+#endif
     if(owned)complete();
 }
 

@@ -256,6 +256,7 @@
         "0.16.0.0": "v0.16",
         "0.17.0.0": "v0.17-endgame",
         "0.17.0.7": "v0.17 USB transport comparison",
+        "0.17.0.8": "v0.17 Endgame Managed USB",
         "0.17.0.12": "v0.17 timing comparison",
       }[customFirmware];
       return {
