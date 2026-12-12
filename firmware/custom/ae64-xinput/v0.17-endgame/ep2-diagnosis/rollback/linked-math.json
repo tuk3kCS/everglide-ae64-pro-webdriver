@@ -1,0 +1,3451 @@
+{
+  "stock_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "v016_baseline_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "scanner_control_sha256": "6b3a53891435d47b99c1e387a30fa82d3c9923de184d2568eecd87927dd3f990",
+  "candidate_sha256": "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35",
+  "patches": [
+    {
+      "address": "0x800272f6",
+      "target": "0x8003ffc0",
+      "native_bytes": "efd02fea",
+      "patch": "ef80b14c"
+    },
+    {
+      "address": "0x80027304",
+      "target": "0x8003ffc0",
+      "native_bytes": "efd04fe9",
+      "patch": "ef80d14b"
+    },
+    {
+      "address": "0x8002733a",
+      "target": "0x8003ffc0",
+      "native_bytes": "efd0efe5",
+      "patch": "ef807148"
+    },
+    {
+      "address": "0x80027356",
+      "target": "0x8003ffc0",
+      "native_bytes": "efd02fe4",
+      "patch": "ef80b146"
+    },
+    {
+      "address": "0x8002737e",
+      "target": "0x8003ffd4",
+      "native_bytes": "efd04fd6",
+      "patch": "ef807145"
+    },
+    {
+      "address": "0x8002730c",
+      "target": "0x80040020",
+      "native_bytes": "efc05fc0",
+      "patch": "ef805151"
+    },
+    {
+      "address": "0x8002735e",
+      "target": "0x80040020",
+      "native_bytes": "efc03fbb",
+      "patch": "ef80314c"
+    },
+    {
+      "address": "0x80027376",
+      "target": "0x80040020",
+      "native_bytes": "efc0bfb9",
+      "patch": "ef80b14a"
+    },
+    {
+      "address": "0x80027310",
+      "target": "0x800401bc",
+      "native_bytes": "efe0b000",
+      "patch": "ef80d16a"
+    },
+    {
+      "address": "0x80027362",
+      "target": "0x800401bc",
+      "native_bytes": "efe0807b",
+      "patch": "ef80b165"
+    },
+    {
+      "address": "0x8002731e",
+      "target": "0x800400c8",
+      "native_bytes": "efd08f9b",
+      "patch": "ef80b15a"
+    },
+    {
+      "address": "0x80027370",
+      "target": "0x800400c8",
+      "native_bytes": "efd06f96",
+      "patch": "ef809155"
+    },
+    {
+      "address": "0x80027386",
+      "target": "0x80040138",
+      "native_bytes": "efc07ff1",
+      "patch": "ef80315b"
+    },
+    {
+      "address": "0x800273c8",
+      "target": "0x8004026c",
+      "native_bytes": "efd00fdd",
+      "patch": "ef80516a"
+    }
+  ],
+  "scope": "Linked RV32 application code with synthetic firmware RAM. Instruction counts, not physical cycles.",
+  "full_and_partial_scanner_frames": 788,
+  "positive_finite_classification": {
+    "tested": 19968,
+    "mode": "all sign and exponent encodings with mantissa boundaries plus deterministic random bits",
+    "groups": {
+      "positive_finite": {
+        "cases": 9918,
+        "before_instructions": {
+          "minimum": 7,
+          "mean": 7,
+          "median": 7.0,
+          "p95": 7,
+          "p99": 7,
+          "maximum": 7
+        },
+        "after_instructions": {
+          "minimum": 7,
+          "mean": 7,
+          "median": 7.0,
+          "p95": 7,
+          "p99": 7,
+          "maximum": 7
+        }
+      },
+      "stock_fallback": {
+        "cases": 10050,
+        "before_instructions": {
+          "minimum": 25,
+          "mean": 77.64,
+          "median": 78.0,
+          "p95": 78,
+          "p99": 78,
+          "maximum": 82
+        },
+        "after_instructions": {
+          "minimum": 25,
+          "mean": 77.64,
+          "median": 78.0,
+          "p95": 78,
+          "p99": 78,
+          "maximum": 82
+        }
+      }
+    }
+  },
+  "rounding_counterexample": {
+    "coefficient": 10015,
+    "scale_bits": "0x3f29ce97",
+    "travel_limit": 5726,
+    "reference": 65535,
+    "floor": 0,
+    "filtered_input": 31185,
+    "q16_ratio": 34350,
+    "factory_integer_travel": 4531,
+    "optimized_integer_travel": 4531,
+    "rejected_fused_integer_travel": 4530
+  },
+  "arithmetic": {
+    "pipeline_inputs": 400000,
+    "linked_helper_comparisons": {
+      "u17_to_binary32": 131079,
+      "i16_to_binary32": 65543,
+      "binary32_sqrt": 601229,
+      "one_minus": 404804,
+      "binary32_divide": 819267,
+      "binary32_multiply": 418652
+    },
+    "total_linked_helper_comparisons": 2440574,
+    "direct_instruction_counts": {
+      "bounded_divide": {
+        "samples": 4096,
+        "before": {
+          "minimum": 98,
+          "mean": 99.71,
+          "median": 99.0,
+          "p95": 105,
+          "p99": 107,
+          "maximum": 111
+        },
+        "after": {
+          "minimum": 47,
+          "mean": 47,
+          "median": 47.0,
+          "p95": 47,
+          "p99": 47,
+          "maximum": 47
+        }
+      },
+      "bounded_multiply": {
+        "samples": 2048,
+        "before": {
+          "minimum": 104,
+          "mean": 107.17,
+          "median": 109.0,
+          "p95": 109,
+          "p99": 109,
+          "maximum": 109
+        },
+        "after": {
+          "minimum": 35,
+          "mean": 35.0,
+          "median": 35.0,
+          "p95": 35,
+          "p99": 35,
+          "maximum": 36
+        }
+      },
+      "bounded_one_minus": {
+        "samples": 2048,
+        "before": {
+          "minimum": 90,
+          "mean": 91.18,
+          "median": 90.0,
+          "p95": 95,
+          "p99": 95,
+          "maximum": 95
+        },
+        "after": {
+          "minimum": 24,
+          "mean": 33.3,
+          "median": 35.0,
+          "p95": 35,
+          "p99": 35,
+          "maximum": 38
+        }
+      },
+      "bounded_sqrt": {
+        "samples": 2048,
+        "before": {
+          "minimum": 288,
+          "mean": 312.62,
+          "median": 313.0,
+          "p95": 325,
+          "p99": 331,
+          "maximum": 340
+        },
+        "after": {
+          "minimum": 47,
+          "mean": 47.05,
+          "median": 47.0,
+          "p95": 47,
+          "p99": 49,
+          "maximum": 53
+        }
+      },
+      "divide_fallback": {
+        "samples": 196,
+        "before": {
+          "minimum": 61,
+          "mean": 80.35,
+          "median": 73.0,
+          "p95": 120,
+          "p99": 132,
+          "maximum": 132
+        },
+        "after": {
+          "minimum": 47,
+          "mean": 87.06,
+          "median": 79.5,
+          "p95": 127,
+          "p99": 139,
+          "maximum": 139
+        }
+      },
+      "multiply_fallback": {
+        "samples": 196,
+        "before": {
+          "minimum": 62,
+          "mean": 82.61,
+          "median": 73.0,
+          "p95": 127,
+          "p99": 135,
+          "maximum": 141
+        },
+        "after": {
+          "minimum": 35,
+          "mean": 89.15,
+          "median": 80.0,
+          "p95": 135,
+          "p99": 142,
+          "maximum": 148
+        }
+      },
+      "signed_integer_fallback": {
+        "samples": 7,
+        "before": {
+          "minimum": 45,
+          "mean": 53,
+          "median": 47,
+          "p95": 68,
+          "p99": 68,
+          "maximum": 68
+        },
+        "after": {
+          "minimum": 48,
+          "mean": 56,
+          "median": 50,
+          "p95": 71,
+          "p99": 71,
+          "maximum": 71
+        }
+      },
+      "signed_nonnegative_integer": {
+        "samples": 256,
+        "before": {
+          "minimum": 20,
+          "mean": 44.9,
+          "median": 45.0,
+          "p95": 45,
+          "p99": 45,
+          "maximum": 45
+        },
+        "after": {
+          "minimum": 6,
+          "mean": 22.93,
+          "median": 23.0,
+          "p95": 23,
+          "p99": 23,
+          "maximum": 23
+        }
+      },
+      "sqrt_fallback": {
+        "samples": 14,
+        "before": {
+          "minimum": 68,
+          "mean": 230,
+          "median": 235.0,
+          "p95": 428,
+          "p99": 428,
+          "maximum": 428
+        },
+        "after": {
+          "minimum": 72,
+          "mean": 234.71,
+          "median": 239.5,
+          "p95": 432,
+          "p99": 432,
+          "maximum": 432
+        }
+      },
+      "subtract_checked_or_fallback": {
+        "samples": 196,
+        "before": {
+          "minimum": 48,
+          "mean": 55.51,
+          "median": 55.0,
+          "p95": 65,
+          "p99": 90,
+          "maximum": 90
+        },
+        "after": {
+          "minimum": 51,
+          "mean": 58.51,
+          "median": 58.0,
+          "p95": 68,
+          "p99": 93,
+          "maximum": 93
+        }
+      },
+      "unsigned_integer": {
+        "samples": 511,
+        "before": {
+          "minimum": 14,
+          "mean": 37.95,
+          "median": 37,
+          "p95": 39,
+          "p99": 39,
+          "maximum": 39
+        },
+        "after": {
+          "minimum": 6,
+          "mean": 21.47,
+          "median": 20,
+          "p95": 23,
+          "p99": 23,
+          "maximum": 23
+        }
+      },
+      "unsigned_integer_checked_or_fallback": {
+        "samples": 7,
+        "before": {
+          "minimum": 39,
+          "mean": 48.29,
+          "median": 50,
+          "p95": 60,
+          "p99": 60,
+          "maximum": 60
+        },
+        "after": {
+          "minimum": 20,
+          "mean": 48.14,
+          "median": 53,
+          "p95": 63,
+          "p99": 63,
+          "maximum": 63
+        }
+      }
+    },
+    "direct_positive_finite_clamp": {
+      "tested": 18520,
+      "before": {
+        "minimum": 41,
+        "mean": 69.37,
+        "median": 66.0,
+        "p95": 79,
+        "p99": 90,
+        "maximum": 92
+      },
+      "after": {
+        "minimum": 11,
+        "mean": 12.58,
+        "median": 13.0,
+        "p95": 21,
+        "p99": 21,
+        "maximum": 21
+      }
+    }
+  },
+  "cases": {
+    "idle": {
+      "scanner_frames": 6,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 11628,
+            "mean": 11675.5,
+            "median": 11685.0,
+            "p95": 11685,
+            "p99": 11685,
+            "maximum": 11685
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "normal_visit": 756,
+            "enabled": 384,
+            "valid_selector": 384,
+            "math_or_range_rejection": 384,
+            "full": 6
+          },
+          "memory": {
+            "stack_accesses": 3366,
+            "ram_accesses": 17336,
+            "flash_accesses": 390
+          },
+          "max_stack_bytes": 128,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 11628,
+            "mean": 11675.5,
+            "median": 11685.0,
+            "p95": 11685,
+            "p99": 11685,
+            "maximum": 11685
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "normal_visit": 756,
+            "enabled": 384,
+            "valid_selector": 384,
+            "math_or_range_rejection": 384,
+            "full": 6
+          },
+          "memory": {
+            "stack_accesses": 3366,
+            "ram_accesses": 17336,
+            "flash_accesses": 390
+          },
+          "max_stack_bytes": 128,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "invalid_selector_and_disabled_physical": {
+      "scanner_frames": 4,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 11484,
+            "mean": 11526,
+            "median": 11540.0,
+            "p95": 11540,
+            "p99": 11540,
+            "maximum": 11540
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "normal_visit": 504,
+            "enabled": 256,
+            "valid_selector": 252,
+            "math_or_range_rejection": 252,
+            "full": 4
+          },
+          "memory": {
+            "stack_accesses": 2236,
+            "ram_accesses": 11390,
+            "flash_accesses": 260
+          },
+          "max_stack_bytes": 128,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 11484,
+            "mean": 11526,
+            "median": 11540.0,
+            "p95": 11540,
+            "p99": 11540,
+            "maximum": 11540
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "normal_visit": 504,
+            "enabled": 256,
+            "valid_selector": 252,
+            "math_or_range_rejection": 252,
+            "full": 4
+          },
+          "memory": {
+            "stack_accesses": 2236,
+            "ram_accesses": 11390,
+            "flash_accesses": 260
+          },
+          "max_stack_bytes": 128,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "alternate_control": {
+      "scanner_frames": 4,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 2776,
+            "mean": 2776,
+            "median": 2776.0,
+            "p95": 2776,
+            "p99": 2776,
+            "maximum": 2776
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "alternate_visit": 504
+          },
+          "memory": {
+            "stack_accesses": 96,
+            "ram_accesses": 1276,
+            "flash_accesses": 256
+          },
+          "max_stack_bytes": 64,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 2776,
+            "mean": 2776,
+            "median": 2776.0,
+            "p95": 2776,
+            "p99": 2776,
+            "maximum": 2776
+          },
+          "calibrated_math": null,
+          "scale_rebuild": null,
+          "q16_ratio": null,
+          "math_paths": 0,
+          "scale_rebuild_paths": 0,
+          "counts": {
+            "alternate_visit": 504
+          },
+          "memory": {
+            "stack_accesses": 96,
+            "ram_accesses": 1276,
+            "flash_accesses": 256
+          },
+          "max_stack_bytes": 64,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "W_and_Shift_NKRO": {
+      "scanner_frames": 39,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3261,
+            "mean": 9104.87,
+            "median": 8548,
+            "p95": 13337,
+            "p99": 14052,
+            "maximum": 14052
+          },
+          "calibrated_math": {
+            "minimum": 944,
+            "mean": 960.02,
+            "median": 958,
+            "p95": 974,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 43,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 3573,
+            "enabled": 1734,
+            "valid_selector": 1734,
+            "math_or_range_rejection": 1679,
+            "binary32_compare_nan_less_instructions": 1000,
+            "binary32_compare_nan_less_calls": 45,
+            "u32_to_binary32_instructions": 3059,
+            "u32_to_binary32_calls": 133,
+            "stage_u17_to_binary32_work": 3424,
+            "binary32_divide_instructions": 8752,
+            "binary32_divide_calls": 88,
+            "stage_binary32_divide_work": 8840,
+            "binary32_sqrt_wrapper_instructions": 945,
+            "binary32_sqrt_wrapper_calls": 45,
+            "binary32_sqrt_kernel_instructions": 11539,
+            "binary32_sqrt_kernel_calls": 45,
+            "binary32_unordered_instructions": 630,
+            "binary32_unordered_calls": 45,
+            "binary32_compare_nan_greater_instructions": 2900,
+            "binary32_compare_nan_greater_calls": 129,
+            "stage_binary32_sqrt_work": 14104,
+            "binary32_subtract_instructions": 3530,
+            "binary32_subtract_calls": 45,
+            "stage_one_minus_work": 4209,
+            "q16_hardware_divu": 43,
+            "i32_to_binary32_instructions": 1333,
+            "i32_to_binary32_calls": 43,
+            "stage_i16_to_binary32_work": 1978,
+            "binary32_multiply_instructions": 4686,
+            "binary32_multiply_calls": 43,
+            "positive_finite": 43,
+            "stage_binary32_multiply_work": 4729,
+            "math_guard_instructions": 258,
+            "positive_clamp": 43,
+            "binary32_to_u32_instructions": 903,
+            "binary32_to_u32_calls": 43,
+            "stage_travel_clamp_work": 3893,
+            "full": 18,
+            "calibrated_travel": 54,
+            "actuation_clock": 12,
+            "event": 21
+          },
+          "memory": {
+            "stack_accesses": 20126,
+            "ram_accesses": 75333,
+            "flash_accesses": 2106,
+            "factory_bit_length_reads": 221
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3261,
+            "mean": 8388.21,
+            "median": 7910,
+            "p95": 12225,
+            "p99": 12357,
+            "maximum": 12357
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329.88,
+            "median": 327,
+            "p95": 338,
+            "p99": 341,
+            "maximum": 341
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 43,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 3573,
+            "enabled": 1734,
+            "valid_selector": 1734,
+            "math_or_range_rejection": 1679,
+            "binary32_compare_nan_less_instructions": 1000,
+            "binary32_compare_nan_less_calls": 45,
+            "endgame_u17_to_binary32_instructions": 360,
+            "endgame_u17_to_binary32_calls": 90,
+            "endgame_pack_exact_instructions": 2684,
+            "endgame_pack_exact_calls": 143,
+            "stage_u17_to_binary32_work": 2154,
+            "endgame_binary32_divide_instructions": 4136,
+            "endgame_binary32_divide_calls": 88,
+            "stage_binary32_divide_work": 4224,
+            "endgame_binary32_sqrt_instructions": 2115,
+            "endgame_binary32_sqrt_calls": 45,
+            "stage_binary32_sqrt_work": 2160,
+            "endgame_one_minus_instructions": 1040,
+            "endgame_one_minus_calls": 45,
+            "stage_one_minus_work": 1248,
+            "q16_hardware_divu": 43,
+            "endgame_i16_to_binary32_instructions": 172,
+            "endgame_i16_to_binary32_calls": 43,
+            "stage_i16_to_binary32_work": 1032,
+            "endgame_binary32_multiply_instructions": 1506,
+            "endgame_binary32_multiply_calls": 43,
+            "positive_finite": 43,
+            "stage_binary32_multiply_work": 1549,
+            "math_guard_instructions": 258,
+            "positive_clamp": 43,
+            "endgame_travel_clamp_instructions": 817,
+            "endgame_travel_clamp_calls": 43,
+            "stage_travel_clamp_work": 860,
+            "full": 18,
+            "calibrated_travel": 54,
+            "binary32_compare_nan_greater_instructions": 943,
+            "binary32_compare_nan_greater_calls": 41,
+            "actuation_clock": 12,
+            "event": 21
+          },
+          "memory": {
+            "stack_accesses": 16692,
+            "ram_accesses": 75333,
+            "flash_accesses": 2073,
+            "factory_bit_length_reads": 143,
+            "square_root_seed_reads": 45
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "W_and_Shift_boot": {
+      "scanner_frames": 39,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3261,
+            "mean": 9104.87,
+            "median": 8548,
+            "p95": 13337,
+            "p99": 14052,
+            "maximum": 14052
+          },
+          "calibrated_math": {
+            "minimum": 944,
+            "mean": 960.02,
+            "median": 958,
+            "p95": 974,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 43,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 3573,
+            "enabled": 1734,
+            "valid_selector": 1734,
+            "math_or_range_rejection": 1679,
+            "binary32_compare_nan_less_instructions": 1000,
+            "binary32_compare_nan_less_calls": 45,
+            "u32_to_binary32_instructions": 3059,
+            "u32_to_binary32_calls": 133,
+            "stage_u17_to_binary32_work": 3424,
+            "binary32_divide_instructions": 8752,
+            "binary32_divide_calls": 88,
+            "stage_binary32_divide_work": 8840,
+            "binary32_sqrt_wrapper_instructions": 945,
+            "binary32_sqrt_wrapper_calls": 45,
+            "binary32_sqrt_kernel_instructions": 11539,
+            "binary32_sqrt_kernel_calls": 45,
+            "binary32_unordered_instructions": 630,
+            "binary32_unordered_calls": 45,
+            "binary32_compare_nan_greater_instructions": 2900,
+            "binary32_compare_nan_greater_calls": 129,
+            "stage_binary32_sqrt_work": 14104,
+            "binary32_subtract_instructions": 3530,
+            "binary32_subtract_calls": 45,
+            "stage_one_minus_work": 4209,
+            "q16_hardware_divu": 43,
+            "i32_to_binary32_instructions": 1333,
+            "i32_to_binary32_calls": 43,
+            "stage_i16_to_binary32_work": 1978,
+            "binary32_multiply_instructions": 4686,
+            "binary32_multiply_calls": 43,
+            "positive_finite": 43,
+            "stage_binary32_multiply_work": 4729,
+            "math_guard_instructions": 258,
+            "positive_clamp": 43,
+            "binary32_to_u32_instructions": 903,
+            "binary32_to_u32_calls": 43,
+            "stage_travel_clamp_work": 3893,
+            "full": 18,
+            "calibrated_travel": 54,
+            "actuation_clock": 12,
+            "event": 21
+          },
+          "memory": {
+            "stack_accesses": 20126,
+            "ram_accesses": 75333,
+            "flash_accesses": 2106,
+            "factory_bit_length_reads": 221
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3261,
+            "mean": 8388.21,
+            "median": 7910,
+            "p95": 12225,
+            "p99": 12357,
+            "maximum": 12357
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329.88,
+            "median": 327,
+            "p95": 338,
+            "p99": 341,
+            "maximum": 341
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 43,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 3573,
+            "enabled": 1734,
+            "valid_selector": 1734,
+            "math_or_range_rejection": 1679,
+            "binary32_compare_nan_less_instructions": 1000,
+            "binary32_compare_nan_less_calls": 45,
+            "endgame_u17_to_binary32_instructions": 360,
+            "endgame_u17_to_binary32_calls": 90,
+            "endgame_pack_exact_instructions": 2684,
+            "endgame_pack_exact_calls": 143,
+            "stage_u17_to_binary32_work": 2154,
+            "endgame_binary32_divide_instructions": 4136,
+            "endgame_binary32_divide_calls": 88,
+            "stage_binary32_divide_work": 4224,
+            "endgame_binary32_sqrt_instructions": 2115,
+            "endgame_binary32_sqrt_calls": 45,
+            "stage_binary32_sqrt_work": 2160,
+            "endgame_one_minus_instructions": 1040,
+            "endgame_one_minus_calls": 45,
+            "stage_one_minus_work": 1248,
+            "q16_hardware_divu": 43,
+            "endgame_i16_to_binary32_instructions": 172,
+            "endgame_i16_to_binary32_calls": 43,
+            "stage_i16_to_binary32_work": 1032,
+            "endgame_binary32_multiply_instructions": 1506,
+            "endgame_binary32_multiply_calls": 43,
+            "positive_finite": 43,
+            "stage_binary32_multiply_work": 1549,
+            "math_guard_instructions": 258,
+            "positive_clamp": 43,
+            "endgame_travel_clamp_instructions": 817,
+            "endgame_travel_clamp_calls": 43,
+            "stage_travel_clamp_work": 860,
+            "full": 18,
+            "calibrated_travel": 54,
+            "binary32_compare_nan_greater_instructions": 943,
+            "binary32_compare_nan_greater_calls": 41,
+            "actuation_clock": 12,
+            "event": 21
+          },
+          "memory": {
+            "stack_accesses": 16692,
+            "ram_accesses": 75333,
+            "flash_accesses": 2073,
+            "factory_bit_length_reads": 143,
+            "square_root_seed_reads": 45
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "rapid_trigger_AD": {
+      "scanner_frames": 52,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5470,
+            "mean": 9382.77,
+            "median": 6825.0,
+            "p95": 13334,
+            "p99": 14145,
+            "maximum": 14145
+          },
+          "calibrated_math": {
+            "minimum": 944,
+            "mean": 959.51,
+            "median": 958,
+            "p95": 974,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 57,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 4868,
+            "enabled": 2400,
+            "valid_selector": 2400,
+            "math_or_range_rejection": 2327,
+            "binary32_compare_nan_less_instructions": 1308,
+            "binary32_compare_nan_less_calls": 59,
+            "u32_to_binary32_instructions": 4025,
+            "u32_to_binary32_calls": 175,
+            "stage_u17_to_binary32_work": 4488,
+            "binary32_divide_instructions": 11537,
+            "binary32_divide_calls": 116,
+            "stage_binary32_divide_work": 11653,
+            "binary32_sqrt_wrapper_instructions": 1239,
+            "binary32_sqrt_wrapper_calls": 59,
+            "binary32_sqrt_kernel_instructions": 15095,
+            "binary32_sqrt_kernel_calls": 59,
+            "binary32_unordered_instructions": 826,
+            "binary32_unordered_calls": 59,
+            "binary32_compare_nan_greater_instructions": 3846,
+            "binary32_compare_nan_greater_calls": 171,
+            "stage_binary32_sqrt_work": 18458,
+            "binary32_subtract_instructions": 4628,
+            "binary32_subtract_calls": 59,
+            "stage_one_minus_work": 5517,
+            "q16_hardware_divu": 57,
+            "i32_to_binary32_instructions": 1767,
+            "i32_to_binary32_calls": 57,
+            "stage_i16_to_binary32_work": 2622,
+            "binary32_multiply_instructions": 6212,
+            "binary32_multiply_calls": 57,
+            "positive_finite": 57,
+            "stage_binary32_multiply_work": 6269,
+            "math_guard_instructions": 342,
+            "positive_clamp": 57,
+            "binary32_to_u32_instructions": 1197,
+            "binary32_to_u32_calls": 57,
+            "stage_travel_clamp_work": 5161,
+            "full": 24,
+            "calibrated_travel": 72,
+            "actuation_clock": 8,
+            "event": 28,
+            "rapid_trigger_history": 8
+          },
+          "memory": {
+            "stack_accesses": 27320,
+            "ram_accesses": 104367,
+            "flash_accesses": 2891,
+            "factory_bit_length_reads": 291
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5470,
+            "mean": 8676.12,
+            "median": 6187.0,
+            "p95": 12070,
+            "p99": 12450,
+            "maximum": 12450
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329.82,
+            "median": 327,
+            "p95": 338,
+            "p99": 341,
+            "maximum": 341
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 57,
+          "scale_rebuild_paths": 2,
+          "counts": {
+            "normal_visit": 4868,
+            "enabled": 2400,
+            "valid_selector": 2400,
+            "math_or_range_rejection": 2327,
+            "binary32_compare_nan_less_instructions": 1308,
+            "binary32_compare_nan_less_calls": 59,
+            "endgame_u17_to_binary32_instructions": 472,
+            "endgame_u17_to_binary32_calls": 118,
+            "endgame_pack_exact_instructions": 3530,
+            "endgame_pack_exact_calls": 188,
+            "stage_u17_to_binary32_work": 2826,
+            "endgame_binary32_divide_instructions": 5452,
+            "endgame_binary32_divide_calls": 116,
+            "stage_binary32_divide_work": 5568,
+            "endgame_binary32_sqrt_instructions": 2773,
+            "endgame_binary32_sqrt_calls": 59,
+            "stage_binary32_sqrt_work": 2832,
+            "endgame_one_minus_instructions": 1365,
+            "endgame_one_minus_calls": 59,
+            "stage_one_minus_work": 1635,
+            "q16_hardware_divu": 57,
+            "endgame_i16_to_binary32_instructions": 228,
+            "endgame_i16_to_binary32_calls": 57,
+            "stage_i16_to_binary32_work": 1368,
+            "endgame_binary32_multiply_instructions": 1996,
+            "endgame_binary32_multiply_calls": 57,
+            "positive_finite": 57,
+            "stage_binary32_multiply_work": 2053,
+            "math_guard_instructions": 342,
+            "positive_clamp": 57,
+            "endgame_travel_clamp_instructions": 1083,
+            "endgame_travel_clamp_calls": 57,
+            "stage_travel_clamp_work": 1140,
+            "full": 24,
+            "calibrated_travel": 72,
+            "binary32_compare_nan_greater_instructions": 1265,
+            "binary32_compare_nan_greater_calls": 55,
+            "actuation_clock": 8,
+            "event": 28,
+            "rapid_trigger_history": 8
+          },
+          "memory": {
+            "stack_accesses": 22794,
+            "ram_accesses": 104367,
+            "flash_accesses": 2847,
+            "factory_bit_length_reads": 188,
+            "square_root_seed_reads": 59
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "alternating_AD": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6402.06,
+            "median": 6138.5,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 975,
+            "mean": 975,
+            "median": 975,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1530,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1545,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2140,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 460,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2596,
+            "binary32_subtract_instructions": 608,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 742,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 623
+          },
+          "memory": {
+            "stack_accesses": 5822,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6096.69,
+            "median": 5820.0,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 546,
+            "endgame_pack_exact_calls": 30,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 157,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 277,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6
+          },
+          "memory": {
+            "stack_accesses": 5236,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 30,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "native_SOCD_last_override": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6402.06,
+            "median": 6138.5,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 975,
+            "mean": 975,
+            "median": 975,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1530,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1545,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2140,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 460,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2596,
+            "binary32_subtract_instructions": 608,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 742,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 623
+          },
+          "memory": {
+            "stack_accesses": 5822,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6096.69,
+            "median": 5820.0,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 546,
+            "endgame_pack_exact_calls": 30,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 157,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 277,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6
+          },
+          "memory": {
+            "stack_accesses": 5236,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 30,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "native_SOCD_A_priority": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6402.06,
+            "median": 6138.5,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 975,
+            "mean": 975,
+            "median": 975,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1530,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1545,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2140,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 460,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2596,
+            "binary32_subtract_instructions": 608,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 742,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 623
+          },
+          "memory": {
+            "stack_accesses": 5822,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6096.69,
+            "median": 5820.0,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 546,
+            "endgame_pack_exact_calls": 30,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 157,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 277,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6
+          },
+          "memory": {
+            "stack_accesses": 5236,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 30,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "native_SOCD_D_priority": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6402.06,
+            "median": 6138.5,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 975,
+            "mean": 975,
+            "median": 975,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1530,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1545,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2140,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 460,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2596,
+            "binary32_subtract_instructions": 608,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 742,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 623
+          },
+          "memory": {
+            "stack_accesses": 5822,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6096.69,
+            "median": 5820.0,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 546,
+            "endgame_pack_exact_calls": 30,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 157,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 277,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6
+          },
+          "memory": {
+            "stack_accesses": 5236,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 30,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "native_SOCD_neutral": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6402.06,
+            "median": 6138.5,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 975,
+            "mean": 975,
+            "median": 975,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1530,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1545,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2140,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 460,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2596,
+            "binary32_subtract_instructions": 608,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 742,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 623
+          },
+          "memory": {
+            "stack_accesses": 5822,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 5447,
+            "mean": 6096.69,
+            "median": 5820.0,
+            "p95": 11628,
+            "p99": 11628,
+            "maximum": 11628
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1105,
+            "enabled": 518,
+            "valid_selector": 518,
+            "math_or_range_rejection": 501,
+            "full": 1,
+            "calibrated_travel": 17,
+            "actuation_clock": 10,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 546,
+            "endgame_pack_exact_calls": 30,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 157,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 277,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6
+          },
+          "memory": {
+            "stack_accesses": 5236,
+            "ram_accesses": 22862,
+            "flash_accesses": 603,
+            "factory_bit_length_reads": 30,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "last_matrix_position": {
+      "scanner_frames": 13,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 11189,
+            "mean": 11917.38,
+            "median": 12187,
+            "p95": 13602,
+            "p99": 13602,
+            "maximum": 13602
+          },
+          "calibrated_math": {
+            "minimum": 953,
+            "mean": 961.14,
+            "median": 959,
+            "p95": 975,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1614,
+            "enabled": 832,
+            "valid_selector": 832,
+            "math_or_range_rejection": 822,
+            "full": 9,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "u32_to_binary32_instructions": 529,
+            "u32_to_binary32_calls": 23,
+            "stage_u17_to_binary32_work": 610,
+            "binary32_divide_instructions": 1500,
+            "binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 1515,
+            "binary32_sqrt_wrapper_instructions": 168,
+            "binary32_sqrt_wrapper_calls": 8,
+            "binary32_sqrt_kernel_instructions": 2055,
+            "binary32_sqrt_kernel_calls": 8,
+            "binary32_unordered_instructions": 112,
+            "binary32_unordered_calls": 8,
+            "binary32_compare_nan_greater_instructions": 472,
+            "binary32_compare_nan_greater_calls": 21,
+            "stage_binary32_sqrt_work": 2511,
+            "binary32_subtract_instructions": 626,
+            "binary32_subtract_calls": 8,
+            "stage_one_minus_work": 748,
+            "q16_hardware_divu": 7,
+            "i32_to_binary32_instructions": 217,
+            "i32_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 322,
+            "binary32_multiply_instructions": 763,
+            "binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 770,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "binary32_to_u32_instructions": 147,
+            "binary32_to_u32_calls": 7,
+            "stage_travel_clamp_work": 635,
+            "calibrated_travel": 10,
+            "actuation_clock": 3,
+            "event": 4
+          },
+          "memory": {
+            "stack_accesses": 7899,
+            "ram_accesses": 36287,
+            "flash_accesses": 903,
+            "factory_bit_length_reads": 38
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 11189,
+            "mean": 11544.15,
+            "median": 11606,
+            "p95": 12550,
+            "p99": 12550,
+            "maximum": 12550
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329,
+            "median": 328,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 7,
+          "scale_rebuild_paths": 1,
+          "counts": {
+            "normal_visit": 1614,
+            "enabled": 832,
+            "valid_selector": 832,
+            "math_or_range_rejection": 822,
+            "full": 9,
+            "binary32_compare_nan_less_instructions": 181,
+            "binary32_compare_nan_less_calls": 8,
+            "endgame_u17_to_binary32_instructions": 64,
+            "endgame_u17_to_binary32_calls": 16,
+            "endgame_pack_exact_instructions": 450,
+            "endgame_pack_exact_calls": 24,
+            "stage_u17_to_binary32_work": 381,
+            "endgame_binary32_divide_instructions": 705,
+            "endgame_binary32_divide_calls": 15,
+            "stage_binary32_divide_work": 720,
+            "endgame_binary32_sqrt_instructions": 376,
+            "endgame_binary32_sqrt_calls": 8,
+            "stage_binary32_sqrt_work": 384,
+            "endgame_one_minus_instructions": 190,
+            "endgame_one_minus_calls": 8,
+            "stage_one_minus_work": 214,
+            "q16_hardware_divu": 7,
+            "endgame_i16_to_binary32_instructions": 28,
+            "endgame_i16_to_binary32_calls": 7,
+            "stage_i16_to_binary32_work": 168,
+            "endgame_binary32_multiply_instructions": 245,
+            "endgame_binary32_multiply_calls": 7,
+            "positive_finite": 7,
+            "stage_binary32_multiply_work": 252,
+            "math_guard_instructions": 42,
+            "positive_clamp": 7,
+            "endgame_travel_clamp_instructions": 133,
+            "endgame_travel_clamp_calls": 7,
+            "stage_travel_clamp_work": 140,
+            "calibrated_travel": 10,
+            "binary32_compare_nan_greater_instructions": 138,
+            "binary32_compare_nan_greater_calls": 6,
+            "actuation_clock": 3,
+            "event": 4
+          },
+          "memory": {
+            "stack_accesses": 7313,
+            "ram_accesses": 36287,
+            "flash_accesses": 897,
+            "factory_bit_length_reads": 24,
+            "square_root_seed_reads": 8
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "calibration": {
+      "scanner_frames": 13,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3546,
+            "mean": 11314.62,
+            "median": 12439,
+            "p95": 17581,
+            "p99": 17581,
+            "maximum": 17581
+          },
+          "calibrated_math": {
+            "minimum": 944,
+            "mean": 960,
+            "median": 961,
+            "p95": 974,
+            "p99": 974,
+            "maximum": 974
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 15,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1314,
+            "enabled": 644,
+            "valid_selector": 644,
+            "calibration_filter": 644,
+            "calibration_update": 631,
+            "math_or_range_rejection": 626,
+            "full": 9,
+            "binary32_compare_nan_less_instructions": 438,
+            "binary32_compare_nan_less_calls": 19,
+            "u32_to_binary32_instructions": 1219,
+            "u32_to_binary32_calls": 53,
+            "stage_u17_to_binary32_work": 1452,
+            "binary32_divide_instructions": 3419,
+            "binary32_divide_calls": 34,
+            "stage_binary32_divide_work": 3453,
+            "binary32_sqrt_wrapper_instructions": 399,
+            "binary32_sqrt_wrapper_calls": 19,
+            "binary32_sqrt_kernel_instructions": 4878,
+            "binary32_sqrt_kernel_calls": 19,
+            "binary32_unordered_instructions": 266,
+            "binary32_unordered_calls": 19,
+            "binary32_compare_nan_greater_instructions": 1010,
+            "binary32_compare_nan_greater_calls": 45,
+            "stage_binary32_sqrt_work": 5961,
+            "binary32_subtract_instructions": 1468,
+            "binary32_subtract_calls": 19,
+            "stage_one_minus_work": 1753,
+            "q16_hardware_divu": 15,
+            "i32_to_binary32_instructions": 465,
+            "i32_to_binary32_calls": 15,
+            "stage_i16_to_binary32_work": 690,
+            "binary32_multiply_instructions": 1635,
+            "binary32_multiply_calls": 15,
+            "positive_finite": 15,
+            "stage_binary32_multiply_work": 1650,
+            "math_guard_instructions": 90,
+            "positive_clamp": 15,
+            "binary32_to_u32_instructions": 315,
+            "binary32_to_u32_calls": 15,
+            "stage_travel_clamp_work": 1363,
+            "calibrated_travel": 18,
+            "actuation_clock": 3,
+            "event": 4
+          },
+          "memory": {
+            "stack_accesses": 8055,
+            "ram_accesses": 31942,
+            "flash_accesses": 786,
+            "factory_bit_length_reads": 87
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3546,
+            "mean": 10455.62,
+            "median": 12439,
+            "p95": 14574,
+            "p99": 14574,
+            "maximum": 14574
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329.4,
+            "median": 327,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 15,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1314,
+            "enabled": 644,
+            "valid_selector": 644,
+            "calibration_filter": 644,
+            "calibration_update": 631,
+            "math_or_range_rejection": 626,
+            "full": 9,
+            "binary32_compare_nan_less_instructions": 438,
+            "binary32_compare_nan_less_calls": 19,
+            "endgame_u17_to_binary32_instructions": 152,
+            "endgame_u17_to_binary32_calls": 38,
+            "endgame_pack_exact_instructions": 1043,
+            "endgame_pack_exact_calls": 56,
+            "stage_u17_to_binary32_work": 900,
+            "endgame_binary32_divide_instructions": 1598,
+            "endgame_binary32_divide_calls": 34,
+            "stage_binary32_divide_work": 1632,
+            "endgame_binary32_sqrt_instructions": 893,
+            "endgame_binary32_sqrt_calls": 19,
+            "stage_binary32_sqrt_work": 912,
+            "endgame_one_minus_instructions": 444,
+            "endgame_one_minus_calls": 19,
+            "stage_one_minus_work": 511,
+            "q16_hardware_divu": 15,
+            "endgame_i16_to_binary32_instructions": 60,
+            "endgame_i16_to_binary32_calls": 15,
+            "stage_i16_to_binary32_work": 360,
+            "endgame_binary32_multiply_instructions": 525,
+            "endgame_binary32_multiply_calls": 15,
+            "positive_finite": 15,
+            "stage_binary32_multiply_work": 540,
+            "math_guard_instructions": 90,
+            "positive_clamp": 15,
+            "endgame_travel_clamp_instructions": 285,
+            "endgame_travel_clamp_calls": 15,
+            "stage_travel_clamp_work": 300,
+            "calibrated_travel": 18,
+            "binary32_compare_nan_greater_instructions": 253,
+            "binary32_compare_nan_greater_calls": 11,
+            "actuation_clock": 3,
+            "event": 4
+          },
+          "memory": {
+            "stack_accesses": 6725,
+            "ram_accesses": 31942,
+            "flash_accesses": 774,
+            "factory_bit_length_reads": 56,
+            "square_root_seed_reads": 19
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "dense_rollover": {
+      "scanner_frames": 26,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 2941,
+            "mean": 18575.38,
+            "median": 4678.0,
+            "p95": 36352,
+            "p99": 43779,
+            "maximum": 43779
+          },
+          "calibrated_math": {
+            "minimum": 945,
+            "mean": 960.76,
+            "median": 958.0,
+            "p95": 974,
+            "p99": 974,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 282,
+          "scale_rebuild_paths": 24,
+          "counts": {
+            "normal_visit": 2120,
+            "enabled": 984,
+            "valid_selector": 984,
+            "math_or_range_rejection": 694,
+            "binary32_compare_nan_less_instructions": 6852,
+            "binary32_compare_nan_less_calls": 306,
+            "u32_to_binary32_instructions": 20562,
+            "u32_to_binary32_calls": 894,
+            "stage_u17_to_binary32_work": 23304,
+            "binary32_divide_instructions": 58514,
+            "binary32_divide_calls": 588,
+            "stage_binary32_divide_work": 59102,
+            "binary32_sqrt_wrapper_instructions": 6426,
+            "binary32_sqrt_wrapper_calls": 306,
+            "binary32_sqrt_kernel_instructions": 78560,
+            "binary32_sqrt_kernel_calls": 306,
+            "binary32_unordered_instructions": 4284,
+            "binary32_unordered_calls": 306,
+            "binary32_compare_nan_greater_instructions": 19004,
+            "binary32_compare_nan_greater_calls": 846,
+            "stage_binary32_sqrt_work": 96002,
+            "binary32_subtract_instructions": 24065,
+            "binary32_subtract_calls": 306,
+            "stage_one_minus_work": 28769,
+            "q16_hardware_divu": 282,
+            "i32_to_binary32_instructions": 8742,
+            "i32_to_binary32_calls": 282,
+            "stage_i16_to_binary32_work": 12972,
+            "binary32_multiply_instructions": 30738,
+            "binary32_multiply_calls": 282,
+            "positive_finite": 282,
+            "stage_binary32_multiply_work": 31020,
+            "math_guard_instructions": 1692,
+            "positive_clamp": 282,
+            "binary32_to_u32_instructions": 5922,
+            "binary32_to_u32_calls": 282,
+            "stage_travel_clamp_work": 25538,
+            "full": 12,
+            "calibrated_travel": 278,
+            "actuation_clock": 8,
+            "event": 14
+          },
+          "memory": {
+            "stack_accesses": 35261,
+            "ram_accesses": 42454,
+            "flash_accesses": 3118,
+            "factory_bit_length_reads": 1482
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 2941,
+            "mean": 11337.77,
+            "median": 3721.5,
+            "p95": 21120,
+            "p99": 23454,
+            "maximum": 23454
+          },
+          "calibrated_math": {
+            "minimum": 327,
+            "mean": 329.8,
+            "median": 327.0,
+            "p95": 338,
+            "p99": 341,
+            "maximum": 341
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 282,
+          "scale_rebuild_paths": 24,
+          "counts": {
+            "normal_visit": 2120,
+            "enabled": 984,
+            "valid_selector": 984,
+            "math_or_range_rejection": 694,
+            "binary32_compare_nan_less_instructions": 6852,
+            "binary32_compare_nan_less_calls": 306,
+            "endgame_u17_to_binary32_instructions": 2448,
+            "endgame_u17_to_binary32_calls": 612,
+            "endgame_pack_exact_instructions": 17942,
+            "endgame_pack_exact_calls": 956,
+            "stage_u17_to_binary32_work": 14616,
+            "endgame_binary32_divide_instructions": 27636,
+            "endgame_binary32_divide_calls": 588,
+            "stage_binary32_divide_work": 28224,
+            "endgame_binary32_sqrt_instructions": 14382,
+            "endgame_binary32_sqrt_calls": 306,
+            "stage_binary32_sqrt_work": 14688,
+            "endgame_one_minus_instructions": 7107,
+            "endgame_one_minus_calls": 306,
+            "stage_one_minus_work": 8441,
+            "q16_hardware_divu": 282,
+            "endgame_i16_to_binary32_instructions": 1128,
+            "endgame_i16_to_binary32_calls": 282,
+            "stage_i16_to_binary32_work": 6768,
+            "endgame_binary32_multiply_instructions": 9870,
+            "endgame_binary32_multiply_calls": 282,
+            "positive_finite": 282,
+            "stage_binary32_multiply_work": 10152,
+            "math_guard_instructions": 1692,
+            "positive_clamp": 282,
+            "endgame_travel_clamp_instructions": 5358,
+            "endgame_travel_clamp_calls": 282,
+            "stage_travel_clamp_work": 5640,
+            "full": 12,
+            "calibrated_travel": 278,
+            "binary32_compare_nan_greater_instructions": 5934,
+            "binary32_compare_nan_greater_calls": 258,
+            "actuation_clock": 8,
+            "event": 14
+          },
+          "memory": {
+            "stack_accesses": 12305,
+            "ram_accesses": 42454,
+            "flash_accesses": 2898,
+            "factory_bit_length_reads": 956,
+            "square_root_seed_reads": 306
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "randomized_settings_and_sensor_history": {
+      "scanner_frames": 448,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 565,
+            "mean": 3114.46,
+            "median": 2435.5,
+            "p95": 7314,
+            "p99": 10112,
+            "maximum": 11789
+          },
+          "calibrated_math": {
+            "minimum": 932,
+            "mean": 961.59,
+            "median": 961.0,
+            "p95": 980,
+            "p99": 988,
+            "maximum": 991
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 768,
+          "scale_rebuild_paths": 16,
+          "counts": {
+            "normal_visit": 11392,
+            "enabled": 1956,
+            "valid_selector": 1956,
+            "math_or_range_rejection": 640,
+            "binary32_compare_nan_less_instructions": 17328,
+            "binary32_compare_nan_less_calls": 784,
+            "u32_to_binary32_instructions": 53728,
+            "u32_to_binary32_calls": 2336,
+            "stage_u17_to_binary32_work": 60024,
+            "binary32_divide_instructions": 154739,
+            "binary32_divide_calls": 1552,
+            "stage_binary32_divide_work": 156291,
+            "binary32_sqrt_wrapper_instructions": 16464,
+            "binary32_sqrt_wrapper_calls": 784,
+            "binary32_sqrt_kernel_instructions": 200702,
+            "binary32_sqrt_kernel_calls": 784,
+            "binary32_unordered_instructions": 10976,
+            "binary32_unordered_calls": 784,
+            "binary32_compare_nan_greater_instructions": 52040,
+            "binary32_compare_nan_greater_calls": 2304,
+            "stage_binary32_sqrt_work": 245390,
+            "binary32_subtract_instructions": 61865,
+            "binary32_subtract_calls": 784,
+            "stage_one_minus_work": 73753,
+            "q16_hardware_divu": 768,
+            "i32_to_binary32_instructions": 23808,
+            "i32_to_binary32_calls": 768,
+            "stage_i16_to_binary32_work": 35328,
+            "binary32_multiply_instructions": 83662,
+            "binary32_multiply_calls": 768,
+            "positive_finite": 768,
+            "stage_binary32_multiply_work": 84430,
+            "math_guard_instructions": 4608,
+            "positive_clamp": 768,
+            "binary32_to_u32_instructions": 16128,
+            "binary32_to_u32_calls": 768,
+            "stage_travel_clamp_work": 69736,
+            "calibrated_travel": 1313,
+            "actuation_clock": 310,
+            "event": 448,
+            "rapid_trigger_history": 618
+          },
+          "memory": {
+            "stack_accesses": 124739,
+            "ram_accesses": 108656,
+            "flash_accesses": 8952,
+            "factory_bit_length_reads": 3888
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 565,
+            "mean": 2012.48,
+            "median": 1729.0,
+            "p95": 4284,
+            "p99": 5783,
+            "maximum": 8140
+          },
+          "calibrated_math": {
+            "minimum": 324,
+            "mean": 327.67,
+            "median": 327.0,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 341
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 768,
+          "scale_rebuild_paths": 16,
+          "counts": {
+            "normal_visit": 11392,
+            "enabled": 1956,
+            "valid_selector": 1956,
+            "math_or_range_rejection": 640,
+            "binary32_compare_nan_less_instructions": 17328,
+            "binary32_compare_nan_less_calls": 784,
+            "endgame_u17_to_binary32_instructions": 6272,
+            "endgame_u17_to_binary32_calls": 1568,
+            "endgame_pack_exact_instructions": 44943,
+            "endgame_pack_exact_calls": 2412,
+            "stage_u17_to_binary32_work": 36972,
+            "endgame_binary32_divide_instructions": 72944,
+            "endgame_binary32_divide_calls": 1552,
+            "stage_binary32_divide_work": 74496,
+            "endgame_binary32_sqrt_instructions": 36890,
+            "endgame_binary32_sqrt_calls": 784,
+            "stage_binary32_sqrt_work": 37674,
+            "endgame_one_minus_instructions": 18677,
+            "endgame_one_minus_calls": 784,
+            "stage_one_minus_work": 20680,
+            "q16_hardware_divu": 768,
+            "endgame_i16_to_binary32_instructions": 3072,
+            "endgame_i16_to_binary32_calls": 768,
+            "stage_i16_to_binary32_work": 18432,
+            "endgame_binary32_multiply_instructions": 26884,
+            "endgame_binary32_multiply_calls": 768,
+            "positive_finite": 768,
+            "stage_binary32_multiply_work": 27652,
+            "math_guard_instructions": 4608,
+            "positive_clamp": 768,
+            "endgame_travel_clamp_instructions": 14592,
+            "endgame_travel_clamp_calls": 768,
+            "stage_travel_clamp_work": 15360,
+            "calibrated_travel": 1313,
+            "actuation_clock": 310,
+            "event": 448,
+            "binary32_compare_nan_greater_instructions": 17296,
+            "binary32_compare_nan_greater_calls": 752,
+            "rapid_trigger_history": 618
+          },
+          "memory": {
+            "stack_accesses": 64195,
+            "ram_accesses": 108656,
+            "flash_accesses": 8260,
+            "factory_bit_length_reads": 2412,
+            "square_root_seed_reads": 784
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "coefficient_0_boundary_history": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3289,
+            "mean": 6109.62,
+            "median": 5986.5,
+            "p95": 13900,
+            "p99": 13900,
+            "maximum": 13900
+          },
+          "calibrated_math": {
+            "minimum": 574,
+            "mean": 574,
+            "median": 574.0,
+            "p95": 574,
+            "p99": 574,
+            "maximum": 574
+          },
+          "scale_rebuild": {
+            "minimum": 274,
+            "mean": 274,
+            "median": 274.0,
+            "p95": 274,
+            "p99": 274,
+            "maximum": 274
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 20,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1009,
+            "enabled": 455,
+            "valid_selector": 455,
+            "math_or_range_rejection": 424,
+            "calibrated_travel": 31,
+            "actuation_clock": 31,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 548,
+            "binary32_compare_nan_less_calls": 24,
+            "u32_to_binary32_instructions": 1348,
+            "u32_to_binary32_calls": 68,
+            "stage_u17_to_binary32_work": 1272,
+            "binary32_divide_instructions": 3412,
+            "binary32_divide_calls": 44,
+            "stage_binary32_divide_work": 3456,
+            "binary32_sqrt_wrapper_instructions": 504,
+            "binary32_sqrt_wrapper_calls": 24,
+            "binary32_sqrt_kernel_instructions": 336,
+            "binary32_sqrt_kernel_calls": 24,
+            "binary32_unordered_instructions": 336,
+            "binary32_unordered_calls": 24,
+            "binary32_compare_nan_greater_instructions": 1284,
+            "binary32_compare_nan_greater_calls": 60,
+            "stage_binary32_sqrt_work": 1656,
+            "binary32_subtract_instructions": 1152,
+            "binary32_subtract_calls": 24,
+            "stage_one_minus_work": 1176,
+            "q16_hardware_divu": 20,
+            "i32_to_binary32_instructions": 620,
+            "i32_to_binary32_calls": 20,
+            "stage_i16_to_binary32_work": 920,
+            "binary32_multiply_instructions": 2020,
+            "binary32_multiply_calls": 20,
+            "positive_finite": 20,
+            "stage_binary32_multiply_work": 2040,
+            "math_guard_instructions": 120,
+            "positive_clamp": 20,
+            "stage_travel_clamp_work": 1300,
+            "full": 1
+          },
+          "memory": {
+            "stack_accesses": 6637,
+            "ram_accesses": 19829,
+            "flash_accesses": 644,
+            "factory_bit_length_reads": 64
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3289,
+            "mean": 5800.88,
+            "median": 5868.5,
+            "p95": 12956,
+            "p99": 12956,
+            "maximum": 12956
+          },
+          "calibrated_math": {
+            "minimum": 338,
+            "mean": 338,
+            "median": 338.0,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 219,
+            "mean": 219,
+            "median": 219.0,
+            "p95": 219,
+            "p99": 219,
+            "maximum": 219
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 20,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1009,
+            "enabled": 455,
+            "valid_selector": 455,
+            "math_or_range_rejection": 424,
+            "calibrated_travel": 31,
+            "actuation_clock": 31,
+            "event": 15,
+            "binary32_compare_nan_less_instructions": 548,
+            "binary32_compare_nan_less_calls": 24,
+            "endgame_u17_to_binary32_instructions": 192,
+            "endgame_u17_to_binary32_calls": 48,
+            "endgame_pack_exact_instructions": 884,
+            "endgame_pack_exact_calls": 68,
+            "stage_u17_to_binary32_work": 744,
+            "endgame_binary32_divide_instructions": 1108,
+            "endgame_binary32_divide_calls": 44,
+            "binary32_divide_instructions": 1512,
+            "binary32_divide_calls": 24,
+            "stage_binary32_divide_work": 2664,
+            "endgame_binary32_sqrt_instructions": 96,
+            "endgame_binary32_sqrt_calls": 24,
+            "binary32_sqrt_wrapper_instructions": 504,
+            "binary32_sqrt_wrapper_calls": 24,
+            "binary32_sqrt_kernel_instructions": 336,
+            "binary32_sqrt_kernel_calls": 24,
+            "binary32_unordered_instructions": 336,
+            "binary32_unordered_calls": 24,
+            "binary32_compare_nan_greater_instructions": 824,
+            "binary32_compare_nan_greater_calls": 40,
+            "stage_binary32_sqrt_work": 1752,
+            "endgame_one_minus_instructions": 96,
+            "endgame_one_minus_calls": 24,
+            "stage_one_minus_work": 120,
+            "q16_hardware_divu": 20,
+            "endgame_i16_to_binary32_instructions": 80,
+            "endgame_i16_to_binary32_calls": 20,
+            "stage_i16_to_binary32_work": 480,
+            "endgame_binary32_multiply_instructions": 700,
+            "endgame_binary32_multiply_calls": 20,
+            "positive_finite": 20,
+            "stage_binary32_multiply_work": 720,
+            "math_guard_instructions": 120,
+            "positive_clamp": 20,
+            "endgame_travel_clamp_instructions": 380,
+            "endgame_travel_clamp_calls": 20,
+            "stage_travel_clamp_work": 400,
+            "full": 1
+          },
+          "memory": {
+            "stack_accesses": 5493,
+            "ram_accesses": 19829,
+            "flash_accesses": 624,
+            "factory_bit_length_reads": 44
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "coefficient_1_boundary_history": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3289,
+            "mean": 5999.31,
+            "median": 6166.5,
+            "p95": 9475,
+            "p99": 9475,
+            "maximum": 9475
+          },
+          "calibrated_math": {
+            "minimum": 925,
+            "mean": 955.17,
+            "median": 960.0,
+            "p95": 970,
+            "p99": 970,
+            "maximum": 970
+          },
+          "scale_rebuild": {
+            "minimum": 579,
+            "mean": 579,
+            "median": 579,
+            "p95": 579,
+            "p99": 579,
+            "maximum": 579
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 18,
+          "scale_rebuild_paths": 3,
+          "counts": {
+            "normal_visit": 928,
+            "enabled": 409,
+            "valid_selector": 409,
+            "math_or_range_rejection": 380,
+            "calibrated_travel": 29,
+            "actuation_clock": 24,
+            "event": 16,
+            "binary32_compare_nan_less_instructions": 477,
+            "binary32_compare_nan_less_calls": 21,
+            "u32_to_binary32_instructions": 1380,
+            "u32_to_binary32_calls": 60,
+            "stage_u17_to_binary32_work": 1602,
+            "binary32_divide_instructions": 3813,
+            "binary32_divide_calls": 39,
+            "stage_binary32_divide_work": 3852,
+            "binary32_sqrt_wrapper_instructions": 441,
+            "binary32_sqrt_wrapper_calls": 21,
+            "binary32_sqrt_kernel_instructions": 5185,
+            "binary32_sqrt_kernel_calls": 21,
+            "binary32_unordered_instructions": 294,
+            "binary32_unordered_calls": 21,
+            "binary32_compare_nan_greater_instructions": 1218,
+            "binary32_compare_nan_greater_calls": 54,
+            "stage_binary32_sqrt_work": 6382,
+            "binary32_subtract_instructions": 1676,
+            "binary32_subtract_calls": 21,
+            "stage_one_minus_work": 1991,
+            "q16_hardware_divu": 18,
+            "i32_to_binary32_instructions": 558,
+            "i32_to_binary32_calls": 18,
+            "stage_i16_to_binary32_work": 828,
+            "binary32_multiply_instructions": 1962,
+            "binary32_multiply_calls": 18,
+            "positive_finite": 18,
+            "stage_binary32_multiply_work": 1980,
+            "math_guard_instructions": 108,
+            "positive_clamp": 18,
+            "binary32_to_u32_instructions": 378,
+            "binary32_to_u32_calls": 18,
+            "stage_travel_clamp_work": 1638
+          },
+          "memory": {
+            "stack_accesses": 6097,
+            "ram_accesses": 17895,
+            "flash_accesses": 598,
+            "factory_bit_length_reads": 99
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3289,
+            "mean": 5225.31,
+            "median": 5865.0,
+            "p95": 7597,
+            "p99": 7597,
+            "maximum": 7597
+          },
+          "calibrated_math": {
+            "minimum": 329,
+            "mean": 329.17,
+            "median": 329.0,
+            "p95": 331,
+            "p99": 331,
+            "maximum": 331
+          },
+          "scale_rebuild": {
+            "minimum": 207,
+            "mean": 207,
+            "median": 207,
+            "p95": 207,
+            "p99": 207,
+            "maximum": 207
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8.0,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 18,
+          "scale_rebuild_paths": 3,
+          "counts": {
+            "normal_visit": 928,
+            "enabled": 409,
+            "valid_selector": 409,
+            "math_or_range_rejection": 380,
+            "calibrated_travel": 29,
+            "actuation_clock": 24,
+            "event": 16,
+            "binary32_compare_nan_less_instructions": 477,
+            "binary32_compare_nan_less_calls": 21,
+            "endgame_u17_to_binary32_instructions": 168,
+            "endgame_u17_to_binary32_calls": 42,
+            "endgame_pack_exact_instructions": 1173,
+            "endgame_pack_exact_calls": 60,
+            "stage_u17_to_binary32_work": 1041,
+            "endgame_binary32_divide_instructions": 1833,
+            "endgame_binary32_divide_calls": 39,
+            "stage_binary32_divide_work": 1872,
+            "endgame_binary32_sqrt_instructions": 989,
+            "endgame_binary32_sqrt_calls": 21,
+            "stage_binary32_sqrt_work": 1010,
+            "endgame_one_minus_instructions": 505,
+            "endgame_one_minus_calls": 21,
+            "stage_one_minus_work": 526,
+            "q16_hardware_divu": 18,
+            "endgame_i16_to_binary32_instructions": 72,
+            "endgame_i16_to_binary32_calls": 18,
+            "stage_i16_to_binary32_work": 432,
+            "endgame_binary32_multiply_instructions": 630,
+            "endgame_binary32_multiply_calls": 18,
+            "positive_finite": 18,
+            "stage_binary32_multiply_work": 648,
+            "math_guard_instructions": 108,
+            "positive_clamp": 18,
+            "endgame_travel_clamp_instructions": 342,
+            "endgame_travel_clamp_calls": 18,
+            "stage_travel_clamp_work": 360,
+            "binary32_compare_nan_greater_instructions": 345,
+            "binary32_compare_nan_greater_calls": 15
+          },
+          "memory": {
+            "stack_accesses": 4573,
+            "ram_accesses": 17895,
+            "flash_accesses": 580,
+            "factory_bit_length_reads": 60,
+            "square_root_seed_reads": 21
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "coefficient_1000_boundary_history": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3295,
+            "mean": 6816.25,
+            "median": 5481.0,
+            "p95": 15656,
+            "p99": 15656,
+            "maximum": 15656
+          },
+          "calibrated_math": {
+            "minimum": 941,
+            "mean": 960.86,
+            "median": 960,
+            "p95": 978,
+            "p99": 978,
+            "maximum": 978
+          },
+          "scale_rebuild": {
+            "minimum": 632,
+            "mean": 632,
+            "median": 632.0,
+            "p95": 632,
+            "p99": 632,
+            "maximum": 632
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 21,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1028,
+            "enabled": 463,
+            "valid_selector": 463,
+            "math_or_range_rejection": 435,
+            "calibrated_travel": 26,
+            "actuation_clock": 10,
+            "event": 14,
+            "binary32_compare_nan_less_instructions": 570,
+            "binary32_compare_nan_less_calls": 25,
+            "u32_to_binary32_instructions": 1633,
+            "u32_to_binary32_calls": 71,
+            "stage_u17_to_binary32_work": 1914,
+            "binary32_divide_instructions": 4650,
+            "binary32_divide_calls": 46,
+            "stage_binary32_divide_work": 4696,
+            "binary32_sqrt_wrapper_instructions": 525,
+            "binary32_sqrt_wrapper_calls": 25,
+            "binary32_sqrt_kernel_instructions": 6379,
+            "binary32_sqrt_kernel_calls": 25,
+            "binary32_unordered_instructions": 350,
+            "binary32_unordered_calls": 25,
+            "binary32_compare_nan_greater_instructions": 1408,
+            "binary32_compare_nan_greater_calls": 63,
+            "stage_binary32_sqrt_work": 7804,
+            "binary32_subtract_instructions": 1946,
+            "binary32_subtract_calls": 25,
+            "stage_one_minus_work": 2331,
+            "q16_hardware_divu": 21,
+            "i32_to_binary32_instructions": 651,
+            "i32_to_binary32_calls": 21,
+            "stage_i16_to_binary32_work": 966,
+            "binary32_multiply_instructions": 2289,
+            "binary32_multiply_calls": 21,
+            "positive_finite": 21,
+            "stage_binary32_multiply_work": 2310,
+            "math_guard_instructions": 126,
+            "positive_clamp": 21,
+            "binary32_to_u32_instructions": 441,
+            "binary32_to_u32_calls": 21,
+            "stage_travel_clamp_work": 1899,
+            "full": 2
+          },
+          "memory": {
+            "stack_accesses": 6825,
+            "ram_accesses": 20157,
+            "flash_accesses": 666,
+            "factory_bit_length_reads": 117
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3295,
+            "mean": 5882.12,
+            "median": 5481.0,
+            "p95": 12920,
+            "p99": 12920,
+            "maximum": 12920
+          },
+          "calibrated_math": {
+            "minimum": 324,
+            "mean": 330.48,
+            "median": 328,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 205,
+            "mean": 205,
+            "median": 205.0,
+            "p95": 205,
+            "p99": 205,
+            "maximum": 205
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 21,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1028,
+            "enabled": 463,
+            "valid_selector": 463,
+            "math_or_range_rejection": 435,
+            "calibrated_travel": 26,
+            "actuation_clock": 10,
+            "event": 14,
+            "binary32_compare_nan_less_instructions": 570,
+            "binary32_compare_nan_less_calls": 25,
+            "endgame_u17_to_binary32_instructions": 200,
+            "endgame_u17_to_binary32_calls": 50,
+            "endgame_pack_exact_instructions": 1440,
+            "endgame_pack_exact_calls": 78,
+            "stage_u17_to_binary32_work": 1179,
+            "endgame_binary32_divide_instructions": 2162,
+            "endgame_binary32_divide_calls": 46,
+            "stage_binary32_divide_work": 2208,
+            "endgame_binary32_sqrt_instructions": 1175,
+            "endgame_binary32_sqrt_calls": 25,
+            "stage_binary32_sqrt_work": 1200,
+            "endgame_one_minus_instructions": 570,
+            "endgame_one_minus_calls": 25,
+            "stage_one_minus_work": 707,
+            "q16_hardware_divu": 21,
+            "endgame_i16_to_binary32_instructions": 84,
+            "endgame_i16_to_binary32_calls": 21,
+            "stage_i16_to_binary32_work": 504,
+            "endgame_binary32_multiply_instructions": 735,
+            "endgame_binary32_multiply_calls": 21,
+            "positive_finite": 21,
+            "stage_binary32_multiply_work": 756,
+            "math_guard_instructions": 126,
+            "positive_clamp": 21,
+            "endgame_travel_clamp_instructions": 399,
+            "endgame_travel_clamp_calls": 21,
+            "stage_travel_clamp_work": 420,
+            "binary32_compare_nan_greater_instructions": 391,
+            "binary32_compare_nan_greater_calls": 17,
+            "full": 2
+          },
+          "memory": {
+            "stack_accesses": 5027,
+            "ram_accesses": 20157,
+            "flash_accesses": 652,
+            "factory_bit_length_reads": 78,
+            "square_root_seed_reads": 25
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    },
+    "coefficient_65535_boundary_history": {
+      "scanner_frames": 16,
+      "stages_and_costs": {
+        "before": {
+          "scanner_instructions": {
+            "minimum": 3295,
+            "mean": 6818.12,
+            "median": 5467.0,
+            "p95": 15574,
+            "p99": 15574,
+            "maximum": 15574
+          },
+          "calibrated_math": {
+            "minimum": 953,
+            "mean": 963.71,
+            "median": 964,
+            "p95": 974,
+            "p99": 975,
+            "maximum": 975
+          },
+          "scale_rebuild": {
+            "minimum": 617,
+            "mean": 617,
+            "median": 617.0,
+            "p95": 617,
+            "p99": 617,
+            "maximum": 617
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 21,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1028,
+            "enabled": 463,
+            "valid_selector": 463,
+            "math_or_range_rejection": 435,
+            "calibrated_travel": 23,
+            "actuation_clock": 10,
+            "event": 14,
+            "binary32_compare_nan_less_instructions": 612,
+            "binary32_compare_nan_less_calls": 25,
+            "u32_to_binary32_instructions": 1633,
+            "u32_to_binary32_calls": 71,
+            "stage_u17_to_binary32_work": 1950,
+            "binary32_divide_instructions": 4536,
+            "binary32_divide_calls": 46,
+            "stage_binary32_divide_work": 4582,
+            "binary32_sqrt_wrapper_instructions": 525,
+            "binary32_sqrt_wrapper_calls": 25,
+            "binary32_sqrt_kernel_instructions": 6497,
+            "binary32_sqrt_kernel_calls": 25,
+            "binary32_unordered_instructions": 350,
+            "binary32_unordered_calls": 25,
+            "binary32_compare_nan_greater_instructions": 1406,
+            "binary32_compare_nan_greater_calls": 63,
+            "stage_binary32_sqrt_work": 7922,
+            "binary32_subtract_instructions": 1900,
+            "binary32_subtract_calls": 25,
+            "stage_one_minus_work": 2285,
+            "q16_hardware_divu": 21,
+            "i32_to_binary32_instructions": 651,
+            "i32_to_binary32_calls": 21,
+            "stage_i16_to_binary32_work": 966,
+            "binary32_multiply_instructions": 2289,
+            "binary32_multiply_calls": 21,
+            "positive_finite": 21,
+            "stage_binary32_multiply_work": 2310,
+            "math_guard_instructions": 126,
+            "positive_clamp": 21,
+            "binary32_to_u32_instructions": 441,
+            "binary32_to_u32_calls": 21,
+            "stage_travel_clamp_work": 1897,
+            "full": 2
+          },
+          "memory": {
+            "stack_accesses": 6822,
+            "ram_accesses": 20171,
+            "flash_accesses": 663,
+            "factory_bit_length_reads": 117
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        },
+        "after": {
+          "scanner_instructions": {
+            "minimum": 3295,
+            "mean": 5894.62,
+            "median": 5467.0,
+            "p95": 12926,
+            "p99": 12926,
+            "maximum": 12926
+          },
+          "calibrated_math": {
+            "minimum": 335,
+            "mean": 335.71,
+            "median": 335,
+            "p95": 338,
+            "p99": 338,
+            "maximum": 338
+          },
+          "scale_rebuild": {
+            "minimum": 220,
+            "mean": 220,
+            "median": 220.0,
+            "p95": 220,
+            "p99": 220,
+            "maximum": 220
+          },
+          "q16_ratio": {
+            "minimum": 8,
+            "mean": 8,
+            "median": 8,
+            "p95": 8,
+            "p99": 8,
+            "maximum": 8
+          },
+          "math_paths": 21,
+          "scale_rebuild_paths": 4,
+          "counts": {
+            "normal_visit": 1028,
+            "enabled": 463,
+            "valid_selector": 463,
+            "math_or_range_rejection": 435,
+            "calibrated_travel": 23,
+            "actuation_clock": 10,
+            "event": 14,
+            "binary32_compare_nan_less_instructions": 612,
+            "binary32_compare_nan_less_calls": 25,
+            "endgame_u17_to_binary32_instructions": 200,
+            "endgame_u17_to_binary32_calls": 50,
+            "endgame_pack_exact_instructions": 1689,
+            "endgame_pack_exact_calls": 96,
+            "stage_u17_to_binary32_work": 1125,
+            "endgame_binary32_divide_instructions": 2162,
+            "endgame_binary32_divide_calls": 46,
+            "stage_binary32_divide_work": 2208,
+            "endgame_binary32_sqrt_instructions": 1183,
+            "endgame_binary32_sqrt_calls": 25,
+            "stage_binary32_sqrt_work": 1208,
+            "endgame_one_minus_instructions": 475,
+            "endgame_one_minus_calls": 25,
+            "stage_one_minus_work": 915,
+            "q16_hardware_divu": 21,
+            "endgame_i16_to_binary32_instructions": 84,
+            "endgame_i16_to_binary32_calls": 21,
+            "stage_i16_to_binary32_work": 504,
+            "endgame_binary32_multiply_instructions": 735,
+            "endgame_binary32_multiply_calls": 21,
+            "positive_finite": 21,
+            "stage_binary32_multiply_work": 756,
+            "math_guard_instructions": 126,
+            "positive_clamp": 21,
+            "endgame_travel_clamp_instructions": 399,
+            "endgame_travel_clamp_calls": 21,
+            "stage_travel_clamp_work": 420,
+            "binary32_compare_nan_greater_instructions": 391,
+            "binary32_compare_nan_greater_calls": 17,
+            "full": 2
+          },
+          "memory": {
+            "stack_accesses": 5024,
+            "ram_accesses": 20171,
+            "flash_accesses": 667,
+            "factory_bit_length_reads": 96,
+            "square_root_seed_reads": 25
+          },
+          "max_stack_bytes": 192,
+          "max_irq_disabled_instructions": 0
+        }
+      }
+    }
+  }
+}

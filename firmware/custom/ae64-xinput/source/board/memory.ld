@@ -30,6 +30,7 @@ SECTIONS {
                .text.board_native_usb_consume .text.board_native_usb_push .text.board_native_usb_push_nkro
                .text.board_native_usb_publish_aux
                .text.board_native_usb_completion_capture
+               .text.board_native_ep2_factory_prime
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release
                .text.board_power_on_startup .text.board_dual_usb_*))
         *(.text .text.*)
@@ -53,6 +54,8 @@ stock_adc_traversal_continue = 0x80027CCA;
 stock_adc_report_consumer = 0x8002C740;
 stock_native_usb_push = 0x80033962;
 stock_native_usb_read_completion = 0x8002FDE0;
+stock_ep2_dtd_builder = 0x8002FE74;
+stock_usb_prime = 0x80034E26;
 stock_native_usb_scheduler_finish = 0x80026554;
 stock_native_usb_history_boot_press_return = 0x8002C6B6;
 stock_native_usb_history_boot_release_return = 0x8002C6CA;

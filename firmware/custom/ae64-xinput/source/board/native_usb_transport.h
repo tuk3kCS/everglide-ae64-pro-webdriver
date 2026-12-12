@@ -6,6 +6,18 @@
 #include <stdint.h>
 
 #define NATIVE_USB_SNAPSHOT_BYTES 54u
+#ifdef AE64_EP2_DIAGNOSTIC
+#define NATIVE_EP2_TRACE_COMMAND 0x3eu
+#define NATIVE_EP2_TRACE_PAGE_BYTES 44u
+#define NATIVE_EP2_TRACE_PAGES 11u
+enum ep2_completion_predicate {
+    EP2_NO_OWNER=1u<<0, EP2_OWNER_PHASE=1u<<1, EP2_NEXT=1u<<2,
+    EP2_BUFFER=1u<<3, EP2_LENGTH_LOW=1u<<4, EP2_LENGTH_HIGH=1u<<5,
+    EP2_ACTIVE=1u<<6, EP2_GENERATION=1u<<7, EP2_RECOVERY=1u<<8,
+    EP2_DUPLICATE=1u<<9, EP2_QUEUE_COMMIT=1u<<10
+};
+void board_native_ep2_trace_page(unsigned page, uint8_t reply[NATIVE_EP2_TRACE_PAGE_BYTES]);
+#endif
 
 /* kind 0 is boot / EP1. kind 1 is NKRO and auxiliary reports / EP2. */
 void board_native_usb_consume(void);

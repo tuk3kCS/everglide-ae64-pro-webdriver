@@ -62,7 +62,7 @@ def fixed_pair_cases(released, pressed, additional_press=None, additional_reason
         yield name, (capture, reason)
 
 
-def replay(image, symbols, mstatus, held, assigned, measured, pair=None):
+def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conservative=False):
     core = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
     core.mem_map(FLASH, 0x40000)
     core.mem_map(0x80000, 0x1A000)
@@ -87,6 +87,8 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None):
         capture_bytes = fixture_capture(held)
         reason = 1 if held and assigned and measured else 0 if measured else 3
         configured_slot, ordinal = (Q_SLOT, 16) if assigned else (255, 0)
+
+    native = reason in (1, 2) or conservative and reason == 3
 
     def return_from_call(uc):
         uc.reg_write(UC_RISCV_REG_PC, uc.reg_read(RA))
@@ -114,7 +116,7 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None):
                 assert BOARD_STATE[0] <= at < BOARD_STATE[1]
                 assert bytes(uc.mem_read(at, 2)) == capture_bytes[:2]
                 if selector is not None:
-                    assert bytes(uc.mem_read(selector, 1)) == bytes((1 if reason in (1, 2) else 2,))
+                    assert bytes(uc.mem_read(selector, 1)) == bytes((1 if native else 2,))
             return_from_call(uc)
         elif address == capture:
             assert uc.reg_read(A0) == configured_slot
@@ -138,7 +140,7 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None):
     core.reg_write(RA, STOP)
     core.emu_start(snapshot, STOP, count=1000)
     status = list(core.mem_read(STACK - 32, 8))
-    assert status == [1, int(reason in (1, 2)), reason, 2, 1, ordinal, capture_bytes[0], 0], status
+    assert status == [1, int(native), reason, 2, 1, ordinal, capture_bytes[0], 0], status
     return startup_stack
 
 
@@ -167,7 +169,18 @@ def main():
     if args.fixed_pair_captures:
         cases = dict(fixed_pair_cases(*args.fixed_pair_captures, args.additional_full_press,
                                       2 if args.additional_result == "safe" else 3))
-        depths = [replay(image, symbols, state, False, assigned, measured, pair)
+        conservative = bool(manifest.get("ep2_diagnostic"))
+        if conservative:
+            for name, (samples, reason) in list(cases.items()):
+                if "only" in name:
+                    cases[name] = samples, 3
+            rest, _ = cases["fully_released"]
+            held, _ = cases["both_fully_held"]
+            partial, _ = cases["mid_travel"]
+            cases["partial_escape_with_space_released"] = partial[:10] + rest[10:], 3
+            cases["timeout_after_pressed_samples"] = bytes((held[0] | 8, held[1])) + held[2:], 3
+            cases["invalid_space_calibration_with_escape_released"] = rest[:16] + bytes((0,)) + rest[17:], 3
+        depths = [replay(image, symbols, state, False, assigned, measured, pair, conservative)
                   for state in (0x1800, 0x1808) for assigned in (False, True) for pair in cases.values()]
     else:
         cases = {}

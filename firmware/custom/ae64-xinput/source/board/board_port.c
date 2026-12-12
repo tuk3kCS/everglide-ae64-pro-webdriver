@@ -173,7 +173,16 @@ struct board_state {
 };
 static struct board_state state;
 static struct fn_rgb_context fn_protocol;
+#ifdef AE64_EP2_DIAGNOSTIC
+/* These two development images use the upload workspace for EP2 snapshots.
+ * Both custom protocols keep readback. Their staged writes are unavailable. */
+#define UPLOAD_WORKSPACE ((struct config_workspace *)0)
+#define UPLOAD_ACTIVE false
+#else
 static struct config_workspace config_upload;
+#define UPLOAD_WORKSPACE (&config_upload)
+#define UPLOAD_ACTIVE (config_upload.owner!=CONFIG_NONE)
+#endif
 static struct fn_storage fn_colors;
 static bool fn_save_ok;
 static uint8_t main_rgb_loaded_profile;
@@ -330,8 +339,8 @@ static bool usb_switch_request(const uint8_t *q,uint8_t *r,uint32_t now) {
 #endif
         else if(get32(q+16)!=state.usb_revision||state.usb_phase)status=GP_VENDOR_CONFLICT;
         else {
-            config_expire(&config_upload,now);
-            if(config_upload.owner!=CONFIG_NONE)status=GP_VENDOR_CONFLICT;
+            config_expire(UPLOAD_WORKSPACE,now);
+            if(UPLOAD_ACTIVE)status=GP_VENDOR_CONFLICT;
             else if(state.usb_enabled!=(bool)q[14] || state.usb_preference_enabled!=(bool)q[14]) {
                 const bool enabled=(bool)q[14],persist=state.usb_preference_enabled!=enabled;
                 if(!state.initialized||!state.profile_valid||state.profile!=load8(STOCK_ACTIVE_PROFILE))status=GP_VENDOR_CONFLICT;
@@ -418,6 +427,20 @@ static void timing_snapshot(uint8_t *p) {
 #endif
 
 /* Optional AGP1 diagnostics, leaving INFO and all legacy replies intact. */
+#ifdef AE64_EP2_DIAGNOSTIC
+static bool ep2_trace_request(const uint8_t *q,uint8_t *r) {
+    if(q[0]!=0x10 || q[1]!=NATIVE_EP2_TRACE_COMMAND ||
+       q[4]!='A'||q[5]!='G'||q[6]!='P'||q[7]!='1')return false;
+    clear(r,64);copy(r,q,8);
+    if(q[2]!=1 || q[8] || q[9]!=1 || q[10]>=NATIVE_EP2_TRACE_PAGES)r[8]=GP_VENDOR_FORMAT;
+    else if(!managed_keyboard_usb())r[8]=GP_VENDOR_UNSUPPORTED;
+    else {
+        r[9]=NATIVE_EP2_TRACE_PAGE_BYTES;
+        board_native_ep2_trace_page(q[10],r+10);
+    }
+    return true;
+}
+#endif
 static bool controller_diagnostics(const uint8_t *q,uint8_t *r) {
 #ifdef AE64_ADC_OBSERVATION
     const bool adc_request=q[1]==ADC_SNAPSHOT_COMMAND;
@@ -719,7 +742,9 @@ static void gp_load_current(void) {
         gp_wire_decode(wire,revision,ceiling,&mapping,&transport);
     }
     uint32_t saved=irq_lock();
+#ifndef AE64_EP2_DIAGNOSTIC
     config_upload.owner=CONFIG_NONE;
+#endif
     const uint64_t previous_owners=state.held_keys|state.socd_pressed|state.native_socd;
     if(state.initialized&&profile!=state.profile&&previous_owners) {
         const uint32_t count=load32(STOCK_KEYBOARD_LEDGER_COUNT);
@@ -837,11 +862,11 @@ static void profile_cycle_expire(uint32_t now) {
 static bool profile_cycle_protected(void) {
     const uint32_t now=stock_tick();
     profile_cycle_expire(now);
-    config_expire(&config_upload,now);
+    config_expire(UPLOAD_WORKSPACE,now);
     /* The native deferred service clears these words only after its
      * delayed saves. Changing slots could otherwise save to a new slot. */
     return profile_cycle_input_blocked() || state.cycle.lease_token ||
-        state.cycle.native_write || config_upload.owner!=CONFIG_NONE ||
+        state.cycle.native_write || UPLOAD_ACTIVE ||
         (load32(STOCK_DEFERRED_FLAGS)&0xffu) || load32(0x8d26cu) ||
         load32(0x8d270u) || load32(0x8d274u) || load32(0x8d278u);
 }
@@ -932,13 +957,13 @@ static bool profile_cycle_lease(const uint8_t *q,uint8_t *r) {
     }
     const uint32_t now=stock_tick();
     profile_cycle_expire(now);
-    config_expire(&config_upload,now);
+    config_expire(UPLOAD_WORKSPACE,now);
     const bool mine=state.cycle.lease_token==token&&state.cycle.lease_slot==slot;
     if(!q[8]) {
         if(mine)state.cycle.lease_token=0;
         else if(state.cycle.lease_token)r[8]=GP_VENDOR_CONFLICT;
     } else if((!mine&&(state.cycle.lease_token||state.cycle.native_write||
-                       config_upload.owner!=CONFIG_NONE))||slot!=load8(STOCK_ACTIVE_PROFILE)||
+                       UPLOAD_ACTIVE))||slot!=load8(STOCK_ACTIVE_PROFILE)||
               slot!=state.profile||profile_cycle_input_blocked()||
               (load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING))r[8]=GP_VENDOR_CONFLICT;
     else {
@@ -2150,6 +2175,9 @@ void board_schedule_hook(void) {
 void board_dispatch_hook(void) {
     if(state.initialized) {
         const uint8_t *request=RAM(STOCK_VENDOR_REQUEST);
+#ifdef AE64_EP2_DIAGNOSTIC
+        if(ep2_trace_request(request,state.reply)) { stock_vendor_reply(state.reply);return; }
+#endif
 #ifdef AE64_PROFILE_CYCLE
         if(profile_cycle_lease(request,state.reply)) { stock_vendor_reply(state.reply);return; }
         profile_cycle_observe_native_write(request);
@@ -2171,14 +2199,14 @@ void board_dispatch_hook(void) {
                 clear(state.reply,64);copy(state.reply,request,8);state.reply[8]=GP_VENDOR_CONFLICT;
                 stock_vendor_reply(state.reply);return;
             }
-            if(fn_rgb_handle(&fn_protocol,&config_upload,request,state.reply,now)) {
+            if(fn_rgb_handle(&fn_protocol,UPLOAD_WORKSPACE,request,state.reply,now)) {
                 stock_vendor_reply(state.reply);return;
             }
             /* Only an AGP1 commit decodes physical windows against live maxima. */
             if(request[1]==0x23&&request[2]==1&&!request[8]&&request[9]==16&&
                request[4]=='A'&&request[5]=='G'&&request[6]=='P'&&request[7]=='1')
                 read_maxima(state.vendor.max_travel_um);
-            if(gp_vendor_handle(&state.vendor,&config_upload,request,state.reply,now)) {
+            if(gp_vendor_handle(&state.vendor,UPLOAD_WORKSPACE,request,state.reply,now)) {
                 /* Native reply function copies into its persistent vendor-report queue. */
                 stock_vendor_reply(state.reply);return;
             }

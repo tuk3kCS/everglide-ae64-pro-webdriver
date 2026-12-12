@@ -1,0 +1,25 @@
+{
+  "candidate_sha256": "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe",
+  "cases": 60,
+  "maximum_wrapper_stack_bytes_with_modeled_acquisition": 112,
+  "measured_reference_fixture": false,
+  "fixed_pair_scenarios": [
+    "fully_released",
+    "both_fully_held",
+    "only_escape_held",
+    "only_space_held",
+    "mid_travel",
+    "changed_escape_calibration",
+    "missing_common_calibration",
+    "stale_dma",
+    "adc_fault",
+    "additional_full_press",
+    "additional_escape_only",
+    "additional_space_only",
+    "partial_escape_with_space_released",
+    "timeout_after_pressed_samples",
+    "invalid_space_calibration_with_escape_released"
+  ],
+  "additional_full_press_result": "safe",
+  "scope": "Exact startup instructions and classifier. Native initializer bodies and physical ADC inputs modeled."
+}

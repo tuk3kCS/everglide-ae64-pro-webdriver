@@ -1,0 +1,4800 @@
+{
+  "status": "DEBUG_BUILD_HARDWARE_VALIDATION_PENDING",
+  "version": "0.17.3.57",
+  "release_name": "v0.17.3-ep2-factory",
+  "evaluator_optimization": "O2",
+  "flash_approved": false,
+  "stock_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "image": "AE64-Pro-v0.17.3-ep2-factory.candidate",
+  "image_bytes": 170112,
+  "image_sha256": "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe",
+  "payload_bytes": 166016,
+  "payload_crc32": "8859ff62",
+  "original_payload_bytes": 114680,
+  "append_vma": "0x8003d000",
+  "reserved_ram": [
+    "0x8a960",
+    "0x8b960"
+  ],
+  "sections": [
+    {
+      "name": "",
+      "type": 0,
+      "flags": 0,
+      "address": 0,
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": ".text",
+      "type": 1,
+      "flags": 6,
+      "address": 2147733504,
+      "offset": 4096,
+      "bytes": 50208
+    },
+    {
+      "name": ".rodata",
+      "type": 1,
+      "flags": 50,
+      "address": 2147783712,
+      "offset": 54304,
+      "bytes": 1116
+    },
+    {
+      "name": ".bss",
+      "type": 8,
+      "flags": 3,
+      "address": 567680,
+      "offset": 55680,
+      "bytes": 3780
+    },
+    {
+      "name": ".debug_loc",
+      "type": 1,
+      "flags": 0,
+      "address": 0,
+      "offset": 55680,
+      "bytes": 6974
+    },
+    {
+      "name": ".debug_abbrev",
+      "type": 1,
+      "flags": 0,
+      "address": 0,
+      "offset": 62654,
+      "bytes": 846
+    },
+    {
+      "name": ".debug_info",
+      "type": 1,
+      "flags": 0,
+      "address": 0,
+      "offset": 63500,
+      "bytes": 7355
+    },
+    {
+      "name": ".debug_ranges",
+      "type": 1,
+      "flags": 0,
+      "address": 0,
+      "offset": 70855,
+      "bytes": 1680
+    },
+    {
+      "name": ".debug_str",
+      "type": 1,
+      "flags": 48,
+      "address": 0,
+      "offset": 72535,
+      "bytes": 1624
+    },
+    {
+      "name": ".debug_line",
+      "type": 1,
+      "flags": 0,
+      "address": 0,
+      "offset": 74159,
+      "bytes": 5129
+    },
+    {
+      "name": ".symtab",
+      "type": 2,
+      "flags": 0,
+      "address": 0,
+      "offset": 79288,
+      "bytes": 21072
+    },
+    {
+      "name": ".shstrtab",
+      "type": 3,
+      "flags": 0,
+      "address": 0,
+      "offset": 100360,
+      "bytes": 120
+    },
+    {
+      "name": ".strtab",
+      "type": 3,
+      "flags": 0,
+      "address": 0,
+      "offset": 100480,
+      "bytes": 11446
+    }
+  ],
+  "symbols": {
+    "ae64_fn_rgb.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    ".L0 ": {
+      "address": 2147783556,
+      "bytes": 0,
+      "section": 1
+    },
+    "$x": {
+      "address": 2147783556,
+      "bytes": 0,
+      "section": 1
+    },
+    "process": {
+      "address": 2147749424,
+      "bytes": 560,
+      "section": 1
+    },
+    "payload_crc": {
+      "address": 2147749984,
+      "bytes": 174,
+      "section": 1
+    },
+    "$d": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "ae64_gamepad.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "analog_valid": {
+      "address": 2147750816,
+      "bytes": 100,
+      "section": 1
+    },
+    ".L__const.gp_encode_xinput_state.masks": {
+      "address": 2147783760,
+      "bytes": 20,
+      "section": 2
+    },
+    "ae64_gamepad_physical.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "make_core": {
+      "address": 2147752020,
+      "bytes": 1854,
+      "section": 1
+    },
+    "released": {
+      "address": 2147753928,
+      "bytes": 290,
+      "section": 1
+    },
+    "digital_report": {
+      "address": 2147754218,
+      "bytes": 970,
+      "section": 1
+    },
+    "rebuild_cache": {
+      "address": 2147757042,
+      "bytes": 668,
+      "section": 1
+    },
+    "cached_analog_update": {
+      "address": 2147756250,
+      "bytes": 792,
+      "section": 1
+    },
+    "cached_axis": {
+      "address": 2147757710,
+      "bytes": 198,
+      "section": 1
+    },
+    ".Lline_table_start0": {
+      "address": 0,
+      "bytes": 0,
+      "section": 9
+    },
+    "ae64_gamepad_protocol.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "ae64_xusb.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_port.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "state": {
+      "address": 567680,
+      "bytes": 2496,
+      "section": 3
+    },
+    "native_socd_cancel": {
+      "address": 2147760532,
+      "bytes": 382,
+      "section": 1
+    },
+    "fn_load_current": {
+      "address": 2147760914,
+      "bytes": 74,
+      "section": 1
+    },
+    "main_rgb_load_current": {
+      "address": 2147760988,
+      "bytes": 168,
+      "section": 1
+    },
+    "fn_reconcile_active": {
+      "address": 2147770244,
+      "bytes": 452,
+      "section": 1
+    },
+    "gp_load_current": {
+      "address": 2147761156,
+      "bytes": 614,
+      "section": 1
+    },
+    "physical_record_offsets": {
+      "address": 2147784336,
+      "bytes": 128,
+      "section": 2
+    },
+    ".L_MergedGlobals": {
+      "address": 571416,
+      "bytes": 44,
+      "section": 3
+    },
+    "default_profile": {
+      "address": 2147784127,
+      "bytes": 208,
+      "section": 2
+    },
+    "mapping_changed": {
+      "address": 2147769322,
+      "bytes": 380,
+      "section": 1
+    },
+    "install": {
+      "address": 2147769702,
+      "bytes": 288,
+      "section": 1
+    },
+    "reset_physical": {
+      "address": 2147768296,
+      "bytes": 112,
+      "section": 1
+    },
+    "save_active_trailers": {
+      "address": 2147761770,
+      "bytes": 390,
+      "section": 1
+    },
+    "program_active_trailer": {
+      "address": 2147769174,
+      "bytes": 148,
+      "section": 1
+    },
+    "physical_record_keys": {
+      "address": 2147783968,
+      "bytes": 126,
+      "section": 2
+    },
+    "profile_cycle_protected": {
+      "address": 2147762160,
+      "bytes": 172,
+      "section": 1
+    },
+    "socd_end": {
+      "address": 2147762566,
+      "bytes": 248,
+      "section": 1
+    },
+    "native_socd_end": {
+      "address": 2147762814,
+      "bytes": 150,
+      "section": 1
+    },
+    "socd_delegate": {
+      "address": 2147762964,
+      "bytes": 324,
+      "section": 1
+    },
+    "keyboard_action": {
+      "address": 2147763288,
+      "bytes": 78,
+      "section": 1
+    },
+    "socd_set_output": {
+      "address": 2147763366,
+      "bytes": 204,
+      "section": 1
+    },
+    "socd_reconcile_suppression": {
+      "address": 2147764342,
+      "bytes": 162,
+      "section": 1
+    },
+    "resolve_tracked_action": {
+      "address": 2147764746,
+      "bytes": 350,
+      "section": 1
+    },
+    "make_configuration": {
+      "address": 2147765096,
+      "bytes": 120,
+      "section": 1
+    },
+    "usb_config": {
+      "address": 2147784112,
+      "bytes": 6,
+      "section": 2
+    },
+    "usb_persona": {
+      "address": 2147765216,
+      "bytes": 198,
+      "section": 1
+    },
+    "fn_protocol": {
+      "address": 570176,
+      "bytes": 40,
+      "section": 3
+    },
+    "fn_read_metadata": {
+      "address": 2147765414,
+      "bytes": 164,
+      "section": 1
+    },
+    "fn_install": {
+      "address": 2147765578,
+      "bytes": 526,
+      "section": 1
+    },
+    ".L__const.board_usb_initialize.io": {
+      "address": 2147784096,
+      "bytes": 16,
+      "section": 2
+    },
+    "in_complete": {
+      "address": 2147766128,
+      "bytes": 218,
+      "section": 1
+    },
+    "out_complete": {
+      "address": 2147766346,
+      "bytes": 126,
+      "section": 1
+    },
+    "event": {
+      "address": 2147766472,
+      "bytes": 450,
+      "section": 1
+    },
+    "capture_keyboard_rearm": {
+      "address": 2147769990,
+      "bytes": 254,
+      "section": 1
+    },
+    "usb_start": {
+      "address": 2147766104,
+      "bytes": 24,
+      "section": 1
+    },
+    "arm_out": {
+      "address": 2147768408,
+      "bytes": 148,
+      "section": 1
+    },
+    ".LJTI45_0": {
+      "address": 2147783844,
+      "bytes": 0,
+      "section": 2
+    },
+    "board_scan_evaluate": {
+      "address": 2147766922,
+      "bytes": 1064,
+      "section": 1
+    },
+    "physical_performance_offsets": {
+      "address": 2147784464,
+      "bytes": 128,
+      "section": 2
+    },
+    "compose_owned_report": {
+      "address": 2147767986,
+      "bytes": 170,
+      "section": 1
+    },
+    "keyboard_sample_queue": {
+      "address": 2147768190,
+      "bytes": 106,
+      "section": 1
+    },
+    ".LJTI57_0": {
+      "address": 2147783892,
+      "bytes": 0,
+      "section": 2
+    },
+    "keyboard_transport_idle": {
+      "address": 2147770696,
+      "bytes": 112,
+      "section": 1
+    },
+    "usb_switch_request": {
+      "address": 2147768556,
+      "bytes": 618,
+      "section": 1
+    },
+    ".LJTI61_0": {
+      "address": 2147783912,
+      "bytes": 0,
+      "section": 2
+    },
+    "board_device_info.identity": {
+      "address": 2147784118,
+      "bytes": 9,
+      "section": 2
+    },
+    "fn_save_ok": {
+      "address": 570216,
+      "bytes": 1,
+      "section": 3
+    },
+    "main_rgb_loaded_profile": {
+      "address": 570217,
+      "bytes": 1,
+      "section": 3
+    },
+    "fn_colors": {
+      "address": 570220,
+      "bytes": 552,
+      "section": 3
+    },
+    "fn_storage.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "valid_format": {
+      "address": 2147771300,
+      "bytes": 290,
+      "section": 1
+    },
+    "checksum": {
+      "address": 2147774344,
+      "bytes": 70,
+      "section": 1
+    },
+    "gp_storage.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "record_integrity": {
+      "address": 2147773250,
+      "bytes": 206,
+      "section": 1
+    },
+    "wire_valid": {
+      "address": 2147773578,
+      "bytes": 52,
+      "section": 1
+    },
+    "program_record": {
+      "address": 2147773630,
+      "bytes": 290,
+      "section": 1
+    },
+    "runtime.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "copy_forward": {
+      "address": 2147774422,
+      "bytes": 208,
+      "section": 1
+    },
+    ".Lpcrel_hi0": {
+      "address": 2147748604,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi1": {
+      "address": 2147748644,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi2": {
+      "address": 2147748684,
+      "bytes": 0,
+      "section": 1
+    },
+    "adc_report_consumer_busy": {
+      "address": 570784,
+      "bytes": 1,
+      "section": 3
+    },
+    ".Lsqrt_seeds": {
+      "address": 2147784720,
+      "bytes": 0,
+      "section": 2
+    },
+    "native_usb_transport.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "ep2_stage": {
+      "address": 2147775368,
+      "bytes": 282,
+      "section": 1
+    },
+    "rings": {
+      "address": 2147784744,
+      "bytes": 60,
+      "section": 2
+    },
+    "read_ring": {
+      "address": 2147775650,
+      "bytes": 96,
+      "section": 1
+    },
+    "native_usb_aux_note": {
+      "address": 2147775746,
+      "bytes": 110,
+      "section": 1
+    },
+    "queue_depth": {
+      "address": 2147775856,
+      "bytes": 108,
+      "section": 1
+    },
+    "capture_terminal": {
+      "address": 2147775964,
+      "bytes": 786,
+      "section": 1
+    },
+    "forget_uncertain_auxiliary": {
+      "address": 2147781126,
+      "bytes": 108,
+      "section": 1
+    },
+    "begin_recovery": {
+      "address": 2147781234,
+      "bytes": 98,
+      "section": 1
+    },
+    "commit_head": {
+      "address": 2147780824,
+      "bytes": 302,
+      "section": 1
+    },
+    "advance": {
+      "address": 2147776848,
+      "bytes": 1072,
+      "section": 1
+    },
+    "submit": {
+      "address": 2147777920,
+      "bytes": 1116,
+      "section": 1
+    },
+    "discard_keyboard_session": {
+      "address": 2147779078,
+      "bytes": 188,
+      "section": 1
+    },
+    "ep2_before_recovery": {
+      "address": 2147781388,
+      "bytes": 62,
+      "section": 1
+    },
+    "currently_writable": {
+      "address": 2147780060,
+      "bytes": 200,
+      "section": 1
+    },
+    "discard_ring": {
+      "address": 2147781332,
+      "bytes": 56,
+      "section": 1
+    },
+    "invalidate_owners": {
+      "address": 2147779626,
+      "bytes": 162,
+      "section": 1
+    },
+    "dma_reports": {
+      "address": 570816,
+      "bytes": 64,
+      "section": 3
+    },
+    "transport": {
+      "address": 570880,
+      "bytes": 128,
+      "section": 3
+    },
+    "ep2_trace": {
+      "address": 571008,
+      "bytes": 408,
+      "section": 3
+    },
+    ".Lpcrel_hi3": {
+      "address": 2147748724,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi4": {
+      "address": 2147748764,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi5": {
+      "address": 2147748788,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi6": {
+      "address": 2147748812,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi7": {
+      "address": 2147748844,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi8": {
+      "address": 2147748860,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi9": {
+      "address": 2147748892,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi10": {
+      "address": 2147748908,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi11": {
+      "address": 2147748940,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi12": {
+      "address": 2147748956,
+      "bytes": 0,
+      "section": 1
+    },
+    ".Lpcrel_hi13": {
+      "address": 2147748988,
+      "bytes": 0,
+      "section": 1
+    },
+    "power_on_safe_mode.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "classify_key": {
+      "address": 2147781660,
+      "bytes": 168,
+      "section": 1
+    },
+    "power_on_references": {
+      "address": 2147784804,
+      "bytes": 24,
+      "section": 2
+    },
+    "boot": {
+      "address": 571420,
+      "bytes": 40,
+      "section": 3
+    },
+    "power_on_keymap.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "power_on_sensor.c": {
+      "address": 0,
+      "bytes": 0,
+      "section": 65521
+    },
+    "matching_tag.channel": {
+      "address": 2147783744,
+      "bytes": 8,
+      "section": 2
+    },
+    "collect_sample": {
+      "address": 2147783556,
+      "bytes": 156,
+      "section": 1
+    },
+    "fn_rgb_init": {
+      "address": 2147749080,
+      "bytes": 76,
+      "section": 1
+    },
+    "memset": {
+      "address": 2147774630,
+      "bytes": 132,
+      "section": 1
+    },
+    "fn_rgb_handle": {
+      "address": 2147749156,
+      "bytes": 268,
+      "section": 1
+    },
+    "gp_linear_curve": {
+      "address": 2147750158,
+      "bytes": 38,
+      "section": 1
+    },
+    "gp_config_empty": {
+      "address": 2147750196,
+      "bytes": 316,
+      "section": 1
+    },
+    "gp_config_valid": {
+      "address": 2147750512,
+      "bytes": 304,
+      "section": 1
+    },
+    "gp_reset": {
+      "address": 2147750916,
+      "bytes": 38,
+      "section": 1
+    },
+    "gp_curve_level_validated": {
+      "address": 2147750954,
+      "bytes": 98,
+      "section": 1
+    },
+    "gp_stick_axes_validated": {
+      "address": 2147751052,
+      "bytes": 426,
+      "section": 1
+    },
+    "memcpy": {
+      "address": 2147774414,
+      "bytes": 8,
+      "section": 1
+    },
+    "gp_encode_xinput_state": {
+      "address": 2147751478,
+      "bytes": 176,
+      "section": 1
+    },
+    "gp_physical_config_empty": {
+      "address": 2147751654,
+      "bytes": 322,
+      "section": 1
+    },
+    "gp_physical_config_valid": {
+      "address": 2147751976,
+      "bytes": 44,
+      "section": 1
+    },
+    "gp_physical_reset": {
+      "address": 2147753874,
+      "bytes": 54,
+      "section": 1
+    },
+    "gp_physical_update_cached": {
+      "address": 2147755188,
+      "bytes": 1062,
+      "section": 1
+    },
+    "gp_crc32": {
+      "address": 2147757908,
+      "bytes": 58,
+      "section": 1
+    },
+    "gp_wire_decode": {
+      "address": 2147757966,
+      "bytes": 790,
+      "section": 1
+    },
+    "gp_vendor_publish": {
+      "address": 2147758756,
+      "bytes": 92,
+      "section": 1
+    },
+    "gp_vendor_handle": {
+      "address": 2147758848,
+      "bytes": 630,
+      "section": 1
+    },
+    "ae64_xusb_config_valid": {
+      "address": 2147759478,
+      "bytes": 88,
+      "section": 1
+    },
+    "ae64_xusb_init": {
+      "address": 2147759566,
+      "bytes": 100,
+      "section": 1
+    },
+    "ae64_xusb_interface_descriptor": {
+      "address": 2147759666,
+      "bytes": 308,
+      "section": 1
+    },
+    "ae64_xusb_ms_string": {
+      "address": 2147759974,
+      "bytes": 168,
+      "section": 1
+    },
+    "ae64_xusb_ms_compatible_id": {
+      "address": 2147760142,
+      "bytes": 122,
+      "section": 1
+    },
+    "ae64_xusb_submit": {
+      "address": 2147760264,
+      "bytes": 122,
+      "section": 1
+    },
+    "ae64_xusb_in_complete": {
+      "address": 2147760386,
+      "bytes": 16,
+      "section": 1
+    },
+    "ae64_xusb_out": {
+      "address": 2147760402,
+      "bytes": 130,
+      "section": 1
+    },
+    "board_rgb_save_shared": {
+      "address": 2147733504,
+      "bytes": 188,
+      "section": 1
+    },
+    "stock_rgb_save_original": {
+      "address": 2147664540,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_fn_load_hook": {
+      "address": 2147733692,
+      "bytes": 148,
+      "section": 1
+    },
+    "stock_fn_load_original": {
+      "address": 2147774780,
+      "bytes": 8,
+      "section": 1
+    },
+    "fn_storage_address": {
+      "address": 2147770808,
+      "bytes": 24,
+      "section": 1
+    },
+    "fn_storage_decode": {
+      "address": 2147771590,
+      "bytes": 242,
+      "section": 1
+    },
+    "main_rgb_address": {
+      "address": 2147772260,
+      "bytes": 24,
+      "section": 1
+    },
+    "main_rgb_read": {
+      "address": 2147772568,
+      "bytes": 70,
+      "section": 1
+    },
+    "gp_storage_address": {
+      "address": 2147772984,
+      "bytes": 24,
+      "section": 1
+    },
+    "gp_storage_read": {
+      "address": 2147773008,
+      "bytes": 172,
+      "section": 1
+    },
+    "board_fn_save_hook": {
+      "address": 2147733840,
+      "bytes": 116,
+      "section": 1
+    },
+    "stock_fn_save_original": {
+      "address": 2147774788,
+      "bytes": 8,
+      "section": 1
+    },
+    "fn_storage_append": {
+      "address": 2147771832,
+      "bytes": 354,
+      "section": 1
+    },
+    "gp_storage_append": {
+      "address": 2147773456,
+      "bytes": 122,
+      "section": 1
+    },
+    "gp_usb_storage_address": {
+      "address": 2147773920,
+      "bytes": 24,
+      "section": 1
+    },
+    "gp_usb_storage_append": {
+      "address": 2147774170,
+      "bytes": 174,
+      "section": 1
+    },
+    "main_rgb_append": {
+      "address": 2147772638,
+      "bytes": 346,
+      "section": 1
+    },
+    "board_fn_render_hook": {
+      "address": 2147733956,
+      "bytes": 514,
+      "section": 1
+    },
+    "stock_fn_render": {
+      "address": 2147702122,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_power_on_safe_usb": {
+      "address": 2147781958,
+      "bytes": 16,
+      "section": 1
+    },
+    "stock_tick": {
+      "address": 2147695506,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_power_on_amber": {
+      "address": 2147782160,
+      "bytes": 52,
+      "section": 1
+    },
+    "board_profile_cycle": {
+      "address": 2147734470,
+      "bytes": 314,
+      "section": 1
+    },
+    "board_profile_note_release": {
+      "address": 2147762332,
+      "bytes": 154,
+      "section": 1
+    },
+    "board_profile_deferred": {
+      "address": 2147734784,
+      "bytes": 178,
+      "section": 1
+    },
+    "stock_profile_deferred": {
+      "address": 2147665096,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_profile_one": {
+      "address": 2147634544,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_profile_three": {
+      "address": 2147634656,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_profile_two": {
+      "address": 2147634600,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_profile_four": {
+      "address": 2147634714,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_key_context": {
+      "address": 2147762486,
+      "bytes": 80,
+      "section": 1
+    },
+    "board_keyboard_press_hook": {
+      "address": 2147734962,
+      "bytes": 162,
+      "section": 1
+    },
+    "stock_keyboard_press_original": {
+      "address": 2147774796,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_keyboard_release_hook": {
+      "address": 2147735124,
+      "bytes": 78,
+      "section": 1
+    },
+    "stock_keyboard_release_original": {
+      "address": 2147774804,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_advanced_key_hook": {
+      "address": 2147735202,
+      "bytes": 216,
+      "section": 1
+    },
+    "stock_advanced_key_original": {
+      "address": 2147774812,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_native_socd_release": {
+      "address": 2147735418,
+      "bytes": 120,
+      "section": 1
+    },
+    "stock_key_release_action": {
+      "address": 2147637370,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_advanced_config_copy": {
+      "address": 2147735538,
+      "bytes": 378,
+      "section": 1
+    },
+    "stock_advanced_config_copy_original": {
+      "address": 2147634298,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_socd_hook": {
+      "address": 2147735916,
+      "bytes": 886,
+      "section": 1
+    },
+    "stock_socd_action": {
+      "address": 2147638970,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_key_press_action": {
+      "address": 2147637112,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_key_press_action": {
+      "address": 2147736802,
+      "bytes": 184,
+      "section": 1
+    },
+    "board_key_has_lock": {
+      "address": 2147763570,
+      "bytes": 144,
+      "section": 1
+    },
+    "board_key_release_action": {
+      "address": 2147763714,
+      "bytes": 162,
+      "section": 1
+    },
+    "board_keyboard_reset_hook": {
+      "address": 2147736986,
+      "bytes": 114,
+      "section": 1
+    },
+    "stock_keyboard_reset_original": {
+      "address": 2147775044,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_power_on_safe_usb_selected": {
+      "address": 571416,
+      "bytes": 1,
+      "section": 3
+    },
+    "board_native_usb_keyboard_reset": {
+      "address": 2147779036,
+      "bytes": 42,
+      "section": 1
+    },
+    "board_fn_release_cleanup": {
+      "address": 2147763876,
+      "bytes": 466,
+      "section": 1
+    },
+    "board_key_action": {
+      "address": 2147764504,
+      "bytes": 242,
+      "section": 1
+    },
+    "board_key_process_hook": {
+      "address": 2147737100,
+      "bytes": 556,
+      "section": 1
+    },
+    "stock_key_process": {
+      "address": 2147640754,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_device_descriptor": {
+      "address": 2147737656,
+      "bytes": 10,
+      "section": 1
+    },
+    "board_configuration": {
+      "address": 2147737666,
+      "bytes": 36,
+      "section": 1
+    },
+    "board_other_speed": {
+      "address": 2147737702,
+      "bytes": 36,
+      "section": 1
+    },
+    "board_usb_initialize": {
+      "address": 2147737738,
+      "bytes": 530,
+      "section": 1
+    },
+    "gp_usb_storage_read": {
+      "address": 2147773944,
+      "bytes": 226,
+      "section": 1
+    },
+    "rgb_storage_read_range": {
+      "address": 2147770832,
+      "bytes": 288,
+      "section": 1
+    },
+    "stock_add_interface": {
+      "address": 2147685524,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_add_endpoint": {
+      "address": 2147685578,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_usb_initialize": {
+      "address": 2147685854,
+      "bytes": 0,
+      "section": 65521
+    },
+    "main_rgb_metadata": {
+      "address": 2147772284,
+      "bytes": 284,
+      "section": 1
+    },
+    "fn_storage_metadata": {
+      "address": 2147771120,
+      "bytes": 180,
+      "section": 1
+    },
+    "stock_write": {
+      "address": 2147680996,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_native_usb_bus_event": {
+      "address": 2147779358,
+      "bytes": 268,
+      "section": 1
+    },
+    "board_ep0_hook": {
+      "address": 2147738268,
+      "bytes": 278,
+      "section": 1
+    },
+    "stock_ep0_original": {
+      "address": 2147774772,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_native_usb_poll_protocol": {
+      "address": 2147776750,
+      "bytes": 98,
+      "section": 1
+    },
+    "board_scan_hook": {
+      "address": 2147738546,
+      "bytes": 594,
+      "section": 1
+    },
+    "adc_filter_publications": {
+      "address": 570776,
+      "bytes": 4,
+      "section": 3
+    },
+    "stock_scan": {
+      "address": 2147643086,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_keyboard_write": {
+      "address": 2147739140,
+      "bytes": 150,
+      "section": 1
+    },
+    "board_keyboard_boot_timeout": {
+      "address": 2147739290,
+      "bytes": 16,
+      "section": 1
+    },
+    "board_keyboard_ep2_timeout": {
+      "address": 2147739306,
+      "bytes": 16,
+      "section": 1
+    },
+    "board_keyboard_complete": {
+      "address": 2147739322,
+      "bytes": 74,
+      "section": 1
+    },
+    "stock_keyboard_complete": {
+      "address": 2147678648,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_endgame_publish_now": {
+      "address": 2147739396,
+      "bytes": 122,
+      "section": 1
+    },
+    "board_native_usb_publish_begin": {
+      "address": 2147779266,
+      "bytes": 60,
+      "section": 1
+    },
+    "board_native_usb_keyboard_sync_pending": {
+      "address": 2147779348,
+      "bytes": 10,
+      "section": 1
+    },
+    "stock_schedule": {
+      "address": 2147640308,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_native_usb_publish_end": {
+      "address": 2147779326,
+      "bytes": 22,
+      "section": 1
+    },
+    "stock_keyboard_compose": {
+      "address": 2147637652,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_endgame_link_reports": {
+      "address": 2147739518,
+      "bytes": 56,
+      "section": 1
+    },
+    "stock_link_reports": {
+      "address": 2147665548,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_keyboard_transport_fault": {
+      "address": 2147768156,
+      "bytes": 34,
+      "section": 1
+    },
+    "board_schedule_hook": {
+      "address": 2147739574,
+      "bytes": 2300,
+      "section": 1
+    },
+    "board_native_usb_pause": {
+      "address": 2147779788,
+      "bytes": 70,
+      "section": 1
+    },
+    "board_native_usb_refresh_end": {
+      "address": 2147780286,
+      "bytes": 24,
+      "section": 1
+    },
+    "board_native_usb_refresh_begin": {
+      "address": 2147780260,
+      "bytes": 26,
+      "section": 1
+    },
+    "stock_read": {
+      "address": 2147681086,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dispatch_hook": {
+      "address": 2147741874,
+      "bytes": 3776,
+      "section": 1
+    },
+    "board_native_ep2_trace_page": {
+      "address": 2147780310,
+      "bytes": 170,
+      "section": 1
+    },
+    "board_power_on_status": {
+      "address": 2147781974,
+      "bytes": 66,
+      "section": 1
+    },
+    "stock_vendor_reply": {
+      "address": 2147673304,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_dispatch_original": {
+      "address": 2147774764,
+      "bytes": 8,
+      "section": 1
+    },
+    "board_native_usb_snapshot": {
+      "address": 2147780480,
+      "bytes": 344,
+      "section": 1
+    },
+    "board_power_on_capture": {
+      "address": 2147782040,
+      "bytes": 120,
+      "section": 1
+    },
+    "adc_helper_invocations": {
+      "address": 570772,
+      "bytes": 4,
+      "section": 3
+    },
+    "adc_scanner_traversals": {
+      "address": 570780,
+      "bytes": 4,
+      "section": 3
+    },
+    "board_device_info": {
+      "address": 2147745650,
+      "bytes": 58,
+      "section": 1
+    },
+    "stock_device_info": {
+      "address": 2147670594,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_flash_program": {
+      "address": 2147695170,
+      "bytes": 0,
+      "section": 65521
+    },
+    "gp_storage_matches": {
+      "address": 2147773180,
+      "bytes": 70,
+      "section": 1
+    },
+    "board_native_usb_idle": {
+      "address": 2147779858,
+      "bytes": 202,
+      "section": 1
+    },
+    "stock_save3": {
+      "address": 2147634190,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_dispatch_continue": {
+      "address": 2147673978,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_save12": {
+      "address": 2147634142,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_ep0_continue": {
+      "address": 2147682134,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_save8": {
+      "address": 2147634164,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_fn_load_continue": {
+      "address": 2147663458,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_fn_save_continue": {
+      "address": 2147663774,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_keyboard_press_continue": {
+      "address": 2147636978,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_keyboard_release_continue": {
+      "address": 2147637326,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_advanced_key_continue": {
+      "address": 2147642156,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_key_context_active_trampoline": {
+      "address": 2147774820,
+      "bytes": 80,
+      "section": 1
+    },
+    "board_timed_context_active_trampoline": {
+      "address": 2147774900,
+      "bytes": 80,
+      "section": 1
+    },
+    "board_key_action_trampoline": {
+      "address": 2147774980,
+      "bytes": 62,
+      "section": 1
+    },
+    "stock_keyboard_reset_continue": {
+      "address": 2147637564,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_key_dispatch_trampoline": {
+      "address": 2147775052,
+      "bytes": 116,
+      "section": 1
+    },
+    "stock_key_dispatch_generic": {
+      "address": 2147641304,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_key_release_trampoline": {
+      "address": 2147775168,
+      "bytes": 122,
+      "section": 1
+    },
+    "stock_key_release_done": {
+      "address": 2147641828,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_fn_release_trampoline": {
+      "address": 2147775292,
+      "bytes": 76,
+      "section": 1
+    },
+    "stock_fn_release_continue": {
+      "address": 2147642032,
+      "bytes": 0,
+      "section": 65521
+    },
+    "scanner_math_positive_guard": {
+      "address": 2147745708,
+      "bytes": 26,
+      "section": 1
+    },
+    "stock_scanner_math_positive": {
+      "address": 2147644358,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_scanner_math_fallback": {
+      "address": 2147644302,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_led_encode": {
+      "address": 2147745736,
+      "bytes": 192,
+      "section": 1
+    },
+    "led_encode_lut": {
+      "address": 2147784592,
+      "bytes": 64,
+      "section": 2
+    },
+    "board_adc_lookup": {
+      "address": 2147745928,
+      "bytes": 152,
+      "section": 1
+    },
+    "adc_sensor_to_slot": {
+      "address": 2147784656,
+      "bytes": 64,
+      "section": 2
+    },
+    "stock_adc_accept_sensor": {
+      "address": 2147642846,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_adc_return": {
+      "address": 2147642972,
+      "bytes": 0,
+      "section": 65521
+    },
+    "stock_adc_search_after_hook": {
+      "address": 2147642766,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_adc_observe_enter": {
+      "address": 2147746080,
+      "bytes": 30,
+      "section": 1
+    },
+    "stock_adc_helper_save": {
+      "address": 2147634142,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_adc_observe_publish": {
+      "address": 2147746110,
+      "bytes": 30,
+      "section": 1
+    },
+    "stock_adc_helper_restore": {
+      "address": 2147634202,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_adc_observe_traversal": {
+      "address": 2147746140,
+      "bytes": 22,
+      "section": 1
+    },
+    "stock_adc_traversal_continue": {
+      "address": 2147646666,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_profile_scan_release": {
+      "address": 2147746164,
+      "bytes": 76,
+      "section": 1
+    },
+    "board_adc_report_consumer": {
+      "address": 2147746240,
+      "bytes": 76,
+      "section": 1
+    },
+    "stock_adc_report_consumer": {
+      "address": 2147665728,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_u17_to_binary32": {
+      "address": 2147746316,
+      "bytes": 18,
+      "section": 1
+    },
+    "endgame_pack_exact": {
+      "address": 2147746356,
+      "bytes": 56,
+      "section": 1
+    },
+    "stock_math_u32_to_binary32": {
+      "address": 2147633560,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_i16_to_binary32": {
+      "address": 2147746336,
+      "bytes": 18,
+      "section": 1
+    },
+    "stock_math_i32_to_binary32": {
+      "address": 2147633378,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_binary32_divide": {
+      "address": 2147746412,
+      "bytes": 166,
+      "section": 1
+    },
+    "stock_math_binary32_divide": {
+      "address": 2147630864,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_one_minus": {
+      "address": 2147746580,
+      "bytes": 112,
+      "section": 1
+    },
+    "stock_math_binary32_subtract": {
+      "address": 2147632342,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_binary32_multiply": {
+      "address": 2147746692,
+      "bytes": 132,
+      "section": 1
+    },
+    "stock_math_binary32_multiply": {
+      "address": 2147631772,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_binary32_sqrt": {
+      "address": 2147746824,
+      "bytes": 174,
+      "section": 1
+    },
+    "stock_math_binary32_sqrt": {
+      "address": 2147703578,
+      "bytes": 0,
+      "section": 65521
+    },
+    "endgame_travel_clamp": {
+      "address": 2147747000,
+      "bytes": 80,
+      "section": 1
+    },
+    "stock_math_travel_cutoff": {
+      "address": 2147644376,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_native_ep2_factory_prime": {
+      "address": 2147747080,
+      "bytes": 138,
+      "section": 1
+    },
+    "stock_usb_prime": {
+      "address": 2147700262,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_native_usb_push": {
+      "address": 2147747218,
+      "bytes": 554,
+      "section": 1
+    },
+    "board_native_usb_publish_aux": {
+      "address": 2147747772,
+      "bytes": 92,
+      "section": 1
+    },
+    "board_native_usb_completion_capture": {
+      "address": 2147747864,
+      "bytes": 182,
+      "section": 1
+    },
+    "board_native_usb_consume": {
+      "address": 2147748046,
+      "bytes": 526,
+      "section": 1
+    },
+    "stock_ep2_dtd_builder": {
+      "address": 2147679860,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_native_usb_push_nkro": {
+      "address": 2147748572,
+      "bytes": 28,
+      "section": 1
+    },
+    "stock_nkro_skip_rejected_cache": {
+      "address": 2147640650,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_consume": {
+      "address": 2147748600,
+      "bytes": 40,
+      "section": 1
+    },
+    "board_dual_usb_push_boot": {
+      "address": 2147748640,
+      "bytes": 40,
+      "section": 1
+    },
+    "stock_native_usb_push": {
+      "address": 2147694946,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_push_nkro": {
+      "address": 2147748680,
+      "bytes": 40,
+      "section": 1
+    },
+    "board_dual_usb_capture_completion": {
+      "address": 2147748720,
+      "bytes": 40,
+      "section": 1
+    },
+    "stock_native_usb_read_completion": {
+      "address": 2147679712,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_publish_aux": {
+      "address": 2147748760,
+      "bytes": 48,
+      "section": 1
+    },
+    "stock_native_usb_scheduler_finish": {
+      "address": 2147640660,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_history_boot_press": {
+      "address": 2147748808,
+      "bytes": 48,
+      "section": 1
+    },
+    "stock_native_usb_history_boot_press_return": {
+      "address": 2147665590,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_history_boot_release": {
+      "address": 2147748856,
+      "bytes": 48,
+      "section": 1
+    },
+    "stock_native_usb_history_boot_release_return": {
+      "address": 2147665610,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_history_nkro_press": {
+      "address": 2147748904,
+      "bytes": 48,
+      "section": 1
+    },
+    "stock_native_usb_history_nkro_press_return": {
+      "address": 2147665652,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_dual_usb_history_nkro_release": {
+      "address": 2147748952,
+      "bytes": 48,
+      "section": 1
+    },
+    "stock_native_usb_history_nkro_release_return": {
+      "address": 2147665676,
+      "bytes": 0,
+      "section": 65521
+    },
+    "board_power_on_startup": {
+      "address": 2147749000,
+      "bytes": 80,
+      "section": 1
+    },
+    "board_power_on_detect": {
+      "address": 2147781828,
+      "bytes": 130,
+      "section": 1
+    },
+    "stock_power_on_rgb": {
+      "address": 2147695418,
+      "bytes": 0,
+      "section": 65521
+    },
+    "power_on_classify": {
+      "address": 2147781450,
+      "bytes": 210,
+      "section": 1
+    },
+    "board_power_on_keymap_profile": {
+      "address": 2147782212,
+      "bytes": 20,
+      "section": 1
+    },
+    "board_power_on_keymap_bank": {
+      "address": 2147782232,
+      "bytes": 20,
+      "section": 1
+    },
+    "power_on_sensor_probe": {
+      "address": 2147782252,
+      "bytes": 1304,
+      "section": 1
+    },
+    "__state_end": {
+      "address": 571460,
+      "bytes": 0,
+      "section": 3
+    },
+    "__state_start": {
+      "address": 567680,
+      "bytes": 0,
+      "section": 3
+    },
+    "stock_usb_event": {
+      "address": 2147678344,
+      "bytes": 0,
+      "section": 65521
+    }
+  },
+  "patches": [
+    {
+      "payload_offset": "0x5fd0",
+      "container_offset": "0x6fd0",
+      "before": "130780043387e40292473e97",
+      "after": "03a70d00058be308074a31a0",
+      "reason": "native scanner record pointer and enable test"
+    },
+    {
+      "payload_offset": "0x638a",
+      "container_offset": "0x738a",
+      "before": "37d70380",
+      "after": "6f803142",
+      "reason": "scanner_math_positive_guard"
+    },
+    {
+      "payload_offset": "0xa594",
+      "container_offset": "0xb594",
+      "before": "ef90707d",
+      "after": "ef101143",
+      "reason": "board_fn_render_hook"
+    },
+    {
+      "payload_offset": "0xa4f0",
+      "container_offset": "0xb4f0",
+      "before": "b316e800",
+      "after": "6f40912d",
+      "reason": "board_led_encode"
+    },
+    {
+      "payload_offset": "0x5d8a",
+      "container_offset": "0x6d8a",
+      "before": "b7b70380",
+      "after": "6f90e12f",
+      "reason": "board_adc_lookup"
+    },
+    {
+      "payload_offset": "0x16e",
+      "container_offset": "0x116e",
+      "before": "17530280e702a3ab",
+      "after": "170304806700c3ff",
+      "reason": "board_adc_observe_enter"
+    },
+    {
+      "payload_offset": "0x230",
+      "container_offset": "0x1230",
+      "before": "17530280670043a3",
+      "after": "17030480670083f5",
+      "reason": "board_adc_observe_publish"
+    },
+    {
+      "payload_offset": "0x6cc6",
+      "container_offset": "0x7cc6",
+      "before": "0357e103",
+      "after": "6f806149",
+      "reason": "board_adc_observe_traversal"
+    },
+    {
+      "payload_offset": "0xd8b4",
+      "container_offset": "0xe8b4",
+      "before": "efd05fc1",
+      "after": "efe0d044",
+      "reason": "board_profile_deferred"
+    },
+    {
+      "payload_offset": "0x6bf4",
+      "container_offset": "0x7bf4",
+      "before": "efe07ffa",
+      "after": "ef800158",
+      "reason": "board_profile_scan_release"
+    },
+    {
+      "payload_offset": "0x17994",
+      "container_offset": "0x18994",
+      "before": "a64f0280",
+      "after": "c6d30380",
+      "reason": "board_profile_cycle"
+    },
+    {
+      "payload_offset": "0xd962",
+      "container_offset": "0xe962",
+      "before": "ef50801d",
+      "after": "ef206132",
+      "reason": "board_power_on_startup"
+    },
+    {
+      "payload_offset": "0x57c0",
+      "container_offset": "0x67c0",
+      "before": "eff04f9db7d70800238a071eeff09fc2",
+      "after": "ef705174130000001300000013000000",
+      "reason": "board_endgame_publish_now"
+    },
+    {
+      "payload_offset": "0x5b7e",
+      "container_offset": "0x6b7e",
+      "before": "efe07fe1eff03f87",
+      "after": "ef70713813000000",
+      "reason": "board_endgame_publish_now"
+    },
+    {
+      "payload_offset": "0x6e58",
+      "container_offset": "0x7e58",
+      "before": "efd0dfb3230a041e",
+      "after": "1300000013000000",
+      "reason": "Move the native compose/dirty clear into the owned task publication"
+    },
+    {
+      "payload_offset": "0xb932",
+      "container_offset": "0xc932",
+      "before": "eff0bfd5",
+      "after": "ef10d164",
+      "reason": "board_endgame_link_reports"
+    },
+    {
+      "payload_offset": "0x62f6",
+      "container_offset": "0x72f6",
+      "before": "efd02fea",
+      "after": "ef807171",
+      "reason": "endgame_u17_to_binary32"
+    },
+    {
+      "payload_offset": "0x6304",
+      "container_offset": "0x7304",
+      "before": "efd04fe9",
+      "after": "ef809170",
+      "reason": "endgame_u17_to_binary32"
+    },
+    {
+      "payload_offset": "0x633a",
+      "container_offset": "0x733a",
+      "before": "efd0efe5",
+      "after": "ef80316d",
+      "reason": "endgame_u17_to_binary32"
+    },
+    {
+      "payload_offset": "0x6356",
+      "container_offset": "0x7356",
+      "before": "efd02fe4",
+      "after": "ef80716b",
+      "reason": "endgame_u17_to_binary32"
+    },
+    {
+      "payload_offset": "0x637e",
+      "container_offset": "0x737e",
+      "before": "efd04fd6",
+      "after": "ef80316a",
+      "reason": "endgame_i16_to_binary32"
+    },
+    {
+      "payload_offset": "0x630c",
+      "container_offset": "0x730c",
+      "before": "efc05fc0",
+      "after": "ef801176",
+      "reason": "endgame_binary32_divide"
+    },
+    {
+      "payload_offset": "0x635e",
+      "container_offset": "0x735e",
+      "before": "efc03fbb",
+      "after": "ef80f170",
+      "reason": "endgame_binary32_divide"
+    },
+    {
+      "payload_offset": "0x6376",
+      "container_offset": "0x7376",
+      "before": "efc0bfb9",
+      "after": "ef80716f",
+      "reason": "endgame_binary32_divide"
+    },
+    {
+      "payload_offset": "0x6310",
+      "container_offset": "0x7310",
+      "before": "efe0b000",
+      "after": "ef90810f",
+      "reason": "endgame_binary32_sqrt"
+    },
+    {
+      "payload_offset": "0x6362",
+      "container_offset": "0x7362",
+      "before": "efe0807b",
+      "after": "ef90610a",
+      "reason": "endgame_binary32_sqrt"
+    },
+    {
+      "payload_offset": "0x631e",
+      "container_offset": "0x731e",
+      "before": "efd08f9b",
+      "after": "ef80717f",
+      "reason": "endgame_one_minus"
+    },
+    {
+      "payload_offset": "0x6370",
+      "container_offset": "0x7370",
+      "before": "efd06f96",
+      "after": "ef80517a",
+      "reason": "endgame_one_minus"
+    },
+    {
+      "payload_offset": "0x6386",
+      "container_offset": "0x7386",
+      "before": "efc07ff1",
+      "after": "ef80f17f",
+      "reason": "endgame_binary32_multiply"
+    },
+    {
+      "payload_offset": "0x63c8",
+      "container_offset": "0x73c8",
+      "before": "efd00fdd",
+      "after": "ef90010f",
+      "reason": "endgame_travel_clamp"
+    },
+    {
+      "payload_offset": "0x5e58",
+      "container_offset": "0x6e58",
+      "before": "ef50900e",
+      "after": "ef90114a",
+      "reason": "board_dual_usb_consume"
+    },
+    {
+      "payload_offset": "0xbac6",
+      "container_offset": "0xcac6",
+      "before": "eff0bfc7",
+      "after": "ef402103",
+      "reason": "board_dual_usb_consume"
+    },
+    {
+      "payload_offset": "0x54e0",
+      "container_offset": "0x64e0",
+      "before": "efd02048",
+      "after": "efa00164",
+      "reason": "board_dual_usb_push_boot"
+    },
+    {
+      "payload_offset": "0x556a",
+      "container_offset": "0x656a",
+      "before": "efd0803f",
+      "after": "efa0e162",
+      "reason": "board_dual_usb_publish_aux"
+    },
+    {
+      "payload_offset": "0x5588",
+      "container_offset": "0x6588",
+      "before": "efd0a03d",
+      "after": "efa00161",
+      "reason": "board_dual_usb_publish_aux"
+    },
+    {
+      "payload_offset": "0x55a4",
+      "container_offset": "0x65a4",
+      "before": "efd0e03b",
+      "after": "efa0415f",
+      "reason": "board_dual_usb_publish_aux"
+    },
+    {
+      "payload_offset": "0xb6b2",
+      "container_offset": "0xc6b2",
+      "before": "ef70002b",
+      "after": "6f406151",
+      "reason": "board_dual_usb_history_boot_press"
+    },
+    {
+      "payload_offset": "0xb6c6",
+      "container_offset": "0xc6c6",
+      "before": "ef70c029",
+      "after": "6f402153",
+      "reason": "board_dual_usb_history_boot_release"
+    },
+    {
+      "payload_offset": "0xb6f0",
+      "container_offset": "0xc6f0",
+      "before": "ef702027",
+      "after": "6f408153",
+      "reason": "board_dual_usb_history_nkro_press"
+    },
+    {
+      "payload_offset": "0xb708",
+      "container_offset": "0xc708",
+      "before": "ef70a025",
+      "after": "6f400155",
+      "reason": "board_dual_usb_history_nkro_release"
+    },
+    {
+      "payload_offset": "0x552e",
+      "container_offset": "0x652e",
+      "before": "efd04043",
+      "after": "efa0a161",
+      "reason": "board_dual_usb_push_nkro"
+    },
+    {
+      "payload_offset": "0xf48e",
+      "container_offset": "0x1048e",
+      "before": "eff03f95",
+      "after": "ef00216e",
+      "reason": "board_dual_usb_capture_completion"
+    },
+    {
+      "payload_offset": "0xefb2",
+      "container_offset": "0xffb2",
+      "before": "ef405067",
+      "after": "ef006155",
+      "reason": "board_native_ep2_factory_prime"
+    },
+    {
+      "payload_offset": "0x1c0",
+      "container_offset": "0x11c0",
+      "before": "3307b300931727003305fb00ce9783230500032e05009c430607135e2e00b3f717019e97b387c7411cc11c41529785058983c207c1832310f700e393f5fd0506630756003303cf0081450a0355bf631d080005480146131f3800edb7c1680148fd18914fa142fdb7",
+      "after": "5a85ce85528693020510c164fd140041984193572400658f22971d8f18c109832310e600110591050906e31255fe2da8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055b700000000000000000000",
+      "reason": ".ae64_adc_filter_only"
+    },
+    {
+      "payload_offset": "0x238",
+      "container_offset": "0x1238",
+      "before": "b3878b00139727004e9786071443d29783d70700b3f656019d8eb3878601",
+      "after": "83a6090083570a00b3f656019d8eb387860131a000000000000000000000",
+      "reason": ".ae64_adc_compare"
+    },
+    {
+      "payload_offset": "0x270",
+      "container_offset": "0x1270",
+      "before": "33878b0093172700b306fb00ce978c4290429c4306070982b3f75701ae97918f9cc29c42529705048983c207c1832310f700",
+      "after": "83250b0083a7090013d62500b3f75701ae97918f2320fb0089832310fa00110b9109090a050431a000000000000000000000",
+      "reason": ".ae64_adc_update"
+    },
+    {
+      "payload_offset": "0xae5e",
+      "container_offset": "0xbe5e",
+      "before": "ef827fd9",
+      "after": "6f10e125",
+      "reason": "board_fn_load_hook"
+    },
+    {
+      "payload_offset": "0xaf9a",
+      "container_offset": "0xbf9a",
+      "before": "ef825fc7",
+      "after": "6f10611b",
+      "reason": "board_fn_save_hook"
+    },
+    {
+      "payload_offset": "0xb562",
+      "container_offset": "0xc562",
+      "before": "eff0bfd3",
+      "after": "ef00f129",
+      "reason": "board_rgb_save_shared"
+    },
+    {
+      "payload_offset": "0x6e08",
+      "container_offset": "0x7e08",
+      "before": "eff06f8c",
+      "after": "ef60a15a",
+      "reason": "board_scan_hook"
+    },
+    {
+      "payload_offset": "0x6e20",
+      "container_offset": "0x7e20",
+      "before": "efe02ff9",
+      "after": "ef50d17e",
+      "reason": "board_key_process_hook"
+    },
+    {
+      "payload_offset": "0x46ee",
+      "container_offset": "0x56ee",
+      "before": "9307c5ff",
+      "after": "6f70516c",
+      "reason": "board_keyboard_press_hook"
+    },
+    {
+      "payload_offset": "0x484a",
+      "container_offset": "0x584a",
+      "before": "eff24fbc",
+      "after": "6f70b160",
+      "reason": "board_keyboard_release_hook"
+    },
+    {
+      "payload_offset": "0x5b28",
+      "container_offset": "0x6b28",
+      "before": "efe26f8e",
+      "after": "6f60b137",
+      "reason": "board_advanced_key_hook"
+    },
+    {
+      "payload_offset": "0x560c",
+      "container_offset": "0x660c",
+      "before": "3307e5037297269703570700",
+      "after": "03d706001377070805cb21a0",
+      "reason": "native first-pass record pointer and event-bit test"
+    },
+    {
+      "payload_offset": "0x56ac",
+      "container_offset": "0x66ac",
+      "before": "b387ec0282566689850c",
+      "after": "82566689850c1c4021a0",
+      "reason": "native ordinary-pass record pointer and preserved traversal setup"
+    },
+    {
+      "payload_offset": "0x56c4",
+      "container_offset": "0x66c4",
+      "before": "b307e902",
+      "after": "ef00122a",
+      "reason": "board_key_context_active_trampoline"
+    },
+    {
+      "payload_offset": "0x5744",
+      "container_offset": "0x6744",
+      "before": "03c5cd03",
+      "after": "ef001227",
+      "reason": "board_timed_context_active_trampoline"
+    },
+    {
+      "payload_offset": "0x57f4",
+      "container_offset": "0x67f4",
+      "before": "83d90700",
+      "after": "ef001221",
+      "reason": "board_key_action_trampoline"
+    },
+    {
+      "payload_offset": "0x56e2",
+      "container_offset": "0x66e2",
+      "before": "631b070e",
+      "after": "ef00b236",
+      "reason": "board_key_dispatch_trampoline"
+    },
+    {
+      "payload_offset": "0x58dc",
+      "container_offset": "0x68dc",
+      "before": "efe0dfe9",
+      "after": "ef706140",
+      "reason": "board_key_press_action"
+    },
+    {
+      "payload_offset": "0x59ba",
+      "container_offset": "0x69ba",
+      "before": "930a8004",
+      "after": "ef007210",
+      "reason": "board_key_release_trampoline"
+    },
+    {
+      "payload_offset": "0x5aa2",
+      "container_offset": "0x6aa2",
+      "before": "efe07fe9",
+      "after": "ef00b209",
+      "reason": "board_fn_release_trampoline"
+    },
+    {
+      "payload_offset": "0x4f1e",
+      "container_offset": "0x5f1e",
+      "before": "eff0df95",
+      "after": "ef70d105",
+      "reason": "board_native_socd_release"
+    },
+    {
+      "payload_offset": "0xc8ac",
+      "container_offset": "0xd8ac",
+      "before": "ef70efbc",
+      "after": "eff07074",
+      "reason": "board_advanced_config_copy"
+    },
+    {
+      "payload_offset": "0x4938",
+      "container_offset": "0x5938",
+      "before": "eff26fad",
+      "after": "6f802146",
+      "reason": "board_keyboard_reset_hook"
+    },
+    {
+      "payload_offset": "0x5b16",
+      "container_offset": "0x6b16",
+      "before": "eff04fba",
+      "after": "ef607165",
+      "reason": "board_socd_hook"
+    },
+    {
+      "payload_offset": "0xb7e6",
+      "container_offset": "0xc7e6",
+      "before": "ef702043",
+      "after": "ef10516b",
+      "reason": "board_keyboard_boot_timeout"
+    },
+    {
+      "payload_offset": "0xb80e",
+      "container_offset": "0xc80e",
+      "before": "ef70a040",
+      "after": "ef10d169",
+      "reason": "board_keyboard_ep2_timeout"
+    },
+    {
+      "payload_offset": "0xeb36",
+      "container_offset": "0xfb36",
+      "before": "ef00e07a",
+      "after": "efe0f02c",
+      "reason": "board_keyboard_write"
+    },
+    {
+      "payload_offset": "0xeb5c",
+      "container_offset": "0xfb5c",
+      "before": "ef008078",
+      "after": "efe0902a",
+      "reason": "board_keyboard_write"
+    },
+    {
+      "payload_offset": "0x1bc04",
+      "container_offset": "0x1cc04",
+      "before": "b8f90280",
+      "after": "bae60380",
+      "reason": "board_keyboard_complete"
+    },
+    {
+      "payload_offset": "0x1bc0c",
+      "container_offset": "0x1cc0c",
+      "before": "b8f90280",
+      "after": "bae60380",
+      "reason": "board_keyboard_complete"
+    },
+    {
+      "payload_offset": "0x6e60",
+      "container_offset": "0x7e60",
+      "before": "efe04fd9",
+      "after": "ef607115",
+      "reason": "board_schedule_hook"
+    },
+    {
+      "payload_offset": "0xea70",
+      "container_offset": "0xfa70",
+      "before": "ef10f036",
+      "after": "efe0a061",
+      "reason": "board_usb_initialize"
+    },
+    {
+      "payload_offset": "0xd776",
+      "container_offset": "0xe776",
+      "before": "ef628fc9",
+      "after": "6f00d113",
+      "reason": "board_dispatch_hook"
+    },
+    {
+      "payload_offset": "0xf752",
+      "container_offset": "0x10752",
+      "before": "ef42cfc8",
+      "after": "6fd0b034",
+      "reason": "board_ep0_hook"
+    },
+    {
+      "payload_offset": "0x19754",
+      "container_offset": "0x1a754",
+      "before": "42da0280",
+      "after": "72ff0380",
+      "reason": "extend the native DeviceInfo reply"
+    },
+    {
+      "payload_offset": "0x19f84",
+      "container_offset": "0x1af84",
+      "before": "92fb0280",
+      "after": "38e00380",
+      "reason": "board_device_descriptor"
+    },
+    {
+      "payload_offset": "0x19f88",
+      "container_offset": "0x1af88",
+      "before": "98fb0280",
+      "after": "42e00380",
+      "reason": "board_configuration"
+    },
+    {
+      "payload_offset": "0x19f90",
+      "container_offset": "0x1af90",
+      "before": "acfb0280",
+      "after": "66e00380",
+      "reason": "board_other_speed"
+    },
+    {
+      "payload_offset": "0x1066c",
+      "container_offset": "0x1166c",
+      "before": "b7c50800",
+      "after": "b7b50800",
+      "reason": "reserve patch state: heap end upper immediate"
+    },
+    {
+      "payload_offset": "0x10674",
+      "container_offset": "0x11674",
+      "before": "93854596",
+      "after": "93850596",
+      "reason": "reserve patch state: heap end lower immediate"
+    },
+    {
+      "payload_offset": "0x1bc80",
+      "container_offset": "0x1cc80",
+      "before": "0200",
+      "after": "0d01",
+      "reason": "custom bcdDevice 0x010D; keyboard-only persona uses 0x010E"
+    }
+  ],
+  "build_command": [
+    "<zig-0.17.0>/zig.exe",
+    "build-exe",
+    "-target",
+    "riscv32-freestanding-none",
+    "-mcpu",
+    "generic_rv32+m+a+c",
+    "-O",
+    "ReleaseSmall",
+    "-fno-strip",
+    "-fentry=board_usb_initialize",
+    "--gc-sections",
+    "-T",
+    "<repository>/firmware/custom/ae64-xinput/source/board/memory.ld",
+    "-femit-bin=<build>/factory/ae64-xinput-experimental.elf",
+    "<build>/factory/ae64_fn_rgb.o",
+    "<build>/factory/ae64_gamepad.o",
+    "<build>/factory/ae64_gamepad_physical.o",
+    "<build>/factory/ae64_gamepad_protocol.o",
+    "<build>/factory/ae64_xusb.o",
+    "<build>/factory/board_port.o",
+    "<build>/factory/fn_storage.o",
+    "<build>/factory/gp_storage.o",
+    "<build>/factory/runtime.o",
+    "<build>/factory/trampolines.o",
+    "<build>/factory/scanner_math.o",
+    "<build>/factory/led_encode.o",
+    "<build>/factory/adc_lookup.o",
+    "<build>/factory/adc_observation.o",
+    "<build>/factory/profile_cycle.o",
+    "<build>/factory/adc_report_consumer.o",
+    "<build>/factory/endgame_travel_math.o",
+    "<build>/factory/native_usb_transport.o",
+    "<build>/factory/native_usb_push_nkro.o",
+    "<build>/factory/native_usb_boot_switch.o",
+    "<build>/factory/power_on_startup.o",
+    "<build>/factory/power_on_safe_mode.o",
+    "<build>/factory/power_on_keymap.o",
+    "<build>/factory/power_on_sensor.o"
+  ],
+  "compiler_version": "0.17.0",
+  "verified": {
+    "host_tests": false,
+    "hardware_boot": false,
+    "windows_xinput": false,
+    "bootloader_acceptance": false,
+    "flashed": false
+  },
+  "build_commands": [
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/src/ae64_fn_rgb.c",
+      "-o",
+      "<build>/factory/ae64_fn_rgb.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/src/ae64_gamepad.c",
+      "-o",
+      "<build>/factory/ae64_gamepad.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/src/ae64_gamepad_physical.c",
+      "-o",
+      "<build>/factory/ae64_gamepad_physical.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/src/ae64_gamepad_protocol.c",
+      "-o",
+      "<build>/factory/ae64_gamepad_protocol.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/src/ae64_xusb.c",
+      "-o",
+      "<build>/factory/ae64_xusb.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/board_port.c",
+      "-o",
+      "<build>/factory/board_port.o",
+      "-DAE64_EP2_DIAGNOSTIC",
+      "-DAE64_V016_VARIANT=57",
+      "-DAE64_DUAL_USB",
+      "-DAE64_CUSTOM_PATCH=3",
+      "-DAE64_CUSTOM_MINOR=17",
+      "-DAE64_INPUT_CONCURRENCY",
+      "-DAE64_NATIVE_USB",
+      "-DAE64_POWER_ON_SAFE_MODE",
+      "-DAE64_ADC_OBSERVATION",
+      "-DAE64_PROFILE_CYCLE"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/fn_storage.c",
+      "-o",
+      "<build>/factory/fn_storage.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/gp_storage.c",
+      "-o",
+      "<build>/factory/gp_storage.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/runtime.c",
+      "-o",
+      "<build>/factory/runtime.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/trampolines.S",
+      "-o",
+      "<build>/factory/trampolines.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/scanner_math.S",
+      "-o",
+      "<build>/factory/scanner_math.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/led_encode.S",
+      "-o",
+      "<build>/factory/led_encode.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/adc_lookup.S",
+      "-o",
+      "<build>/factory/adc_lookup.o",
+      "-DAE64_EP2_DIAGNOSTIC",
+      "-I",
+      "<build>/factory"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/adc_observation.S",
+      "-o",
+      "<build>/factory/adc_observation.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/profile_cycle.S",
+      "-o",
+      "<build>/factory/profile_cycle.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/adc_report_consumer.S",
+      "-o",
+      "<build>/factory/adc_report_consumer.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/endgame_travel_math.S",
+      "-o",
+      "<build>/factory/endgame_travel_math.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/native_usb_transport.c",
+      "-o",
+      "<build>/factory/native_usb_transport.o",
+      "-DAE64_EP2_DIAGNOSTIC",
+      "-DAE64_EP2_FACTORY_BUILDER",
+      "-DAE64_DUAL_USB"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/native_usb_push_nkro.S",
+      "-o",
+      "<build>/factory/native_usb_push_nkro.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/native_usb_boot_switch.S",
+      "-o",
+      "<build>/factory/native_usb_boot_switch.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/power_on_startup.S",
+      "-o",
+      "<build>/factory/power_on_startup.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/power_on_safe_mode.c",
+      "-o",
+      "<build>/factory/power_on_safe_mode.o",
+      "-DAE64_EP2_DIAGNOSTIC",
+      "-I",
+      "<build>/factory",
+      "-DAE64_POWER_ON_FIXED_PAIR_ONLY",
+      "-DAE64_DUAL_USB"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/power_on_keymap.c",
+      "-o",
+      "<build>/factory/power_on_keymap.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-msmall-data-limit=0",
+      "-mno-relax",
+      "-Os",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "<repository>/firmware/custom/ae64-xinput/source/include",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/power_on_sensor.c",
+      "-o",
+      "<build>/factory/power_on_sensor.o",
+      "-DAE64_EP2_DIAGNOSTIC"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "cc",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu=generic_rv32+m+a+c",
+      "-mabi=ilp32",
+      "-mno-relax",
+      "-c",
+      "<repository>/firmware/custom/ae64-xinput/source/board/adc_filter.S",
+      "-o",
+      "<build>/factory/adc_filter.o"
+    ],
+    [
+      "<zig-0.17.0>/zig.exe",
+      "build-exe",
+      "-target",
+      "riscv32-freestanding-none",
+      "-mcpu",
+      "generic_rv32+m+a+c",
+      "-O",
+      "ReleaseSmall",
+      "-fno-strip",
+      "-fentry=board_usb_initialize",
+      "--gc-sections",
+      "-T",
+      "<repository>/firmware/custom/ae64-xinput/source/board/memory.ld",
+      "-femit-bin=<build>/factory/ae64-xinput-experimental.elf",
+      "<build>/factory/ae64_fn_rgb.o",
+      "<build>/factory/ae64_gamepad.o",
+      "<build>/factory/ae64_gamepad_physical.o",
+      "<build>/factory/ae64_gamepad_protocol.o",
+      "<build>/factory/ae64_xusb.o",
+      "<build>/factory/board_port.o",
+      "<build>/factory/fn_storage.o",
+      "<build>/factory/gp_storage.o",
+      "<build>/factory/runtime.o",
+      "<build>/factory/trampolines.o",
+      "<build>/factory/scanner_math.o",
+      "<build>/factory/led_encode.o",
+      "<build>/factory/adc_lookup.o",
+      "<build>/factory/adc_observation.o",
+      "<build>/factory/profile_cycle.o",
+      "<build>/factory/adc_report_consumer.o",
+      "<build>/factory/endgame_travel_math.o",
+      "<build>/factory/native_usb_transport.o",
+      "<build>/factory/native_usb_push_nkro.o",
+      "<build>/factory/native_usb_boot_switch.o",
+      "<build>/factory/power_on_startup.o",
+      "<build>/factory/power_on_safe_mode.o",
+      "<build>/factory/power_on_keymap.o",
+      "<build>/factory/power_on_sensor.o"
+    ]
+  ],
+  "native_scanner": "record-pointer+positive-finite",
+  "native_rgb_encoder": "lut4",
+  "development_features": [
+    "adc-lookup",
+    "adc-filter",
+    "adc-observation",
+    "profile-cycle",
+    "adc-report-guard"
+  ],
+  "endgame_features": [
+    "travel-math",
+    "input-concurrency",
+    "native-usb",
+    "safe-mode"
+  ],
+  "ep2_diagnostic": {
+    "publisher": "factory",
+    "snapshot_bytes": 408,
+    "replaced_config_workspace_bytes": 412,
+    "qualification": "offline only"
+  },
+  "power_on_safe_mode": {
+    "reference_count": 2,
+    "reference_input_sha256": "86190899c507a9c8af051af443aedc1f2330e98ebe8268518351d832597ffc4b",
+    "fixed_pair_only": true
+  },
+  "endgame_baseline_sha256": "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+  "heap": {
+    "original_begin": "0x87964",
+    "original_end": "0x8b964",
+    "new_end": "0x8a960",
+    "remaining_bytes": 12284,
+    "reserved_bytes": 4100
+  },
+  "logical_program_range": [
+    2147618816,
+    2147784832
+  ],
+  "active_container_range": [
+    2147614720,
+    2147784832
+  ],
+  "elf_sha256": "f54e5d05889bdff86c4be01c6834d4d365e9a3654c450809ee3b948f23eba2fa",
+  "source_sha256": {
+    "audit_stack.py": "3d3cd5521bd8f489c8542a1769d6525dce4ba72584243dc07360aaef46c09cd0",
+    "board/adc_filter.S": "19b25d3da4f53c94f34abbcb2d2f799aedc52fb16e05cd0c43deb9fe685c0794",
+    "board/adc_lookup.S": "d7d94a89041078ec7615ba143b98f9c8a1ed7a4fc361e0f47b303661b9cba9f6",
+    "board/adc_observation.S": "31dd36335ac05715903d9672ac8c133cd2cd1c15536e5e49c60caec9943d04f5",
+    "board/adc_report_consumer.S": "beb43a7f0683c5eee9add0c631bb44932ccfc908d555b469338d02a1900c100e",
+    "board/board_port.c": "8274f2c0fe560e9fc8ce2bd212b46b93c1f8467590d0c945cc14a31c4108e73b",
+    "board/board_port.h": "7d21d34fa612e5b484087aa95815153ccdb17c7b68a99bffb8a159a302a8f299",
+    "board/default_profile.h": "beff901e465f8561b0add74ae67b12e662d4ae8061551b01453ab19fd434ab5d",
+    "board/endgame_travel_math.S": "ed359bea05efd387ddcb27a5ad182deb85d7feac485174eaed5faf67d33e7cd6",
+    "board/example_profile.h": "fe600a2ddb40143d728dad1c9c3d6147a51ec9b490a48fa4c03328980451fcd4",
+    "board/fn_legacy_fixture.h": "3d9af8f50291c414d5ceb5bbddd2b0045f119396df6024e2bbd17fa31490f8e5",
+    "board/fn_storage.c": "fc00814d346f57c116660fdfdd4f7f13c74f64a8af08ef18307f6627ef8308ec",
+    "board/fn_storage.h": "58a984233c71fd586727149900bc764582f590a95b68a12e866eea14af30f3c6",
+    "board/gp_storage.c": "fd21ae85c0d471b8877ad150b763b3577056539a380374193c504265834a1bf7",
+    "board/gp_storage.h": "beec558f5568fc037eff4deb38fb675ada67c5db199e57f5145daa03dfb102ee",
+    "board/keyboard_policy.h": "a391d670ba58210b4e85122c74dc00167e818dcdebcc59ff7e9e0ff0cf0e74e9",
+    "board/led_encode.S": "9f0a71b56125259f66be07d467000fb0df164a5dd412c6b063b3d6a9283895c2",
+    "board/led_encode_lut.h": "a931f25548639a6ced5c03e6fd7ce2dd6d06e78bc6ed6cf9448b0c8622280d39",
+    "board/memory.ld": "1c8c070a71f8a354d2b3c37a1d2e272b1a916b1f60a327d9ebdacda246704133",
+    "board/native_usb_aux.h": "c14a41c0d01a66a7af72e3cc77697616ce3d066b99bc9699cf99525fb4a287e9",
+    "board/native_usb_boot_switch.S": "09d00eabbbf68dda00ed8a5358d42de6728337c710dc74e37bb6c1e5d06f96c2",
+    "board/native_usb_push_nkro.S": "8ce3fae05a26afcded9012d1c9f87a3e5ef4974966f18eb9134ca79e1747372f",
+    "board/native_usb_transport.c": "71ad0fa133f1d9844310687a619944fbfa9701793a0d6b1a751c9704f5eaae8b",
+    "board/native_usb_transport.h": "64ec22f2a06edd758ee48aec16e4e8bb0ef15eb453b63b02e83eb07dc4ecdd3b",
+    "board/power_on_keymap.c": "77b5186ebff0b7bb12fc7495a6886cb5c44bdd589c88d00c9c407f14f1f3a2e0",
+    "board/power_on_keymap.h": "891868c1b0bf5a8aa1dde9eb64f867e10af16c1a0adb2a3b22c3b14882308ec4",
+    "board/power_on_safe_mode.c": "7d9b0aacdbb925562a5252fc640c84e82c775edc077bb2e61e587af258ecd75d",
+    "board/power_on_safe_mode.h": "9328a744274dd4aae395ff6f95d6a13c25192a74d32e354699612125ed859a21",
+    "board/power_on_sensor.c": "3c5037aacf80af2bf64295c07917c36eb1048b27d755031595d31e9388ac609c",
+    "board/power_on_sensor.h": "74c4ee61fe311280fb39c8a00b991dfc80106fc011edeb66f7ac783e56010c7c",
+    "board/power_on_startup.S": "c397fdbc82f4e7179a04b421d15f8e4bec6fb45171739134bac826886157faba",
+    "board/profile_cycle.S": "3b9dfcc997b398bb90a42b89bbb69d9239dd5ee10e1a97e575851aeeca5ce235",
+    "board/runtime.c": "716180a21364cbb03ac88384ec06ecabe4d132dbdea585d254283960916110d2",
+    "board/scanner_math.S": "a52d2acd975fc34f7aa8cc43baefd0b4ef728f92d6718127b754fcf6662d965f",
+    "board/stock_physical_records.h": "fa46bff8f8ee9b646db940cc909d7a0bd1b23a61ca3e7d3d95dc37f3a9ead4ea",
+    "board/stock_profile_abi.h": "a9bb2e7cf7ad6699815486ad83197235f7bc420d41761e24a2117a27a2cc324a",
+    "board/stock_runtime_abi.h": "83f6cc3cd2255421166accdbe4d71fd9486a6bb6915bd5585e315e91c75a79e0",
+    "board/test_adc_observation.c": "5aa195c438c16e63d32e7d3839cfac673eb22f7f8eb221368afb6da8cd2cdff6",
+    "board/test_board.c": "3583c2c892eaed46d9c8eed1d606eb8fec00178ff31c7e03d5e20c0c0530a1d8",
+    "board/test_fn_board.c": "877544511ffffcfb1018d7a00e42872ac6c7750e9bc14ef6c7fa64389aa457b3",
+    "board/test_fn_harness.c": "02d8c9c49987d2ac4c1abcfe2bad527771ff879b44f197a1caef076caa8b6023",
+    "board/test_fn_rgb.c": "e64af36b99a2b6cdf11cd3778b5dee4c82ba027c1e0225f161918c5b801e659f",
+    "board/test_fn_storage.c": "a5d49f6d053380ab944a5ce3faeefca4f5fb75bb0710ed09e0acd1445698e1d7",
+    "board/test_gp_board.c": "bfd2be07fbd378f2534699e6a63acbeddc12ec77690c706c1dc2d11fadec89a4",
+    "board/test_gp_storage.c": "08f56d435b4c93c42aac056dd645a426425d4ae79b6e264ac33bd09793a28020",
+    "board/test_keyboard_release.c": "1a2e153d6a03cf026df5827ec7b47f7e65873a890f9ffb5f9587f3aac972a5fa",
+    "board/test_layer_continuity.c": "cafcf04c8a5380c6f43e31fa0194172606701e843eff2090c8d58f740ab1e4df",
+    "board/test_led_encode.c": "61311f5aeea83c71f0ed754846201f1d5a3e99b9a8594c199f9bbd5ad33b8fa8",
+    "board/test_ledger_policy.c": "36cba40cecb48c99ff6bbf52676714cecf723c9af962c75e48be6cb979c3f840",
+    "board/test_main_rgb.c": "32012c0f3e8e2747c5ff67850f48db17a0f5efbfc191dbdae79aeb52592db0d6",
+    "board/test_native_input.c": "e138ee4069cd01110e01f9e1ec3aa7ee8a7ba2912c0f6392f2288ddcb926cec4",
+    "board/test_native_usb_aux.c": "be81c6fec819d80d2d32893d8b4dba1a0eca76eae9a303134270f04d0adcd383",
+    "board/test_native_usb_transport.c": "95b5429b94e7d9a39d547ea11530940595e5e8ec232ff8b2868f93a565512a0a",
+    "board/test_power_on_safe_mode_fixture.c": "398fd986f38fb5d9b4ed78e5be8b9ffa0d31116db1a55ff8380a8c97ddb70c51",
+    "board/test_power_on_sensor.c": "05a607385f77c25d6bf632f0ad0a45078cbb9b4abde056fb381cd84df379118c",
+    "board/test_profile_cycle.c": "611981bf62f7977da45204ba15940532e04000281286a5ecba06120147a5e3f1",
+    "board/test_range_regression.c": "97637783b15162986f45a1a32c96fbde6b771c5e16cd4ca1d12dad2d95b6ce33",
+    "board/test_real_timing.c": "82db879b809689a4a8613570fc09f0deff457aedd476fe5bdcca894c5ed010d5",
+    "board/test_rgb565.c": "a228fd86bad59b4f2a2cb9276fc1bdb69d7175a727d942f99fd0fc92da4c9c58",
+    "board/test_rollover.c": "55b46935dcb02df5134f4d715208516aa88678f786b1a97d08bddba66680fbaf",
+    "board/test_runtime_memory.c": "f3936f7f69d1a53e94e84aa476b96d938a21b741c9a82fa11cc5719d26d24af1",
+    "board/test_scan_performance.c": "98caf5cbb0b882b243f7b014d65694c076ca55319e8a3b2b031e4c64a0713a55",
+    "board/test_usb_switch.c": "6c5db2c1879141b577d3b22ff2cb4ed95422c9f6c330dab621a3f985c8f3f508",
+    "board/test_vendor_malformed.c": "8839ea9824417048ae468ffa80d7399b2a7bc82fc042528c6e8baf7f93b251ae",
+    "board/trampolines.S": "0928ca323ddab5792b0632f70129fa42d674f649bee89dcc0026ab6129fc344b",
+    "build.py": "4cb21beadec6662a0e06f2acc739162846cb7631dd802dc8a6e664451ac22bc4",
+    "check_input_trampolines.py": "719fd28f5a259d64fbfc50d6861ff2aa5dd23327daada147478760bf8799d273",
+    "flash-safety-policy.json": "c179a7466b65d2838ab0913ab1854b9fc9f743de48abf6d5495dab2ccc1f1c31",
+    "include/ae64_config_workspace.h": "fd292fa963a1deb10f35ef535726a46be030294560bc0a95920f62e73305000b",
+    "include/ae64_fn_rgb.h": "71f1a0ebb2674dc9efdeb3431c982163917149488ba7a8ac3918a8facf12cda5",
+    "include/ae64_gamepad.h": "f3bc727156b7430ed7070f1c7dbce7c93c8b51df298afc8a0f26703c42d55f1a",
+    "include/ae64_gamepad_physical.h": "e33c7ff00a84bd6bf3d991d517e1b5cc44e919d8ac7326121c48cc25339c117c",
+    "include/ae64_gamepad_protocol.h": "c61655735a3a892e3c30a275cbc550bcb234d54c271f5015a907215ab1360857",
+    "include/ae64_rgb565.h": "5dd2ad8aa9fda296d021d654c0a2fb09ece4a99bf5f4a3573e73193dfcef894f",
+    "include/ae64_transactional_storage.h": "ab2027fb92758cd1441c4ad26e92e69a4abc36c3fb828492f335d5a42368187a",
+    "include/ae64_xusb.h": "28fd40a5f2f6d3c39e0ba64759ab638f969d4091139497a70caf0427d2db9933",
+    "portable/ae64_transactional_storage.c": "d3f9e0e37a7d42d5492a6b3f025aba5bd7c584448955ea5bc6aa11f2fd08c6d9",
+    "run-wasi.cjs": "7b898a0325fd200c7c0f46fc91b3a2378f7fb775dd1276f225f64f218c14e36d",
+    "src/ae64_fn_rgb.c": "1cc2d5dfad34d5b2190ee90327b16c7f19d04f72fc29ceb9bd8796935d68cd57",
+    "src/ae64_gamepad.c": "b73ae1bfa471ebfdb51823025256e09a99ed845dd66ac2a4b1218e7aaaac462c",
+    "src/ae64_gamepad_physical.c": "c2b84c6d5607cd493b5716eeb11c90d2ad77efe68708c40a7ad2c098c524bc9f",
+    "src/ae64_gamepad_protocol.c": "1768d24dc6e9f75e4bf78b25f1f39d2ab0c15887f28a596d1614969db0b674a9",
+    "src/ae64_xusb.c": "8437a48e0b8c59b93111206b1d0f13b0778738754e28ceddd2bfffbf56c47e3d",
+    "test_audit_stack.py": "05463fea48df71e2ff95160bc46df0560a8c9a504f3832d9310ca4914b1765be",
+    "test_flash_safety.py": "21166719532ca9201c258fd7dc02a57a79b0a91f7ee992c4658c6fd2b31f66a6",
+    "tests/test_physical_cached.c": "d3fc0390a0f3a92c8bcb130d0e03406377ee0ec66777b912718af2b9b9c162f7",
+    "tests/test_transactional_storage.c": "c04a07df33fcdbfd161c1cb7faae9c58e57439f86eb9c4b2a85f7aed83979f84",
+    "verify.py": "1a9ca613431b7bfb2217ebec04c71d62c14c6c9c95f1b59237fc3b9364d50de6",
+    "verify_flash_safety.py": "c2a989fb458d3cb484ad2242cb1e836ae6b1e84679eeb566a3acaa6f097e95f6"
+  },
+  "memory": {
+    "section_bytes": {
+      ".text": 50208,
+      ".rodata": 1116,
+      ".data": 0,
+      ".bss": 3780
+    },
+    "reservation_used_bytes": 3812,
+    "reservation_remaining_bytes": 284,
+    "structure_bytes": {
+      "board_state": 2496,
+      "fn_storage": 552,
+      "fn_rgb_context": 40,
+      "ep2_trace": 408
+    },
+    "direct_stack_frame_bytes": {
+      "gp_load_current": 656,
+      "save_active_trailers": 416,
+      "wire_valid": 416,
+      "rebuild_cache": 400,
+      "board_rgb_save_shared": 368,
+      "gp_physical_config_valid": 368,
+      "gp_wire_decode": 336,
+      "program_record": 272,
+      "gp_physical_update_cached": 176,
+      "board_scan_evaluate": 128,
+      "power_on_sensor_probe": 128,
+      "ae64_xusb_interface_descriptor": 80,
+      "board_schedule_hook": 80,
+      "board_socd_hook": 80,
+      "board_dispatch_hook": 64,
+      "board_fn_release_trampoline": 64,
+      "board_key_context_active_trampoline": 64,
+      "board_key_dispatch_trampoline": 64,
+      "board_key_release_trampoline": 64,
+      "board_native_usb_consume": 64,
+      "board_native_usb_push": 64,
+      "board_native_usb_snapshot": 64,
+      "board_power_on_startup": 64,
+      "board_profile_scan_release": 64,
+      "board_timed_context_active_trampoline": 64,
+      "board_usb_initialize": 64,
+      "capture_terminal": 64,
+      "fn_storage_decode": 64,
+      "gp_config_valid": 64,
+      "gp_vendor_handle": 64,
+      "make_core": 64,
+      "payload_crc": 64,
+      "process": 64,
+      "socd_delegate": 64,
+      "submit": 64,
+      "advance": 48,
+      "board_key_action_trampoline": 48,
+      "board_scan_hook": 48,
+      "cached_analog_update": 48,
+      "fn_install": 48,
+      "fn_storage_append": 48,
+      "gp_usb_storage_append": 48,
+      "main_rgb_append": 48,
+      "ae64_xusb_ms_string": 32,
+      "board_advanced_config_copy": 32,
+      "board_fn_release_cleanup": 32,
+      "board_key_press_action": 32,
+      "board_key_process_hook": 32,
+      "board_native_usb_bus_event": 32,
+      "board_native_usb_completion_capture": 32,
+      "board_profile_deferred": 32,
+      "cached_axis": 32,
+      "commit_head": 32,
+      "compose_owned_report": 32,
+      "discard_keyboard_session": 32,
+      "event": 32,
+      "fn_rgb_handle": 32,
+      "fn_rgb_init": 32,
+      "fn_storage_metadata": 32,
+      "gp_config_empty": 32,
+      "gp_physical_config_empty": 32,
+      "gp_storage_append": 32,
+      "gp_storage_read": 32,
+      "gp_usb_storage_read": 32,
+      "install": 32,
+      "main_rgb_metadata": 32,
+      "main_rgb_read": 32,
+      "native_socd_end": 32,
+      "power_on_classify": 32,
+      "queue_depth": 32,
+      "socd_end": 32,
+      "socd_reconcile_suppression": 32,
+      "socd_set_output": 32,
+      "ae64_xusb_init": 16,
+      "ae64_xusb_ms_compatible_id": 16,
+      "ae64_xusb_out": 16,
+      "ae64_xusb_submit": 16,
+      "arm_out": 16,
+      "begin_recovery": 16,
+      "board_adc_report_consumer": 16,
+      "board_advanced_key_hook": 16,
+      "board_configuration": 16,
+      "board_device_info": 16,
+      "board_dual_usb_capture_completion": 16,
+      "board_dual_usb_consume": 16,
+      "board_dual_usb_history_boot_press": 16,
+      "board_dual_usb_history_boot_release": 16,
+      "board_dual_usb_history_nkro_press": 16,
+      "board_dual_usb_history_nkro_release": 16,
+      "board_dual_usb_publish_aux": 16,
+      "board_dual_usb_push_boot": 16,
+      "board_dual_usb_push_nkro": 16,
+      "board_endgame_link_reports": 16,
+      "board_endgame_publish_now": 16,
+      "board_ep0_hook": 16,
+      "board_fn_load_hook": 16,
+      "board_fn_render_hook": 16,
+      "board_fn_save_hook": 16,
+      "board_key_release_action": 16,
+      "board_keyboard_press_hook": 16,
+      "board_keyboard_release_hook": 16,
+      "board_keyboard_reset_hook": 16,
+      "board_keyboard_write": 16,
+      "board_native_ep2_factory_prime": 16,
+      "board_native_socd_release": 16,
+      "board_native_usb_idle": 16,
+      "board_native_usb_keyboard_reset": 16,
+      "board_native_usb_pause": 16,
+      "board_native_usb_poll_protocol": 16,
+      "board_native_usb_publish_aux": 16,
+      "board_native_usb_publish_begin": 16,
+      "board_native_usb_push_nkro": 16,
+      "board_other_speed": 16,
+      "board_power_on_detect": 16,
+      "board_profile_cycle": 16,
+      "digital_report": 16,
+      "discard_ring": 16,
+      "ep2_before_recovery": 16,
+      "fn_load_current": 16,
+      "fn_read_metadata": 16,
+      "fn_reconcile_active": 16,
+      "forget_uncertain_auxiliary": 16,
+      "gp_physical_reset": 16,
+      "gp_reset": 16,
+      "gp_storage_matches": 16,
+      "in_complete": 16,
+      "invalidate_owners": 16,
+      "main_rgb_load_current": 16,
+      "mapping_changed": 16,
+      "native_socd_cancel": 16,
+      "out_complete": 16,
+      "profile_cycle_protected": 16,
+      "record_integrity": 16,
+      "released": 16,
+      "resolve_tracked_action": 16,
+      "usb_persona": 16,
+      "usb_start": 16,
+      "usb_switch_request": 16,
+      "valid_format": 16
+    },
+    "linked_known_custom_stack": {
+      "largest_bytes": 2000,
+      "largest_path": [
+        "fn_install",
+        "board_fn_save_hook",
+        "gp_load_current",
+        "gp_storage_read",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ],
+      "entry_paths": {
+        "board_scan_hook": {
+          "bytes": 1984,
+          "path": [
+            "board_scan_hook",
+            "gp_load_current",
+            "gp_storage_read",
+            "wire_valid",
+            "gp_wire_decode",
+            "gp_physical_config_valid",
+            "make_core",
+            "gp_config_valid",
+            "analog_valid"
+          ]
+        },
+        "board_schedule_hook": {
+          "bytes": 176,
+          "path": [
+            "board_schedule_hook",
+            "board_native_usb_publish_begin",
+            "board_native_usb_poll_protocol",
+            "discard_keyboard_session",
+            "begin_recovery",
+            "discard_ring",
+            "read_ring"
+          ]
+        },
+        "board_dispatch_hook": {
+          "bytes": 1776,
+          "path": [
+            "board_dispatch_hook",
+            "usb_switch_request",
+            "save_active_trailers",
+            "gp_storage_append",
+            "wire_valid",
+            "gp_wire_decode",
+            "gp_physical_config_valid",
+            "make_core",
+            "gp_config_valid",
+            "analog_valid"
+          ]
+        },
+        "board_fn_save_hook": {
+          "bytes": 1952,
+          "path": [
+            "board_fn_save_hook",
+            "gp_load_current",
+            "gp_storage_read",
+            "wire_valid",
+            "gp_wire_decode",
+            "gp_physical_config_valid",
+            "make_core",
+            "gp_config_valid",
+            "analog_valid"
+          ]
+        },
+        "board_fn_load_hook": {
+          "bytes": 1952,
+          "path": [
+            "board_fn_load_hook",
+            "gp_load_current",
+            "gp_storage_read",
+            "wire_valid",
+            "gp_wire_decode",
+            "gp_physical_config_valid",
+            "make_core",
+            "gp_config_valid",
+            "analog_valid"
+          ]
+        },
+        "board_usb_initialize": {
+          "bytes": 2000,
+          "path": [
+            "board_usb_initialize",
+            "gp_load_current",
+            "gp_storage_read",
+            "wire_valid",
+            "gp_wire_decode",
+            "gp_physical_config_valid",
+            "make_core",
+            "gp_config_valid",
+            "analog_valid"
+          ]
+        },
+        "in_complete": {
+          "bytes": 16,
+          "path": [
+            "in_complete",
+            "reset_physical"
+          ]
+        },
+        "out_complete": {
+          "bytes": 32,
+          "path": [
+            "out_complete",
+            "arm_out"
+          ]
+        },
+        "event": {
+          "bytes": 128,
+          "path": [
+            "event",
+            "board_native_usb_bus_event",
+            "discard_keyboard_session",
+            "begin_recovery",
+            "discard_ring",
+            "read_ring"
+          ]
+        },
+        "board_advanced_key_hook": {
+          "bytes": 16,
+          "path": [
+            "board_advanced_key_hook",
+            "stock_advanced_key_original"
+          ]
+        },
+        "board_adc_lookup": {
+          "bytes": 0,
+          "path": [
+            "board_adc_lookup"
+          ]
+        },
+        "board_adc_report_consumer": {
+          "bytes": 16,
+          "path": [
+            "board_adc_report_consumer"
+          ]
+        },
+        "board_profile_deferred": {
+          "bytes": 48,
+          "path": [
+            "board_profile_deferred",
+            "profile_cycle_protected"
+          ]
+        },
+        "board_profile_scan_release": {
+          "bytes": 64,
+          "path": [
+            "board_profile_scan_release",
+            "board_profile_note_release"
+          ]
+        },
+        "board_endgame_publish_now": {
+          "bytes": 112,
+          "path": [
+            "board_endgame_publish_now",
+            "board_native_usb_publish_begin",
+            "board_native_usb_poll_protocol",
+            "discard_keyboard_session",
+            "begin_recovery",
+            "discard_ring",
+            "read_ring"
+          ]
+        },
+        "board_endgame_link_reports": {
+          "bytes": 16,
+          "path": [
+            "board_endgame_link_reports"
+          ]
+        },
+        "board_keyboard_press_hook": {
+          "bytes": 16,
+          "path": [
+            "board_keyboard_press_hook",
+            "stock_keyboard_press_original"
+          ]
+        },
+        "board_keyboard_release_hook": {
+          "bytes": 16,
+          "path": [
+            "board_keyboard_release_hook",
+            "stock_keyboard_release_original"
+          ]
+        },
+        "board_keyboard_reset_hook": {
+          "bytes": 96,
+          "path": [
+            "board_keyboard_reset_hook",
+            "board_native_usb_keyboard_reset",
+            "discard_keyboard_session",
+            "begin_recovery",
+            "discard_ring",
+            "read_ring"
+          ]
+        },
+        "board_native_usb_consume": {
+          "bytes": 288,
+          "path": [
+            "board_native_usb_consume",
+            "submit",
+            "advance",
+            "capture_terminal",
+            "forget_uncertain_auxiliary",
+            "commit_head",
+            "read_ring"
+          ]
+        },
+        "board_native_usb_push": {
+          "bytes": 96,
+          "path": [
+            "board_native_usb_push",
+            "queue_depth",
+            "read_ring"
+          ]
+        },
+        "board_native_usb_push_nkro": {
+          "bytes": 112,
+          "path": [
+            "board_native_usb_push_nkro",
+            "board_native_usb_push",
+            "queue_depth",
+            "read_ring"
+          ]
+        },
+        "board_native_usb_publish_aux": {
+          "bytes": 112,
+          "path": [
+            "board_native_usb_publish_aux",
+            "board_native_usb_push",
+            "queue_depth",
+            "read_ring"
+          ]
+        },
+        "board_native_usb_completion_capture": {
+          "bytes": 144,
+          "path": [
+            "board_native_usb_completion_capture",
+            "capture_terminal",
+            "forget_uncertain_auxiliary",
+            "commit_head",
+            "read_ring"
+          ]
+        },
+        "board_power_on_startup": {
+          "bytes": 208,
+          "path": [
+            "board_power_on_startup",
+            "board_power_on_detect",
+            "power_on_sensor_probe",
+            "collect_sample"
+          ]
+        }
+      },
+      "method": "Sum of immediate linked custom frames along decoded fixed edges, including tail edges conservatively.",
+      "excludes": [
+        "native callers and callees",
+        "indirect callback edges",
+        "asynchronous or nested interrupt frames"
+      ],
+      "indirect_transfer_functions": [
+        "ae64_xusb_out",
+        "ae64_xusb_submit",
+        "board_dispatch_hook",
+        "board_schedule_hook",
+        "event",
+        "fn_storage_append",
+        "gp_usb_storage_append",
+        "main_rgb_append",
+        "payload_crc",
+        "process",
+        "program_record"
+      ],
+      "external_targets_by_function": {
+        "advance": [
+          "0x80033b92"
+        ],
+        "arm_out": [
+          "0x8003033e"
+        ],
+        "board_adc_lookup": [
+          "0x80026d8e",
+          "0x80026dde",
+          "0x80026e5c"
+        ],
+        "board_adc_observe_enter": [
+          "0x80024bde"
+        ],
+        "board_adc_observe_publish": [
+          "0x80024c1a"
+        ],
+        "board_adc_observe_traversal": [
+          "0x80027cca"
+        ],
+        "board_adc_report_consumer": [
+          "0x8002c740"
+        ],
+        "board_advanced_config_copy": [
+          "0x80024c7a"
+        ],
+        "board_device_info": [
+          "0x8002da42"
+        ],
+        "board_dispatch_hook": [
+          "0x8002e4d8",
+          "0x80033b92"
+        ],
+        "board_dual_usb_capture_completion": [
+          "0x8002fde0"
+        ],
+        "board_dual_usb_history_boot_press": [
+          "0x8002c6b6",
+          "0x80033962"
+        ],
+        "board_dual_usb_history_boot_release": [
+          "0x8002c6ca",
+          "0x80033962"
+        ],
+        "board_dual_usb_history_nkro_press": [
+          "0x8002c6f4",
+          "0x80033962"
+        ],
+        "board_dual_usb_history_nkro_release": [
+          "0x8002c70c",
+          "0x80033962"
+        ],
+        "board_dual_usb_publish_aux": [
+          "0x80033962"
+        ],
+        "board_dual_usb_push_boot": [
+          "0x80033962"
+        ],
+        "board_dual_usb_push_nkro": [
+          "0x80033962"
+        ],
+        "board_endgame_link_reports": [
+          "0x8002c68c"
+        ],
+        "board_endgame_publish_now": [
+          "0x800263f4"
+        ],
+        "board_fn_release_trampoline": [
+          "0x80026ab0"
+        ],
+        "board_fn_render_hook": [
+          "0x80033b92",
+          "0x8003556a"
+        ],
+        "board_key_dispatch_trampoline": [
+          "0x800267d8"
+        ],
+        "board_key_press_action": [
+          "0x80025778"
+        ],
+        "board_key_process_hook": [
+          "0x800265b2"
+        ],
+        "board_key_release_action": [
+          "0x8002587a"
+        ],
+        "board_key_release_trampoline": [
+          "0x800269e4"
+        ],
+        "board_keyboard_complete": [
+          "0x8002f9b8"
+        ],
+        "board_keyboard_write": [
+          "0x800302e4"
+        ],
+        "board_native_ep2_factory_prime": [
+          "0x80034e26"
+        ],
+        "board_native_socd_release": [
+          "0x8002587a"
+        ],
+        "board_native_usb_bus_event": [
+          "0x80033b92"
+        ],
+        "board_native_usb_completion_capture": [
+          "0x80033b92"
+        ],
+        "board_native_usb_consume": [
+          "0x80033b92"
+        ],
+        "board_native_usb_keyboard_reset": [
+          "0x80033b92"
+        ],
+        "board_native_usb_pause": [
+          "0x80033b92"
+        ],
+        "board_native_usb_poll_protocol": [
+          "0x80033b92"
+        ],
+        "board_native_usb_push_nkro": [
+          "0x8002654a"
+        ],
+        "board_power_on_detect": [
+          "0x80033b92"
+        ],
+        "board_power_on_startup": [
+          "0x80033b3a"
+        ],
+        "board_profile_deferred": [
+          "0x80024d70",
+          "0x80024da8",
+          "0x80024de0",
+          "0x80024e1a",
+          "0x8002c4c8"
+        ],
+        "board_rgb_save_shared": [
+          "0x8002c29c"
+        ],
+        "board_scan_evaluate": [
+          "0x80033b92"
+        ],
+        "board_scan_hook": [
+          "0x80026ece",
+          "0x80033b92"
+        ],
+        "board_schedule_hook": [
+          "0x80025994",
+          "0x800263f4",
+          "0x80033b92"
+        ],
+        "board_socd_hook": [
+          "0x80025eba"
+        ],
+        "board_usb_initialize": [
+          "0x80031494",
+          "0x800314ca",
+          "0x800315de"
+        ],
+        "compose_owned_report": [
+          "0x80025994"
+        ],
+        "endgame_binary32_divide": [
+          "0x80023f10"
+        ],
+        "endgame_binary32_multiply": [
+          "0x8002429c"
+        ],
+        "endgame_binary32_sqrt": [
+          "0x80035b1a"
+        ],
+        "endgame_i16_to_binary32": [
+          "0x800248e2"
+        ],
+        "endgame_one_minus": [
+          "0x800244d6"
+        ],
+        "endgame_travel_clamp": [
+          "0x80024998",
+          "0x800273d8"
+        ],
+        "endgame_u17_to_binary32": [
+          "0x80024998"
+        ],
+        "event": [
+          "0x80033b92"
+        ],
+        "in_complete": [
+          "0x80033b92"
+        ],
+        "native_socd_end": [
+          "0x8002587a"
+        ],
+        "out_complete": [
+          "0x80033b92"
+        ],
+        "profile_cycle_protected": [
+          "0x80033b92"
+        ],
+        "program_active_trailer": [
+          "0x80033a42"
+        ],
+        "scanner_math_positive_guard": [
+          "0x8002738e",
+          "0x800273c6"
+        ],
+        "socd_delegate": [
+          "0x80025eba"
+        ],
+        "socd_set_output": [
+          "0x80025778",
+          "0x8002587a"
+        ],
+        "stock_advanced_key_original": [
+          "0x80024c0e",
+          "0x80026b2c"
+        ],
+        "stock_dispatch_original": [
+          "0x80024c0e",
+          "0x8002e77a"
+        ],
+        "stock_ep0_original": [
+          "0x80024bde",
+          "0x80030756"
+        ],
+        "stock_fn_load_original": [
+          "0x80024bf4",
+          "0x8002be62"
+        ],
+        "stock_fn_save_original": [
+          "0x80024c0e",
+          "0x8002bf9e"
+        ],
+        "stock_keyboard_press_original": [
+          "0x800256f2"
+        ],
+        "stock_keyboard_release_original": [
+          "0x80024c0e",
+          "0x8002584e"
+        ],
+        "stock_keyboard_reset_original": [
+          "0x80024c0e",
+          "0x8002593c"
+        ],
+        "submit": [
+          "0x8002fe74",
+          "0x80033b92"
+        ],
+        "usb_start": [
+          "0x800302e4"
+        ],
+        "usb_switch_request": [
+          "0x80033b92"
+        ]
+      },
+      "callback_expanded": {
+        "largest_bytes": 2000,
+        "largest_path": [
+          "fn_install",
+          "board_fn_save_hook",
+          "gp_load_current",
+          "gp_storage_read",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ],
+        "entry_paths": {
+          "board_scan_hook": {
+            "bytes": 1984,
+            "path": [
+              "board_scan_hook",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ]
+          },
+          "board_schedule_hook": {
+            "bytes": 176,
+            "path": [
+              "board_schedule_hook",
+              "board_native_usb_publish_begin",
+              "board_native_usb_poll_protocol",
+              "discard_keyboard_session",
+              "begin_recovery",
+              "discard_ring",
+              "read_ring"
+            ]
+          },
+          "board_dispatch_hook": {
+            "bytes": 1776,
+            "path": [
+              "board_dispatch_hook",
+              "usb_switch_request",
+              "save_active_trailers",
+              "gp_storage_append",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ]
+          },
+          "board_fn_save_hook": {
+            "bytes": 1952,
+            "path": [
+              "board_fn_save_hook",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ]
+          },
+          "board_fn_load_hook": {
+            "bytes": 1952,
+            "path": [
+              "board_fn_load_hook",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ]
+          },
+          "board_usb_initialize": {
+            "bytes": 2000,
+            "path": [
+              "board_usb_initialize",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ]
+          },
+          "in_complete": {
+            "bytes": 16,
+            "path": [
+              "in_complete",
+              "reset_physical"
+            ]
+          },
+          "out_complete": {
+            "bytes": 32,
+            "path": [
+              "out_complete",
+              "arm_out"
+            ]
+          },
+          "event": {
+            "bytes": 128,
+            "path": [
+              "event",
+              "board_native_usb_bus_event",
+              "discard_keyboard_session",
+              "begin_recovery",
+              "discard_ring",
+              "read_ring"
+            ]
+          },
+          "board_advanced_key_hook": {
+            "bytes": 16,
+            "path": [
+              "board_advanced_key_hook",
+              "stock_advanced_key_original"
+            ]
+          },
+          "board_adc_lookup": {
+            "bytes": 0,
+            "path": [
+              "board_adc_lookup"
+            ]
+          },
+          "board_adc_report_consumer": {
+            "bytes": 16,
+            "path": [
+              "board_adc_report_consumer"
+            ]
+          },
+          "board_profile_deferred": {
+            "bytes": 48,
+            "path": [
+              "board_profile_deferred",
+              "profile_cycle_protected"
+            ]
+          },
+          "board_profile_scan_release": {
+            "bytes": 64,
+            "path": [
+              "board_profile_scan_release",
+              "board_profile_note_release"
+            ]
+          },
+          "board_endgame_publish_now": {
+            "bytes": 112,
+            "path": [
+              "board_endgame_publish_now",
+              "board_native_usb_publish_begin",
+              "board_native_usb_poll_protocol",
+              "discard_keyboard_session",
+              "begin_recovery",
+              "discard_ring",
+              "read_ring"
+            ]
+          },
+          "board_endgame_link_reports": {
+            "bytes": 16,
+            "path": [
+              "board_endgame_link_reports"
+            ]
+          },
+          "board_keyboard_press_hook": {
+            "bytes": 16,
+            "path": [
+              "board_keyboard_press_hook",
+              "stock_keyboard_press_original"
+            ]
+          },
+          "board_keyboard_release_hook": {
+            "bytes": 16,
+            "path": [
+              "board_keyboard_release_hook",
+              "stock_keyboard_release_original"
+            ]
+          },
+          "board_keyboard_reset_hook": {
+            "bytes": 96,
+            "path": [
+              "board_keyboard_reset_hook",
+              "board_native_usb_keyboard_reset",
+              "discard_keyboard_session",
+              "begin_recovery",
+              "discard_ring",
+              "read_ring"
+            ]
+          },
+          "board_native_usb_consume": {
+            "bytes": 288,
+            "path": [
+              "board_native_usb_consume",
+              "submit",
+              "advance",
+              "capture_terminal",
+              "forget_uncertain_auxiliary",
+              "commit_head",
+              "read_ring"
+            ]
+          },
+          "board_native_usb_push": {
+            "bytes": 96,
+            "path": [
+              "board_native_usb_push",
+              "queue_depth",
+              "read_ring"
+            ]
+          },
+          "board_native_usb_push_nkro": {
+            "bytes": 112,
+            "path": [
+              "board_native_usb_push_nkro",
+              "board_native_usb_push",
+              "queue_depth",
+              "read_ring"
+            ]
+          },
+          "board_native_usb_publish_aux": {
+            "bytes": 112,
+            "path": [
+              "board_native_usb_publish_aux",
+              "board_native_usb_push",
+              "queue_depth",
+              "read_ring"
+            ]
+          },
+          "board_native_usb_completion_capture": {
+            "bytes": 144,
+            "path": [
+              "board_native_usb_completion_capture",
+              "capture_terminal",
+              "forget_uncertain_auxiliary",
+              "commit_head",
+              "read_ring"
+            ]
+          },
+          "board_power_on_startup": {
+            "bytes": 208,
+            "path": [
+              "board_power_on_startup",
+              "board_power_on_detect",
+              "power_on_sensor_probe",
+              "collect_sample"
+            ]
+          }
+        },
+        "method": "Same frame sum plus source-bound production callbacks matched against their linked call sites.",
+        "resolved_sites": [
+          {
+            "caller": "ae64_xusb_submit",
+            "offset": "0x5e",
+            "address": "0x800438e6",
+            "register": "a4",
+            "kind": "call",
+            "target": "usb_start"
+          },
+          {
+            "caller": "fn_storage_append",
+            "offset": "0xe6",
+            "address": "0x8004669e",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "fn_storage_append",
+            "offset": "0x116",
+            "address": "0x800466ce",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "gp_usb_storage_append",
+            "offset": "0x7a",
+            "address": "0x80046f54",
+            "register": "s3",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "main_rgb_append",
+            "offset": "0xf2",
+            "address": "0x800469d0",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "main_rgb_append",
+            "offset": "0x134",
+            "address": "0x80046a12",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "payload_crc",
+            "offset": "0x48",
+            "address": "0x800410a8",
+            "register": "a4",
+            "kind": "call",
+            "target": "rgb_storage_read_range"
+          },
+          {
+            "caller": "process",
+            "offset": "0x8e",
+            "address": "0x80040ebe",
+            "register": "a4",
+            "kind": "call",
+            "target": "fn_read_metadata"
+          },
+          {
+            "caller": "process",
+            "offset": "0x1ba",
+            "address": "0x80040fea",
+            "register": "a4",
+            "kind": "call",
+            "target": "fn_read_metadata"
+          },
+          {
+            "caller": "process",
+            "offset": "0x226",
+            "address": "0x80041056",
+            "register": "a4",
+            "kind": "call",
+            "target": "rgb_storage_read_range"
+          },
+          {
+            "caller": "program_record",
+            "offset": "0x94",
+            "address": "0x80046d52",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          },
+          {
+            "caller": "program_record",
+            "offset": "0xc6",
+            "address": "0x80046d84",
+            "register": "s2",
+            "kind": "call",
+            "target": "program_active_trailer"
+          }
+        ],
+        "unresolved_sites": [
+          {
+            "caller": "ae64_xusb_out",
+            "offset": "0x6a",
+            "address": "0x8004397c",
+            "register": "a3",
+            "kind": "call"
+          },
+          {
+            "caller": "ae64_xusb_out",
+            "offset": "0x7e",
+            "address": "0x80043990",
+            "register": "a3",
+            "kind": "call"
+          },
+          {
+            "caller": "board_dispatch_hook",
+            "offset": "0x8ea",
+            "address": "0x8003f99c",
+            "register": "a0",
+            "kind": "jump"
+          },
+          {
+            "caller": "board_schedule_hook",
+            "offset": "0x220",
+            "address": "0x8003e9d6",
+            "register": "a0",
+            "kind": "jump"
+          },
+          {
+            "caller": "event",
+            "offset": "0x7c",
+            "address": "0x80045144",
+            "register": "a0",
+            "kind": "jump"
+          },
+          {
+            "caller": "event",
+            "offset": "0x1b2",
+            "address": "0x8004527a",
+            "register": "a5",
+            "kind": "jump"
+          }
+        ],
+        "unmatched_expected_sites": [],
+        "excludes": [
+          "unresolved transfers",
+          "native frame depths",
+          "asynchronous or nested interrupt frames"
+        ]
+      },
+      "native_partial": {
+        "stock_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+        "method": "Fixed decrements of sp in pinned stock prologues and their register-save stubs.",
+        "mixed_entry_paths": [
+          {
+            "custom_entry": "board_scan_hook",
+            "custom_chain_bytes": 1984,
+            "fixed_native_caller_bytes": 32,
+            "sum_bytes": 2016,
+            "custom_path": [
+              "board_scan_hook",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ],
+            "native_call_sites": [
+              "0x8002e8ac",
+              "0x80027e08"
+            ]
+          },
+          {
+            "custom_entry": "board_schedule_hook",
+            "custom_chain_bytes": 176,
+            "fixed_native_caller_bytes": 32,
+            "sum_bytes": 208,
+            "custom_path": [
+              "board_schedule_hook",
+              "board_native_usb_publish_begin",
+              "board_native_usb_poll_protocol",
+              "discard_keyboard_session",
+              "begin_recovery",
+              "discard_ring",
+              "read_ring"
+            ],
+            "native_call_sites": [
+              "0x8002e8ac",
+              "0x80027e60"
+            ]
+          },
+          {
+            "custom_entry": "board_dispatch_hook",
+            "custom_chain_bytes": 1776,
+            "fixed_native_caller_bytes": 48,
+            "sum_bytes": 1824,
+            "custom_path": [
+              "board_dispatch_hook",
+              "usb_switch_request",
+              "save_active_trailers",
+              "gp_storage_append",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ],
+            "native_call_sites": [
+              "0x8002e8b0",
+              "0x8002caca",
+              "0x8002e81a"
+            ]
+          },
+          {
+            "custom_entry": "board_usb_initialize",
+            "custom_chain_bytes": 2000,
+            "fixed_native_caller_bytes": 32,
+            "sum_bytes": 2032,
+            "custom_path": [
+              "board_usb_initialize",
+              "gp_load_current",
+              "gp_storage_read",
+              "wire_valid",
+              "gp_wire_decode",
+              "gp_physical_config_valid",
+              "make_core",
+              "gp_config_valid",
+              "analog_valid"
+            ],
+            "native_call_sites": [
+              "0x8002fae4",
+              "0x8002fa70"
+            ]
+          },
+          {
+            "custom_entry": "board_power_on_startup",
+            "custom_chain_bytes": 208,
+            "fixed_native_caller_bytes": 16,
+            "sum_bytes": 224,
+            "custom_path": [
+              "board_power_on_startup",
+              "board_power_on_detect",
+              "power_on_sensor_probe",
+              "collect_sample"
+            ],
+            "native_call_sites": [
+              "0x8002e962"
+            ]
+          }
+        ],
+        "endgame_mixed_entry_paths": [
+          {
+            "custom_entry": "board_endgame_publish_now",
+            "custom_chain_bytes": 112,
+            "fixed_native_caller_bytes": 128,
+            "sum_bytes": 240,
+            "native_call_site": "0x800267c0"
+          },
+          {
+            "custom_entry": "board_endgame_link_reports",
+            "custom_chain_bytes": 16,
+            "fixed_native_caller_bytes": 16,
+            "sum_bytes": 32,
+            "native_call_site": "0x8002c932"
+          },
+          {
+            "custom_entry": "board_native_usb_consume",
+            "custom_chain_bytes": 288,
+            "fixed_native_caller_bytes": 16,
+            "sum_bytes": 304,
+            "native_call_site": "0x8002cac6"
+          },
+          {
+            "custom_entry": "board_native_usb_push",
+            "custom_chain_bytes": 96,
+            "fixed_native_caller_bytes": 32,
+            "sum_bytes": 128,
+            "native_call_site": "0x800264e0"
+          },
+          {
+            "custom_entry": "board_native_usb_publish_aux",
+            "custom_chain_bytes": 112,
+            "fixed_native_caller_bytes": 32,
+            "sum_bytes": 144,
+            "native_call_site": "0x8002656a"
+          },
+          {
+            "custom_entry": "board_native_usb_completion_capture",
+            "custom_chain_bytes": 144,
+            "fixed_native_caller_bytes": 48,
+            "sum_bytes": 192,
+            "native_call_site": "0x8003048e"
+          }
+        ],
+        "observations": [
+          {
+            "function": "native task running scan and vendor dispatch",
+            "entry": "0x8002e890",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002e890",
+              "0x80024c0e",
+              "0x8002e8ac",
+              "0x8002e8b0"
+            ]
+          },
+          {
+            "function": "native task body around scan, key processing and scheduler hooks",
+            "entry": "0x80027dec",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x80027dec",
+              "0x80024c0e",
+              "0x80027e08",
+              "0x80027e20",
+              "0x80027e60"
+            ]
+          },
+          {
+            "function": "native task vendor service",
+            "entry": "0x8002cabe",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002cabe",
+              "0x80024c0e",
+              "0x8002caca"
+            ]
+          },
+          {
+            "function": "native polled vendor handler",
+            "entry": "0x8002e804",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002e804",
+              "0x80024c0e",
+              "0x8002e81a"
+            ]
+          },
+          {
+            "function": "native USB hardware enable",
+            "entry": "0x8002fa90",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002fa90",
+              "0x80024c0e",
+              "0x8002fae4"
+            ]
+          },
+          {
+            "function": "native USB application registration",
+            "entry": "0x8002f9c0",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002f9c0",
+              "0x80024c0e",
+              "0x8002fa70"
+            ]
+          },
+          {
+            "function": "native USB interrupt before keyboard completion capture",
+            "entry": "0x8003039c",
+            "fixed_bytes": 48,
+            "evidence_addresses": [
+              "0x8003039c",
+              "0x80024be6",
+              "0x80024c08",
+              "0x8003048e"
+            ]
+          },
+          {
+            "function": "native report composer",
+            "entry": "0x80025994",
+            "fixed_bytes": 48,
+            "evidence_addresses": [
+              "0x80025994",
+              "0x80024be6",
+              "0x80024c08"
+            ]
+          },
+          {
+            "function": "native link-report history service",
+            "entry": "0x8002c68c",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002c68c",
+              "0x80024c0e",
+              "0x8002c932"
+            ]
+          },
+          {
+            "function": "stock_scan",
+            "entry": "0x80026ece",
+            "fixed_bytes": 128,
+            "evidence_addresses": [
+              "0x80026ece",
+              "0x80024bde",
+              "0x80024c08",
+              "0x80026ed2"
+            ]
+          },
+          {
+            "function": "stock_key_process",
+            "entry": "0x800265b2",
+            "fixed_bytes": 128,
+            "evidence_addresses": [
+              "0x800265b2",
+              "0x80024bde",
+              "0x80024c08",
+              "0x800265c2"
+            ]
+          },
+          {
+            "function": "stock_schedule on its non-leaf branch",
+            "entry": "0x800263f4",
+            "fixed_bytes": 32,
+            "evidence_addresses": [
+              "0x80026404",
+              "0x80024bf4",
+              "0x80024c08"
+            ]
+          },
+          {
+            "function": "stock_usb_initialize",
+            "entry": "0x800315de",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x800315de",
+              "0x80024c0e"
+            ]
+          },
+          {
+            "function": "stock_usb_event",
+            "entry": "0x8002f888",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8002f888",
+              "0x80024c0e"
+            ]
+          },
+          {
+            "function": "stock_usb_ep0 factory continuation, including the original caller save",
+            "entry": "0x80030752",
+            "fixed_bytes": 96,
+            "evidence_addresses": [
+              "0x80030752",
+              "0x80024bde",
+              "0x80024c08",
+              "0x8003075e"
+            ]
+          },
+          {
+            "function": "stock_usb_write on its non-leaf branch",
+            "entry": "0x800302e4",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x80030324",
+              "0x80024c0e"
+            ]
+          },
+          {
+            "function": "stock_usb_read on its non-leaf branch",
+            "entry": "0x8003033e",
+            "fixed_bytes": 16,
+            "evidence_addresses": [
+              "0x8003037e",
+              "0x80024c0e"
+            ]
+          },
+          {
+            "function": "stock_flash_program_absolute",
+            "entry": "0x80033a42",
+            "fixed_bytes": 32,
+            "evidence_addresses": [
+              "0x80033a42",
+              "0x80024c0e",
+              "0x80033a46",
+              "0x80033a4e"
+            ]
+          }
+        ],
+        "excludes": [
+          "runtime t1 stack subtraction in shared large-save stub",
+          "other native caller and callee frames, ROM, and asynchronous or nested interrupt frames"
+        ]
+      },
+      "adc_interrupt_partial": {
+        "input_thread_requested_stack_bytes": 4096,
+        "wrapper_and_filter_fixed_bytes": 176,
+        "exceptional_lookup_fixed_native_bytes": 224,
+        "exceptional_advanced_known_bytes": 256,
+        "exceptional_report_consumer_known_bytes": 256,
+        "report_consumer_custom_frame_bytes": 16,
+        "endgame_async_producer_partial": {
+          "interrupt_and_advanced_caller_bytes": 240,
+          "linked_custom_chain_bytes": 112,
+          "largest_separate_native_callee_entry_bytes": 48,
+          "sum_known_bytes": 400,
+          "stock_boundaries": [
+            "0x80026b28",
+            "0x80026b7e",
+            "0x80025994",
+            "0x80026404"
+          ]
+        },
+        "endgame_managed_consumer_partial": {
+          "interrupt_and_exceptional_caller_bytes": 224,
+          "linked_custom_chain_bytes": 288,
+          "sum_known_bytes": 512,
+          "stock_boundary": "0x80026e58"
+        },
+        "observation_hook_frames_bytes": {
+          "board_adc_observe_enter": 0,
+          "board_adc_observe_publish": 0,
+          "board_adc_observe_traversal": 0
+        },
+        "excludes": [
+          "native descendants beyond identified prologues",
+          "concurrent and nested interrupts",
+          "runtime stack selection and measured high-water marks"
+        ]
+      }
+    },
+    "budgets": {
+      "minimum_static_headroom_bytes": 256,
+      "direct_frame_bytes": 1024,
+      "linked_known_custom_chain_bytes": 2048,
+      "callback_chain_bytes": 2432,
+      "absolute_container_bytes": 262144,
+      "candidate_container_bytes": 262144
+    }
+  },
+  "original_linked_elf_sha256": "6aa8b5d31c26e678accc7195f27d00c386f93f9f8c0e5cd3987eb674c9e8b78a"
+}

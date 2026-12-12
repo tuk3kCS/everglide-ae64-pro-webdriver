@@ -39,6 +39,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock", "baseline", "candidate", "elf"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
     stock, baseline, image, elf = [getattr(args, k).read_bytes() for k in ("stock", "baseline", "candidate", "elf")]
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
@@ -52,7 +53,10 @@ def main():
     controls={"travel-math":0x62f6,"input-concurrency":0x57c0,"native-usb":0xf48e,"safe-mode":0xd962}
     endgame=tuple(label for label,at in controls.items() if
                   image[HEADER+at:HEADER+at+4]!=stock[HEADER+at:HEADER+at+4])
-    checked = check_image(stock, baseline, image, elf, manifest(image, features=features, endgame=endgame))
+    build = json.loads(args.manifest.read_bytes()) if args.manifest else {}
+    context = {field: build[field] for field in ("ep2_diagnostic","version","power_on_safe_mode") if field in build}
+    settings = {**manifest(image, features=features, endgame=endgame), **context}
+    checked = check_image(stock, baseline, image, elf, settings)
     assert checked["within_baseline_footprint"] == (checked["logical_program_range"][1] <= BASELINE_END)
     assert not checked["flash_approved"] and checked["erase_sectors"] is None
 
@@ -149,6 +153,9 @@ def main():
                           recalc(flip(image, HEADER + 0x5e58)), elf, None))
             cases.append(("changed dual USB history continuation", "Invalid JAL", stock,
                           recalc(flip(image, HEADER + 0xb6b2)), elf, None))
+    if build.get("ep2_diagnostic", {}).get("publisher") == "factory":
+        cases.append(("changed factory PRIME hook", "Invalid JAL", stock,
+                      recalc(flip(image, HEADER + 0xefb2)), elf, None))
     try:
         check_image(stock, flip(baseline, 17), image, elf, manifest(image, features=features, endgame=endgame))
     except ValueError as exc:
@@ -157,8 +164,9 @@ def main():
         raise AssertionError("Accepted a changed v0.12 recovery baseline")
     for label, error, factory, candidate, linked, supplied in cases:
         try:
-            check_image(factory, baseline, candidate, linked, supplied or
-                        manifest(candidate, checked["native_scanner"], checked["native_rgb_encoder"], features, endgame))
+            candidate_manifest = supplied or manifest(candidate, checked["native_scanner"],
+                                                       checked["native_rgb_encoder"], features, endgame)
+            check_image(factory, baseline, candidate, linked, {**candidate_manifest, **context})
         except ValueError as exc:
             assert error in str(exc), f"{label}: {exc}"
         else:

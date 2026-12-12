@@ -50,6 +50,9 @@ static uint8_t process(struct fn_rgb_context *c,struct config_workspace *w,uint8
         }
         return GP_VENDOR_OK;
     }
+#ifdef AE64_EP2_DIAGNOSTIC
+    (void)w; (void)now;
+#else
     if(cmd==0x34) {
         if(n!=8)return GP_VENDOR_FORMAT;
         if(w->owner!=CONFIG_NONE&&(w->owner!=CONFIG_RGB||!same(p,c->token,8)))return GP_VENDOR_CONFLICT;
@@ -93,6 +96,7 @@ static uint8_t process(struct fn_rgb_context *c,struct config_workspace *w,uint8
         if(!get_metadata(c,c->profile,c->layer,&m))return GP_VENDOR_STORAGE;
         put32(out,m.revision);*length=4;return GP_VENDOR_OK;
     }
+#endif
     return GP_VENDOR_UNSUPPORTED;
 }
 bool fn_rgb_handle(struct fn_rgb_context *c,struct config_workspace *w,const uint8_t request[64],uint8_t reply[64],uint32_t now) {

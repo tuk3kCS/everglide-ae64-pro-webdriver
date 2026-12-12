@@ -973,6 +973,7 @@ function bindPage() {
     document.querySelector("#readRuntimeDiagnostics")?.addEventListener("click", readRuntimeDiagnostics);
     document.querySelector("#readAdcPipeline")?.addEventListener("click", readAdcPipeline);
     document.querySelector("#exportSafeModeCapture")?.addEventListener("click", exportSafeModeCapture);
+    document.querySelector("#exportEp2Trace")?.addEventListener("click", exportEp2Trace);
     document.querySelector("#readEndgameDiagnostic")?.addEventListener("click", readEndgameDiagnostic);
     document.querySelector("#readLayoutStyle")?.addEventListener("click", readLayoutStyle);
     document.querySelector("#exportLog")?.addEventListener("click", exportLog);

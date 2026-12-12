@@ -82,6 +82,15 @@ def elf_layout(data):
             st = shdrs[link]
             names_local = block(data, st[4], st[5])
             for sn, value, length, info, _, section in struct.iter_unpack("<IIIBBH", block(data, off, size)):
+                label = name(names_local, sn) if sn else ""
+                if label in ("ep2_trace", "config_upload"):
+                    require(info & 15 == 1 and length == (408 if label == "ep2_trace" else 412) and
+                            0 < section < shnum and name(names, shdrs[section][0]) == ".bss" and
+                            inside(value, length, *SRAM), "Invalid USB diagnostic or upload workspace")
+                    symbols[label] = value
+                if label in ("stock_ep2_dtd_builder","stock_usb_prime"):
+                    require(section == 0xfff1 and length == 0, "Invalid absolute publisher symbol")
+                    symbols[label] = value
                 if sn and info & 15 == 1 and name(names_local, sn) == "adc_sensor_to_slot":
                     require(length == 64 and 0 < section < shnum
                             and name(names, shdrs[section][0]) == ".rodata",
@@ -148,6 +157,23 @@ def check_image(factory, baseline, candidate, elf, manifest):
         require("adc-report-guard" in features and "board_adc_report_consumer" in symbols
                 and "board_power_on_safe_usb_selected" in symbols,
                 "Missing dual USB native consumer or boot selector")
+    ep2 = manifest.get("ep2_diagnostic")
+    diagnostic_rules = []
+    require(("ep2_trace" in symbols) == (ep2 is not None), "EP2 diagnostic manifest is missing or unexpected")
+    if ep2 is not None:
+        require(isinstance(ep2, dict) and ep2.get("publisher") in ("custom","factory") and
+                set(endgame) == {"travel-math","input-concurrency","native-usb","safe-mode"} and
+                manifest.get("power_on_safe_mode",{}).get("fixed_pair_only") and
+                manifest.get("version") == ("0.17.3.57" if ep2["publisher"] == "factory" else "0.17.3.56") and
+                "config_upload" not in symbols and "ep2_trace" in symbols and
+                sections[".bss"][0]+sections[".bss"][2]<=SRAM[1]-256 and ep2.get("snapshot_bytes")==408,
+                "Unexpected EP2 diagnostic image or RAM ownership")
+        if ep2["publisher"] == "factory":
+            require(symbols.get("stock_ep2_dtd_builder")==0x8002FE74 and
+                    symbols.get("stock_usb_prime")==0x80034E26 and
+                    "board_native_ep2_factory_prime" in symbols, "Unexpected factory publisher ABI")
+            diagnostic_rules.append({"offset":"0xefb2","stock":"ef405067",
+                                     "jal":"board_native_ep2_factory_prime","rd":1})
     if "adc-lookup" in features:
         selectors = struct.unpack_from("<126H", original, 0x1A638)
         native_selectors = [bank << 12 | mux << 8 | channel
@@ -159,7 +185,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
         require("adc_sensor_to_slot" in symbols
                 and block(contents, symbols["adc_sensor_to_slot"] - address, len(table)) == table,
                 "Linked ADC inverse table differs from factory selectors")
-    for rule in policy["patches"] + endgame_rules:
+    for rule in policy["patches"] + endgame_rules + diagnostic_rules:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
         require(block(original, off, len(raw)) == raw, "Factory patch signature mismatch")

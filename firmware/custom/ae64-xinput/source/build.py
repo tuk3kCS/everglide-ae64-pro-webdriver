@@ -141,12 +141,23 @@ def main():
                    help='Recognize only the physically measured Esc + Space chord')
     p.add_argument('--safe-mode-reference-revision',type=int,default=0,
                    help='DeviceInfo patch number for revised fixed-pair reference bands')
+    p.add_argument('--ep2-diagnostic',choices=('custom','factory'),
+                   help='Capture one EP2 failure with the selected descriptor publisher')
+    p.add_argument('--native-endgame-rollback',action='store_true',
+                   help='Retain Endgame input improvements with the native USB transport')
     a=p.parse_args();root=Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     features=tuple(name for name in DEVELOPMENT_FEATURES if name in a.features)
     endgame=tuple(name for name in ENDGAME_FEATURES if name in a.endgame_features or
                   name=='input-concurrency' and 'native-usb' in a.endgame_features)
     dual_usb='native-usb' in endgame and 'safe-mode' in endgame
     v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
+    math_control='travel-math' not in endgame
+    if a.ep2_diagnostic and (tuple(f for f in endgame if f!='travel-math')!=('input-concurrency','native-usb','safe-mode') or
+                            not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision!=3):
+        p.error('EP2 diagnosis requires native USB, input concurrency and fixed-pair revision 3')
+    if a.native_endgame_rollback and (tuple(f for f in endgame if f!='travel-math')!=('input-concurrency','safe-mode') or
+                                      not a.safe_mode_fixed_pair_only or a.safe_mode_reference_revision!=3):
+        p.error('Endgame rollback requires input concurrency and fixed-pair revision 3')
     if dual_usb and (not a.safe_mode_fixed_pair_only or 'adc-report-guard' not in features):
         p.error('Managed USB recovery requires the measured fixed chord and the guarded native report consumer')
     if a.safe_mode_references and 'safe-mode' not in endgame:
@@ -164,12 +175,14 @@ def main():
             if variant!=17 or version_patch not in (0,1):
                 p.error('v0.16.1 requires the complete v0.16 input pipeline and fixed-pair revision 1')
             version_minor,version_patch,variant=16,1,0
-        elif variant in ((23,24) if dual_usb else (18,)):
+        elif variant in ((23,24) if dual_usb else (19,20) if a.native_endgame_rollback else (18,)):
             variant|=0x20
         else:
             p.error('Fixed pair mode requires measured references and the native qualification or managed recovery features')
         if not a.safe_mode_references:
             p.error('Fixed pair mode requires the measured Esc + Space references')
+    if a.ep2_diagnostic=='factory':
+        variant=59 if math_control else 57
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -206,6 +219,10 @@ def main():
         obj=out/(source.stem+'.o')
         optimization='-'+a.evaluator_opt if source.name=='ae64_gamepad_physical.c' else '-Os'
         command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
+        if a.ep2_diagnostic:
+            command.append('-DAE64_EP2_DIAGNOSTIC')
+        if a.ep2_diagnostic=='factory' and source.name=='native_usb_transport.c':
+            command.extend(('-DAE64_EP2_FACTORY_BUILDER','-DAE64_DUAL_USB'))
         if source.name in ('adc_lookup.S','power_on_safe_mode.c'):
             command.extend(('-I',str(out)))
         if source.name=='power_on_safe_mode.c' and a.safe_mode_fixed_pair_only:
@@ -301,6 +318,8 @@ def main():
         else:
             after=bytes.fromhex(rule['literal'])
         patch(offset,before,after,rule.get('jal',rule.get('reason',rule['feature'])))
+    if a.ep2_diagnostic=='factory':
+        hook(0xefb2,'ef405067','board_native_ep2_factory_prime')
     if relocated:
         policy=json.loads((root/'flash-safety-policy.json').read_text(encoding='utf-8'))
         rules=[r for r in policy['patches'] if r.get('feature')=='adc-filter']
@@ -360,7 +379,7 @@ def main():
     reserved_used=symbols['__state_end']['address']-PATCH_RAM[0]
     frames=direct_stack_frames(e,sections,symbols)
     from audit_stack import linked_stack
-    stack=linked_stack(e,sections,symbols,frames,stock=stock)
+    stack=linked_stack(e,sections,symbols,frames,stock=stock,ep2_diagnostic=bool(a.ep2_diagnostic))
     callback_stack=stack['callback_expanded']
     if callback_stack['unmatched_expected_sites']:
         raise ValueError('Linked callback layout changed: '+str(callback_stack['unmatched_expected_sites']))
@@ -391,6 +410,12 @@ def main():
             name+='-math-control'
     if v016_safe:
         name='v0.16.1-safe-mode';release=name;feature_suffix=''
+    if a.ep2_diagnostic:
+        name=f'v0.17.3-ep2-{a.ep2_diagnostic}';release=name;feature_suffix=''
+    if a.native_endgame_rollback:
+        name='v0.17.3-native-usb-rollback';release=name;feature_suffix=''
+    if math_control and (a.ep2_diagnostic or a.native_endgame_rollback):
+        name+='-math-control';release=name
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
@@ -398,6 +423,9 @@ def main():
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
+    if a.ep2_diagnostic:
+        result['ep2_diagnostic']={'publisher':a.ep2_diagnostic,'snapshot_bytes':symbols['ep2_trace']['bytes'],
+                                  'replaced_config_workspace_bytes':412,'qualification':'offline only'}
     if 'safe-mode' in endgame:
         result['power_on_safe_mode']={'reference_count':reference_count,
             'reference_input_sha256':sha(a.safe_mode_references.read_bytes()) if a.safe_mode_references else None}
@@ -413,7 +441,8 @@ def main():
         'section_bytes':{name:sum(s['bytes'] for s in sections if s['name']==name) for name in ('.text','.rodata','.data','.bss')},
         'reservation_used_bytes':reserved_used,'reservation_remaining_bytes':4096-reserved_used,
         'structure_bytes':{label:symbols[symbol]['bytes'] for label,symbol in
-                           [('board_state','state'),('fn_storage','fn_colors'),('fn_rgb_context','fn_protocol'),('config_workspace','config_upload')]},
+                           [('board_state','state'),('fn_storage','fn_colors'),('fn_rgb_context','fn_protocol'),
+                            ('config_workspace','config_upload'),('ep2_trace','ep2_trace')] if symbol in symbols},
         'direct_stack_frame_bytes':frames,
         'linked_known_custom_stack':stack,
         'budgets':{'minimum_static_headroom_bytes':MIN_STATIC_HEADROOM,'direct_frame_bytes':MAX_DIRECT_FRAME,

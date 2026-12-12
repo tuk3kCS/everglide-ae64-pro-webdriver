@@ -13,10 +13,6 @@ const fakeTransport = { connected: true, device: {}, close: async () => {} };
 const context = {
   window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
-  PROFILE_CYCLE_FIRMWARE: new Set(["0.16.0.0", "0.17.0.0"]),
-  POWER_ON_MANAGED_USB_FIRMWARE: "0.17.2.56",
-  POWER_ON_FIXED_PAIR_FIRMWARE: new Set(["0.17.0.50", "0.17.1.50", "0.17.2.56"]),
-  powerOnSafeModeAvailable(info = context.state.hardware.info) { return ["0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56"].includes(info?.customFirmware); },
   state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" }, logs: [] } },
   esc: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"),
   dirtyCount: () => 0, connected: () => true, render() {}, renderStatus() {}, stopPolling() {}, stopProfilePolling() {},
@@ -35,7 +31,7 @@ const context = {
   },
 };
 context.window = context;vm.createContext(context);
-for (const file of ["js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/flash-inventory.js", "js/app/diagnostics.js", "js/app/runtime-diagnostics.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
+for (const file of ["js/app/firmware-capabilities.js", "js/app/gamepad-usb.js", "js/app/gamepad-page.js", "js/app/firmware-page.js", "js/app/scan-rate.js", "js/app/flash-inventory.js", "js/app/diagnostics.js", "js/app/runtime-diagnostics.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
 async function main() {
   await vm.runInContext("loadFirmwareCatalog()", context);
   assert.equal(starts.length, 0);assert.equal(fetches[0], "https://example.test/keyboard-driver/firmware/catalog.json");
@@ -320,6 +316,14 @@ async function main() {
   diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
   assert.match(diagnosticsMarkup, /Safe USB Mode — Native transport active/);
   assert.doesNotMatch(diagnosticsMarkup, /id="readEndgameDiagnostic"/);
+  context.state.hardware.info.customFirmware = "0.17.3.56";
+  context.state.hardware.powerOnSafeMode = { safe: false, reason: "normal" };
+  diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
+  assert.match(diagnosticsMarkup, /id="exportEp2Trace" type="button" >/);
+  context.state.hardware.powerOnSafeMode = { safe: true, reason: "indeterminate" };
+  diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
+  assert.match(diagnosticsMarkup, /Native USB fallback — Power-on detection indeterminate/);
+  assert.match(diagnosticsMarkup, /id="exportEp2Trace" type="button" disabled/);
   const usbRequestCount = fetches.length;
   await assert.rejects(vm.runInContext("changeGamepadUsbDevice(true)", context), /Safe Mode hides Xbox/);
   assert.equal(fetches.length, usbRequestCount);

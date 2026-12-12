@@ -765,6 +765,116 @@ static void initial_keyboard_reconciliation_recomposes(void) {
     CHECK(!board_native_usb_keyboard_sync_pending());
 }
 
+static void ep2_irq(void) {
+    usb[USB_COMPLETE/4]|=EP(1);
+    CHECK((board_native_usb_completion_capture(CTX)&EP(1))==0);
+    CHECK(!(usb[USB_COMPLETE/4]&EP(1)));
+}
+
+#ifdef AE64_EP2_DIAGNOSTIC
+static unsigned ep2_trace_header(unsigned stages) {
+    uint8_t data[NATIVE_EP2_TRACE_PAGE_BYTES]={0};
+    board_native_ep2_trace_page(0,data);
+    CHECK(data[0]==1 && data[1]==0 && data[2]==2 && data[3]==stages);
+    return data[4] | (unsigned)data[5]<<8;
+}
+
+static uint32_t ep2_trace_word(unsigned stage,unsigned index) {
+    const unsigned page=1u+stage*2u+index/10u;
+    uint8_t data[NATIVE_EP2_TRACE_PAGE_BYTES]={0};
+    board_native_ep2_trace_page(page,data);
+    CHECK(data[1]==page && data[2]==2);
+    uint32_t value;
+    memcpy(&value,data+4+(index%10u)*4u,4);
+    return value;
+}
+#endif
+
+static void reproduced_ep2_mutations(void) {
+    for(unsigned mode=0;mode<3u;++mode) {
+        fixture();
+        for(unsigned transfer=0;transfer<3u;++transfer) {
+            CHECK(push(1,(uint8_t)(1u+transfer)));
+            board_native_usb_consume();
+            CHECK(primes[1]==transfer+1u && model_owned[1]);
+            if(mode==0)ep2_irq();
+            descriptor_writeback(1,IOC);
+            if(mode!=0) {
+                if(mode==1)set32(TD(1)+8u,BUF(1)+17u);
+                else set32(TD(1)+28u,0xbaba0011u);
+                ep2_irq();
+                board_native_usb_consume();
+                now+=100;
+            }
+            board_native_usb_consume();
+            CHECK(flushes[1]==transfer+1u);
+            flush_complete(1);
+            board_native_usb_consume();
+            board_native_usb_consume();
+            CHECK(stat(1,COMPLETE_COUNT)==0 && stat(1,ERROR_COUNT)==0 && stat(1,9)==0);
+            CHECK(stat(1,5)==transfer+1u && stat(1,RECOVERY_COUNT)==transfer+1u);
+            CHECK(stat(1,TIMEOUT_COUNT)==(mode==0?0:transfer+1u));
+#ifdef AE64_EP2_DIAGNOSTIC
+            CHECK(ep2_trace_header(31)==(mode==0?EP2_ACTIVE:mode==1?EP2_BUFFER:EP2_LENGTH_HIGH));
+            CHECK(ep2_trace_word(0,2)==BUF(1) && ep2_trace_word(0,16)==BUF(1));
+            CHECK(ep2_trace_word(2,14)&EP(1));
+            CHECK(ep2_trace_word(2,2)==BUF(1)+(mode==1?17u:0u));
+            CHECK(ep2_trace_word(2,7)==(mode==2?0xbaba0011u:17u));
+            CHECK(ep2_trace_word(3,1)==IOC && !(ep2_trace_word(3,14)&EP(1)));
+#endif
+        }
+    }
+}
+
+#ifdef AE64_EP2_DIAGNOSTIC
+static void ep2_predicate_matrix(void) {
+    fixture();
+    CHECK(push(1,1));
+    board_native_usb_consume();
+    set32(TD(1),0xdeadbeefu);
+    set32(TD(1)+8u,BUF(1)+11u);
+    set32(TD(1)+28u,0x9876000bu);
+    board_native_usb_bus_event(5);
+    ep2_irq();
+    board_native_usb_consume();
+    CHECK(stat(1,COMPLETE_COUNT)==0 && stat(1,5)==1 && flushes[1]==0);
+    board_native_usb_bus_event(6);
+    board_native_usb_consume();
+    CHECK(ep2_trace_header(31)==(EP2_OWNER_PHASE|EP2_NEXT|EP2_BUFFER|EP2_LENGTH_LOW|
+          EP2_LENGTH_HIGH|EP2_ACTIVE|EP2_GENERATION|EP2_RECOVERY));
+
+    fixture();
+    CHECK(push(1,1));
+    board_native_usb_consume();
+    complete(1,IOC);
+    ep2_irq();
+    board_native_usb_consume();
+    CHECK(ep2_trace_header(15)==(EP2_NO_OWNER|EP2_OWNER_PHASE|EP2_DUPLICATE));
+    CHECK(stat(1,COMPLETE_COUNT)==1 && !flushes[1]);
+
+    fixture();
+    CHECK(push(1,1));
+    on_prime[1]=PRIME_STALL;
+    board_native_usb_consume();
+    ram[rings[1]+1u]=ram[rings[1]];
+    complete(1,IOC);
+    board_native_usb_consume();
+    CHECK(ep2_trace_header(29)==EP2_QUEUE_COMMIT);
+    CHECK(stat(1,ERROR_COUNT)==1 && stat(1,COMPLETE_COUNT)==0);
+
+    fixture();
+    CHECK(push(1,1));
+    board_native_usb_consume();
+    ep2_irq();
+    board_native_usb_consume();
+    CHECK(!flushes[1]);
+    now+=100;
+    board_native_usb_consume();
+    CHECK(ep2_trace_header(31)==EP2_ACTIVE);
+    CHECK(stat(1,TIMEOUT_COUNT)==1 && stat(1,COMPLETE_COUNT)==0);
+}
+#endif
+
 int main(void) {
     queue_and_priority();
     failed_completion_matrix();
@@ -785,6 +895,10 @@ int main(void) {
     protocol_change_preserves_auxiliary_queue();
     active_owner_survives_generation_wrap();
     initial_keyboard_reconciliation_recomposes();
+    reproduced_ep2_mutations();
+#ifdef AE64_EP2_DIAGNOSTIC
+    ep2_predicate_matrix();
+#endif
     printf("PASS: %u managed native USB controller, ownership, wrap and recovery checks.\n",tests);
     return 0;
 }

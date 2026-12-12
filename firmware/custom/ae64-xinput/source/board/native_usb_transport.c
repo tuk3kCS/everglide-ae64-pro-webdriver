@@ -1,6 +1,9 @@
 /* Native one-dTD keyboard IN path and queue ownership. SPDX-License-Identifier: MIT */
 #include "native_usb_transport.h"
 #include "native_usb_aux.h"
+#ifdef AE64_EP2_FACTORY_BUILDER
+#include "power_on_safe_mode.h"
+#endif
 
 #include "board_port.h"
 #include "stock_runtime_abi.h"
@@ -106,6 +109,111 @@ static inline unsigned next_slot(unsigned slot, unsigned slots) {
     return (slot+1u)&(slots-1u);
 }
 static inline unsigned endpoint_for_ring(unsigned ring) { return ring!=0; }
+
+#ifdef AE64_EP2_DIAGNOSTIC
+enum ep2_stage { BEFORE_PRIME, ACCEPTANCE, COMPLETION_IRQ, NEXT_SERVICE, BEFORE_RECOVERY };
+enum ep2_trace_state { TRACE_ARMED, TRACE_FAILURE, TRACE_FROZEN };
+static struct {
+    uint32_t stage[5][20];
+    uint16_t predicates;
+    uint8_t available, state, irq_seen, factory_prime_skipped;
+    volatile uint8_t pending_service;
+} ep2_trace;
+_Static_assert(sizeof(ep2_trace)<=412u,"EP2 trace must fit the removed configuration workspace");
+
+/* All writers run under the existing ownership lock. Reads are ordered
+ * samples, not an atomic hardware snapshot. Each stage is captured once. */
+static void ep2_stage(unsigned stage, uint32_t token, bool token_sampled) {
+    const struct endpoint_owner *e=transport.endpoint+1;
+    const unsigned bit=1u<<stage;
+    if(ep2_trace.state==TRACE_FROZEN || (ep2_trace.available&bit))return;
+    uint32_t *p=ep2_trace.stage[stage];
+    for(unsigned i=0;i<8u;++i)p[i]=i==1u&&token_sampled ? token : read32(td(1)+4u*i);
+    for(unsigned i=0;i<3u;++i)p[8u+i]=read32(qh(1)+4u+4u*i);
+    p[11]=reg(USB_PRIME); p[12]=reg(USB_FLUSH); p[13]=reg(USB_ENDPOINT_STATUS);
+    p[14]=reg(USB_COMPLETE); p[15]=reg(USB_STATUS);
+    p[16]=dma_address(1); p[17]=e->generation; p[18]=transport.generation;
+    const uint32_t flags=e->committed | (e->has_descriptor<<1) |
+        (e->premature_complete<<2) | (e->queue_invalidated<<3);
+    p[19]=e->ring | ((uint32_t)e->slot<<8) | ((uint32_t)e->phase<<16) |
+        (flags<<20) | ((uint32_t)rings[e->ring].width<<24);
+    ep2_trace.available|=(uint8_t)bit;
+}
+
+static uint16_t ep2_descriptor_predicates(uint32_t next, uint32_t buffer, uint32_t length,
+                                        const struct endpoint_owner *e) {
+    return (next!=1u ? EP2_NEXT : 0u) |
+        (buffer!=dma_address(1) ? EP2_BUFFER : 0u) |
+        ((uint16_t)length!=rings[e->ring].width ? EP2_LENGTH_LOW : 0u) |
+        (length>>16 ? EP2_LENGTH_HIGH : 0u);
+}
+
+static void ep2_irq_sample(const struct endpoint_owner *e, uint32_t token,
+                           uint32_t next, uint32_t buffer, uint32_t length, uint16_t descriptor) {
+    if(ep2_trace.state!=TRACE_ARMED)return;
+    ep2_trace.available&=(uint8_t)~((1u<<COMPLETION_IRQ)|(1u<<NEXT_SERVICE));
+    ep2_stage(COMPLETION_IRQ,token,true);
+    ep2_trace.stage[COMPLETION_IRQ][0]=next;
+    ep2_trace.stage[COMPLETION_IRQ][2]=buffer;
+    ep2_trace.stage[COMPLETION_IRQ][7]=length;
+    ep2_trace.predicates=descriptor |
+        (!e->has_descriptor ? EP2_NO_OWNER : 0u) |
+        (e->phase!=SUBMITTING && e->phase!=IN_FLIGHT ? EP2_OWNER_PHASE : 0u) |
+        (token&DTD_ACTIVE ? EP2_ACTIVE : 0u) |
+        (e->generation!=transport.generation ? EP2_GENERATION : 0u) |
+        (e->phase>=NEED_FLUSH ? EP2_RECOVERY : 0u) |
+        (ep2_trace.irq_seen ? EP2_DUPLICATE : 0u);
+    ep2_trace.irq_seen=1;
+    ep2_trace.pending_service=1;
+    if(ep2_trace.predicates)ep2_trace.state=TRACE_FAILURE;
+}
+
+static void ep2_queue_failure(unsigned kind) {
+    if(kind==1u && ep2_trace.state!=TRACE_FROZEN) {
+        ep2_trace.predicates|=EP2_QUEUE_COMMIT;
+        ep2_trace.state=TRACE_FAILURE;
+    }
+}
+
+static void ep2_before_recovery(unsigned kind) {
+    if(kind==1u && ep2_trace.state!=TRACE_FROZEN) {
+        ep2_stage(BEFORE_RECOVERY,0,false);
+        ep2_trace.state=ep2_trace.pending_service ? TRACE_FAILURE : TRACE_FROZEN;
+    }
+}
+
+static void ep2_next_service(void) {
+    if(!ep2_trace.pending_service)return;
+    const uint32_t saved=irq_lock();
+    if(ep2_trace.pending_service && ep2_trace.state!=TRACE_FROZEN) {
+        ep2_stage(NEXT_SERVICE,0,false);
+        ep2_trace.pending_service=0;
+        if(ep2_trace.state==TRACE_FAILURE &&
+           ((ep2_trace.available&(1u<<BEFORE_RECOVERY)) ||
+            (!transport.endpoint[1].has_descriptor && transport.endpoint[1].phase<NEED_FLUSH)))
+            ep2_trace.state=TRACE_FROZEN;
+    }
+    irq_unlock(saved);
+}
+
+#ifdef AE64_EP2_FACTORY_BUILDER
+unsigned stock_ep2_dtd_builder(uintptr_t controller, unsigned endpoint, uint32_t data, uint32_t bytes);
+void stock_usb_prime(uintptr_t base, unsigned index);
+void board_native_ep2_factory_prime(uintptr_t base, unsigned index) {
+    if(base==USB_BASE && index==5u && board_power_on_managed_usb() &&
+       transport.endpoint[1].phase==SUBMITTING &&
+       transport.endpoint[1].has_descriptor) {
+        ep2_stage(BEFORE_PRIME,0,false);
+        io_fence();
+        if(reg(USB_STATUS)&PENDING_BUS_CHANGE) {
+            ep2_trace.factory_prime_skipped=1;
+            return;
+        }
+    }
+    stock_usb_prime(base,index);
+}
+#endif
+#endif
 
 static bool read_ring(unsigned index, unsigned *writer, unsigned *reader) {
     const struct ring_abi *r=rings+index;
@@ -291,7 +399,19 @@ static bool capture_terminal(unsigned kind, uint32_t now) {
     const uint32_t token=read32(td(kind)+4u);
     /* COMPLETE can race dTD writeback. A still-active token cannot change
      * the owners, even if this endpoint's IRQ has already been acknowledged. */
+#ifdef AE64_EP2_DIAGNOSTIC
+    bool matches=false;
+    if(kind==1u) {
+        const uintptr_t desc=td(kind);
+        const uint32_t next=read32(desc), buffer=read32(desc+8u), length=read32(desc+28u);
+        const uint16_t predicates=ep2_descriptor_predicates(next,buffer,length,e);
+        matches=predicates==0;
+        ep2_irq_sample(e,token,next,buffer,length,predicates);
+    } else if(e->has_descriptor)matches=descriptor_matches(kind,e);
+    if(!e->has_descriptor || !matches || (token&DTD_ACTIVE)) {
+#else
     if(!e->has_descriptor || !descriptor_matches(kind,e) || (token&DTD_ACTIVE)) {
+#endif
         if(e->has_descriptor && (token&DTD_ACTIVE))e->premature_complete=true;
         ++e->count[STALE];
         if(e->phase==DRAINING)e->phase=FLUSHING;
@@ -303,7 +423,12 @@ static bool capture_terminal(unsigned kind, uint32_t now) {
     if(e->phase>=NEED_FLUSH || e->generation!=transport.generation) {
         if(!e->queue_invalidated) {
             if(clean) {
-                if(!commit_head(e,kind,true))++e->count[ERROR];
+                if(!commit_head(e,kind,true)) {
+                    ++e->count[ERROR];
+#ifdef AE64_EP2_DIAGNOSTIC
+                    ep2_queue_failure(kind);
+#endif
+                }
             } else forget_uncertain_auxiliary(e);
         }
         e->has_descriptor=false;
@@ -313,7 +438,12 @@ static bool capture_terminal(unsigned kind, uint32_t now) {
     }
 
     if(!clean || !commit_head(e,kind,true)) {
-        if(clean)++e->count[ERROR];
+        if(clean) {
+            ++e->count[ERROR];
+#ifdef AE64_EP2_DIAGNOSTIC
+            ep2_queue_failure(kind);
+#endif
+        }
         forget_uncertain_auxiliary(e);
         begin_recovery(e,now);
         e->has_descriptor=false;
@@ -380,14 +510,26 @@ static bool advance_slow(unsigned kind) {
     }
     if(e->phase==SUBMITTING && (reg(USB_ENDPOINT_STATUS)&mask)) {
         io_fence();
+#ifdef AE64_EP2_DIAGNOSTIC
+        if(kind==1u)ep2_stage(ACCEPTANCE,0,false);
+#endif
         if(e->generation==transport.generation &&
            (read32(qh(kind)+4u)&~31u)==td(kind) && descriptor_matches(kind,e)) {
             if(commit_head(e,kind,true))e->phase=IN_FLIGHT;
-            else { ++e->count[ERROR]; begin_recovery(e,now); fault=true; }
+            else {
+                ++e->count[ERROR];
+#ifdef AE64_EP2_DIAGNOSTIC
+                ep2_queue_failure(kind);
+#endif
+                begin_recovery(e,now); fault=true;
+            }
         }
     }
     if(e->phase==SUBMITTING || e->phase==IN_FLIGHT) {
         if(now-e->started>=TRANSFER_TIMEOUT) {
+#ifdef AE64_EP2_DIAGNOSTIC
+            ep2_before_recovery(kind);
+#endif
             if(!e->committed)++e->count[REJECTED];
             ++e->count[TIMEOUT];
             begin_recovery(e,now); fault=true;
@@ -400,6 +542,9 @@ static bool advance_slow(unsigned kind) {
         const uint32_t pending=reg(USB_COMPLETE)&mask;
         if(!flush && !prime && (e->phase==NEED_FLUSH || (e->phase==FLUSHING && status))) {
             if(e->flush_requests<MAX_FLUSH_REQUESTS) {
+#ifdef AE64_EP2_DIAGNOSTIC
+                ep2_before_recovery(kind);
+#endif
                 mmio(USB_FLUSH,mask); io_fence();
                 ++e->flush_requests; ++e->count[FLUSH_COUNT];
                 e->phase=FLUSHING;
@@ -526,6 +671,29 @@ static void submit(unsigned kind) {
     write32(status+16u,address);
     write32(status+20u,r->width);
     write32(status+24u,0);
+#ifdef AE64_EP2_DIAGNOSTIC
+    if(kind==1u && ep2_trace.state==TRACE_ARMED) {
+        ep2_trace.available=0; ep2_trace.predicates=0; ep2_trace.irq_seen=0;
+        ep2_trace.pending_service=0;
+    }
+#ifdef AE64_EP2_FACTORY_BUILDER
+    if(kind==1u && !(reg(USB_STATUS)&PENDING_BUS_CHANGE)) {
+        ep2_trace.factory_prime_skipped=0;
+        io_fence();
+        const bool published=stock_ep2_dtd_builder(CONTROLLER,0x82u,address,r->width)==1u &&
+            !ep2_trace.factory_prime_skipped;
+        if(!published) {
+            e->has_descriptor=false;
+            ++e->count[REJECTED];
+            begin_recovery(e,now);
+        } else ++e->count[ATTEMPTED];
+        irq_unlock(saved);
+        if(published)(void)advance(kind,now);
+        else board_keyboard_transport_fault();
+        return;
+    }
+#endif
+#endif
     write32(desc,1u);
     write32(desc+8u,address);
     write32(desc+12u,page+0x1000u);
@@ -547,6 +715,9 @@ static void submit(unsigned kind) {
         return;
     }
     ++e->count[ATTEMPTED];
+#ifdef AE64_EP2_DIAGNOSTIC
+    if(kind==1u)ep2_stage(BEFORE_PRIME,0,false);
+#endif
     mmio(USB_PRIME,mask);
     irq_unlock(saved);
     /* Controller STAT or a terminal owned descriptor provides acceptance.
@@ -561,6 +732,9 @@ void board_native_usb_consume(void) {
     transport.consuming=true;
     irq_unlock(saved);
     const uint32_t now=stock_tick();
+#ifdef AE64_EP2_DIAGNOSTIC
+    ep2_next_service();
+#endif
     if(advance(0,now))submit(0);
     if(advance(1,now)) {
         if(!transport.bus_stopped && !transport.paused)promote_auxiliary_repair();
@@ -692,6 +866,27 @@ static void put16(uint8_t *out, uint16_t value) {
     out[0]=(uint8_t)value; out[1]=(uint8_t)(value>>8);
 }
 
+#ifdef AE64_EP2_DIAGNOSTIC
+void board_native_ep2_trace_page(unsigned page, uint8_t out[NATIVE_EP2_TRACE_PAGE_BYTES]) {
+    const uint32_t saved=irq_lock();
+    out[0]=1; out[1]=(uint8_t)page; out[2]=ep2_trace.state; out[3]=ep2_trace.available;
+    if(!page) {
+        put16(out+4,ep2_trace.predicates);
+#ifdef AE64_EP2_FACTORY_BUILDER
+        out[6]=1;
+#endif
+    } else if(page<NATIVE_EP2_TRACE_PAGES && ep2_trace.state==TRACE_FROZEN) {
+        const unsigned stage=(page-1u)/2u, offset=((page-1u)%2u)*10u;
+        if(ep2_trace.available&(1u<<stage)) {
+            const uint32_t *words=ep2_trace.stage[stage]+offset;
+            for(unsigned i=0;i<10u;++i)
+                for(unsigned b=0;b<4u;++b)out[4u+i*4u+b]=(uint8_t)(words[i]>>(b*8u));
+        }
+    }
+    irq_unlock(saved);
+}
+#endif
+
 void board_native_usb_snapshot(uint8_t out[NATIVE_USB_SNAPSHOT_BYTES]) {
     const uint32_t saved=irq_lock();
     out[0]=2; out[1]=0;
@@ -715,5 +910,8 @@ void board_native_usb_model_generation(uint32_t value) { transport.generation=va
 
 void board_native_usb_model_reset(void) {
     for(unsigned i=0;i<sizeof(transport);++i)((uint8_t *)&transport)[i]=0;
+#ifdef AE64_EP2_DIAGNOSTIC
+    for(unsigned i=0;i<sizeof(ep2_trace);++i)((uint8_t *)&ep2_trace)[i]=0;
+#endif
 }
 #endif

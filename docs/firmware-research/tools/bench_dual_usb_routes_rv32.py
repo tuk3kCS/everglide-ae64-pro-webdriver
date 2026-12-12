@@ -293,7 +293,16 @@ def replay_routes(oracle, candidate, held, released, managed, boot_selector=None
             for index in range(5):
                 def drain(unit, ie):
                     unit.window(site, site + 4, interrupts=ie)
-                    return unit.rings(), unit.packets, unit.usb_writes()
+                    writes = unit.usb_writes()
+                    if managed and index and candidate[0].get("ep2_diagnostic", {}).get("publisher") == "factory":
+                        # The native builder initializes the same dTD via
+                        # byte and halfword stores before PRIME. Transport
+                        # verifies its complete contents at the PRIME write.
+                        _, td = descriptor_addresses(0x82)
+                        assert all(address + size <= td + 32 for address, size, _ in writes
+                                   if td <= address < td + 32)
+                        writes = [item for item in writes if not td <= item[0] < td + 32]
+                    return unit.rings(), unit.packets, writes
 
                 dual = compare(lambda unit: unit.seed(index, packet(index)), drain, interrupts, "service")
                 targets = [entry[0] for entry in dual.trace]

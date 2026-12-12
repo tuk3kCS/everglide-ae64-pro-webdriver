@@ -15,6 +15,7 @@ function diagnosticsPage() {
       ${runtimeDiagnosticsPanel(live, supportsRuntime)}
       ${PROFILE_CYCLE_FIRMWARE.has(info.customFirmware) ? adcPipelinePanel() : ""}
       ${endgameDiagnosticPanel(info.customFirmware)}
+      ${ep2TracePanel(info.customFirmware)}
       ${flashInventoryPanel(Boolean(info.customFirmware))}
     </div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
@@ -23,18 +24,20 @@ function diagnosticsPage() {
 
 function powerOnSafeModeSummary(boot, managed = false) {
   if (!boot) return "Power-on Safe Mode status unavailable";
-  if (boot.reason === "indeterminate") return "Power-on detection indeterminate";
+  if (boot.reason === "indeterminate") return boot.safe
+    ? "Native USB fallback — Power-on detection indeterminate" : "Power-on detection indeterminate";
   if (boot.safe) return "Safe USB Mode — Native transport active";
   return managed ? "Normal startup — Managed USB active" : "Normal startup — Native transport active";
 }
 function powerOnSafeModePanel() {
   const boot = state.hardware.powerOnSafeMode, capture = state.hardware.powerOnSafeModeCapture;
   const fixedPair = POWER_ON_FIXED_PAIR_FIRMWARE.has(state.hardware.info?.customFirmware);
-  const managed = state.hardware.info?.customFirmware === POWER_ON_MANAGED_USB_FIRMWARE;
+  const version = state.hardware.info?.customFirmware;
+  const managed = version === POWER_ON_MANAGED_USB_FIRMWARE || EP2_DIAGNOSTIC_FIRMWARE.has(version);
   const reason = {
     "assigned-key": "Assigned recovery key detected at power-on.",
     "esc-space": "Esc + Space detected at power-on.",
-    indeterminate: fixedPair
+    indeterminate: boot?.safe ? "The startup readings could not confirm both keys were released. The keyboard is using native USB." : fixedPair
       ? `The startup readings did not qualify the chord. The keyboard is using ${managed ? "managed USB" : "its normal USB configuration"}.`
       : "The detector could not verify the startup key state. This qualification build uses native USB. Thresholds need startup captures with the key released, partially pressed, and fully pressed.",
     normal: "No recovery trigger was detected. The keyboard is using its normal USB configuration.",
@@ -62,7 +65,9 @@ function powerOnSafeModePanel() {
     </div></div>
     ${location ? `<p>${location}</p>` : ""}
     ${fixedPair && !boot?.safe ? "<p>To request Safe Mode, hold Esc and Space fully down while reconnecting USB.</p>" : ""}
-    ${boot?.safe ? "<p>Xbox is hidden for this power cycle. To return to normal, disconnect and reconnect USB without holding a recovery key. Use Firmware to install a known-good image if needed.</p>" : ""}
+    ${boot?.safe ? `<p>Xbox is hidden for this power cycle. ${boot.reason === "indeterminate"
+      ? "Managed USB requires valid released readings from both recovery keys."
+      : "To return to normal, disconnect and reconnect USB without holding a recovery key."} Use Firmware to install a known-good image if needed.</p>` : ""}
     ${capture ? `<dl class="diagnostics-facts">${captureFacts.map(([label, value]) =>
       `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
       <div class="apply-row diagnostics-actions"><button class="button ghost" id="exportSafeModeCapture" type="button">Export startup capture</button></div>`
@@ -122,8 +127,44 @@ async function readAdcPipeline() {
 }
 
 function endgameSnapshotAvailable(version) {
-  if (version === POWER_ON_MANAGED_USB_FIRMWARE) return state.hardware.powerOnSafeMode?.safe === false;
+  if (version === POWER_ON_MANAGED_USB_FIRMWARE || EP2_DIAGNOSTIC_FIRMWARE.has(version))
+    return state.hardware.powerOnSafeMode?.safe === false;
   return ["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version);
+}
+function ep2TracePanel(version) {
+  if (!EP2_DIAGNOSTIC_FIRMWARE.has(version)) return "";
+  const managed = endgameSnapshotAvailable(version);
+  return `<section class="panel" aria-labelledby="ep2TraceTitle">
+    <div class="panel-head"><h2 id="ep2TraceTitle">EP2 completion capture</h2></div>
+    <p>${managed ? "The firmware freezes the first failure. Export its raw controller and descriptor state for analysis." : "Reconnect without holding Esc or Space to capture managed USB."}</p>
+    <button class="button ghost" id="exportEp2Trace" type="button" ${managed ? "" : "disabled"}>Export EP2 capture</button>
+    <p class="diagnostics-feedback" id="ep2TraceStatus" role="status"></p>
+  </section>`;
+}
+async function exportEp2Trace() {
+  const button = document.querySelector("#exportEp2Trace"), status = document.querySelector("#ep2TraceStatus");
+  const version = state.hardware.info?.customFirmware, transport = state.transport;
+  const guard = () => {
+    if (!connected() || transport !== state.transport || state.page !== "diagnostics" ||
+        toolOperationBusy() || !EP2_DIAGNOSTIC_FIRMWARE.has(version) || !endgameSnapshotAvailable(version))
+      throw new Error("The keyboard or diagnostics view changed.");
+  };
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  status.textContent = "Reading EP2 capture…";
+  try {
+    guard();
+    const api = window.AE64GamepadProtocol;
+    const trace = await api.readEp2Trace(transport, guard);
+    const counters = await api.readKeyboardTransport(transport, guard);
+    guard();
+    downloadJson("ae64-ep2-completion.json", { format: "ae64-ep2-completion", version: 1,
+      exportedAt: new Date().toISOString(), firmware: version, boot: state.hardware.powerOnSafeMode, trace, counters });
+    status.textContent = trace.state === "frozen"
+      ? trace.failedPredicates.join(", ") || "Capture saved with no named completion predicate."
+      : "No frozen failure yet. The export contains current transport counters.";
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
 }
 
 function endgameDiagnosticPanel(version) {

@@ -251,7 +251,7 @@ def adc_interrupt_observations(stock, paths, frames):
     }
 
 
-def linked_stack(elf, sections, symbols, frames, *, stock=None):
+def linked_stack(elf, sections, symbols, frames, *, stock=None, ep2_diagnostic=False):
     text = next(section for section in sections if section['name'] == '.text')
     origin = text['address']
     functions = {name: s for name, s in symbols.items()
@@ -271,7 +271,14 @@ def linked_stack(elf, sections, symbols, frames, *, stock=None):
                 external.setdefault(name, set()).add(f'{transfer.target:#010x}')
 
     expanded = {name: callees.copy() for name, callees in children.items()}
-    expected = {(name, offset): binding for name, sites in CALLBACK_BINDINGS.items()
+    bindings = CALLBACK_BINDINGS
+    if ep2_diagnostic:
+        # Upload handlers are absent. The three Fn RGB read callbacks
+        # still call the same board metadata and range implementations.
+        bindings = {name: sites for name, sites in bindings.items() if name != 'gp_vendor_handle'}
+        bindings['process'] = {0x8e: (14, 'fn_read_metadata'), 0x1ba: (14, 'fn_read_metadata'),
+                               0x226: (14, 'rgb_storage_read_range')}
+    expected = {(name, offset): binding for name, sites in bindings.items()
                 for offset, binding in sites.items()}
     resolved, unresolved = [], []
     for name, offset, transfer in sorted(indirect):

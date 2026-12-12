@@ -13,8 +13,10 @@ uint32_t gp_crc32(const uint8_t *data,size_t length) {
     return crc^UINT32_MAX;
 }
 static bool magic(const uint8_t *p,const char *s) { return p[0]==(uint8_t)s[0]&&p[1]==(uint8_t)s[1]&&p[2]==(uint8_t)s[2]&&p[3]==(uint8_t)s[3]; }
+#ifndef AE64_EP2_DIAGNOSTIC
 static bool token_equal(const uint8_t *a,const uint8_t *b) { uint8_t d=0;for(unsigned i=0;i<8;i++)d|=a[i]^b[i];return d==0; }
 static bool token_nonzero(const uint8_t *p) { uint8_t d=0;for(unsigned i=0;i<8;i++)d|=p[i];return d!=0; }
+#endif
 static struct gp_physical_analog_key *analog_slot(struct gp_physical_config *c,unsigned i) {
     if(i<2)return &c->trigger[i];
     struct gp_physical_axis *axis[4]={&c->stick[0].x,&c->stick[0].y,&c->stick[1].x,&c->stick[1].y};
@@ -87,6 +89,9 @@ static uint8_t process(struct gp_vendor_context *ctx,struct config_workspace *w,
         if(u32(p)!=ctx->revision)return GP_VENDOR_CONFLICT;
         p32(reply,ctx->revision);p16(reply+4,u16(p+4));copy(reply+6,ctx->active+u16(p+4),p[6]);*length=(uint8_t)(6+p[6]);return GP_VENDOR_OK;
     }
+#ifdef AE64_EP2_DIAGNOSTIC
+    (void)w; (void)now;
+#else
     if(command==0x24) {
         if(n!=8)return GP_VENDOR_FORMAT;
         if(w->owner!=CONFIG_NONE&&(w->owner!=CONFIG_GAMEPAD||!token_equal(p,ctx->transaction)))return GP_VENDOR_CONFLICT;
@@ -132,6 +137,7 @@ static uint8_t process(struct gp_vendor_context *ctx,struct config_workspace *w,
         copy(ctx->active,w->data,GP_WIRE_BYTES);ctx->revision=revision;w->owner=CONFIG_NONE;
         p32(reply,revision);reply[4]=(ctx->capabilities&GP_CAP_PERSISTENT)?1:0;*length=5;return GP_VENDOR_OK;
     }
+#endif
     return GP_VENDOR_UNSUPPORTED;
 }
 bool gp_vendor_handle(struct gp_vendor_context *ctx,struct config_workspace *w,const uint8_t request[64],uint8_t reply[64],uint32_t now_ms) {

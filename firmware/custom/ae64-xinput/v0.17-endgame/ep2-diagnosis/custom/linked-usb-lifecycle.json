@@ -1,0 +1,441 @@
+{
+  "scope": "Linked RV32 firmware and modeled USB state, not physical DMA or board validation.",
+  "archive_sha256": "50a674adef836842c14f5723234233b8f5b2d6739c75307d9d12d837f61873a9",
+  "combined_sha256": "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0",
+  "archive_reproductions": {
+    "late_failed_completions": {
+      "before_acceptance": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "after_acceptance": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "need_flush": {
+        "halted": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "flushing": {
+        "halted": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "draining": {
+        "halted": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "after_resume": {
+        "halted": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 0,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      }
+    },
+    "keyboard_sessions": {
+      "reports_after_reset_and_configuration": [
+        "02001a0000000000"
+      ]
+    },
+    "stock_reconnect_history": {
+      "boot_records_enqueued": 2,
+      "nkro_records_enqueued": 2,
+      "reports_emitted": [
+        "02001a0000000000",
+        "0102030000000000000000000000000000"
+      ]
+    }
+  },
+  "combined": {
+    "late_failed_completions": {
+      "before_acceptance": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "after_acceptance": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "need_flush": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "flushing": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "draining": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      },
+      "after_resume": {
+        "halted": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "transaction_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "data_buffer_error": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "full_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        },
+        "partial_residual": {
+          "counted_error": 1,
+          "duplicate_counted_again": false,
+          "original_motion_replayed": false
+        }
+      }
+    },
+    "premature_completion_and_writeback": {
+      "early_latch_did_not_complete_active_descriptor": true,
+      "later_token_without_latch_not_counted_successful": true,
+      "late_error_counted_once_without_second_latch": true,
+      "repair_packet": "0401000000"
+    },
+    "reset_during_report_staging": {
+      "boundary_interruptible": true,
+      "prime_writes_when_notification_delivered": 0,
+      "prime_writes_in_fixture": 0
+    },
+    "reset_during_descriptor_publication": {
+      "boundary_interruptible": false,
+      "prime_writes_when_notification_delivered": 0,
+      "prime_writes_in_fixture": 0
+    },
+    "suspend_before_prime": {
+      "boundary_interruptible": true,
+      "prime_writes_when_notification_delivered": 0,
+      "prime_writes_in_fixture": 0
+    },
+    "suspend_during_descriptor_publication": {
+      "boundary_interruptible": false,
+      "prime_writes_when_notification_delivered": 0,
+      "prime_writes_in_fixture": 0
+    },
+    "suspend_after_prime": {
+      "boundary_interruptible": false,
+      "prime_writes_when_notification_delivered": 1,
+      "prime_writes_in_fixture": 1
+    },
+    "close_reopen_during_recovery_and_ep0_ep3": {
+      "forwarded_stock_callbacks": [
+        [
+          0,
+          128,
+          8
+        ],
+        [
+          0,
+          131,
+          64
+        ]
+      ],
+      "early_reuse_at_pending_latch": false,
+      "concurrent_boot_descriptor_unchanged": true,
+      "repair_packet": "0401000000"
+    },
+    "keyboard_sessions": {
+      "reports_after_reset_and_configuration": [
+        "0000000000000000"
+      ]
+    },
+    "stock_reconnect_history": {
+      "boot_records_enqueued": 0,
+      "nkro_records_enqueued": 0,
+      "reports_emitted": []
+    },
+    "boot_to_nkro_reconciliation": {
+      "fresh_nkro_preceded_waiting_auxiliary": true,
+      "preserved_auxiliary_packet": "04010f0002",
+      "replayed_old_boot_report": false
+    },
+    "persistent_endpoint_activity": {
+      "PRIME": {
+        "flush_attempts": 0,
+        "quarantined": true,
+        "reprimes": 0
+      },
+      "FLUSH": {
+        "flush_attempts": 1,
+        "quarantined": true,
+        "reprimes": 0
+      },
+      "STAT": {
+        "flush_attempts": 3,
+        "quarantined": true,
+        "reprimes": 0
+      }
+    },
+    "initial_reconciliation_recomposes": {
+      "failed_initial_snapshot_replayed": false,
+      "suspended_unsubmitted_snapshot_replayed": false,
+      "fresh_snapshot": "0000000000000000"
+    },
+    "timer_and_generation_wrap": {
+      "timeout_before_wrap_interval_elapsed": false,
+      "timeout_after_wrap_interval_elapsed": true,
+      "generation_wrapped_word": "0x8b658",
+      "old_dma_held_across_generation_wrap": true
+    }
+  }
+}

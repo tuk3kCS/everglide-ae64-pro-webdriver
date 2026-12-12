@@ -287,7 +287,7 @@ function bindFirmwarePage() {
         firmwareView.prepared = prepared;
         if (manualTest) {
           firmwareView.localTestImages.set(prepared.sha256, prepared);
-          firmwareView.selectedId = prepared.entry.id;
+          firmwareView.selectedId = prepared.entry.id ?? "local";
         } else firmwareView.selectedId = match.id;
       }
     } catch (error) { if (generation === firmwareView.loadGeneration) firmwareView.selectionError = error.message; }

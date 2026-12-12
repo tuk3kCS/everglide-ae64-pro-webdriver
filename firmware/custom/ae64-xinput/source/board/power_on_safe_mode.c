@@ -79,7 +79,11 @@ enum power_on_boot_reason power_on_classify(const struct power_on_sensor_capture
         key = classify_key(&capture->keys[POWER_ON_SENSOR_CONFIGURED], assigned, references, count);
     if (key == DEPTH_PRESSED)
         return BOOT_ASSIGNED_KEY;
+#ifdef AE64_EP2_DIAGNOSTIC
+    if (key == DEPTH_REST && escape == DEPTH_REST && space == DEPTH_REST)
+#else
     if (key == DEPTH_REST && (escape == DEPTH_REST || space == DEPTH_REST))
+#endif
         return BOOT_NORMAL;
     return BOOT_INDETERMINATE;
 }
@@ -98,6 +102,10 @@ void board_power_on_detect(void)
     boot.reason = power_on_classify(&boot.capture, slot, power_on_references, power_on_reference_count);
     boot.mode = boot.reason == BOOT_ASSIGNED_KEY || boot.reason == BOOT_ESCAPE_SPACE
         ? BOOT_MODE_SAFE_USB : BOOT_MODE_NORMAL;
+#ifdef AE64_EP2_DIAGNOSTIC
+    if (boot.reason == BOOT_INDETERMINATE)
+        boot.mode = BOOT_MODE_SAFE_USB;
+#endif
 #ifdef AE64_DUAL_USB
     board_power_on_safe_usb_selected = boot.mode == BOOT_MODE_SAFE_USB ? 1u : 2u;
 #endif

@@ -79,7 +79,7 @@ const flasher = require(script);
     await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
     await assert.rejects(flasher.prepareTest(fs.readFileSync(retiredV013), 'v0.13.candidate'), /not approved/);
     globalThis.location = new URL('http://127.0.0.1:4173/');
-    const exact = [...flasher.localTestFirmwares(), ...flasher.localDevelopmentDownloads()]
+    const exact = flasher.localFileTestFirmwares()
         .find(entry => entry.sha256 === createHash('sha256').update(image).digest('hex'));
     if (exact) assert.equal((await flasher.prepareTest(image, exact.file)).entry.customFirmware, exact.customFirmware);
     else await assert.rejects(flasher.prepareTest(image, 'ae64-test.candidate'), /not approved/);
@@ -94,7 +94,7 @@ const flasher = require(script);
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
-        '--elf',str(linked)],text=True).strip()
+        '--elf',str(linked),'--manifest',str(out/'build-manifest.json')],text=True).strip()
     print(flash_negative_tests)
     stack_audit=subprocess.run([sys.executable,str(root/'test_audit_stack.py')],
                               check=True,text=True,capture_output=True)
@@ -256,12 +256,13 @@ const flasher = require(script);
         print(fn_tests[name])
     transport_model=root/'board/test_native_usb_transport.c'
     if transport_model.exists():
-        binary=work/('native-usb-transport'+suffix)
-        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-DAE64_NATIVE_USB_MODEL',
-                        '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
-                        str(root/'board/native_usb_transport.c'),str(transport_model),'-o',str(binary)],check=True)
-        fn_tests['native-usb-transport']=subprocess.check_output(run_test(binary),text=True).strip()
-        print(fn_tests['native-usb-transport'])
+        for name, flags in (('native-usb-transport',[]),('native-usb-ep2-diagnostic',['-DAE64_EP2_DIAGNOSTIC'])):
+            binary=work/(name+suffix)
+            subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST','-DAE64_NATIVE_USB_MODEL',*flags,
+                            '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
+                            str(root/'board/native_usb_transport.c'),str(transport_model),'-o',str(binary)],check=True)
+            fn_tests[name]=subprocess.check_output(run_test(binary),text=True).strip()
+            print(fn_tests[name])
     binary=work/('native-usb-aux'+suffix)
     subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-std=c11','-O2','-Wall','-Wextra','-Werror',
                     str(root/'board/test_native_usb_aux.c'),'-o',str(binary)],check=True)

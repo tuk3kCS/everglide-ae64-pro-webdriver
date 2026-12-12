@@ -263,6 +263,9 @@
         "0.17.0.50": "v0.17 Esc + Space Safe Mode",
         "0.17.1.50": "v0.17 Esc + Space Safe Mode r1",
         "0.17.2.56": "v0.17 Endgame Managed USB with Safe Mode",
+        "0.17.3.52": "v0.17.3 Endgame native USB rollback",
+        "0.17.3.56": "v0.17.3 EP2 diagnostic (custom publisher)",
+        "0.17.3.57": "v0.17.3 EP2 diagnostic (factory publisher)",
       }[customFirmware];
       return {
         type: data[2], subType: data[3], boardId,

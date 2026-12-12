@@ -207,6 +207,32 @@ async function main() {
     const c = Model.defaults(); c.bindings[0].startMm = start; c.bindings[0].endMm = end;
     const b = Protocol.encode(c); equal(makeView(b).getUint16(18, true), start * 1000); equal(makeView(b).getUint16(20, true), end * 1000);
   }
+  const tracePages = [];
+  const traceTransport = { raw: async (request) => {
+    equal([request[1], request[9]], [Protocol.CMD.EP2_TRACE, 1]);
+    const page = request[10], reply = request.slice();
+    tracePages.push(page);
+    reply.fill(0, 10); reply[9] = 44;
+    reply.set([1, page, 2, 4], 10);
+    if (page === 0) reply.set([0x28, 0, 1], 14);
+    else {
+      for (let i = 0; i < 10; i++) makeView(reply).setUint32(14 + 4 * i, 100 * page + i, true);
+      if (page === 6) makeView(reply).setUint32(50, 0x11730201, true);
+    }
+    return reply;
+  } };
+  const trace = await Protocol.readEp2Trace(traceTransport);
+  equal(tracePages, [0, 5, 6]); equal(trace.publisher, "factory"); equal(trace.state, "frozen");
+  equal(trace.failedPredicates, ["Buffer pointer mismatch", "Length upper halfword mismatch"]);
+  equal(trace.stages.completionInterrupt.registers, { prime: 601, flush: 602, stat: 603, complete: 604, usbStatus: 605 });
+  equal(trace.stages.completionInterrupt.owner, { expectedDma: 606, generation: 607, transportGeneration: 608,
+    ring: 1, slot: 2, phase: 3, committed: true, hasDescriptor: true, prematureComplete: true,
+    queueInvalidated: false, expectedLength: 17 });
+  await assert.rejects(Protocol.readEp2Trace({ raw: async (request) => {
+    const reply = await traceTransport.raw(request);
+    if (request[10]) reply[13] = 0;
+    return reply;
+  } }), /changed during readback/); checks++;
   if (process.argv[2]) {
     const target = process.argv[2], wasi = target.endsWith(".wasm");
     const args = wasi ? [require("node:path").resolve(__dirname, "../../firmware/custom/ae64-xinput/source/run-wasi.cjs"), target] : [];

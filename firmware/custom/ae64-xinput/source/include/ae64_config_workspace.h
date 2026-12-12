@@ -14,6 +14,9 @@ struct config_workspace {
     uint32_t last_activity;
 };
 static inline void config_expire(struct config_workspace *workspace,uint32_t now) {
+#ifdef AE64_EP2_DIAGNOSTIC
+    if(!workspace)return;
+#endif
     if(workspace->owner!=CONFIG_NONE&&(uint32_t)(now-workspace->last_activity)>CONFIG_TIMEOUT_MS)
         workspace->owner=CONFIG_NONE;
 }

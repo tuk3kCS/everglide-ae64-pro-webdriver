@@ -36,6 +36,19 @@
     requiresSafeMode: true,
     description: "Managed USB DMA, input concurrency and optimized travel math. Hardware testing found a persistent USB completion failure on normal startup. For local testing after a verified v0.16.1 Safe Mode boot.",
   }].map(Object.freeze));
+  // Manually selected on localhost. These are excluded from the public catalog.
+  const localEp2Images = Object.freeze([
+    [169848, "b36653f5170fc0847f070b6095142f68a0bc5130dcf921e199469c420cd0c0b0", "0.17.3.56",
+      "v0.17.3 EP2 diagnostic (custom publisher)", true],
+    [170112, "e925b69f7ce89a2b0c2eb0458c0e35968161f118e4de4afb5ac08c7f05fef1fe", "0.17.3.57",
+      "v0.17.3 EP2 diagnostic (factory publisher)", true],
+    [163560, "bb68cc7fdd18bc514abd902f034ce1b50c2f1c2718fc918a50b14699fad3ea35", "0.17.3.52",
+      "v0.17.3 Endgame native USB rollback", false],
+  ].map(([bytes, sha256, customFirmware, name, requiresSafeMode]) => Object.freeze({
+    bytes, sha256, customFirmware, name, requiresSafeMode, kind: "development", appVersion: "0.1.0.0",
+    description: requiresSafeMode ? "Read-only EP2 capture build with the known completion failure under investigation."
+      : "Native USB with Endgame travel math, input concurrency and Esc + Space Safe Mode.",
+  })));
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -44,6 +57,9 @@
   }
   function localDevelopmentDownloads() {
     return localTestFirmwares();
+  }
+  function localFileTestFirmwares() {
+    return isLoopback() ? [...developmentDownloads, ...localEp2Images] : [];
   }
   const COMMAND = Object.freeze({ ENTER: 1, WRITE: 2, VALIDATE: 3, RESTART: 4 });
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -76,8 +92,7 @@
     const offset = markerOffset(bytes, CUSTOM_MARKER);
     const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
     const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
-    const localFileImages = localTestFirmwares();
-    const allowlist = manualTest ? localFileImages : RELEASE_IMAGES;
+    const allowlist = manualTest ? localFileTestFirmwares() : RELEASE_IMAGES;
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;
@@ -235,7 +250,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, upgradePrerequisite, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, upgradePrerequisite, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

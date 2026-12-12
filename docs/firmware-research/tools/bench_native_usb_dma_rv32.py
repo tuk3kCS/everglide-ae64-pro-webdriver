@@ -185,6 +185,7 @@ def check_completion(payload):
         (0x81, 8, 0x8040, False, [], 1),
         (0x82, 17, 0x8020, False, [], 1),
         (0x82, 17, 0x8008, False, [], 1),
+        (0x82, 0x55aa0011, 0x8000, False, [(0, 0x82, 17)], 0),
         (0x81, 8, 0x8000, True, [(0, 0x81, 8)], 0),
     )
     for endpoint, length, token, setup, expected, errors in cases:
@@ -202,7 +203,7 @@ def check_completion(payload):
                 if addr == COMPLETE] == [(COMPLETE, 4, mask)]
         assert machine.latch[COMPLETE] == 0
         assert machine.setup_seen == ([0] if setup else [])
-    print("native ISR: 7 cases covering residual, active, errors and captured completion across setup")
+    print("native ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup")
 
 
 class InterruptedReplay(Replay):
