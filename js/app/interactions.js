@@ -44,7 +44,7 @@ function stageSocdPair() {
     state.dirty.advancedRemovals.delete(keyA.id);
     state.dirty.advancedRemovals.delete(keyB.id);
   }
-  state.dirty.advanced = true;
+  stageAdvancedDraft();
   render();
   renderSocdConfiguration();
   showToast(`${SOCD_MODES[draft.socdMode].name} staged for ${keyA.n} + ${keyB.n}.`);
@@ -62,10 +62,12 @@ function renderSocdConfiguration() {
   const body = document.querySelector("#socdConfigBody");
   if (!body) return;
   document.querySelector("#socdConfigTitle").textContent = "Configure SOCD";
-  body.innerHTML = socdEditor();
+  renderAdvancedEditor(body, socdEditor());
   bindSocdConfiguration();
 }
 function openSocdConfiguration() {
+  if (!restoreStagedAdvanced("SOCD") && state.advancedDraft.feature !== "SOCD")
+    state.advancedDraft = defaultSocdDraft();
   state.socdPickerSlot = 0;
   renderSocdConfiguration();
   openDialog(document.querySelector("#socdConfigDialog"));

@@ -467,6 +467,10 @@ async function readKeymapLayer(layer = state.profile.layer) {
   log("Keymap layer read", { layer: resolvedLayer, keys: loaded });
   return loaded;
 }
+function clearStagedAdvanced() {
+  state.dirty.advanced = false;
+  state.stagedAdvancedDraft = null;
+}
 function clearDirty() {
   state.dirty.performance.clear();
   state.switchAssignmentKeys.clear();
@@ -478,7 +482,7 @@ function clearDirty() {
   state.dirty.lightingPalette = false;
   state.dirty.decorativeBase = false;
   state.dirty.decorativePalette = false;
-  state.dirty.advanced = false;
+  clearStagedAdvanced();
   state.dirty.macro = false;
   state.dirty.advancedRemovals.clear();
 }

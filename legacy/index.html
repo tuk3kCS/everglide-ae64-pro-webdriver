@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="js/app/tools.css?v=factory-changelogs">
   <link rel="stylesheet" href="js/app/fn-lighting.css">
   <link rel="stylesheet" href="js/app/lighting-preview.css">
+  <link rel="stylesheet" href="js/app/advanced-dialogs.css">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -185,45 +186,37 @@
       </div>
     </form>
   </dialog>
-  <dialog class="app-dialog socd-config-dialog" id="socdConfigDialog" aria-labelledby="socdConfigTitle" data-keyboard-input="allow">
+  <dialog class="app-dialog advanced-config socd-config-dialog" id="socdConfigDialog" aria-labelledby="socdConfigTitle" data-keyboard-input="allow">
     <form method="dialog">
       <div class="dialog-heading-row">
         <div class="dialog-copy">
-          <p class="eyebrow">ADVANCED KEY CONFIGURATION</p>
           <h2 id="socdConfigTitle">Configure SOCD</h2>
         </div>
-        <button class="dialog-close-button" type="submit" value="close" aria-label="Close SOCD configuration">×</button>
+        <button class="dialog-close-button" type="submit" formnovalidate value="close" aria-label="Close configuration">×</button>
       </div>
       <div id="socdConfigBody"></div>
-      <div class="dialog-actions">
-        <button class="button ghost" type="submit" value="close">Close</button>
-      </div>
     </form>
   </dialog>
-  <dialog class="app-dialog socd-config-dialog" id="rsConfigDialog" aria-labelledby="rsConfigTitle" data-keyboard-input="allow">
+  <dialog class="app-dialog advanced-config socd-config-dialog" id="rsConfigDialog" aria-labelledby="rsConfigTitle" data-keyboard-input="allow">
     <form method="dialog">
       <div class="dialog-heading-row">
         <div class="dialog-copy">
-          <p class="eyebrow">TRAVEL-PRIORITY CONFIGURATION</p>
           <h2 id="rsConfigTitle">Configure Rappy Snappy</h2>
         </div>
-        <button class="dialog-close-button" type="submit" value="close" aria-label="Close Rappy Snappy configuration">×</button>
+        <button class="dialog-close-button" type="submit" formnovalidate value="close" aria-label="Close Rappy Snappy configuration">×</button>
       </div>
       <div id="rsConfigBody"></div>
-      <div class="dialog-actions"><button class="button ghost" type="submit" value="close">Close</button></div>
     </form>
   </dialog>
-  <dialog class="app-dialog mpt-config-dialog" id="mptConfigDialog" aria-labelledby="mptConfigTitle" data-keyboard-input="allow">
+  <dialog class="app-dialog advanced-config mpt-config-dialog" id="mptConfigDialog" aria-labelledby="mptConfigTitle" data-keyboard-input="allow">
     <form method="dialog">
       <div class="dialog-heading-row">
         <div class="dialog-copy">
-          <p class="eyebrow">MULTI-STAGE HALL CONFIGURATION</p>
           <h2 id="mptConfigTitle">Configure Multi-Point Trigger</h2>
         </div>
-        <button class="dialog-close-button" type="submit" value="close" aria-label="Close Multi-Point Trigger configuration">×</button>
+        <button class="dialog-close-button" type="submit" formnovalidate value="close" aria-label="Close Multi-Point Trigger configuration">×</button>
       </div>
       <div id="mptConfigBody"></div>
-      <div class="dialog-actions"><button class="button ghost" type="submit" value="close">Close</button></div>
     </form>
   </dialog>
   <dialog class="app-dialog mpt-key-picker-dialog" id="mptKeyPickerDialog" aria-labelledby="mptKeyPickerTitle" data-keyboard-input="allow">
@@ -239,19 +232,15 @@
       <div class="dialog-actions"><button class="button ghost" type="submit" value="close">Cancel</button></div>
     </form>
   </dialog>
-  <dialog class="app-dialog combination-config-dialog" id="combinationConfigDialog" aria-labelledby="combinationConfigTitle" data-keyboard-input="allow">
+  <dialog class="app-dialog advanced-config combination-config-dialog" id="combinationConfigDialog" aria-labelledby="combinationConfigTitle" data-keyboard-input="allow">
     <form method="dialog">
       <div class="dialog-heading-row">
         <div class="dialog-copy">
-          <p class="eyebrow">LAYER MAPPING CONFIGURATION</p>
           <h2 id="combinationConfigTitle">Configure key combination</h2>
         </div>
-        <button class="dialog-close-button" type="submit" value="close" aria-label="Close key combination configuration">×</button>
+        <button class="dialog-close-button" type="submit" formnovalidate value="close" aria-label="Close key combination configuration">×</button>
       </div>
       <div id="combinationConfigBody"></div>
-      <div class="dialog-actions">
-        <button class="button ghost" type="submit" value="close">Close</button>
-      </div>
     </form>
   </dialog>
   <dialog class="app-dialog advanced-key-picker-dialog" id="advancedKeyPickerDialog" aria-labelledby="advancedKeyPickerTitle" data-keyboard-input="allow">
@@ -309,18 +298,18 @@
   <script src="js/firmware/flasher.js?v=v017563-hosted-test"></script>
   <script src="js/firmware/reconnect.js"></script>
   <script src="js/lighting/fn-rgb.js"></script>
-  <script src="js/app/foundation.js?v=v0161-qualification"></script>
+  <script src="js/app/foundation.js?v=advanced-dialogs-2"></script>
   <script src="js/app/firmware-capabilities.js?v=v017563-writeback"></script>
   <script src="js/app/i18n.js"></script>
   <script src="js/app/switches.js"></script>
   <script src="js/app/theme.js"></script>
-  <script src="js/app/mapping.js?v=v017-safe-mode"></script>
-  <script src="js/app/key-picker.js"></script>
-  <script src="js/app/rappy.js"></script>
-  <script src="js/app/mpt.js"></script>
-  <script src="js/app/dks.js"></script>
-  <script src="js/app/mt-end-toggle.js"></script>
-  <script src="js/app/macro.js"></script>
+  <script src="js/app/mapping.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/key-picker.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/rappy.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/mpt.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/dks.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/mt-end-toggle.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/macro.js?v=advanced-dialogs-2"></script>
   <script src="js/app/lighting-color.js"></script>
   <script src="js/app/gamepad-usb.js?v=v017-safe-mode"></script>
   <script src="js/app/gamepad-page.js?v=v0161-qualification"></script>
@@ -330,13 +319,13 @@
   <script src="js/app/lighting-preview.js"></script>
   <script src="js/app/flash-inventory.js?v=diagnostics-dashboard"></script>
   <script src="js/app/diagnostics.js?v=v017563-writeback"></script>
-  <script src="js/app/pages.js?v=v017-safe-mode"></script>
+  <script src="js/app/pages.js?v=advanced-dialogs-2"></script>
   <script src="js/app/runtime-diagnostics.js?v=v0147-keyboard"></script>
   <script src="js/app/scan-rate.js?v=v017-endgame"></script>
-  <script src="js/app/interactions.js?v=v017-safe-mode"></script>
-  <script src="js/app/device.js?v=v017-safe-mode"></script>
+  <script src="js/app/interactions.js?v=advanced-dialogs-2"></script>
+  <script src="js/app/device.js?v=advanced-dialogs-2"></script>
   <script src="js/app/live.js"></script>
-  <script src="js/app/profiles.js?v=v0161-qualification"></script>
+  <script src="js/app/profiles.js?v=advanced-dialogs-2"></script>
   <script src="js/app/profile-files.js?v=v017-safe-mode"></script>
   <script src="js/app/profile-refresh.js"></script>
   <script src="app.js?v=v0145-scan-rate"></script>

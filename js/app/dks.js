@@ -75,11 +75,10 @@ function dksDraftDetails(draft = state.advancedDraft) {
   return normalized.keycodes.map((code, index) => code ? `A${index + 1} ${keycodeLabel(code)}: ${dksMaskSummary(normalized.travels[index])}` : "").filter(Boolean).join(" · ");
 }
 function dksHostKeyboardHtml() {
-  const draft = normalizeDksDraft(state.advancedDraft);
-  return `<div class="mpt-host-board"><div class="keyboard mpt-host-keyboard" aria-label="Choose the physical key that runs Dynamic Keystroke">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => {
-    const key = keys.find((candidate) => candidate.uiRow === uiRow && candidate.col === col), selected = Number(draft.hostId) === key.id, eligible = dksHostEligible(key);
-    return `<button class="key mpt-host-key ${selected ? "selected" : ""}" style="--u:${key.u}" type="button" data-dks-host="${key.id}" aria-pressed="${selected}" ${eligible ? "" : "disabled"} title="${eligible ? `Use physical ${esc(key.n)} for DKS` : "The original driver only allows a basic keyboard mapping as a DKS host"}"><span class="mapped">${esc(key.n)}</span><b>${esc(keycodeLabel(displayedKeycode(key, 0)))}</b></button>`;
-  }).join("")}</div>`).join("")}</div></div>`;
+  return advancedKeyboard({
+    attribute: "dks-host", label: "Dynamic Keystroke activation key",
+    selected: [Number(state.advancedDraft.hostId)], eligible: dksHostEligible,
+  });
 }
 function dksTimelineHeader(draft) {
   const [shallow, deep] = draft.dbs;
@@ -91,13 +90,13 @@ function dksActionRow(draft, row) {
 }
 function dksEditor() {
   const draft = state.advancedDraft = normalizeDksDraft(state.advancedDraft), host = keys[Number(draft.hostId)] || keys[0], max = dksTravelLimit(host), active = draft.keycodes.filter(Number).length;
-  return `<div class="dks-editor"><div class="panel-head"><div><span class="eyebrow">CAPTURE-VERIFIED MODE 1</span><h2>Dynamic Keystroke</h2><p>Place up to four key values across one complete press-and-release lifecycle.</p></div><span class="badge ${active ? "ready" : "experimental"}">${active}/4 ACTIONS</span></div><div class="mpt-host-heading"><div><h3>Physical host key</h3><p>The original AE64 DKS editor uses a fixed 0.1–3.3 mm threshold range.</p></div><strong>${esc(host.n)} · DKS 3.3 mm</strong></div>${dksHostKeyboardHtml()}<div class="dks-thresholds"><div><span>DOWNSTROKE</span><b>Press phase</b><small>Cross P1, then P2</small></div><label><span>Shallow point · db1</span><div class="input-with-unit"><input id="dksDb1" type="number" min="0.1" max="${Math.max(0.1, draft.dbs[1] - 0.1).toFixed(1)}" step="0.1" value="${draft.dbs[0].toFixed(1)}"><span>mm</span></div></label><label><span>Deep point · db2</span><div class="input-with-unit"><input id="dksDb2" type="number" min="${Math.min(max, draft.dbs[0] + 0.1).toFixed(1)}" max="${max.toFixed(1)}" step="0.1" value="${draft.dbs[1].toFixed(1)}"><span>mm</span></div></label><div class="release"><span>UPSTROKE</span><b>Release phase</b><small>Cross R2, then R1</small></div></div><div class="dks-sequence"><div class="dks-sequence-heading"><div><h3>Action lifecycle</h3><p>Toggle the original P1–S–P2–S–R2–S–R1 cells. Dragging is an optional shortcut for painting adjacent cells.</p></div><div class="dks-legend"><span><i class="event"></i>P/R event</span><span><i class="span"></i>S span</span></div></div>${dksTimelineHeader(draft)}<div class="dks-action-stack">${Array.from({ length: 4 }, (_, row) => dksActionRow(draft, row)).join("")}</div></div><div class="dks-firmware-note"><b>AE64 encoding</b><p>The seven visible cells map to each action’s captured 8-bit mask. The center S cell represents both internal turnaround bits, exactly as the original driver writes them.</p></div><div class="dks-footer"><div><span>ORIGINAL FIRMWARE RANGE</span><strong>0.1–${max.toFixed(1)} mm · 0.1 mm steps</strong><small>At least one output key is required. Each lifecycle cell remains independently optional, as in the original editor.</small></div><div class="apply-row"><button class="button ghost" id="readDksAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageDks" type="button" ${active ? "" : "disabled"}>Stage DKS</button></div></div>${state.dirty.advanced && draft.feature === "DKS" ? '<p class="socd-stage-note">This DKS record is staged. Apply changes to write and verify it.</p>' : ""}</div>`;
+  return `<div class="dks-editor"><div class="advanced-intro"><p>Choose up to four outputs and set when each activates as you press and release the key.</p><span class="badge ${active ? "ready" : "experimental"}">${active}/4 ACTIONS</span></div><div class="mpt-host-heading"><h3>Activation key</h3><strong>${esc(host.n)}</strong></div>${dksHostKeyboardHtml()}<div class="dks-thresholds"><div><span>DOWNSTROKE</span><b>Press phase</b><small>Cross P1, then P2</small></div><label><span>Shallow point · db1</span><div class="input-with-unit"><input id="dksDb1" type="number" min="0.1" max="${Math.max(0.1, draft.dbs[1] - 0.1).toFixed(1)}" step="0.1" value="${draft.dbs[0].toFixed(1)}"><span>mm</span></div></label><label><span>Deep point · db2</span><div class="input-with-unit"><input id="dksDb2" type="number" min="${Math.min(max, draft.dbs[0] + 0.1).toFixed(1)}" max="${max.toFixed(1)}" step="0.1" value="${draft.dbs[1].toFixed(1)}"><span>mm</span></div></label><div class="release"><span>UPSTROKE</span><b>Release phase</b><small>Cross R2, then R1</small></div></div><div class="dks-sequence"><div class="dks-sequence-heading"><div><h3>Action lifecycle</h3><p>Click a point to toggle it, or drag across adjacent points.</p></div><div class="dks-legend"><span><i class="event"></i>P/R event</span><span><i class="span"></i>S span</span></div></div>${dksTimelineHeader(draft)}<div class="dks-action-stack">${Array.from({ length: 4 }, (_, row) => dksActionRow(draft, row)).join("")}</div></div><div class="dks-footer"><div><span>ORIGINAL FIRMWARE RANGE</span><strong>0.1–${max.toFixed(1)} mm · 0.1 mm steps</strong><small>Choose at least one output key.</small></div><div class="apply-row"><button class="button ghost" id="readDksAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageDks" type="button" ${active ? "" : "disabled"}>Stage DKS</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">This DKS record is staged. Apply changes to write and verify it.</p>' : ""}</div>`;
 }
 function renderDksConfiguration() {
   const body = document.querySelector("#socdConfigBody"), title = document.querySelector("#socdConfigTitle");
   if (!body) return;
-  if (title) title.textContent = "Configure DKS";
-  body.innerHTML = dksEditor(); bindDksConfiguration();
+  if (title) title.textContent = "Configure Dynamic Keystroke";
+  renderAdvancedEditor(body, dksEditor()); bindDksConfiguration();
 }
 function selectDksHost(id) {
   const host = keys[Number(id)];
@@ -107,7 +106,7 @@ function selectDksHost(id) {
   state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); renderDksConfiguration();
 }
 function openDksConfiguration() {
-  if (!(state.dirty.advanced && state.advancedDraft.feature === "DKS")) {
+  if (!restoreStagedAdvanced("DKS")) {
     const selected = selectedKey(), host = dksHostEligible(selected) ? selected : keys.find(dksHostEligible);
     selectDksHost(host.id);
   } else renderDksConfiguration();
@@ -138,7 +137,7 @@ function renderDksKeyPicker() {
   const body = document.querySelector("#mptKeyPickerBody"), title = document.querySelector("#mptKeyPickerTitle"), slot = Number(state.dksKeyPickerSlot), current = Number(state.advancedDraft.keycodes[slot]), groups = dksKeyGroups(), group = groups.find((entry) => entry.id === state.dksKeyPickerGroup) || groups[0];
   if (!body) return;
   if (title) title.textContent = `Choose DKS action ${slot + 1}`;
-  body.innerHTML = `<div class="mpt-picker-summary dks-picker-summary"><span>ACTION ${slot + 1}</span><b>${esc(current ? keycodeLabel(current) : "Not assigned")}</b><small>This is the Basic / Extended / Mouse palette exposed by the captured AE64 editor for this firmware.</small></div><input class="search-input" id="dksKeySearch" type="search" placeholder="Search compatible key values" autocomplete="off"><div class="mpt-picker-tabs" role="tablist" aria-label="DKS output group">${groups.map((entry) => `<button type="button" role="tab" data-dks-key-group="${entry.id}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}">${entry.label}<span>${entry.codes.length}</span></button>`).join("")}</div><div class="mpt-key-grid dks-key-grid">${group.codes.map((code) => { const label = keycodeLabel(code); return `<button type="button" data-dks-keycode="${code}" data-dks-key-label="${esc(label.toLowerCase())}" class="${code === current ? "active" : ""}"><b>${esc(label)}</b><small>0x${code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`; }).join("")}</div><p class="mpt-picker-exclusion">The original DKS palette excludes Empty, Transparent, media, lighting, firmware-control, macro, gamepad, and combination actions.</p>${current ? '<button class="button ghost dks-picker-clear" id="clearDksPickerAction" type="button">Remove this action</button>' : ""}`;
+  body.innerHTML = `<div class="mpt-picker-summary dks-picker-summary"><span>ACTION ${slot + 1}</span><b>${esc(current ? keycodeLabel(current) : "Not assigned")}</b><small>Choose an output for this point in the key travel.</small></div><input class="search-input" aria-label="Search DKS outputs" id="dksKeySearch" type="search" placeholder="Search compatible key values" autocomplete="off"><div class="mpt-picker-tabs" role="tablist" aria-label="DKS output group">${groups.map((entry) => `<button type="button" role="tab" data-dks-key-group="${entry.id}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}">${entry.label}<span>${entry.codes.length}</span></button>`).join("")}</div><div class="mpt-key-grid dks-key-grid">${group.codes.map((code) => { const label = keycodeLabel(code); return `<button type="button" data-dks-keycode="${code}" data-dks-key-label="${esc(label.toLowerCase())}" class="${code === current ? "active" : ""}"><b>${esc(label)}</b><small>0x${code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`; }).join("")}</div><p class="mpt-picker-exclusion">The original DKS palette excludes Empty, Transparent, media, lighting, firmware-control, macro, gamepad, and combination actions.</p>${current ? '<button class="button ghost dks-picker-clear" id="clearDksPickerAction" type="button">Remove this action</button>' : ""}`;
   bindDksKeyPicker();
 }
 function openDksKeyPicker(slot) {
@@ -176,7 +175,7 @@ function stageDks() {
   if (draft.dbs[0] >= draft.dbs[1]) return showToast("The shallow point must be above the deep point.", true);
   draft.keycodes.forEach((code, index) => { if (!code) draft.travels[index] = 0; });
   if (Number(state.hardware.advancedByKey.get(host.id)?.mode) === ADVANCED_MODE.DKS) state.dirty.advancedRemovals.delete(host.id);
-  state.dirty.advanced = true; state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`DKS staged on ${host.n} with ${assigned.length} action${assigned.length === 1 ? "" : "s"}.`);
+  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`DKS staged on ${host.n} with ${assigned.length} action${assigned.length === 1 ? "" : "s"}.`);
 }
 async function applyDynamicKeystrokeDraft(draft, performanceNormalizations) {
   const normalized = normalizeDksDraft(draft), host = keys[Number(normalized.hostId)], address = position(host);

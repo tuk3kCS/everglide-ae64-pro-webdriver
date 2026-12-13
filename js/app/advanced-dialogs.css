@@ -1,0 +1,327 @@
+/* Configuration windows shared by both editions. */
+.app-dialog.advanced-config {
+  --editor-padding: clamp(14px, 2vw, 24px);
+  width: min(70rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 5rem;
+  border-radius: 14px;
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 36%);
+}
+.advanced-config form { display: block; padding: 0 var(--editor-padding); }
+.advanced-config .dialog-heading-row {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  align-items: center;
+  padding: 14px var(--editor-padding);
+  margin-inline: calc(-1 * var(--editor-padding));
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.advanced-config .dialog-copy h2 { margin: 0; font-size: clamp(18px, 2vw, 22px); }
+.advanced-config .dialog-close-button { width: 38px; height: 38px; border-radius: 8px; }
+.advanced-config .advanced-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+}
+.advanced-config p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.advanced-config h3 { margin: 0; font-size: 1rem; }
+.advanced-config .badge { flex: none; font-size: .7rem; color: var(--text); border-color: var(--line); background: var(--control-bg); }
+.advanced-config :is(.mpt-host-heading, .combination-host-heading, .socd-picker-heading) {
+  align-items: center;
+  margin-top: 14px;
+  gap: 10px;
+}
+.advanced-config :is(.mpt-host-heading, .combination-host-heading, .socd-picker-heading) > strong {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-family: inherit;
+  font-size: .84rem;
+  color: var(--text);
+  background: color-mix(in srgb, var(--mint) 14%, var(--control-bg));
+  white-space: nowrap;
+}
+.advanced-config :is(.simple-advanced-editor, .combination-editor) {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.advanced-config :is(.mpt-host-heading, .combination-host-heading) { flex-direction: row; justify-content: flex-start; }
+.advanced-config :is(button, input):focus-visible,
+.advanced-key-picker-dialog button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+/* Use the deck's content width for both axes of a 1u key. Narrow windows scroll inside the deck. */
+.advanced-board {
+  container-type: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 12px;
+  margin-top: 10px;
+  background: var(--keyboard-deck);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: inset 0 -4px rgb(0 0 0 / 18%);
+}
+.advanced-board .keyboard {
+  --key-gap: clamp(3px, .5cqw, 6px);
+  --unit: max(44px, var(--fit-unit));
+  margin: 0 auto;
+}
+.advanced-board .key {
+  height: var(--unit);
+  text-align: center;
+  padding: 2px;
+  font-size: clamp(.76rem, 1.43cqw, 1rem);
+  font-weight: 650;
+  border-radius: 6px;
+  box-shadow: inset 0 -3px rgb(0 0 0 / 23%);
+}
+.advanced-board .key > .mapped { display: block; color: inherit; font-weight: inherit; }
+.advanced-board .key > b { font-size: .73em; color: inherit; }
+.advanced-board .key:disabled { cursor: not-allowed; opacity: .45; }
+.advanced-board .key:enabled:hover { border-color: var(--mint); }
+.advanced-board .key.selected {
+  --selection: var(--mint);
+  border-color: var(--selection);
+  background: var(--selection);
+  color: #14171a;
+  outline: none;
+}
+.advanced-board .key.pair-B { --selection: color-mix(in srgb, var(--blue) 78%, white); }
+.advanced-board .key i {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  border-radius: 4px;
+  background: #16181b;
+  color: var(--selection);
+  font: 800 10px/15px system-ui, sans-serif;
+  width: 15px;
+}
+.advanced-board .key.selected:focus-visible { outline: 2px solid var(--key-text); outline-offset: 1px; }
+.advanced-config .field { align-content: start; }
+.advanced-config .field > span { font-size: .85rem; }
+.advanced-config .field small { font-size: .76rem; line-height: 1.45; }
+.advanced-config .advanced-key-value { min-height: 42px; padding: 8px 12px; align-items: center; gap: 8px; }
+.advanced-config .advanced-key-value b { font-size: .9rem; }
+.advanced-config .advanced-key-value i { grid-row: 1; }
+.advanced-config .simple-advanced-fields { border: 0; background: transparent; padding: 0; margin-block: 18px; }
+.advanced-config .tgl-editor .simple-advanced-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.advanced-config .simple-advanced-fields input { min-height: 42px; }
+.advanced-config :is(.socd-footer, .mpt-footer, .dks-footer, .combination-footer, .macro-footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel);
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.advanced-config .apply-row { margin: 0; flex: none; }
+.advanced-config .socd-stage-note { margin-bottom: 14px; color: var(--text); }
+.advanced-config .socd-pair-slots { width: min(21rem, 100%); }
+.advanced-config .socd-pair-slots button { padding: 8px; }
+.advanced-config .socd-pair-slots button > span { display: flex; align-items: baseline; gap: 6px; }
+.advanced-config .socd-pair-slots b { display: none; }
+.advanced-config .socd-pair-slots strong { flex: none; margin: 0; font-size: .9rem; }
+.advanced-config .socd-pair-slots small { font-size: .76rem; }
+.advanced-config .socd-mode { align-content: start; gap: 4px; }
+.advanced-config .socd-mode b { font-size: .9rem; }
+.advanced-config .socd-mode small { font-size: .78rem; }
+.advanced-config .socd-delay { display: flex; align-items: center; gap: 12px; width: auto; }
+.advanced-config .socd-delay .input-with-unit { width: 100px; }
+
+/* Give each travel stage the same amount of space. */
+.advanced-config .mpt-stage-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.advanced-config .mpt-stage-index i { display: none; }
+.advanced-config .mpt-stage { grid-template-columns: 32px minmax(0, 1fr); align-items: start; padding: 13px; background: var(--control-bg); border-color: var(--line); }
+.advanced-config .mpt-stage-index { align-self: start; }
+.advanced-config .mpt-stage-index span { font-size: .8rem; color: var(--text); }
+.advanced-config .mpt-stage-copy > small, .advanced-config .mpt-depth-control small { font: inherit; font-size: .75rem; }
+.advanced-config .mpt-key-value { min-height: 40px; }
+.advanced-config .mpt-key-value span, .advanced-config .mpt-clear-stage { font: inherit; font-size: .78rem; }
+.advanced-config .mpt-key-value b { font-size: .88rem; }
+.advanced-config .mpt-depth-control { grid-column: 1 / -1; align-self: end; }
+.advanced-config .mpt-depth-control :is(b, output) { color: var(--text); font-size: .82rem; }
+.advanced-config .mpt-order-note { background: none; border: none; padding: 0; }
+.advanced-config :is(.mpt-footer, .dks-footer) > div:first-child :is(span, small) { font: inherit; font-size: .74rem; color: var(--muted); }
+.advanced-config :is(.mpt-footer, .dks-footer) > div:first-child strong { font-size: .86rem; }
+
+/* Align the seven press and release points with the labels above them. */
+.advanced-config .dks-thresholds input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-3);
+  color: var(--text);
+}
+.advanced-config .dks-thresholds :is(span, small), .advanced-config .dks-legend { font-size: .75rem; }
+.advanced-config .dks-thresholds b, .advanced-config .dks-action-key b { font-size: .87rem; }
+.advanced-config .dks-sequence { background: var(--control-bg); border-color: var(--line); }
+.advanced-config .dks-timeline-head, .advanced-config .dks-action-row { min-width: 630px; column-gap: 0; }
+.advanced-config .dks-action-row { grid-template-columns: 150px 1fr 45px; padding-block: 5px; }
+.advanced-config .dks-action-stack { gap: 0; }
+.advanced-config .dks-timeline-head :is(b, small), .advanced-config .dks-action-key span, .advanced-config .dks-clear-action { font-size: .76rem; }
+.advanced-config .dks-action-key small { display: none; }
+.advanced-config .dks-timeline { padding: 0; }
+.advanced-config .dks-timeline > button { width: 32px; height: 32px; flex-basis: 32px; }
+.advanced-config .dks-timeline > button:first-child { margin-left: calc(100% / 14 - 16px); }
+.advanced-config .dks-timeline > button:last-child { margin-right: calc(100% / 14 - 16px); }
+
+.advanced-config .combination-layer-tabs button { font-size: .86rem; }
+.advanced-config .combination-layer-tabs button span { display: none; }
+.advanced-config .combination-modifier-grid button b, .advanced-config .combination-output strong { font-size: .85rem; }
+.advanced-config .combination-modifier-grid button small, .advanced-config .combination-output :is(span, small),
+.advanced-config .combination-section-heading > span { font-size: .72rem; letter-spacing: normal; }
+.advanced-config .combination-timing-note { background: none; border: 0; padding: 0; }
+.advanced-config .combination-timing-note b { color: var(--text); font-size: .8rem; }
+.advanced-config .combination-timing-note p { font-size: .77rem; }
+
+.advanced-config .macro-editor { grid-template-columns: minmax(0, 1fr); }
+.advanced-config .macro-binding, .advanced-config .macro-footer { padding-inline: 0; border: 0; background: transparent; }
+.advanced-config .macro-binding { padding-block: 0; }
+.advanced-config .macro-binding .socd-picker-heading { margin-top: 0; }
+.advanced-config .macro-slot-browser button :is(span, small), .advanced-config .macro-mode-grid button span,
+.advanced-config .macro-section-heading > span { font-size: .7rem; letter-spacing: normal; }
+.advanced-config .macro-slot-browser button strong, .advanced-config .macro-mode-grid button b,
+.advanced-config .macro-empty strong, .advanced-config .macro-footer > div:first-child > b { font-size: .86rem; }
+.advanced-config .macro-mode-grid button small { white-space: normal; line-height: 1.45; font-size: .78rem; }
+.advanced-config .macro-repeat { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.advanced-config .macro-repeat input { width: 100px; }
+.advanced-config .macro-sequence-tools { display: flex; flex-wrap: wrap; }
+.advanced-config .macro-footer { margin-top: 0; }
+.advanced-config .macro-record-actions { flex-wrap: wrap; }
+
+.app-dialog.mpt-key-picker-dialog { width: min(56rem, calc(100% - 2rem)); }
+.mpt-key-picker-dialog .mpt-picker-tabs { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.mpt-key-picker-dialog .mpt-picker-tabs button { min-height: 40px; font-size: .83rem; }
+.mpt-key-picker-dialog .mpt-key-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)); }
+.mpt-key-picker-dialog .mpt-key-grid button { min-height: 48px; }
+.mpt-key-picker-dialog .mpt-key-grid button b { font-size: .85rem; white-space: normal; }
+.mpt-key-picker-dialog .mpt-key-grid button small { font-size: .68rem; }
+.mpt-key-picker-dialog .mpt-picker-summary :is(span, small), .mpt-key-picker-dialog .mpt-picker-exclusion { font-size: .78rem; }
+.mpt-key-picker-dialog .mpt-picker-summary b { font-size: .94rem; }
+
+/* The secondary output picker keeps the group and search controls in view. */
+.advanced-key-picker-dialog .advanced-picker-shell { --picker-accent: var(--mint); min-height: 0; }
+.advanced-key-picker-dialog .advanced-picker-catalog { grid-template-rows: auto minmax(0, 1fr) auto; }
+.advanced-key-picker-dialog .advanced-picker-grid { max-height: 44dvh; grid-template-columns: repeat(auto-fill, minmax(min(100%, 106px), 1fr)); }
+.advanced-key-picker-dialog .advanced-picker-grid button { text-align: center; min-height: 48px; gap: 2px; }
+.advanced-key-picker-dialog .advanced-picker-grid button b { font-size: .85rem; white-space: normal; }
+.advanced-key-picker-dialog .advanced-picker-grid button:not(.active):enabled span { display: none; }
+.advanced-key-picker-dialog .advanced-picker-grid button :is(span, small),
+.advanced-key-picker-dialog .advanced-picker-context span, .advanced-key-picker-dialog .advanced-picker-tabs button b,
+.advanced-key-picker-dialog .advanced-picker-search > span { font-size: .68rem; }
+.advanced-key-picker-dialog .advanced-picker-context small, .advanced-key-picker-dialog .advanced-picker-exclusion,
+.advanced-key-picker-dialog .advanced-picker-tabs button { font-size: .8rem; }
+:root[data-theme="light"] :is(.advanced-config, .advanced-key-picker-dialog) {
+  --mint: #805500;
+  --blue: #554ba6;
+}
+:root[data-theme="light"] .advanced-config .advanced-board { --mint: #ffd45c; --blue: #9d9afa; }
+:root[data-theme="light"] .advanced-config .button.primary { background: #ffd45c; color: #191a1c; }
+
+@media (max-width: 900px) {
+  .advanced-config .mpt-stage-stack { grid-template-columns: 1fr; }
+  .advanced-config .combination-modifier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advanced-config .socd-picker-heading { align-items: start; }
+  .advanced-config .macro-playback { grid-template-columns: 1fr; }
+  .advanced-config .macro-editor > section { min-width: 0; }
+  .advanced-config .macro-row { grid-template-columns: 24px 24px minmax(0, 1fr); }
+  .advanced-config .macro-row > :nth-child(n+4) { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .app-dialog.advanced-config { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
+  .advanced-config .dialog-heading-row { padding-block: 10px; }
+  .advanced-config .advanced-intro { flex-wrap: wrap; gap: 6px; }
+  .advanced-config .advanced-board { padding: 8px; }
+  .advanced-config .tgl-editor .simple-advanced-fields, .advanced-config .macro-mode-grid { grid-template-columns: 1fr; }
+  .advanced-config :is(.socd-footer, .mpt-footer, .dks-footer, .combination-footer, .macro-footer) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .advanced-config .apply-row { justify-content: start; }
+  .advanced-config .socd-delay { justify-content: space-between; }
+  .advanced-config .macro-slot-browser { grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); }
+  .advanced-config .macro-slot-browser button { padding: 7px; }
+  .advanced-config .combination-layer-tabs button { padding-inline: 4px; }
+  .advanced-config .dks-thresholds > div { grid-row: 1; }
+  .advanced-config .dks-thresholds label { min-width: 0; }
+  .advanced-config .dks-thresholds input { min-width: 0; padding-right: 38px !important; }
+  .advanced-key-picker-dialog form { padding: 12px; }
+  .advanced-key-picker-dialog .advanced-picker-shell { grid-template-columns: minmax(0, 1fr); }
+  .advanced-key-picker-dialog :is(.advanced-picker-sidebar, .advanced-picker-catalog) { padding: 10px; gap: 8px; }
+}
+
+/* Link a pair's two physical positions with its row in Assignments. */
+.advanced-pair-label, .key .advanced-indicator[data-pair] {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 5px;
+  height: auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--advanced-color);
+  color: #11151c;
+  font: 800 .72rem/1.1 ui-monospace, monospace;
+}
+.advanced-board .advanced-pair-label {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  font-size: clamp(9px, 1cqw, 11px);
+  padding: 2px 3px;
+  box-shadow: 0 0 0 1px #11151c55;
+}
+.advanced-board .key:has(.advanced-pair-label) { padding-top: 14px; }
+.advanced-board .key:has(.advanced-pair-label):not(.selected) { border-color: var(--pair-edge); }
+.advanced-assignment-keys .advanced-pair-label { margin-right: 3px; }
+.key .advanced-indicator[data-pair] {
+  font-size: clamp(7px, calc(var(--unit) * .2), 11px);
+  padding: 1px 3px;
+}
+.advanced-page .layout-board .keyboard { --unit: clamp(42px, var(--fit-unit), 4rem); }
+.advanced-page .key:has(.advanced-indicator[data-pair]) {
+  padding-top: 15px;
+  background: color-mix(in srgb, var(--advanced-color) 20%, var(--key-end));
+  border-color: var(--advanced-color);
+}
+.advanced-page .key:has(.advanced-indicator[data-pair]) > b { margin-top: 0; }
+@container (max-width: 48rem) {
+  .advanced-board .key:has(.advanced-pair-label) > b { display: none; }
+}
+
+@container workspace-page (max-width: 45rem) {
+  .advanced-page .layer-bar { flex-direction: column; gap: 7px; align-items: stretch; }
+  .advanced-page .layer-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 42rem) {
+  .advanced-page .layout-board .key > b { font-size: .74rem; color: var(--key-text); }
+  .advanced-page .layout-board .key > .mapped { display: none; }
+}
+@media (min-width: 100rem) and (min-height: 60rem) {
+  .app-dialog.advanced-config { width: min(78rem, calc(100% - 3rem)); }
+  .advanced-config p { font-size: .92rem; }
+  .advanced-board .key { font-size: 1rem; }
+}
+@media (max-height: 32rem) {
+  .advanced-config .dialog-heading-row { padding-block: 6px; }
+  .advanced-config .dialog-copy h2 { font-size: 1.1rem; }
+  .advanced-config .advanced-intro { padding-top: 8px; }
+  .advanced-config .socd-picker-heading { flex-flow: row wrap; align-items: center; }
+  .advanced-config .socd-picker-heading .socd-pair-slots { flex: 1 1 16rem; }
+  .advanced-config .advanced-board { padding-block: 7px; }
+}

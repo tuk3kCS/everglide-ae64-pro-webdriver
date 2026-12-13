@@ -117,7 +117,7 @@ button, input, select, textarea { font-family: inherit; }
 .classic-link:hover { color: var(--mint); }
 
 .work-area { padding-top: 1rem; }
-.work-chrome { margin: 0 0 12px; background: var(--workspace); }
+.work-chrome { max-width: 108rem; margin: 0 auto 12px; background: var(--workspace); }
 .work-header {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
   min-height: 72px; padding: 12px 18px; border: 0; border-radius: 8px;
@@ -677,15 +677,13 @@ button, input, select, textarea { font-family: inherit; }
 
 @media (max-width: 1150px) {
   .work-header { padding-inline: 12px; }
-}
-@media (max-width: 900px) {
   :root[data-edition="reloaded"] { --sidebar-width: 12rem; }
   .workspace { grid-template-columns: calc(3.5rem + .65rem + var(--sidebar-width)) minmax(0, 1fr); }
   .reloaded-navigation { grid-template-columns: 3.5rem minmax(0, 1fr); gap: .65rem; }
   .sidebar nav button { padding-inline: 8px; }
   .sidebar nav button b { font-size: .85rem; }
 }
-@media (max-width: 48rem) {
+@media (max-width: 56.25rem), (max-height: 32rem) and (max-width: 72rem) {
   .workspace { display: block; }
   .reloaded-navigation { display: flex; position: static; flex-direction: column; height: auto; gap: 0; }
   .tool-rail { flex-direction: row; align-items: center; gap: 6px; padding: 4px 12px; overflow: visible; }
@@ -700,10 +698,45 @@ button, input, select, textarea { font-family: inherit; }
   [data-sidebar="compact"] .sidebar nav button svg { display: block; }
   [data-sidebar="compact"] .sidebar nav p { display: none; }
   .work-area { padding-inline: 10px; }
-  .profile-toolbar { flex-basis: 100%; }
+  .profile-toolbar { flex-basis: 14rem; }
   .header-actions, .work-actions { gap: 6px; }
   .work-chrome { position: static; }
   .layout-board .keyboard-wrap, .unified-lighting-preview .keyboard-wrap { padding-inline: 5px; }
   #cancelInitialization { position: static; }
   .reloaded-effect-header { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep profile and action controls usable when the available workspace narrows. */
+@media (max-width: 1150px) {
+  .work-header { gap: 8px; }
+  .header-actions .button { padding-inline: 10px; font-size: .84rem; }
+  .profile-toolbar select { max-width: none; }
+  .reloaded-navigation .sidebar { padding-inline: 10px; }
+}
+@media (max-width: 720px) {
+  .profile-toolbar, .header-actions { flex-basis: 100%; }
+  .work-header { padding: 10px; }
+  .profile-toolbar select { flex-basis: 7rem; }
+  .header-actions { justify-content: space-between; }
+  .header-actions .button { min-height: 40px; padding: 7px 9px; font-size: .8rem; }
+  .work-actions .auto-apply-control { min-height: 40px; }
+  .layer-tabs button { padding-inline: 6px; gap: 5px; }
+}
+@media (max-width: 520px) {
+  .work-actions { width: 100%; display: grid; grid-template-columns: auto auto 1fr; }
+  .work-actions .auto-apply-control { grid-column: auto; gap: 5px; padding: 4px 6px; }
+  .work-actions .toggle { width: 38px; }
+  .work-actions .toggle:checked::before { transform: translateX(14px); }
+  #connectButton { width: 100%; }
+  .layer-tabs button span { display: none; }
+}
+@media (max-width: 360px) {
+  .work-actions { grid-template-columns: 1fr 1fr; }
+  .work-actions .auto-apply-control { grid-column: 1 / -1; justify-content: space-between; }
+  .profile-glyph { display: none; }
+}
+@media (max-height: 42rem) {
+  .work-chrome { position: static; margin-bottom: 4px; }
+  .work-area { padding-top: 8px; }
+  .work-header { min-height: 0; padding-block: 8px; }
 }

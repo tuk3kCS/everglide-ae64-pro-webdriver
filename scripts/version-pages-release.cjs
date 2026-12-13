@@ -14,6 +14,13 @@ function launcher(html, { file, base }) {
   const head = html.slice(0, html.indexOf("</head>"))
     .replace(/^[ \t]*<(?:base\b|link rel="stylesheet"\s|script src=)[^\n]*\n/gm, "");
   return `${head}
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #191a1c; color: #f5f6fa; font: 1rem/1.5 system-ui, sans-serif; }
+    main { padding: 1.5rem; text-align: center; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    p { color: #c2c7d1; }
+    button { padding: .65rem 1rem; background: #ffd456; color: #191a1c; border: 0; border-radius: .5rem; cursor: pointer; font: inherit; }
+  </style>
 </head>
 <body>
   <main>
@@ -50,6 +57,31 @@ function launcher(html, { file, base }) {
 </body>
 </html>
 `;
+}
+
+// Serve the UI as one release-specific response. Keep separate script elements
+// so classic script scopes, strict mode and execution order stay unchanged.
+function embedInterface(html, target) {
+  const bundled = html.replace(/<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"><\/script>/g, (_, css, js) => {
+    const file = (css || js).split("?")[0];
+    if (!/^[\w/-]+\.(css|js)$/.test(file) || !file.endsWith(css ? ".css" : ".js"))
+      throw new Error("Unexpected interface asset: " + file);
+    let content = fs.readFileSync(path.join(target, file), "utf8");
+    const tag = css ? "style" : "script";
+    if (new RegExp("</" + tag, "i").test(content))
+      throw new Error("Unsafe inline closing tag in " + file);
+    if (css) {
+      // Relative font/image paths now resolve from the release root.
+      content = content.replace(/url\((["']?)([^"')]+)\1\)/gi, (original, quote, url) => {
+        if (/^(?:[a-z]+:|\/|#)/i.test(url)) return original;
+        return "url(" + quote + path.posix.join(path.posix.dirname(file), url) + quote + ")";
+      });
+    }
+    return `<${tag} data-source="${file}">\n${content}\n</${tag}>`;
+  });
+  if (/<script\b[^>]*\bsrc=|<link\b[^>]*rel=["']stylesheet["']/i.test(bundled))
+    throw new Error("Unbundled script or stylesheet in Pages entry.");
+  return bundled;
 }
 
 function pinRuntime(html, { base, route }, release) {
@@ -94,7 +126,8 @@ function versionPagesRelease(destination, release) {
   for (const name of runtime) fs.renameSync(path.join(site, name), path.join(target, name));
 
   for (const page of pages) {
-    fs.writeFileSync(path.join(target, page.file), pinRuntime(page.html, page, release));
+    const entry = pinRuntime(page.html, page, release);
+    fs.writeFileSync(path.join(target, page.file), embedInterface(entry, target));
     fs.mkdirSync(path.dirname(path.join(site, page.file)), { recursive: true });
     fs.writeFileSync(path.join(site, page.file), launcher(page.html, page));
   }

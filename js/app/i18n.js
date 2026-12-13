@@ -50,9 +50,13 @@ function translatePatternValue(value) {
   for (const [pattern, key] of renderedTranslationPatterns) {
     const match = value.match(pattern);
     if (!match) continue;
+    // A deep link can render before languages.xml arrives. Keep the original
+    // label so the translation pass can still recognize it once loaded.
+    const template = t(key);
+    if (template === key) return value;
     return match.slice(1).reduce(
       (result, replacement, index) => result.replaceAll(`{${index}}`, replacement),
-      t(key),
+      template,
     );
   }
   return value;

@@ -849,7 +849,7 @@ const state = {
   liveLighting: true, livePressDistance: false, livePressSelectionOnly: false, calibrationActive: false, calibrationBusy: false, theme: "mint",
   mappingGroup: "keyboard",
   mappingSearch: "",
-  rtIndependentKeys: new Set(), advancedDraft: defaultSocdDraft(), socdPickerSlot: 0,
+  rtIndependentKeys: new Set(), advancedDraft: defaultSocdDraft(), stagedAdvancedDraft: null, socdPickerSlot: 0,
   calibrationPromptedProfiles: new Set(), profile: loadSavedProfile(),
   original: null,
   transport: null,

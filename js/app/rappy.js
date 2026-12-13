@@ -41,15 +41,11 @@ function prepareRappySnappyDraft() {
 }
 
 function rappySnappyPickerKeyboardHtml() {
-  const draft = state.advancedDraft,
-    pair = [Number(draft.keyAId), Number(draft.keyBId)],
-    activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0;
-  return `<div class="socd-picker-board"><div class="keyboard socd-picker-keyboard" aria-label="Choose the two physical keys for Rappy Snappy">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => {
-    const key = keys.find((candidate) => candidate.uiRow === uiRow && candidate.col === col),
-      pairPosition = pair.indexOf(key.id),
-      mapped = keycodeLabel(displayedKeycode(key, 0));
-    return `<button class="key socd-picker-key ${pairPosition === 0 ? "pair-a" : pairPosition === 1 ? "pair-b" : ""}" style="--u:${key.u}" type="button" data-rs-picker-key="${key.id}" aria-pressed="${pairPosition >= 0}" aria-label="Set RS Key ${activeSlot ? "B" : "A"} to physical ${esc(key.n)}" title="Set Key ${activeSlot ? "B" : "A"} to physical ${esc(key.n)}"><span class="mapped">${esc(key.n)}</span><b>${esc(mapped)}</b>${pairPosition >= 0 ? `<i class="socd-pair-marker" aria-hidden="true">${pairPosition ? "B" : "A"}</i>` : ""}</button>`;
-  }).join("")}</div>`).join("")}</div></div>`;
+  const draft = state.advancedDraft;
+  return advancedKeyboard({
+    attribute: "rs-picker-key", label: "Rappy Snappy key pair",
+    selected: [Number(draft.keyAId), Number(draft.keyBId)],
+  });
 }
 
 function rappySnappyEditor() {
@@ -58,19 +54,19 @@ function rappySnappyEditor() {
     keyB = keys[draft.keyBId] || keys[1],
     keycodes = Array.isArray(draft.keycodes) ? draft.keycodes : [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)],
     activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0,
-    staged = state.dirty.advanced && draft.feature === "RS";
-  return `<div class="socd-editor rs-editor"><div class="panel-head"><div><span class="eyebrow">CAPTURE-VERIFIED EDITOR</span><h2>Rappy Snappy pair</h2><p>Select two physical keys. While both are partially pressed, firmware keeps the deeper key active; both can output at full bottom-out.</p></div><span class="badge ready">TRAVEL PRIORITY</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>After choosing Key A, the picker advances to Key B automatically.</p></div><div class="socd-pair-slots" role="tablist" aria-label="Rappy Snappy pair position"><button type="button" role="tab" data-rs-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong><small>${esc(keycodeLabel(keycodes[0]))}</small></span></button><button type="button" role="tab" data-rs-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong><small>${esc(keycodeLabel(keycodes[1]))}</small></span></button></div></div>${rappySnappyPickerKeyboardHtml()}<div class="socd-picker-legend"><span><i class="pair-a"></i>Key A</span><span><i class="pair-b"></i>Key B</span><strong>The pair uses each key’s Main-layer output.</strong></div><div class="rs-principle"><article><span>01</span><div><b>Compare travel continuously</b><p>The farther-pressed key has priority while the two travel values differ.</p></div></article><article><span>02</span><div><b>Allow full bottom-out</b><p>If both switches reach their physical bottom, firmware permits both outputs.</p></div></article></div><div class="socd-footer"><label class="field socd-delay"><span>RS delay</span><div class="input-with-unit"><input id="rsDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div><small>Stored in both captured mode-7 records.</small></label><div class="apply-row"><button class="button ghost" id="readRsAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageRs" type="button">Stage RS pair</button></div></div>${staged ? '<p class="socd-stage-note">This complete Rappy Snappy pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
+    staged = advancedEditorStaged(draft);
+  return `<div class="socd-editor rs-editor"><div class="advanced-intro"><p>Rappy Snappy keeps the deeper key active. Both keys can register at full bottom-out.</p><span class="badge ready">TRAVEL PRIORITY</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>Select A, then B. Select a slot to change it.</p></div><div class="socd-pair-slots" role="tablist" aria-label="Rappy Snappy pair position"><button type="button" role="tab" data-rs-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-rs-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${rappySnappyPickerKeyboardHtml()}<div class="socd-footer"><label class="field socd-delay"><span>RS delay</span><div class="input-with-unit"><input id="rsDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readRsAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageRs" type="button">Stage RS pair</button></div></div>${staged ? '<p class="socd-stage-note">This complete Rappy Snappy pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
 }
 
 function renderRappySnappyConfiguration() {
   const body = document.querySelector("#rsConfigBody");
   if (!body) return;
-  body.innerHTML = rappySnappyEditor();
+  renderAdvancedEditor(body, rappySnappyEditor());
   bindRappySnappyConfiguration();
 }
 
 function openRappySnappyConfiguration() {
-  prepareRappySnappyDraft();
+  if (!restoreStagedAdvanced("RS")) prepareRappySnappyDraft();
   state.socdPickerSlot = 0;
   renderRappySnappyConfiguration();
   openDialog(document.querySelector("#rsConfigDialog"));
@@ -106,7 +102,7 @@ function stageRappySnappyPair() {
     state.dirty.advancedRemovals.delete(keyA.id);
     state.dirty.advancedRemovals.delete(keyB.id);
   }
-  state.dirty.advanced = true;
+  stageAdvancedDraft();
   render();
   renderRappySnappyConfiguration();
   showToast(`Rappy Snappy staged for ${keyA.n} + ${keyB.n}.`);

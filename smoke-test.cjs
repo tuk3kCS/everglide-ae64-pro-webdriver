@@ -205,7 +205,39 @@ class FakeDevice {
   }
 }
 
+function testPagesRelease() {
+  const { versionPagesRelease } = require("./scripts/version-pages-release.cjs");
+  const site = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ae64-pages-"));
+  const assets = new Map();
+  try {
+    for (const entry of ["index.html", "legacy/index.html"]) {
+      const files = Array.from(read(entry).matchAll(/<(?:link rel="stylesheet" href|script src)="([^"?]+)/g), m => m[1]);
+      assets.set(entry, files);
+      for (const file of [entry, ...files, "v2/index.html", "about.html"]) {
+        fs.mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
+        fs.copyFileSync(path.join(root, file), path.join(site, file));
+      }
+    }
+    versionPagesRelease(site, "release-test");
+    for (const [entry, files] of assets) {
+      const launcher = readSite(entry);
+      const html = readSite("_releases/release-test/" + entry);
+      if (!launcher.includes('cache: "no-store"') || !launcher.includes('manifest.searchParams.set("check"'))
+        throw new Error("A cached launcher must still check for the current release.");
+      equal(Array.from(html.matchAll(/<(?:style|script) data-source="([^"]+)">/g), m => m[1]), files, entry + " must embed every UI asset in order.");
+      if (/<script src=|<link rel="stylesheet"/.test(html) || !html.includes('id: "release-test"'))
+        throw new Error("The interface must load from a single release.");
+      if (entry === "index.html" && !html.includes("url(v2/fonts/"))
+        throw new Error("Embedded font paths must resolve from the release root.");
+    }
+    function readSite(file) { return fs.readFileSync(path.join(site, file), "utf8"); }
+  } finally {
+    fs.rmSync(site, { recursive: true, force: true });
+  }
+}
+
 async function main() {
+  testPagesRelease();
   for (const file of ["protocol.js", ...APP_FILES]) new Function(read(file));
   const reloaded = read("index.html");
   const html = read("legacy/index.html");
@@ -338,6 +370,13 @@ async function main() {
   browser.AE64Protocol = API;
   vm.createContext(browser);
   vm.runInContext(app, browser, { filename: "app.js" });
+  equal(vm.runInContext("translatePatternValue('Layer 2')", browser), "Layer 2", "A slow language request must not expose the layerNumber translation key.");
+  // A connection must reset staged edits even with an older cached key picker.
+  const resetState = vm.runInContext("state", browser);
+  resetState.dirty.advanced = true;
+  resetState.stagedAdvancedDraft = { feature: "SOCD" };
+  vm.runInNewContext(read("js/app/device.js") + "\nclearDirty();", { state: resetState });
+  equal([resetState.dirty.advanced, resetState.stagedAdvancedDraft], [false, null], "Connection reset must be independent of the Advanced Keys editor.");
   for (const type of ["keydown", "keypress", "keyup"])
     if (documentListeners.get(type)?.length !== 1) throw new Error(`Page-level ${type} suppression is not installed.`);
   const blockedKeyboardEvent = {
@@ -544,6 +583,22 @@ async function main() {
     throw new Error("SOCD configuration must preserve every key's physical width unit.");
   if (socdConfigMarkup.includes('id="socdKeyA"') || socdConfigMarkup.includes('id="socdKeyB"'))
     throw new Error("SOCD key dropdowns remain in the configuration dialog.");
+  const stagedPair = vm.runInContext(`(() => {
+    state.advancedDraft = simpleAdvancedDefaultDraft("END", 0);
+    openSocdConfiguration();
+    const pair = defaultSocdDraft();
+    const markup = socdEditor();
+    stageSocdPair();
+    const before = summarizeChanges();
+    openMultipointConfiguration();
+    const intact = JSON.stringify(before) === JSON.stringify(summarizeChanges());
+    openSocdConfiguration();
+    const result = [markup.includes("pair-A"), markup.includes("pair-B"), intact,
+      state.advancedDraft.keyAId === pair.keyAId, state.advancedDraft.keyBId === pair.keyBId];
+    clearDirty();
+    return result;
+  })()`, browser);
+  equal(stagedPair, [true, true, true, true, true], "Switching editors must show a valid SOCD pair and keep the staged pair intact.");
   const socdPickerBehavior = vm.runInContext(`(() => {
     state.advancedDraft = defaultSocdDraft();
     state.socdPickerSlot = 0;
@@ -581,6 +636,34 @@ async function main() {
   const rsGuide = vm.runInContext("rappySnappyFeatureInfo().body", browser);
   for (const required of ["迅洁 (RS)", "pressed farther", "pressed completely", "Valorant", "rs-Ck_H-6K8.webm"])
     if (!rsGuide.includes(required)) throw new Error(`Manufacturer-derived RS tutorial omitted ${required}.`);
+  const pairColors = vm.runInContext(`(() => {
+    const saved = state.hardware.advancedByKey;
+    state.hardware.advancedByKey = new Map();
+    const pairs = [["SOCD", 0, 1], ["SOCD", 2, 3], ["RS", 4, 5], ["RS", 6, 7]];
+    for (const [feature, first, second] of pairs) {
+      for (const [id, partner] of [[second, first], [first, second]]) {
+        const address = position(keys[partner]);
+        state.hardware.advancedByKey.set(id, {
+          mode: ADVANCED_MODE[feature], pairedRow: address.row, pairedCol: address.col,
+        });
+      }
+    }
+    const { byKey } = advancedPairStyles();
+    const original = pairs.map(([, id]) => byKey.get(id).color);
+    state.hardware.advancedByKey = new Map([...state.hardware.advancedByKey].reverse());
+    const reordered = advancedPairStyles().byKey;
+    const markup = keyboardHtml(), assignments = advancedAssignmentsPanel(), dialog = socdEditor();
+    state.hardware.advancedByKey = saved;
+    return [
+      pairs.every(([, a, b]) => byKey.get(a) === byKey.get(b)),
+      new Set(original).size,
+      pairs.every(([, id]) => reordered.get(id).color === byKey.get(id).color),
+      ["S1", "S2", "R1", "R2"].every((label) =>
+        markup.split('data-pair="' + label + '"').length === 3 &&
+        assignments.includes('>' + label + '</span>') && dialog.split('>' + label + '</span>').length === 3),
+    ];
+  })()`, browser);
+  equal(pairColors, [true, 4, true, true], "Pairs need matching colors and labels in every keyboard and assignment row, independent of read order.");
   const advancedIndicatorCoverage = vm.runInContext(`(() => {
     const saved = state.hardware.advancedByKey;
     state.hardware.advancedByKey = new Map(ADVANCED_FEATURES.filter((feature) => feature.mode).map((feature, index) => [keys[index].id, { mode: feature.mode }]));

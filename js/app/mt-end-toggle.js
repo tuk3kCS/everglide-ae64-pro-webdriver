@@ -71,8 +71,11 @@ function simpleAdvancedRecordDetails(record) {
   const feature = Object.keys(SIMPLE_ADVANCED_FEATURES).find((key) => SIMPLE_ADVANCED_FEATURES[key].mode === Number(record?.mode));
   return feature ? simpleAdvancedDraftDetails({ feature, hostId: 0, keycodes: record.keycodes || [record.keycode], delay: record.time ?? record.delay }) : `Firmware mode ${record?.mode}`;
 }
-function simpleAdvancedHostKeyboardHtml(feature, hostId) {
-  return `<div class="mpt-host-board simple-advanced-host-board"><div class="keyboard mpt-host-keyboard simple-advanced-host-keyboard" aria-label="Choose the physical host key for ${esc(simpleAdvancedSpec(feature).title)}">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => { const key = keys.find((candidate) => candidate.uiRow === uiRow && candidate.col === col), selected = Number(hostId) === key.id, eligible = simpleAdvancedHost(key); return `<button class="key mpt-host-key simple-advanced-host-key ${selected ? "selected" : ""}" style="--u:${key.u}" type="button" data-simple-host="${key.id}" aria-pressed="${selected}" ${eligible ? "" : "disabled"} title="${eligible ? `Use ${key.n} as the physical host` : "Only standard keyboard host keys are supported"}><span class="mapped">${esc(key.n)}</span><b>${esc(keycodeLabel(displayedKeycode(key, 0)))}</b></button>`; }).join("")}</div>`).join("")}</div></div>`;
+function simpleAdvancedHostKeyboardHtml(hostId) {
+  return advancedKeyboard({
+    attribute: "simple-host", label: "Activation key",
+    selected: [Number(hostId)], eligible: simpleAdvancedHost,
+  });
 }
 function simpleAdvancedPickerGroups(feature) {
   const allowed = new Set(simpleAdvancedOutputCodes(feature));
@@ -83,11 +86,11 @@ function simpleAdvancedPickerGroups(feature) {
 }
 function simpleAdvancedOutputControl(feature, index, value) {
   const label = simpleAdvancedSpec(feature).labels[index], assigned = Number(value) > 0;
-  return `<div class="field simple-output-field"><span>${esc(label)}</span><button type="button" class="advanced-key-value ${assigned ? "assigned" : ""}" data-simple-output-picker="${index}"><small>${assigned ? "KEY VALUE" : "SELECT KEY VALUE"}</small><b>${esc(assigned ? keycodeLabel(value) : "Not assigned")}</b><i aria-hidden="true">›</i></button></div>`;
+  return `<div class="field simple-output-field"><span>${esc(label)}</span><button type="button" class="advanced-key-value ${assigned ? "assigned" : ""}" data-simple-output-picker="${index}"><b>${esc(assigned ? keycodeLabel(value) : "Choose key")}</b><i aria-hidden="true">›</i></button></div>`;
 }
 function simpleAdvancedEditor() {
   const draft = state.advancedDraft = normalizeSimpleAdvancedDraft(state.advancedDraft), spec = simpleAdvancedSpec(draft.feature), host = keys[draft.hostId] || keys[0], active = draft.keycodes.filter(Number).length;
-  return `<div class="simple-advanced-editor socd-editor ${draft.feature.toLowerCase()}-editor"><div class="panel-head"><div><span class="eyebrow">CAPTURE-VERIFIED MODE ${spec.mode}</span><h2>${spec.title}</h2><p>${draft.feature === "MT" ? "Tap one output and hold another after the threshold." : draft.feature === "TGL" ? "Press once to latch the output, then press again to release it." : "Emit one output on press and another when the key reaches its end state."}</p></div><span class="badge ${active === spec.outputs ? "ready" : "experimental"}">${active}/${spec.outputs} OUTPUTS</span></div><div class="mpt-host-heading simple-advanced-host-heading"><div><h3>Physical host key</h3><p>Choose the key whose press activates this higher-key behavior.</p></div><strong>${esc(host.n)}</strong></div>${simpleAdvancedHostKeyboardHtml(draft.feature, draft.hostId)}<div class="simple-advanced-fields">${Array.from({ length: spec.outputs }, (_, index) => simpleAdvancedOutputControl(draft.feature, index, draft.keycodes[index])).join("")}<label class="field simple-delay-field"><span>${esc(spec.delayLabel)}</span><div class="input-with-unit"><input id="simpleAdvancedDelay" type="number" min="0" max="1000" step="1" value="${draft.delay}"><span>ms</span></div><small>${draft.feature === "MT" ? "Hold this long to choose the hold output instead of the tap output." : "Stored in the family-06 higher-key record."}</small></label></div><div class="mpt-footer simple-advanced-footer"><p>Output values use the captured AE64 keyboard palette. Existing Hall actuation and switch metadata are preserved while this record is written.</p><div class="apply-row"><button class="button ghost" id="readSimpleAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageSimpleAdvanced" type="button" ${active === spec.outputs ? "" : "disabled"}>Stage ${spec.title}</button></div></div>${state.dirty.advanced && state.advancedDraft.feature === draft.feature ? '<p class="socd-stage-note">This higher-key record is staged. Apply changes to write and verify it.</p>' : ""}</div>`;
+  return `<div class="simple-advanced-editor socd-editor ${draft.feature.toLowerCase()}-editor"><div class="advanced-intro"><p>${draft.feature === "MT" ? "Tap the activation key for one action, or hold it past the threshold for another." : draft.feature === "TGL" ? "Press once to latch the output, then press again to release it." : "Choose separate actions for pressing and releasing the key."}</p><span class="badge ${active === spec.outputs ? "ready" : "experimental"}">${active}/${spec.outputs} OUTPUTS</span></div><div class="mpt-host-heading simple-advanced-host-heading"><h3>Activation key</h3><strong>${esc(host.n)}</strong></div>${simpleAdvancedHostKeyboardHtml(draft.hostId)}<div class="simple-advanced-fields">${Array.from({ length: spec.outputs }, (_, index) => simpleAdvancedOutputControl(draft.feature, index, draft.keycodes[index])).join("")}<label class="field simple-delay-field"><span>${esc(spec.delayLabel)}</span><div class="input-with-unit"><input id="simpleAdvancedDelay" type="number" min="0" max="1000" step="1" value="${draft.delay}"><span>ms</span></div><small>${draft.feature === "MT" ? "Hold this long to choose the hold output instead of the tap output." : "Set a delay from 0 to 1,000 ms."}</small></label></div><div class="mpt-footer simple-advanced-footer"><p>Use Apply changes to save the staged assignment.</p><div class="apply-row"><button class="button ghost" id="readSimpleAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageSimpleAdvanced" type="button" ${active === spec.outputs ? "" : "disabled"}>Stage ${spec.title}</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">Assignment staged. Use Apply changes to save it.</p>' : ""}</div>`;
 }
 function openSimpleAdvancedOutputPicker(index) {
   const draft = state.advancedDraft,
@@ -119,9 +122,14 @@ function renderSimpleAdvancedConfiguration() {
   if (!body) return;
   const spec = simpleAdvancedSpec(state.advancedDraft.feature);
   if (title) title.textContent = `Configure ${spec.title}`;
-  body.innerHTML = simpleAdvancedEditor(); bindSimpleAdvancedConfiguration();
+  renderAdvancedEditor(body, simpleAdvancedEditor()); bindSimpleAdvancedConfiguration();
 }
 function openSimpleAdvancedConfiguration(feature) {
+  if (restoreStagedAdvanced(feature)) {
+    renderSimpleAdvancedConfiguration();
+    openDialog(document.querySelector("#socdConfigDialog"));
+    return;
+  }
   const selected = selectedKey(), record = state.hardware.advancedByKey.get(selected.id), spec = simpleAdvancedSpec(feature);
   state.advancedDraft = Number(record?.mode) === spec.mode ? simpleAdvancedDraftFromRecord(selected, record) : simpleAdvancedDefaultDraft(feature, selected.id);
   state.profile.selected = selected.id; state.selectedKeys = new Set([selected.id]); renderSimpleAdvancedConfiguration(); openDialog(document.querySelector("#socdConfigDialog"));
@@ -139,7 +147,7 @@ function stageSimpleAdvanced() {
   if (draft.keycodes.some((code) => !code)) return showToast(`Assign all ${spec.outputs} ${spec.title} outputs before staging.`, true);
   const existing = state.hardware.advancedByKey.get(host.id);
   if (Number(existing?.mode) === spec.mode) state.dirty.advancedRemovals.delete(host.id);
-  state.dirty.advanced = true; state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderSimpleAdvancedConfiguration(); showToast(`${spec.title} staged on ${host.n}.`);
+  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderSimpleAdvancedConfiguration(); showToast(`${spec.title} staged on ${host.n}.`);
 }
 function bindSimpleAdvancedConfiguration() {
   document.querySelectorAll("[data-simple-host]").forEach((button) => button.addEventListener("click", () => selectSimpleAdvancedHost(button.dataset.simpleHost)));

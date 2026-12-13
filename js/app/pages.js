@@ -50,7 +50,7 @@ function switchCatalogEntry(axisV2Id) {
   );
 }
 function advancedKeyMeta(key) {
-  const draft = state.advancedDraft;
+  const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
   if (
     state.dirty.advanced &&
     advancedDraftKeyIds(draft).includes(key.id)
@@ -112,6 +112,7 @@ function spacebarLightingDots(key, live, light, paletteIndex, baseColor) {
   }).join("")}</span>`;
 }
 function keyboardHtml({ hero = false, lighting = false } = {}) {
+  const pairStyles = !hero && !lighting ? advancedPairStyles().byKey : null;
   const layer = Number(lighting ? state.hardware.fnPressed ? fnTargetLayer() : 0 : state.profile.layer),
     light = state.profile.lighting,
     paletteIndex = Number(light.base.paletteIndex),
@@ -224,11 +225,12 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
                 token.endsWith(`:${key.id}`),
               ) ||
               state.dirty.customLighting.has(key.id);
+            const pair = advanced && pairStyles?.get(key.id);
             const advancedTitle = advanced
               ? `${advanced.feature.title} ${advanced.removing ? "removal staged" : advanced.staged ? "staged" : "enabled"}${advanced.partner ? ` with ${advanced.partner}` : ""}`
               : "";
-            return `<button class="key ${controllerBadge ? "overview-gamepad-key" : ""} ${selected ? "selected" : ""} ${dirty ? "dirty" : ""} ${advanced ? "advanced-key" : ""} ${advanced?.removing ? "advanced-removing" : ""} ${lighting && custom ? "custom-light" : ""} ${fnMeta ? fnMeta.override ? "fn-layer-override" : "fn-layer-inherited" : ""} ${fnMeta && key.id === state.hardware.fnTriggerId ? "fn-held" : ""} ${showPerformance ? "performance-key" : ""} ${showSwitchProfiles ? "switch-profile-key" : ""} ${showPressDistance ? "live-press-key" : ""} ${showCalibration ? `calibration-key calibration-${calibrationState.className}` : ""}" style="--u:${key.u};--key-color:${esc(previewColor)};--switch-color:${esc(switchColor)};--advanced-color:${esc(advanced?.feature.color || "transparent")};--press-depth:${pressPercent.toFixed(2)}%;--calibration-depth:${calibrationPercent.toFixed(2)}%;${effectPreview?.style || ""}" ${effectPreview ? 'data-effect-preview="approximate"' : ""} type="button" title="${esc(`${key.n} · ${mapped}`)}" ${hero ? 'tabindex="-1"' : `data-key="${key.id}" aria-pressed="${lighting ? lightingSelected : keySelected}"`}>
-              ${showPressDistance ? '<i class="press-distance-fill" aria-hidden="true"></i>' : ""}${showCalibration ? `<i class="calibration-fill" aria-hidden="true"></i><span class="calibration-adc" title="Raw Hall ADC">${calibrationAdc}</span>` : ""}${advanced ? `<i class="advanced-indicator" data-advanced-indicator="${advanced.feature.code}" title="${esc(advancedTitle)}">${advanced.feature.code}</i>` : ""}${showSwitchProfiles ? `<span class="switch-key-name" title="${esc(switchName)}">${esc(switchName)}</span>` : showPerformance ? `<span class="performance-indicators">${performanceIndicators(performance)}</span>` : hero ? "" : `<span class="mapped">${esc(compactMapped)}</span>`}${controllerBadge}<b>${esc(key.n)}</b>${lighting ? `<i class="color-dot ${custom ? "custom" : ""}" title="${live ? "Live hardware color" : custom ? "Custom override" : paletteIndex === 0 ? "Firmware rainbow palette" : "Main palette"}"></i>${spacebarDots}` : ""}</button>`;
+            return `<button class="key ${controllerBadge ? "overview-gamepad-key" : ""} ${selected ? "selected" : ""} ${dirty ? "dirty" : ""} ${advanced ? "advanced-key" : ""} ${advanced?.removing ? "advanced-removing" : ""} ${lighting && custom ? "custom-light" : ""} ${fnMeta ? fnMeta.override ? "fn-layer-override" : "fn-layer-inherited" : ""} ${fnMeta && key.id === state.hardware.fnTriggerId ? "fn-held" : ""} ${showPerformance ? "performance-key" : ""} ${showSwitchProfiles ? "switch-profile-key" : ""} ${showPressDistance ? "live-press-key" : ""} ${showCalibration ? `calibration-key calibration-${calibrationState.className}` : ""}" style="--u:${key.u};--key-color:${esc(previewColor)};--switch-color:${esc(switchColor)};--advanced-color:${esc(pair?.color || advanced?.feature.color || "transparent")};--press-depth:${pressPercent.toFixed(2)}%;--calibration-depth:${calibrationPercent.toFixed(2)}%;${effectPreview?.style || ""}" ${effectPreview ? 'data-effect-preview="approximate"' : ""} type="button" title="${esc(`${key.n} · ${mapped}`)}" ${hero ? 'tabindex="-1"' : `data-key="${key.id}" aria-pressed="${lighting ? lightingSelected : keySelected}"`}>
+              ${showPressDistance ? '<i class="press-distance-fill" aria-hidden="true"></i>' : ""}${showCalibration ? `<i class="calibration-fill" aria-hidden="true"></i><span class="calibration-adc" title="Raw Hall ADC">${calibrationAdc}</span>` : ""}${advanced ? `<i class="advanced-indicator" data-advanced-indicator="${advanced.feature.code}" title="${esc(advancedTitle)}"${pair ? ` data-pair="${pair.label}"` : ""}>${pair?.label || advanced.feature.code}</i>` : ""}${showSwitchProfiles ? `<span class="switch-key-name" title="${esc(switchName)}">${esc(switchName)}</span>` : showPerformance ? `<span class="performance-indicators">${performanceIndicators(performance)}</span>` : hero ? "" : `<span class="mapped">${esc(compactMapped)}</span>`}${controllerBadge}<b>${esc(key.n)}</b>${lighting ? `<i class="color-dot ${custom ? "custom" : ""}" title="${live ? "Live hardware color" : custom ? "Custom override" : paletteIndex === 0 ? "Firmware rainbow palette" : "Main palette"}"></i>${spacebarDots}` : ""}</button>`;
           })
           .join("")}</div>`,
     )
@@ -747,17 +749,11 @@ function advancedFeatureInfoMarkup(code) {
   };
 }
 function socdPickerKeyboardHtml() {
-  const draft = state.advancedDraft,
-    pair = [Number(draft.keyAId), Number(draft.keyBId)],
-    activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0;
-  return `<div class="socd-picker-board"><div class="keyboard socd-picker-keyboard" aria-label="Choose the two physical keys for SOCD">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => {
-    const key = keys.find(
-        (candidate) => candidate.uiRow === uiRow && candidate.col === col,
-      ),
-      pairPosition = pair.indexOf(key.id),
-      mapped = keycodeLabel(displayedKeycode(key, 0));
-    return `<button class="key socd-picker-key ${pairPosition === 0 ? "pair-a" : pairPosition === 1 ? "pair-b" : ""}" style="--u:${key.u}" type="button" data-socd-picker-key="${key.id}" aria-pressed="${pairPosition >= 0}" aria-label="Set SOCD Key ${activeSlot ? "B" : "A"} to physical ${esc(key.n)}" title="Set Key ${activeSlot ? "B" : "A"} to physical ${esc(key.n)}"><span class="mapped">${esc(key.n)}</span><b>${esc(mapped)}</b>${pairPosition >= 0 ? `<i class="socd-pair-marker" aria-hidden="true">${pairPosition ? "B" : "A"}</i>` : ""}</button>`;
-  }).join("")}</div>`).join("")}</div></div>`;
+  const draft = state.advancedDraft;
+  return advancedKeyboard({
+    attribute: "socd-picker-key", label: "SOCD key pair",
+    selected: [Number(draft.keyAId), Number(draft.keyBId)],
+  });
 }
 function socdEditor() {
   const draft = state.advancedDraft,
@@ -765,7 +761,7 @@ function socdEditor() {
     keyB = keys[draft.keyBId] || keys[1],
     keycodes = Array.isArray(draft.keycodes) ? draft.keycodes : [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)],
     activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0;
-  return `<div class="socd-editor"><div class="panel-head"><div><span class="eyebrow">CAPTURE-VERIFIED EDITOR</span><h2>SOCD pair</h2><p>Select Key A or Key B, then choose its physical position on the keyboard. Add a resolution mode and an optional 0–50 ms delay.</p></div><span class="badge ready">4 MODES</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>After choosing Key A, the picker advances to Key B automatically.</p></div><div class="socd-pair-slots" role="tablist" aria-label="SOCD pair position"><button type="button" role="tab" data-socd-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong><small>${esc(keycodeLabel(keycodes[0]))}</small></span></button><button type="button" role="tab" data-socd-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong><small>${esc(keycodeLabel(keycodes[1]))}</small></span></button></div></div>${socdPickerKeyboardHtml()}<div class="socd-picker-legend"><span><i class="pair-a"></i>Key A</span><span><i class="pair-b"></i>Key B</span><strong>Choosing the other slot’s key swaps A and B.</strong></div><div class="socd-mode-grid" role="group" aria-label="SOCD resolution mode">${SOCD_MODES.map((mode) => `<button class="socd-mode ${Number(draft.socdMode) === mode.value ? "active" : ""}" type="button" data-socd-mode="${mode.value}" aria-pressed="${Number(draft.socdMode) === mode.value}"><b>${mode.name}</b><small>${mode.body}</small></button>`).join("")}</div><div class="socd-footer"><label class="field socd-delay"><span>SOCD delay</span><div class="input-with-unit"><input id="socdDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageSocd" type="button">Stage SOCD pair</button></div></div>${state.dirty.advanced && draft.feature !== "RS" ? '<p class="socd-stage-note">This complete SOCD pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
+  return `<div class="socd-editor"><div class="advanced-intro"><p>Choose two keys and decide which input takes priority when both are held.</p><span class="badge ready">4 MODES</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>Select A, then B. Select a slot to change it.</p></div><div class="socd-pair-slots" role="tablist" aria-label="SOCD pair position"><button type="button" role="tab" data-socd-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-socd-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${socdPickerKeyboardHtml()}<div class="socd-mode-grid" role="group" aria-label="SOCD resolution mode">${SOCD_MODES.map((mode) => `<button class="socd-mode ${Number(draft.socdMode) === mode.value ? "active" : ""}" type="button" data-socd-mode="${mode.value}" aria-pressed="${Number(draft.socdMode) === mode.value}"><b>${mode.name}</b><small>${mode.body}</small></button>`).join("")}</div><div class="socd-footer"><label class="field socd-delay"><span>SOCD delay</span><div class="input-with-unit"><input id="socdDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageSocd" type="button">Stage SOCD pair</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">This complete SOCD pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
 }
 function keyAtFirmwarePosition(row, col) {
   return keys.find((key) => {
@@ -812,7 +808,7 @@ function advancedAssignmentEntries() {
     });
   });
   if (state.dirty.advanced) {
-    const draft = state.advancedDraft,
+    const draft = state.stagedAdvancedDraft ?? state.advancedDraft,
       ids = advancedDraftKeyIds(draft).sort((a, b) => a - b),
       featureCode = advancedDraftFeatureCode(draft),
       feature = ADVANCED_FEATURES.find((item) => item.code === featureCode),
@@ -835,6 +831,7 @@ function advancedAssignmentEntries() {
 }
 function advancedAssignmentsPanel() {
   const entries = advancedAssignmentEntries();
+  const { pairs } = advancedPairStyles();
   return `<section class="panel advanced-assignments" aria-labelledby="advancedAssignmentsTitle">
     <div class="panel-head"><h2 id="advancedAssignmentsTitle">Assignments</h2><span class="badge">${entries.length} assigned</span></div>
     ${entries.length ? "<p class=\"advanced-assignment-hint\">Use Apply changes to save staged edits.</p>" : ""}
@@ -845,11 +842,12 @@ function advancedAssignmentsPanel() {
         ? `data-remove-combination="${entry.layer}:${entry.ids[0]}"`
         : `data-remove-advanced="${entry.ids.join(",")}"`;
     const action = entry.removing ? "Undo removal" : entry.staged ? "Discard" : "Remove";
+    const pair = pairs.get([entry.feature.code, ...entry.ids].join(":"));
     const keyNames = entry.keys.map((key) => key.n);
-    return `<article class="advanced-assignment ${entry.removing ? "removing" : ""}" data-advanced-assignment="${entry.feature.code}" style="--advanced-color:${entry.feature.color}">
+    return `<article class="advanced-assignment ${entry.removing ? "removing" : ""}" data-advanced-assignment="${entry.feature.code}" style="--advanced-color:${pair?.color || entry.feature.color}">
       <div class="advanced-assignment-copy">
         <div class="advanced-assignment-heading"><h3>${esc(entry.feature.title)}</h3><span>${entry.staged ? "Staged" : entry.removing ? "Removal staged" : "Onboard"}</span></div>
-        <div class="advanced-assignment-keys">${keyNames.map((name) => `<kbd>${esc(name)}</kbd>`).join("")}</div>
+        <div class="advanced-assignment-keys">${pair ? pairBadge(pair) : ""}${keyNames.map((name) => `<kbd>${esc(name)}</kbd>`).join("")}</div>
         <p>${esc(entry.details)}</p>
       </div>
       <button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" data-keyboard-input="allow" aria-label="${esc(`${action} ${entry.feature.title} assignment on ${keyNames.join(" and ")}`)}" ${removeAttribute}>${action}</button>

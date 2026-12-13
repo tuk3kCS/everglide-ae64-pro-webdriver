@@ -42,9 +42,9 @@ function toggleAdvancedRemoval(value) {
     undo = resolved.every((id) => state.dirty.advancedRemovals.has(id));
   if (undo) resolved.forEach((id) => state.dirty.advancedRemovals.delete(id));
   else {
-    const stagedKeys = advancedDraftKeyIds(state.advancedDraft);
+    const stagedKeys = advancedDraftKeyIds(state.stagedAdvancedDraft ?? state.advancedDraft);
     if (state.dirty.advanced && resolved.every((id) => stagedKeys.includes(id)) && stagedKeys.every((id) => resolved.includes(id))) {
-      state.dirty.advanced = false;
+      clearStagedAdvanced();
       render();
       showToast("Staged advanced assignment discarded.");
       return;
@@ -146,7 +146,7 @@ function summarizeChanges() {
       `Decorative1: ${state.dirty.decorativeLighting.size} perimeter LED override${state.dirty.decorativeLighting.size === 1 ? "" : "s"}`,
     );
   if (state.dirty.advanced) {
-    const draft = state.advancedDraft;
+    const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
     if (draft.feature === "MPT") changes.push(`MPT: ${keys[Number(draft.hostId)]?.n || "host key"}, ${multipointDraftDetails(draft)}`);
     else if (draft.feature === "DKS") changes.push(`DKS: ${keys[Number(draft.hostId)]?.n || "host key"}, ${dksDraftDetails(draft)}`);
     else if (["MT", "TGL", "END"].includes(draft.feature)) changes.push(`${simpleAdvancedSpec(draft.feature).title}: ${keys[Number(draft.hostId)]?.n || "host key"}, ${simpleAdvancedDraftDetails(draft)}`);
@@ -426,7 +426,7 @@ async function applyChanges({ automatic = false } = {}) {
         state.hardware.advanced = null;
     }
     if (state.dirty.advanced) {
-      const draft = state.advancedDraft;
+      const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
       if (draft.feature === "MPT") await applyMultipointDraft(draft, performanceNormalizations);
       else if (draft.feature === "DKS") await applyDynamicKeystrokeDraft(draft, performanceNormalizations);
       else if (["MT", "TGL", "END"].includes(draft.feature)) await applySimpleAdvancedDraft(draft, performanceNormalizations);
