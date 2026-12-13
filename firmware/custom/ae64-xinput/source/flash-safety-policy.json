@@ -330,6 +330,13 @@
       "literal": "0d01"
     }
   ],
+  "qol_mouse_patch": {
+    "offset": "0x55a4",
+    "stock": "efd0e03b",
+    "jal": "board_qol_native_mouse",
+    "dual_jal": "board_dual_usb_publish_mouse",
+    "rd": 1
+  },
   "endgame_patches": [
     {
       "offset": "0xd962",

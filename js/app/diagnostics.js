@@ -26,8 +26,8 @@ function powerOnSafeModeSummary(boot, managed = false) {
   if (!boot) return "Power-on Safe Mode status unavailable";
   if (boot.reason === "indeterminate") return boot.safe
     ? "Native USB fallback — Power-on detection indeterminate" : "Power-on detection indeterminate";
-  if (boot.safe) return "Safe USB Mode — Native transport active";
-  return managed ? "Normal startup — Managed USB active" : "Normal startup — Native transport active";
+  if (boot.safe) return "Safe Mode · Factory USB";
+  return managed ? "Normal startup · Endgame USB" : "Normal startup · Factory USB";
 }
 function powerOnSafeModePanel() {
   const boot = state.hardware.powerOnSafeMode, capture = state.hardware.powerOnSafeModeCapture;
@@ -38,7 +38,7 @@ function powerOnSafeModePanel() {
     "assigned-key": "Assigned recovery key detected at power-on.",
     "esc-space": "Esc + Space detected at power-on.",
     indeterminate: boot?.safe ? "The startup readings could not confirm both keys were released. The keyboard is using native USB." : fixedPair
-      ? `The startup readings did not qualify the chord. The keyboard is using ${managed ? "managed USB" : "its normal USB configuration"}.`
+      ? `The startup readings did not qualify the chord. The keyboard is using ${managed ? "Endgame USB" : "its normal USB configuration"}.`
       : "The detector could not verify the startup key state. This qualification build uses native USB. Thresholds need startup captures with the key released, partially pressed, and fully pressed.",
     normal: "No recovery trigger was detected. The keyboard is using its normal USB configuration.",
   }[boot?.reason] || "Reconnect the keyboard to read its startup status.";
@@ -66,13 +66,109 @@ function powerOnSafeModePanel() {
     ${location ? `<p>${location}</p>` : ""}
     ${fixedPair && !boot?.safe ? "<p>To request Safe Mode, hold Esc and Space fully down while reconnecting USB.</p>" : ""}
     ${boot?.safe ? `<p>Xbox is hidden for this power cycle. ${boot.reason === "indeterminate"
-      ? "Managed USB requires valid released readings from both recovery keys."
+      ? "Endgame USB requires valid released readings from both recovery keys."
       : "To return to normal, disconnect and reconnect USB without holding a recovery key."} Use Firmware to install a known-good image if needed.</p>` : ""}
+    ${qolAvailable() ? safeModeControls() : ""}
     ${capture ? `<dl class="diagnostics-facts">${captureFacts.map(([label, value]) =>
       `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
       <div class="apply-row diagnostics-actions"><button class="button ghost" id="exportSafeModeCapture" type="button">Export startup capture</button></div>`
       : "<p>Startup acquisition snapshot unavailable.</p>"}
   </section>`;
+}
+
+function safeModeControls() {
+  return `<form class="qol-safe-controls" data-qol="safe" data-keyboard-input="allow">
+    <div class="diagnostics-facts qol-raw-readings">
+      <div><strong>Esc raw</strong><output data-qol-raw="esc">—</output></div>
+      <div><strong>Space raw</strong><output data-qol-raw="space">—</output></div>
+    </div>
+    <p>Check each key fully pressed and fully released. Set the pressed maximum at or above both held readings and the released minimum at or below both rest readings.</p>
+    <div class="qol-thresholds">
+      <label class="field"><span>Pressed when raw ≤</span><input name="pressedMax" type="number" min="1" max="65533" required disabled></label>
+      <label class="field"><span>Released when raw ≥</span><input name="releasedMin" type="number" min="2" max="65534" required disabled></label>
+    </div>
+    <div class="apply-row"><button class="button primary" type="submit" disabled>Save thresholds</button></div>
+    <p class="diagnostics-feedback" data-qol-status role="status"></p>
+  </form>`;
+}
+
+function mouseSpeedControls() {
+  return `<form class="qol-mouse-controls" data-qol="mouse" data-keyboard-input="allow">
+    <div><label for="mouseMovementSpeed">Mouse movement speed</label>
+      <output data-qol-speed for="mouseMovementSpeed">— counts/s</output>
+      <input id="mouseMovementSpeed" name="mouseSpeed" type="range" min="50" max="3000" value="500" disabled>
+    </div>
+    <button class="button ghost" type="submit" disabled>Save speed</button>
+    <p class="diagnostics-feedback" data-qol-status role="status"></p>
+  </form>`;
+}
+
+function bindQolControls() {
+  const form = document.querySelector("form[data-qol]"), transport = state.transport;
+  if (!form || !transport?.connected) return;
+  const safe = form.dataset.qol === "safe", protocol = window.AE64GamepadProtocol;
+  const names = safe ? ["pressedMax", "releasedMin"] : ["mouseSpeed"];
+  const fields = names.map((name) => form.elements.namedItem(name));
+  const status = form.querySelector("[data-qol-status]"), submit = form.querySelector("button");
+  const current = () => form.isConnected && state.transport === transport && transport.connected;
+  const beforeSend = () => { if (!current()) throw new Error("The keyboard or page changed."); };
+  const showSpeed = () => { form.querySelector("[data-qol-speed]").textContent = `${fields[0].value} counts/s`; };
+  let saved, saving = false;
+  if (!safe) fields[0].addEventListener("input", showSpeed);
+  function show(data) {
+    saved = data;
+    fields.forEach((field) => { field.value = data[field.name]; field.disabled = false; });
+    submit.disabled = false;
+    if (!safe) showSpeed();
+  }
+  function showRaw(data) {
+    if (!safe) return;
+    for (const key of ["esc", "space"])
+      form.querySelector(`[data-qol-raw="${key}"]`).textContent = data?.[key] ?? "—";
+  }
+  async function poll() {
+    if (!current()) return;
+    if (!saving && !document.hidden && !toolOperationBusy()) {
+      try {
+        const data = await protocol.qolControls(transport, null, beforeSend);
+        if (!current()) return;
+        if (!saved) { show(data); status.textContent = ""; }
+        showRaw(data);
+      } catch (error) {
+        if (current()) { showRaw(null); if (!saved) status.textContent = error.message; }
+        if (!safe && current()) setTimeout(poll, 1000);
+      }
+    } else if (!safe && !saved) setTimeout(poll, 500);
+    if (safe && current()) setTimeout(poll, 120);
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!saved || !current() || saving || toolOperationBusy()) return;
+    const next = { ...saved };
+    for (const field of fields) next[field.name] = field.valueAsNumber;
+    if (next.pressedMax >= next.releasedMin) {
+      status.textContent = "The pressed maximum must be lower than the released minimum.";
+      return;
+    }
+    saving = true; submit.disabled = true;
+    try {
+      const data = await protocol.qolControls(transport, next, beforeSend);
+      if (current()) {
+        show(data);
+        status.textContent = safe ? "Saved on the keyboard. Test by reconnecting while holding Esc + Space." : "Saved on the keyboard.";
+      }
+    } catch (error) {
+      if (current()) {
+        status.textContent = error.message;
+        // Refresh stale or uncertain revisions before allowing another write.
+        try { const data = await protocol.qolControls(transport, null, beforeSend); if (current()) show(data); }
+        catch { /* A later read or reconnect can recover the view. */ }
+      }
+    } finally {
+      saving = false; if (current()) submit.disabled = !saved;
+    }
+  });
+  poll();
 }
 
 function exportSafeModeCapture() {
@@ -139,7 +235,7 @@ function ep2TracePanel(version) {
     : "The firmware freezes the first failure. Export its raw controller and descriptor state for analysis.";
   return `<section class="panel" aria-labelledby="ep2TraceTitle">
     <div class="panel-head"><h2 id="ep2TraceTitle">EP2 completion capture</h2></div>
-    <p>${managed ? description : "Reconnect without holding Esc or Space to capture managed USB."}</p>
+    <p>${managed ? description : "Reconnect without holding Esc or Space to capture Endgame USB."}</p>
     <button class="button ghost" id="exportEp2Trace" type="button" ${managed ? "" : "disabled"}>Export EP2 capture</button>
     <p class="diagnostics-feedback" id="ep2TraceStatus" role="status"></p>
   </section>`;

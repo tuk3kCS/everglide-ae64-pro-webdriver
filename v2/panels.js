@@ -235,13 +235,10 @@ function paintReloadedProfiles(page) {
 }
 
 function paintReloadedFirmware(page) {
-  const intro = page.querySelector(".firmware-intro");
-  intro.querySelector("h2").textContent = "Flash or recover firmware";
-  intro.querySelector("p").textContent = "Install a listed firmware or recover an AE64 Pro already in recovery mode.";
   const grid = page.querySelector(".firmware-page .page-grid");
   const [image, flash] = grid.children;
-  image.querySelector("h2").textContent = "2. Choose an image";
-  flash.querySelector("h2").textContent = "3. Flash the keyboard";
+  image.querySelector("h2").textContent = "2. Choose firmware";
+  flash.querySelector("h2").textContent = "3. Review and flash";
   const connect = document.createElement("section");
   connect.className = "panel reloaded-firmware-connect";
   connect.innerHTML = '<div class="panel-head"><div><h2>1. Connect the keyboard</h2><p>Select your AE64 Pro in normal or recovery mode.</p></div></div>';
@@ -256,26 +253,15 @@ function paintReloadedFirmware(page) {
 }
 
 function paintReloadedRecovery(page) {
+  paintReloadedFirmware(page);
   const recovery = page.querySelector(".firmware-page");
-  const intro = recovery.querySelector(".firmware-intro");
-  intro.outerHTML = `<header class="recovery-header">
-    <button id="exitRecovery" type="button" class="button ghost">← Back to welcome</button>
-    <h1>Flash or recover firmware</h1>
-    <p>Connect your AE64 Pro in normal or recovery mode, then choose a listed firmware image.</p>
-  </header>`;
-  const grid = recovery.querySelector(".page-grid");
-  const [image, flash] = grid.children;
-  image.querySelector("h2").textContent = "2. Choose firmware";
-  flash.querySelector("h2").textContent = "3. Review and flash";
-  const connect = document.createElement("section");
-  connect.className = "panel recovery-connection";
-  connect.innerHTML = "<h2>1. Connect keyboard</h2>";
-  const device = flash.querySelector(".firmware-device");
-  if (!state.transport?.connected && !state.bootloaderConnected)
-    device.querySelector("#firmwareConnect").textContent = "Connect keyboard";
-  connect.append(device);
-  grid.prepend(connect);
-  recovery.querySelector("#exitRecovery").addEventListener("click", returnHome);
+  const back = document.createElement("button");
+  back.id = "exitRecovery";
+  back.type = "button";
+  back.className = "button ghost";
+  back.textContent = "← Back to welcome";
+  back.addEventListener("click", returnHome);
+  recovery.prepend(back);
 }
 
 let reloadedGamepadView = "setup";
@@ -292,42 +278,63 @@ function paintReloadedGamepad(page) {
   const device = studio.querySelector(".usb-device-control");
   const profile = studio.querySelector(".profilebar");
   const status = studio.querySelector(".gp-device-bar");
+  studio.classList.add("reloaded-gamepad");
   const fallback = document.createElement("details");
   fallback.className = "panel reloaded-gamepad-options";
-  fallback.innerHTML = "<summary>Firmware and software options</summary>";
+  fallback.innerHTML = '<summary data-keyboard-input="allow">Firmware and software options</summary>';
   fallback.append(page.querySelector(".hardware-solution-info"), page.querySelector(".solution-grid"));
   page.querySelector(".solution-intro").remove();
 
   keyboard.classList.add("reloaded-gamepad-board");
-  studio.prepend(keyboard);
+  keyboard.tabIndex = 0;
+  keyboard.setAttribute("role", "region");
+  keyboard.setAttribute("aria-label", "Physical keyboard");
+  keyboard.setAttribute("data-keyboard-input", "allow");
+  const keyboardPanel = document.createElement("section");
+  keyboardPanel.className = "reloaded-gamepad-keyboard";
+  const boardHeading = document.createElement("div");
+  boardHeading.className = "reloaded-gamepad-keyboard-heading";
+  boardHeading.innerHTML = "<h3>Physical keyboard</h3>";
+  boardHeading.append(mapping.querySelector(".keyboard-legend"));
+  keyboardPanel.append(boardHeading, keyboard);
   const heading = document.createElement("div");
   heading.className = "reloaded-panel-heading";
   heading.innerHTML = `<h2>Gamepad</h2><div class="reloaded-segments" role="group" aria-label="Gamepad views">
-    <button type="button" data-gamepad-view="setup">Setup &amp; Remap</button>
-    <button type="button" data-gamepad-view="configuration">Configuration</button>
-    <button type="button" data-gamepad-view="tester">Gamepad Tester</button>
+    <button type="button" data-gamepad-view="setup" data-keyboard-input="allow" aria-controls="gamepadSetup">Setup &amp; mapping</button>
+    <button type="button" data-gamepad-view="configuration" data-keyboard-input="allow" aria-controls="gamepadTuning">Analog tuning</button>
+    <button type="button" data-gamepad-view="tester" data-keyboard-input="allow" aria-controls="gamepadTester">Tester</button>
   </div>`;
-  keyboard.after(heading);
-
-  device.querySelector("#usbDeviceTitle").textContent = "Enable Gamepad";
-  mapping.querySelector("h2").textContent = "Controller Mapping";
+  studio.prepend(heading);
+  status.after(keyboardPanel);
+  status.firstElementChild.append(studio.querySelector("#deviceStatus"));
   mapping.querySelector(".card-head div > p:last-child").textContent =
-    "Drag a controller action onto a key, or select a key and choose an action. Right-click a key to remove its assignment.";
-  mapping.querySelector(".assignment-head").before(picker);
-  tuning.querySelector("h2").textContent = "Analog Tuning";
-  behavior.querySelector("h2").textContent = "Gamepad Response";
+    "Select a physical key, then choose its controller action. You can also drag an action onto a key.";
+  const travel = studio.querySelector("#deviceTravel");
+  travel.classList.add("gamepad-travel-note");
+  tuning.querySelector("#analogEditor").prepend(travel);
+  const diagnostics = document.createElement("details");
+  diagnostics.className = "reloaded-gamepad-diagnostics";
+  diagnostics.innerHTML = '<summary data-keyboard-input="allow">Controller diagnostics and report rate</summary>';
+  diagnostics.append(device.querySelector("#readControllerDiagnostics"), device.querySelector("#controllerDiagnosticsStatus"),
+    device.querySelector("#controllerReportSettings"));
+  device.append(diagnostics);
+
   const setup = document.createElement("div");
   setup.className = "reloaded-gamepad-setup";
+  setup.id = "gamepadSetup";
   const enable = document.createElement("section");
   enable.className = "card reloaded-enable-gamepad";
-  enable.append(device, profile);
-  setup.append(enable, mapping, status, fallback);
+  enable.innerHTML = "<h2>Profile settings</h2>";
+  enable.append(profile, device);
+  setup.append(mapping, enable, fallback);
   grid.before(setup);
   grid.className = "reloaded-gamepad-configuration";
+  grid.id = "gamepadTuning";
   grid.append(tuning, behavior);
   const tester = document.createElement("section");
   tester.className = "card reloaded-gamepad-tester";
-  tester.innerHTML = '<h3>Test Gamepad</h3><p role="status">Press a button on your controller to begin.</p><div class="tester-signals"></div>';
+  tester.id = "gamepadTester";
+  tester.innerHTML = '<h2>Controller tester</h2><p role="status">Press a button on your controller to begin.</p><div class="tester-signals"></div>';
   grid.after(tester);
 
   let frame = 0;
@@ -347,9 +354,10 @@ function paintReloadedGamepad(page) {
       pad.buttons.map((button) => [button.value.toFixed(2), button.pressed])]));
     if (signature !== lastSignals) {
       lastSignals = signature;
-      testerStatus.textContent = gamepads.length
+      const notice = gamepads.length
         ? "Controller input reported by the browser."
         : "Press a button on a connected controller to show its input.";
+      if (testerStatus.textContent !== notice) testerStatus.textContent = notice;
       signals.innerHTML = gamepads.map((pad) => `<section class="tester-device"><strong>${esc(pad.id || "Gamepad")}</strong>
         <div class="tester-axes">${pad.axes.map((axis, index) => `<label>Axis ${index + 1}<meter min="-1" max="1" value="${axis}"></meter><span>${axis.toFixed(2)}</span></label>`).join("")}</div>
         <div class="tester-buttons">${pad.buttons.map((button, index) => `<span class="${button.pressed ? "pressed" : ""}">B${index + 1} · ${button.value.toFixed(2)}</span>`).join("")}</div>
@@ -361,6 +369,7 @@ function paintReloadedGamepad(page) {
     setup.hidden = reloadedGamepadView !== "setup";
     grid.hidden = reloadedGamepadView !== "configuration";
     tester.hidden = reloadedGamepadView !== "tester";
+    keyboardPanel.hidden = status.hidden = !tester.hidden;
     heading.querySelectorAll("[data-gamepad-view]").forEach((button) =>
       button.setAttribute("aria-pressed", String(button.dataset.gamepadView === reloadedGamepadView)));
     cancelAnimationFrame(frame);

@@ -22,8 +22,15 @@ struct power_on_reference {
 };
 
 struct power_on_sensor_capture;
+#ifdef AE64_QOL_CONTROLS
+struct qol_settings;
+enum power_on_boot_reason power_on_classify(const struct power_on_sensor_capture *capture,
+    uint8_t assigned, const struct power_on_reference *references, unsigned count,
+    const struct qol_settings *controls);
+#else
 enum power_on_boot_reason power_on_classify(const struct power_on_sensor_capture *capture,
     uint8_t assigned, const struct power_on_reference *references, unsigned count);
+#endif
 void board_power_on_detect(void);
 bool board_power_on_safe_usb(void);
 #ifdef AE64_DUAL_USB

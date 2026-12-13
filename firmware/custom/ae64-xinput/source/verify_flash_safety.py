@@ -100,6 +100,10 @@ def elf_layout(data):
                 if label in ("stock_ep2_dtd_builder","stock_usb_prime"):
                     require(section == 0xfff1 and length == 0, "Invalid absolute publisher symbol")
                     symbols[label] = value
+                if label == "qol_defaults":
+                    require(info & 15 == 1 and length == 12 and 0 < section < shnum and
+                            name(names, shdrs[section][0]) == ".rodata", "QoL defaults must be read-only")
+                    symbols[label] = value
                 if sn and info & 15 == 1 and name(names_local, sn) == "adc_sensor_to_slot":
                     require(length == 64 and 0 < section < shnum
                             and name(names, shdrs[section][0]) == ".rodata",
@@ -208,6 +212,21 @@ def check_image(factory, baseline, candidate, elf, manifest):
         require("adc_sensor_to_slot" in symbols
                 and block(contents, symbols["adc_sensor_to_slot"] - address, len(table)) == table,
                 "Linked ADC inverse table differs from factory selectors")
+    qol = "qol_latest" in symbols
+    require(manifest.get("qol_controls") == (1 if qol else None), "QoL build profile does not match linked image")
+    if qol:
+        require(set(features) == allowed_features and "safe-mode" in endgame and "board_qol_native_mouse" in symbols,
+                "Missing QoL hooks")
+        mouse_patch = policy["qol_mouse_patch"]
+        endgame_rules = [r for r in endgame_rules if r["offset"] != mouse_patch["offset"]]
+        diagnostic_rules.append({**mouse_patch, "jal": mouse_patch["dual_jal"] if dual_usb else mouse_patch["jal"]})
+        address, _, _, contents = sections[".rodata"]
+        identity = bytes((65, 69, 54, 52, 1, 0, 17, 5, 1) if dual_usb else (65, 69, 54, 52, 1, 0, 16, 1, 1))
+        require("board_device_info.identity" in symbols and
+                block(contents, symbols["board_device_info.identity"] - address, 9) == identity and
+                ".".join(map(str, identity[5:])) == manifest.get("version"), "QoL DeviceInfo identity differs")
+        require("qol_defaults" in symbols and block(contents, symbols["qol_defaults"] - address, 10) ==
+                struct.pack("<I3H", 0, 27000, 50000, 500), "QoL defaults differ from the release profile")
     for rule in policy["patches"] + endgame_rules + diagnostic_rules:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
@@ -287,7 +306,7 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 "Combined Endgame DeviceInfo identity differs from its manifest")
         references = struct.pack("<5H2B5H2B", 25519, 1, 27000, 50000, 65534, 21, 1,
                                  26449, 1, 27000, 50000, 65534, 111, 1)
-        require("power_on_references" in symbols and
+        require(qol or "power_on_references" in symbols and
                 block(contents, symbols["power_on_references"] - address, len(references)) == references,
                 "Combined Endgame recovery thresholds differ from the requested ADC ranges")
         bss, _, size, _ = sections[".bss"]

@@ -60,7 +60,7 @@ def main():
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142, endgame] = process.argv.slice(1);
+const [script, stock, baseline, candidate, retiredV013, release, archivedV013b, retiredV0142, endgame, qolVersion] = process.argv.slice(1);
 const flasher = require(script);
 (async () => {
     for (const file of [stock, baseline, release, endgame]) {
@@ -72,6 +72,8 @@ const flasher = require(script);
         assert.equal((await flasher.prepare(image)).entry.customFirmware, '0.14.7.0');
     } else if (image.equals(fs.readFileSync(endgame))) {
         assert.equal((await flasher.prepare(image)).entry.customFirmware, '0.17.4.63');
+    } else if (qolVersion) {
+        assert.equal((await flasher.prepare(image)).entry.customFirmware, qolVersion);
     } else {
         await assert.rejects(flasher.prepare(image), /not approved/);
     }
@@ -93,7 +95,8 @@ const flasher = require(script);
                     str(firmware_dir/'AE64-Pro-v0.14.7-Tung-beo.bin'),
                     str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate'),
                     str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin'),
-                    str(firmware_dir/'AE64-Pro-v0.17.4-Endgame.bin')],check=True)
+                    str(firmware_dir/'AE64-Pro-v0.17.4-Endgame.bin'),
+                    manifest['version'] if manifest.get('qol_controls') else ''],check=True)
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
@@ -236,6 +239,15 @@ const flasher = require(script);
         subprocess.run(range_command,check=True)
         range_stdout=subprocess.check_output(run_test(range_file),text=True);print(range_stdout.strip())
     fn_tests={}
+    if manifest.get('qol_controls'):
+        board = root/'board'
+        qol_test = work/('qol-settings-tests'+suffix)
+        subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_HOST_TEST',
+                        '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
+                        *map(str,(board/'test_qol_settings.c',board/'qol_settings.c',*(root/'src').glob('*.c'))),
+                        '-o',str(qol_test)],check=True)
+        fn_tests['qol-settings']=subprocess.check_output(run_test(qol_test),text=True).strip()
+        print(fn_tests['qol-settings'])
     if 'safe-mode' in active and not a.wasi:
         binary=work/('power-on-sensor'+suffix)
         subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_POWER_ON_SENSOR_TEST',

@@ -48,6 +48,6 @@ The candidate covers 625 modeled 256-byte programming blocks through `0x800470FF
 
 ## Manual test
 
-Open the localhost Web Driver from the `firmware/v0.16` checkout. In **Firmware → Development downloads**, click **Load v0.16 for review**. The exact candidate is also accepted by **Choose local firmware**. Use **Review and flash firmware** after connecting the target keyboard. The risk acknowledgment and explicit Start remain required.
+Select **v0.16 Input Pipeline** on Firmware or Recovery. The Web Driver serves the exact archived image with a `.bin` extension. Use **Review and flash firmware** after connecting the target keyboard, then acknowledge the risk and confirm the update.
 
 A physical trial should compare matched configurations with gamepad off, including W/Fn1/F1, Rapid Trigger, rollover, SOCD, calibration, both USB personas, lighting effects and Profile Cycle with held keys. The extra calculated flash sector, independent recovery, ADC bank coherence, acquisition latency, scheduler jitter and stack high-water need measurements on a real keyboard. Faster ADC clocks and deadline-relative scheduling remain deferred pending that evidence.

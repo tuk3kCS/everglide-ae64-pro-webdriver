@@ -7,12 +7,14 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e });
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f });
+  const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1"]);
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.16.1.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12", "0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56", "0.17.3.52", "0.17.3.56", "0.17.3.57", "0.17.4.56", "0.17.4.58", "0.17.4.63", "0.17.5.63", "0.17.5.64"]);
   function supportsNativeDiagnostics(info) {
-    return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware);
+    return Boolean(info?.basePerformanceFirmware) || NATIVE_DIAGNOSTICS_BUILDS.has(info?.customFirmware) ||
+      QOL_FIRMWARE.includes(info?.customFirmware);
   }
   let sequence = 0;
   class UnsupportedFirmwareError extends Error { constructor(message = "This keyboard is running firmware without the verified custom gamepad protocol.") { super(message); this.name = "UnsupportedFirmwareError"; } }
@@ -279,6 +281,35 @@
       profile: profile === 255 ? null : profile, bank: bank === 255 ? null : bank,
       ordinal: ordinal || null, flags };
   }
+  function validQolControls({ pressedMax, releasedMin, mouseSpeed }) {
+    return [pressedMax, releasedMin, mouseSpeed].every(Number.isInteger) && pressedMax >= 1 &&
+      pressedMax < releasedMin && releasedMin < 65535 && mouseSpeed >= 50 && mouseSpeed <= 3000;
+  }
+  async function qolControls(transport, changes, beforeSend) {
+    let payload = [];
+    if (changes) {
+      if (!validQolControls(changes) || !Number.isInteger(changes.revision) || changes.revision < 0 || changes.revision > 0xffffffff)
+        throw new RangeError("Use a pressed threshold below the released threshold and a mouse speed of 50–3000 counts/s.");
+      payload = new Uint8Array(10);
+      const data = view(payload);
+      data.setUint32(0, changes.revision, true);
+      data.setUint16(4, changes.pressedMax, true);
+      data.setUint16(6, changes.releasedMin, true);
+      data.setUint16(8, changes.mouseSpeed, true);
+    }
+    const reply = await request(transport, CMD.QOL_CONTROLS, payload, beforeSend);
+    if (reply.length !== 16 || reply[0] !== 1 || reply[1]) throw new Error("Invalid keyboard controls reply.");
+    const data = view(reply), raw = (offset) => {
+      const value = data.getUint16(offset, true);
+      return value > 0 && value < 65535 ? value : null;
+    };
+    const result = { pressedMax: data.getUint16(2, true), releasedMin: data.getUint16(4, true),
+      mouseSpeed: data.getUint16(6, true), revision: data.getUint32(8, true), esc: raw(12), space: raw(14) };
+    if (!validQolControls(result)) throw new Error("Invalid keyboard threshold or mouse speed.");
+    if (changes && ["pressedMax", "releasedMin", "mouseSpeed"].some((key) => result[key] !== changes[key]))
+      throw new Error("The keyboard returned different settings after saving.");
+    return result;
+  }
   async function readSafeModeCapture(transport, beforeSend) {
     const reply = await request(transport, CMD.SAFE_MODE_CAPTURE, [], beforeSend);
     if (reply.length !== 28 || reply[0] !== 1 || reply[1] & 0x80 || reply[3])
@@ -412,7 +443,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, qolControls, QOL_FIRMWARE, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

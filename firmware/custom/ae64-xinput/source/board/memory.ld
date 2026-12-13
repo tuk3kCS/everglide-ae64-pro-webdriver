@@ -32,10 +32,10 @@ SECTIONS {
                .text.board_native_usb_completion_capture
                .text.board_native_ep2_factory_prime
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release
-               .text.board_power_on_startup .text.board_dual_usb_*))
+               .text.board_power_on_startup .text.board_dual_usb_* .text.board_qol_native_mouse))
         *(.text .text.*)
     } > PATCH
-    .rodata : { *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
+    .rodata : { KEEP(*(.rodata.qol_defaults)) *(.rodata .rodata.* .srodata .srodata.*) } > PATCH
     .data : { *(.data .data.* .sdata .sdata.*) } > PATCH
     .bss (NOLOAD) : { __state_start = .; *(.bss .bss.* .sbss .sbss.* COMMON) __state_end = .; } > STATE
     /DISCARD/ : { *(.comment .eh_frame .eh_frame_hdr .riscv.attributes) }

@@ -479,7 +479,7 @@ function keymapPage() {
       : KEYMAP_SELECTABLE_GROUPS[0],
     groups = KEYMAP_SELECTABLE_GROUPS;
   const layers = ["Main", "Fn1", "Fn2", "Fn3"];
-  return `<div class="page-grid keymap-page">${layerBar("Choose a layer, then select a physical key to open its keymap.")}${boardPanel()}<section class="keymap-assignment-workspace"><div class="keymap-workspace-head"><div><span class="eyebrow">SELECTED KEY</span><h2>${esc(selectedKey().n)}</h2><p>${layers[Number(state.profile.layer)]} layer · ${esc(keycodeLabel(active))}</p></div><span class="keymap-workspace-code">0x${Number(active).toString(16).padStart(4, "0").toUpperCase()}</span></div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "Keyboard" : group[0].toUpperCase() + group.slice(1)}</button>`).join("")}</div><p>Click any virtual key, or open the catalog directly. The picker keeps keyboard, media, mouse, firmware and lighting values separated.</p><button class="button primary" id="openMappingPicker" type="button">Open keymap catalog</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">Restore physical default</button></div></section></div>`;
+  return `<div class="page-grid keymap-page">${layerBar("Choose a layer, then select a physical key to open its keymap.")}${boardPanel()}<section class="keymap-assignment-workspace">${qolAvailable() ? mouseSpeedControls() : ""}<div class="keymap-workspace-head"><div><span class="eyebrow">SELECTED KEY</span><h2>${esc(selectedKey().n)}</h2><p>${layers[Number(state.profile.layer)]} layer · ${esc(keycodeLabel(active))}</p></div><span class="keymap-workspace-code">0x${Number(active).toString(16).padStart(4, "0").toUpperCase()}</span></div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "Keyboard" : group[0].toUpperCase() + group.slice(1)}</button>`).join("")}</div><p>Click any virtual key, or open the catalog directly. The picker keeps keyboard, media, mouse, firmware and lighting values separated.</p><button class="button primary" id="openMappingPicker" type="button">Open keymap catalog</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">Restore physical default</button></div></section></div>`;
 }
 
 function lightingArea(index) {
@@ -835,20 +835,44 @@ function advancedAssignmentEntries() {
 }
 function advancedAssignmentsPanel() {
   const entries = advancedAssignmentEntries();
-  return `<section class="panel advanced-assignments"><div class="panel-head"><div><h2>Assigned advanced features</h2><p>Detected onboard assignments are grouped by action. Removals stay staged until Apply changes.</p></div><span class="badge ${entries.length ? "ready" : ""}">${entries.length} ASSIGNED</span></div><div class="advanced-assignment-list">${entries.length ? entries.map((entry) => {
+  return `<section class="panel advanced-assignments" aria-labelledby="advancedAssignmentsTitle">
+    <div class="panel-head"><h2 id="advancedAssignmentsTitle">Assignments</h2><span class="badge">${entries.length} assigned</span></div>
+    ${entries.length ? "<p class=\"advanced-assignment-hint\">Use Apply changes to save staged edits.</p>" : ""}
+    <div class="advanced-assignment-list">${entries.length ? entries.map((entry) => {
     const removeAttribute = entry.macro
       ? `data-remove-macro="${entry.layer}:${entry.ids[0]}"`
       : entry.combination
         ? `data-remove-combination="${entry.layer}:${entry.ids[0]}"`
         : `data-remove-advanced="${entry.ids.join(",")}"`;
-    return `<article class="advanced-assignment ${entry.removing ? "removing" : ""}" data-advanced-assignment="${entry.feature.code}" style="--advanced-color:${entry.feature.color}"><i class="advanced-assignment-color"></i><div><span>${entry.staged ? "STAGED" : entry.removing ? "REMOVAL STAGED" : "ONBOARD"}</span><strong>${entry.feature.title}</strong><p>${entry.keys.map((key) => esc(key.n)).join(" + ")} · ${esc(entry.details)}</p></div><button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" ${removeAttribute}>${entry.removing ? "Undo removal" : entry.staged ? "Discard" : "Remove"}</button></article>`;
-  }).join("") : `<div class="advanced-assignment-empty"><b>No advanced assignments detected</b><p>${connected() ? "Configure MPT, SOCD, Rappy Snappy, or Key Combination from the feature selector, or reconnect to refresh onboard records." : "Connect the keyboard to read its onboard advanced records."}</p></div>`}</div></section>`;
+    const action = entry.removing ? "Undo removal" : entry.staged ? "Discard" : "Remove";
+    const keyNames = entry.keys.map((key) => key.n);
+    return `<article class="advanced-assignment ${entry.removing ? "removing" : ""}" data-advanced-assignment="${entry.feature.code}" style="--advanced-color:${entry.feature.color}">
+      <div class="advanced-assignment-copy">
+        <div class="advanced-assignment-heading"><h3>${esc(entry.feature.title)}</h3><span>${entry.staged ? "Staged" : entry.removing ? "Removal staged" : "Onboard"}</span></div>
+        <div class="advanced-assignment-keys">${keyNames.map((name) => `<kbd>${esc(name)}</kbd>`).join("")}</div>
+        <p>${esc(entry.details)}</p>
+      </div>
+      <button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" data-keyboard-input="allow" aria-label="${esc(`${action} ${entry.feature.title} assignment on ${keyNames.join(" and ")}`)}" ${removeAttribute}>${action}</button>
+    </article>`;
+  }).join("") : `<div class="advanced-assignment-empty"><b>No assignments found</b><p>${connected() ? "Choose a feature to configure an action." : "Connect your keyboard to read its onboard assignments."}</p></div>`}</div></section>`;
 }
 function advancedPage() {
-  return `<div class="page-grid advanced-page">${layerBar("Choose which layer to inspect or use for a key combination.")}${boardPanel({ full: true, title: "Advanced key map", description: "Every assigned feature receives its own color marker on the virtual keyboard." })}<section class="panel advanced-feature-panel"><div class="advanced-feature-heading"><div><span class="eyebrow">ONBOARD BEHAVIOR LAB</span><h2>Advanced features</h2><p>Choose a feature to configure it, or use its information button for the tutorial.</p></div><div class="advanced-feature-count"><strong>09</strong><span>FEATURES</span></div></div><div class="advanced-grid advanced-dashboard">${ADVANCED_FEATURES.map((feature, index) => {
-    const status = feature.ready ? "READY" : feature.placeholder ? "PLACEHOLDER" : "READ ONLY", mode = feature.mode === undefined ? feature.code === "COMBO" ? "LAYER MAP" : "FAMILY 07" : `MODE ${feature.mode}`;
-    return `<article class="advanced-card feature-card ${feature.ready ? "ready" : ""}" style="--advanced-color:${feature.color}" ${feature.ready ? `data-advanced-config="${feature.code}"` : ""}><header><span class="advanced-card-index">${String(index + 1).padStart(2, "0")}</span><span class="advanced-card-status">${status}</span><button class="advanced-info-button" type="button" data-feature-info="${feature.code}" aria-label="About ${esc(feature.title)}" title="How ${esc(feature.title)} works">i</button></header><div class="advanced-card-symbol">${feature.code}</div><div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div><footer><span>${mode}</span><b>${feature.ready ? "Configure" : "Inspect"}<i aria-hidden="true">→</i></b></footer></article>`;
-  }).join("")}</div></section>${advancedAssignmentsPanel()}</div>`;
+  return `<div class="page-grid advanced-page">
+    ${layerBar("Choose a layer to inspect or use for a key combination.")}
+    ${boardPanel({ full: true, title: "Advanced key map", description: "Color markers identify assigned features on the virtual keyboard." })}
+    <section class="panel advanced-feature-panel" aria-labelledby="advancedFeaturesTitle">
+      <div class="panel-head"><h2 id="advancedFeaturesTitle">Advanced features</h2></div>
+      <div class="advanced-grid">${ADVANCED_FEATURES.map((feature) => `<article class="advanced-card" style="--advanced-color:${feature.color}">
+        <span class="advanced-card-symbol" aria-hidden="true">${feature.code}</span>
+        <div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div>
+        <div class="advanced-card-actions">
+          ${feature.ready ? `<button class="button ghost advanced-configure-button" type="button" data-advanced-config="${feature.code}" data-keyboard-input="allow" aria-label="Configure ${esc(feature.title)}">Configure</button>` : ""}
+          <button class="button ghost advanced-info-button" type="button" data-feature-info="${feature.code}" data-keyboard-input="allow" aria-haspopup="dialog" aria-label="About ${esc(feature.title)}" title="How ${esc(feature.title)} works">?</button>
+        </div>
+      </article>`).join("")}</div>
+    </section>
+    ${advancedAssignmentsPanel()}
+  </div>`;
 }
 function aboutPage() {
   return `<section class="about-shell"><iframe class="about-frame" src="about.html" title="fat dog's Windows XP desktop — About AE64 Pro Reloaded"></iframe></section>`;

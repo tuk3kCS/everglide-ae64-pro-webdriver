@@ -51,7 +51,7 @@ function bindGamepadPage() {
   if (typeof offerSavedGamepadDraft === "function") offerSavedGamepadDraft();
   document.querySelector("[data-gamepad-hardware]")?.addEventListener("click", () => document.querySelector("#gamepadHardware")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   document.querySelector("#openHardwareFirmware")?.addEventListener("click", () => {
-    firmwareView.selectedId = firmwareView.catalog?.firmwares[0]?.id || "AE64-Pro-v0.14.7-Tung-beo.bin";
+    firmwareView.selectedId = firmwareView.catalog?.firmwares[0]?.id || "AE64-Pro-v0.17.5.1-Endgame.bin";
     firmwareView.loadGeneration++; firmwareView.loading = false; firmwareView.prepared = null; firmwareView.selectionError = "";
     state.page = "firmware"; render();
   });

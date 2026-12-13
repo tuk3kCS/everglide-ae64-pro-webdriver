@@ -164,7 +164,12 @@
     const heading = document.createElement("h2");
     heading.className = "remap-title";
     heading.textContent = "Remap";
-    intro.before(heading);
+    const titleBar = document.createElement("div");
+    titleBar.className = "remap-title-bar";
+    titleBar.append(heading);
+    intro.before(titleBar);
+    const speed = intro.querySelector(".qol-mouse-controls");
+    if (speed) titleBar.append(speed);
     intro.querySelector(".mapping-launcher p").textContent = "Drag a key from the catalog onto the keyboard, or select a key and click its new assignment.";
     intro.querySelector("#openMappingPicker").textContent = "Open full catalog";
     paintReloadedRemapCatalog(intro, board);

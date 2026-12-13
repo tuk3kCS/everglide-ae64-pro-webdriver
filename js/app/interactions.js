@@ -978,4 +978,5 @@ function bindPage() {
     document.querySelector("#readLayoutStyle")?.addEventListener("click", readLayoutStyle);
     document.querySelector("#exportLog")?.addEventListener("click", exportLog);
   }
+  if (state.page === "diagnostics" || state.page === "keymap") bindQolControls();
 }

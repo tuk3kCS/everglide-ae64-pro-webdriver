@@ -4,7 +4,7 @@ const { generate } = require("./build-firmware-catalog.cjs");
 function packageFirmware(destination) {
   const root = path.resolve(__dirname, ".."), catalog = generate(), target = path.resolve(destination, "firmware");
   fs.mkdirSync(target, { recursive: true });fs.copyFileSync(path.join(root, "firmware/catalog.json"), path.join(target, "catalog.json"));
-  const images = [...catalog.firmwares, ...catalog.developmentDownloads];
+  const images = [...catalog.firmwares, ...catalog.factoryReleases];
   for (const entry of images) {
     const source = path.resolve(root, "firmware", entry.file), output = path.resolve(target, entry.file);
     if (!source.startsWith(path.join(root, "firmware") + path.sep) || !output.startsWith(target + path.sep)) throw new Error("Firmware path escapes its directory.");

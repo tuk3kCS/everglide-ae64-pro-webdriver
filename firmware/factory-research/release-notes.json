@@ -1,0 +1,23 @@
+{
+  "v0.1.0.0": [
+    "Expanded the NKRO input report from 16 to 17 bytes, including the report ID. The new layout gives all eight modifier keys dedicated bits.",
+    "Caches the last NKRO report and skips requeueing it when the input report is unchanged."
+  ],
+  "v0.0.8.0": [
+    "Added Num Lock, Caps Lock, and Scroll Lock output to the shared NKRO interface. The separate boot interface already supported these LEDs.",
+    "Restricted performance modes to Normal, Rapid Trigger, and Interval Rapid Trigger. Changing modes clears a per-key runtime flag.",
+    "Records Shake Optimization changes in the configuration and marks them for saving."
+  ],
+  "v0.0.7.0": [
+    "Clears a key’s calibration status when you select a different switch type for that key.",
+    "Checks the valid range of ordinary key usages and skips duplicate bits when building keyboard reports."
+  ],
+  "v0.0.6.0": [
+    "Records the exception cause and instruction address when firmware hits its exception stop path.",
+    "Signals which profile was selected when a configuration change switches profiles.",
+    "Reworked USB connection tracking, keyboard report-state clearing, and startup RAM initialization."
+  ],
+  "v0.0.5.0": [
+    "Earliest archived factory release. Includes Hall-effect tuning, key remapping, profile and lighting controls, WebHID configuration, and USB firmware updater entry."
+  ]
+}

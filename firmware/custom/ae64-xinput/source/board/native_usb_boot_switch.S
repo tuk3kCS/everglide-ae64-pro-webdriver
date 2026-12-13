@@ -59,6 +59,19 @@ entry board_dual_usb_publish_aux
     j stock_native_usb_push
 .size board_dual_usb_publish_aux, .-board_dual_usb_publish_aux
 
+#ifdef AE64_QOL_CONTROLS
+entry board_dual_usb_publish_mouse
+    load_safe_selector
+    bnez t0, 1f
+    restore_selector_tmp
+    lla ra, stock_native_usb_scheduler_finish
+    j board_native_usb_publish_aux
+1:
+    restore_selector_tmp
+    j board_qol_native_mouse
+    .size board_dual_usb_publish_mouse, .-board_dual_usb_publish_mouse
+#endif
+
 /* These sites were NOPs in managed mode. Enter via JAL x0 so that resuming
  * that exact path leaves ra untouched. The native path recreates the
  * original JAL ra link before entering the factory ring writer. */

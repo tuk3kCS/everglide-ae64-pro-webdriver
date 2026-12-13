@@ -129,11 +129,11 @@
   function updateCompatibility() {
     updateUsbSwitch();
     $("connect").hidden = Boolean(transport?.connected);
-    $("deviceStatus").classList.toggle("connected", Boolean(transport?.connected));
+    $("deviceStatus").hidden = !profileLoaded || !transport?.connected;
     if (!options.sharedApply) $("apply").disabled = !compatible() || busy;
     const banner = $("compatibility"); banner.classList.remove("warning");
-    let title = "Ready to design your profile", text = "Connect to read the keyboard profile and switch travel limits automatically.";
-    if (transport?.connected && !capabilities?.verified) { title = "Keyboard connected"; text = "You can preview switch travel and design mappings. Controller output requires compatible custom firmware."; banner.classList.add("warning"); }
+    let title = "Keyboard disconnected", text = "Connect to read the onboard profile and switch travel limits.";
+    if (transport?.connected && !capabilities?.verified) { title = "Custom gamepad firmware required"; text = "You can plan assignments here and use compatible firmware for controller output."; banner.classList.add("warning"); }
     else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "Four-point curves require custom firmware v0.10"; text = "Flash v0.10 or later to read and apply onboard gamepad profiles."; banner.classList.add("warning"); }
     else if (capabilities?.verified && !compatible()) { title = "This controller type is unavailable on the connected firmware"; text = config.transport === "xinput" ? "Native Xbox / XInput support is required for this profile. A USB HID gamepad is a separate fallback." : "The connected firmware does not advertise a USB HID gamepad output."; banner.classList.add("warning"); }
     else if (compatible()) {
@@ -145,16 +145,35 @@
         banner.classList.add("warning");
       }
     }
-    banner.querySelector("strong").textContent = title; banner.querySelector("p").textContent = text;
+    const heading = banner.querySelector("strong"), detail = banner.querySelector("p");
+    if (heading.textContent !== title) heading.textContent = title;
+    if (detail.textContent !== text) detail.textContent = text;
   }
   function renderKeyboard() {
+    const focused = document.activeElement?.closest?.("#keyboard [data-key]")?.dataset.key;
+    const keyboard = $("keyboard"), count = $("mappedCount");
     const assignments = new Map(config.bindings.filter((b) => b.key !== null).map((b) => [b.key, b.control]));
-    $("keyboard").innerHTML = M.ROWS.map((_, row) => `<div class="keyboard-row">${M.KEYS.filter((k) => k.uiRow === row).map((k) => `<button class="key${assignments.has(k.id) ? " bound" : ""}${selectedKey === k.id ? " selected" : ""}" style="--u:${k.width}" data-key="${k.id}" aria-label="${escape(k.label)}${assignments.has(k.id) ? `, ${escape(assignments.get(k.id))}` : ", unassigned"}" aria-pressed="${selectedKey === k.id}"><span>${escape(k.label)}</span><small>${assignments.has(k.id) ? icon(assignments.get(k.id)) : " "}</small></button>`).join("")}</div>`).join("");
-    $("mappedCount").textContent = `${assignments.size} assigned`;
+    keyboard.innerHTML = M.ROWS.map((_, row) => `<div class="keyboard-row">${M.KEYS.filter((k) => k.uiRow === row).map((k) => {
+      const control = assignments.get(k.id);
+      const name = control ? M.CONTROL.get(control).label : "unassigned";
+      return `<button type="button" class="key${control ? " bound" : ""}${selectedKey === k.id ? " selected" : ""}" style="--u:${k.width}" data-key="${k.id}" data-keyboard-input="allow" aria-label="${escape(k.label)}, ${escape(name)}" aria-pressed="${selectedKey === k.id}"><span>${escape(k.label)}</span><small>${control ? icon(control) : " "}</small></button>`;
+    }).join("")}</div>`).join("");
+    if (focused !== undefined) keyboard.querySelector(`[data-key="${Number(focused)}"]`)?.focus({ preventScroll: true });
+    if (count.textContent !== `${assignments.size} assigned`) count.textContent = `${assignments.size} assigned`;
   }
   function renderControls() {
-    const groups = [["TRIGGERS", M.CONTROLS.filter((c) => c.kind === "trigger")], ["THUMBSTICKS", M.CONTROLS.filter((c) => c.kind === "stick")], ["BUTTONS", M.CONTROLS.filter((c) => c.kind === "button")]];
-    $("controlPicker").innerHTML = groups.map(([title, entries]) => `<div class="control-group"><span>${title}</span>${entries.map((entry) => { const b = config.bindings.find((item) => item.control === entry.id), key = b.key !== null ? M.KEYS[b.key] : null; return `<button data-control="${entry.id}" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `, assigned to ${escape(key.label)}` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}${key ? `<small>${escape(key.label)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
+    const focused = M.CONTROL.get(document.activeElement?.closest?.("#controlPicker [data-control]")?.dataset.control);
+    const picker = $("controlPicker");
+    const groups = [["Triggers", "trigger"], ["Thumbsticks", "stick"], ["Buttons and D-pad", "button"]];
+    picker.innerHTML = groups.map(([title, kind]) => `<div class="control-group" role="group" aria-label="${title}">
+      <span>${title}</span>
+      <div class="control-actions">${M.CONTROLS.filter((entry) => entry.kind === kind).map((entry) => {
+        const binding = config.bindings.find((item) => item.control === entry.id);
+        const key = binding.key === null ? null : M.KEYS[binding.key];
+        return `<button type="button" data-control="${entry.id}" data-keyboard-input="allow" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `, assigned to ${escape(key.label)}` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}<span>${escape(entry.label)}</span>${key ? `<kbd>${escape(key.label)}</kbd>` : ""}</button>`;
+      }).join("")}</div>
+    </div>`).join("");
+    if (focused) picker.querySelector(`[data-control="${focused.id}"]`)?.focus({ preventScroll: true });
   }
   function renderEditor() {
     const b = binding(), control = M.CONTROL.get(selectedControl), key = M.KEYS[selectedKey];
@@ -164,8 +183,8 @@
     $("deviceTravel").textContent = limit ? limit.switchName ? `${limit.switchName} · using ${(limit.maxTravelUm / 1000).toFixed(2)} mm available switch travel.` : `Keyboard reports ${(limit.maxTravelUm / 1000).toFixed(2)} mm for ${key.label}.` : "Choose a switch in Performance or connect the keyboard to detect its travel.";
     $("editorError").textContent = travelError;
     if (!b || !control) {
-      $("selectedAction").textContent = "Choose a controller action";
-      $("selectedHint").textContent = `Choose a control below to assign it to ${key.label}.`;
+      $("selectedAction").textContent = "Unassigned key";
+      $("selectedHint").textContent = `Choose a controller action for ${key.label}.`;
       $("analogEditor").hidden = $("digitalEditor").hidden = true;
       $("tuningControl").textContent = "—";
       $("tuningLead").textContent = "Select an assigned key or choose a controller action to edit its travel window.";
@@ -174,7 +193,7 @@
     }
     const digital = control.kind === "button";
     $("selectedAction").textContent = b.key === selectedKey ? control.label : `Assign ${control.label}`;
-    $("selectedHint").textContent = b.key === selectedKey ? (digital ? "Follows this key’s actuation and Rapid Trigger" : "Analog travel mapping") : `Choose a control below to assign it to ${key.label}.`;
+    $("selectedHint").textContent = b.key === selectedKey ? (digital ? "Uses the key’s actuation and Rapid Trigger." : "Uses the key’s analog travel.") : `Choose a controller action for ${key.label}.`;
     $("analogEditor").hidden = digital; $("digitalEditor").hidden = !digital;
     $("tuningControl").textContent = selectedControl;
     $("tuningLead").textContent = digital ? "A digital controller button follows the keyboard’s own press and release state." : "Set the travel window and shape its controller output.";
@@ -186,7 +205,20 @@
     drawCurve(b, curveDrag?.control === b.control ? curveDrag.points : b.curve);
   }
   function renderSticks() {
-    $("stickSettings").innerHTML = config.sticks.map((s, i) => `<div class="stick-setting"><strong>${i ? "Right" : "Left"} stick</strong><label><input type="checkbox" data-stick-circle="${i}" ${s.circular ? "checked" : ""}>Circular gate</label><label class="setting-policy">Opposing directions<select data-stick-policy="${i}"><option value="difference" ${s.opposition === "difference" ? "selected" : ""}>Subtract travel levels</option><option value="neutral" ${s.opposition === "neutral" ? "selected" : ""}>Neutral when both pressed</option><option value="deeper" ${s.opposition === "deeper" ? "selected" : ""}>Higher output wins</option></select></label><label class="setting-deadzone">Radial dead zone<input type="range" data-stick-deadzone="${i}" min="0" max="0.94" step="0.01" value="${s.deadzone}" ${!s.circular ? "disabled" : ""}><output>${Math.round(s.deadzone * 100)}%</output></label></div>`).join("");
+    const focused = document.activeElement?.closest?.("#stickSettings :is(input, select)")?.id;
+    $("stickSettings").innerHTML = config.sticks.map((s, i) => `<div class="stick-setting">
+      <strong>${i ? "Right" : "Left"} stick</strong>
+      <label><input id="stickCircle${i}" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>Circular gate</label>
+      <label class="setting-policy">Opposing directions<select id="stickPolicy${i}" data-stick-policy="${i}" data-keyboard-input="allow">
+        <option value="difference" ${s.opposition === "difference" ? "selected" : ""}>Subtract travel levels</option>
+        <option value="neutral" ${s.opposition === "neutral" ? "selected" : ""}>Neutral when both pressed</option>
+        <option value="deeper" ${s.opposition === "deeper" ? "selected" : ""}>Higher output wins</option>
+      </select></label>
+      <div class="setting-deadzone"><label for="stickDeadzone${i}">Radial dead zone</label>
+        <input id="stickDeadzone${i}" type="range" data-stick-deadzone="${i}" data-keyboard-input="allow" min="0" max="0.94" step="0.01" value="${s.deadzone}" ${!s.circular ? "disabled" : ""}><output for="stickDeadzone${i}">${Math.round(s.deadzone * 100)}%</output>
+      </div>
+    </div>`).join("");
+    if (focused) $(focused)?.focus({ preventScroll: true });
   }
   function drawCurve(b, points) {
     const preset = M.curvePreset(points), plot = plotPoints(points).map(coordinates);
@@ -356,9 +388,11 @@
   }
   function removeAssignment(key = selectedKey) {
     if (disposed || !M.KEYS[key] || !config.bindings.some((item) => item.key === key)) return;
+    const restoreFocus = document.activeElement === $("clearBinding");
     selectedKey = key;
     selectedControl = null;
-    change((next) => next.bindings.forEach((item) => { if (item.key === key) item.key = null; }));
+    if (change((next) => next.bindings.forEach((item) => { if (item.key === key) item.key = null; })) && restoreFocus)
+      $("keyboard").querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
   }
   $("controlPicker").addEventListener("click", (event) => assignControl(event.target.closest("[data-control]")?.dataset.control));
   $("clearBinding").addEventListener("click", () => removeAssignment());
@@ -368,7 +402,7 @@
     if (change((next) => Object.assign(next.bindings.find((b) => b.control === selectedControl), values))) { automaticTravel.delete(selectedControl); if (id === "maxTravelMm") automaticMaximum.delete(selectedControl); persist(); }
   });
   $("curveSelector").innerHTML = M.CURVE_PRESETS.map(({ id, label, points }) =>
-    `<button type="button" data-curve="${id}" aria-pressed="false"><svg viewBox="0 0 44 24" aria-hidden="true"><polyline points="${plotPoints(points).map(([x, y]) => [2 + 40 * x / M.CURVE_MAX, 22 - 20 * y / M.CURVE_MAX]).join(" ")}"></polyline></svg><span>${label}</span></button>`).join("");
+    `<button type="button" data-curve="${id}" data-keyboard-input="allow" aria-pressed="false"><svg viewBox="0 0 44 24" aria-hidden="true"><polyline points="${plotPoints(points).map(([x, y]) => [2 + 40 * x / M.CURVE_MAX, 22 - 20 * y / M.CURVE_MAX]).join(" ")}"></polyline></svg><span>${label}</span></button>`).join("");
   $("curveSelector").addEventListener("click", (event) => {
     const preset = M.CURVE_PRESETS.find(({ id }) => id === event.target.closest("[data-curve]")?.dataset.curve);
     if (preset) setCurve(preset.points);

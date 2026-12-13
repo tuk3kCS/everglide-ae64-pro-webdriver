@@ -100,7 +100,7 @@ ENTRY_POINTS = (
     'board_keyboard_release_hook', 'board_keyboard_reset_hook', 'board_native_usb_consume',
     'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_publish_aux',
     'board_native_usb_completion_capture',
-    'board_power_on_startup',
+    'board_power_on_startup', 'board_qol_native_mouse', 'board_dual_usb_publish_mouse',
 )
 
 
@@ -183,6 +183,8 @@ def stock_stack_observations(stock, custom_entry_paths=None):
                 ('board_native_usb_consume',16,0xbac6),
                 ('board_native_usb_push',32,0x54e0),
                 ('board_native_usb_publish_aux',32,0x556a),
+                ('board_qol_native_mouse',32,0x55a4),
+                ('board_dual_usb_publish_mouse',32,0x55a4),
                 ('board_native_usb_completion_capture',48,0xf48e),
             )
             if (path := (custom_entry_paths or {}).get(name))

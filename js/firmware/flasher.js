@@ -19,21 +19,18 @@
     [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
     [156528, "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", "0.1.0.0", "0.14.7.0"],
     [171032, "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", "0.1.0.0", "0.17.4.63"],
+    [159792, "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da", "0.1.0.0", "0.16.0.0"],
+    [163848, "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f", "0.1.0.0", "0.16.1.1"],
+    [173440, "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea", "0.1.0.0", "0.17.5.1"],
   ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
     bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
   })));
   const developmentDownloads = Object.freeze([{
-    id: "v0.17.5-endgame", name: "v0.17.5 Endgame", customFirmware: "0.17.5.63",
-    file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/AE64-Pro-v0.17.5-Endgame.candidate", bytes: 171776,
-    sha256: "2da52674061e22796b5a4408f74aa5fb88b5a5e6819c88dc6b5054e8777b05a7",
-    description: "USB recovery for partial transfers and delayed descriptor writeback. Available for manual testing while physical qualification is pending.",
-    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.17.5 Endgame", hostedTest: true,
-  }, {
-    id: "v0.16.1-safe-mode", name: "v0.16.1 Safe Mode", customFirmware: "0.16.1.0",
-    file: "custom/ae64-xinput/v0.16.1/AE64-Pro-v0.16.1-safe-mode.candidate", bytes: 162312,
-    sha256: "a05853a616a525401bd2553b11b5c8d46a25bbbef80f3307f65184f344d6c9d5",
-    description: "The v0.16 input pipeline with native USB and Esc + Space Safe Mode.",
-    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.16.1 Safe Mode",
+    id: BASE_PERFORMANCE, name: "v0.1.0.0 Base Performance", basePerformanceFirmware: BASE_PERFORMANCE,
+    file: "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", bytes: 120352,
+    sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
+    description: "Factory-based test build for the native performance changes.",
+    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.1.0.0 Base Performance", hostedTest: true,
   }].map(Object.freeze));
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);

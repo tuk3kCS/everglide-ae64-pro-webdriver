@@ -1,18 +1,18 @@
 /* Hardware controller assignment workspace. Edit the HTML layout below. */
 window.AE64GamepadTemplate = `
 <div class="gp-device-bar">
-<div>
-  <span id="deviceStatus">Uses the shared keyboard connection</span>
-  <div id="compatibility" class="compatibility" role="status">
-    <span class="compat-icon">○</span>
     <div>
-        <strong>Ready to design your profile</strong>
-        <p>Connect to read the keyboard profile and switch travel limits automatically.</p>
+    <div id="compatibility" class="compatibility" role="status" aria-atomic="true">
+      <span class="compat-icon" aria-hidden="true"></span>
+      <div>
+        <strong>Keyboard disconnected</strong>
+        <p>Connect to read the onboard profile and switch travel limits.</p>
+      </div>
     </div>
   </div>
+  <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">Connect keyboard</button>
 </div>
-  <button id="connect" class="button quiet" type="button">Connect keyboard</button>
-</div>
+<p id="deviceStatus" class="gp-profile-status" role="status" hidden></p>
 
 <section class="usb-device-control" aria-labelledby="usbDeviceTitle">
   <label class="usb-device-label" for="usbDeviceEnabled">
@@ -37,11 +37,11 @@ window.AE64GamepadTemplate = `
 
 <section class="profilebar" aria-label="Profile settings">
   <label class="profile-name">
-    <span>LOCAL PROFILE</span>
+    <span>Profile name</span>
     <input data-keyboard-input="allow" id="profileName" maxlength="64" value="Analog essentials" aria-label="Profile name">
   </label>
   <label>
-    <span>KEYBOARD OUTPUT</span>
+    <span>Output mode</span>
     <select data-keyboard-input="allow" id="outputMode">
       <option value="controller">Controller assignments only</option>
       <option value="mixed">Keyboard + controller</option>
@@ -49,7 +49,7 @@ window.AE64GamepadTemplate = `
     </select>
   </label>
   <label>
-    <span>CONTROLLER TYPE</span>
+    <span>Controller type</span>
     <select data-keyboard-input="allow" id="transportMode">
       <option value="xinput">Xbox / XInput</option>
       <option value="hid">USB HID gamepad</option>
@@ -69,11 +69,10 @@ window.AE64GamepadTemplate = `
   <section class="card mapping-card">
     <div class="card-head">
       <div>
-        <p class="eyebrow">01 / ASSIGN</p>
-        <h2>A place for every control</h2>
+        <h2>Controller mapping</h2>
         <p>Select a keyboard key, then choose its controller action.</p>
       </div>
-      <span id="mappedCount" class="pill">0 assigned</span>
+      <span id="mappedCount" class="pill" role="status" aria-atomic="true">0 assigned</span>
     </div>
     <div class="keyboard-wrap">
       <div id="keyboard" class="keyboard" aria-label="Physical AE64 Pro keyboard"></div>
@@ -84,20 +83,19 @@ window.AE64GamepadTemplate = `
       <small>Assignments refer to physical keys, independent of keyboard remaps.</small>
     </div>
     <div class="assignment-head">
-      <span id="selectedKeyName">Q</span>
+      <kbd id="selectedKeyName">Q</kbd>
       <div>
-        <strong id="selectedAction">Choose a controller action</strong>
-        <small id="selectedHint">Choose a control below to assign it to Q.</small>
+        <strong id="selectedAction">Unassigned key</strong>
+        <small id="selectedHint">Choose a controller action for Q.</small>
       </div>
-      <button id="clearBinding" class="remove-assignment" type="button">Remove assignment</button>
+      <button id="clearBinding" class="remove-assignment" type="button" data-keyboard-input="allow">Remove assignment</button>
     </div>
     <div id="controlPicker" class="control-picker" aria-label="Controller action"></div>
   </section>
   <section class="card tuning-card">
     <div class="card-head">
       <div>
-        <p class="eyebrow">02 / TUNE</p>
-        <h2>Choose your travel window</h2>
+        <h2>Analog tuning</h2>
         <p id="tuningLead">Select an assigned key or choose a controller action to edit its travel window.</p>
       </div>
       <span id="tuningControl" class="pill">—</span>
@@ -166,7 +164,7 @@ window.AE64GamepadTemplate = `
     <div id="digitalEditor" class="digital-inheritance" hidden>
       <span>◎</span>
       <div>
-        <h3>The same press you already know</h3>
+        <h3>Digital button timing</h3>
         <p>Digital controller buttons follow this key’s normal actuation and Rapid Trigger state. Configure those settings in the keyboard driver; there is no separate gamepad threshold.</p>
         <a href="#performance" data-gamepad-performance>Open keyboard settings →</a>
       </div>
@@ -176,8 +174,7 @@ window.AE64GamepadTemplate = `
   <section class="card behavior-card">
     <div class="card-head">
       <div>
-        <p class="eyebrow">03 / BALANCE</p>
-        <h2>Make the sticks yours</h2>
+        <h2>Stick response</h2>
         <p>Choose how opposing directions and diagonals behave.</p>
       </div>
     </div>

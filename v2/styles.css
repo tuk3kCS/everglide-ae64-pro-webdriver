@@ -305,7 +305,8 @@ button, input, select, textarea { font-family: inherit; }
 .remap-board .layer-tabs { grid-template-columns: 1fr; width: 100%; }
 .remap-board .layer-tabs button { justify-content: start; background: var(--control-bg); }
 .remap-board .layer-bar > span { display: none; }
-.remap-title { grid-column: 1 / -1; margin: 6px 0 0; }
+.remap-title { margin: 0; }
+.remap-title-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 0; }
 .page .keymap-assignment-workspace { grid-column: auto; }
 .reloaded-key-catalog { min-width: 0; }
 .reloaded-remap-search { position: relative; margin-bottom: 12px; }
@@ -458,11 +459,7 @@ button, input, select, textarea { font-family: inherit; }
 .workspace.standalone-recovery { display: block; min-height: 100svh; }
 .standalone-recovery .reloaded-navigation, .standalone-recovery .work-header, .standalone-recovery #statusStrip { display: none; }
 .standalone-recovery .firmware-page { max-width: 72rem; margin: 0 auto; }
-.recovery-header { margin-bottom: 20px; }
-.recovery-header h1 { margin: 16px 0 4px; font-size: clamp(1.65rem, 4vw, 2.4rem); }
-.recovery-header p { margin: 0; color: var(--muted); }
-.recovery-connection { grid-column: 1 / -1; }
-.recovery-connection h2 { margin: 0 0 8px; }
+#exitRecovery { margin-bottom: 16px; }
 .initialize-device { position: relative; margin: 0 auto; max-width: 74rem; padding-block: 14px 36px; text-align: center; }
 .initialize-device h1 { margin: 0 0 12px; font-size: clamp(1.65rem, 4vw, 2.4rem); }
 .initialize-device > p { margin-inline: auto; max-width: 48rem; color: var(--muted); }
@@ -482,39 +479,46 @@ button, input, select, textarea { font-family: inherit; }
   border: 1px solid var(--line); border-radius: 7px; cursor: pointer;
 }
 .reloaded-segments button[aria-pressed="true"] { border-color: var(--mint); }
-.gamepad-studio .reloaded-gamepad-board {
-  container-type: inline-size; width: min(100%, 56rem); margin: 0 auto;
-  padding: 11px 10px 18px; border: 2px solid #121314; border-radius: 12px;
-  background: linear-gradient(#303235, #262728); box-shadow: inset 0 -5px #151617, 0 5px 0 #111213;
+.reloaded-gamepad .reloaded-panel-heading { margin: 0 0 12px; justify-content: space-between; gap: 8px 16px; }
+.reloaded-gamepad .reloaded-segments button { min-height: 40px; font-size: .875rem; }
+.reloaded-gamepad .reloaded-segments button[aria-pressed="true"] { background: var(--active-surface); font-weight: 650; }
+.reloaded-gamepad .reloaded-segments button:focus-visible,
+.reloaded-gamepad :is(.reloaded-gamepad-board, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.gamepad-studio.reloaded-gamepad .gp-device-bar {
+  padding: 10px 14px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
 }
-.gamepad-studio .reloaded-gamepad-board .keyboard { --unit: clamp(1.25rem, var(--fit-unit), 3.6rem); }
-.gamepad-studio .reloaded-gamepad-board .key { color: #f0f1f2; background: #2a2d2f; border-color: #3b3e42; }
-.gamepad-studio .reloaded-gamepad-board .key.selected { border-color: var(--mint); }
-.gamepad-studio .reloaded-gamepad-board .key.bound { background: #434032; }
+.reloaded-gamepad .gp-device-bar > #connect { display: none; }
+.reloaded-gamepad-keyboard { width: min(100%, 50rem); min-width: 0; margin: 0 auto 17px; }
+.reloaded-gamepad-keyboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; }
+.gamepad-studio .reloaded-gamepad-keyboard-heading h3 { margin: 0; font-size: .875rem; font-weight: 650; }
+.gamepad-studio .reloaded-gamepad-keyboard-heading .keyboard-legend { margin: 0; }
+.gamepad-studio .reloaded-gamepad-board {
+  container-type: inline-size; width: 100%; margin: 0;
+  padding: 8px 9px 12px; border: 1px solid #1c1e20; border-radius: 10px;
+  background: var(--keyboard-deck); box-shadow: inset 0 -4px #151617;
+}
+.gamepad-studio .reloaded-gamepad-board .keyboard { --unit: clamp(1.57rem, var(--fit-unit), 3.12rem); margin-block: 0; }
+.gamepad-studio .reloaded-gamepad-board .key { color: #f0f1f2; background: #2d3032; border-color: #464a4d; }
+.gamepad-studio .reloaded-gamepad-board .key.bound { background: color-mix(in srgb,var(--mint) 14%,#2d3032); border-color: color-mix(in srgb,var(--mint) 52%,#464a4d); }
+.gamepad-studio .reloaded-gamepad-board .key.selected { border-color: var(--mint); background: color-mix(in srgb,var(--mint) 21%,#2d3032); }
+.gamepad-studio .reloaded-gamepad-keyboard .legend-bound { background: color-mix(in srgb,var(--mint) 52%,#464a4d); }
 .reloaded-gamepad-setup, .reloaded-gamepad-configuration {
-  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); align-items: start; gap: 15px;
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); align-items: start; gap: 15px;
 }
 .gamepad-studio .reloaded-gamepad-setup > .card,
-.gamepad-studio .reloaded-gamepad-configuration > .card { grid-column: auto; padding: var(--panel-padding); }
-.gamepad-studio .reloaded-enable-gamepad .usb-device-control,
-.gamepad-studio .reloaded-enable-gamepad .profilebar { margin: 0; padding: 0; border: 0; background: transparent; }
-.gamepad-studio .reloaded-enable-gamepad .profilebar { display: grid; gap: 15px; margin-top: 18px; }
-.gamepad-studio .reloaded-enable-gamepad .profilebar label { min-width: 0; }
-.gamepad-studio .reloaded-enable-gamepad :is(select, input:not([type="checkbox"])) { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); }
-.reloaded-enable-gamepad #usbDeviceTitle { font-size: 1.17rem; }
-.gamepad-studio :is(.mapping-card,.tuning-card,.behavior-card) .eyebrow { display: none; }
-.gamepad-studio .mapping-card .control-picker { display: flex; flex-wrap: wrap; gap: 7px; }
-.gamepad-studio .mapping-card .control-group { display: contents; }
-.gamepad-studio .mapping-card .control-group > span { display: none; }
-.gamepad-studio .mapping-card .control-action {
-  width: 44px; min-height: 44px; border-radius: 5px; cursor: grab; background: var(--active-surface);
-}
-.gamepad-studio .mapping-card :is([data-control="A"], [data-control="B"], [data-control="X"], [data-control="Y"], [data-control="BACK"], [data-control="START"]) { order: -1; }
-.gamepad-studio .mapping-card .assignment-head { margin-top: 14px; margin-bottom: 0; }
-.reloaded-gamepad-options, .reloaded-gamepad-setup > .gp-device-bar { grid-column: 1 / -1; }
-.reloaded-gamepad-options summary { cursor: pointer; }
+.gamepad-studio .reloaded-gamepad-configuration > .card { grid-column: auto; min-width: 0; padding: var(--panel-padding); }
+.gamepad-studio .reloaded-enable-gamepad .profilebar { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; border: 0; background: transparent; }
+.gamepad-studio .reloaded-enable-gamepad .profilebar label { min-width: 0; gap: 5px; }
+.gamepad-studio .reloaded-enable-gamepad .usb-device-control { margin: 16px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+.gamepad-studio .reloaded-enable-gamepad :is(select, input:not([type="checkbox"])) { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); }
+.gamepad-studio .reloaded-gamepad-diagnostics:not(:has(> :is(#readControllerDiagnostics,#controllerReportSettings):not([hidden]))) { display: none; }
+.reloaded-gamepad-diagnostics summary, .reloaded-gamepad-options summary { cursor: pointer; color: var(--text); }
+.reloaded-gamepad-diagnostics summary { padding-block: 7px; font-size: .8125rem; }
+.reloaded-gamepad-diagnostics > :is(button, p, div) { margin-top: 8px; }
+.reloaded-gamepad-options { grid-column: 1 / -1; }
 .reloaded-gamepad-options .solution-grid { margin: 14px 0 0; }
 .reloaded-gamepad-options .hardware-solution-info { margin: 12px 0 0; }
+.gamepad-studio .gamepad-travel-note { margin: 12px 0; color: var(--muted); font-size: .8125rem; }
 .reloaded-gamepad-tester { min-height: 15rem; }
 .tester-signals { display: grid; gap: 12px; }
 .tester-device { display: grid; gap: 12px; padding: 12px; border-radius: 6px; background: var(--panel-3); overflow-wrap: anywhere; }

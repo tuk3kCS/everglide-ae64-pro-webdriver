@@ -1,0 +1,242 @@
+[
+  {
+    "version": "0.0.5.0",
+    "file": "XS117_C048P010_AE64Pro_App_v0.0.5.0_20260305a.bin",
+    "container_bytes": 116464,
+    "payload_bytes": 112368,
+    "sha256": "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785",
+    "crc32": "872A56BD",
+    "reserved_header_nonzero_bytes": 0,
+    "shared_report_bits": {
+      "1-input": 120,
+      "2-input": 16,
+      "3-input": 8,
+      "4-input": 32
+    },
+    "linear_disassembly": false,
+    "c_sha256": "cb4cb98d47fb71431ea406acb4ff0cfa74b2e416842f0ac8c55f72cb34238976",
+    "decompiled_functions": 369,
+    "unavailable_functions": 1,
+    "exception_cause_and_epc": false,
+    "routines": {
+      "webhid_02_10": {
+        "address": "0x8002c7f2",
+        "line": 6218
+      },
+      "webhid_04_03": {
+        "address": "0x8002cc32",
+        "line": 6493
+      },
+      "webhid_02_03": {
+        "address": "0x8002d1c8",
+        "line": 6576
+      },
+      "webhid_04_02": {
+        "address": "0x8002d614",
+        "line": 6686
+      }
+    }
+  },
+  {
+    "version": "0.0.6.0",
+    "file": "XS117_C048P010_AE64Pro_App_v0.0.6.0_20260519a.bin",
+    "container_bytes": 116608,
+    "payload_bytes": 112512,
+    "sha256": "f950df33cb39f21b73a8d836262453561b11f95b4152409efde620fac6c04c85",
+    "crc32": "518247DE",
+    "reserved_header_nonzero_bytes": 0,
+    "shared_report_bits": {
+      "1-input": 120,
+      "2-input": 16,
+      "3-input": 8,
+      "4-input": 32
+    },
+    "linear_disassembly": false,
+    "c_sha256": "75623268fd906fa916d71343ce76974bd3ede8074e8122548c025fec7d53aaf8",
+    "decompiled_functions": 370,
+    "unavailable_functions": 0,
+    "exception_cause_and_epc": true,
+    "routines": {
+      "webhid_02_10": {
+        "address": "0x8002c7d0",
+        "line": 6460,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_03": {
+        "address": "0x8002cc10",
+        "line": 6735,
+        "changed_after_address_normalization": true,
+        "lines_added": 3,
+        "lines_removed": 3
+      },
+      "webhid_02_03": {
+        "address": "0x8002d1a6",
+        "line": 6818,
+        "changed_after_address_normalization": true,
+        "lines_added": 23,
+        "lines_removed": 1
+      },
+      "webhid_04_02": {
+        "address": "0x8002d61c",
+        "line": 6950,
+        "changed_after_address_normalization": true,
+        "lines_added": 1,
+        "lines_removed": 1
+      }
+    }
+  },
+  {
+    "version": "0.0.7.0",
+    "file": "XS117_C048P010_AE64Pro_App_v0.0.7.0_20260625a.bin",
+    "container_bytes": 116992,
+    "payload_bytes": 112896,
+    "sha256": "4381feb550b632cd5e9aaf9e7737a7ac039bd0cbf771bd28795be02151919042",
+    "crc32": "157EC1EA",
+    "reserved_header_nonzero_bytes": 0,
+    "shared_report_bits": {
+      "1-input": 120,
+      "2-input": 16,
+      "3-input": 8,
+      "4-input": 32
+    },
+    "linear_disassembly": false,
+    "c_sha256": "74c5436f2780cc080c9c5cc50196f4935dd041f9459e21590563fff8f8385c27",
+    "decompiled_functions": 374,
+    "unavailable_functions": 0,
+    "exception_cause_and_epc": true,
+    "routines": {
+      "webhid_02_10": {
+        "address": "0x8002c8fa",
+        "line": 6368,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_03": {
+        "address": "0x8002cd3a",
+        "line": 6643,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_02_03": {
+        "address": "0x8002d2d0",
+        "line": 6726,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_02": {
+        "address": "0x8002d746",
+        "line": 6858,
+        "changed_after_address_normalization": true,
+        "lines_added": 74,
+        "lines_removed": 73
+      }
+    }
+  },
+  {
+    "version": "0.0.8.0",
+    "file": "XS117_C048P010_AE64Pro_App_v0.0.8.0_20260901a.bin",
+    "container_bytes": 118232,
+    "payload_bytes": 114136,
+    "sha256": "3fcca6d179cba068cb9204dd0cc5fd673f277560781844bd003a54ff4f94d522",
+    "crc32": "AE146E4D",
+    "reserved_header_nonzero_bytes": 0,
+    "shared_report_bits": {
+      "1-input": 120,
+      "1-output": 8,
+      "2-input": 16,
+      "3-input": 8,
+      "4-input": 32
+    },
+    "linear_disassembly": false,
+    "c_sha256": "614b3c701f24edfb048f889919f9fdf0d7a699a372333e1aed533eb2f689e327",
+    "decompiled_functions": 379,
+    "unavailable_functions": 0,
+    "exception_cause_and_epc": true,
+    "routines": {
+      "webhid_02_10": {
+        "address": "0x8002cc72",
+        "line": 6387,
+        "changed_after_address_normalization": true,
+        "lines_added": 5,
+        "lines_removed": 3
+      },
+      "webhid_04_03": {
+        "address": "0x8002d0d0",
+        "line": 6662,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_02_03": {
+        "address": "0x8002d472",
+        "line": 6745,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_02": {
+        "address": "0x8002d904",
+        "line": 6877,
+        "changed_after_address_normalization": true,
+        "lines_added": 96,
+        "lines_removed": 84
+      }
+    }
+  },
+  {
+    "version": "0.1.0.0",
+    "file": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
+    "container_bytes": 118776,
+    "payload_bytes": 114680,
+    "sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+    "crc32": "E7E8A423",
+    "reserved_header_nonzero_bytes": 0,
+    "shared_report_bits": {
+      "1-input": 128,
+      "1-output": 8,
+      "2-input": 16,
+      "3-input": 8,
+      "4-input": 32
+    },
+    "linear_disassembly": false,
+    "c_sha256": "90af3b50af33016f9b38aa4f4c108bc5365e8cab8082c6db8e0da1e58c9a509d",
+    "decompiled_functions": 380,
+    "unavailable_functions": 0,
+    "exception_cause_and_epc": true,
+    "routines": {
+      "webhid_02_10": {
+        "address": "0x8002ce78",
+        "line": 6528,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_03": {
+        "address": "0x8002d2d6",
+        "line": 6803,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_02_03": {
+        "address": "0x8002d678",
+        "line": 6886,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "webhid_04_02": {
+        "address": "0x8002db0a",
+        "line": 7018,
+        "changed_after_address_normalization": false,
+        "lines_added": 0,
+        "lines_removed": 0
+      }
+    }
+  }
+]

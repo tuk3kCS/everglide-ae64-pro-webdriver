@@ -56,7 +56,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Current custom firmware (v0.12) |
+| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Listed custom firmware (v0.16, v0.16.1.1, v0.17.5.1) |
 | --- | --- | --- |
 | Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
 | Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
@@ -64,8 +64,9 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 | Custom Fn1–Fn3 colors | Unavailable | Available when FNR1 is verified |
 | Main per-key RGB | Shared across the four onboard profiles | Independent maps when per-profile storage is verified |
 | Firmware update and recovery | Board-matched application and recovery workflow | Same board-matched workflow |
+| Configurable Esc + Space Safe Mode and onboard mouse speed | Unavailable | v0.16.1.1 and v0.17.5.1 |
 
-The driver displays **v0.10.0.0 custom based on v0.1.0.0** when it reads the v0.10 build marker. Factory images and custom builds before v0.8.1.1 display their native application version. The driver verifies each extension before enabling onboard Gamepad, custom Fn RGB, or per-profile Main RGB writes.
+The driver identifies custom builds by their build marker when available. Factory images display their native application version. The driver verifies each extension before enabling onboard Gamepad, custom Fn RGB, or per-profile Main RGB writes.
 
 ### Editing workflow
 
@@ -93,7 +94,7 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 | Key mapping | Four layers per profile. Search across Keyboard, Media, Mouse, Firmware, and Lighting from any catalog tab. Create key combinations in Advanced. |
 | Performance | Per-key actuation, Rapid Trigger first touch, synchronized or independent RT press/release sensitivity, top/bottom dead zones, and an experimental fixed-release editor. |
 | Switches and calibration | A local switch catalog, per-key switch assignments, multi-key editing, Hall calibration, and live travel/ADC inspection. |
-| Advanced | Compact feature cards beside a column of assigned actions; DKS, Multi-Point Trigger, SOCD, Rappy Snappy, Mod-Tap (MT), Toggle (TGL), and End Key (END) editors with verified writes and removable assignments. |
+| Advanced Keys | Compact feature rows with Configure and Help buttons. The assignment list shows each action’s keys and whether it is onboard or staged. |
 | Macros | A 16-slot editor and keyboard-event recorder; manual Down/Up events, delays, drag reordering, click/hold playback modes, repeat settings, and verified write-back. |
 | Lighting | Keyboard effects and palettes, per-key static overrides, north/south LED controls, and independent effects, palettes, and colors for the 38 perimeter LEDs. |
 | Device settings | Profile switching/renaming, Windows/macOS mode, firmware-supported polling rates, RGB sleep timer, and shake optimization. |
@@ -103,7 +104,9 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 
 The Performance live-distance gauge tracks the furthest pressed key across the keyboard by default. Enable **Track selected keys only** to restrict it to the current selection. Stock and custom firmware use the same native travel-reading command.
 
-Advanced-feature dialogs include configuration guidance and local tutorial videos where available. An implemented editor and offline protocol tests do not establish physical validation of every feature; see [Validation and limitations](#validation-and-limitations).
+### Advanced Keys
+
+Choose **Configure** next to Dynamic Keystroke, Multi-Point Trigger, Mod-Tap, Toggle Key, End Key, SOCD, Rappy Snappy, Macros, or Key Combination. Each **?** opens the matching guide and local tutorial video where available. The keyboard map marks assigned features, and the **Assignments** list shows saved actions and staged edits. Use **Remove** to stage a removal, **Undo removal** to restore it before saving, and **Apply changes** to write edits to the keyboard. The list sits beside the feature catalog on wide screens and below it on narrow screens.
 
 ## Lighting
 
@@ -127,17 +130,23 @@ See the [Fn RGB guide](docs/firmware-research/fn-rgb/README.md) for firmware evi
 
 ## Gamepad mode
 
-**Gamepad mode** sits between Advanced and Lighting in the sidebar.
+Open **Gamepad** from the keyboard workspace sidebar.
 
 ### Hardware Solution
 
-Compatible custom firmware exposes native Xbox/XInput controller output on Windows while retaining the keyboard’s configuration interface. Once the driver confirms that firmware, it hides the firmware-setup panel and **automatically reads the keyboard’s gamepad profile**. All 64 physical keys’ travel limits are read automatically, including when cached switch settings already exist. The read button remains available for refresh or retry. A previously confirmed local copy follows the active keyboard profile; unsaved edits stay a separate local draft. The Assign workspace uses the full page width, with tuning and stick behavior below it. No controller action is selected on entry. Select an assigned key or choose an action to open tuning. Automatic loading does not upload a configuration; a failed read retains the local draft.
+Compatible custom firmware exposes native Xbox/XInput controller output on Windows while retaining keyboard configuration. After verifying support, the driver reads the active onboard gamepad profile and the travel limits for all 64 keys. Unsaved edits stay in the local draft.
 
-Assign a trigger or stick direction and open **Gamepad → Configuration** in Reloaded. Choose **Linear**, **Aggro**, **Slow**, **Smooth**, **Steep**, **Instant**, or **Turbo**. Drag any of the four points, use its arrow keys, or enter the selected point’s travel in millimeters and output as an integer from 0 to 255. Travel snaps to the nearest supported position within the configured Start and End window. Each analog assignment has its own curve. The shared top-bar **Apply changes** saves to the active onboard profile, and **Auto Apply** saves after you release a point. Digital buttons follow the key’s normal actuation and Rapid Trigger state.
+In the Reloaded workspace, Gamepad has three tabs.
+
+- **Setup & mapping** shows the physical keyboard, the selected assignment, and labeled groups for triggers, thumbsticks, buttons, and D-pad. Select a key and choose an action, or drag an action onto the key. Use **Remove assignment** to clear the selected key.
+- **Analog tuning** keeps the keyboard visible so you can select another assigned key without returning to Setup. Tune the travel window, curve, and stick response here. Each analog assignment has its own curve. Drag its four points, use the arrow keys, or enter a point’s travel in millimeters and output from 0 to 255. Digital buttons use the key’s normal actuation and Rapid Trigger settings.
+- **Tester** shows the axes and button values reported by the browser when you press a controller button.
+
+The shared top-bar **Apply changes** saves to the active onboard profile. **Auto apply** saves after you release a curve point. Profile settings and Xbox device visibility are next to the mapping editor. Controller diagnostics and report-rate controls appear in a disclosure when the firmware supports them.
 
 **Upgrading to v0.10** starts each onboard gamepad slot with no assignments. Export older mappings using the earlier driver before flashing and load the JSON through **My Profiles → Import**. Main RGB, Fn colors, and the Xbox USB preference keep their existing formats. See the [curve investigation and firmware format](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
-Controller icons appear in the assignment picker, mapped keys, and Overview. Overview distinguishes local drafts from assignments read or confirmed on the connected keyboard; Gamepad off dims the preserved mappings.
+Controller icons appear in the assignment picker, mapped keys, and Overview. Overview identifies local drafts and keyboard-confirmed assignments. Gamepad off dims preserved mappings.
 
 #### Output modes
 
@@ -169,9 +178,9 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-The Firmware and Recovery pages list **v0.17.4 Endgame** and **v0.14.7-Tung-beo** under **Custom Firmware**. Select **v0.17.5 Endgame** under **Development builds** for manual flashing on GitHub Pages or localhost. **v0.16.1 Safe Mode** is flashable from localhost. [Firmware library](firmware/README.md) · [v0.17.5 verification and hardware checklist](docs/firmware-research/releases/V0175_ENDGAME.md)
+Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, and **v0.17.5.1 Endgame**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares the three custom builds and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
 
-To revert, choose one of the five archived releases under **Factory firmware**. Each image has a reconstructed changelog on the Firmware and Recovery pages. [Factory firmware changelog](docs/firmware-research/CHANGELOG_RECONSTRUCTED.md)
+To revert, select one of the five original images under **Factory firmware**. The review shows the changelog for the selected image. [Factory firmware archive](firmware/README.md) · [Factory changelogs](firmware/factory-research/release-notes.json)
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.
@@ -184,7 +193,7 @@ Bootloader and application transitions reconnect automatically when the browser 
 
 The normal **Connect keyboard** flow also accepts recovery mode. A recovery keyboard opens Firmware, clears the previous image selection, and requires a fresh firmware choice and explicit Start. Ordinary configuration pages remain unavailable in recovery mode. An authorized recovery replug is detected when no other keyboard session is active. Reconnecting through the Firmware panel after a failed update retains the selected image for review and a complete fresh transfer. Interrupted partial transfers are not silently resumed.
 
-The catalog generator reads the pinned release and development entries. GitHub Pages packages the listed binaries. The local `firmware/stock firmware/` folder is reserved for private readbacks.
+The catalog generator verifies the listed binaries and matches the comparison data to the measured image hashes. GitHub Pages packages both groups. The local `firmware/stock firmware/` folder is reserved for private readbacks.
 
 ~~~powershell
 node scripts/build-firmware-catalog.cjs
@@ -192,7 +201,9 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
-Select **v0.17.4 Endgame** on the Firmware page to update directly from your current firmware or Recovery. After installing, reconnect with Esc and Space released for Managed USB. Hold both keys while reconnecting to request native Safe USB Mode. [Startup behavior and qualification status](docs/firmware-research/releases/V0174_ENDGAME.md)
+On **v0.16.1.1** and **v0.17.5.1**, Diagnostics shows live raw readings for Esc and Space. The default Safe Mode thresholds are **27,000 or lower** for pressed and **50,000 or higher** for released. Use **Save thresholds**, then test the chord by holding both keys while reconnecting USB. v0.17.5.1 uses **Endgame USB** at normal startup and factory USB in Safe Mode. When upgrading from another build, the driver offers to install v0.16.1.1 first so you can test the thresholds, or proceed directly.
+
+Those two builds also provide an onboard **Mouse movement speed** slider on Remap. Choose a value from **50 to 3,000 counts/s** and use **Save speed**. [Safe Mode and mouse controls](docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
 
 ## Validation and limitations
 

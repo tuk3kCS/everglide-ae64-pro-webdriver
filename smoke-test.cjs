@@ -382,8 +382,8 @@ async function main() {
   for (const required of ["Macros", "Key Combination", 'data-advanced-config="DKS"', 'data-advanced-config="MPT"', 'data-advanced-config="SOCD"', 'data-advanced-config="RS"', 'data-advanced-config="MACRO"', 'data-advanced-config="COMBO"'])
     if (!advancedMarkup.includes(required)) throw new Error(`Advanced/SOCD UI omitted ${required}.`);
   if (advancedMarkup.includes('class="panel full-span warning-card"')) throw new Error("The removed Advanced warning panel returned.");
-  if ((advancedMarkup.match(/class="advanced-card feature-card/g) || []).length !== 9)
-    throw new Error("All nine Advanced features must use the unified feature-card layout.");
+  if ((advancedMarkup.match(/<button[^>]+data-advanced-config=/g) || []).length !== 9)
+    throw new Error("All nine Advanced features must expose a Configure button.");
   const advancedFeatureColors = vm.runInContext("ADVANCED_FEATURES.map(({ code, color }) => [code, color])", browser);
   if (new Set(advancedFeatureColors.map(([, color]) => color)).size !== 9 || advancedFeatureColors.some(([, color]) => !advancedMarkup.includes(`style="--advanced-color:${color}"`)))
     throw new Error("Each compact Advanced feature must expose its own distinct keyboard-indicator color.");
@@ -1431,7 +1431,7 @@ async function main() {
   const removalStaged = vm.runInContext(`(() => {
     toggleAdvancedRemoval("0,1");
     const markup = advancedAssignmentsPanel();
-    return [dirtyCount(), state.dirty.advancedRemovals.size, markup.includes("REMOVAL STAGED"), markup.includes("Undo removal"), summarizeChanges().some((item) => item.includes("Remove advanced assignments"))];
+    return [dirtyCount(), state.dirty.advancedRemovals.size, markup.includes("Removal staged"), markup.includes("Undo removal"), summarizeChanges().some((item) => item.includes("Remove advanced assignments"))];
   })()`, browser);
   equal(removalStaged, [2, 2, true, true, true], "Advanced assignment removal must remain staged and visible until Apply.");
   const removedSocd = await vm.runInContext("applyChanges().then((ok) => [ok, dirtyCount(), state.hardware.advancedByKey.size])", browser);

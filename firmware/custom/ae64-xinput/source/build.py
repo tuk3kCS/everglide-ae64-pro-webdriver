@@ -145,6 +145,8 @@ def main():
                    help='Build the v0.17.4 retirement diagnostic with the selected descriptor publisher')
     p.add_argument('--endgame-combined-candidate',action='store_true',
                    help='Build the full v0.17.5 Endgame candidate')
+    p.add_argument('--qol-controls', action='store_true',
+                   help='Build the v0.16.1.1 or v0.17.5.1 adjustable Safe Mode and mouse controls variant')
     p.add_argument('--usb-writeback-probe',action='store_true',
                    help='Build the separate deferred-writeback qualification image')
     p.add_argument('--native-endgame-rollback',action='store_true',
@@ -155,6 +157,8 @@ def main():
                   name=='input-concurrency' and 'native-usb' in a.endgame_features)
     dual_usb='native-usb' in endgame and 'safe-mode' in endgame
     v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
+    if a.qol_controls and (not (v016_safe or a.endgame_combined_candidate) or a.usb_writeback_probe or a.ep2_diagnostic):
+        p.error('QoL controls require the v0.16.1 or the full v0.17.5 production configuration')
     math_control='travel-math' not in endgame
     if a.usb_writeback_probe and not a.endgame_combined_candidate:
         p.error('The USB writeback probe requires the combined candidate configuration')
@@ -204,6 +208,8 @@ def main():
         version_patch,variant=5,64 if a.usb_writeback_probe else 63
         if a.usb_writeback_probe:
             a.ep2_diagnostic='custom'
+    if a.qol_controls:
+        variant=1
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -235,6 +241,8 @@ def main():
                                                        a.safe_mode_fixed_pair_only)
         sources.extend(root/'board'/name for name in ('power_on_startup.S','power_on_safe_mode.c',
                                                        'power_on_keymap.c','power_on_sensor.c'))
+    if a.qol_controls:
+        sources.append(root/'board/qol_settings.c')
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
@@ -242,6 +250,8 @@ def main():
         command=[zig,'cc','-target','riscv32-freestanding-none','-mcpu=generic_rv32+m+a+c','-mabi=ilp32','-ffreestanding','-fno-builtin','-fno-stack-protector','-ffunction-sections','-fdata-sections','-msmall-data-limit=0','-mno-relax',optimization,'-Wall','-Wextra','-Werror','-I',str(root/'include'),'-c',str(source),'-o',str(obj)]
         if a.ep2_diagnostic:
             command.append('-DAE64_EP2_DIAGNOSTIC')
+        if a.qol_controls:
+            command.append('-DAE64_QOL_CONTROLS')
         if a.usb_writeback_probe and source.name=='native_usb_transport.c':
             command.append('-DAE64_USB_DEFERRED_PROBE')
         if a.ep2_diagnostic=='factory' and source.name=='native_usb_transport.c':
@@ -329,6 +339,8 @@ def main():
         if rule['feature'] not in endgame:continue
         offset=int(rule['offset'],16)
         before=bytes.fromhex(rule['stock'])
+        if a.qol_controls and offset==0x55a4:
+            continue
         if dual_usb and rule['feature']=='native-usb':
             if 'dual_jal' in rule:
                 patch(offset,before,jal(BASE+offset,symbols[rule['dual_jal']]['address'],rule.get('dual_rd',1)),
@@ -341,6 +353,9 @@ def main():
         else:
             after=bytes.fromhex(rule['literal'])
         patch(offset,before,after,rule.get('jal',rule.get('reason',rule['feature'])))
+    if a.qol_controls:
+        qol_rule=json.loads((root/'flash-safety-policy.json').read_text(encoding='utf-8'))['qol_mouse_patch']
+        hook(int(qol_rule['offset'],16),qol_rule['stock'],qol_rule['dual_jal'] if dual_usb else qol_rule['jal'])
     if a.ep2_diagnostic=='factory':
         hook(0xefb2,'ef405067','board_native_ep2_factory_prime')
     if relocated:
@@ -443,6 +458,9 @@ def main():
         name+='-math-control';release=name
     if a.endgame_combined_candidate:
         name='v0.17.5-Endgame'+('-USB-writeback-probe' if a.usb_writeback_probe else '');release=name
+    if a.qol_controls:
+        name='v0.16.1.1-Safe-Mode' if v016_safe else 'v0.17.5.1-Endgame'
+        release=name
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
@@ -450,6 +468,8 @@ def main():
     result['native_rgb_encoder']='factory' if a.stock_rgb_encoder else 'lut4'
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
+    if a.qol_controls:
+        result['qol_controls']=1
     if a.endgame_combined_candidate:
         result['build_profile']='combined-usb-probe' if a.usb_writeback_probe else 'combined-production'
     if a.ep2_diagnostic:

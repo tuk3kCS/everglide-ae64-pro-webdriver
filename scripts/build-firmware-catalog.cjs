@@ -3,73 +3,63 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const F = require("../js/firmware/flasher.js");
 const factory = require("../firmware/manifest.json");
+const factoryNotes = require("../firmware/factory-research/release-notes.json");
+const performance = require("../firmware/performance-comparison.json");
 const directory = path.resolve(__dirname, "../firmware");
-// Summaries from docs/firmware-research/CHANGELOG_RECONSTRUCTED.md.
-const factoryNotes = {
-  "v0.1.0.0": [
-    "Expanded the shared NKRO input report to 17 bytes, including the report ID, with explicit modifier-key bits.",
-    "Added a previous-report comparison and cache to skip unchanged reports in the shared send path.",
-  ],
-  "v0.0.8.0": [
-    "Limited performance modes to Normal, Rapid Trigger and Interval Rapid Trigger.",
-    "Started tracking shake optimization changes in the configuration save path.",
-    "Added Num Lock, Caps Lock and Scroll Lock LED output to the shared NKRO report.",
-  ],
-  "v0.0.7.0": [
-    "Cleared a key’s calibration status when its selected switch changes.",
-    "Reworked keyboard report construction with explicit bounds and duplicate checks for ordinary key bits.",
-  ],
-  "v0.0.6.0": [
-    "Added exception diagnostics and profile-specific configuration events.",
-    "Changed USB connection tracking, keyboard report reset logic and the startup RAM layout.",
-  ],
-  "v0.0.5.0": [
-    "Earliest archived build. Already includes Hall tuning, key layout settings, WebHID configuration and updater entry.",
-  ],
-};
-const endgameFile = "AE64-Pro-v0.17.4-Endgame.bin";
-const endgame = {
-  id: endgameFile, file: endgameFile, name: "v0.17.4 Endgame",
-  kind: "custom", experimental: true, version: "0.17.4", appVersion: "0.1.0.0", customFirmware: "0.17.4.63",
-  sha256: "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", date: "2026-12-12",
-  description: "Full Endgame with optimized Hall travel math, input concurrency, Managed USB and Esc + Space Safe Mode. Restores gamepad and RGB configuration writes. Physical qualification is ongoing.",
-  changelog: ["Corrected USB descriptor completion and preserved held keys through Fn transitions.", "Added Esc + Space native USB fallback with inclusive cold-boot thresholds.", "Restored gamepad and Main/Fn RGB configuration writes."],
-};
-const releaseFile = "AE64-Pro-v0.14.7-Tung-beo.bin";
-const release = {
-  id: releaseFile, file: releaseFile, name: "v0.14.7-Tung-beo",
-  kind: "custom", experimental: true, version: "0.14.7", appVersion: "0.1.0.0", customFirmware: "0.14.7.0",
-  sha256: "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", date: "2026-12-11",
-  description: "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This build reduces native scan and keyboard processing work while preserving held keys across Fn changes, Rapid Trigger and SOCD behavior. Physical timing and recovery are unverified.",
-  changelog: ["Reduced native Hall scan and keyboard processing work.", "Preserved held keys and SOCD ownership across all three Fn layers.", "Added live native scan-loop monitoring and read-only runtime diagnostics."],
-};
-function verifiedEntry(entry, extension) {
+const vietnameseDescription = "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không.";
+const currentCustom = [
+  {
+    file: "AE64-Pro-v0.17.5.1-Endgame.bin", name: "v0.17.5.1 Endgame", version: "0.17.5.1", date: "2026-12-12",
+    sha256: "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea",
+    description: "Endgame USB and the full Endgame input pipeline with configurable Esc + Space Safe Mode and onboard mouse movement speed.",
+    changelog: ["View live 16-bit Esc and Space counts and save the startup thresholds.", "Adjust mouse movement speed from Remap.", "Retains v0.17.5 transfer recovery and accepts thresholds saved on v0.16.1.1."],
+  },
+  {
+    file: "AE64-Pro-v0.16.1.1-Safe-Mode.bin", name: "v0.16.1.1 Safe Mode", version: "0.16.1.1", date: "2026-12-12",
+    sha256: "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f",
+    description: `${vietnameseDescription} This build uses factory USB. Configure and test the Esc + Space thresholds here before moving to Endgame.`,
+    changelog: ["Configure Esc + Space Safe Mode using live 16-bit readings.", "Save mouse movement speed on the keyboard.", "Uses the v0.16 input pipeline and the factory USB transport."],
+  },
+  {
+    file: "AE64-Pro-v0.16-input-pipeline.bin", name: "v0.16 Input Pipeline", version: "0.16",
+    customFirmware: "0.16.0.0", sha256: "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da",
+    description: "The optimized ADC and input pipeline with Profile Cycle and the factory USB transport.",
+    changelog: ["Optimizes ADC sensor lookup and filtering.", "Guards the native report consumer against concurrent entry.", "Adds the Profile Cycle action and ADC diagnostics."],
+  },
+].map((entry) => ({ ...entry, id: entry.file, kind: "custom", experimental: true,
+  customFirmware: entry.customFirmware || entry.version, appVersion: "0.1.0.0" }));
+function verifiedEntry(entry) {
   const file = path.resolve(directory, entry.file);
-  if (!file.startsWith(directory + path.sep) || path.extname(file) !== extension) throw new Error("Invalid firmware catalog path.");
+  if (!file.startsWith(directory + path.sep) || path.extname(file) !== ".bin") throw new Error("Invalid firmware catalog path.");
   const bytes = fs.readFileSync(file);
   const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
   if (sha256 !== entry.sha256 || (entry.bytes !== undefined && bytes.length !== entry.bytes))
     throw new Error(`Firmware ${entry.name} differs from its pinned image.`);
-  const info = extension === ".bin" ? F.inspect(bytes, sha256) : F.inspectContainer(bytes);
+  const info = F.inspect(bytes, sha256);
   return { ...entry, bytes: info.bytes, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0") };
 }
 function generate() {
   const factoryReleases = factory.firmwares.map((entry) => {
     const { firmware_name: file, firmware_version: version, firmware_time: date, bytes, sha256 } = entry;
-    const remark = entry.remark?.trim();
+    const changelog = factoryNotes[version];
+    if (!changelog?.length) throw new Error(`No verified factory changelog for ${version}.`);
     return {
       id: file, file, name: `Factory ${version}`, kind: "stock", experimental: false, version, appVersion: version.slice(1),
       date: String(date).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"), bytes, sha256,
       description: "Original manufacturer firmware for the AE64 Pro.",
-      changelog: remark ? [remark] : factoryNotes[version] || [],
-      changelogTitle: remark ? "Manufacturer changelog" : "Reconstructed changelog",
+      changelog,
+      changelogTitle: "Changelog",
     };
-  });
-  const firmwares = [endgame, release, ...factoryReleases].map((entry) => verifiedEntry(entry, ".bin"));
-  const developmentDownloads = F.developmentDownloads.map((entry) => verifiedEntry(entry, ".candidate"));
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, developmentDownloads };
+  }).map(verifiedEntry);
+  const firmwares = currentCustom.map(verifiedEntry);
+  const stockBaseline = factoryReleases.find((entry) => entry.appVersion === "0.1.0.0");
+  for (const [version, entry] of [["0.1.0.0", stockBaseline], ...firmwares.map((item) => [item.version, item])]) {
+    if (performance[version]?.sha256 !== entry.sha256 || performance[version]?.imageBytes !== entry.bytes)
+      throw new Error(`Performance comparison is stale for ${entry.name}.`);
+  }
+  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-  console.log(`Firmware catalog: ${firmwares.length + developmentDownloads.length} verified images.`);
+  console.log(`Firmware catalog: ${firmwares.length} custom and ${factoryReleases.length} factory images.`);
   return catalog;
 }
 if (require.main === module) generate();

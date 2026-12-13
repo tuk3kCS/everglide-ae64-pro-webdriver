@@ -9,6 +9,11 @@
 #include "gp_storage.h"
 #include "keyboard_policy.h"
 #include "ae64_rgb565.h"
+#ifdef AE64_QOL_CONTROLS
+#include "qol_settings.h"
+#include "power_on_keymap.h"
+#define QOL_COMMAND 0x3fu
+#endif
 #ifdef AE64_POWER_ON_SAFE_MODE
 #include "power_on_safe_mode.h"
 #endif
@@ -700,16 +705,27 @@ static void program_active_trailer(uintptr_t address,uint32_t bytes,const uint8_
        (offset==GP_STORAGE_OFFSET&&bytes==GP_STORAGE_HEADER)||
        (offset==GP_STORAGE_OFFSET+GP_STORAGE_HEADER&&bytes==GP_WIRE_BYTES)||
        (offset==GP_USB_STORAGE_OFFSET&&bytes==GP_USB_STORAGE_BYTES)||
+#ifdef AE64_QOL_CONTROLS
+       (offset==QOL_OFFSET&&bytes==QOL_BYTES)||
+#endif
        (offset==MAIN_RGB_OFFSET&&bytes==16u)||
        (offset==MAIN_RGB_OFFSET+16u&&bytes==MAIN_RGB_BYTES))stock_flash_program(address,bytes,data);
 }
-static bool save_active_trailers(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision,
-                                 const uint8_t *new_rgb,uint32_t rgb_revision) {
+static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision,
+                                 const uint8_t *new_rgb,uint32_t rgb_revision
+#ifdef AE64_QOL_CONTROLS
+                                 ,const struct qol_settings *controls
+#endif
+                                 ) {
     fn_ensure_current();
     const uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
     if(!fn_colors.loaded||fn_colors.profile!=profile)return false;
     _Alignas(4) uint8_t previous_rgb[MAIN_RGB_BYTES];
     if(!new_rgb&&main_rgb_read(main_rgb_image(profile),profile,previous_rgb,&rgb_revision))new_rgb=previous_rgb;
+#ifdef AE64_QOL_CONTROLS
+    struct qol_settings previous_controls;
+    if(!controls&&qol_read(profile,&previous_controls))controls=&previous_controls;
+#endif
     stock_fn_save_original();
     /* Verify each trailer independently. An earlier failure must not skip
      * the other records after the native erase. */
@@ -717,8 +733,64 @@ static bool save_active_trailers(const uint8_t *wire,uint32_t revision,bool enab
     bool gp_ok=!wire||gp_storage_append(profile,wire,enabled,revision,program_active_trailer,RAM(gp_storage_address(profile)));
     bool usb_ok=!wire||gp_usb_storage_append(profile,enabled,usb_revision,program_active_trailer,RAM(gp_usb_storage_address(profile)));
     bool rgb_ok=!new_rgb||main_rgb_append(profile,new_rgb,rgb_revision,program_active_trailer,main_rgb_image(profile));
+#ifdef AE64_QOL_CONTROLS
+    bool qol_ok=!controls||qol_append(profile,controls,program_active_trailer);
+    return fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok;
+#else
     return fn_ok&&gp_ok&&usb_ok&&rgb_ok;
+#endif
 }
+#ifdef AE64_QOL_CONTROLS
+#define save_active_trailers(...) save_active_trailers_impl(__VA_ARGS__,0)
+#else
+#define save_active_trailers save_active_trailers_impl
+#endif
+
+#ifdef AE64_QOL_CONTROLS
+static uint16_t qol_get16(const uint8_t *p) { return (uint16_t)(p[0]|(unsigned)p[1]<<8); }
+static void qol_put16(uint8_t *p,uint16_t v) { p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8); }
+static bool qol_request(const uint8_t *q,uint8_t *r) {
+    if(q[0]!=0x10||q[1]!=QOL_COMMAND||get32(q+4)!=UINT32_C(0x31504741))return false;
+    clear(r,64);copy(r,q,8);
+    const uint8_t bytes=q[9];
+    if(q[2]!=1||q[8]||(bytes!=0&&bytes!=10)) { r[8]=GP_VENDOR_FORMAT;return true; }
+    struct qol_settings saved=qol_latest();
+    if(bytes) {
+        struct qol_settings next={get32(q+10),qol_get16(q+14),qol_get16(q+16),qol_get16(q+18)};
+        if(!qol_valid(&next))r[8]=GP_VENDOR_CONFIG;
+        else if(next.revision!=saved.revision||state.usb_phase||UPLOAD_ACTIVE||!state.profile_valid||
+                state.profile!=load8(STOCK_ACTIVE_PROFILE)||(load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING))
+            r[8]=GP_VENDOR_CONFLICT;
+        else if(next.pressed_max!=saved.pressed_max||next.released_min!=saved.released_min||next.mouse_speed!=saved.mouse_speed) {
+            if(!++next.revision)next.revision=1;
+            const bool ok=save_active_trailers_impl(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,
+                                                   state.usb_saved_revision,0,0,&next);
+            saved=qol_latest();
+            board_qol_set_speed(saved.mouse_speed);
+            if(!ok||saved.revision!=next.revision)r[8]=GP_VENDOR_STORAGE;
+        }
+        if(r[8])return true;
+    }
+    r[9]=16;r[10]=1;
+    qol_put16(r+12,saved.pressed_max);qol_put16(r+14,saved.released_min);qol_put16(r+16,saved.mouse_speed);
+    for(unsigned i=0;i<4;++i)r[18+i]=(uint8_t)(saved.revision>>(8*i));
+    /* Native axis query 04:03 reads these halfwords and shifts them by four.
+     * Read the published scanner values directly without reprogramming ADC. */
+    qol_put16(r+22,load16(RECORD_BASE+POWER_ON_ESCAPE_SLOT*STOCK_RECORD_COLUMN_STRIDE+0x18u));
+    qol_put16(r+24,load16(RECORD_BASE+POWER_ON_SPACE_SLOT*STOCK_RECORD_COLUMN_STRIDE+0x18u));
+    return true;
+}
+
+void stock_native_usb_push(uintptr_t control,const uint8_t *report);
+void board_qol_native_mouse(uintptr_t control,const uint8_t *report) {
+    uint8_t shaped[5];
+    const uint32_t saved=irq_lock();
+    copy(shaped,report,sizeof(shaped));
+    board_qol_motion(shaped,stock_tick());
+    irq_unlock(saved);
+    stock_native_usb_push(control,shaped);
+}
+#endif
 void board_fn_save_hook(void) {
     if(state.initialized && state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     const uint8_t *wire=state.initialized&&state.profile_valid?state.vendor.active:0;
@@ -2175,6 +2247,9 @@ void board_schedule_hook(void) {
 void board_dispatch_hook(void) {
     if(state.initialized) {
         const uint8_t *request=RAM(STOCK_VENDOR_REQUEST);
+#ifdef AE64_QOL_CONTROLS
+        if(qol_request(request,state.reply)) { stock_vendor_reply(state.reply);return; }
+#endif
 #ifdef AE64_EP2_DIAGNOSTIC
         if(ep2_trace_request(request,state.reply)) { stock_vendor_reply(state.reply);return; }
 #endif

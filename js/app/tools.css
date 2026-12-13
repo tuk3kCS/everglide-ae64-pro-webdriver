@@ -51,6 +51,24 @@
 }
 .firmware-review-content { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 1.75rem); }
 .firmware-review-header h2 { margin: .55rem 0 .35rem; font-size: clamp(1.35rem, 3vw, 1.75rem); }
+.firmware-help-button { align-self: flex-start; min-width: 2.4rem; padding-inline: .65rem; }
+.firmware-page .firmware-help-dialog { width: min(57rem, calc(100vw - 2rem)); }
+.firmware-comparison-scroll { overflow-x: auto; }
+.firmware-comparison-table { width: 100%; min-width: 37rem; border-collapse: collapse; font-size: .85rem; line-height: 1.4; }
+.firmware-comparison-table caption { text-align: left; font-weight: 700; padding-bottom: .5rem; }
+.firmware-comparison-table th, .firmware-comparison-table td { text-align: left; vertical-align: top; padding: .55rem .65rem; border-bottom: 1px solid var(--line-soft); }
+.firmware-comparison-table thead th { background: var(--panel-2); white-space: nowrap; }
+.firmware-comparison-table tbody td { color: var(--muted); font-variant-numeric: tabular-nums; }
+.firmware-page .firmware-comparison-note { margin: 0; }
+.qol-thresholds { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .75rem; }
+.qol-raw-readings output { display: block; margin-top: .25rem; font-variant-numeric: tabular-nums; color: var(--mint); }
+.qol-safe-controls { margin-block: 1rem; }
+.qol-mouse-controls { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
+.qol-mouse-controls label { font-size: .85rem; }
+.qol-mouse-controls input { display: block; width: 100%; accent-color: var(--mint); }
+.qol-mouse-controls output { color: var(--mint); font-variant-numeric: tabular-nums; }
+.qol-mouse-controls p { flex-basis: 100%; margin: 0; }
+.qol-mouse-controls p:empty { display: none; }
 .firmware-review-header p, .firmware-review-caution p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .firmware-review-image { display: grid; gap: .65rem; margin: 0; padding: .8rem 1rem; border: 1px solid var(--line-soft); border-radius: .65rem; background: var(--panel-2); }
 .firmware-review-image dt { color: var(--muted); font-size: .75rem; }

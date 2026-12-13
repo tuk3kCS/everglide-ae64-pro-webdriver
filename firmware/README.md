@@ -31,17 +31,17 @@ Included metadata: manifest.json, server-response.json, SHA256SUMS.txt.
 
 ## Integrated firmware selector
 
-**v0.14.7-Tung-beo** is the listed custom release. It reduces native Hall scanner and keyboard-processing work while preserving held Fn and SOCD behavior. [v0.14.7 build and offline measurements](../docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
+The archived **v0.14.7-Tung-beo** reduces native Hall scanner and keyboard-processing work while preserving held Fn and SOCD behavior. [v0.14.7 build and offline measurements](../docs/firmware-research/releases/V0147_KEYBOARD_EXECUTION.md)
 
-**v0.1.0.0-base-performance** is archived with its read-only measurement changes to the factory application. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
+The archived **v0.1.0.0-base-performance** build adds read-only measurements to the factory application. [Source build and verification](../docs/firmware-research/releases/BASE_PERFORMANCE.md)
 
 The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner arithmetic and Fn lighting. v0.15.1 also optimizes the 24-bit Main and strip encoder. [v0.15 report](../docs/firmware-research/releases/V015_EXECUTION.md) · [v0.15.1 report](../docs/firmware-research/releases/V0151_RGB_ENCODER.md)
 
-**v0.17.4 Endgame** combines travel math, input concurrency, Managed USB and Esc + Space Safe Mode. It includes corrected USB completion handling and the gamepad and RGB configuration workspace. Both Web Driver editions list `0.17.4.63` under **Custom Firmware**. [Build and verification report](../docs/firmware-research/releases/V0174_ENDGAME.md) · [Complete source bundle](custom/ae64-xinput/v0.17-endgame/combined/AE64-Pro-v0.17.4-Endgame-complete-source.txt)
+The archived **v0.17.4 Endgame** combines travel math, input concurrency, Endgame USB and Esc + Space Safe Mode. [Build and verification report](../docs/firmware-research/releases/V0174_ENDGAME.md) · [Complete source bundle](custom/ae64-xinput/v0.17-endgame/combined/AE64-Pro-v0.17.4-Endgame-complete-source.txt)
 
-**v0.17.5 Endgame** adds bounded recovery for partial transfers and delayed descriptor writeback. Select it under **Development builds** on GitHub Pages or localhost and confirm the manual update to test the exact candidate. [Verification and hardware checklist](../docs/firmware-research/releases/V0175_ENDGAME.md)
+**v0.17.5.1 Endgame** adds live raw ADC readings and configurable Safe Mode thresholds, plus onboard mouse movement speed. It uses the Endgame USB transport with the v0.17.5 transfer recovery changes. The browser advises installing the Safe Mode build first and supports proceeding directly at the user’s discretion. [QoL release report](../docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
 
-**v0.16.1 Safe Mode** builds on v0.16, which optimizes ADC processing, adds a read-only pipeline snapshot and enables the Profile Cycle keymap action. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
+**v0.16.1.1 Safe Mode** uses the v0.16 input pipeline and factory USB transport. It can measure, save, and test the same Esc + Space thresholds that v0.17.5.1 reads at startup. The mouse speed setting is shared between these builds as well. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
 
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 
@@ -51,13 +51,13 @@ The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner a
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-The Firmware and Recovery pages use `catalog.json`. **Factory firmware** offers all five original images above for rollback, with changelogs reconstructed from the binaries. **Custom Firmware** offers v0.17.4 Endgame and v0.14.7-Tung-beo. **Development builds** also provides the optional v0.16.1 Safe Mode image for localhost flashing. [Reconstructed factory changelog](../docs/firmware-research/CHANGELOG_RECONSTRUCTED.md) · [v0.16.1 Safe Mode](../docs/firmware-research/releases/V0161_SAFE_MODE.md)
+Firmware and Recovery list **v0.16**, **v0.16.1.1**, and **v0.17.5.1** under **Custom firmware** and the five original images under **Factory firmware**. The **?** compares the custom builds and shows instruction counts and image sizes against factory v0.1.0.0. [Factory changelogs](factory-research/release-notes.json) · [Replay data](performance-comparison.json) · [Replay script](../docs/firmware-research/tools/bench_firmware_picker_rv32.py)
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 
 The diagnostic firmware chain and the v0.13 performance candidates are preserved in the local `research/v0.12-diagnostics` and `research/v0.13-performance` tags. The main Web Driver keeps read-only diagnostic support for keyboards already running a compatible research build. [Project state and archive references](../docs/firmware-research/PROJECT_STATE_V012.md#archived-experiments)
 
-The updater can install v0.17.4 directly from an existing AE64 Pro application or its Recovery interface.
+The updater can install the listed custom and factory builds directly from an existing AE64 Pro application or its Recovery interface.
 
 The UI accepts exact local copies of listed images. It validates the header, board ID, payload length, CRC, and SHA-256 before review. Flashing a listed image requires acknowledgment and explicit confirmation.
 

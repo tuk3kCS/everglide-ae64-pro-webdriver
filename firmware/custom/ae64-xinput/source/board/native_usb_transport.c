@@ -4,6 +4,9 @@
 #ifdef AE64_EP2_FACTORY_BUILDER
 #include "power_on_safe_mode.h"
 #endif
+#ifdef AE64_QOL_CONTROLS
+#include "qol_settings.h"
+#endif
 
 #include "board_port.h"
 #include "stock_runtime_abi.h"
@@ -321,6 +324,14 @@ void board_native_usb_publish_aux(uintptr_t control, const uint8_t *report) {
         /* Snapshot the staging bytes and retire their flag together. The
          * patched scheduler skips its later, unprotected flag clear. */
         write8(KEYBOARD_REPORT_FLAGS,pending&(uint8_t)~flag);
+#ifdef AE64_QOL_CONTROLS
+        if(index==NATIVE_USB_AUX_MOUSE) {
+            uint8_t shaped[5];
+            for(unsigned i=0;i<sizeof(shaped);++i)shaped[i]=report[i];
+            board_qol_motion(shaped,stock_tick());
+            (void)board_native_usb_push(control,shaped);
+        } else
+#endif
         (void)board_native_usb_push(control,report);
     }
     irq_unlock(saved);

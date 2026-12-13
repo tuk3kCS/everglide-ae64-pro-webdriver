@@ -3,6 +3,9 @@
 #include "power_on_keymap.h"
 #include "power_on_sensor.h"
 #include "stock_physical_records.h"
+#ifdef AE64_QOL_CONTROLS
+#include "qol_settings.h"
+#endif
 
 uint32_t stock_tick(void);
 
@@ -23,11 +26,13 @@ volatile uint8_t board_power_on_safe_usb_selected;
 #endif
 #endif
 
+#if !defined(AE64_QOL_CONTROLS)
 #ifndef AE64_HOST_TEST
 #include "power_on_references.inc"
 #else
 extern const struct power_on_reference *power_on_references;
 extern unsigned power_on_reference_count;
+#endif
 #endif
 
 enum depth { DEPTH_UNKNOWN, DEPTH_REST, DEPTH_PRESSED };
@@ -57,8 +62,26 @@ static enum depth classify_key(const struct power_on_sensor_range *samples,
     return DEPTH_UNKNOWN;
 }
 
+#ifdef AE64_QOL_CONTROLS
+static enum depth classify_recovery(const struct power_on_sensor_range *samples,
+    uint8_t slot, const struct qol_settings *limits)
+{
+    if (samples->slot != slot || !samples->minimum || samples->minimum > samples->maximum ||
+        samples->maximum == UINT16_MAX || samples->status != 1 ||
+        !samples->bottom || samples->bottom == UINT16_MAX)
+        return DEPTH_UNKNOWN;
+    if (samples->maximum <= limits->pressed_max) return DEPTH_PRESSED;
+    if (samples->minimum >= limits->released_min) return DEPTH_REST;
+    return DEPTH_UNKNOWN;
+}
+#endif
+
 enum power_on_boot_reason power_on_classify(const struct power_on_sensor_capture *capture,
-    uint8_t assigned, const struct power_on_reference *references, unsigned count)
+    uint8_t assigned, const struct power_on_reference *references, unsigned count
+#ifdef AE64_QOL_CONTROLS
+    , const struct qol_settings *controls
+#endif
+    )
 {
     const unsigned required = POWER_ON_SENSOR_CONFIG_VALID | POWER_ON_SENSOR_BANKS_ADVANCED |
         POWER_ON_SENSOR_COMPLETE;
@@ -67,10 +90,17 @@ enum power_on_boot_reason power_on_classify(const struct power_on_sensor_capture
         return BOOT_INDETERMINATE;
 
     const bool fixed_fresh = (capture->flags & POWER_ON_SENSOR_FIXED_COMPLETE) != 0;
+#ifdef AE64_QOL_CONTROLS
+    const enum depth escape = fixed_fresh ?
+        classify_recovery(&capture->keys[POWER_ON_SENSOR_ESCAPE], POWER_ON_ESCAPE_SLOT, controls) : DEPTH_UNKNOWN;
+    const enum depth space = fixed_fresh ?
+        classify_recovery(&capture->keys[POWER_ON_SENSOR_SPACE], POWER_ON_SPACE_SLOT, controls) : DEPTH_UNKNOWN;
+#else
     const enum depth escape = fixed_fresh ?
         classify_key(&capture->keys[POWER_ON_SENSOR_ESCAPE], POWER_ON_ESCAPE_SLOT, references, count) : DEPTH_UNKNOWN;
     const enum depth space = fixed_fresh ?
         classify_key(&capture->keys[POWER_ON_SENSOR_SPACE], POWER_ON_SPACE_SLOT, references, count) : DEPTH_UNKNOWN;
+#endif
     if (escape == DEPTH_PRESSED && space == DEPTH_PRESSED)
         return BOOT_ESCAPE_SPACE;
 
@@ -100,7 +130,13 @@ void board_power_on_detect(void)
 #endif
     boot.key = slot < STOCK_RECORD_SLOTS ? physical_record_keys[slot] : 0;
     power_on_sensor_probe(slot, &boot.capture);
+#ifdef AE64_QOL_CONTROLS
+    const struct qol_settings controls = qol_latest();
+    board_qol_set_speed(controls.mouse_speed);
+    boot.reason = power_on_classify(&boot.capture, slot, 0, 0, &controls);
+#else
     boot.reason = power_on_classify(&boot.capture, slot, power_on_references, power_on_reference_count);
+#endif
     boot.mode = boot.reason == BOOT_ASSIGNED_KEY || boot.reason == BOOT_ESCAPE_SPACE
         ? BOOT_MODE_SAFE_USB : BOOT_MODE_NORMAL;
 #ifdef AE64_DUAL_USB

@@ -32,7 +32,8 @@ def fixture_capture(held):
 
 def fixed_pair_cases(released, pressed, additional_press=None, additional_reason=2):
     def records(path):
-        data = json.loads(path.read_bytes())["acquisition"]
+        report = json.loads(path.read_bytes())
+        data = report.get("acquisition") or report["coldCapture"]
         assert data["fixedComplete"] and data["complete"] and data["cycles"] >= 8
         assert not data["adcFault"] and not data["timeout"]
         return [tuple(item[field] for field in ("min", "max", "nativeBottom", "calibrationStatus", "slot"))
@@ -62,10 +63,14 @@ def fixed_pair_cases(released, pressed, additional_press=None, additional_reason
         yield name, (capture, reason)
 
 
-def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conservative=False):
+def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conservative=False, profile_flash=None):
     core = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
     core.mem_map(FLASH, 0x40000)
     core.mem_map(0x80000, 0x1A000)
+    if profile_flash is not None:
+        core.mem_map(0x800b2000, 4 * 0x4000)
+        for address, data in profile_flash:
+            core.mem_write(address, data)
     core.mem_write(FLASH, image)
     core.reg_write(UC_RISCV_REG_MSTATUS, mstatus)
     registers = tuple(UC_RISCV_REG_X0 + index for index in range(2, 32))
