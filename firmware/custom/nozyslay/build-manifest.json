@@ -1,0 +1,40 @@
+{
+  "version": "v0.1.0.0-NozySlay",
+  "image": "AE64-Pro-v0.1.0.0-NozySlay.bin",
+  "bytes": 118776,
+  "sha256": "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf",
+  "payload_crc32": "0295fb7a",
+  "factory": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
+  "factory_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "compiler": "riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 15.2.0",
+  "flags": [
+    "-march=rv32imc",
+    "-mabi=ilp32",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-stack-protector",
+    "-fno-pic",
+    "-fno-unwind-tables",
+    "-msmall-data-limit=0",
+    "-mrelax",
+    "-nostdlib",
+    "-Oz",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wl,--build-id=none,-e,ripple,-Ttext=0x8002af52,--defsym=to_hsv=0x80028204,--defsym=to_color=0x800282a0"
+  ],
+  "entry": "0x8002af52",
+  "code_bytes": 618,
+  "original_function_bytes": 628,
+  "allowed_file_ranges_inclusive": [
+    "0x10-0x13",
+    "0xaf52-0xb1bb"
+  ],
+  "new_static_ram_bytes": 0,
+  "changed_bytes": 610,
+  "source_sha256_lf": {
+    "build.py": "2dc19bc44d605b584de3bd67e837f4ade535db4f139a90de85d3c55cfcaa372a",
+    "ripple.c": "394f018eb45d7d61d7254ee4a8cce2259b05bae2eafe7f67af982a00c71af88d"
+  }
+}

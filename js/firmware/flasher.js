@@ -22,8 +22,11 @@
     [159792, "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da", "0.1.0.0", "0.16.0.0"],
     [163848, "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f", "0.1.0.0", "0.16.1.1"],
     [173440, "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea", "0.1.0.0", "0.17.5.1"],
-  ].map(([bytes, sha256, appVersion, customFirmware]) => Object.freeze({
-    bytes, sha256, appVersion, customFirmware, kind: customFirmware ? "custom" : "stock", experimental: Boolean(customFirmware),
+    // NozySlay changes only L20. Its DeviceInfo is identical to factory v0.1.0.0.
+    [118776, "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf", "0.1.0.0", undefined, true],
+  ].map(([bytes, sha256, appVersion, customFirmware, factoryIdentity = false]) => Object.freeze({
+    bytes, sha256, appVersion, customFirmware, factoryIdentity,
+    kind: customFirmware || factoryIdentity ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity),
   })));
   const developmentDownloads = Object.freeze([{
     id: BASE_PERFORMANCE, name: "v0.1.0.0 Base Performance", basePerformanceFirmware: BASE_PERFORMANCE,
@@ -204,7 +207,7 @@
           throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
         if (expected.basePerformanceFirmware && app.basePerformanceFirmware !== expected.basePerformanceFirmware)
           throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
-        if (expected.kind === "stock" && (app.customFirmware || app.basePerformanceFirmware))
+        if ((expected.kind === "stock" || expected.factoryIdentity) && (app.customFirmware || app.basePerformanceFirmware))
           throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
         completed = true; this.progress({ phase: "complete", percent: 100, written: image.length, total: image.length });
         return { transport: active, info: app, image: info, validated: true, chunkAckWords: Array.from(ackStatuses) };

@@ -1,0 +1,29 @@
+{
+  "sha256": "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf",
+  "factory_sha256": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+  "hardware": "not tested",
+  "other_mode_frames_equal": 228,
+  "single_press_frames_equal": 75456,
+  "single_press_cases": 786,
+  "overlap_frames_equal_to_composed_factory_waves": 3060,
+  "overlap_frames_different_from_restarting_factory": 2098,
+  "rapid_typing_frames": 1000,
+  "linked_handler_samples": {
+    "factory_single": {
+      "rv32_instructions": 36190,
+      "deepest_stack_write": 192
+    },
+    "idle": {
+      "rv32_instructions": 2993,
+      "deepest_stack_write": 56
+    },
+    "single": {
+      "rv32_instructions": 10319,
+      "deepest_stack_write": 56
+    },
+    "twelve": {
+      "rv32_instructions": 48891,
+      "deepest_stack_write": 56
+    }
+  }
+}

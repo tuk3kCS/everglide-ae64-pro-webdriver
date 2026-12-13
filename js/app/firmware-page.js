@@ -110,6 +110,7 @@ function firmwareHelpDialog(performance) {
   return `<dialog class="app-dialog firmware-review-dialog firmware-help-dialog" id="firmwareHelpDialog" aria-labelledby="firmwareHelpTitle" data-keyboard-input="allow">
     <div class="firmware-review-content">
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2></header>
+      <p><strong>v0.1.0.0-NozySlay</strong> changes only Main L20 on factory v0.1.0.0. Choose it for overlapping ripples. It retains factory USB and does not include the controller or performance features below.</p>
       ${firmwareComparisonTable("Features", labels, features)}
       ${metrics.length ? `${firmwareComparisonTable("Performance vs. factory", ["Factory v0.1.0.0", ...labels], metrics)}
         <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages show the difference from factory firmware. Scan rate and input latency require hardware measurements.</p>` : ""}

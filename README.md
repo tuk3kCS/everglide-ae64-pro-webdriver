@@ -56,7 +56,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | Listed custom firmware (v0.16, v0.16.1.1, v0.17.5.1) |
+| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | XInput firmware (v0.16, v0.16.1.1, v0.17.5.1) |
 | --- | --- | --- |
 | Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
 | Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
@@ -178,7 +178,9 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, and **v0.17.5.1 Endgame**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares the three custom builds and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
+Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, **v0.17.5.1 Endgame** and **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares the three XInput builds with factory v0.1.0.0 using offline instruction counts and image sizes. [Firmware library](firmware/README.md)
+
+[v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
 To revert, select one of the five original images under **Factory firmware**. The review shows the changelog for the selected image. [Factory firmware archive](firmware/README.md) · [Factory changelogs](firmware/factory-research/release-notes.json)
 

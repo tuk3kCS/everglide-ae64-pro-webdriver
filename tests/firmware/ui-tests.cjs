@@ -77,7 +77,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /v0\.11|v0\.15\.1|v0\.17 Esc \+ Space Safe Mode/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version), ["0.17.5.1", "0.16.1.1", "0.16"]);
+  assert.deepEqual(releases.map((entry) => entry.version), ["0.17.5.1", "0.16.1.1", "0.16", "0.1.0.0-NozySlay"]);
   assert.match(native.description, /chiều con vợ tùng không cằn nhằn/);
   assert.doesNotMatch(markup, /AE64-Pro-v0\.17\.4-Endgame\.bin|AE64-Pro-v0\.14\.7-Tung-beo\.bin|Development builds/);
   for (const entry of releases) {
@@ -354,7 +354,18 @@ async function main() {
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     context.document.baseURI = globalThis.location.href;
-    assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+    const ripple = catalog.firmwares.find(e => e.factoryIdentity);
+    for (const page of ["recovery", "firmware"]) {
+      context.state.page = page;
+      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+      await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(ripple.id)})`, context);
+      assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), ripple.sha256);
+      assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
+      assert.match(vm.runInContext("firmwarePage()", context), /firmwareRiskAcknowledgment/);
+    }
+    await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", ripple.file)), "test.bin"));
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), ripple.id);
+    assert.equal(starts.length, beforeLocal);
     const fetchCount = fetches.length;
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(developmentBuild.id)})`, context);
     assert.equal(fetches.length, fetchCount);
@@ -368,6 +379,11 @@ async function main() {
     const live = "https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/";
     globalThis.location = new URL(live + "#firmware");
     context.document.baseURI = live + "_releases/snapshot/";
+    const ripple = catalog.firmwares.find(e => e.factoryIdentity);
+    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(ripple.id)})`, context);
+    assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + ripple.file);
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "custom");
+    assert.match(vm.runInContext("firmwarePage()", context), /firmwareRiskAcknowledgment/);
     const hosted = endgame;
     const beforeHosted = starts.length;
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(hosted.id)})`, context);

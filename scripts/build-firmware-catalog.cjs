@@ -57,6 +57,26 @@ function generate() {
     if (performance[version]?.sha256 !== entry.sha256 || performance[version]?.imageBytes !== entry.bytes)
       throw new Error(`Performance comparison is stale for ${entry.name}.`);
   }
+  // Lighting-only variant. Do not assign it an XInput marker or benchmark results.
+  const ripple = verifiedEntry({
+    id: "v0.1.0.0-NozySlay", name: "v0.1.0.0-NozySlay", version: "0.1.0.0-NozySlay",
+    file: "custom/nozyslay/AE64-Pro-v0.1.0.0-NozySlay.bin", appVersion: "0.1.0.0",
+    kind: "custom", experimental: true, factoryIdentity: true,
+    sha256: "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf",
+    description: "Experimental L20 ripple fix for issue #49. Based on factory v0.1.0.0 with no other feature changes. Verified in emulation only.",
+    changelog: [
+      "Main L20 supports 12 simultaneous ripples. At capacity, extra presses leave existing waves running.",
+      "The keyboard still reports 0.1.0.0. Select RGB Settings → Main → L20 and check the physical LEDs.",
+      "Factory features only. No XInput, custom Fn lighting or Esc + Space Safe Mode. Export your profiles before switching.",
+    ],
+  });
+  const original = fs.readFileSync(path.join(directory, stockBaseline.file));
+  const patched = fs.readFileSync(path.join(directory, ripple.file));
+  if (original.length !== patched.length || !original.subarray(0, 16).equals(patched.subarray(0, 16)) ||
+      !original.subarray(20, 0xaf52).equals(patched.subarray(20, 0xaf52)) ||
+      !original.subarray(0xb1bc).equals(patched.subarray(0xb1bc)))
+    throw new Error("NozySlay differs from factory outside L20 and the checksum.");
+  firmwares.push(ripple);
   const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Firmware catalog: ${firmwares.length} custom and ${factoryReleases.length} factory images.`);
