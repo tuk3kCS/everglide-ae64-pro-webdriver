@@ -51,7 +51,7 @@ async function main() {
     preserved.component.acceptSettingsRefresh({ ...caps, config: resetHardware }, null, transport);
     assert.equal(preserved.saved().bindings[0].key, 1, "Periodic reads preserve local drafts");
     await preserved.nodes.get("apply").listeners.click();assert.equal(uploads, 1);
-    assert.equal(preserved.nodes.get("compatibility").querySelector("strong").textContent, "Compatible custom gamepad firmware detected");
+    assert.equal(preserved.nodes.get("compatibility").querySelector("strong").textContent, "Keyboard connected");
     preserved.component.acceptSettingsRefresh({ ...caps, config: resetHardware }, null, transport);
     assert.equal(preserved.nodes.get("profileName").value, resetHardware.name);
     assert.equal(preserved.nodes.get("outputMode").value, "off");assert.ok(preserved.saved().bindings.every((b) => b.key === null));assert.equal(uploads, 1);
@@ -60,7 +60,9 @@ async function main() {
   const sameMappings = M.validate(profile);sameMappings.name = "Local name is retained";
   const matching = fixture({ transport, savedProfile: sameMappings, getKeyTravel: limits, protocol: api });await matching.component.ready;
   assert.equal(matching.nodes.get("profileName").value, sameMappings.name);
-  assert.equal(matching.nodes.get("compatibility").querySelector("strong").textContent, "Compatible custom gamepad firmware detected");matching.component.dispose();
+  assert.equal(matching.nodes.get("compatibility").querySelector("strong").textContent, "Keyboard connected");
+  assert.match(matching.nodes.get("compatibility").querySelector("p").textContent, /powered session/);
+  matching.component.dispose();
   const invalidSaved = fixture({ transport, savedProfile: { schema: "old-invalid-format" }, getKeyTravel: limits, protocol: api });await invalidSaved.component.ready;
   assert.equal(invalidSaved.nodes.get("profileName").value, profile.name, "An invalid saved profile cannot block discovery");invalidSaved.component.dispose();
   const offline = fixture({ connectTarget: transport, getKeyTravel: limits, protocol: api });await offline.component.ready;

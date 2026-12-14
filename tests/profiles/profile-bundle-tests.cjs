@@ -10,7 +10,7 @@ const gamepad = require("../../js/gamepad/protocol");
 const saved = new Map(), notices = [];
 let quota = false, nextId = 0;
 const browser = {
-  TextEncoder, TextDecoder, console,
+  TextEncoder, TextDecoder, URL, AbortSignal, console,
   AE64_STORAGE_PREFIX: "ae64-reloaded:",
   AE64_PAGES_RELEASE: { id: "test-release" },
   localStorage: {
@@ -21,7 +21,7 @@ const browser = {
     },
   },
   crypto: { randomUUID: () => "profile-" + ++nextId },
-  document: { querySelector: () => null },
+  document: { baseURI: "https://example.test/_releases/current/", querySelector: () => null },
   addEventListener() {},
   render() {}, closeDialog() {},
   showToast(message) { notices.push(message); },
@@ -148,5 +148,61 @@ for (const file of [
   run("removeInactiveProfile(inactiveProfiles().at(-1).id); succeeded = true;");
   await run("swapInactiveProfile(incoming.id, 1)");
   assert.deepEqual(Array.from(run("inactiveProfiles().map(({ bundle }) => bundle.name)")), ["Outgoing"]);
-  console.log("PASS: versioned profile format, firmware isolation, release-independent library, backup-before-write, and failed-swap retention.");
+  const typing = JSON.parse(fs.readFileSync(path.join(__dirname, "../../assets/profiles/typing.json"), "utf8"));
+  browser.fetch = async (url) => {
+    assert.equal(url.href, "https://example.test/_releases/current/assets/profiles/typing.json");
+    return { ok: true, json: async () => typing };
+  };
+  run(`
+    let slot = 2, restoreFailure = -1, draft = null, bank = 0;
+    const restored = [], switched = [];
+    state.profile.profileIndex = slot;
+    state.transport = { connected: true, getCurrentConfig: async () => slot,
+      getSystemMode: async () => bank, getConfigList: async () => [0, 1, 2, 3],
+      async switchConfig(next) { switched.push(next); slot = next; } };
+    const stop = () => {};
+    Object.assign(globalThis, {
+      pendingChangeCount: () => Number(Boolean(draft)), toolOperationBusy: () => state.profileRestoreInFlight,
+      renderStatus: stop, showProgress: stop, hideProgress: stop, stopPolling: stop,
+      stopProfilePolling: stop, startProfilePolling: stop, revertGamepadChange: stop,
+      clearDirty: () => { draft = null; },
+      reloadProfileFromDevice: async (selected) => { state.profile.profileIndex = selected; },
+      applyChanges: async ({ restoringProfile }) => {
+        if (!restoringProfile || !state.profileRestoreInFlight || draft.slot !== slot) throw new Error("Restore lost its slot reservation");
+        if (slot === restoreFailure) return false;
+        restored.push({ slot, name: draft.source.name });
+        draft = null;
+        return true;
+      },
+    });
+    readOnboardProfileBundle = async (_, expected, options) => {
+      if (expected !== slot || options?.includeShared) throw new Error("Read targeted the wrong slot or shared settings");
+      return { bundle: factory };
+    };
+    stageProfileBundle = async (source, target, _, expected) => {
+      draft = { source, slot: expected };
+      const policy = profileImportPolicy(source, target.bundle);
+      if (policy.sharedStrip || policy.sharedMain) throw new Error("Restore would overwrite shared overrides");
+      return policy.skipped;
+    };
+  `);
+  assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, false)"), true);
+  assert.equal(run("JSON.stringify(restored)"), '[{"slot":2,"name":"Typing"}]');
+  assert.equal(run("switched.length"), 0, "Current-only restore does not switch profile slots");
+  assert.match(notices.at(-1), /Skipped Profile Cycle key assignments, Fn RGB, per-profile Main RGB, gamepad/);
+  run("restored.length = 0;");
+  assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, true)"), true);
+  assert.equal(run("restored.map(x => x.slot).join()"), "2,0,1,3");
+  assert.equal(run("slot"), 2, "An all-slot restore returns to the original active slot");
+  run("restored.length = 0; restoreFailure = 1;");
+  assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, true)"), false);
+  assert.equal(run("restored.map(x => x.slot).join()"), "2,0", "An unverified write stops the batch");
+  assert.equal(run("slot"), 2);
+  assert.equal(run("draft"), null);
+  assert.equal(run("state.profileRestoreInFlight"), false);
+  assert.match(notices.at(-1), /did not verify slot 2/);
+  run("restored.length = 0; bank = 1;");
+  assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, false)"), false);
+  assert.equal(run("restored.length"), 0);
+  console.log("PASS: profile export format, compatibility, inactive swaps, Typing restore scopes, slot recovery, and partial failure isolation.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });

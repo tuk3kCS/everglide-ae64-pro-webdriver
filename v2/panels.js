@@ -275,7 +275,7 @@ function paintReloadedGamepad(page) {
   const grid = studio.querySelector(".workspace-grid");
   const tuning = grid.querySelector(".tuning-card");
   const behavior = grid.querySelector(".behavior-card");
-  const device = studio.querySelector(".usb-device-control");
+  const diagnostics = studio.querySelector(".reloaded-gamepad-diagnostics");
   const profile = studio.querySelector(".profilebar");
   const status = studio.querySelector(".gp-device-bar");
   studio.classList.add("reloaded-gamepad");
@@ -306,18 +306,11 @@ function paintReloadedGamepad(page) {
   </div>`;
   studio.prepend(heading);
   status.after(keyboardPanel);
-  status.firstElementChild.append(studio.querySelector("#deviceStatus"));
   mapping.querySelector(".card-head div > p:last-child").textContent =
     "Select a physical key, then choose its controller action. You can also drag an action onto a key.";
   const travel = studio.querySelector("#deviceTravel");
   travel.classList.add("gamepad-travel-note");
   tuning.querySelector("#analogEditor").prepend(travel);
-  const diagnostics = document.createElement("details");
-  diagnostics.className = "reloaded-gamepad-diagnostics";
-  diagnostics.innerHTML = '<summary data-keyboard-input="allow">Controller diagnostics and report rate</summary>';
-  diagnostics.append(device.querySelector("#readControllerDiagnostics"), device.querySelector("#controllerDiagnosticsStatus"),
-    device.querySelector("#controllerReportSettings"));
-  device.append(diagnostics);
 
   const setup = document.createElement("div");
   setup.className = "reloaded-gamepad-setup";
@@ -325,7 +318,7 @@ function paintReloadedGamepad(page) {
   const enable = document.createElement("section");
   enable.className = "card reloaded-enable-gamepad";
   enable.innerHTML = "<h2>Profile settings</h2>";
-  enable.append(profile, device);
+  enable.append(profile, diagnostics);
   setup.append(mapping, enable, fallback);
   grid.before(setup);
   grid.className = "reloaded-gamepad-configuration";

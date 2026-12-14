@@ -79,6 +79,15 @@ function firmwareComparisonTable(title, versions, rows) {
 }
 function firmwareHelpDialog(performance) {
   const versions = ["0.16", "0.16.1.1", "0.17.5.1"], labels = versions.map((version) => `v${version}`);
+  const factoryComparison = [
+    ["Keyboard tuning", "Per-key actuation, Rapid Trigger, deadzones, and Hall calibration", "Same tuning controls"],
+    ["Remap and advanced keys", "Four keymap layers per profile, native advanced actions, and macros", "Same editors, with improved held-key continuity across Fn layer changes"],
+    ["Mouse mode", "Fixed cursor speed", "Adjust cursor speed in Remap from 50 to 3,000 counts/s and save it on the keyboard with v0.16.1.1 or v0.17.5.1. v0.16 uses fixed speed."],
+    ["Xbox / XInput controller", "No native controller interface", "Native Xbox output on Windows, per-key assignments, four-point analog curves, and an Xbox USB switch"],
+    ["Fn-layer lighting", "Factory Fn colors", "Independent per-key colors for Fn1–Fn3 on each onboard profile"],
+    ["Main per-key lighting", "Per-key colors shared across onboard profiles", "Independent per-key colors for each onboard profile"],
+    ["Profile Cycle key action", "Unavailable", "Assign a key to cycle through onboard profiles"],
+  ];
   const features = [
     ["ADC lookup, filtering, and Profile Cycle", "Included", "Included", "Included"],
     ["USB transport", "Factory USB", "Factory USB", "Endgame USB with transfer recovery"],
@@ -86,6 +95,13 @@ function firmwareHelpDialog(performance) {
     ["Live Esc and Space raw values", "Unavailable", "Included", "Included"],
     ["Onboard mouse movement speed", "Unavailable", "Included", "Included"],
     ["Enhanced input concurrency", "—", "—", "Included"],
+  ];
+  const usbComparison = [
+    ["Active by default", "Factory firmware, v0.16 and v0.16.1.1", "v0.17.5.1 when Esc and Space both read fully released at startup"],
+    ["Key reports", "Takes the next report out of the queue before USB confirms the transfer.", "Tracks each report until the USB controller confirms a complete, error-free transfer."],
+    ["Stalled transfers", "Can mark a USB endpoint ready again after a timeout without confirming that the previous transfer stopped.", "Waits for the endpoint to stop before reusing its buffer, then sends the current key state."],
+    ["Mouse and media keys", "Share a USB endpoint with full rollover (NKRO) key reports.", "Tracks transfers on that shared endpoint. After an error, restores button state and avoids repeating uncertain mouse movement."],
+    ["Safe Mode", "Already uses the factory USB path.", "Hold Esc + Space while reconnecting to use factory USB for that session. Unclear startup readings also select factory USB."],
   ];
   const baseline = "0.1.0.0", measuredVersions = [baseline, ...versions];
   const measurements = [
@@ -109,12 +125,16 @@ function firmwareHelpDialog(performance) {
     : [];
   return `<dialog class="app-dialog firmware-review-dialog firmware-help-dialog" id="firmwareHelpDialog" aria-labelledby="firmwareHelpTitle" data-keyboard-input="allow">
     <div class="firmware-review-content">
-      <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2></header>
-      <p><strong>v0.1.0.0-NozySlay</strong> changes only Main L20 on factory v0.1.0.0. Choose it for overlapping ripples. It retains factory USB and does not include the controller or performance features below.</p>
-      ${firmwareComparisonTable("Features", labels, features)}
+      <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
+        <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
+      </header>
+      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory firmware", "Custom v0.16 series and Endgame"], factoryComparison)}
+      ${firmwareComparisonTable("Features by custom version", labels, features)}
+      ${firmwareComparisonTable("USB transport", ["Factory USB", "Endgame USB (v0.17.5.1)"], usbComparison)}
       ${metrics.length ? `${firmwareComparisonTable("Performance vs. factory", ["Factory v0.1.0.0", ...labels], metrics)}
+        <p class="form-hint firmware-comparison-note">The optimized sensor routines keep the same input logic and use fewer instructions to get the same results. That can shorten execution time and leave more time for other keyboard tasks.</p>
         <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages show the difference from factory firmware. Scan rate and input latency require hardware measurements.</p>` : ""}
-      <div class="dialog-actions"><form method="dialog"><button class="button primary" autofocus>Close</button></form></div>
+      <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NozySlay</strong> keeps factory features and adds overlapping ripples to the Main L20 lighting effect.</p>
     </div>
   </dialog>`;
 }

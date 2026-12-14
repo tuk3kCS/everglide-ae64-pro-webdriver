@@ -305,13 +305,14 @@ button { color: inherit; }
 .pressed-key-list span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid rgb(115 240 192 / 25%); border-radius: 8px; background: rgb(115 240 192 / 7%); color: #cbdde6; font: 800 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .pressed-key-list span b { color: var(--mint); }
 .pressed-key-list em { color: var(--muted); font-size: 11px; }
-.actuation-tuning-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 14px; }
+.performance-tuning { container: actuation-tuning / inline-size; }
+.actuation-tuning-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 14px; }
 .tuning-column { display: grid; align-content: start; gap: 13px; padding: 15px; border: 1px solid var(--line-soft); border-radius: 12px; background: color-mix(in srgb, var(--control-bg) 82%, transparent); }
-.tuning-column-head { display: flex; align-items: start; gap: 10px; }
-.tuning-column-head > span { display: grid; place-items: center; width: 29px; height: 29px; flex: none; border: 1px solid color-mix(in srgb, var(--mint) 35%, var(--line)); border-radius: 8px; color: var(--mint); font: 850 9px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .tuning-column-head p { margin: 4px 0 0; font-size: 12px; }
-.tuning-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.actuation-distance-field { grid-template-columns: minmax(0, 1fr); }
+.tuning-fields { display: grid; gap: 12px; }
+@container actuation-tuning (max-width: 44rem) {
+  .actuation-tuning-columns { grid-template-columns: minmax(0, 1fr); }
+}
 .rt-settings { display: grid; gap: 12px; padding-top: 3px; border-top: 1px solid var(--line-soft); }
 .independent-rt-toggle { padding-block: 10px; }
 .disabled-field { opacity: .54; }
@@ -1048,6 +1049,11 @@ button { color: inherit; }
 .socd-tutorial-grid strong { color: var(--mint); font-size: 12px; }
 .socd-tutorial-grid p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .calibration-recommendation-dialog .dialog-copy p + p { margin-top: 7px; color: var(--amber); }
+.typing-restore-scope { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; }
+.typing-restore-scope legend { padding: 0 0 8px; font-weight: 650; }
+.typing-restore-scope label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.typing-restore-scope label:has(:checked) { background: var(--control-bg); border-color: var(--mint); }
+.typing-restore-scope input { accent-color: var(--mint); }
 .app-dialog.firmware-showcase-dialog { width: min(50rem, calc(100% - 2rem)); }
 .firmware-showcase-dialog form {
   display: flex;
@@ -1222,7 +1228,6 @@ body { background: radial-gradient(circle at 88% 2%, var(--body-glow) 0, transpa
   .socd-tutorial-grid { grid-template-columns: 1fr; }
   .combination-builder { grid-template-columns: 1fr; }
   .live-press-layout { grid-template-columns: 1fr; }
-  .actuation-tuning-columns, .tuning-fields { grid-template-columns: 1fr; }
   .performance-tuning > .panel-head, .layer-bar, .calibration-board-guide { align-items: stretch; flex-direction: column; }
   .performance-tuning .live-press-toggle { width: 100%; min-width: 0; }
   .layer-tabs { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }

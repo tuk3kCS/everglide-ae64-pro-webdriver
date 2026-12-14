@@ -267,6 +267,8 @@ async function main() {
     if (!pagesWorkflow.includes(file)) throw new Error(`GitHub Pages artifact omits ${file}.`);
   if (!pagesWorkflow.includes("cp index.html styles.css protocol.js app.js languages.xml about.html robots.txt sitemap.xml _site/") || !pagesWorkflow.includes("cp js/app/*.js _site/js/app/") || !pagesWorkflow.includes("cp assets/images/axis.png _site/assets/images/") || !pagesWorkflow.includes("cp -R assets/images/he_switch_images _site/assets/images/") || !pagesWorkflow.includes("node scripts/sync-switch-catalog.cjs --validate") || !pagesWorkflow.includes("cp assets/hall-effect-switches/catalog.json _site/assets/hall-effect-switches/") || !pagesWorkflow.includes("cp assets/tutorial-videos/*.webm _site/assets/tutorial-videos/") || !pagesWorkflow.includes("path: _site"))
     throw new Error("GitHub Pages must upload the isolated runtime-only artifact.");
+  if (!pagesWorkflow.includes("cp assets/profiles/typing.json _site/assets/profiles/"))
+    throw new Error("GitHub Pages must include the Typing restore preset.");
   if (!pagesWorkflow.includes("cp -R v2 _site/v2") || !pagesWorkflow.includes("cp -R legacy _site/legacy"))
     throw new Error("GitHub Pages must include the Reloaded assets, V2 alias and Legacy entry.");
   if (!pagesWorkflow.includes("node scripts/version-pages-release.cjs _site"))
@@ -1040,8 +1042,13 @@ async function main() {
     state.profile.performance[0].axisRangeMax = 3310;
     return performancePage();
   })()`, browser);
-  for (const required of ['id="livePressDistanceToggle"', 'id="livePressPanel"', 'assets/images/axis.png', 'id="livePressValue"', 'id="pressedKeyList"', 'class="axis-actuation-marker"', 'id="livePressActuation"', 'Actuation tuning', 'Magnetic Switch Selector', 'Actuation & Rapid Trigger', 'Dead zones'])
+  for (const required of ['id="livePressDistanceToggle"', 'id="livePressPanel"', 'assets/images/axis.png', 'id="livePressValue"', 'id="pressedKeyList"', 'class="axis-actuation-marker"', 'id="livePressActuation"', 'Actuation tuning', 'Magnetic Switch Selector'])
     if (!livePressMarkup.includes(required)) throw new Error(`Live press distance omitted ${required}.`);
+  equal(
+    [...livePressMarkup.matchAll(/class="tuning-column-head"><h3 id="[^"]+">([^<]+)<\/h3>/g)].map((match) => match[1]),
+    ["Actuation Point", "Rapid Trigger", "Deadzones"],
+    "Actuation Tuning must show the three editors in order.",
+  );
   if (livePressMarkup.includes('class="calibration-board-guide"')) throw new Error("Calibration legend must stay hidden until calibration starts.");
   for (const removedPerformanceTab of ['data-performance-tab=', 'Switch axis', '>Calibration</button>'])
     if (livePressMarkup.includes(removedPerformanceTab)) throw new Error(`Removed Performance tab remains: ${removedPerformanceTab}.`);

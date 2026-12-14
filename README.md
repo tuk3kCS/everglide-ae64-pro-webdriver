@@ -68,6 +68,8 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 The driver identifies custom builds by their build marker when available. Factory images display their native application version. The driver verifies each extension before enabling onboard Gamepad, custom Fn RGB, or per-profile Main RGB writes.
 
+After connecting, the driver shows the custom firmware showcase if due, then recommends updating recognized custom builds older than v0.16. **Choose firmware** opens the picker for review. Next, the recalibration prompt appears if any readable key reports no saved calibration. **Open calibration** takes you to the calibration controls. Builds that report the same identity as factory firmware, including v0.1.0.0-NozySlay, cannot be identified for the update prompt.
+
 ### Editing workflow
 
 1. Connect and let the driver read the keyboard’s settings.
@@ -92,7 +94,7 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 | --- | --- |
 | Overview | Select any virtual key to inspect its mapping, performance and controller assignment, including local-draft versus keyboard-confirmed status. |
 | Key mapping | Four layers per profile. Search across Keyboard, Media, Mouse, Firmware, and Lighting from any catalog tab. Create key combinations in Advanced. |
-| Performance | Per-key actuation, Rapid Trigger first touch, synchronized or independent RT press/release sensitivity, top/bottom dead zones, and an experimental fixed-release editor. |
+| Quick Settings | Actuation Point, Rapid Trigger, and Deadzones in one page. Tune selected keys, copy settings to every key, or view live press distance. |
 | Switches and calibration | A local switch catalog, per-key switch assignments, multi-key editing, Hall calibration, and live travel/ADC inspection. |
 | Advanced Keys | Compact feature rows with Configure and Help buttons. The assignment list shows each action’s keys and whether it is onboard or staged. |
 | Macros | A 16-slot editor and keyboard-event recorder; manual Down/Up events, delays, drag reordering, click/hold playback modes, repeat settings, and verified write-back. |
@@ -102,7 +104,7 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 | Firmware | Bundled or local binary selection, integrity checks, explicit review/start, automatic mode reconnection, and recovery-mode connections. |
 | Workspace | Separate JSON import/export controls, English/Vietnamese languages, Mint/Dark/Light themes, diagnostics, and an editable About page. |
 
-The Performance live-distance gauge tracks the furthest pressed key across the keyboard by default. Enable **Track selected keys only** to restrict it to the current selection. Stock and custom firmware use the same native travel-reading command.
+The live-distance gauge in **Quick Settings** tracks the furthest pressed key across the keyboard by default. Enable **Track selected keys only** to restrict it to the current selection. Stock and custom firmware use the same native travel-reading command.
 
 ### Advanced Keys
 
@@ -142,7 +144,7 @@ In the Reloaded workspace, Gamepad has three tabs.
 - **Analog tuning** keeps the keyboard visible so you can select another assigned key without returning to Setup. Tune the travel window, curve, and stick response here. Each analog assignment has its own curve. Drag its four points, use the arrow keys, or enter a point’s travel in millimeters and output from 0 to 255. Digital buttons use the key’s normal actuation and Rapid Trigger settings.
 - **Tester** shows the axes and button values reported by the browser when you press a controller button.
 
-The shared top-bar **Apply changes** saves to the active onboard profile. **Auto apply** saves after you release a curve point. Profile settings and Xbox device visibility are next to the mapping editor. Controller diagnostics and report-rate controls appear in a disclosure when the firmware supports them.
+The shared top-bar **Apply changes** saves to the active onboard profile. **Auto apply** saves after you release a curve point. The **Xbox controller device** switch is on the right of the connection bar. Supported builds expose controller diagnostics and the session report rate under **Profile settings** in Reloaded.
 
 **Upgrading to v0.10** starts each onboard gamepad slot with no assignments. Export older mappings using the earlier driver before flashing and load the JSON through **My Profiles → Import**. Main RGB, Fn colors, and the Xbox USB preference keep their existing formats. See the [curve investigation and firmware format](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
@@ -178,7 +180,7 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, **v0.17.5.1 Endgame** and **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares the three XInput builds with factory v0.1.0.0 using offline instruction counts and image sizes. [Firmware library](firmware/README.md)
+Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, **v0.17.5.1 Endgame** and **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares factory and XInput features, explains the differences among the three XInput builds, and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
@@ -213,7 +215,7 @@ Those two builds also provide an onboard **Mouse movement speed** slider on Rema
 - The earlier experimental XInput v0.1 image was flashed separately by the user. Follow-up read-only checks observed Windows Xbox 360 controller enumeration, custom protocol replies, and a connected XInput device. This does not validate every analog behavior or later firmware changes.
 - On November 9, 2026, the maintainer reported completing physical-keyboard testing of v0.8.1 with no issues observed in that round. The v0.8.1.1 version marker passed linked-image and browser tests. See [physical keyboard testing](docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 - Gamepad mappings persist in v0.4 and newer; v0.2/v0.3 mappings remain volatile. Fn colors are designed to persist; factory resets or later factory keymap saves can erase them. Export backups before changing firmware. Native flash saving inherits an erase/rewrite power-loss risk.
-- Factory restore is visible but disabled pending physical-device verification. Additional catalog-only lighting effects and extended right-side modifier combinations remain experimental.
+- **Device Settings → Recovery → Restore defaults** uses the exported **Typing** preset. Choose the current profile or all four slots in the current OS layout. The restore uses settings supported by the connected firmware and preserves calibration, switch assignments, and shared LED overrides. Additional catalog-only lighting effects and extended right-side modifier combinations remain experimental.
 
 ## Development and checks
 

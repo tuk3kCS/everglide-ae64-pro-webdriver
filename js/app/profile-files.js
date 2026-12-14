@@ -539,6 +539,125 @@ async function exportOnboardProfile() {
   } catch (error) { showToast(error.message, true); }
 }
 
+function openTypingRestoreDialog() {
+  if (!connected() || toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy) return;
+  if (pendingChangeCount()) return showToast("Apply or revert staged edits before restoring a profile.", true);
+  const transport = state.transport, slot = Number(state.profile.profileIndex), bank = Number(state.profile.settings.systemMode);
+  const name = state.hardware.configNames[slot] || `Profile ${slot + 1}`;
+  const dialog = document.createElement("dialog");
+  dialog.className = "app-dialog";
+  dialog.setAttribute("aria-labelledby", "typingRestoreTitle");
+  dialog.setAttribute("aria-describedby", "typingRestoreNote");
+  dialog.setAttribute("data-keyboard-input", "allow");
+  dialog.innerHTML = `
+    <form method="dialog">
+      <div class="dialog-copy">
+        <h2 id="typingRestoreTitle">Restore Typing defaults</h2>
+        <p id="typingRestoreNote">This replaces the profiles you select with Typing in the current OS mode. Calibration, switch assignments, and shared LED overrides are kept.</p>
+      </div>
+      <fieldset class="typing-restore-scope">
+        <legend>Profiles to replace</legend>
+        <label><input type="radio" name="scope" value="current" checked><span>Current profile · Slot ${slot + 1} · ${esc(name)}</span></label>
+        <label><input type="radio" name="scope" value="all"><span>All four profiles</span></label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button class="button ghost" type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="button danger" type="submit" value="restore">Restore Typing</button>
+      </div>
+    </form>`;
+  dialog.addEventListener("close", () => {
+    const confirmed = dialog.returnValue === "restore";
+    const all = dialog.querySelector('input[value="all"]').checked;
+    dialog.remove();
+    if (confirmed) restoreTypingProfiles(transport, slot, bank, all);
+  }, { once: true });
+  document.body.append(dialog);
+  openDialog(dialog);
+}
+
+async function restoreTypingProfiles(transport, firstSlot, bank, all) {
+  if (!connected() || transport !== state.transport || toolOperationBusy() || pendingChangeCount() ||
+      state.profileNeedsReload || state.calibrationActive || state.calibrationBusy ||
+      Number(state.profile.profileIndex) !== firstSlot) {
+    showToast("The keyboard or profile changed. Review the restore again.", true);
+    return false;
+  }
+  state.profileRestoreInFlight = true;
+  stopPolling();
+  stopProfilePolling();
+  renderStatus();
+  const completed = [], skipped = new Set();
+  let activeSlot = firstSlot, switched = false, recoveryNeeded = false, failure;
+  const assertTarget = async (slot) => {
+    if (transport !== state.transport || await transport.getSystemMode() !== bank)
+      throw new Error("The keyboard or OS layout changed during the restore.");
+    await assertProfileTransferTarget(transport, slot);
+  };
+  try {
+    showProgress("Restoring Typing", "Loading the saved default profile.");
+    const response = await fetch(new URL("assets/profiles/typing.json", document.baseURI), { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("The Typing default could not be loaded.");
+    const source = parseProfileBundle(await response.json());
+    if (source.name !== "Typing") throw new Error("The default profile is invalid.");
+    await assertTarget(firstSlot);
+    const slots = all ? await transport.getConfigList() : [firstSlot];
+    if (all && !profileCoreEqual(slots, [0, 1, 2, 3])) throw new Error("The keyboard did not report all four profile slots.");
+    for (const slot of [firstSlot, ...slots.filter((slot) => slot !== firstSlot)]) {
+      showProgress("Restoring Typing", `Preparing slot ${slot + 1}.`);
+      await assertTarget(activeSlot);
+      recoveryNeeded = true;
+      if (slot !== activeSlot) {
+        switched = true;
+        await transport.switchConfig(slot);
+        activeSlot = slot;
+      }
+      const target = await readOnboardProfileBundle(transport, slot);
+      await assertTarget(slot);
+      for (const label of await stageProfileBundle(source, target, transport, slot)) skipped.add(label);
+      if (pendingChangeCount() && !await applyChanges({ restoringProfile: true }))
+        throw new Error(`The keyboard did not verify slot ${slot + 1}. It may have been partially updated.`);
+      await assertTarget(slot);
+      completed.push(slot);
+    }
+  } catch (error) {
+    failure = error;
+    if (recoveryNeeded) {
+      state.profileTransfer = null;
+      clearDirty();
+      revertFnLighting();
+      revertGamepadChange();
+    }
+  } finally {
+    try {
+      if (recoveryNeeded && transport === state.transport && connected()) {
+        state.profileSyncInFlight = true;
+        let selected = await transport.getCurrentConfig();
+        if (switched && selected === activeSlot && selected !== firstSlot && await transport.getSystemMode() === bank) {
+          await transport.switchConfig(firstSlot);
+          selected = await transport.getCurrentConfig();
+          if (selected !== firstSlot) failure ||= new Error("The keyboard did not return to the original profile.");
+        }
+        await reloadProfileFromDevice(selected);
+      }
+    } catch (error) {
+      state.profileNeedsReload = true;
+      failure ||= error;
+    } finally {
+      state.profileSyncInFlight = false;
+      state.profileRestoreInFlight = false;
+      hideProgress();
+      render();
+      if (connected()) startProfilePolling();
+    }
+  }
+  const slots = completed.map((slot) => slot + 1).join(", ");
+  const restored = completed.length === 4 ? "Restored Typing to all four profiles."
+    : completed.length ? `Restored Typing to ${completed.length === 1 ? "slot" : "slots"} ${slots}.` : "";
+  const compatibility = skipped.size ? ` Skipped ${[...skipped].join(", ")}.` : "";
+  showToast([restored, failure?.message].filter(Boolean).join(" ") + compatibility, Boolean(failure));
+  return !failure;
+}
+
 async function importProfileBundle(data) {
   const source = parseProfileBundle(data), slot = Number(state.profile.profileIndex);
   const skipped = await withOnboardProfileRead("Preparing profile import", slot, async (transport) => {

@@ -52,8 +52,19 @@ async function main() {
   assert.deepEqual(visible(markup), firmwareIds);
   assert.deepEqual(visible(markup.match(/<optgroup label="Custom firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.firmwares.map(({ id }) => id));
   assert.deepEqual(visible(markup.match(/<optgroup label="Factory firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.factoryReleases.map(({ id }) => id));
+  for (const table of ["Factory vs. XInput custom firmware", "Features by custom version", "USB transport", "Performance vs. factory"])
+    assert.ok(markup.includes(`<caption>${table}</caption>`), `Firmware help is missing ${table}.`);
+  for (const feature of ["Mouse mode", "Xbox / XInput controller", "Fn-layer lighting", "Main per-key lighting", "Profile Cycle key action"])
+    assert.ok(markup.includes(`<th scope="row">${feature}</th>`), `Factory comparison is missing ${feature}.`);
+  assert.match(markup, /Fixed cursor speed<\/td><td>[^<]*50 to 3,000 counts\/s[^<]*v0\.16\.1\.1 or v0\.17\.5\.1/);
+  assert.match(markup, /same input logic and use fewer instructions/);
+  assert.match(markup, /Factory USB<\/th><th scope="col">Endgame USB \(v0\.17\.5\.1\)/);
+  assert.match(markup, /Stalled transfers[\s\S]*?before reusing its buffer/);
   context.state.page = "recovery";
-  assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+  const recoveryMarkup = vm.runInContext("firmwarePage()", context);
+  assert.deepEqual(visible(recoveryMarkup), firmwareIds);
+  const comparison = (page) => page.match(/<dialog [^>]*id="firmwareHelpDialog"[\s\S]*?<\/dialog>/)[0];
+  assert.equal(comparison(recoveryMarkup), comparison(markup));
   const factory = catalog.factoryReleases;
   assert.deepEqual(factory.map(({ appVersion }) => appVersion), ["0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
   for (const entry of factory) {
@@ -395,7 +406,7 @@ async function main() {
     assert.equal(starts.length, beforeHosted);
     assert.match(hostedMarkup, /id="openFirmwareHelp"/);
     assert.match(hostedMarkup, /Compare firmware/);
-    assert.match(hostedMarkup, /<caption>Features<\/caption>/);
+    assert.match(hostedMarkup, /<caption>Features by custom version<\/caption>/);
     assert.match(hostedMarkup, /<caption>Performance vs\. factory<\/caption>/);
     assert.match(hostedMarkup, /Factory v0\.1\.0\.0/);
     assert.match(hostedMarkup, /ADC filter, stable IRQ/);

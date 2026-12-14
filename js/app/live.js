@@ -256,16 +256,23 @@ function calibrationRecommendation() {
   };
 }
 function maybeShowCalibrationRecommendation() {
+  const dialog = document.querySelector("#calibrationRecommendationDialog");
   if (!connected() || state.calibrationActive || state.calibrationBusy ||
-      document.querySelector("#firmwareShowcaseDialog")?.open) return false;
-  const profile = Number(state.profile.profileIndex),
-    result = calibrationRecommendation();
-  if (!result.needed || state.calibrationPromptedProfiles.has(profile)) return false;
-  state.calibrationPromptedProfiles.add(profile);
+      !dialog || dialog.open || document.querySelector("#firmwareShowcaseDialog")?.open ||
+      document.querySelector("#firmwareUpdateRecommendationDialog")?.open) return false;
+  const result = calibrationRecommendation();
+  if (!result.needed) return false;
+  const { device } = state.transport, info = state.hardware.info;
+  const profile = Number(state.profile.profileIndex);
+  const key = [info?.firmwareDisplay, state.profile.settings.systemMode, profile].join(":");
+  let prompted = state.calibrationPromptedProfiles.get(device);
+  if (!prompted) state.calibrationPromptedProfiles.set(device, prompted = new Set());
+  if (prompted.has(key)) return false;
+  prompted.add(key);
   const detail = document.querySelector("#calibrationRecommendationDetail");
   if (detail)
-    detail.textContent = `${result.uncalibrated.length} of ${result.checked} readable physical keys report firmware calibration value 0.`;
-  openDialog(document.querySelector("#calibrationRecommendationDialog"));
+    detail.textContent = `${result.uncalibrated.length} of ${result.checked} readable keys report no saved calibration.`;
+  openDialog(dialog);
   log("Calibration recommended", {
     profile,
     checked: result.checked,

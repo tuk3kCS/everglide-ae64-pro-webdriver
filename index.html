@@ -92,8 +92,6 @@
           <p>Profiles</p>
           <button type="button" data-page="performance" data-view="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1M8 15h8"/></svg><b>Quick Settings</b></button><button type="button" data-page="settings" data-view="profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3.5-3.5v7"/></svg><b>My Profiles</b></button>
           <p>Keyboard Configuration</p>
-          <button type="button" data-page="performance" data-view="actuation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14M5 21h14m-7-16v14m-3-11 3-3 3 3m-6 8 3 3 3-3"/></svg><b>Actuation Point</b></button>
-          <button type="button" data-page="performance" data-view="rapid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v9a3 3 0 0 0 6 0V9a3 3 0 0 1 6 0v10m-3-3 3 3 3-3M2 8l3-3 3 3"/></svg><b>Rapid Trigger</b></button>
           <button type="button" data-page="lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14h12M12 2v5M5 6l3 3m11-3-3 3"/></svg><b>RGB Settings</b></button>
           <button type="button" data-page="keymap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1M8 15h8"/></svg><b>Remap</b></button>
           <button type="button" data-page="advanced"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16l4-8 4 8m-6-3h4"/></svg><b>Advanced Keys</b></button>
@@ -265,7 +263,7 @@
       <div class="dialog-actions"><button class="button ghost" type="submit" value="close">Close</button></div>
     </form>
   </dialog>
-  <dialog class="app-dialog calibration-recommendation-dialog" id="calibrationRecommendationDialog" aria-labelledby="calibrationRecommendationTitle">
+  <dialog class="app-dialog calibration-recommendation-dialog" id="calibrationRecommendationDialog" aria-labelledby="calibrationRecommendationTitle" aria-describedby="calibrationRecommendationDetail" data-keyboard-input="allow">
     <form method="dialog">
       <div class="dialog-icon warning" aria-hidden="true">!</div>
       <div class="dialog-copy">

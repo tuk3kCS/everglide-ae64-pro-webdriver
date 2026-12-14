@@ -116,7 +116,7 @@ async function optional(label, operation, fallback = null) {
 
 async function connectKeyboard(device = null, { silent = false, choose = false } = {}) {
   if (firmwareView.detecting) await firmwareView.detectionDone;
-  if (state.firmwareBusy || state.gamepadBusy || state.fnLightingBusy || state.connecting || state.profileSyncInFlight) return false;
+  if (state.firmwareBusy || state.gamepadBusy || state.fnLightingBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight) return false;
   if (!choose && state.bootloaderConnected && state.transport?.connected && (!device || state.transport.device === device)) return true;
   const recovering = state.bootloaderConnected || firmwareView.recoveryRequired;
   state.connecting = true;
@@ -298,7 +298,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     startProfilePolling();
     if (typeof pendingGamepad !== "undefined" && pendingGamepad && state.page !== "gamepad")
       refreshGamepadOverview(true);
-    if (state.page !== "recovery" && (silent || !maybeShowFirmwareShowcase())) maybeShowCalibrationRecommendation();
+    showConnectionRecommendations();
     showToast(`AE64 Pro connected · firmware ${info.firmwareDisplay || info.firmware}`);
     return true;
   } catch (error) {

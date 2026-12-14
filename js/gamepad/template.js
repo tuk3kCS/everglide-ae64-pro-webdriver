@@ -1,39 +1,48 @@
 /* Hardware controller assignment workspace. Edit the HTML layout below. */
 window.AE64GamepadTemplate = `
 <div class="gp-device-bar">
-    <div>
+  <div class="gp-device-summary">
     <div id="compatibility" class="compatibility" role="status" aria-atomic="true">
       <span class="compat-icon" aria-hidden="true"></span>
       <div>
         <strong>Keyboard disconnected</strong>
-        <p>Connect to read the onboard profile and switch travel limits.</p>
+        <p hidden></p>
       </div>
     </div>
+    <p id="deviceStatus" class="sr-only" role="status" hidden></p>
+    <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">Connect keyboard</button>
   </div>
-  <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">Connect keyboard</button>
+  <section class="usb-device-control" aria-labelledby="usbDeviceTitle">
+    <label class="usb-device-label" for="usbDeviceEnabled">
+      <strong id="usbDeviceTitle">Xbox controller device</strong>
+      <input data-keyboard-input="allow" id="usbDeviceEnabled" type="checkbox" role="switch" aria-describedby="usbDeviceStatus usbDeviceHint" disabled>
+    </label>
+    <p id="usbDeviceStatus" role="status" hidden></p>
+    <p id="usbDeviceHint" hidden></p>
+  </section>
 </div>
-<p id="deviceStatus" class="gp-profile-status" role="status" hidden></p>
 
-<section class="usb-device-control" aria-labelledby="usbDeviceTitle">
-  <label class="usb-device-label" for="usbDeviceEnabled">
-    <span><strong id="usbDeviceTitle">Xbox controller device</strong><small>Show or hide the Xbox device in Windows.</small></span>
-    <input data-keyboard-input="allow" id="usbDeviceEnabled" type="checkbox" role="switch" aria-describedby="usbDeviceHint usbDeviceStatus" disabled>
-  </label>
-  <p id="usbDeviceHint">Changing this briefly reconnects the whole keyboard over USB. Firmware v0.8.1 saves this choice across power loss. Output mode “Gamepad off” mutes controller input.</p>
-  <p id="usbDeviceStatus" role="status">Connect compatible custom firmware to change Xbox device visibility.</p>
-  <button id="readControllerDiagnostics" type="button" class="button ghost small" hidden>Read controller diagnostics</button>
-  <p id="controllerDiagnosticsStatus" role="status" hidden></p>
-  <div id="controllerReportSettings" class="hidden" hidden>
-    <label for="controllerReportRate">Controller report target</label>
-    <select id="controllerReportRate" data-keyboard-input="allow">
-      <option value="" disabled selected>Read current rate</option>
-      <option value="250">250 Hz</option>
-      <option value="500">500 Hz</option>
-      <option value="1000">1000 Hz</option>
-    </select>
-    <button id="setControllerReportRate" class="button ghost small" type="button">Set for this session</button>
+<details class="reloaded-gamepad-diagnostics">
+  <summary data-keyboard-input="allow">Controller tools</summary>
+  <div class="controller-tools-body">
+    <div id="controllerReportSettings" class="hidden" hidden>
+      <label for="controllerReportRate">Session report rate</label>
+      <div class="controller-rate-actions">
+        <select id="controllerReportRate" data-keyboard-input="allow">
+          <option value="" disabled selected>Select a rate</option>
+          <option value="250">250 Hz</option>
+          <option value="500">500 Hz</option>
+          <option value="1000">1000 Hz</option>
+        </select>
+        <button id="setControllerReportRate" class="button ghost small" type="button" data-keyboard-input="allow" disabled>Set rate</button>
+      </div>
+    </div>
+    <div class="controller-diagnostic-read">
+      <button id="readControllerDiagnostics" type="button" class="button ghost small" data-keyboard-input="allow" hidden>Read diagnostics</button>
+      <div id="controllerDiagnosticsStatus" role="status" hidden></div>
+    </div>
   </div>
-</section>
+</details>
 
 <section class="profilebar" aria-label="Profile settings">
   <label class="profile-name">

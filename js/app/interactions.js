@@ -517,6 +517,11 @@ function bindPage() {
   if (state.page === "advanced") bindMappingKeySelection();
   document.querySelectorAll("[data-goto]").forEach((button) =>
     button.addEventListener("click", () => {
+      if (button.dataset.goto === "performance") {
+        state.selectedKeys = new Set([selectedKey().id]);
+        openActuationTuning();
+        return;
+      }
       state.page = button.dataset.goto;
       render();
     }),
@@ -901,6 +906,7 @@ function bindPage() {
     readLightingProfiles();
   }
   if (state.page === "settings") {
+    document.querySelector("#restoreTypingProfile")?.addEventListener("click", () => openTypingRestoreDialog());
     document.querySelector("#settingsRefreshInterval")?.addEventListener("change", (event) => setSettingsRefreshInterval(event.target.value));
     document.querySelectorAll("[data-profile-slot]").forEach((button) =>
       button.addEventListener("click", () =>

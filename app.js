@@ -18,6 +18,13 @@ const FIRMWARE_SHOWCASE_RELEASE_KEY = "ae64-control-firmware-showcase-last-relea
 const FIRMWARE_SHOWCASE_OPT_OUT_KEY = "ae64-control-firmware-showcase-opt-out";
 let firmwareShowcaseSeen = false;
 
+function showConnectionRecommendations() {
+  if (!connected() || state.writeInFlight || document.querySelector("#firmwareShowcaseDialog")?.open ||
+      document.querySelector("#firmwareUpdateRecommendationDialog")?.open) return;
+  if (!maybeShowFirmwareShowcase() && !maybeShowFirmwareUpdateRecommendation())
+    maybeShowCalibrationRecommendation();
+}
+
 function maybeShowFirmwareShowcase() {
   if (firmwareShowcaseSeen) return false;
   const release = globalThis.AE64_PAGES_RELEASE?.id ?? "local";
@@ -71,9 +78,9 @@ function maybeShowFirmwareShowcase() {
         showToast("This browser could not save your preference.", true);
       }
     }
-    if (dialog.returnValue === "firmware")
+    if (connected() && dialog.returnValue === "firmware")
       document.querySelector('#sideNav button[data-page="firmware"]')?.click();
-    maybeShowCalibrationRecommendation();
+    showConnectionRecommendations();
   });
   document.body.append(dialog);
   openDialog(dialog);
@@ -84,6 +91,53 @@ function maybeShowFirmwareShowcase() {
     // The prompt has already been shown in this page.
   }
   return true;
+}
+
+function maybeShowFirmwareUpdateRecommendation() {
+  const info = state.hardware.info;
+  // The factory version is also reported by custom builds, so require a custom marker.
+  const version = info?.customFirmware || (info?.basePerformanceFirmware && info.firmware);
+  const parts = /^(\d+)\.(\d+)(?:\.\d+){0,2}$/.exec(version);
+  if (!parts || Number(parts[1]) !== 0 || Number(parts[2]) >= 16) return false;
+
+  const transport = state.transport;
+  const dialog = document.createElement("dialog");
+  dialog.id = "firmwareUpdateRecommendationDialog";
+  dialog.className = "app-dialog";
+  dialog.setAttribute("aria-labelledby", "firmwareUpdateRecommendationTitle");
+  dialog.setAttribute("aria-describedby", "firmwareUpdateRecommendationDetail");
+  dialog.setAttribute("data-keyboard-input", "allow");
+  dialog.innerHTML = `
+    <form method="dialog">
+      <div class="dialog-copy">
+        <h2 id="firmwareUpdateRecommendationTitle">Update recommended</h2>
+        <p id="firmwareUpdateRecommendationDetail">Your keyboard is running ${esc(info.firmwareDisplay || `custom firmware v${version}`)}. We recommend v0.16 or newer for the updated Hall input pipeline and Profile Cycle action.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button ghost" type="submit" value="later" autofocus>Later</button>
+        <button class="button primary" type="submit" value="firmware">Choose firmware</button>
+      </div>
+    </form>`;
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    if (!connected() || transport !== state.transport) return;
+    if (dialog.returnValue === "firmware")
+      document.querySelector('#sideNav button[data-page="firmware"]')?.click();
+    maybeShowCalibrationRecommendation();
+  });
+  document.body.append(dialog);
+  openDialog(dialog);
+  return true;
+}
+
+function openActuationTuning() {
+  const quickSettings = document.querySelector('#sideNav .sidebar [data-view="quick"]');
+  if (quickSettings) quickSettings.click();
+  else {
+    state.page = "performance";
+    state.performanceWorkspace = "tuning";
+    render();
+  }
 }
 
 function keyboardInputAllowed(target) {
@@ -165,8 +219,7 @@ document
   .querySelector("#confirmCalibrationRecommendation")
   .addEventListener("click", () => {
     closeDialog(document.querySelector("#calibrationRecommendationDialog"));
-    state.page = "performance";
-    render();
+    openActuationTuning();
     document.querySelector("#calibrationToggle")?.focus();
   });
 document
@@ -201,6 +254,10 @@ if (navigator.hid) {
     if (event.device === state.transport?.device) {
       const disconnected = state.transport;
       state.transport = null;
+      for (const id of ["firmwareUpdateRecommendationDialog", "calibrationRecommendationDialog"]) {
+        const dialog = document.querySelector("#" + id);
+        if (dialog?.open) closeDialog(dialog);
+      }
       syncScanRatePolling();
       disconnected.close().catch(() => {});
       resetFnLightingCapability();
@@ -231,7 +288,7 @@ Promise.allSettled([loadLanguages(), loadSwitchCatalog()]).finally(
 );
 
 document.querySelector("#openFirmwareTools")?.addEventListener("click", () => { state.page = "firmware"; openWorkspace(); });
-window.addEventListener("beforeunload", (event) => { if (state.firmwareBusy || state.fnLightingBusy || state.writeInFlight) { event.preventDefault(); event.returnValue = ""; } });
+window.addEventListener("beforeunload", (event) => { if (state.firmwareBusy || state.fnLightingBusy || state.writeInFlight || state.profileRestoreInFlight) { event.preventDefault(); event.returnValue = ""; } });
 const toolRoute = window.location?.hash?.slice(1);
 if (["overview", "keymap", "performance", "advanced", "lighting", "settings", "diagnostics", "about", "gamepad", "firmware"].includes(toolRoute)) { state.page = toolRoute; openWorkspace(); }
 

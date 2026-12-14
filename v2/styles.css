@@ -31,6 +31,7 @@
   --key-selected-end: #655933;
   --page-padding: clamp(1rem, 2.3vw, 2rem);
   --panel-padding: clamp(1rem, 1.8vw, 1.5rem);
+  --board-width: min(100%, 70rem);
   --control-height: 2.375rem;
   --rail: #121314;
   --active-surface: #383c40;
@@ -141,22 +142,24 @@ button, input, select, textarea { font-family: inherit; }
 
 /* The board stays ahead of the settings, with a low-profile case and flat caps. */
 .page .layout-board, .page .unified-lighting-preview { padding: 0; background: transparent; border: 0; box-shadow: none; }
-.layout-board .keyboard-wrap, .unified-lighting-preview .keyboard-wrap {
-  container-type: inline-size; width: min(100%, 50rem); margin-inline: auto;
-  padding: 11px 10px 15px; border: 2px solid #111213; border-radius: 12px 12px 6px 6px;
+/* Keep all six physical boards aligned. The case is also the drag start area. */
+.page :is(.layout-board, .reloaded-gamepad-keyboard) .keyboard-wrap {
+  --case-padding: clamp(14px, 3cqw, 24px);
+  width: var(--board-width); margin: 0 auto;
+  padding: var(--case-padding) var(--case-padding) calc(var(--case-padding) + 4px);
+  border: 2px solid #111213; border-radius: 12px 12px 6px 6px;
   background: linear-gradient(#303235, #262728); box-shadow: inset 0 -5px #151617, 0 5px 0 #111213;
 }
+.performance-board:not(.calibration-active) .keyboard-wrap { cursor: crosshair; user-select: none; }
 .page .keyboard, #welcome .keyboard {
   --key-gap: clamp(2px, .34cqw, 4px);
   --unit: clamp(1.25rem, var(--fit-unit), 3.12rem);
   margin: 0 auto; gap: var(--key-gap);
 }
-.page:is([data-view="quick"], [data-view="actuation"], [data-view="rapid"], [data-view="overview"]) .layout-board .keyboard-wrap {
-  width: min(100%, 70rem);
-}
-.page:is([data-view="quick"], [data-view="actuation"], [data-view="rapid"], [data-view="overview"]) .layout-board .keyboard {
+.page :is(.layout-board, .reloaded-gamepad-keyboard) .keyboard {
   --unit: clamp(1.25rem, var(--fit-unit), 4.5rem);
 }
+.page :is(.layout-board, .reloaded-gamepad-keyboard) .key { min-height: 1.875rem; }
 .page .key, #welcome .key {
   height: var(--unit); padding: 3px; border-radius: 3px; text-align: center;
   font-size: clamp(.6rem, 1.59cqw, .84rem); box-shadow: inset 0 -2px #0003;
@@ -181,7 +184,6 @@ button, input, select, textarea { font-family: inherit; }
 .page .key .performance-flag.rt { left: 4px; color: #87eddf; background: #163c41; }
 .page .key .performance-flag.dz { right: 4px; color: #ffd28d; background: #493119; }
 @container (max-width: 38rem) {
-  .page .performance-key { height: max(var(--unit), 1.875rem); }
   .page .key .performance-actuation { top: 2px; left: 2px; }
   .page .key .performance-flag { min-width: 0; height: 8px; padding-inline: 1px; font-size: 5px; }
   .page .key .performance-flag.rt { left: 1px; }
@@ -189,6 +191,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .board-footer { max-width: 50rem; margin: 13px auto 0; font-size: .75rem; }
+.layout-board .board-footer { max-width: var(--board-width); }
 .page .layout-board > .panel-head { justify-content: flex-end; margin-bottom: 7px; }
 .page .layout-board > .panel-head > div:first-child, .calibration-board-action > .badge { display: none; }
 .page .layout-board:not(.calibration-active) .calibration-board-action .button { background: var(--control-bg); color: var(--text); }
@@ -283,27 +286,18 @@ button, input, select, textarea { font-family: inherit; }
 }
 .selection-toolbar { display: flex; align-items: center; justify-content: end; gap: 8px; flex-wrap: wrap; margin: 0 0 9px; }
 .selection-toolbar > span { flex: 1 1 14rem; color: var(--muted); font-size: .87rem; }
-.performance-tuning .actuation-tuning-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .performance-tuning .actuation-tuning-columns[inert] { opacity: .55; }
-.tuning-column { min-height: 238px; padding: var(--panel-padding); background: var(--panel); border: 0; border-radius: 8px; }
-.tuning-column-head > span { display: none; }
+.tuning-column { padding: var(--panel-padding); background: var(--panel); border: 0; border-radius: 8px; }
 .tuning-column-head h3 { font-size: 1.18rem; }
 .tuning-column-head p { margin: 5px 0; }
 .selected-key-card b { background: var(--active-surface); }
 .selected-key-card[hidden] { display: none; }
-.reloaded-switch { width: auto; height: 88px; max-width: 110px; object-fit: contain; margin-block: 12px; }
-.reloaded-actuation .actuation-distance-field { margin-top: 0; }
-[data-view="actuation"] .actuation-tuning-columns, [data-view="rapid"] .actuation-tuning-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-view="actuation"] .reloaded-rapid { display: none; }
-[data-view="rapid"] .reloaded-rapid { order: -1; }
-[data-view="rapid"] .actuation-tuning-columns > .tuning-column:last-child { display: none; }
 
 .page .keymap-page { grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr); align-items: start; }
-.remap-board { grid-column: 1 / -1; display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); align-items: center; gap: 16px; }
-.remap-board .layer-bar { grid-column: 1; padding: 0; background: transparent; border: 0; }
-.remap-board .layout-board { min-width: 0; grid-column: 2; }
-.remap-board .layer-tabs { grid-template-columns: 1fr; width: 100%; }
-.remap-board .layer-tabs button { justify-content: start; background: var(--control-bg); }
+.remap-board { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.remap-board .layer-bar { width: var(--board-width); margin-inline: auto; padding: 0; background: transparent; border: 0; }
+.remap-board .layer-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.remap-board .layer-tabs button { background: var(--control-bg); }
 .remap-board .layer-bar > span { display: none; }
 .remap-title { margin: 0; }
 .remap-title-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 0; }
@@ -388,8 +382,30 @@ button, input, select, textarea { font-family: inherit; }
 [data-view="profiles"] .settings-profile,
 [data-view="profiles"] .reloaded-inactive-profiles,
 [data-view="profiles"] .settings-files { grid-column: 1 / -1; }
-[data-view="settings"] .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-view="settings"] .settings-card { grid-column: auto; }
+[data-view="settings"] .settings-hero { gap: 12px; padding-block: 14px; }
+[data-view="settings"] .settings-hero-facts { padding-top: 0; border: 0; }
+[data-view="settings"] .settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+[data-view="settings"] .settings-card {
+  --panel-padding: clamp(14px, 1.6cqw, 20px);
+  grid-column: auto; padding: var(--panel-padding);
+}
+[data-view="settings"] :is(.settings-usb, .settings-appearance) { grid-row: span 2; }
+[data-view="settings"] .settings-card-icon { top: var(--panel-padding); }
+[data-view="settings"] .settings-card h2 {
+  display: flex; align-items: center; min-height: 31px; padding-left: 41px; font-size: 1.125rem;
+}
+[data-view="settings"] .settings-card .panel-head { margin-bottom: 14px; }
+[data-view="settings"] .settings-card p { margin: 10px 0 0; font-size: .85rem; }
+[data-view="settings"] :is(.settings-appearance, .settings-files, .settings-recovery) {
+  display: flex; flex-direction: column;
+}
+[data-view="settings"] .theme-grid { flex: 1; grid-auto-rows: 1fr; }
+[data-view="settings"] :is(.theme-choice b, .file-actions span) { font-size: .9rem; }
+[data-view="settings"] :is(.theme-choice small, .file-actions small, .setting-switch small) { font-size: .75rem; }
+[data-view="settings"] :is(.file-actions, .recovery-row) { margin-top: auto; }
+[data-view="settings"] .file-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-view="settings"] .file-actions .button { padding-inline: 10px; white-space: normal; }
+[data-view="settings"] .setting-switch { margin-top: 12px; padding: 10px; }
 [data-view="profiles"] .profile-slot-row {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px;
   margin-bottom: 18px;
@@ -484,20 +500,11 @@ button, input, select, textarea { font-family: inherit; }
 .reloaded-gamepad .reloaded-segments button[aria-pressed="true"] { background: var(--active-surface); font-weight: 650; }
 .reloaded-gamepad .reloaded-segments button:focus-visible,
 .reloaded-gamepad :is(.reloaded-gamepad-board, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
-.gamepad-studio.reloaded-gamepad .gp-device-bar {
-  padding: 10px 14px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
-}
-.reloaded-gamepad .gp-device-bar > #connect { display: none; }
-.reloaded-gamepad-keyboard { width: min(100%, 50rem); min-width: 0; margin: 0 auto 17px; }
+.reloaded-gamepad .gp-device-bar #connect { display: none; }
+.reloaded-gamepad-keyboard { width: var(--board-width); min-width: 0; margin: 0 auto 17px; }
 .reloaded-gamepad-keyboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; }
 .gamepad-studio .reloaded-gamepad-keyboard-heading h3 { margin: 0; font-size: .875rem; font-weight: 650; }
 .gamepad-studio .reloaded-gamepad-keyboard-heading .keyboard-legend { margin: 0; }
-.gamepad-studio .reloaded-gamepad-board {
-  container-type: inline-size; width: 100%; margin: 0;
-  padding: 8px 9px 12px; border: 1px solid #1c1e20; border-radius: 10px;
-  background: var(--keyboard-deck); box-shadow: inset 0 -4px #151617;
-}
-.gamepad-studio .reloaded-gamepad-board .keyboard { --unit: clamp(1.57rem, var(--fit-unit), 3.12rem); margin-block: 0; }
 .gamepad-studio .reloaded-gamepad-board .key { color: #f0f1f2; background: #2d3032; border-color: #464a4d; }
 .gamepad-studio .reloaded-gamepad-board .key.bound { background: color-mix(in srgb,var(--mint) 14%,#2d3032); border-color: color-mix(in srgb,var(--mint) 52%,#464a4d); }
 .gamepad-studio .reloaded-gamepad-board .key.selected { border-color: var(--mint); background: color-mix(in srgb,var(--mint) 21%,#2d3032); }
@@ -509,12 +516,8 @@ button, input, select, textarea { font-family: inherit; }
 .gamepad-studio .reloaded-gamepad-configuration > .card { grid-column: auto; min-width: 0; padding: var(--panel-padding); }
 .gamepad-studio .reloaded-enable-gamepad .profilebar { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; border: 0; background: transparent; }
 .gamepad-studio .reloaded-enable-gamepad .profilebar label { min-width: 0; gap: 5px; }
-.gamepad-studio .reloaded-enable-gamepad .usb-device-control { margin: 16px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
-.gamepad-studio .reloaded-enable-gamepad :is(select, input:not([type="checkbox"])) { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); }
-.gamepad-studio .reloaded-gamepad-diagnostics:not(:has(> :is(#readControllerDiagnostics,#controllerReportSettings):not([hidden]))) { display: none; }
-.reloaded-gamepad-diagnostics summary, .reloaded-gamepad-options summary { cursor: pointer; color: var(--text); }
-.reloaded-gamepad-diagnostics summary { padding-block: 7px; font-size: .8125rem; }
-.reloaded-gamepad-diagnostics > :is(button, p, div) { margin-top: 8px; }
+.gamepad-studio .reloaded-enable-gamepad .profilebar :is(select, input) { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); }
+.reloaded-gamepad-options summary { cursor: pointer; color: var(--text); }
 .reloaded-gamepad-options { grid-column: 1 / -1; }
 .reloaded-gamepad-options .solution-grid { margin: 14px 0 0; }
 .reloaded-gamepad-options .hardware-solution-info { margin: 12px 0 0; }
@@ -664,14 +667,16 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 @container workspace-page (max-width: 44rem) {
-  .performance-tuning .actuation-tuning-columns, .page .keymap-page, .remap-board,
+  .page .keymap-page,
   .reloaded-gamepad-setup, .reloaded-gamepad-configuration { grid-template-columns: minmax(0, 1fr); }
-  .tuning-column { min-height: 0; }
-  .remap-board .layout-board { grid-column: 1; }
-  .remap-board .layer-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-@container workspace-page (max-width: 32rem) {
+@container workspace-page (max-width: 51rem) {
+  [data-view="settings"] .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-view="settings"] :is(.settings-usb, .settings-appearance) { grid-row: auto; }
+}
+
+@container workspace-page (max-width: 34rem) {
   [data-view="settings"] .settings-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -701,7 +706,6 @@ button, input, select, textarea { font-family: inherit; }
   .profile-toolbar { flex-basis: 14rem; }
   .header-actions, .work-actions { gap: 6px; }
   .work-chrome { position: static; }
-  .layout-board .keyboard-wrap, .unified-lighting-preview .keyboard-wrap { padding-inline: 5px; }
   #cancelInitialization { position: static; }
   .reloaded-effect-header { grid-template-columns: minmax(0, 1fr); }
 }

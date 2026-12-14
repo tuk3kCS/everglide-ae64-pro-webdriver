@@ -103,9 +103,11 @@
   function draftDiffersFromKeyboard() { return Boolean(hardwareProfile && profileFingerprint(config) !== profileFingerprint(hardwareProfile)); }
   function updateUsbSwitch() {
     const supported = usbSwitchSupported(), toggle = $("usbDeviceEnabled"), restriction = options.usbSwitchRestriction?.();
-    $("usbDeviceHint").textContent = capabilities?.usbDevicePersistent
-      ? "The keyboard saves this choice across unplugging, restarts and power loss. Changing it briefly reconnects the whole keyboard over USB. Output mode “Gamepad off” mutes controller input."
-      : "Changing this briefly reconnects the whole keyboard over USB. Older custom firmware keeps this choice until power is disconnected. Output mode “Gamepad off” mutes controller input.";
+    const hint = $("usbDeviceHint");
+    hint.hidden = !supported || Boolean(restriction || usbSwitchPending || usbSwitchError || !usbState);
+    hint.textContent = capabilities?.usbDevicePersistent
+      ? "A change reconnects USB briefly. The keyboard saves this choice across power loss."
+      : "A change reconnects USB briefly and lasts until power is removed.";
     toggle.checked = Boolean(usbState && (usbSwitchPending ? usbState.targetEnabled : usbState.enabled));
     toggle.disabled = busy || usbSwitchPending || Boolean(restriction) || !supported || !usbState || usbState.phase !== 0;
     const diagnostics = $("readControllerDiagnostics"), diagnosticStatus = $("controllerDiagnosticsStatus");
@@ -113,18 +115,20 @@
     if (tuning) {
       tuning.hidden = !supported || !capabilities?.reportTuning;
       tuning.classList.toggle("hidden", tuning.hidden);
-      $("setControllerReportRate").disabled = busy || usbSwitchPending;
+      $("setControllerReportRate").disabled = tuning.hidden || busy || usbSwitchPending || !$("controllerReportRate").value;
     }
     if (diagnostics) {
       diagnostics.hidden = !supported || !capabilities?.diagnostics;
       diagnostics.disabled = busy || usbSwitchPending;
       if (diagnostics.hidden && diagnosticStatus) diagnosticStatus.hidden = true;
     }
-    $("usbDeviceStatus").textContent = restriction || (usbSwitchPending ? "USB reconnecting… Xbox device change is not confirmed yet."
+    const status = $("usbDeviceStatus");
+    const message = restriction || (usbSwitchPending ? "Reconnecting USB…"
       : usbSwitchError ? `Xbox device state unavailable: ${usbSwitchError}`
-      : !supported ? transport?.connected ? "Requires custom firmware with Xbox USB device switching support." : "Connect compatible custom firmware to change Xbox device visibility."
-      : !usbState ? "Reading Xbox USB device state…"
-      : usbState.enabled ? "Enabled · Xbox controller device is exposed over USB." : "Disabled · Xbox controller device is absent from the active USB connection.");
+      : !supported ? transport?.connected ? "Requires compatible custom firmware." : ""
+      : !usbState ? "Reading device state…" : "");
+    if (status.textContent !== message) status.textContent = message;
+    status.hidden = !message;
   }
   function updateCompatibility() {
     updateUsbSwitch();
@@ -132,13 +136,13 @@
     $("deviceStatus").hidden = !profileLoaded || !transport?.connected;
     if (!options.sharedApply) $("apply").disabled = !compatible() || busy;
     const banner = $("compatibility"); banner.classList.remove("warning");
-    let title = "Keyboard disconnected", text = "Connect to read the onboard profile and switch travel limits.";
-    if (transport?.connected && !capabilities?.verified) { title = "Custom gamepad firmware required"; text = "You can plan assignments here and use compatible firmware for controller output."; banner.classList.add("warning"); }
-    else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "Four-point curves require custom firmware v0.10"; text = "Flash v0.10 or later to read and apply onboard gamepad profiles."; banner.classList.add("warning"); }
+    let title = "Keyboard disconnected", text = "";
+    if (transport?.connected && !capabilities?.verified) { title = "Custom gamepad firmware required"; banner.classList.add("warning"); }
+    else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "Four-point curves require custom firmware v0.10 or later"; banner.classList.add("warning"); }
     else if (capabilities?.verified && !compatible()) { title = "This controller type is unavailable on the connected firmware"; text = config.transport === "xinput" ? "Native Xbox / XInput support is required for this profile. A USB HID gamepad is a separate fallback." : "The connected firmware does not advertise a USB HID gamepad output."; banner.classList.add("warning"); }
     else if (compatible()) {
-      title = "Compatible custom gamepad firmware detected";
-      text = capabilities.persistent ? "Apply saves your mappings to the onboard profile. Use My Profiles for JSON backups." : "Apply activates mappings for the current powered session.";
+      title = "Keyboard connected";
+      text = capabilities.persistent ? "" : "Mappings save for this powered session.";
       if (draftDiffersFromKeyboard()) {
         title = "Local draft differs from keyboard";
         text = options.sharedApply ? "Use Apply changes to save this draft or Revert to restore the onboard assignments." : "Apply to keyboard to save this draft.";
@@ -148,6 +152,7 @@
     const heading = banner.querySelector("strong"), detail = banner.querySelector("p");
     if (heading.textContent !== title) heading.textContent = title;
     if (detail.textContent !== text) detail.textContent = text;
+    detail.hidden = !text;
   }
   function renderKeyboard() {
     const focused = document.activeElement?.closest?.("#keyboard [data-key]")?.dataset.key;
@@ -481,7 +486,26 @@
     try {
       const d = await window.AE64GamepadProtocol.readDiagnostics(connection);
       if (disposed || transport !== connection) return;
-      status.textContent = `Profile ${d.profile + 1} · ${d.outcomeLabel} · Xbox device ${d.enabled ? "on" : "off"} · Next boot ${d.savedEnabled ? "on" : "off"} · ${d.submissions} submissions · ${d.completions} completion callbacks · ${d.busy} busy checks · ${d.rejections} rejected submissions · ${d.unexpectedCompletions} unexpected callbacks · ${d.invalidFrames} invalid frames in ${d.evaluations} evaluations · ${d.watchdogs} watchdog resets${d.needsRelease ? " · Waiting for release" : ""}`;
+      const facts = document.createElement("dl");
+      const addFacts = (rows) => {
+        for (const [label, value] of rows) {
+          const term = document.createElement("dt"), detail = document.createElement("dd");
+          term.textContent = label;
+          detail.textContent = value;
+          facts.append(term, detail);
+        }
+      };
+      status.textContent = `Profile ${d.profile + 1} · ${d.outcomeLabel}${d.needsRelease ? " · Waiting for release" : ""}`;
+      addFacts([
+        ["Xbox device", `${d.enabled ? "On" : "Off"} now · ${d.savedEnabled ? "On" : "Off"} next boot`],
+        ["Submitted / completed", `${d.submissions} / ${d.completions}`],
+        ["Busy checks", d.busy],
+        ["Rejected submissions", d.rejections],
+        ["Unexpected callbacks", d.unexpectedCompletions],
+        ["Invalid frames / evaluations", `${d.invalidFrames} / ${d.evaluations}`],
+        ["Watchdog resets", d.watchdogs],
+      ]);
+      status.append(facts);
       if (capabilities.reportTuning) {
         const tuning = await window.AE64GamepadProtocol.reportTuning(connection);
         await new Promise((resolve) => setTimeout(resolve, 500));
@@ -491,12 +515,21 @@
         const elapsed = (later.tick - tuning.tick) >>> 0;
         const rate = elapsed ? Math.round(((later.completions - tuning.completions) >>> 0) * 1000 / elapsed) : null;
         $("controllerReportRate").value = String(later.rate);
-        status.textContent += ` · ${later.rate} Hz target${rate === null ? "" : ` · ${rate} callbacks/s sampled`} · Queue ${later.depth}/8, peak ${later.highWater} · ${later.overflows} overflows · ${later.discarded} discarded · ${later.expirations} expiry resets`;
+        updateUsbSwitch();
+        addFacts([
+          ["Report target", `${later.rate} Hz`],
+          ["Sampled completion callbacks", rate === null ? "Unavailable" : `${rate}/s`],
+          ["Queue depth / peak", `${later.depth}/8 · ${later.highWater}`],
+          ["Queue overflows", later.overflows],
+          ["Discarded reports", later.discarded],
+          ["Expiry resets", later.expirations],
+        ]);
       }
     } catch (error) {
       if (!disposed && transport === connection) status.textContent = error.message;
     }
   });
+  $("controllerReportRate")?.addEventListener("change", updateUsbSwitch);
   $("setControllerReportRate")?.addEventListener("click", async () => {
     const rate = Number($("controllerReportRate").value);
     if (!rate || !capabilities?.reportTuning || busy || usbSwitchPending || !transport?.connected) return;

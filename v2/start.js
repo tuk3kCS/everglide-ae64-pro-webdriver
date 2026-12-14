@@ -82,7 +82,7 @@ openRecoveryRoute();
 if (document.querySelector("#workspace").classList.contains("hidden")) {
   state.page = toolRoute === "profiles" ? "settings" : "performance";
   state.selectedKeys.clear();
-  if (["profiles", "quick-settings", "actuation-point", "rapid-trigger", "magnetic-switches"].includes(toolRoute)) openWorkspace();
+  if (["profiles", "quick-settings", "actuation-tuning", "actuation-point", "rapid-trigger", "magnetic-switches"].includes(toolRoute)) openWorkspace();
 }
 
 document.querySelectorAll("#heroKeyboard .keyboard-row").forEach((row) => {

@@ -9,7 +9,10 @@ function disposeGamepadPage() {
     : null;
   activeGamepadStudio?.dispose(); activeGamepadStudio = null;
 }
-function toolOperationBusy() { return Boolean(state.firmwareBusy || state.gamepadBusy || state.usbSwitchBusy || state.fnLightingBusy || state.writeInFlight || state.connecting || state.profileSyncInFlight); }
+function toolOperationBusy({ allowProfileRestore = false } = {}) {
+  return Boolean(state.firmwareBusy || state.gamepadBusy || state.usbSwitchBusy || state.fnLightingBusy ||
+    state.writeInFlight || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight && !allowProfileRestore);
+}
 function updateToolShell() {
   const busy = toolOperationBusy();
   document.querySelectorAll("#sideNav button,#quickProfileSelect,#quickProfileRename,#backHomeButton,#sidebarThemeSelect,.language-select,#connectButton,#heroConnect").forEach((node) => { node.disabled = busy; });

@@ -53,11 +53,21 @@
 .firmware-review-header h2 { margin: .55rem 0 .35rem; font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .firmware-help-button { align-self: flex-start; min-width: 2.4rem; padding-inline: .65rem; }
 .firmware-page .firmware-help-dialog { width: min(57rem, calc(100vw - 2rem)); }
+.firmware-help-dialog .firmware-review-content { padding-top: 0; }
+.firmware-help-dialog .firmware-review-header {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center;
+  justify-content: space-between; gap: .75rem; padding-block: .6rem;
+  background: var(--panel); border-bottom: 1px solid var(--line-soft);
+}
+.firmware-help-dialog .firmware-review-header h2 { margin: 0; }
 .firmware-comparison-scroll { overflow-x: auto; }
-.firmware-comparison-table { width: 100%; min-width: 37rem; border-collapse: collapse; font-size: .85rem; line-height: 1.4; }
+.firmware-comparison-table:not(:has(thead th:nth-child(4))) { min-width: 32rem; }
+.firmware-comparison-table:not(:has(thead th:nth-child(4))) th:first-child { width: 21%; }
+.firmware-comparison-table { width: 100%; border-collapse: collapse; font-size: .85rem; line-height: 1.4; }
+.firmware-comparison-table:has(thead th:nth-child(4)) { min-width: 37rem; }
 .firmware-comparison-table caption { text-align: left; font-weight: 700; padding-bottom: .5rem; }
 .firmware-comparison-table th, .firmware-comparison-table td { text-align: left; vertical-align: top; padding: .55rem .65rem; border-bottom: 1px solid var(--line-soft); }
-.firmware-comparison-table thead th { background: var(--panel-2); white-space: nowrap; }
+.firmware-comparison-table thead th { background: var(--panel-2); }
 .firmware-comparison-table tbody td { color: var(--muted); font-variant-numeric: tabular-nums; }
 .firmware-page .firmware-comparison-note { margin: 0; }
 .qol-thresholds { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .75rem; }

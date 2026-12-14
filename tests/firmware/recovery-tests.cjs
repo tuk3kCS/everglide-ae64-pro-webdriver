@@ -3,9 +3,10 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../..");
 class Device {
-  constructor({ mode = 255, bootCollection = true, board = 0x0030000a, safeMode = false } = {}) {
+  constructor({ mode = 255, bootCollection = true, board = 0x0030000a, safeMode = false, marker = [] } = {}) {
     this.vendorId = 0x1ca6;this.productId = 0x300a;this.board = board;this.mode = mode;this.safeMode = safeMode;this.opened = false;this.sent = [];
     this.collections = [{ usagePage: bootCollection ? 0xff80 : 0xffb0, usage: 1 }];this.listeners = new Set();
+    this.marker = marker;
   }
   async open() { this.opened = true; }
   async close() { this.opened = false; }
@@ -16,7 +17,7 @@ class Device {
     if (this.dropReply) return;
     if (this.mode === 255) assert.deepEqual(Array.from(bytes.slice(0, 2)), [1, 2], "Recovery only reads identity, never app settings or handshake.");
     const response = new Uint8Array(64);response.set(bytes.slice(0, 2));
-    if (bytes[0] === 1 && bytes[1] === 2) { new DataView(response.buffer).setUint32(4, this.board, false);response.set([0, 1, 0, 0], 8);response[16] = this.mode;response[17] = 47; }
+    if (bytes[0] === 1 && bytes[1] === 2) { new DataView(response.buffer).setUint32(4, this.board, false);response.set([0, 1, 0, 0], 8);response[16] = this.mode;response[17] = 47;response.set(this.marker, 48); }
     if (this.safeMode && bytes[0] === 1 && bytes[1] === 2)
       response.set([0x41, 0x45, 0x36, 0x34, 1, 0, 17, 0, 18], 48);
     if (bytes[0] === 0x10 && (bytes[1] === 0x3b || bytes[1] === 0x3c)) {
@@ -46,8 +47,9 @@ function fixture() {
   const c = { state, console, URL, TextDecoder, Uint8Array, ArrayBuffer, DataView, queueMicrotask, clearTimeout,
     setTimeout: (fn, ms) => { const timer = setTimeout(fn, ms);timer.unref?.();pendingTimers.add(timer);return timer; },
     document: { baseURI: "https://example.test/driver/", querySelector: node, querySelectorAll: () => [], addEventListener: no,
-      createElement: () => ({ listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute: no, remove: no }),
-      body: { append: (element) => { showcase = element; } } },
+      createElement: () => ({ listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute: no,
+        remove() { nodes.delete("#" + this.id); this.open = false; } }),
+      body: { append: (element) => { nodes.set("#" + element.id, element); if (element.id === "firmwareShowcaseDialog") showcase = element; } } },
     localStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     openDialog: (dialog) => { dialog.open = true; },
     navigator: { hid: { getDevices: async () => authorized, requestDevice: async (options) => { requests.push(options);return selected ? [selected] : []; }, addEventListener: (type, fn) => hidListeners.set(type, fn) } },
@@ -55,7 +57,8 @@ function fixture() {
     render: () => { renders++; }, renderStatus: no, log: (...args) => logs.push(args), dirtyCount: () => 0, esc: String,
     connected: () => Boolean(state.transport?.connected && !state.bootloaderConnected),
     powerOnSafeModeAvailable: (info) => info?.customFirmware === "0.17.0.18",
-    requestApplyChanges: no, revertChanges: no, setAutoApply: no, switchProfile: no, openProfileRename: no, closeDialog: no, applyChanges: no,
+    requestApplyChanges: no, revertChanges: no, setAutoApply: no, switchProfile: no, openProfileRename: no,
+    closeDialog: (dialog) => { dialog.open = false; dialog.listeners.close?.(); }, applyChanges: no,
     setLanguage: no, setTheme: no, importProfile: no, stopCalibration: no, renameProfile: no, keyboardHtml: () => "",
     loadLanguages: () => new Promise(no), loadSwitchCatalog: () => Promise.resolve(),
     scrollTo: no, addEventListener: no,
@@ -143,7 +146,58 @@ async function main() {
     f.showcase().listeners.close();
     assert.equal(f.run("localStorage.getItem(FIRMWARE_SHOWCASE_OPT_OUT_KEY)"), "true");
     assert.equal(f.run("AE64_PAGES_RELEASE.id='release-c'; firmwareShowcaseSeen=false; maybeShowFirmwareShowcase()"), false, "Opt-out is respected by later releases.");
-    console.log("PASS: recovery connects through normal chooser, unplug/replug/startup recovery, fresh image requirement, identity-only preflight and error-only reconnect prompt. No hardware accessed.");
+    // Read real DeviceInfo markers and exercise the real calibration recommendation on the simulated device.
+    f.run(fs.readFileSync(path.join(root, "js/app/live.js"), "utf8"));
+    let calibrationByte = 0;
+    Object.assign(f.c, {
+      keys: [{ id: 0, n: "Esc" }], readKeymapLayer: async () => 1,
+      readAllPerformanceRecords: async () => f.state.hardware.performance.set(0, { calibrate: calibrationByte }),
+      readAllAdvancedRecords: async () => {}, readLightingProfiles: async () => {},
+      stopPolling() {}, stopTravelPolling() {}, stopLightingPolling() {}, resetCalibrationSession() {},
+    });
+    f.state.calibrationPromptedProfiles = new WeakMap();
+    const marker = (...version) => [65, 69, 54, 52, 1, ...version];
+    const older = new Device({ mode: 0, bootCollection: false, marker: marker(0, 15, 1, 0) });
+    const update = () => f.node("#firmwareUpdateRecommendationDialog");
+    const calibration = () => f.node("#calibrationRecommendationDialog");
+    const connect = async (device, options = "{ choose: true }") => {
+      f.choose(device);
+      assert.equal(await f.run(`connectKeyboard(null, ${options})`), true, JSON.stringify(f.logs.slice(-3)));
+    };
+    f.run("localStorage.setItem(FIRMWARE_SHOWCASE_OPT_OUT_KEY, 'false')");
+    await connect(older);
+    assert.ok(f.showcase().open);
+    assert.ok(!update().open && !calibration().open);
+    f.c.closeDialog(f.showcase());
+    assert.ok(update().open && !calibration().open);
+    assert.match(update().innerHTML, /v0\.15\.1/);
+    assert.equal(f.run("maybeShowCalibrationRecommendation()"), false);
+    const link = f.node('#sideNav button[data-page="firmware"]');
+    link.click = () => { f.state.page = "firmware"; };
+    update().returnValue = "firmware";
+    f.c.closeDialog(update());
+    assert.equal(f.state.page, "firmware");
+    assert.ok(calibration().open);
+    assert.match(f.node("#calibrationRecommendationDetail").textContent, /1 of 1/);
+    f.c.closeDialog(calibration());
+    assert.equal(f.run("maybeShowCalibrationRecommendation()"), false);
+    for (const device of [app, new Device({ mode: 0, bootCollection: false, marker: marker(0, 16, 0, 0) }), qualification]) {
+      await connect(device);
+      assert.ok(!update().open && calibration().open, "Stock and recent custom builds skip the update and still check calibration.");
+      f.c.closeDialog(calibration());
+    }
+    calibrationByte = 1;
+    const base = new Device({ mode: 0, bootCollection: false, marker: [65, 69, 80, 66, 1, 0, 1, 0, 0] });
+    f.c.baseDevice = base;
+    assert.equal(await f.run("connectKeyboard(baseDevice, { silent: true })"), true);
+    assert.match(update().innerHTML, /base-performance/);
+    f.c.closeDialog(update());
+    assert.ok(!calibration().open, "A saved calibration skips the last prompt.");
+    await connect(older);
+    assert.ok(update().open);
+    f.event("disconnect", older);
+    assert.ok(!update().open && !calibration().open, "Disconnecting dismisses device-specific recommendations.");
+    console.log("PASS: recovery connection, identity-only preflight, reconnect prompts, and ordered showcase, update and calibration recommendations. No hardware accessed.");
   } finally { if (f.state.transport) await f.state.transport.close();f.dispose(); }
 }
 main().catch((e) => { console.error(e);process.exitCode = 1; });

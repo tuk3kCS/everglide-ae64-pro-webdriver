@@ -834,7 +834,7 @@ function loadSavedProfile() {
 const state = {
   page: "overview",
   firmwareBusy: false, gamepadBusy: false, fnLightingBusy: false, bootloaderConnected: false, connecting: false,
-  profileSyncInFlight: false, profileNeedsReload: false,
+  profileSyncInFlight: false, profileRestoreInFlight: false, profileNeedsReload: false,
   performanceTab: "trigger",
   performanceWorkspace: "tuning", showNormalReleaseExperimental: false,
   deadZoneMemory: new Map(), switchAssignmentKeys: new Set(),
@@ -850,7 +850,7 @@ const state = {
   mappingGroup: "keyboard",
   mappingSearch: "",
   rtIndependentKeys: new Set(), advancedDraft: defaultSocdDraft(), stagedAdvancedDraft: null, socdPickerSlot: 0,
-  calibrationPromptedProfiles: new Set(), profile: loadSavedProfile(),
+  calibrationPromptedProfiles: new WeakMap(), profile: loadSavedProfile(),
   original: null,
   transport: null,
   knownDevice: null,

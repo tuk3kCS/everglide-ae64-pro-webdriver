@@ -80,6 +80,8 @@ jobs:
           cp assets/controller_icons/*.png _site/assets/controller_icons/
           cp assets/showcase/{gamepad.gif,fn_rgb1.png,fn_rgb2.gif,profile_rgb.gif} _site/assets/showcase/
           cp assets/images/axis.png _site/assets/images/
+          mkdir -p _site/assets/profiles
+          cp assets/profiles/typing.json _site/assets/profiles/
           cp -R assets/images/he_switch_images _site/assets/images/
           cp assets/hall-effect-switches/catalog.json _site/assets/hall-effect-switches/
           if [ -d assets/hall-effect-switches/images ]; then cp -R assets/hall-effect-switches/images _site/assets/hall-effect-switches/; fi

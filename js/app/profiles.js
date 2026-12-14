@@ -241,8 +241,8 @@ function maintainProfileWriteLease(lease) {
   }, Math.max(0, lease.renewAt - performance.now()));
 }
 
-async function applyChanges({ automatic = false } = {}) {
-  if (toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy) return false;
+async function applyChanges({ automatic = false, restoringProfile = false } = {}) {
+  if (toolOperationBusy({ allowProfileRestore: restoringProfile }) || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy) return false;
   clearTimeout(state.timers.autoApply);
   state.timers.autoApply = null;
   stageFnReleaseMappings();

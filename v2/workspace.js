@@ -3,7 +3,7 @@
 // Reloaded composes the same device editors inside its own navigation shell.
 (() => {
   const titles = {
-    quick: "Quick Settings", actuation: "Actuation Point", rapid: "Rapid Trigger",
+    quick: "Quick Settings",
     switches: "Magnetic Switches", keymap: "Remap", lighting: "RGB Settings",
     advanced: "Advanced Keys", gamepad: "Gamepad", settings: "Device Settings", profiles: "My Profiles",
     overview: "Device Overview", firmware: "Firmware", recovery: "Firmware recovery", diagnostics: "Diagnostics",
@@ -32,7 +32,7 @@
     button.setAttribute("aria-label", label);
   }
   const performanceRoutes = {
-    quick: "quick-settings", actuation: "actuation-point", rapid: "rapid-trigger", switches: "magnetic-switches",
+    quick: "quick-settings", switches: "magnetic-switches",
   };
   const initialRoute = window.location.hash.slice(1);
   let performanceView = Object.keys(performanceRoutes).find((view) => performanceRoutes[view] === initialRoute) || "quick";
@@ -126,22 +126,6 @@
     const columns = tuning.querySelector(".actuation-tuning-columns");
     if (!columns) return;
     tuning.querySelector(".selected-key-card").hidden = !state.selectedKeys.size;
-    const actuation = columns.firstElementChild;
-    actuation.classList.add("reloaded-actuation");
-    actuation.querySelector("h3").textContent = "Actuation Point";
-    actuation.querySelector(".tuning-column-head p").textContent = "Set the point that activates a keypress.";
-    const rapid = document.createElement("section");
-    rapid.className = "tuning-column reloaded-rapid";
-    rapid.innerHTML = '<div class="tuning-column-head"><div><h3>Rapid Trigger</h3></div></div>';
-    rapid.append(actuation.querySelector("#performanceMode").closest("label"));
-    const sensitivities = actuation.querySelector(".rt-settings");
-    if (sensitivities) rapid.append(sensitivities);
-    const axis = document.createElement("img");
-    axis.src = "assets/images/axis.png";
-    axis.alt = "";
-    axis.className = "reloaded-switch";
-    actuation.querySelector(".actuation-distance-field").before(axis);
-    actuation.after(rapid);
     columns.inert = state.selectedKeys.size === 0;
     const copy = tuning.querySelector("[data-copy-performance]");
     if (copy) copy.disabled = columns.inert;
