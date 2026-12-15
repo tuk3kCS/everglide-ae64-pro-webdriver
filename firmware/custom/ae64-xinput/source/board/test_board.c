@@ -572,6 +572,291 @@ extern unsigned power_on_reference_count;
 extern struct power_on_sensor_capture power_on_test_samples;
 extern uint8_t power_on_test_slot;
 
+#ifdef AE64_QOL_CONTROLS
+#include "qol_settings.h"
+uint8_t *board_test_ram(uintptr_t address) { return test_stock_ram(address); }
+void stock_recovery_uid(uint8_t *out) { for(unsigned i=0;i<12;i++)out[i]=(uint8_t)(1+i); }
+static uint8_t last_native_mouse[5];
+void stock_native_usb_push(uintptr_t control,const uint8_t *report) {
+    CHECK(control==0x8d204u);
+    memcpy(last_native_mouse,report,5);
+}
+void board_qol_native_mouse(uintptr_t control,const uint8_t *report);
+#ifdef AE64_RECOVERY_V2
+#include "recovery.h"
+static unsigned restart_calls;
+void stock_recovery_restart(void) { restart_calls++; }
+static unsigned controls_request(unsigned bytes, uint32_t revision, unsigned pressed,
+                                 unsigned released, unsigned speed, unsigned preference, unsigned op) {
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    memset(q,0,64);
+    memcpy(q,(uint8_t[]){0x10,0x3f,1,11,'A','G','P','1'},8);
+    q[9]=(uint8_t)bytes;
+    memcpy(q+10,&revision,sizeof(revision));
+    p16(STOCK_VENDOR_REQUEST+14,pressed);
+    p16(STOCK_VENDOR_REQUEST+16,released);
+    p16(STOCK_VENDOR_REQUEST+18,speed);
+    q[20]=(uint8_t)preference;
+    q[21]=(uint8_t)op;
+    board_dispatch_hook();
+    CHECK(!memcmp(q,last_reply,8));
+    return last_reply[8];
+}
+static void controls_read(void) {
+    CHECK(!controls_request(0,0,0,0,0,0,0));
+    CHECK(last_reply[9]==24 && last_reply[10]==2);
+}
+static void controls_capture(bool pressed) {
+    for(unsigned i=0;i<2;i++) {
+        power_on_test_samples.keys[i].minimum=pressed?25000:52000;
+        power_on_test_samples.keys[i].maximum=pressed?25500:52200;
+    }
+    unsigned writes_before=flash_program_attempts;
+    board_power_on_detect();
+    CHECK(board_usb_initialize(0,0xf300c000,stock_usb_event)==0);
+    controls_read();
+    CHECK(flash_program_attempts==writes_before);
+}
+static void test_restart(unsigned preference, unsigned speed) {
+    const unsigned before=restart_calls, writes_before=flash_program_attempts;
+    const uint32_t rev=qol_latest().revision;
+    CHECK(controls_request(12,rev-1,27000,50000,speed,preference,4)==GP_VENDOR_CONFLICT);
+    CHECK(controls_request(12,rev,27000,50000,speed+1,preference,4)==GP_VENDOR_CONFIG);
+    event_callback(0,5);
+    CHECK(controls_request(12,rev,27000,50000,speed,preference,4)==GP_VENDOR_CONFLICT);
+    event_callback(0,6);
+    const unsigned guards[]={STOCK_VENDOR_RING_WRITE,0x8d2d4,0x8d26c,0x8d270,0x8d274,0x8d278};
+    for(unsigned i=0;i<sizeof(guards)/sizeof(*guards);i++) {
+        uint8_t *ptr=ram+guards[i];
+        uint8_t old=*ptr;
+        *ptr=1;
+        CHECK(controls_request(12,rev,27000,50000,speed,preference,4)==GP_VENDOR_CONFLICT);
+        *ptr=old;
+    }
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    for(unsigned op=1;;--op) {
+        memset(q,0,64);
+        memcpy(q,(uint8_t[]){0x10,0x3d,1,13,'A','G','P','1',op,5,0,1,2,3,4},15);
+        board_dispatch_hook();
+        CHECK(!last_reply[8]);
+        if(!op)break;
+        CHECK(controls_request(12,rev,27000,50000,speed,preference,4)==GP_VENDOR_CONFLICT);
+    }
+    memset(q,0,64);
+    memcpy(q,(uint8_t[]){0x10,0x20,1,14,'A','G','P','1'},8);
+    board_dispatch_hook();CHECK(!last_reply[8]);
+    uint8_t begin[28]={0x10,0x21,1,15,'A','G','P','1',0,18};
+    memcpy(begin+10,last_reply+18,4);
+    begin[18]=208;
+    memset(begin+20,42,8);
+    memcpy(q,begin,sizeof(begin));
+    board_dispatch_hook();CHECK(!last_reply[8]);
+    CHECK(controls_request(12,rev,27000,50000,speed,preference,4)==GP_VENDOR_CONFLICT);
+    memset(q,0,64);
+    memcpy(q,(uint8_t[]){0x10,0x24,1,16,'A','G','P','1',0,8},10);
+    memset(q+10,42,8);
+    board_dispatch_hook();CHECK(!last_reply[8]);
+    CHECK(restart_calls==before);
+    ram[STOCK_ACTIVE_PROFILE]=1;board_fn_load_hook();
+    CHECK(!controls_request(12,rev,27000,50000,speed,preference,4));
+    CHECK(restart_calls==before+1 && flash_program_attempts==writes_before);
+    ram[STOCK_ACTIVE_PROFILE]=0;board_fn_load_hook();
+}
+static void test_recovery_commands(void) {
+    p16(perf(0)+6,25519);p16(perf(58)+6,26449);
+    controls_read();
+    CHECK(last_reply[31]==3 && last_reply[32]==0);
+#ifndef AE64_DUAL_USB
+    /* Simulate v0.17.5.1 -> factory -> preparation with stale C1 limits on
+     * each possible profile. Reading them must never program a sector. */
+    const unsigned untouched=flash_program_attempts;
+    for(unsigned slot=0;slot<STOCK_PROFILE_COUNT;slot++) {
+        uint8_t *p=profile_flash[slot]+QOL_OFFSET;
+        const uint8_t legacy[12]={7,0,0,0,0x60,0x6d,0x80,0xbb,0xee,2,0xc1,(uint8_t)slot};
+        memcpy(p,legacy,12);
+        const uint32_t crc=gp_crc32(p,12);
+        memcpy(p+12,&crc,4);
+        controls_capture(false);
+        CHECK(!memcmp(last_reply+12,(uint8_t[]){255,255,255,255,238,2,7,0,0,0},10));
+        CHECK(last_reply[28]==0 && last_reply[29]==BOOT_INDETERMINATE && !last_reply[30]);
+        CHECK(flash_program_attempts==untouched);
+        memset(p,255,16);
+    }
+    controls_read();
+#endif
+    /* A blank board must receive a real, readable sentinel record. */
+#ifdef AE64_DUAL_USB
+    CHECK(controls_request(12,0,65535,65535,500,0,5)==GP_VENDOR_CONFIG);
+#else
+    CHECK(!controls_request(12,0,65535,65535,500,0,5));
+    struct qol_settings fresh;
+    CHECK(qol_read(0,&fresh)&&fresh.revision==1&&fresh.pressed_max==65535&&fresh.released_min==65535);
+    memset(profile_flash[0]+QOL_OFFSET,255,QOL_BYTES);
+    memset(profile_flash[0]+RECOVERY_OFFSET,255,sizeof(struct recovery_record));
+    controls_capture(false);
+#endif
+    const unsigned initial=fn_saves;
+    CHECK(controls_request(10,0,27000,50000,500,2,0)!=0);
+    CHECK(controls_request(12,0,27000,50000,500,2,1)!=0);
+    CHECK(controls_request(12,0,27000,50000,500,2,2)!=0);
+    CHECK(controls_request(12,0,27000,50000,500,2,254)!=0);
+    CHECK(controls_request(12,0,27000,50000,500,3,0)!=0);
+    CHECK(controls_request(12,0,49999,50000,500,2,0)!=0);
+    CHECK(controls_request(12,0,50000,50000,500,2,0)!=0);
+    CHECK(controls_request(12,0,0,50000,500,2,0)!=0);
+    CHECK(controls_request(12,0,27000,65535,500,2,0)!=0);
+    CHECK(controls_request(12,0,27000,50000,49,2,0)!=0);
+    CHECK(controls_request(12,0,27000,50000,3001,2,0)!=0);
+    CHECK(fn_saves==initial);
+    CHECK(controls_request(12,0,27000,50000,750,2,0)==0);
+    controls_read();
+    CHECK(last_reply[26]==2 && last_reply[27]==1 && last_reply[28]==1 && last_reply[30]==0);
+    CHECK(qol_latest().mouse_speed==750 && qol_latest().revision==1);
+    CHECK(controls_request(12,1,27000,50000,750,2,0)==0);
+    CHECK(controls_request(12,0,27000,50000,750,1,0)==GP_VENDOR_CONFLICT);
+    CHECK(controls_request(12,1,27000,50000,750,2,4)==GP_VENDOR_CONFLICT);
+    CHECK(!restart_calls && fn_saves==initial+1);
+    uint8_t anchor[sizeof(struct recovery_record)];
+    memcpy(anchor,profile_flash[0]+RECOVERY_OFFSET,sizeof(anchor));
+    board_fn_save_hook();
+    CHECK(!memcmp(anchor,profile_flash[0]+RECOVERY_OFFSET,sizeof(anchor)));
+    CHECK(qol_latest().revision==1);
+    ram[STOCK_ACTIVE_PROFILE]=2;board_fn_load_hook();controls_read();
+    CHECK(last_reply[26]==2 && last_reply[28]==1 && last_reply[32]==2);
+    CHECK(controls_request(12,1,27000,50000,750,1,0)!=0);
+    ram[STOCK_ACTIVE_PROFILE]=0;board_fn_load_hook();
+    controls_capture(false);
+    CHECK(last_reply[27]==1 && last_reply[33]==2);
+#ifdef AE64_DUAL_USB
+    CHECK(!board_power_on_managed_usb() && last_reply[30]==0);
+    CHECK(controls_request(12,1,27000,50000,750,2,1)!=0);
+    /* Import the wire-format proof produced by the v0.16.2 fixture. */
+    struct recovery_record known;
+    memcpy(&known,anchor,sizeof(known));
+    known.progress=RECOVERY_PROVEN;
+    known.rest[0]=known.rest[1]=52000;
+    known.held[0]=known.held[1]=25500;
+    known.bottom[0]=25519;
+    known.bottom[1]=26449;
+    known.crc=gp_crc32((const uint8_t *)&known,sizeof(known)-4);
+    memcpy(profile_flash[0]+RECOVERY_OFFSET,&known,sizeof(known));
+    controls_capture(false);
+    CHECK(last_reply[28]==3 && last_reply[27]==2 && board_power_on_managed_usb());
+    CHECK(!controls_request(12,1,27000,50000,750,1,0));
+    CHECK(last_reply[26]==1 && last_reply[27]==2 && last_reply[33]==2);
+    const uint8_t events[]={7,5,6,1,7};
+    for(unsigned i=0;i<sizeof(events);i++){
+        event_callback(0,events[i]);
+        controls_read();
+        CHECK(last_reply[27]==2 && last_reply[28]==3 && board_power_on_managed_usb());
+    }
+    controls_capture(false);
+    CHECK(last_reply[27]==1 && last_reply[28]==3 && !board_power_on_safe_usb());
+    CHECK(board_configuration(1)[4]==4);
+    test_restart(1,750);
+    controls_capture(true);
+    CHECK(last_reply[27]==1 && last_reply[29]==2 && board_power_on_safe_usb());
+    CHECK(board_configuration(1)[4]==3);
+    p16(perf(0)+6,25518);
+    controls_read();
+    CHECK(last_reply[28]==1 && last_reply[30]==0 && !board_power_on_managed_usb());
+    p16(perf(0)+6,25519);
+    controls_capture(false);
+#else
+    CHECK(last_reply[30]==1);
+    CHECK(!controls_request(12,1,27000,50000,750,2,1));
+    controls_read();
+    CHECK(last_reply[28]==2 && last_reply[30]==0);
+    CHECK(controls_request(12,qol_latest().revision,27000,50000,750,2,2)!=0);
+    controls_capture(true);
+    CHECK(last_reply[27]==1 && last_reply[29]==2 && last_reply[30]==2);
+    CHECK(!controls_request(12,qol_latest().revision,27000,50000,750,2,2));
+    controls_read();
+    CHECK(last_reply[28]==3 && last_reply[30]==0);
+    CHECK(!controls_request(12,qol_latest().revision,27000,50000,700,1,0));
+    controls_read();
+    CHECK(last_reply[26]==1 && last_reply[27]==1 && last_reply[28]==3 && last_reply[33]==2);
+    controls_capture(false);
+    CHECK(last_reply[27]==1 && last_reply[33]==1 && !board_power_on_safe_usb());
+    test_restart(1,700);
+    const uint32_t rev=qol_latest().revision;
+    const unsigned before_reset=fn_saves;
+    CHECK(controls_request(12,rev-1,27000,50000,700,1,5)==GP_VENDOR_CONFLICT);
+    CHECK(controls_request(12,rev,27000,50000,701,1,5)==GP_VENDOR_CONFIG);
+    CHECK(controls_request(12,rev,27000,50000,700,2,5)==GP_VENDOR_CONFIG);
+    CHECK(controls_request(12,rev,65535,65535,700,1,0)==GP_VENDOR_CONFIG);
+    ram[STOCK_ACTIVE_PROFILE]=2;board_fn_load_hook();
+    CHECK(controls_request(12,rev,27000,50000,700,1,5)==GP_VENDOR_CONFLICT);
+    ram[STOCK_ACTIVE_PROFILE]=0;board_fn_load_hook();
+    CHECK(fn_saves==before_reset);
+    CHECK(!controls_request(12,rev,27000,50000,700,1,5));
+    CHECK(fn_saves==before_reset+1);
+    struct recovery_record erased;
+    CHECK(qol_read(0,&fresh)&&fresh.revision==rev+1&&fresh.mouse_speed==700);
+    CHECK(fresh.pressed_max==65535&&fresh.released_min==65535);
+    CHECK(recovery_read(&erased,&fresh)&&erased.progress==RECOVERY_EMPTY&&erased.preference==1);
+    for(unsigned i=0;i<2;i++)CHECK(!erased.held[i]&&!erased.rest[i]&&!erased.bottom[i]);
+    controls_capture(false);controls_capture(true);
+    CHECK(!last_reply[28]&&!last_reply[30]&&last_reply[26]==1&&fn_saves==before_reset+1);
+    CHECK(!controls_request(12,qol_latest().revision,27500,50000,700,1,0));
+    controls_read();
+    CHECK(last_reply[28]==1 && last_reply[30]==0);
+#endif
+}
+#endif
+static void power_on_safe_mode(void) {
+    fixture();
+    memset(profile_flash,0xff,sizeof(profile_flash));
+    const unsigned before=flash_program_attempts;
+    const uint8_t mouse[5]={4,3,1,255,253};
+    board_qol_set_speed(500);
+    now=300;
+    board_qol_native_mouse(0x8d204u,mouse);
+    CHECK(!memcmp(last_native_mouse,mouse,5));
+    now+=10;
+    board_qol_native_mouse(0x8d204u,mouse);
+    CHECK(!memcmp(last_native_mouse,(uint8_t[]){4,3,5,251,253},5));
+    CHECK(!memcmp(mouse,(uint8_t[]){4,3,1,255,253},5));
+    power_on_test_samples=(struct power_on_sensor_capture){
+        .flags=0x27, .fresh_cycles=12,
+        .keys={{24500,25000,25519,1,POWER_ON_ESCAPE_SLOT},
+               {24500,25000,26449,1,POWER_ON_SPACE_SLOT}}
+    };
+    board_power_on_detect();
+    CHECK(board_usb_initialize(0,0xf300c000,stock_usb_event)==0);
+#ifdef AE64_DUAL_USB
+    CHECK(!board_power_on_managed_usb());
+    integrated_safe_transport();
+#endif
+    p16(rec(0)+0x18u,52117);
+    p16(rec(58)+0x18u,51723);
+    uint8_t *q=ram+STOCK_VENDOR_REQUEST;
+    memset(q,0,64);
+    memcpy(q,(uint8_t[]){0x10,0x3f,1,9,'A','G','P','1'},8);
+    board_dispatch_hook();
+    CHECK(!last_reply[8]&&!memcmp(q,last_reply,8));
+    CHECK(!memcmp(last_reply+22,(uint8_t[]){0x95,0xcb,0x0b,0xca},4));
+#ifdef AE64_RECOVERY_V2
+    CHECK(last_reply[9]==24 && last_reply[10]==2);
+    CHECK(!memcmp(last_reply+12,(uint8_t[]){255,255,255,255,244,1},6));
+    CHECK(last_reply[26]==0 && last_reply[27]==1 && last_reply[28]==0 && last_reply[30]==0);
+#else
+    CHECK(last_reply[9]==16 && last_reply[10]==1);
+#endif
+    q[9]=1;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT);
+    q[9]=0;q[2]=255;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT);
+    q[2]=1;q[8]=1;board_dispatch_hook();CHECK(last_reply[8]==GP_VENDOR_FORMAT);
+    CHECK(flash_program_attempts==before);
+#ifdef AE64_RECOVERY_V2
+    test_recovery_commands();
+#endif
+    memset(profile_flash,0xff,sizeof(profile_flash));
+#ifdef AE64_DUAL_USB
+    /* Following tests begin a separate synthetically managed boot. */
+    board_power_on_safe_usb_selected=2;
+#endif
+}
+#else
 static void power_on_safe_mode(void)
 {
     enum { SLOT_Q = 43 };
@@ -701,6 +986,7 @@ static void power_on_safe_mode(void)
     power_on_references = NULL;
     power_on_reference_count = 0;
 }
+#endif
 #endif
 
 int main(void) {

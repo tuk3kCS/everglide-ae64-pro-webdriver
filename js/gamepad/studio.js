@@ -277,7 +277,7 @@
   function stopLive() {} // Retained for the shared connection handoff API.
   async function refreshCapabilities() {
     transport = getTransport(); capabilities = null; profileLoaded = false; usbState = null; usbSwitchPending = false; usbSwitchError = ""; hardwareProfile = null;
-    if (!transport?.connected) { options.onCapabilities?.(null); updateCompatibility(); return; }
+    if (!transport?.connected || options.canProbeGamepad?.() === false) { options.onCapabilities?.(null); updateCompatibility(); return; }
     const connection = transport;
     try {
       const found = await window.AE64GamepadProtocol.probe(connection);
@@ -338,7 +338,7 @@
     } finally { setBusy(false); if (!disposed) updateCompatibility(); }
   }
   async function readKeyboardProfile() {
-    if (busy || disposed || !getTransport()?.connected) return;
+    if (busy || disposed || !getTransport()?.connected || options.canProbeGamepad?.() === false) return;
     setBusy(true); stopLive(true); updateCompatibility();
     const fingerprint = JSON.stringify(config), connection = getTransport();
     try {

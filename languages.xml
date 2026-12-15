@@ -42,7 +42,7 @@
     <string key="lightingDecorative">Light strip</string>
     <string key="lightingPower">Lighting power</string>
     <string key="lightingMode">Lighting mode</string>
-    <string key="lightingModeHint">The firmware reports indexes rather than effect names.</string>
+    <string key="lightingModeHint">Apply changes to see the effect on your keyboard.</string>
     <string key="lightingBrightness">Brightness</string>
     <string key="lightingSpeed">Speed</string>
     <string key="lightingDirection">Direction</string>
@@ -59,7 +59,7 @@
     <string key="lightingUpper">North-facing LEDs</string>
     <string key="lightingLower">South-facing LEDs</string>
     <string key="lightingLive">Live hardware RGB</string>
-<string key="lightingLiveHint">Reads the current LED framebuffer about 24 times per second.</string>
+<string key="lightingLiveHint">Read colors directly from the keyboard.</string>
     <string key="lightingLed">Strip LED</string>
     <string key="lightingCopyStrip">Copy color to all strip LEDs</string>
     <string key="lightingClearStrip">Clear all strip overrides</string>
@@ -468,7 +468,7 @@
     <string key="lightingDecorative">Dải đèn</string>
     <string key="lightingPower">Bật đèn</string>
     <string key="lightingMode">Chế độ đèn</string>
-    <string key="lightingModeHint">Firmware trả về chỉ số thay vì tên hiệu ứng.</string>
+    <string key="lightingModeHint">Áp dụng thay đổi để xem hiệu ứng trên bàn phím.</string>
     <string key="lightingBrightness">Độ sáng</string>
     <string key="lightingSpeed">Tốc độ</string>
     <string key="lightingDirection">Hướng</string>
@@ -485,7 +485,7 @@
     <string key="lightingUpper">LED hướng Bắc</string>
     <string key="lightingLower">LED hướng Nam</string>
     <string key="lightingLive">RGB phần cứng trực tiếp</string>
-    <string key="lightingLiveHint">Đọc khung màu LED hiện tại khoảng 24 lần mỗi giây.</string>
+    <string key="lightingLiveHint">Đọc màu trực tiếp từ bàn phím.</string>
     <string key="lightingLed">LED dải</string>
     <string key="lightingCopyStrip">Chép màu cho toàn bộ LED dải</string>
     <string key="lightingClearStrip">Xóa mọi màu riêng của dải</string>

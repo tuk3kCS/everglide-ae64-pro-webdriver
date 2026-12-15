@@ -1,0 +1,201 @@
+{
+  "sha256": {
+    "factory": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+    "nozy": "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf",
+    "v0.17.5.1": "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea",
+    "v0.17.5.2": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
+    "beta": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014"
+  },
+  "model": "Unicorn 2.1.4, software-only, no physical qualification",
+  "L1_L18_and_five_strip_frames": 1104,
+  "profiles_brightness_fn": {
+    "identical_encoded_submissions": 24,
+    "unique_main_payloads": 16
+  },
+  "scan": {
+    "equal_scan_key_compose_instructions": [
+      11628,
+      4293,
+      284,
+      3400,
+      5516,
+      352,
+      3296,
+      4492,
+      240,
+      7563,
+      5829,
+      434,
+      3869,
+      4729,
+      391,
+      3646,
+      4485,
+      238
+    ],
+    "distinct_report_images": 5
+  },
+  "usb": {
+    "interrupted_render_complete_isr_instructions": [
+      320,
+      320,
+      320,
+      320,
+      320
+    ],
+    "events_per_case": [
+      5,
+      6,
+      1,
+      7
+    ]
+  },
+  "L19": {
+    "solo_frames_equal": 75456,
+    "overlap_frames_equal_to_composed_factory": 3066,
+    "frames_different_from_factory": 1730,
+    "stress_frames": 1000,
+    "frame_31": {
+      "stable": {
+        "0": {
+          "instructions": 1649,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 3122,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 7074,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 15565,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        }
+      },
+      "nozy": {
+        "0": {
+          "instructions": 1649,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 3122,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 7074,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 15565,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        }
+      },
+      "beta": {
+        "0": {
+          "instructions": 1492,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 4296,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 5723,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 9001,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        }
+      }
+    }
+  },
+  "L20": {
+    "solo_frames_equal": 75456,
+    "overlap_frames_equal_to_composed_factory": 3066,
+    "frames_different_from_factory": 2086,
+    "stress_frames": 1000,
+    "frame_31": {
+      "stable": {
+        "0": {
+          "instructions": 1540,
+          "stack_span_bytes": 96,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 36190,
+          "stack_span_bytes": 208,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 28182,
+          "stack_span_bytes": 208,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 25713,
+          "stack_span_bytes": 208,
+          "irq_masked": 0
+        }
+      },
+      "nozy": {
+        "0": {
+          "instructions": 2993,
+          "stack_span_bytes": 64,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 10319,
+          "stack_span_bytes": 64,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 20968,
+          "stack_span_bytes": 64,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 48891,
+          "stack_span_bytes": 64,
+          "irq_masked": 0
+        }
+      },
+      "beta": {
+        "0": {
+          "instructions": 1492,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "1": {
+          "instructions": 9804,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "4": {
+          "instructions": 17440,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        },
+        "12": {
+          "instructions": 34519,
+          "stack_span_bytes": 112,
+          "irq_masked": 0
+        }
+      }
+    }
+  }
+}

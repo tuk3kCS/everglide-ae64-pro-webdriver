@@ -1,0 +1,167 @@
+[
+  {
+    "command": "node scripts/build-firmware-catalog.cjs",
+    "exit": 0,
+    "summary": "Firmware catalog: 4 custom, 1 specialized and 5 factory images."
+  },
+  {
+    "command": "node scripts/sync-switch-catalog.cjs --validate",
+    "exit": 0,
+    "summary": "Validated 82 switch profiles and their local artwork."
+  },
+  {
+    "command": "node smoke-test.cjs",
+    "exit": 0,
+    "summary": "Smoke test passed: WebHID packets, RGB mappings, Pages packaging, languages, integrated tools, and update isolation verified."
+  },
+  {
+    "command": "node tests/switch-catalog-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: historical tuples, live-format append, dry run, repeat, legacy retention, malformed data and board isolation."
+  },
+  {
+    "command": "node tests/device-serial-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: DeviceInfo serial, native version, custom build marker, stock fallback and recovery/unknown marker handling. No hardware accessed."
+  },
+  {
+    "command": "node tests/performance/live-gauge-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: stock/custom native Route decoding, idle-selection regression, explicit selection scope, simultaneous reads, sparse Enter position, exact travel clamping, release and all-key fallback. No custom commands or writes."
+  },
+  {
+    "command": "node tests/firmware/flasher-tests.cjs",
+    "exit": 0,
+    "summary": "Firmware catalog: 4 custom, 1 specialized and 5 factory images.\nPASS: 49809 firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed."
+  },
+  {
+    "command": "node tests/firmware/flash-inventory-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: both verified binary exports, legacy inventories, low-flash scope, corrupt reads and partial JSON."
+  },
+  {
+    "command": "node tests/firmware/ui-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed."
+  },
+  {
+    "command": "node tests/firmware/scan-rate-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: scan-rate and watchdog codecs, two-second send cadence, no overlap, clock and counter wrap, reboot, visibility, page/device changes, busy gates, delayed and stale replies, and stock silence."
+  },
+  {
+    "command": "node tests/firmware/reconnect-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: automatic app/boot reconnect, changed HID objects, transient errors, two-keyboard identity isolation, duplicate identities and permission failure. No chooser or hardware accessed."
+  },
+  {
+    "command": "node tests/firmware/recovery-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: recovery connection, identity-only preflight, reconnect prompts, and ordered showcase, update and calibration recommendations. No hardware accessed."
+  },
+  {
+    "command": "node tests/firmware/recovery-controls-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: v2 read and verified save, unsupported builds, sentinel, speed, conflicts, profile isolation, boot proofs, route and corruption."
+  },
+  {
+    "command": "node tests/firmware/recovery-linked-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: three exact linked RV32 replies, qualification checks and restart packets agree with Web Driver."
+  },
+  {
+    "command": "node tests/firmware/handoff-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: real updater handoff without refresh/reselection; automatic boot/app reconnect, lost entry ACK, browser authorization, transient opens, rejected choices, cancel/denial, and retained image after errors. Simulated USB only."
+  },
+  {
+    "command": "node tests/profiles/profile-bundle-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: profile export format, compatibility, inactive swaps, Typing restore scopes, slot recovery, and partial failure isolation."
+  },
+  {
+    "command": "node tests/profiles/settings-refresh-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: settings refresh interval, focus and draft guards, cancellation, complete snapshots and read-only packets."
+  },
+  {
+    "command": "node tests/gamepad/tests.cjs",
+    "exit": 0,
+    "summary": "PASS: 8072 model and integrated-UI checks."
+  },
+  {
+    "command": "node tests/gamepad/protocol-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: 97 codec/identity/atomic-transfer checks (C harness not selected)."
+  },
+  {
+    "command": "node tests/gamepad/travel-limits-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: connect-time travel fitting and shared refresh bounds without extra reads or writes."
+  },
+  {
+    "command": "node tests/gamepad/switch-defaults-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: UR Ice defaults, mixed switches, new assignments, legacy migration, manual windows, reloads and actual keyboard limits. No hardware writes."
+  },
+  {
+    "command": "node tests/gamepad/icons-overview-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: all 24 icon files/directions, picker/key/preview artwork, Overview draft/active/off states, stale connections and sidebar order."
+  },
+  {
+    "command": "node tests/gamepad/auto-load-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: read-only discovery and refresh preserve local drafts, handle capability and connection changes, and upload only on Apply."
+  },
+  {
+    "command": "node tests/gamepad/automatic-sync-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: automatic profile adoption, unsaved-draft preservation, 64 fresh travel reads despite caches, range fitting, retry/disposal guards, no preview controls and no automatic writes."
+  },
+  {
+    "command": "node tests/gamepad/overview-selection-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: Overview binds key clicks, selects all keyboard rows including Enter/Fn/arrows, reads selected settings, ignores background/invalid clicks and keeps the mapping picker closed."
+  },
+  {
+    "command": "node tests/gamepad/usb-switch-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: Xbox USB switch capability gating, packet validation, stale revisions, no-op/wraparound, upload mutual exclusion, reconnect verification, uncertain/disconnected results and draft preservation. Simulated devices only."
+  },
+  {
+    "command": "node tests/gamepad/usb-reconnect-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: same-identity Xbox USB reconnect, idle no-op, ACK-only rejection, target/phase/identity/duplicate failures with closed probes, draft/client preservation, preflight guards, mutual exclusion and busy cleanup. Simulated devices only."
+  },
+  {
+    "command": "node tests/lighting/fn-ui-tests.cjs",
+    "exit": 0,
+    "summary": "Fn lighting UI: capability gating, stale probes, per-profile/layer isolation and five Space LEDs passed."
+  },
+  {
+    "command": "node tests/lighting/automatic-read-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: automatic keyboard/strip settings and matrices, all three Fn layers and keymaps, dirty-draft protection, original-state baseline, profile isolation, retry/deduplication/stale guards and stock-firmware gating. Reads only."
+  },
+  {
+    "command": "node tests/lighting/fn-selection-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: Fn drag/click/Ctrl/Meta selection, cancel/cleanup, single preview, Space LEDs, active profile isolation and cross-layer save revisions; normal per-key selection retained."
+  },
+  {
+    "command": "node tests/lighting/fn-mapping-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: Fn1/2/3 release inheritance, multi-key/nested assignment, import, apply review/write verification, idempotence and unrelated-key preservation. No hardware."
+  },
+  {
+    "command": "node tests/lighting/fn-protocol-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: Fn RGB client validation and factory/forged capability rejection. C cross-protocol harness runs in firmware verify.py."
+  },
+  {
+    "command": "node tests/lighting/effect-preview-tests.cjs",
+    "exit": 0,
+    "summary": "PASS: 20 keyboard + 5 strip presets, control masks, no browser animations, hardware reads and draft isolation."
+  }
+]

@@ -6,6 +6,7 @@ function diagnosticsPage() {
   const protocol = live ? state.hardware.protocol : null;
   const supportsRuntime = Boolean(info.customFirmware || info.basePerformanceFirmware);
   return `<div class="diagnostics-page">
+    ${live && recoveryAvailable() ? recoverySetup() : ""}
     <div class="diagnostics-overview">
       ${scanRatePanel()}
       ${diagnosticsDevicePanel(live, info, protocol)}
@@ -33,7 +34,7 @@ function powerOnSafeModePanel() {
   const boot = state.hardware.powerOnSafeMode, capture = state.hardware.powerOnSafeModeCapture;
   const fixedPair = POWER_ON_FIXED_PAIR_FIRMWARE.has(state.hardware.info?.customFirmware);
   const version = state.hardware.info?.customFirmware;
-  const managed = MANAGED_USB_FIRMWARE.has(version);
+  const managed = recoveryAvailable() ? state.hardware.recovery?.active === 2 : MANAGED_USB_FIRMWARE.has(version);
   const reason = {
     "assigned-key": "Assigned recovery key detected at power-on.",
     "esc-space": "Esc + Space detected at power-on.",
@@ -60,15 +61,15 @@ function powerOnSafeModePanel() {
   ] : [];
   return `<section class="panel" aria-labelledby="powerOnSafeModeTitle">
     <div class="panel-head"><div>
-      <h2 id="powerOnSafeModeTitle">${powerOnSafeModeSummary(boot, managed)}</h2>
-      <p>${reason}</p>
+      <h2 id="powerOnSafeModeTitle">${recoveryAvailable() ? "Power-on capture" : powerOnSafeModeSummary(boot, managed)}</h2>
+      <p>${recoveryAvailable() ? recoveryReason(state.hardware.recovery) : reason}</p>
     </div></div>
     ${location ? `<p>${location}</p>` : ""}
     ${fixedPair && !boot?.safe ? "<p>To request Safe Mode, hold Esc and Space fully down while reconnecting USB.</p>" : ""}
-    ${boot?.safe ? `<p>Xbox is hidden for this power cycle. ${boot.reason === "indeterminate"
+    ${boot?.safe && !recoveryAvailable() ? `<p>Xbox is hidden for this power cycle. ${boot.reason === "indeterminate"
       ? "Endgame USB requires valid released readings from both recovery keys."
       : "To return to normal, disconnect and reconnect USB without holding a recovery key."} Use Firmware to install a known-good image if needed.</p>` : ""}
-    ${qolAvailable() ? safeModeControls() : ""}
+    ${qolAvailable() && !recoveryAvailable() ? safeModeControls() : ""}
     ${capture ? `<dl class="diagnostics-facts">${captureFacts.map(([label, value]) =>
       `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
       <div class="apply-row diagnostics-actions"><button class="button ghost" id="exportSafeModeCapture" type="button">Export startup capture</button></div>`
@@ -107,6 +108,8 @@ function bindQolControls() {
   const form = document.querySelector("form[data-qol]"), transport = state.transport;
   if (!form || !transport?.connected) return;
   const safe = form.dataset.qol === "safe", protocol = window.AE64GamepadProtocol;
+  const info = state.hardware.info, recovery = recoveryAvailable();
+  const read = () => recovery ? protocol.readRecovery(transport, info, beforeSend) : protocol.qolControls(transport, null, beforeSend);
   const names = safe ? ["pressedMax", "releasedMin"] : ["mouseSpeed"];
   const fields = names.map((name) => form.elements.namedItem(name));
   const status = form.querySelector("[data-qol-status]"), submit = form.querySelector("button");
@@ -130,7 +133,7 @@ function bindQolControls() {
     if (!current()) return;
     if (!saving && !document.hidden && !toolOperationBusy()) {
       try {
-        const data = await protocol.qolControls(transport, null, beforeSend);
+        const data = await read();
         if (!current()) return;
         if (!saved) { show(data); status.textContent = ""; }
         showRaw(data);
@@ -146,13 +149,16 @@ function bindQolControls() {
     if (!saved || !current() || saving || toolOperationBusy()) return;
     const next = { ...saved };
     for (const field of fields) next[field.name] = field.valueAsNumber;
-    if (next.pressedMax >= next.releasedMin) {
+    if (safe && next.pressedMax >= next.releasedMin) {
       status.textContent = "The pressed maximum must be lower than the released minimum.";
       return;
     }
     saving = true; submit.disabled = true;
+    if (recovery) { state.writeInFlight = true; renderStatus(); }
     try {
-      const data = await protocol.qolControls(transport, next, beforeSend);
+      const data = recovery ? await protocol.saveRecovery(transport, info, saved, { mouseSpeed: next.mouseSpeed }, beforeSend)
+        : await protocol.qolControls(transport, next, beforeSend);
+      if (current() && recovery) state.hardware.recovery = data;
       if (current()) {
         show(data);
         status.textContent = safe ? "Saved on the keyboard. Test by reconnecting while holding Esc + Space." : "Saved on the keyboard.";
@@ -161,11 +167,12 @@ function bindQolControls() {
       if (current()) {
         status.textContent = error.message;
         // Refresh stale or uncertain revisions before allowing another write.
-        try { const data = await protocol.qolControls(transport, null, beforeSend); if (current()) show(data); }
+        try { const data = await read(); if (current()) show(data); }
         catch { /* A later read or reconnect can recover the view. */ }
       }
     } finally {
       saving = false; if (current()) submit.disabled = !saved;
+      if (recovery) { state.writeInFlight = false; renderStatus(); }
     }
   });
   poll();
@@ -223,6 +230,7 @@ async function readAdcPipeline() {
 }
 
 function endgameSnapshotAvailable(version) {
+  if (recoveryAvailable()) return state.hardware.recovery?.active === 2;
   if (MANAGED_USB_FIRMWARE.has(version))
     return state.hardware.powerOnSafeMode?.safe === false;
   return ["0.17.0.7", "0.17.0.8", "0.17.0.12"].includes(version);

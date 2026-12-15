@@ -4,48 +4,6 @@
   "firmwareDirectory": "firmware/",
   "firmwares": [
     {
-      "file": "AE64-Pro-v0.17.5.1-Endgame.bin",
-      "name": "v0.17.5.1 Endgame",
-      "version": "0.17.5.1",
-      "date": "2026-12-12",
-      "sha256": "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea",
-      "description": "Endgame USB and the full Endgame input pipeline with configurable Esc + Space Safe Mode and onboard mouse movement speed.",
-      "changelog": [
-        "View live 16-bit Esc and Space counts and save the startup thresholds.",
-        "Adjust mouse movement speed from Remap.",
-        "Retains v0.17.5 transfer recovery and accepts thresholds saved on v0.16.1.1."
-      ],
-      "id": "AE64-Pro-v0.17.5.1-Endgame.bin",
-      "kind": "custom",
-      "experimental": true,
-      "customFirmware": "0.17.5.1",
-      "appVersion": "0.1.0.0",
-      "bytes": 173440,
-      "boardId": "0030000A",
-      "payloadCrc32": "88b65f71"
-    },
-    {
-      "file": "AE64-Pro-v0.16.1.1-Safe-Mode.bin",
-      "name": "v0.16.1.1 Safe Mode",
-      "version": "0.16.1.1",
-      "date": "2026-12-12",
-      "sha256": "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f",
-      "description": "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. This build uses factory USB. Configure and test the Esc + Space thresholds here before moving to Endgame.",
-      "changelog": [
-        "Configure Esc + Space Safe Mode using live 16-bit readings.",
-        "Save mouse movement speed on the keyboard.",
-        "Uses the v0.16 input pipeline and the factory USB transport."
-      ],
-      "id": "AE64-Pro-v0.16.1.1-Safe-Mode.bin",
-      "kind": "custom",
-      "experimental": true,
-      "customFirmware": "0.16.1.1",
-      "appVersion": "0.1.0.0",
-      "bytes": 163848,
-      "boardId": "0030000A",
-      "payloadCrc32": "5ae80eaa"
-    },
-    {
       "file": "AE64-Pro-v0.16-input-pipeline.bin",
       "name": "v0.16 Input Pipeline",
       "version": "0.16",
@@ -66,6 +24,66 @@
       "payloadCrc32": "79619edf"
     },
     {
+      "id": "v0.16.2-Safe-Mode",
+      "file": "AE64-Pro-v0.16.2-Safe-Mode.bin",
+      "name": "v0.16.2 Safe Mode",
+      "version": "0.16.2",
+      "customFirmware": "0.16.2.0",
+      "sha256": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
+      "description": "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không. Configure and verify Esc + Space recovery on Factory USB before installing Endgame. Hardware testing is ongoing.",
+      "changelog": [
+        "Every Web Driver installation resets both Esc + Space thresholds and clears both recovery checks, including reinstalls.",
+        "Save manual thresholds and confirm separate normal and recovery power-ons.",
+        "Choose a USB preference for Endgame. This build always runs Factory USB."
+      ],
+      "kind": "custom",
+      "experimental": true,
+      "appVersion": "0.1.0.0",
+      "bytes": 166056,
+      "boardId": "0030000A",
+      "payloadCrc32": "9a6bdd13"
+    },
+    {
+      "id": "v0.17.5.2-Endgame",
+      "file": "AE64-Pro-v0.17.5.2-Endgame.bin",
+      "name": "v0.17.5.2 Endgame",
+      "version": "0.17.5.2",
+      "customFirmware": "0.17.5.2",
+      "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
+      "description": "Endgame with selectable Factory USB or Managed USB. Complete both recovery checks on v0.16.2 first. Hardware testing is ongoing.",
+      "changelog": [
+        "Save a device-wide USB preference for the next startup.",
+        "Use Factory USB when startup readings are uncertain or Esc + Space is held.",
+        "Retains the optimized input pipeline and adjustable mouse speed."
+      ],
+      "kind": "custom",
+      "experimental": true,
+      "appVersion": "0.1.0.0",
+      "bytes": 175616,
+      "boardId": "0030000A",
+      "payloadCrc32": "4906dc03"
+    },
+    {
+      "id": "v0.17.6-beta",
+      "file": "AE64-Pro-v0.17.6-beta.bin",
+      "name": "v0.17.6-beta",
+      "version": "0.17.6-beta",
+      "customFirmware": "0.17.6.0",
+      "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
+      "description": "Experimental RGB update based on v0.17.5.2 Endgame. Requires verified recovery. Physical lighting tests are pending.",
+      "changelog": [
+        "L19 keeps the brighter wave where horizontal waves overlap.",
+        "L20 lets earlier diamond ripples finish as new keys are pressed.",
+        "Up to 12 waves can run together. Further presses are ignored until a slot opens."
+      ],
+      "kind": "custom",
+      "experimental": true,
+      "appVersion": "0.1.0.0",
+      "bytes": 176520,
+      "boardId": "0030000A",
+      "payloadCrc32": "26fb64e9"
+    },
+    {
       "id": "v0.1.0.0-NozySlay",
       "name": "v0.1.0.0-NozySlay",
       "version": "0.1.0.0-NozySlay",
@@ -74,6 +92,7 @@
       "kind": "custom",
       "experimental": true,
       "factoryIdentity": true,
+      "specialized": true,
       "sha256": "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf",
       "description": "Experimental L20 ripple fix for issue #49. Based on factory v0.1.0.0 with no other feature changes. Verified in emulation only.",
       "changelog": [
@@ -206,17 +225,25 @@
       "adcLookupInstructions": 40,
       "travelMathInstructions": 958
     },
-    "0.16.1.1": {
-      "sha256": "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f",
-      "imageBytes": 163848,
+    "0.16.2": {
+      "sha256": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
+      "imageBytes": 166056,
       "adcStableInstructions": 1753,
       "adcCountdownInstructions": 976,
       "adcLookupInstructions": 40,
       "travelMathInstructions": 958
     },
-    "0.17.5.1": {
-      "sha256": "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea",
-      "imageBytes": 173440,
+    "0.17.5.2": {
+      "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
+      "imageBytes": 175616,
+      "adcStableInstructions": 1753,
+      "adcCountdownInstructions": 976,
+      "adcLookupInstructions": 40,
+      "travelMathInstructions": 327
+    },
+    "0.17.6-beta": {
+      "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
+      "imageBytes": 176520,
       "adcStableInstructions": 1753,
       "adcCountdownInstructions": 976,
       "adcLookupInstructions": 40,

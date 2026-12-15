@@ -1,0 +1,47 @@
+[
+  {
+    "version": "v0.16.2-Safe-Mode",
+    "bundle_sha256": "50262c6ab292e2e2ead50088323263e0ab763cded7edbd427e5243ad8cdeffb8",
+    "sections": 98,
+    "manifest_sources": 97,
+    "rebuilt_image_sha256": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
+    "rebuilt_elf_sha256": "b299ae1c3a88431c43f58f4d54179c9aae9d9fb1bcdaa4a8461511ae0b230a9e",
+    "elf_identical": false,
+    "changed_elf_sections": [
+      ".debug_info",
+      ".debug_str",
+      ".debug_line"
+    ],
+    "allocated_sections_identical": true
+  },
+  {
+    "version": "v0.17.5.2-Endgame",
+    "bundle_sha256": "c7b42b54a35f435eedfde381a47abd4a8ecf3f9c012c5cd726b814516e9cc66d",
+    "sections": 98,
+    "manifest_sources": 97,
+    "rebuilt_image_sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
+    "rebuilt_elf_sha256": "f82848be56bcc5faa79cf6b54e17f08c56f1614a1eaa59e467de75b8b07c2b02",
+    "elf_identical": false,
+    "changed_elf_sections": [
+      ".debug_info",
+      ".debug_str",
+      ".debug_line"
+    ],
+    "allocated_sections_identical": true
+  },
+  {
+    "version": "v0.17.6-beta",
+    "bundle_sha256": "d882082c800f220bd3016868ff61a4fc325206a365d62b3148b1bdc9216ed347",
+    "sections": 98,
+    "manifest_sources": 97,
+    "rebuilt_image_sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
+    "rebuilt_elf_sha256": "9ffa87cddb66e3a65dde962a03676274e090163de7842c545ee88b86516a4f34",
+    "elf_identical": false,
+    "changed_elf_sections": [
+      ".debug_info",
+      ".debug_str",
+      ".debug_line"
+    ],
+    "allocated_sections_identical": true
+  }
+]

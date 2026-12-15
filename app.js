@@ -254,6 +254,7 @@ if (navigator.hid) {
     if (event.device === state.transport?.device) {
       const disconnected = state.transport;
       state.transport = null;
+      state.hardware.recovery = null;
       for (const id of ["firmwareUpdateRecommendationDialog", "calibrationRecommendationDialog"]) {
         const dialog = document.querySelector("#" + id);
         if (dialog?.open) closeDialog(dialog);
@@ -270,11 +271,11 @@ if (navigator.hid) {
       if (state.bootloaderConnected) noteFirmwareRecoveryDisconnect();
       log("Keyboard disconnected");
       render();
-      showToast(state.bootloaderConnected ? "Recovery keyboard disconnected. Reconnect it to finish the firmware update." : "AE64 Pro disconnected.", true);
+      if (!state.recoveryBusy) showToast(state.bootloaderConnected ? "Recovery keyboard disconnected. Reconnect it to finish the firmware update." : "AE64 Pro disconnected.", true);
     }
   });
   navigator.hid.addEventListener("connect", (event) => {
-    if (state.usbSwitchBusy) return;
+    if (state.usbSwitchBusy || state.recoveryBusy) return;
     if (window.AE64FirmwareReconnect.eligible(event.device)) {
       state.knownDevice = event.device;
       log("Authorized keyboard detected");

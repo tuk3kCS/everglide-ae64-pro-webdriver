@@ -1,0 +1,61 @@
+{
+  "candidate_sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
+  "readback_hex": "103f017b4147503100180200786950c3ee020700000084cb84cb0202030000030002000000000000000000000000000000000000000000000000000000000000",
+  "restart_hex": "103f017b41475031000c07000000786950c3ee020204000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "query": {
+    "instructions": 5249,
+    "masked": 0,
+    "longest_masked": 0
+  },
+  "rejections": {
+    "stale": {
+      "instructions": 5185,
+      "masked": 0,
+      "longest_masked": 0,
+      "rejected_status": 3
+    },
+    "change": {
+      "instructions": 5181,
+      "masked": 0,
+      "longest_masked": 0,
+      "rejected_status": 4
+    },
+    "ring": {
+      "instructions": 5274,
+      "masked": 62,
+      "longest_masked": 62,
+      "rejected_status": 3
+    },
+    "deferred": {
+      "instructions": 5263,
+      "masked": 51,
+      "longest_masked": 51,
+      "rejected_status": 3
+    },
+    "upload": {
+      "instructions": 5190,
+      "masked": 0,
+      "longest_masked": 0,
+      "rejected_status": 3
+    },
+    "suspended": {
+      "instructions": 5199,
+      "masked": 0,
+      "longest_masked": 0,
+      "rejected_status": 3
+    },
+    "unverified": {
+      "instructions": 1634,
+      "masked": 0,
+      "longest_masked": 0,
+      "rejected_status": 4
+    }
+  },
+  "reset_store": {
+    "pc": "0x8002e750",
+    "address": "0xf410001c",
+    "bytes": 4,
+    "value": 10
+  },
+  "scope": "Unicorn synthetic identity, stored proof and RAM. Stops on the first modeled reset store. No hardware reset, restart or reconnection measured."
+}

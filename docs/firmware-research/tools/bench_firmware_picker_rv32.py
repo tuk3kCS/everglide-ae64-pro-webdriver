@@ -16,8 +16,9 @@ BUILD = FIRMWARE / "custom/ae64-xinput"
 VERSIONS = {
     "0.1.0.0": ("XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin", None),
     "0.16": ("AE64-Pro-v0.16-input-pipeline.bin", "v0.16"),
-    "0.16.1.1": ("AE64-Pro-v0.16.1.1-Safe-Mode.bin", "v0.16.1.1"),
-    "0.17.5.1": ("AE64-Pro-v0.17.5.1-Endgame.bin", "v0.17-endgame/v0.17.5.1"),
+    "0.16.2": ("AE64-Pro-v0.16.2-Safe-Mode.bin", "candidates/v0.16.2-Safe-Mode"),
+    "0.17.5.2": ("AE64-Pro-v0.17.5.2-Endgame.bin", "candidates/v0.17.5.2-Endgame"),
+    "0.17.6-beta": ("AE64-Pro-v0.17.6-beta.bin", "candidates/v0.17.6-beta"),
 }
 
 

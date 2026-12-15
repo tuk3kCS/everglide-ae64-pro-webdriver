@@ -1,0 +1,1 @@
+PASS: Edge WebHID simulation, 3 candidate identities, manual thresholds and both proofs, restart guard and reconnect, factory isolation, 25 presets.

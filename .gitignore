@@ -11,3 +11,7 @@ __pycache__/
 # Generated local analysis and assistant tooling
 /graphify-out/
 /.agents/
+
+# Local compiler intermediates
+/firmware/custom/ae64-xinput/candidates/*/*.o
+/firmware/custom/ae64-xinput/candidates/*/*.inc

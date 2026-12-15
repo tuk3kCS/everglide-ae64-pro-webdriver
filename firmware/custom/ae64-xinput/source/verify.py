@@ -57,6 +57,12 @@ def main():
             board_flags+=['-DAE64_DUAL_USB']
         if manifest.get('power_on_safe_mode',{}).get('fixed_pair_only'):
             board_flags+=['-DAE64_POWER_ON_FIXED_PAIR_ONLY']
+    if manifest.get('qol_controls'):
+        board_flags.append('-DAE64_QOL_CONTROLS')
+        managed_fixture.append(root/'board/qol_settings.c')
+        if manifest['qol_controls']==2:
+            board_flags.append('-DAE64_RECOVERY_V2')
+            managed_fixture.append(root/'board/recovery.c')
     driver_check="""const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -96,7 +102,10 @@ const flasher = require(script);
                     str(root.parent/'v0.13.b/AE64-Pro-v0.13.b-reliability.candidate'),
                     str(firmware_dir/'AE64-Pro-v0.14.2-Tung-beo.bin'),
                     str(firmware_dir/'AE64-Pro-v0.17.4-Endgame.bin'),
-                    manifest['version'] if manifest.get('qol_controls') else ''],check=True)
+                    manifest['version'] if manifest['image_sha256'] in (
+                        'd4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db',
+                        '57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d',
+                        '349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014') else ''],check=True)
 
     flash_negative_tests=subprocess.check_output([sys.executable,str(root/'test_flash_safety.py'),
         '--stock',str(a.stock),'--baseline',str(baseline),'--candidate',str(a.image or out/manifest['image']),
@@ -117,6 +126,14 @@ const flasher = require(script);
     unexpected=[i for i,(x,y) in enumerate(zip(stock,image)) if x!=y and i not in allowed]
     check(not unexpected,'Unexpected changes to original image '+str(unexpected[:8]))
     e,sections,symbols=m.elf_read(out/'ae64-xinput-experimental.elf')
+    from audit_stack import linked_stack
+    frames=m.direct_stack_frames(e,sections,symbols)
+    stack=linked_stack(e,sections,symbols,frames,stock=stock,ep2_diagnostic=bool(manifest.get('ep2_diagnostic')))
+    check(frames==manifest['memory']['direct_stack_frame_bytes'] and
+          json.loads(json.dumps(stack))==manifest['memory']['linked_known_custom_stack'],'Stack evidence differs from linked ELF')
+    check(max(frames.values())<=1024 and stack['largest_bytes']<=2048 and
+          not stack['callback_expanded']['unmatched_expected_sites'] and
+          stack['callback_expanded']['largest_bytes']<=2432,'Stack budget or callback audit failed')
     check(not any(name.startswith('ae64_tx_') for name in symbols),'Portable transactional storage must stay out of the device link')
     check(struct.unpack_from('<I',e,36)[0]&6==0,'Hard-float ABI mismatch')
     for section in sections:
@@ -179,13 +196,17 @@ const flasher = require(script);
     check(symbols['stock_rgb_save_original']['address']==0x8002c29c,'Native RGB save entry')
     for at,name in [(0x19f84,'board_device_descriptor'),(0x19f88,'board_configuration'),(0x19f90,'board_other_speed')]:
         check(struct.unpack_from('<I',payload,at)[0]==symbols[name]['address'],'USB descriptor callback '+name)
-    # The independently verified encoder jump is the only change below the
-    # native compositor. Brightness, effects and all twenty callbacks stay stock.
+    # Verify each advertised RGB patch explicitly before comparing all remaining bytes.
     check(struct.unpack_from('<I',payload,0x19754)[0]==symbols['board_device_info']['address'],'DeviceInfo handler entry')
     check(symbols['stock_device_info']['address']==0x8002da42,'Native DeviceInfo address')
     check(payload[0xca42:0xcb0a]==stock_payload[0xca42:0xcb0a],'Native DeviceInfo handler changed')
     for begin,end,label in [(0x6e6e,0xa4f0,'RGB effects and encoder color scaling'),(0xa4f4,0xa536,'RGB encoder remainder and native return'),(0xc442,0xc544,'lighting mode handler'),(0xa9c0,0xaa36,'RGB timing loop'),(0x1456a,0x14906,'native Fn renderer'),(0x1b0b0,0x1b150,'twenty RGB callback pairs')]:
-        check(payload[begin:end]==stock_payload[begin:end],label+' changed')
+        expected=bytearray(stock_payload[begin:end])
+        if manifest.get('rgb_overlap') and begin==0x6e6e:
+            for at in (0x9c78,0x9f52):
+                check(decode_jal(at)==(symbols['endgame_rgb_ripple']['address'],0),'Reactive RGB renderer hook')
+                expected[at-begin:at-begin+4]=payload[at:at+4]
+        check(payload[begin:end]==expected,label+' changed')
     expected_columns=[list(range(14)),list(range(14)),list(range(12))+[13],[0]+list(range(2,15)),[0,1,2,6,9,10,12,13,14]]
     for row,columns in enumerate(expected_columns,1):
         table=stock_payload[0x1a734+row*42:0x1a734+(row+1)*42]
@@ -248,6 +269,21 @@ const flasher = require(script);
                         '-o',str(qol_test)],check=True)
         fn_tests['qol-settings']=subprocess.check_output(run_test(qol_test),text=True).strip()
         print(fn_tests['qol-settings'])
+        # Keep the reference-band tests independent of the adjustable production classifier.
+        legacy=work/('legacy-board'+suffix)
+        legacy_command=[arg for arg in compile_command[:-2] if arg not in
+                        ('-DAE64_QOL_CONTROLS','-DAE64_RECOVERY_V2',str(board/'qol_settings.c'),str(board/'recovery.c'))]
+        subprocess.run([*legacy_command,'-o',str(legacy)],check=True)
+        fn_tests['legacy-board']=subprocess.check_output(run_test(legacy),text=True).strip()
+        print('Legacy classifier:',fn_tests['legacy-board'])
+        if manifest['qol_controls']==2:
+            binary=work/('recovery-v2'+suffix)
+            subprocess.run([str(a.zig.resolve()),'cc',*host_target,*board_flags,'-DAE64_HOST_TEST',
+                            '-std=c11','-O2','-Wall','-Wextra','-Werror','-I',str(root/'include'),
+                            *map(str,(board/'test_recovery.c',board/'recovery.c',board/'qol_settings.c',*(root/'src').glob('*.c'))),
+                            '-o',str(binary)],check=True)
+            fn_tests['recovery-v2']=subprocess.check_output(run_test(binary),text=True).strip()
+            print(fn_tests['recovery-v2'])
     if 'safe-mode' in active and not a.wasi:
         binary=work/('power-on-sensor'+suffix)
         subprocess.run([str(a.zig.resolve()),'cc',*host_target,'-DAE64_POWER_ON_SENSOR_TEST',
@@ -322,7 +358,10 @@ const flasher = require(script);
     check(rebuilt==image,'Flash packet round trip')
     evidence={'offline_only':True,'host_runtime':'node-wasi' if a.wasi else 'native','image_sha256':manifest['image_sha256'],'image_bytes':len(image),'static_checks':'container, original-byte preservation, ELF sections, ABI, hook destinations, trampolines, heap boundaries, native flash helpers, packet round trip','fn_tests':fn_tests,'board_test_stdout':test.stdout.strip(),'board_test_command':compile_command,'flash_packets':count,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}
     if range_stdout:evidence['range_regression_stdout']=range_stdout.strip()
-    evidence.update(board_test_feature_flags=board_flags,
+    evidence.update(elf_sha256=manifest['elf_sha256'],source_hashes_verified=len(manifest['source_sha256']),
+                    stack_bytes={'frame':max(frames.values()),'linked':stack['largest_bytes'],
+                                 'callback':stack['callback_expanded']['largest_bytes']},
+                    board_test_feature_flags=board_flags,
                     production_board_suites=production_board_suites,
                     production_board_managed_linkage=[file.relative_to(root).as_posix() for file in managed_fixture],
                     managed_transport_model=fn_tests.get('native-usb-transport'),
@@ -330,7 +369,7 @@ const flasher = require(script);
                     sanitizer_runtime=('MSVC x64 '+a.asan_msvc_root.name if a.asan_msvc_root else None),
                     flash_audit=flash_audit,flash_negative_tests=flash_negative_tests,
                     stack_audit_tests=stack_audit.stderr.strip(),
-                    web_driver_image_gate='Factory and approved releases pass. Development candidates require an exact localhost test allowlist match.',
+                    web_driver_image_gate='Catalog images require exact hash and identity matches. Endgame also requires device recovery verification before transfer.',
                     trampoline_audit=trampoline_evidence,baseline_trampoline_variants=224)
     filename='verification'+('-'+a.sanitizer if a.sanitizer else '')+'.json'
     (out/filename).write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')

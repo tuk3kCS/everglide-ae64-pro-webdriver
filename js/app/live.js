@@ -564,17 +564,15 @@ function updateLiveKeyboard(matrix) {
   state.hardware.liveUpdatedAt = Date.now();
   syncLightingEffectPreviewStatus();
   // Keep received frames for later use, but never paint over a staged effect.
-  if (lightingEffectPreviewSource().approximate) return;
+  if (lightingEffectPreviewSource().kind !== "live") return;
   document.querySelectorAll(".lighting-preview [data-key]").forEach((node) => {
     const key = keys[Number(node.dataset.key)],
       matrixIndex = key ? lightingMatrixIndex(key) : null,
       record = matrixIndex === null ? null : matrix[matrixIndex];
     if (key && state.dirty.customLighting.has(key.id)) return;
-    node.removeAttribute?.("data-effect-preview");
     if (record) node.style.setProperty("--key-color", rgbToHex(record));
     node.querySelectorAll("[data-spacebar-led-index]").forEach((dot) => {
       const ledRecord = matrix[Number(dot.dataset.spacebarLedIndex)];
-      dot.removeAttribute?.("data-effect-preview");
       if (ledRecord) dot.style.setProperty("--space-led-color", rgbToHex(ledRecord));
     });
   });
@@ -582,7 +580,9 @@ function updateLiveKeyboard(matrix) {
 function updateLiveStrip(matrix) {
   state.hardware.liveStrip = matrix;
   state.hardware.liveUpdatedAt = Date.now();
+  if (lightingEffectPreviewSource().kind !== "live") return;
   document.querySelectorAll("[data-strip-led]").forEach((node) => {
+    if (state.dirty.decorativeLighting.has(Number(node.dataset.stripLed))) return;
     const record = matrix[Number(node.dataset.stripLed)];
     if (record) {
       node.style.setProperty("--led-color", rgbToHex(record));
@@ -654,7 +654,7 @@ function updateFnLightingState(status, targetLayer = 0, triggerId = null) {
 function updateLiveStatus(message, error = false) {
   const node = document.querySelector("#liveRgbStatus");
   if (!node) return;
-  node.textContent = !error && lightingEffectPreviewSource().draft ? "DRAFT · APPROXIMATE" : message;
+  node.textContent = !error && lightingEffectPreviewSource().draft ? "STAGED · STATIC" : message;
   node.title = message;
   node.classList.toggle("ready", !error);
   node.classList.toggle("experimental", error);

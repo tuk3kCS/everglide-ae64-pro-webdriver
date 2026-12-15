@@ -83,7 +83,8 @@ def exercise(build, managed, held, released):
         call("qol_latest", SCRATCH)
         return struct.unpack("<IHHH", uc.mem_read(SCRATCH, 10))
 
-    assert latest() == (0, 27000, 50000, 500)
+    v2 = manifest.get("qol_controls") == 2
+    assert latest() == ((0, 65535, 65535, 500) if v2 else (0, 27000, 50000, 500))
     for i, revision in enumerate((0xffffffff, 1, 3, 2)):
         uc.mem_write(FLASH + STRIDE * i + SLOT, record(i, revision, 28000 + i, 49000, 1000))
     assert latest() == (3, 28002, 49000, 1000)
@@ -124,27 +125,30 @@ def exercise(build, managed, held, released):
             saved_reports.append(bytes(uc.mem_read(SCRATCH, 5)))
         assert sum(x[2] for x in saved_reports[-100:]) == speed
 
-    # Boot classifier thresholds cover the full sampled range.
-    for code, expected in ((26999, 2), (27000, 2), (27001, 3), (49999, 3), (50000, 0), (50001, 0)):
-        capture = bytes((0x27, 12)) + struct.pack("<HHHBBHHHBB8x", code, code, 25123, 1, 21, code, code, 26123, 1, 111)
-        uc.mem_write(SCRATCH, capture)
-        uc.mem_write(SCRATCH + 32, struct.pack("<IHHHxx", 0, 27000, 50000, 500))
-        assert call("power_on_classify", SCRATCH, 255, 0, 0, SCRATCH + 32) == expected, code
+    if v2:
+        evidence = recovery_cases(build, managed, held, released)
+    else:
+        # Boot classifier thresholds cover the full sampled range.
+        for code, expected in ((26999, 2), (27000, 2), (27001, 3), (49999, 3), (50000, 0), (50001, 0)):
+            capture = bytes((0x27, 12)) + struct.pack("<HHHBBHHHBB8x", code, code, 25123, 1, 21, code, code, 26123, 1, 111)
+            uc.mem_write(SCRATCH, capture)
+            uc.mem_write(SCRATCH + 32, struct.pack("<IHHHxx", 0, 27000, 50000, 500))
+            assert call("power_on_classify", SCRATCH, 255, 0, 0, SCRATCH + 32) == expected, code
 
-    # Whole startup wrapper through the two original USB decisions. Modified
-    # but valid calibration is accepted by the adjustable classifier.
-    captures = dict(fixed_pair_cases(released, held))
-    single = 3 if managed else 0
-    for case, reason in {"fully_released": 0, "both_fully_held": 2, "only_escape_held": single,
-                         "only_space_held": single, "mid_travel": 3, "changed_escape_calibration": 2,
-                         "missing_common_calibration": 3, "stale_dma": 3, "adc_fault": 3}.items():
-        replay(bytes(4096) + payload, symbols, 0x1808, False, False, True, (captures[case][0], reason),
-               managed, profile_flash=[])
-    replay(bytes(4096) + payload, symbols, 0x1808, False, False, True, (captures["fully_released"][0], 3),
-           managed, profile_flash=[(FLASH + 3 * STRIDE + SLOT, record(3, 1, 27000, 52500, 500))])
+        # Whole startup wrapper through the two original USB decisions. Modified
+        # but valid calibration is accepted by the adjustable classifier.
+        captures = dict(fixed_pair_cases(released, held))
+        single = 3 if managed else 0
+        for case, reason in {"fully_released": 0, "both_fully_held": 2, "only_escape_held": single,
+                             "only_space_held": single, "mid_travel": 3, "changed_escape_calibration": 2,
+                             "missing_common_calibration": 3, "stale_dma": 3, "adc_fault": 3}.items():
+            replay(bytes(4096) + payload, symbols, 0x1808, False, False, True, (captures[case][0], reason),
+                   managed, profile_flash=[])
+        replay(bytes(4096) + payload, symbols, 0x1808, False, False, True, (captures["fully_released"][0], 3),
+               managed, profile_flash=[(FLASH + 3 * STRIDE + SLOT, record(3, 1, 27000, 52500, 500))])
 
-    evidence = {"hash": manifest["image_sha256"], "record": "verified", "native_mouse": "verified",
-                "boot_scenarios": len(captures), "inclusive_threshold_cases": 6}
+        evidence = {"hash": manifest["image_sha256"], "record": "verified", "native_mouse": "verified",
+                    "boot_scenarios": len(captures), "inclusive_threshold_cases": 6}
     if managed:
         transport = Controller(payload, manifest["symbols"])
         staging = 0x8083c
@@ -163,12 +167,78 @@ def exercise(build, managed, held, released):
     return evidence
 
 
+def recovery_cases(build, managed, held, released):
+    """Build records independently of firmware, run the exact startup hook and check both USB decisions."""
+    manifest, payload = build
+    symbols = {name: entry["address"] for name, entry in manifest["symbols"].items()}
+    assert symbols["stock_recovery_uid"] == 0x8002eca2
+    captures = dict(fixed_pair_cases(released, held))
+    rest, chord = (captures[key][0] for key in ("fully_released", "both_fully_held"))
+    bottom = tuple(struct.unpack_from("<H", rest, offset)[0] for offset in (6,14))
+    minimum = tuple(struct.unpack_from("<H", rest, offset)[0] for offset in (2,10))
+    maximum = tuple(struct.unpack_from("<H", chord, offset)[0] for offset in (4,12))
+    assert all(0 < x <= 27000 for x in maximum) and all(50000 <= x < 65535 for x in minimum)
+    uid = bytes(range(1,13))
+    results = {}
+
+    def run(label, capture, reason, *, pref=2, progress=3, authorized=True,
+            sensor=bottom, identity=uid, corrupted=False, revision=7, blank=False, legacy=False):
+        profile = []
+        if not blank:
+            profile.append((FLASH+SLOT,record(0,7,27000,50000,1250)))
+            profile.append((FLASH+2*STRIDE+SLOT,record(2,8,27000,50000,875)))
+        if not blank and not legacy:
+            empty = (0,0)
+            data = struct.pack("<I12s8HBBHI",0x32524341,uid,*(bottom if progress>=2 else empty),
+                               *(minimum if progress>=2 else empty),*(maximum if progress==3 else empty),
+                               27000,50000,pref,progress,0,revision)
+            assert len(data) == 40
+            profile.append((FLASH+0x1bc0,data+struct.pack("<I",zlib.crc32(data)^int(corrupted))))
+        route = 2 if managed and authorized and reason==0 and pref==2 else 1
+        safe = reason == 2 or (managed and (not authorized or reason == 3))
+        model = {"uid":identity, "route":route, "safe":safe, "bottom":sensor}
+        depths = [replay(bytes(4096)+payload,symbols,irq,False,False,True,(capture,reason),
+                         managed,profile_flash=profile,recovery=model) for irq in (0x1800,0x1808)]
+        results[label]={"route":route,"safe":safe,"reason":reason,"max_modeled_startup_stack":max(depths)}
+
+    for name,(sample,reason) in captures.items():
+        if name.startswith("only_"):
+            reason=3
+        run(name,sample,reason)
+    run("factory_normal",rest,0,pref=1)
+    run("factory_chord",chord,2,pref=1)
+    run("unconfigured",rest,3,blank=True,authorized=False)
+    inherited = 0 if managed else 3
+    run("v1_record",rest,inherited,legacy=True,authorized=False)
+    run("configured",rest,0,progress=1,authorized=False)
+    run("rest_only",rest,0,progress=2,authorized=False)
+    run("crc_error",rest,inherited,corrupted=True,authorized=False)
+    run("changed_device",rest,inherited,identity=uid[::-1],authorized=False)
+    run("empty_identity",rest,inherited,identity=bytes(12),authorized=False)
+    run("revision_mismatch",rest,inherited,revision=6,authorized=False)
+    run("changed_bottom",rest,3,sensor=(bottom[0]+1,bottom[1]),authorized=False)
+    for label,code,reason in (("min",0,3),("pressed",27000,2),("above_pressed",27001,3),
+                              ("below_rest",49999,3),("rest",50000,0),("max",65535,3)):
+        sample=bytearray(chord)
+        for index in (2,10):
+            struct.pack_into("<HH",sample,index,code,code)
+        run(label,bytes(sample),reason)
+    return {"hash":manifest["image_sha256"],"elf_sha256":manifest["elf_sha256"],
+            "record":"v1 compatible plus CRC-protected ACR2 at slot 0 +0x1bc0",
+            "native_mouse":"verified","startup_cases":results,"startup_runs":len(results)*2,
+            "captures":{"held":list(chord),"released":list(rest)},
+            "scope":"Linked RV32, replayed sensor data, modeled UID, flash, calibration and transfers. No physical tests."}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("v16", "v17", "held", "released", "output"):
         parser.add_argument("--" + option, required=True, type=Path)
+    parser.add_argument("--beta",type=Path)
     args = parser.parse_args()
     results = {name: exercise(read_build(getattr(args, name)), name == "v17", args.held, args.released)
                for name in ("v16", "v17")}
+    if args.beta:
+        results["beta"] = exercise(read_build(args.beta),True,args.held,args.released)
     args.output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print("PASS: linked QoL storage, thresholds, native and Endgame mouse, cold start and USB writeback.")

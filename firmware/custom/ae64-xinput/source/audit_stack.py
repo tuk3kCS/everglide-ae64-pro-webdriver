@@ -100,7 +100,7 @@ ENTRY_POINTS = (
     'board_keyboard_release_hook', 'board_keyboard_reset_hook', 'board_native_usb_consume',
     'board_native_usb_push', 'board_native_usb_push_nkro', 'board_native_usb_publish_aux',
     'board_native_usb_completion_capture',
-    'board_power_on_startup', 'board_qol_native_mouse', 'board_dual_usb_publish_mouse',
+    'endgame_rgb_ripple', 'board_power_on_startup', 'board_qol_native_mouse', 'board_dual_usb_publish_mouse',
 )
 
 
@@ -273,7 +273,12 @@ def linked_stack(elf, sections, symbols, frames, *, stock=None, ep2_diagnostic=F
                 external.setdefault(name, set()).add(f'{transfer.target:#010x}')
 
     expanded = {name: callees.copy() for name, callees in children.items()}
-    bindings = CALLBACK_BINDINGS
+    bindings = dict(CALLBACK_BINDINGS)
+    if 'recovery_start' in functions:
+        # The two new and migrated record writers receive program_active_trailer
+        # directly from save_active_trailers_impl, in the same erase transaction.
+        bindings['qol_append'] = {0xbc: (18, 'program_active_trailer')}
+        bindings['recovery_append'] = {0x40: (18, 'program_active_trailer')}
     if ep2_diagnostic:
         # Upload handlers are absent. The three Fn RGB read callbacks
         # still call the same board metadata and range implementations.

@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const F = require("../../js/firmware/flasher.js"), R = require("../../js/firmware/reconnect.js"), { AE64HidTransport } = require("../../protocol.js");
 const stockImage = fs.readFileSync(path.join(__dirname, "../../firmware/XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin"));
+const { simulate, initial } = require("./recovery-controls-tests.cjs");
 async function fixture(options = {}) {
   const world = { phase:"app", time:0, permissions:!options.permission, requests:0, inspected:0, writes:0, polls:0, logs:[], renders:0, nextChoice:null };
   class Device {
@@ -13,7 +14,15 @@ async function fixture(options = {}) {
     removeEventListener(type,fn) { if(type==="inputreport")this.listeners.delete(fn); }
     async sendReport(id,q) {
       assert.equal(id,0);this.sent.push(q.slice());const r=new Uint8Array(64);r.set(q.subarray(0,2));
-      if(q[0]===1&&q[1]===2) {new DataView(r.buffer).setUint32(4,this.board,false);r.set([0,1,0,0],8);r[16]=this.mode;r[17]=this.serial;}
+      if(q[0]===1&&q[1]===2) {new DataView(r.buffer).setUint32(4,this.board,false);r.set([0,1,0,0],8);r[16]=this.mode;r[17]=this.serial;
+        if (options.endgame && this.mode===0) {
+          const version = world.phase === "app" ? [0,16,2,0] : options.endgame.customFirmware.split(".").map(Number);
+          r.set([65,69,54,52,1,...version],48);
+        }
+      } else if (options.endgame && q[0]===16 && q[1]===63) {
+        assert.equal(q[9],0);
+        r.set(simulate(q,{...initial,p:27000,r:50000,revision:3,pref:2,progress:3,reason:2,boot:2}));
+      }
       else if(q[0]===8) {
         if(q[1]===1) {world.phase="boot";if(options.lostEnterAck){queueMicrotask(()=>state.transport.close());return;}}
         if(q[1]===2) {assert.equal(this.mode,255);world.writes++;}
@@ -24,6 +33,7 @@ async function fixture(options = {}) {
     }
   }
   const app=new Device(0),boot=new Device(255),restarted=new Device(0),wrong=new Device(255,2,123);
+  if (options.endgame) boot.serial = 0;
   const transport=new AE64HidTransport(app,{allowBootloader:true});await transport.open();
   const state={transport,knownDevice:app,firmwareBusy:false,page:"firmware",timers:{},hardware:{info:{firmware:"0.1.0.0"}}};
   const nodes=new Map();function node(selector){if(!nodes.has(selector)){const classes=new Set();nodes.set(selector,{textContent:"",value:0,disabled:false,listeners:{},classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)},contains:k=>classes.has(k)},addEventListener(t,fn){this.listeners[t]=fn},showModal(){},close(){}})}return nodes.get(selector)}
@@ -41,11 +51,40 @@ async function fixture(options = {}) {
     render(){world.renders++},renderStatus(){},showToast(){},log:(...x)=>world.logs.push(x),
     async connectKeyboard(device){const t=new AE64HidTransport(device,{allowBootloader:true});await t.open();state.transport=t;return true},
   };c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(__dirname,"../../js/app/firmware-page.js"),"utf8"),c);
-  const prepared=await F.prepare(stockImage,{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
+  const prepared=options.endgame
+    ? await F.prepare(fs.readFileSync(path.join(__dirname,"../../firmware",options.endgame.file)),options.endgame)
+    : await F.prepare(stockImage,{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
   vm.runInContext("firmwareView.prepared=prepared;firmwareView.selectedId='local';",c);
   return{world,state,app,boot,restarted,wrong,c,node,prepared,run:code=>vm.runInContext(code,c),async close(){if(state.transport)await state.transport.close()}};
 }
 async function main(){
+  const previous = globalThis.location;
+  try {
+    globalThis.location = new URL("http://127.0.0.1/");
+    const endgames = require("../../firmware/catalog.json").firmwares.filter(F.requiresRecovery);
+    assert.equal(endgames.length,2);
+    for (const endgame of endgames) {
+      let prompted = false;
+      const f = await fixture({endgame,onPoll:async({c,world})=>{
+        if(!prompted && world.polls>=2) {
+          assert.equal(world.writes,0);
+          prompted=true;
+          await vm.runInContext("authorizeFirmwareHandoff()",c);
+        }
+      }});
+      try {
+        await f.run("startFirmwareUpdate()");
+        assert.equal(f.world.requests,1);
+        assert.equal(f.run("firmwareView.phase"),"complete");
+        assert.equal(f.world.writes,Math.ceil(endgame.bytes/56));
+        assert.equal(f.state.transport.device,f.restarted);
+        assert.equal(f.run("firmwareView.prepared"),f.prepared);
+      } finally {await f.close();}
+    }
+  } finally {
+    if(previous===undefined) delete globalThis.location;
+    else globalThis.location=previous;
+  }
   for(const lostEnterAck of [false,true]){
     const f=await fixture({lostEnterAck});try{await f.run("startFirmwareUpdate()");assert.equal(f.run("firmwareView.phase"),"complete");assert.equal(f.world.requests,0);assert.equal(f.world.writes,Math.ceil(f.prepared.bytes.length/56));assert.equal(f.run("firmwareView.prepared"),f.prepared);assert.equal(f.state.transport.device,f.restarted);}finally{await f.close()}
   }

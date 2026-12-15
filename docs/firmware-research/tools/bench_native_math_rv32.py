@@ -372,6 +372,8 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--pipeline-manifest", type=Path,
+                        help="Verify v0.16 pipeline call sites and isolate only the scanner math guard")
     parser.add_argument("--random-frames", type=int, default=448)
     parser.add_argument("--random-float-bits", type=int, default=16384)
     args = parser.parse_args()
@@ -381,6 +383,25 @@ def main():
     require(sha(factory) == scanner.STOCK_SHA256, "unexpected factory binary")
     require(sha(reference) == BASELINE_SHA256, "unexpected v0.14.7 baseline binary")
     require(baseline[MATH_SITE-BASE:MATH_SITE-BASE+4] == MATH_STOCK, "baseline math site changed")
+    isolated_hooks = {}
+    if args.pipeline_manifest:
+        manifest=json.loads(args.pipeline_manifest.read_bytes())
+        require(manifest["image_sha256"] == sha(firmware) and manifest["endgame_features"]==["safe-mode"],
+                "Expected the exact Factory USB recovery candidate")
+        # Four hooks inside this scanner span are independently checked by the
+        # image audit and host pipeline tests. Isolate them from the guard test.
+        isolated=bytearray(candidate)
+        for offset,rd,symbol in ((0x5d8a,0,"board_adc_lookup"),(0x5e58,1,"board_adc_report_consumer"),
+                                 (0x6bf4,1,"board_profile_scan_release"),(0x6cc6,0,"board_adc_observe_traversal")):
+            word,=struct.unpack_from("<I",candidate,offset)
+            displacement=(((word >> 31) << 20) | (((word >> 12) & 0xff) << 12)
+                          | (((word >> 20) & 1) << 11) | (((word >> 21) & 1023) << 1))
+            target=BASE+offset+signed(displacement,21)
+            require(word & 4095 == 0x6f | rd<<7 and target == manifest["symbols"][symbol]["address"],
+                    f"Unexpected {symbol} hook")
+            isolated_hooks[symbol]=[hex(offset),hex(target)]
+            isolated[offset:offset+4]=stock[offset:offset+4]
+        candidate=bytes(isolated)
     destination, code = read_guard(candidate, stock)
     # Isolate this optimization from other v0.15 changes, retaining the
     # byte-identical original factory key processor and report composer.
@@ -409,6 +430,8 @@ def main():
         "rounding_counterexample": rounding,
         "cases": {name: summarize(rows) for name, rows in standard.items()},
     }
+    if isolated_hooks:
+        evidence["verified_hooks_excluded_from_math_replay"]=isolated_hooks
     text = json.dumps(evidence, indent=2) + "\n"
     if args.report:
         args.report.write_text(text, encoding="utf-8")

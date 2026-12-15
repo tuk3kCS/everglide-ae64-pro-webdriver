@@ -60,6 +60,7 @@ function startProfilePolling() {
     if (generation !== state.timers.profileGeneration || !connected()) return;
     try {
       await syncPhysicalProfile();
+      if (generation === state.timers.profileGeneration && typeof refreshRecovery === "function") await refreshRecovery();
       if (generation === state.timers.profileGeneration && typeof maybeRefreshOnboardSettings === "function")
         await maybeRefreshOnboardSettings();
     } catch (error) {
@@ -138,6 +139,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       : await AE64HidTransport.request({ allowBootloader: true });
     if (targetDevice) await state.transport.open();
     const connectionInfo = await state.transport.getDeviceInfo();
+    state.hardware.recovery = null;
     state.hardware.powerOnSafeMode = null;
     state.hardware.powerOnSafeModeCapture = null;
     if (connectionInfo.boardId !== window.AE64Firmware.BOARD || ![0, 255].includes(connectionInfo.runMode))
@@ -156,6 +158,11 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
         state.hardware.powerOnSafeMode = boot;
         state.hardware.powerOnSafeModeCapture = capture;
       }
+    }
+    if (window.AE64GamepadProtocol?.supportsRecovery?.(connectionInfo)) {
+      const transport = state.transport;
+      state.hardware.recovery = await optional("Recovery verification", () =>
+        window.AE64GamepadProtocol.readRecovery(transport, connectionInfo));
     }
     const [
       protocol,
@@ -275,7 +282,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       () => readAllAdvancedRecords({ renderDuringLoad: false }),
       0,
     );
-    await probeFnLighting(state.transport);
+    if (connectionInfo.customFirmware) await probeFnLighting(state.transport);
     if (typeof readLightingProfiles === "function") await readLightingProfiles({ force: true, renderAfter: false });
     if (await state.transport?.getCurrentConfig() !== currentConfig)
       throw new Error("The onboard profile changed while connecting. Reconnect to load it.");

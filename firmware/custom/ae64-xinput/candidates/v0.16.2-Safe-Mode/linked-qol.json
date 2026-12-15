@@ -1,0 +1,224 @@
+{
+  "hash": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
+  "elf_sha256": "794d59ab12cdb5e4798c5d5144e6d6323c403d6ffa81e2d79ff44431046079c4",
+  "record": "v1 compatible plus CRC-protected ACR2 at slot 0 +0x1bc0",
+  "native_mouse": "verified",
+  "startup_cases": {
+    "fully_released": {
+      "route": 1,
+      "safe": false,
+      "reason": 0,
+      "max_modeled_startup_stack": 256
+    },
+    "both_fully_held": {
+      "route": 1,
+      "safe": true,
+      "reason": 2,
+      "max_modeled_startup_stack": 256
+    },
+    "only_escape_held": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "only_space_held": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "mid_travel": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "changed_escape_calibration": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "missing_common_calibration": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "stale_dma": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "adc_fault": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "factory_normal": {
+      "route": 1,
+      "safe": false,
+      "reason": 0,
+      "max_modeled_startup_stack": 256
+    },
+    "factory_chord": {
+      "route": 1,
+      "safe": true,
+      "reason": 2,
+      "max_modeled_startup_stack": 256
+    },
+    "unconfigured": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 240
+    },
+    "v1_record": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 240
+    },
+    "configured": {
+      "route": 1,
+      "safe": false,
+      "reason": 0,
+      "max_modeled_startup_stack": 256
+    },
+    "rest_only": {
+      "route": 1,
+      "safe": false,
+      "reason": 0,
+      "max_modeled_startup_stack": 256
+    },
+    "crc_error": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 240
+    },
+    "changed_device": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 240
+    },
+    "empty_identity": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 240
+    },
+    "revision_mismatch": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "changed_bottom": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "min": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "pressed": {
+      "route": 1,
+      "safe": true,
+      "reason": 2,
+      "max_modeled_startup_stack": 256
+    },
+    "above_pressed": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "below_rest": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    },
+    "rest": {
+      "route": 1,
+      "safe": false,
+      "reason": 0,
+      "max_modeled_startup_stack": 256
+    },
+    "max": {
+      "route": 1,
+      "safe": false,
+      "reason": 3,
+      "max_modeled_startup_stack": 256
+    }
+  },
+  "startup_runs": 52,
+  "captures": {
+    "held": [
+      39,
+      66,
+      207,
+      99,
+      90,
+      100,
+      175,
+      99,
+      1,
+      21,
+      243,
+      100,
+      97,
+      101,
+      81,
+      103,
+      1,
+      111,
+      255,
+      255,
+      0,
+      0,
+      0,
+      0,
+      0,
+      255
+    ],
+    "released": [
+      39,
+      66,
+      67,
+      203,
+      236,
+      203,
+      175,
+      99,
+      1,
+      21,
+      92,
+      198,
+      4,
+      199,
+      81,
+      103,
+      1,
+      111,
+      255,
+      255,
+      0,
+      0,
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "scope": "Linked RV32, replayed sensor data, modeled UID, flash, calibration and transfers. No physical tests."
+}

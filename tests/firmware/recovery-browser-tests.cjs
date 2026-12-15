@@ -1,0 +1,218 @@
+"use strict";
+// Run with Playwright installed and Edge available. Only local files and a fake
+// WebHID device are used. No real HID device is requested, opened or written.
+const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const { chromium } = require("playwright");
+const { simulate, initial } = require("./recovery-controls-tests.cjs");
+const root = path.resolve(__dirname, "../..");
+const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/class FakeDevice \{[\s\S]*?\n\}/)[0];
+
+async function run() {
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on("pageerror", error => { errors.push(error.message); console.error(error); });
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== "http://localhost") return route.abort();
+      const file = path.resolve(root, "." + decodeURIComponent(url.pathname));
+      if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile())
+        return route.fulfill({ status: 404 });
+      return route.fulfill({ path: file });
+    });
+    await page.addInitScript({content: `
+      ${mock}
+      ${simulate.toString()}
+      Object.defineProperty(navigator, "hid", { value: Object.assign(new EventTarget(), {
+        getDevices: async () => window.authorized ? [window.keyboard] : [],
+        requestDevice: async () => [window.keyboard],
+      })});
+      window.keyboard = new class extends FakeDevice {
+        version = [0,16,2,0];
+        records = ${JSON.stringify(initial)};
+        resets = 0;
+        custom = [];
+        async sendReport(id,p) {
+          if (p[0] === 8) throw Error("Flash command forbidden");
+          if (p[0] === 1 && p[1] === 2) {
+            const r = new Uint8Array(64);
+            r.set([1,2,0,0,0,0x30,0,0x0a,0,1,0,0]); r[17] = 42;
+            if (this.version) r.set([65,69,54,52,1,...this.version],48);
+            this.reply(r); return;
+          }
+          if (p[0] === 0x10) {
+            this.custom.push(p[1]);
+            if (p[1] === 0x3f && p[9] === 12 && p[21] === 4) {
+              this.resets++;
+              if (this.reject) {
+                const rejected = p.slice(); rejected[8] = 3; rejected[9] = 0;
+                return this.reply(rejected);
+              }
+              this.records.active = this.records.pref;
+              this.records.boot = this.records.pref;
+              this.records.reason = 0;
+              return setTimeout(window.disconnect, 5);
+            }
+            if (p[1] === 0x3f) return this.reply(simulate(p,this.records));
+            if (p[1] === 0x3b) {
+              const r = new Uint8Array(64); r.set(p.slice(0,8)); r.set([8,1,0,this.records.reason,0,0,0,0,0],9);
+              return this.reply(r);
+            }
+            return this.reply([0x10,255]);
+          }
+          return super.sendReport(id,p);
+        }
+      }();
+      window.disconnect = () => navigator.hid.dispatchEvent(Object.assign(new Event("disconnect"), {device:keyboard}));
+    `});
+    await page.goto("http://localhost/index.html");
+    const connect = async version => {
+      const ok = await page.evaluate(async version => {
+        showConnectionRecommendations = () => {};
+        keyboard.version = version;
+        return connectKeyboard(keyboard, {silent:true});
+      }, version);
+      assert.equal(ok, true, await page.locator("#toast").textContent());
+    };
+    const nav = name => name === "settings" ? page.locator('.tool-rail [data-page="settings"]').click() : page.locator('#keyboardNavigation [data-page="' + name + '"]').first().click();
+    const records = patch => page.evaluate(p => Object.assign(keyboard.records,p),patch);
+    const reviewEndgame = async (id, qualified) => {
+      await page.evaluate(async id => {
+        state.page = "firmware";
+        await loadFirmwareCatalog();
+        await selectCatalogFirmware(id);
+      }, id);
+      assert.equal(await page.locator("#firmwareSelect").inputValue(), id);
+      assert.deepEqual(await page.locator("#firmwareSelect optgroup").evaluateAll(gs => gs.map(g => g.label)),
+        ["Custom firmware", "Specialized firmware", "Factory firmware"]);
+      assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Custom firmware");
+      await page.click("#openFirmwareHelp");
+      const tables = page.locator("#firmwareHelpDialog[open] table");
+      assert.equal(await tables.count(), 4);
+      for (const i of [1, 3]) {
+        const titles = await tables.nth(i).locator("thead th").allTextContents();
+        assert.deepEqual(titles.slice(-3), ["v0.16.2","v0.17.5.2","v0.17.6-beta"]);
+      }
+      await page.click("#firmwareHelpDialog button");
+      await page.click("#reviewFirmware");
+      await page.waitForSelector("#firmwareReviewDialog[open]");
+      assert.equal(await page.locator("#firmwareUpgradeAdvice").isVisible(), !qualified);
+      assert.equal(await page.locator("#firmwareRiskAcknowledgment").isDisabled(), !qualified);
+      if (qualified) await page.check("#firmwareRiskAcknowledgment");
+      assert.equal(await page.locator("#startFirmwareUpdate").isDisabled(), !qualified);
+      await page.click("#cancelFirmwareReview");
+    };
+    // A manually configured but unverified pair still requires both boot tests.
+    await records({slot:2, p:28000, r:48000, progress:1, revision:7});
+    await connect([0,16,2,0]);
+    for (const target of ["settings", "diagnostics"]) {
+      await nav(target);
+      const note = page.locator("[data-recovery] .recovery-caution");
+      assert.equal(await note.innerText(), "Select profile 1 to edit device-wide recovery and transport settings.");
+      assert.equal(await note.locator("strong").innerText(), "Select profile 1");
+      assert.equal(await note.evaluate(n => n.previousElementSibling.tagName), "H2");
+      assert.equal(await note.evaluate(n => getComputedStyle(n).borderInlineStartWidth), "4px");
+      assert.ok(await page.locator("[name=preference]").isDisabled());
+    }
+    assert.equal(await page.inputValue("[name=pressedMax]"), "28000");
+    assert.equal(await page.inputValue("[name=releasedMin]"), "48000");
+    assert.ok(await page.locator("#recoveryBanner").isVisible());
+    await records({...initial});
+    await page.waitForSelector(".recovery-caution", {state:"detached"});
+    assert.ok(await page.locator("[name=pressedMax]").isEnabled());
+    await reviewEndgame("v0.17.5.2-Endgame", false);
+    assert.ok(await page.locator("#recoveryBanner").isVisible());
+    await page.click("#recoveryBanner button");
+    assert.ok(await page.locator("#recoverySetup details").isVisible());
+    assert.doesNotMatch(await page.locator("#recoverySetup").innerText(), /65535/);
+    assert.equal(await page.inputValue("[name=pressedMax]"), "");
+    await page.fill("[name=pressedMax]", "27000");
+    await page.fill("[name=releasedMin]", "50000");
+    await page.waitForSelector('[data-sensor=esc][data-state=Released]');
+    await records({esc:27000,space:31234});
+    await page.waitForSelector('[data-sensor=esc][data-state=Pressed]');
+    await page.waitForSelector('[data-sensor=space][data-state=Indeterminate]');
+    assert.match(await page.locator("[data-sensor=esc]").innerText(), /27000.*52123/);
+    await records({valid:1});
+    await page.waitForSelector('[data-sensor=space][data-state="Invalid or unavailable"]');
+    await records({valid:3});
+    await page.click(".recovery-form button");
+    await page.waitForFunction(() => state.hardware.recovery.progress === 1);
+    await page.selectOption("[name=preference]", "2");
+    await page.click(".transport-form .primary");
+    await page.waitForFunction(() => state.hardware.recovery.preference === 2);
+    await nav("settings");
+    assert.match(await page.locator(".transport-panel").innerText(), /always runs Factory USB/);
+    assert.equal(await page.locator(".transport-panel table tbody tr").count(), 8);
+    await page.evaluate(() => { state.writeInFlight=true; document.querySelector("[data-restart]").click(); state.writeInFlight=false; });
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    await page.click("[data-restart]");
+    await page.waitForSelector("#restartGuideTitle");
+    await page.evaluate(() => { window.authorized = true; keyboard.records.reason = 0; keyboard.records.boot=2; keyboard.records.confirmable=1; disconnect(); });
+    await page.waitForFunction(() => !state.recoveryBusy && state.hardware.recovery?.confirmable === 1);
+    await page.click("#recoveryBanner button");
+    await page.click("[data-confirm-boot]");
+    await page.waitForFunction(() => state.hardware.recovery.progress===2);
+    assert.ok(await page.locator("#recoveryBanner").isVisible());
+    await page.evaluate(() => disconnect());
+    await records({reason:2, confirmable:2});
+    await connect([0,16,2,0]);
+    await page.click("[data-confirm-boot]");
+    await page.waitForFunction(() => state.hardware.recovery.qualified === true);
+    assert.ok(await page.locator("#recoveryBanner").isHidden());
+    assert.equal(await page.evaluate(() => keyboard.records.writes),4);
+    await reviewEndgame("v0.17.5.2-Endgame", true);
+    await reviewEndgame("v0.17.6-beta", true);
+    for (const version of [[0,17,5,2], [0,17,6,0]]) {
+      await records({reason:0, active:2});
+      await connect(version);
+      await nav("settings");
+      assert.match(await page.locator(".transport-facts").innerText(), /Managed USB/);
+      await nav("diagnostics");
+      assert.ok(await page.locator("#endgameDiagnosticTitle").isVisible());
+    }
+    await nav("settings");
+    await page.selectOption("[name=preference]", "1");
+    await page.click(".transport-form .primary");
+    await page.waitForFunction(() => state.hardware.recovery.preference === 1 && state.hardware.recovery.active === 2);
+    await page.evaluate(() => keyboard.reject=true);
+    await page.click("[data-restart]");
+    await page.click('dialog button[value=restart]');
+    await page.waitForFunction(() => !state.recoveryBusy);
+    assert.match(await page.locator("[data-recovery-feedback]").innerText(), /conflict/);
+    assert.equal(await page.evaluate(() => keyboard.resets),1);
+    await page.evaluate(() => keyboard.reject=false);
+    await page.click("[data-restart]");
+    await page.click('dialog button[value=restart]');
+    await page.waitForFunction(() => !state.recoveryBusy && state.hardware.recovery?.active === 1);
+    assert.equal(await page.evaluate(() => keyboard.resets),2);
+    assert.match(await page.locator("#toast").innerText(), /Saved preference confirmed/);
+    await nav("diagnostics");
+    await page.fill("[name=pressedMax]", "27031");
+    await page.click(".recovery-form button");
+    await page.waitForSelector("#recoveryBanner");
+    await page.evaluate(() => { keyboard.custom=[]; });
+    await connect(null);
+    assert.ok(await page.locator("#recoveryBanner").isHidden());
+    assert.equal(await page.locator("#recoverySetup").count(), 0);
+    await nav("settings");
+    assert.equal(await page.locator(".transport-panel").count(), 0);
+    await nav("gamepad");
+    await nav("overview");
+    await nav("lighting");
+    for (const [tab,count] of [["main",20],["strip",5]]) {
+      await page.click('[data-lighting-tab="' + tab + '"]');
+      for (let index=0; index<count; index++) {
+        await page.selectOption('[aria-label="Effect preset"]', String(index));
+        assert.match(await page.locator(".effect-description").innerText(), /\w+/);
+        assert.equal(await page.locator(".reloaded-lighting-board").evaluate(el => el.getAnimations({subtree:true}).filter(a => a.animationName).length),0);
+      }
+    }
+    assert.deepEqual(await page.evaluate(() => keyboard.custom), []);
+    assert.deepEqual(errors, []);
+    console.log("PASS: Edge WebHID simulation, 3 candidate identities, manual thresholds and both proofs, restart guard and reconnect, factory isolation, 25 presets.");
+  } finally { await browser.close(); }
+}
+run().catch(error => { console.error(error); process.exitCode=1; });

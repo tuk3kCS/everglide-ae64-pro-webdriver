@@ -30,8 +30,11 @@ static void put16(uint8_t *p, uint16_t v) {
 }
 
 bool qol_valid(const struct qol_settings *s) {
-    return s->pressed_max && s->pressed_max < s->released_min &&
-        s->released_min < UINT16_MAX && s->mouse_speed >= QOL_SPEED_MIN && s->mouse_speed <= QOL_SPEED_MAX;
+    bool limits = s->pressed_max && s->pressed_max < s->released_min && s->released_min < UINT16_MAX;
+#ifdef AE64_RECOVERY_V2
+    limits |= s->pressed_max == UINT16_MAX && s->released_min == UINT16_MAX;
+#endif
+    return limits && s->mouse_speed >= QOL_SPEED_MIN && s->mouse_speed <= QOL_SPEED_MAX;
 }
 
 bool qol_read(uint8_t profile, struct qol_settings *s) {

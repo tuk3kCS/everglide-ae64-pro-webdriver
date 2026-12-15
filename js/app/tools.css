@@ -249,3 +249,48 @@
 @container diagnostics (min-width: 72rem) {
   .diagnostics-runtime-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+/* Recovery preparation shares the same physical device across all four profiles. */
+#recoveryBanner:not([hidden]), .transport-form, .recovery-step {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem;
+}
+#recoveryBanner:not([hidden]) {
+  justify-content: space-between; padding: .65rem 1rem; background: var(--control-bg);
+  border: 1px solid var(--amber); border-radius: 10px; margin-bottom: .5rem;
+}
+#recoveryBanner strong { display: block; color: var(--amber); font-size: .93rem; }
+#recoveryBanner span { font-size: .83rem; }
+[data-view="profiles"] .transport-panel { display: none; }
+[data-recovery] { min-width: 0; scroll-margin-top: 14rem; }
+[data-recovery] h2 { font-size: 1.12rem; margin: 0 0 .75rem; }
+[data-recovery] p, [data-recovery] li { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: .5rem 0; }
+[data-recovery] summary { cursor: pointer; color: var(--mint); font-size: .91rem; font-weight: 650; }
+[data-recovery] summary:hover { text-decoration: underline; }
+[data-recovery] details { margin-top: .85rem; }
+[data-recovery] .diagnostics-feedback { color: var(--amber); }
+[data-recovery] .recovery-caution {
+  margin: .75rem 0 1rem; padding: .7rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--amber) 48%, transparent);
+  border-inline-start: 4px solid var(--amber); border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 10%, var(--control-bg));
+  color: var(--text); font-size: .95rem;
+}
+.recovery-caution strong { color: var(--amber); font-weight: 800; }
+.transport-facts { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 1rem 0 .5rem; }
+.transport-facts dt { font-size: .8rem; color: var(--muted); }
+.transport-facts dd { margin: .2rem 0; font-weight: 600; }
+.transport-form { align-items: end; margin: 1rem 0 .55rem; }
+.transport-form .field { max-width: 100%; min-width: 0; margin: 0; }
+.transport-form select { width: 100%; }
+.recovery-setup .transport-form, .recovery-step { border-top: 1px solid var(--line-soft); padding-top: 1rem; margin-top: 1rem; }
+.recovery-step strong { font-size: .9rem; }
+.recovery-scroll { overflow-x: auto; margin: .5rem 0; }
+.recovery-scroll table { border-collapse: collapse; width: 100%; font-size: .84rem; text-align: left; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.recovery-scroll :is(td, th) { padding: .6rem; border-bottom: 1px solid var(--line-soft); min-width: 7em; }
+.recovery-scroll thead th { background: var(--control-bg); }
+.recovery-scroll [data-state] td:nth-child(7) { color: var(--amber); font-weight: 650; }
+.recovery-scroll [data-state="Pressed"] td:nth-child(7) { color: var(--mint); }
+.recovery-scroll [data-state="Released"] td:nth-child(7) { color: var(--text); }
+.recovery-scroll [data-state="Invalid or unavailable"] td:nth-child(7) { color: var(--danger); }
+.recovery-form .field { margin: .4rem 0; }
+.recovery-form input { width: 100%; }

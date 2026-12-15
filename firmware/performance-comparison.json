@@ -15,17 +15,25 @@
     "adcLookupInstructions": 40.0,
     "travelMathInstructions": 958
   },
-  "0.16.1.1": {
-    "sha256": "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f",
-    "imageBytes": 163848,
+  "0.16.2": {
+    "sha256": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
+    "imageBytes": 166056,
     "adcStableInstructions": 1753,
     "adcCountdownInstructions": 976,
     "adcLookupInstructions": 40.0,
     "travelMathInstructions": 958
   },
-  "0.17.5.1": {
-    "sha256": "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea",
-    "imageBytes": 173440,
+  "0.17.5.2": {
+    "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
+    "imageBytes": 175616,
+    "adcStableInstructions": 1753,
+    "adcCountdownInstructions": 976,
+    "adcLookupInstructions": 40.0,
+    "travelMathInstructions": 327
+  },
+  "0.17.6-beta": {
+    "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
+    "imageBytes": 176520,
     "adcStableInstructions": 1753,
     "adcCountdownInstructions": 976,
     "adcLookupInstructions": 40.0,

@@ -40,6 +40,8 @@ def check_route(payload, symbols, offset, mode, status):
     core = make_machine(payload)
     entry = BASE + offset
     kind, native, managed = SITES[offset]
+    if offset == 0x55a4 and "board_dual_usb_publish_mouse" in symbols:
+        native = "board_qol_native_mouse"
     target = (managed or entry + 4) if mode == 2 else native
     if isinstance(target, str):
         target = symbols[target]["address"]

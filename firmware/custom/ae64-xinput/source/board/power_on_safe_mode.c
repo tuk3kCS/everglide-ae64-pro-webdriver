@@ -5,6 +5,9 @@
 #include "stock_physical_records.h"
 #ifdef AE64_QOL_CONTROLS
 #include "qol_settings.h"
+#ifdef AE64_RECOVERY_V2
+#include "recovery.h"
+#endif
 #endif
 
 uint32_t stock_tick(void);
@@ -68,7 +71,7 @@ static enum depth classify_recovery(const struct power_on_sensor_range *samples,
 {
     if (samples->slot != slot || !samples->minimum || samples->minimum > samples->maximum ||
         samples->maximum == UINT16_MAX || samples->status != 1 ||
-        !samples->bottom || samples->bottom == UINT16_MAX)
+        !samples->bottom || samples->bottom == UINT16_MAX || limits->pressed_max>=limits->released_min)
         return DEPTH_UNKNOWN;
     if (samples->maximum <= limits->pressed_max) return DEPTH_PRESSED;
     if (samples->minimum >= limits->released_min) return DEPTH_REST;
@@ -133,16 +136,29 @@ void board_power_on_detect(void)
 #ifdef AE64_QOL_CONTROLS
     const struct qol_settings controls = qol_latest();
     board_qol_set_speed(controls.mouse_speed);
+#ifdef AE64_RECOVERY_V2
+#ifdef AE64_DUAL_USB
+    const bool verified = recovery_start(&boot.capture,&controls,true,&boot.reason);
+#else
+    recovery_start(&boot.capture,&controls,false,&boot.reason);
+#endif
+#else
     boot.reason = power_on_classify(&boot.capture, slot, 0, 0, &controls);
+#endif
 #else
     boot.reason = power_on_classify(&boot.capture, slot, power_on_references, power_on_reference_count);
 #endif
     boot.mode = boot.reason == BOOT_ASSIGNED_KEY || boot.reason == BOOT_ESCAPE_SPACE
         ? BOOT_MODE_SAFE_USB : BOOT_MODE_NORMAL;
 #ifdef AE64_DUAL_USB
+#ifdef AE64_RECOVERY_V2
+    if (!verified || boot.reason!=BOOT_NORMAL)boot.mode=BOOT_MODE_SAFE_USB;
+    board_power_on_safe_usb_selected=boot.mode==BOOT_MODE_NORMAL && recovery_at_boot()==USB_MANAGED ? 2u:1u;
+#else
     if (boot.reason == BOOT_INDETERMINATE)
         boot.mode = BOOT_MODE_SAFE_USB;
     board_power_on_safe_usb_selected = boot.mode == BOOT_MODE_SAFE_USB ? 1u : 2u;
+#endif
 #endif
     boot.started = stock_tick();
 }
@@ -194,3 +210,7 @@ bool board_power_on_amber(uint32_t now)
     const uint32_t elapsed = now - boot.started;
     return elapsed < 180u || (elapsed >= 320u && elapsed < 500u) || (elapsed >= 640u && elapsed < 820u);
 }
+
+#ifdef AE64_RECOVERY_V2
+const struct power_on_sensor_capture *board_recovery_capture(void) { return &boot.capture; }
+#endif

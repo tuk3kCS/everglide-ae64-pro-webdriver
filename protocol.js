@@ -270,6 +270,9 @@
         "0.17.4.58": "v0.17.4 EP2 diagnostic with adjusted Space threshold",
         "0.17.4.63": "v0.17.4 Endgame",
         "0.17.5.63": "v0.17.5 Endgame",
+        "0.16.2.0": "v0.16.2 Recovery preparation (candidate)",
+        "0.17.5.2": "v0.17.5.2 Endgame (candidate)",
+        "0.17.6.0": "v0.17.6-beta RGB (candidate)",
         "0.17.5.64": "v0.17.5 USB writeback probe",
       }[customFirmware];
       return {

@@ -147,6 +147,8 @@ def main():
                    help='Build the full v0.17.5 Endgame candidate')
     p.add_argument('--qol-controls', action='store_true',
                    help='Build the v0.16.1.1 or v0.17.5.1 adjustable Safe Mode and mouse controls variant')
+    p.add_argument('--recovery-v2',action='store_true',help='Require device-bound, two-start recovery proof')
+    p.add_argument('--rgb-overlap',action='store_true',help='Beta only: simultaneous L19/L20 waves')
     p.add_argument('--usb-writeback-probe',action='store_true',
                    help='Build the separate deferred-writeback qualification image')
     p.add_argument('--native-endgame-rollback',action='store_true',
@@ -159,6 +161,10 @@ def main():
     v016_safe=endgame==('safe-mode',) and a.safe_mode_fixed_pair_only
     if a.qol_controls and (not (v016_safe or a.endgame_combined_candidate) or a.usb_writeback_probe or a.ep2_diagnostic):
         p.error('QoL controls require the v0.16.1 or the full v0.17.5 production configuration')
+    if a.recovery_v2 and (not a.qol_controls or a.safe_mode_references):
+        p.error('Recovery v2 requires QoL and uses only the device calibration, never compiled references')
+    if a.rgb_overlap and not (a.recovery_v2 and a.endgame_combined_candidate):
+        p.error('RGB overlap requires the full recovery v2 Endgame build')
     math_control='travel-math' not in endgame
     if a.usb_writeback_probe and not a.endgame_combined_candidate:
         p.error('The USB writeback probe requires the combined candidate configuration')
@@ -196,7 +202,7 @@ def main():
             variant|=0x20
         else:
             p.error('Fixed pair mode requires measured references and the native qualification or managed recovery features')
-        if not a.safe_mode_references:
+        if not a.safe_mode_references and not a.recovery_v2:
             p.error('Fixed pair mode requires the measured Esc + Space references')
     if a.ep2_diagnostic=='factory':
         variant=59 if math_control else 57
@@ -210,6 +216,8 @@ def main():
             a.ep2_diagnostic='custom'
     if a.qol_controls:
         variant=1
+    if a.recovery_v2:
+        version_patch,variant=(2,0) if v016_safe else (6,0) if a.rgb_overlap else (5,2)
     stock=a.stock.read_bytes()
     if sha(stock)!=STOCK_SHA:raise ValueError('Only the pinned stock v0.1.0.0 binary is supported')
     if struct.unpack_from('<IIIII',stock)!=(0xbeaf5aa5,0x0030000a,0x1000,len(stock)-4096,zlib.crc32(stock[4096:])):raise ValueError('Invalid stock container')
@@ -238,11 +246,17 @@ def main():
         sources.append(root/'board/native_usb_boot_switch.S')
     if 'safe-mode' in endgame:
         reference_count=generate_safe_mode_references(stock,a.safe_mode_references,out/'power_on_references.inc',
-                                                       a.safe_mode_fixed_pair_only)
+                                                       a.safe_mode_fixed_pair_only and not a.recovery_v2)
         sources.extend(root/'board'/name for name in ('power_on_startup.S','power_on_safe_mode.c',
                                                        'power_on_keymap.c','power_on_sensor.c'))
     if a.qol_controls:
         sources.append(root/'board/qol_settings.c')
+    if a.recovery_v2 and stock[0xe74a:0xe754]!=bytes.fromhex('b70710f42947d8cffdbf'):
+        raise ValueError('Factory PPOR reset tail mismatch')
+    if a.recovery_v2:
+        sources.append(root/'board/recovery.c')
+    if a.rgb_overlap:
+        sources.append(root/'board/rgb_overlap.c')
     commands=[];objects=[]
     for source in sources:
         obj=out/(source.stem+'.o')
@@ -252,6 +266,8 @@ def main():
             command.append('-DAE64_EP2_DIAGNOSTIC')
         if a.qol_controls:
             command.append('-DAE64_QOL_CONTROLS')
+        if a.recovery_v2:
+            command.append('-DAE64_RECOVERY_V2')
         if a.usb_writeback_probe and source.name=='native_usb_transport.c':
             command.append('-DAE64_USB_DEFERRED_PROBE')
         if a.ep2_diagnostic=='factory' and source.name=='native_usb_transport.c':
@@ -260,7 +276,7 @@ def main():
             command.extend(('-I',str(out)))
         if source.name=='power_on_safe_mode.c' and a.safe_mode_fixed_pair_only:
             command.append('-DAE64_POWER_ON_FIXED_PAIR_ONLY')
-        if source.name=='power_on_safe_mode.c' and dual_usb:
+        if source.name in ('power_on_safe_mode.c','recovery.c') and dual_usb:
             command.append('-DAE64_DUAL_USB')
         if source.name=='board_port.c':
             command.append(f'-DAE64_V016_VARIANT={variant}')
@@ -314,6 +330,9 @@ def main():
         patch(0x5fd0,bytes.fromhex('130780043387e40292473e97'),bytes.fromhex('03a70d00058be308074a31a0'),
               'native scanner record pointer and enable test')
         hook(0x638a,'37d70380','scanner_math_positive_guard',0)
+    if a.rgb_overlap:
+        hook(0x9c78,'ef927ff6','endgame_rgb_ripple',0)
+        hook(0x9f52,'ef92dfc8','endgame_rgb_ripple',0)
     hook(0xa594,'ef90707d','board_fn_render_hook')
     if not a.stock_rgb_encoder:
         hook(0xa4f0,'b316e800','board_led_encode',0)
@@ -461,6 +480,8 @@ def main():
     if a.qol_controls:
         name='v0.16.1.1-Safe-Mode' if v016_safe else 'v0.17.5.1-Endgame'
         release=name
+    if a.recovery_v2:
+        release=name='v0.16.2-Safe-Mode' if v016_safe else 'v0.17.6-beta' if a.rgb_overlap else 'v0.17.5.2-Endgame'
     binary=out/f'AE64-Pro-{name}{feature_suffix}{scanner_suffix}{encoder_suffix}.candidate';binary.write_bytes(header+payload)
     result={'status':'DEBUG_BUILD_HARDWARE_VALIDATION_PENDING','version':f'0.{version_minor}.{version_patch}.{variant}','release_name':release,'evaluator_optimization':a.evaluator_opt,'flash_approved':False,'stock_sha256':STOCK_SHA,'image':binary.name,'image_bytes':binary.stat().st_size,'image_sha256':sha(binary.read_bytes()),'payload_bytes':len(payload),'payload_crc32':f'{zlib.crc32(payload):08x}','original_payload_bytes':original_length,'append_vma':hex(APPEND),'reserved_ram':[hex(0x8a960),hex(0x8b960)],'sections':sections,'symbols':symbols,'patches':patches,'build_command':command,'compiler_version':compiler_version,'verified':{'host_tests':False,'hardware_boot':False,'windows_xinput':False,'bootloader_acceptance':False,'flashed':False}}
     result['build_commands']=commands
@@ -469,7 +490,8 @@ def main():
     result['development_features']=list(features)
     result['endgame_features']=list(endgame)
     if a.qol_controls:
-        result['qol_controls']=1
+        result['qol_controls']=2 if a.recovery_v2 else 1
+    if a.rgb_overlap:result['rgb_overlap']=True
     if a.endgame_combined_candidate:
         result['build_profile']='combined-usb-probe' if a.usb_writeback_probe else 'combined-production'
     if a.ep2_diagnostic:

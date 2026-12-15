@@ -39,9 +39,9 @@ The archived **v0.15 and v0.15.1** builds optimize keyboard execution, scanner a
 
 The archived **v0.17.4 Endgame** combines travel math, input concurrency, Endgame USB and Esc + Space Safe Mode. [Build and verification report](../docs/firmware-research/releases/V0174_ENDGAME.md) · [Complete source bundle](custom/ae64-xinput/v0.17-endgame/combined/AE64-Pro-v0.17.4-Endgame-complete-source.txt)
 
-**v0.17.5.1 Endgame** adds live raw ADC readings and configurable Safe Mode thresholds, plus onboard mouse movement speed. It uses the Endgame USB transport with the v0.17.5 transfer recovery changes. The browser advises installing the Safe Mode build first and supports proceeding directly at the user’s discretion. [QoL release report](../docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
+**v0.16.2 Safe Mode** uses Factory USB and requires device-specific recovery setup. **v0.17.5.2 Endgame** adds selectable Managed USB. **v0.17.6-beta** also supports overlapping L19 and L20 lighting waves. All three are available for testing under Custom firmware. Physical qualification is pending. [Recovery guide](../docs/firmware-research/releases/RECOVERY_WEB_DRIVER.md) · [Builds and sources](custom/ae64-xinput/candidates/README.md)
 
-**v0.16.1.1 Safe Mode** uses the v0.16 input pipeline and factory USB transport. It can measure, save, and test the same Esc + Space thresholds that v0.17.5.1 reads at startup. The mouse speed setting is shared between these builds as well. [v0.16 report](../docs/firmware-research/releases/V016_INPUT_PIPELINE.md)
+The previous v0.16.1.1 and v0.17.5.1 builds are archived. Existing keyboards retain their mouse speed and threshold editors. [Earlier QoL report](../docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
 
 **v0.13 Reliability** is archived with its XInput transfer recovery, keyboard release retries, and calibration diagnostics.
 
@@ -51,7 +51,7 @@ The archived **v0.17.4 Endgame** combines travel math, input concurrency, Endgam
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-Firmware and Recovery list **v0.16**, **v0.16.1.1**, **v0.17.5.1** and [**v0.1.0.0-NozySlay**](custom/nozyslay/README.md) under **Custom firmware** and the five original images under **Factory firmware**. NozySlay changes only the Main L20 effect and its required firmware checksum. The **?** compares the three XInput builds and shows instruction counts and image sizes against factory v0.1.0.0. [Factory changelogs](factory-research/release-notes.json) · [Replay data](performance-comparison.json) · [Replay script](../docs/firmware-research/tools/bench_firmware_picker_rv32.py)
+Firmware and Recovery list **v0.16**, **v0.16.2**, **v0.17.5.2**, and **v0.17.6-beta** under **Custom firmware**. [**v0.1.0.0-NozySlay**](custom/nozyslay/README.md) appears under **Specialized firmware**. The five original images appear under **Factory firmware**. NozySlay changes only the Main L20 effect and its required firmware checksum. The **?** compares the four XInput builds and shows instruction counts and image sizes against factory v0.1.0.0. [Factory changelogs](factory-research/release-notes.json) · [Replay data](performance-comparison.json) · [Replay script](../docs/firmware-research/tools/bench_firmware_picker_rv32.py)
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 

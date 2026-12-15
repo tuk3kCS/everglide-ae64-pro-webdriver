@@ -36,6 +36,7 @@ const APP_FILES = [
   "js/app/fn-lighting.js",
   "js/app/lighting-preview.js",
   "js/app/flash-inventory.js",
+  "js/app/recovery-setup.js",
   "js/app/diagnostics.js",
   "js/app/pages.js",
   "js/app/runtime-diagnostics.js",
@@ -1247,7 +1248,7 @@ async function main() {
     return result;
   })()`, browser);
   equal(perKeyImmediatePreview, [true, "#ff3300", "#ff3300", true, true, true], "Per-key color changes must stage and preview all selected keys immediately.");
-  const stripMarkup = vm.runInContext(`(state.lightingTab = "strip", lightingPage())`, browser);
+  const stripMarkup = vm.runInContext(`(state.lightingTab = "strip", state.profile.lighting.decorative.base.mode = 1, lightingPage())`, browser);
   for (const required of ['id="stripBrightness"', 'id="stripSpeed"', 'id="stripPaletteColor"', 'id="stripPaletteRgbR" type="number"', 'id="stripPaletteRgbG" type="number"', 'id="stripPaletteRgbB" type="number"', 'id="stripCustomEnabled"', 'id="stripColorHex"', 'id="stripColorChannelR" type="number"', 'id="stripColorChannelG" type="number"', 'id="stripColorChannelB" type="number"', 'id="loadStripLighting"', 'data-lighting-mode="4"'])
     if (!stripMarkup.includes(required)) throw new Error(`Decorative1 editor omitted ${required}.`);
   if ((stripMarkup.match(/data-keyboard-input="allow"/g) || []).length < 8) throw new Error("Light-strip palette and selected-LED HEX/RGB fields must remain typable while keyboard-test suppression is active.");

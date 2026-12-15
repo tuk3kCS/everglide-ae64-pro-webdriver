@@ -8,7 +8,8 @@
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
   const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f });
-  const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1"]);
+  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0"]);
+  const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1", ...RECOVERY_FIRMWARE]);
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
   const NATIVE_DIAGNOSTICS_BUILDS = new Set(["0.14.5.0", "0.14.6.0", "0.14.7.0", "0.15.0.0", "0.15.1.0", "0.16.0.0", "0.16.1.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12", "0.17.0.18", "0.17.0.50", "0.17.1.50", "0.17.2.56", "0.17.3.52", "0.17.3.56", "0.17.3.57", "0.17.4.56", "0.17.4.58", "0.17.4.63", "0.17.5.63", "0.17.5.64"]);
@@ -310,6 +311,104 @@
       throw new Error("The keyboard returned different settings after saving.");
     return result;
   }
+  function supportsRecovery(info) {
+    return info?.boardId === BOARD && info.runMode === 0 && RECOVERY_FIRMWARE.includes(info.customFirmware);
+  }
+  function decodeRecovery(reply, info) {
+    if (reply.length !== 24 || reply[0] !== 2 || reply[1]) throw new Error("Invalid recovery schema.");
+    const data = view(reply), [preference, active, progress, reason, confirmable, validMask, slot, bootPreference] = reply.slice(16);
+    const pressedMax = data.getUint16(2, true), releasedMin = data.getUint16(4, true);
+    const mouseSpeed = data.getUint16(6, true), revision = data.getUint32(8, true);
+    const preparation = info.customFirmware === "0.16.2.0";
+    const sentinel = pressedMax === 65535 && releasedMin === 65535;
+    if (preference > 2 || ![1, 2].includes(active) || progress > 3 || ![0, 2, 3].includes(reason) ||
+        confirmable > 2 || validMask > 3 || slot > 3 || bootPreference > 2 ||
+        (progress === 0) !== sentinel || (sentinel ? mouseSpeed < 50 || mouseSpeed > 3000 :
+          !validQolControls({ pressedMax, releasedMin, mouseSpeed })) ||
+        (progress >= 2 && (!preference || !revision || releasedMin - pressedMax < 1024)) ||
+        (active === 2 && (preparation || bootPreference !== 2 || reason !== 0)) ||
+        (confirmable && (!preparation || !preference || confirmable !== progress ||
+          reason !== (confirmable === 1 ? 0 : 2))))
+      throw new Error("Inconsistent recovery settings. Reconnect to retry.");
+    const reading = (offset, bit) => {
+      const value = data.getUint16(offset, true);
+      return validMask & bit && value > 0 && value < 65535 ? value : null;
+    };
+    const esc = reading(12, 1), space = reading(14, 2);
+    return { pressedMax, releasedMin, mouseSpeed, revision, esc, space,
+      preference, active, progress, reason, confirmable, validMask, slot, bootPreference,
+      qualified: progress === 3 && esc !== null && space !== null };
+  }
+  async function readRecovery(transport, info, beforeSend) {
+    if (!supportsRecovery(info)) throw new UnsupportedFirmwareError("Recovery setup requires compatible firmware.");
+    return decodeRecovery(await request(transport, CMD.QOL_CONTROLS, [], beforeSend), info);
+  }
+  function recoveryPayload(next, op) {
+    const payload = new Uint8Array(12), data = view(payload);
+    data.setUint32(0, next.revision, true);
+    data.setUint16(4, next.pressedMax, true);
+    data.setUint16(6, next.releasedMin, true);
+    data.setUint16(8, next.mouseSpeed, true);
+    payload[10] = next.preference; payload[11] = op;
+    return payload;
+  }
+  // Only the updater uses operation 5. Echo the saved fields so a changed
+  // revision or another user's settings cannot be overwritten silently.
+  async function resetRecoveryForInstall(transport, info, saved) {
+    if (!supportsRecovery(info) || info.customFirmware !== "0.16.2.0" || saved.slot !== 0)
+      throw new Error("Installation reset requires v0.16.2 and profile 1.");
+    const reply = await request(transport, CMD.QOL_CONTROLS, recoveryPayload(saved, 5));
+    const ack = decodeRecovery(reply, info);
+    const revision = ((saved.revision + 1) >>> 0) || 1;
+    for (const result of [ack, await readRecovery(transport, info)]) {
+      if (result.slot || result.revision !== revision || result.progress || result.confirmable ||
+          result.pressedMax !== 65535 || result.releasedMin !== 65535 ||
+          result.mouseSpeed !== saved.mouseSpeed || result.preference !== saved.preference)
+        throw new Error("The keyboard did not confirm the recovery reset.");
+    }
+    return revision;
+  }
+  // A successful PPOR reset has no reply. The caller must observe physical
+  // disconnect, match identity and read back the actual route. Never retry.
+  async function requestRecoveryRestart(transport, info, saved, beforeSend) {
+    const current = await readRecovery(transport, info, beforeSend);
+    if (!saved?.qualified || !current.qualified ||
+        ["revision", "preference", "pressedMax", "releasedMin", "mouseSpeed"].some(k => saved[k] !== current[k]))
+      throw new Error("Verify recovery and save your settings before restarting.");
+    await request(transport, CMD.QOL_CONTROLS, recoveryPayload(current, 4), beforeSend);
+    throw new Error("Unexpected reply to restart. Check the keyboard before trying again.");
+  }
+  // Compare against a freshly read revision, then verify persistence with a separate GET.
+  async function saveRecovery(transport, info, saved, changes, beforeSend) {
+    const current = await readRecovery(transport, info, beforeSend);
+    const fields = ["pressedMax", "releasedMin", "preference", "mouseSpeed"];
+    if (current.revision !== saved.revision || [...fields, "progress"].some(k => saved[k] !== current[k]))
+      throw new Error("Keyboard settings changed. Read them again before saving.");
+    const op = changes.op ?? 0;
+    const next = { ...current, ...changes };
+    const thresholds = next.pressedMax !== current.pressedMax || next.releasedMin !== current.releasedMin;
+    const changed = fields.some(k => next[k] !== current[k]);
+    if (current.slot && (thresholds || next.preference !== current.preference || op))
+      throw new Error("Switch to profile 1 before changing recovery or USB settings.");
+    if (![0, 1, 2, 3].includes(op) || (op && changed) ||
+        (op && op < 3 && (current.confirmable !== op || current.esc === null || current.space === null)))
+      throw new Error("Complete the required cold boot on v0.16.2 first.");
+    if (thresholds && (!validQolControls(next) || next.releasedMin - next.pressedMax < 1024))
+      throw new RangeError("Enter thresholds from 1 to 65534 with the pressed value at least 1024 below the released value.");
+    if (!Number.isInteger(next.mouseSpeed) || next.mouseSpeed < 50 || next.mouseSpeed > 3000 ||
+        ![0, 1, 2].includes(next.preference) || (!next.preference && current.preference))
+      throw new RangeError("Invalid USB preference or mouse speed.");
+    if (!op && !changed) return current;
+    const payload = recoveryPayload(next, op);
+    const ack = decodeRecovery(await request(transport, CMD.QOL_CONTROLS, payload, beforeSend), info);
+    const result = await readRecovery(transport, info, beforeSend);
+    if (result.revision !== ack.revision || result.revision === current.revision || result.progress !== ack.progress || result.active !== current.active ||
+        fields.some(k => result[k] !== next[k] || ack[k] !== next[k]) ||
+        (op === 1 && result.progress !== 2) || (op === 2 && !result.qualified) ||
+        ((thresholds || op === 3) && result.progress > 1))
+      throw new Error("The keyboard did not confirm the saved recovery settings.");
+    return result;
+  }
   async function readSafeModeCapture(transport, beforeSend) {
     const reply = await request(transport, CMD.SAFE_MODE_CAPTURE, [], beforeSend);
     if (reply.length !== 28 || reply[0] !== 1 || reply[1] & 0x80 || reply[3])
@@ -443,7 +542,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, qolControls, QOL_FIRMWARE, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, qolControls, QOL_FIRMWARE, supportsRecovery, readRecovery, saveRecovery, resetRecoveryForInstall, requestRecoveryRestart, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

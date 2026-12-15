@@ -56,7 +56,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | XInput firmware (v0.16, v0.16.1.1, v0.17.5.1) |
+| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | XInput firmware (v0.16, v0.16.2, v0.17.5.2, v0.17.6-beta) |
 | --- | --- | --- |
 | Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
 | Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
@@ -64,7 +64,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 | Custom Fn1–Fn3 colors | Unavailable | Available when FNR1 is verified |
 | Main per-key RGB | Shared across the four onboard profiles | Independent maps when per-profile storage is verified |
 | Firmware update and recovery | Board-matched application and recovery workflow | Same board-matched workflow |
-| Configurable Esc + Space Safe Mode and onboard mouse speed | Unavailable | v0.16.1.1 and v0.17.5.1 |
+| Configurable Esc + Space Safe Mode and onboard mouse speed | Unavailable | v0.16.2, v0.17.5.2 and v0.17.6-beta |
 
 The driver identifies custom builds by their build marker when available. Factory images display their native application version. The driver verifies each extension before enabling onboard Gamepad, custom Fn RGB, or per-profile Main RGB writes.
 
@@ -112,7 +112,7 @@ Choose **Configure** next to Dynamic Keystroke, Multi-Point Trigger, Mod-Tap, To
 
 ## Lighting
 
-The Lighting page uses one shared keyboard and light-strip preview. Offline, paused and staged main effects use 20 distinct animated approximations, labeled as such. A clean live preview uses actual RGB frames from the keyboard. Per-key overrides remain visible. Its standard sections are **Keyboard**, **Per-key**, and **Light strip**. Drag a rectangle to select keys or strip LEDs in the corresponding editor; Ctrl/⌘ toggles selection. Selecting Space colors its five physical LEDs together.
+RGB Settings shows a static layout, with short descriptions and effect-specific controls for all 20 keyboard and five light-strip presets. Apply changes to see motion on the keyboard. The optional Live hardware RGB monitor reads actual device colors. Per-key overrides remain visible. Its standard sections are **Keyboard**, **Per-key**, and **Light strip**. Drag a rectangle to select keys or strip LEDs in the corresponding editor; Ctrl/⌘ toggles selection. Selecting Space colors its five physical LEDs together.
 
 On v0.9, select the onboard slot in the sidebar, edit **Per-key** colors and click **Apply changes** to save that slot’s Main overrides. Each slot starts with the previous shared colors until you save its own map. The editor shows which slot will receive the changes. Factory and older custom firmware continue to share Main per-key colors across the onboard slots. Light-strip overrides remain shared on all builds.
 
@@ -180,7 +180,9 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 ## Firmware updates and recovery
 
-Firmware and Recovery share the same two groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.1.1 Safe Mode**, **v0.17.5.1 Endgame** and **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares factory and XInput features, explains the differences among the three XInput builds, and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
+The Custom firmware list includes [three recovery builds](firmware/custom/ae64-xinput/candidates/README.md) with separate source bundles, audit reports and a manual Esc + Space workflow. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
+
+Firmware and Recovery share the same three release groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.2 Safe Mode**, **v0.17.5.2 Endgame** and **v0.17.6-beta**. **Specialized firmware** contains **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares factory and XInput features, explains the differences among the four XInput builds, and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
@@ -205,7 +207,7 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
-On **v0.16.1.1** and **v0.17.5.1**, Diagnostics shows live raw readings for Esc and Space. The default Safe Mode thresholds are **27,000 or lower** for pressed and **50,000 or higher** for released. Use **Save thresholds**, then test the chord by holding both keys while reconnecting USB. v0.17.5.1 uses **Endgame USB** at normal startup and factory USB in Safe Mode. When upgrading from another build, the driver offers to install v0.16.1.1 first so you can test the thresholds, or proceed directly.
+On **v0.16.2**, select profile 1, open Diagnostics and set your Esc and Space thresholds manually. Every completed v0.16.2 Web Driver flash resets both stored limits to 65,535 and clears both boot checks. Keep the keyboard connected until the reset is verified. Diagnostics shows **Unconfigured**. Mouse speed and the USB preference are retained. Ordinary restarts preserve your setup. Save a USB preference and verify two separate power-ons, first with the keys released and then with both fully held. **v0.17.5.2** and **v0.17.6-beta** require this verification before updating. Both support Factory USB and Managed USB. The beta also changes L19 and L20 lighting. See the [recovery workflow](docs/firmware-research/releases/RECOVERY_WEB_DRIVER.md).
 
 Those two builds also provide an onboard **Mouse movement speed** slider on Remap. Choose a value from **50 to 3,000 counts/s** and use **Save speed**. [Safe Mode and mouse controls](docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
 
@@ -234,6 +236,9 @@ node tests/firmware/flasher-tests.cjs
 node tests/firmware/ui-tests.cjs
 node tests/firmware/reconnect-tests.cjs
 node tests/firmware/recovery-tests.cjs
+node tests/firmware/recovery-controls-tests.cjs
+node tests/firmware/recovery-linked-tests.cjs
+node tests/firmware/recovery-controls-tests.cjs
 node tests/firmware/handoff-tests.cjs
 node tests/gamepad/tests.cjs
 node tests/gamepad/protocol-tests.cjs

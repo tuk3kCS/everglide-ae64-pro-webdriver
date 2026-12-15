@@ -1,0 +1,7 @@
+{
+  "source_sha256_lf": "ea6fae7274f9028a762c27410e12b9f90ba0bf50fb2428229c6119109596c559",
+  "frames_per_sanitizer": 8192,
+  "address": "pass",
+  "undefined": "pass",
+  "model": "C handler with native RAM pointers redirected and HSV stubs"
+}

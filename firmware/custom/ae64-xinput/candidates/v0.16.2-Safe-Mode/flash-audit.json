@@ -1,0 +1,49 @@
+{
+  "logical_program_range": [
+    2147618816,
+    2147780776
+  ],
+  "baseline_logical_program_range": [
+    2147618816,
+    2147763200
+  ],
+  "within_baseline_footprint": false,
+  "within_captured_max_container": false,
+  "captured_max_container_bytes": 149416,
+  "transferred_container_bytes": 166056,
+  "payload_bytes": 161960,
+  "bootloader_program_block_bytes": 256,
+  "padded_container_program_range": [
+    2147614720,
+    2147780864
+  ],
+  "bootloader_erase_sector_bytes": 4096,
+  "covered_sectors_lower_bound": 41,
+  "erase_sectors": null,
+  "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
+  "native_scanner": "record-pointer+positive-finite",
+  "native_rgb_encoder": "lut4",
+  "development_features": [
+    "adc-lookup",
+    "adc-filter",
+    "adc-observation",
+    "profile-cycle",
+    "adc-report-guard"
+  ],
+  "endgame_features": [
+    "safe-mode"
+  ],
+  "recovery_v2": true,
+  "rgb_overlap": false,
+  "static_ram_headroom": 472,
+  "ownership_regions": {
+    "config_upload": [
+      570220,
+      412
+    ]
+  },
+  "combined_image": false,
+  "deferred_writeback_probe": false,
+  "flash_approved": false,
+  "sha256": "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db"
+}

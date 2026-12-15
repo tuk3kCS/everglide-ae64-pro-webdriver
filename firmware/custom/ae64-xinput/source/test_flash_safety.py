@@ -54,7 +54,7 @@ def main():
     endgame=tuple(label for label,at in controls.items() if
                   image[HEADER+at:HEADER+at+4]!=stock[HEADER+at:HEADER+at+4])
     build = json.loads(args.manifest.read_bytes()) if args.manifest else {}
-    context = {field: build[field] for field in ("ep2_diagnostic","version","power_on_safe_mode","build_profile","qol_controls") if field in build}
+    context = {field: build[field] for field in ("ep2_diagnostic","version","power_on_safe_mode","build_profile","qol_controls","rgb_overlap") if field in build}
     settings = {**manifest(image, features=features, endgame=endgame), **context}
     checked = check_image(stock, baseline, image, elf, settings)
     assert checked["within_baseline_footprint"] == (checked["logical_program_range"][1] <= BASELINE_END)
@@ -163,6 +163,12 @@ def main():
         cases.append(("changed QoL defaults", "QoL defaults differ", stock,
                       recalc(flip(image, ref_image + 4)), flip(elf, ref_elf + 4), None))
         cases.append(("changed mouse publication hook", "Invalid JAL", stock, recalc(flip(image, HEADER + 0x55a4)), elf, None))
+    if build.get("qol_controls")==2:
+        cases.append(("changed released sentinel", "QoL defaults differ", stock,
+                      recalc(flip(image, ref_image + 6)), flip(elf, ref_elf + 6), None))
+        if build.get("rgb_overlap"):
+            cases.append(("changed L19 hook", "Invalid JAL", stock, recalc(flip(image, HEADER + 0x9c78)), elf, None))
+            cases.append(("changed L20 hook", "Invalid JAL", stock, recalc(flip(image, HEADER + 0x9f52)), elf, None))
     if checked["combined_image"]:
         if not build.get("qol_controls"):
             reference = build["symbols"]["power_on_references"]["address"]

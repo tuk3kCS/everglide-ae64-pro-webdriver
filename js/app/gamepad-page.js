@@ -10,7 +10,7 @@ function disposeGamepadPage() {
   activeGamepadStudio?.dispose(); activeGamepadStudio = null;
 }
 function toolOperationBusy({ allowProfileRestore = false } = {}) {
-  return Boolean(state.firmwareBusy || state.gamepadBusy || state.usbSwitchBusy || state.fnLightingBusy ||
+  return Boolean(state.recoveryBusy || state.firmwareBusy || state.gamepadBusy || state.usbSwitchBusy || state.fnLightingBusy ||
     state.writeInFlight || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight && !allowProfileRestore);
 }
 function updateToolShell() {
@@ -54,7 +54,7 @@ function bindGamepadPage() {
   if (typeof offerSavedGamepadDraft === "function") offerSavedGamepadDraft();
   document.querySelector("[data-gamepad-hardware]")?.addEventListener("click", () => document.querySelector("#gamepadHardware")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   document.querySelector("#openHardwareFirmware")?.addEventListener("click", () => {
-    firmwareView.selectedId = firmwareView.catalog?.firmwares[0]?.id || "AE64-Pro-v0.17.5.1-Endgame.bin";
+    firmwareView.selectedId = "v0.16.2-Safe-Mode";
     firmwareView.loadGeneration++; firmwareView.loading = false; firmwareView.prepared = null; firmwareView.selectionError = "";
     state.page = "firmware"; render();
   });
@@ -67,6 +67,7 @@ function bindGamepadPage() {
     selection: sameTarget ? gamepadStudioSelection?.editor : null,
     onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),
     canEdit: () => !state.writeInFlight && gamepadDraftCanBeEdited(),
+    canProbeGamepad: () => Boolean(state.hardware?.info?.customFirmware),
     getTransport: () => state.firmwareBusy || state.bootloaderConnected || state.profileNeedsReload || state.profileSyncInFlight ? null : state.transport,
     getKeyTravel: gamepadSwitchTravel,
     onRead: rememberGamepadProfile, onApplied: rememberGamepadProfile,

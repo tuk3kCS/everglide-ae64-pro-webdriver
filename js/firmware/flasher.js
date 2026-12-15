@@ -20,8 +20,9 @@
     [156528, "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", "0.1.0.0", "0.14.7.0"],
     [171032, "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", "0.1.0.0", "0.17.4.63"],
     [159792, "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da", "0.1.0.0", "0.16.0.0"],
-    [163848, "235a57a123c6ee8349a901fac72f37312080c354acd76ddbbf141d44a60cff0f", "0.1.0.0", "0.16.1.1"],
-    [173440, "5fbd97f83b84ec0c2ed1986768b2486cdb22acd9b07e6cc79badb1ef248969ea", "0.1.0.0", "0.17.5.1"],
+    [175616, "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d", "0.1.0.0", "0.17.5.2"],
+    [166056, "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db", "0.1.0.0", "0.16.2.0"],
+    [176520, "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014", "0.1.0.0", "0.17.6.0"],
     // NozySlay changes only L20. Its DeviceInfo is identical to factory v0.1.0.0.
     [118776, "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf", "0.1.0.0", undefined, true],
   ].map(([bytes, sha256, appVersion, customFirmware, factoryIdentity = false]) => Object.freeze({
@@ -149,6 +150,69 @@
     if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 8 || reply[1] !== kind) throw new Error("The keyboard returned an unrelated or incomplete firmware response.");
     return reply;
   }
+  function requiresRecovery(entry) {
+    const [major, minor] = (entry?.customFirmware || "").split(".").map(Number);
+    return major > 0 || minor >= 17;
+  }
+  const recoveryProtocol = () => typeof module !== "undefined" && module.exports ? require("../gamepad/protocol.js") : root.AE64GamepadProtocol;
+  async function verifyRecovery(transport, info) {
+    const protocol = recoveryProtocol();
+    const message = "Endgame requires v0.16.2 recovery setup on this keyboard. Save a USB preference and verify both power-on tests in Diagnostics.";
+    if (!protocol?.supportsRecovery(info)) throw new Error(message);
+    const read = async () => {
+      const data = await protocol.readRecovery(transport, info);
+      if (!data.qualified || data.progress !== 3 || !data.revision || !data.preference ||
+          data.esc == null || data.space == null || data.confirmable) throw new Error(message);
+      return data;
+    };
+    const a = await read(), b = await read();
+    if (["revision", "pressedMax", "releasedMin", "preference", "mouseSpeed", "slot", "active", "reason"]
+        .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
+    return b;
+  }
+  function requireSameDevice(original, found) {
+    if (!original.serial || original.serial !== found.serial)
+      throw new Error("Endgame stopped. The returning device has a blank ID or is a different keyboard. Use Factory USB recovery firmware.");
+  }
+  // Keep the update lease through the write and independent readback. Only
+  // the active profile can be saved safely. Profile 1 owns the device proof.
+  async function finishPreparationInstall(lease, info, delay) {
+    const protocol = recoveryProtocol(), wire = { raw: lease.request };
+    const read = () => protocol.readRecovery(wire, info);
+    const original = await read();
+    async function select(slot) {
+      await lease.request([2, 3, 2, slot]);
+      for (let i = 0; i < 30; i++) {
+        await delay(100);
+        const current = await read();
+        if (current.slot === slot) return current;
+      }
+      throw new Error("The keyboard did not switch to profile " + (slot + 1) + ".");
+    }
+    let revision, restored;
+    try {
+      const saved = original.slot ? await select(0) : original;
+      if (saved.revision !== original.revision) throw new Error("The settings changed while switching profiles.");
+      for (let i = 0; ; i++) {
+        try {
+          revision = await protocol.resetRecoveryForInstall(wire, info, saved);
+          break;
+        } catch (error) {
+          // Only an explicit busy rejection guarantees no write occurred.
+          if (!(error instanceof protocol.KeyboardRejectedError) || error.status !== 3 || i >= 19) throw error;
+          await delay(150);
+          const latest = await read();
+          if (latest.revision !== saved.revision || latest.slot !== 0) throw error;
+        }
+      }
+    } finally {
+      if (original.slot) restored = await select(original.slot);
+    }
+    if (restored && (restored.revision !== revision || restored.progress || restored.confirmable ||
+        restored.pressedMax !== 65535 || restored.releasedMin !== 65535 ||
+        restored.preference !== original.preference || restored.mouseSpeed !== original.mouseSpeed))
+      throw new Error("The restored profile did not confirm the device-wide recovery reset.");
+  }
   class Updater {
     constructor({ reconnect, progress = () => {}, delay = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
       if (typeof reconnect !== "function") throw new TypeError("A bootloader/application reconnection handler is required.");
@@ -167,17 +231,35 @@
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
         if (original.boardId !== BOARD || ![0, 255].includes(original.runMode)) throw new Error("The connected device did not identify a supported AE64 Pro application or bootloader.");
+        // Re-evaluate inside the exclusive lease, using the hash-bound target.
+        // A stale dialog, an uploaded filename or an explicit picker cannot grant proof.
+        const endgame = requiresRecovery(expected);
+        if (endgame) {
+          if (!original.serial || original.runMode !== 0) throw new Error("Endgame requires v0.16.2 recovery setup and a running keyboard with a readable device ID.");
+          await verifyRecovery({ raw: lease.request }, original);
+          const current = await identity(lease);
+          checkIdentity(current, 0, original);
+          requireSameDevice(original, current);
+          if (current.customFirmware !== original.customFirmware) throw new Error("Firmware changed during recovery verification.");
+        }
         if (original.runMode === 0) {
           this.progress({ phase: "entering", percent: 0, written: 0, total: image.length });
           try { await command(lease, COMMAND.ENTER, undefined, undefined, 10000); }
           catch (error) { this.progress({ phase: "awaitingBoot", percent: 0, detail: "Waiting for the bootloader after the application disconnected.", entryError: error.message }); }
           await lease.release(); lease = null; await active.close().catch(() => {});
           this.progress({ phase: "awaitingBoot", percent: 0, written: 0, total: image.length });
-          const found = await this.reconnect({ mode: 255, original, preferred: active.device });
+          const preferred = active.device;
+          const found = await this.reconnect({ mode: 255, original, preferred, endgame });
           active = found.transport; lease = await active.acquireExclusive();
           const bootInfo = await identity(lease);
           checkIdentity(bootInfo, 255, original, Boolean(found.explicit));
-          if (found.explicit && bootInfo.serial !== original.serial) reconnectIdentity = bootInfo;
+          // Factory V1.0.4.0 returns an empty ID. Keep the qualified application's
+          // UID for the restart and never guess between unrelated HID devices.
+          if (endgame) {
+            if (bootInfo.serial) requireSameDevice(original, bootInfo);
+            else if (!found.explicit && (!preferred || active.device !== preferred))
+              throw new Error("Choose the recovery keyboard with Allow recovery keyboard before writing Endgame.");
+          } else if (found.explicit && bootInfo.serial !== original.serial) reconnectIdentity = bootInfo;
         } else checkIdentity(original, 255);
         const ackStatuses = new Set();
         for (let off = 0; off < image.length; off += CHUNK) {
@@ -197,11 +279,12 @@
         try { await command(lease, COMMAND.RESTART); } catch (_) { /* Reset can remove USB before its response. */ }
         await lease.release(); lease = null; await active.close().catch(() => {});
         this.progress({ phase: "awaitingApp", percent: 99, written: image.length, total: image.length });
-        // Reconnect to the device actually written, including an explicitly
-        // selected bootloader. Never fall back to an untouched original keyboard.
-        const found = await this.reconnect({ mode: 0, original: reconnectIdentity, preferred: active.device });
+        // Endgame must return with the qualified application UID. Other updates
+        // can follow an explicitly selected replacement bootloader.
+        const found = await this.reconnect({ mode: 0, original: reconnectIdentity, preferred: active.device, endgame });
         active = found.transport; lease = await active.acquireExclusive();
         const app = await identity(lease); checkIdentity(app, 0, reconnectIdentity, Boolean(found.explicit));
+        if (endgame) requireSameDevice(original, app);
         if (expected.appVersion && app.firmware !== expected.appVersion) throw new Error(`An application reconnected, but reports ${app.firmware} instead of ${expected.appVersion}.`);
         if (expected.customFirmware && app.customFirmware !== expected.customFirmware)
           throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
@@ -209,8 +292,19 @@
           throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
         if ((expected.kind === "stock" || expected.factoryIdentity) && (app.customFirmware || app.basePerformanceFirmware))
           throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
+        const recoveryReset = expected.customFirmware === "0.16.2.0";
+        if (recoveryReset) {
+          this.progress({ phase: "resettingRecovery", percent: 99, written: image.length, total: image.length });
+          try {
+            if (!app.serial || (original.serial && original.serial !== app.serial))
+              throw new Error("The returning keyboard identity could not be confirmed.");
+            await finishPreparationInstall(lease, app, this.delay);
+          } catch (error) {
+            throw new Error("v0.16.2 restarted but recovery setup could not be reset and verified. Reflash v0.16.2 before upgrading. " + error.message);
+          }
+        }
         completed = true; this.progress({ phase: "complete", percent: 100, written: image.length, total: image.length });
-        return { transport: active, info: app, image: info, validated: true, chunkAckWords: Array.from(ackStatuses) };
+        return { transport: active, info: app, image: info, validated: true, recoveryReset, chunkAckWords: Array.from(ackStatuses) };
       } catch (error) {
         error.firmwareStage = { wrote, validated };
         this.progress({ phase: "error", detail: error.message, wrote, validated }); throw error;
@@ -221,7 +315,7 @@
       }
     }
   }
-  const api = Object.freeze({ BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ requiresRecovery, verifyRecovery, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

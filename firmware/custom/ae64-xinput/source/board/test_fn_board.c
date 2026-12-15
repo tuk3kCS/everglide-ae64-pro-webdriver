@@ -36,6 +36,7 @@ static void lazy_migration(void) {
 }
 int main(void) {
     base_board_tests();memset(profile_flash,0xff,sizeof(profile_flash));uint8_t colors[FN_RGB_BYTES];
+    const unsigned initial_saves=fn_saves; /* Exclude the recovery fixture’s own settings writes. */
     memset(ram+0x8cc4c,0xa7,360);memset(ram+0x8d084+360,0x74,4);
     for(unsigned profile=0;profile<4;profile++) {
         ram[0x82ba8]=(uint8_t)profile;board_fn_load_hook();
@@ -63,7 +64,7 @@ int main(void) {
         }
         CHECK(upload_fn((uint8_t)((profile+1)%4),1,colors,profile==3?3:0,true)==GP_VENDOR_STORAGE);
     }
-    CHECK(fn_saves==24);
+    CHECK(fn_saves-initial_saves==24);
     put32(ram+0x8d2d0,0);board_fn_render_hook();CHECK(word(0x8d084)==0x5a5a5a5au);
     put32(ram+0x8d2d0,0x20);ram[0x82b9d]=0;board_fn_render_hook();CHECK(word(0x8d084)==0x5a5a5a5au);
     ram[0x82b9d]=3;CHECK(upload_fn(3,3,colors,3,false)==0);board_fn_render_hook();CHECK(word(0x8d084)==0x5a5a5a5au);

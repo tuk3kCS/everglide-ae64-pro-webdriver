@@ -553,7 +553,7 @@ function openTypingRestoreDialog() {
     <form method="dialog">
       <div class="dialog-copy">
         <h2 id="typingRestoreTitle">Restore Typing defaults</h2>
-        <p id="typingRestoreNote">This replaces the profiles you select with Typing in the current OS mode. Calibration, switch assignments, and shared LED overrides are kept.</p>
+        <p id="typingRestoreNote">This replaces the profiles you select with Typing in the current OS mode. Calibration, switch assignments, and shared LED overrides are kept.${typeof recoveryAvailable === "function" && recoveryAvailable() ? " This profile restore preserves device-wide recovery and USB settings." : ""}</p>
       </div>
       <fieldset class="typing-restore-scope">
         <legend>Profiles to replace</legend>

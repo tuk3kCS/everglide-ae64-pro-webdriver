@@ -36,6 +36,28 @@ class Keyboard {
       new DataView(r.buffer).setUint32(4, this.board, false); r.set(this.applicationVersion, 8); r[16] = this.mode; r[17] = this.serial;
       if (this.mode === 0 && this.customVersion) r.set([0x41, 0x45, 0x36, 0x34, 1, ...this.customVersion], 48);
       if (this.mode === 0 && this.basePerformance) r.set([0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0], 48);
+    } else if (bytes[0] === 16 && bytes[1] === 0x3f) {
+      assert.ok(!bytes[9] || bytes[9] === 12 && bytes[21] === 5);
+      r.set(bytes.slice(0,8)); r[9] = 24; r[10] = 2;
+      const d = new DataView(r.buffer);
+      [27000,50000,500,3,0,51500,53000].forEach((v,i) => d.setUint16(12+i*2,v,true));
+      r.set([2,1,3,2,0,3,0,2],26);
+      r[32] = this.slot || 0;
+      if (bytes[9]) {
+        assert.deepEqual(this.customVersion, [0,16,2,0]);
+        assert.equal(r[32], 0);
+        assert.equal(bytes[20],2);
+        assert.deepEqual([...bytes.slice(10,20)],[3,0,0,0,...r.slice(12,18)]);
+        if (this.rejectInstall) r[8] = 8;
+        else if (this.busy) { this.busy = false; r[8] = 3; }
+        else this.resetStored = true;
+      }
+      if (this.resetStored && (!this.badReadback || bytes[9])) {
+        r.fill(255,12,16); r[18]=4; r[28]=0;
+      }
+      this.modifyRecovery?.(r);
+    } else if (bytes[0] === 2 && bytes[1] === 3 && bytes[2] === 2) {
+      this.slot = bytes[3]; r[3] = this.slot;
     } else if (bytes[0] === 8) {
       if (bytes[1] === F.COMMAND.ENTER) this.mode = 255;
       if (bytes[1] === F.COMMAND.WRITE) {
@@ -146,10 +168,14 @@ async function main() {
       await assert.rejects(F.prepare(image), /not approved/);checks++;
       const prepared = await F.prepareTest(image, entry.file);
       equal(prepared.entry.basePerformanceFirmware, entry.basePerformanceFirmware);
-      const devDevice = new Keyboard({ mode: 255 }), devAttempt = await updater(devDevice);
-      devDevice.basePerformance = true;
+      const devDevice = new Keyboard({ mode: F.requiresRecovery(entry) ? 0 : 255 }), devAttempt = await updater(devDevice);
+      if (entry.customFirmware) {
+        devDevice.customVersion = [0,16,2,0];
+        devDevice.restartVersion = entry.customFirmware.split(".").map(Number);
+      } else devDevice.basePerformance = true;
       const result = await devAttempt.update.run(prepared, devAttempt.t);
-      equal(result.info.basePerformanceFirmware, entry.basePerformanceFirmware);
+      if (entry.customFirmware) equal(result.info.customFirmware, entry.customFirmware);
+      else equal(result.info.basePerformanceFirmware, entry.basePerformanceFirmware);
       equal(Buffer.concat(devDevice.chunks), image);
       await result.transport.close();
       const edited = Uint8Array.from(image);
@@ -166,7 +192,7 @@ async function main() {
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
     equal(F.testFirmwares().map(({ id }) => id), [hostedCandidate.id]);
     const hostedPrepared = await F.prepareTest(hostedImage, hostedCandidate.file);
-    const native = catalog.firmwares.find(({ customFirmware }) => customFirmware === "0.16.1.1");
+    const native = catalog.firmwares.find(({ customFirmware }) => customFirmware === "0.16.2.0");
     const probe = readImage({ file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/diagnostic/AE64-Pro-v0.17.5-Endgame-USB-writeback-probe.candidate" });
     await assert.rejects(F.prepareTest(readImage(native), native.file), /not approved/);checks++;
     await assert.rejects(F.prepareTest(probe, hostedCandidate.file), /not approved/);checks++;
@@ -196,31 +222,90 @@ async function main() {
       await assert.rejects(F.prepareTest(retired, file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://example.test/");
-    const endgame = catalog.firmwares.find((entry) => entry.customFirmware === "0.17.5.1");
+    // Same-version installation must revoke a previously qualified keyboard.
+    const setup = await F.prepare(readImage(native),native);
+    for (const slot of [0,1,2,3]) {
+      const k = new Keyboard(), f = await updater(k);
+      k.customVersion = k.restartVersion = [0,16,2,0]; k.slot=slot; k.busy=slot===1;
+      const result = await f.update.run(setup,f.t);
+      check(result.recoveryReset && k.resetStored);
+      equal(k.slot,slot);
+      equal(k.sent.filter(p => p[0]===2).map(p => p[3]),slot ? [0,slot] : []);
+      equal(k.sent.filter(p => p[0]===16 && p[21]===5).length,slot===1?2:1);
+      check(f.events.findIndex(e=>e.phase==="resettingRecovery") < f.events.findIndex(e=>e.phase==="complete"));
+      await result.transport.close();
+    }
+    for (const failure of ["rejectInstall","badReadback"]) {
+      const k = new Keyboard(), f = await updater(k);
+      k.restartVersion=[0,16,2,0]; k.slot=2; k[failure]=true;
+      await assert.rejects(f.update.run(setup,f.t), /could not be reset and verified/);checks++;
+      equal(k.slot,2);
+      check(!f.events.some(e=>e.phase==="complete"));
+      equal(k.sent.filter(p=>p[0]===16 && p[21]===5).length,1);
+    }
+    const endgame = catalog.firmwares.find((entry) => entry.customFirmware === "0.17.5.2");
     const direct = await F.prepare(readImage(endgame), endgame);
     await assert.rejects(F.prepareTest(readImage(endgame), endgame.file), /not approved/);
     checks++;
-    const directKeyboard = new Keyboard(), selectedBootloader = new Keyboard({ mode: 255, serial: 2 });
-    const unconfirmedHandoff = await updater(directKeyboard, { reconnect: async () => ({ transport: await open(selectedBootloader), explicit: false }) });
-    await assert.rejects(unconfirmedHandoff.update.run(direct, unconfirmedHandoff.t), /different keyboard/); checks++;
-    equal(selectedBootloader.chunks.length, 0);
-    const app = new Keyboard();
-    selectedBootloader.restartVersion = [0, 17, 5, 1];
-    const directHandoff = await updater(app, {
-      reconnect: async ({ mode }) => ({ transport: await open(selectedBootloader), explicit: mode === 255 }),
-    });
-    const directResult = await directHandoff.update.run(direct, directHandoff.t);
-    equal(directResult.info.customFirmware, "0.17.5.1");
-    equal(app.sent.filter((packet) => packet[0] === 0x10 && packet[1] === 0x3b), []);
-    check(app.sent.some((packet) => packet[0] === 8 && packet[1] === F.COMMAND.ENTER));
-    equal(Buffer.concat(selectedBootloader.chunks), readImage(endgame));
-    await directResult.transport.close();
-    const recoveryOnly = new Keyboard({ mode: 255, serial: 0 }), recoveryAttempt = await updater(recoveryOnly);
-    recoveryOnly.restartVersion = [0, 17, 5, 1];
-    const recoveryResult = await recoveryAttempt.update.run(direct, recoveryAttempt.t);
-    equal(recoveryResult.info.customFirmware, "0.17.5.1");
-    equal(Buffer.concat(recoveryOnly.chunks), readImage(endgame));
-    await recoveryResult.transport.close();
+    for (const source of [null, [0,16,1,1], [0,17,5,1], [0,17,4,63]]) {
+      const k = new Keyboard(); k.customVersion = source;
+      const f = await updater(k);
+      await assert.rejects(f.update.run({...direct, entry:{kind:"stock"}}, f.t), /v0.16.2 recovery/); checks++;
+      equal(k.sent.map(p => p[0]), [1], "No custom or boot command on unsupported firmware");
+    }
+    for (const mutate of [
+      r => {r[28]=1;}, r => {r[28]=2;}, r => {r[26]=0;}, r => {r[31]=1;},
+      r => {r[10]=1;}, r => {r[18]=0;}, r => {r[9]=55;}, r => {r[8]=3;},
+      r => {r[12]=r[13]=r[14]=r[15]=255;}, r=>{r[22]=r[23]=0;},
+      (()=>{let n=4;return r=>{r[18]=n++;};})()
+    ]) {
+      const k = new Keyboard(); k.customVersion = [0,16,2,0]; k.modifyRecovery = mutate;
+      const f = await updater(k);
+      await assert.rejects(f.update.run(direct, f.t)); checks++;
+      equal(k.sent.filter(p=>p[0]===8), [], "Qualification errors cannot enter recovery");
+    }
+    for(const explicit of [false,true]) {
+      const app = new Keyboard(), boot = new Keyboard({mode:255,serial:2});
+      app.customVersion = [0,16,2,0];
+      const f = await updater(app,{reconnect:async()=>({transport:await open(boot),explicit})});
+      await assert.rejects(f.update.run(direct, f.t), /different keyboard/); checks++;
+      equal(boot.chunks.length,0);
+    }
+    // Only the bootloader may omit its serial. A new unselected HID object
+    // never gains permission, and selecting the wrong restarted app fails.
+    for (const returnedSerial of [null, 0, 2, 1]) {
+      const app = new Keyboard(), boot = new Keyboard({mode:255,serial:0});
+      const resumed = new Keyboard({serial:returnedSerial});
+      app.customVersion = [0,16,2,0]; resumed.customVersion = [0,17,5,2];
+      const f = await updater(app,{reconnect:async({mode,original})=>{
+        equal(original.serial,"01"+"00".repeat(11));
+        return {transport:await open(mode===255?boot:resumed),explicit:returnedSerial!==null};
+      }});
+      const transfer = f.update.run(direct,f.t);
+      if (returnedSerial === 1) {
+        const result = await transfer;
+        equal(result.info.customFirmware,"0.17.5.2");
+        equal(Buffer.concat(boot.chunks),readImage(endgame));
+        await result.transport.close();
+      } else {
+        await assert.rejects(transfer,returnedSerial===null ? /Choose the recovery keyboard/ : /blank ID|different keyboard/); checks++;
+        equal(boot.chunks.length===0,returnedSerial===null);
+      }
+    }
+    for (const version of [[0,16,2,0],[0,17,5,2],[0,17,6,0]]) {
+      const app = new Keyboard(); app.customVersion=version; app.restartVersion=[0,17,5,2];
+      const f = await updater(app);
+      const result=await f.update.run(direct,f.t);
+      equal(result.info.customFirmware,"0.17.5.2");
+      equal(app.sent.slice(0,5).map(q=>q[0]),[1,16,16,1,8]);
+      equal(Buffer.concat(app.chunks),readImage(endgame));
+      await result.transport.close();
+    }
+    for (const serial of [0,1]) {
+      const recoveryOnly = new Keyboard({ mode: 255, serial }), recoveryAttempt = await updater(recoveryOnly);
+      await assert.rejects(recoveryAttempt.update.run(direct, recoveryAttempt.t),/running keyboard/); checks++;
+      equal(recoveryOnly.sent.filter(p=>p[0]===8), []);
+    }
   } finally {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;
@@ -250,7 +335,7 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version), ["0.17.5.1", "0.16.1.1", "0.16", "0.1.0.0-NozySlay"]);
+  equal(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay"]);
   equal(catalog.firmwares, releases);
   for (const release of releases) {
     const image = fs.readFileSync(path.join(root, "firmware", release.file));
@@ -282,14 +367,21 @@ async function main() {
     await assert.rejects(F.prepare(modified, { ...release, sha256: forged.sha256 }), /not approved/);checks++;
     await assert.rejects(flash.update.run(forged, flash.t), /not approved/);checks++;
     equal(keyboard.sent.length, 0);
+    if (F.requiresRecovery(release)) keyboard.customVersion=[0,16,2,0];
     const result = await flash.update.run(prepared, flash.t);
     equal(result.info.customFirmware, release.customFirmware ?? null);
+    equal(Boolean(keyboard.resetStored), release.customFirmware==="0.16.2.0");
     equal(Buffer.concat(keyboard.chunks), image);
     await result.transport.close();
     {
       const recoveryDevice = new Keyboard({ mode: 255 });
       recoveryDevice.restartVersion = keyboard.restartVersion;
       const recovery = await updater(recoveryDevice);
+      if (F.requiresRecovery(release)) {
+        await assert.rejects(recovery.update.run(prepared, recovery.t), /running keyboard/); checks++;
+        equal(recoveryDevice.chunks.length,0);
+        continue;
+      }
       const recovered = await recovery.update.run(prepared, recovery.t);
       equal(recovered.info.customFirmware, release.customFirmware ?? null);
       equal(Buffer.concat(recoveryDevice.chunks), image);
@@ -391,7 +483,7 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 9);
+  const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 10);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(deployedCatalog.development, undefined);
@@ -400,7 +492,7 @@ async function main() {
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of [...catalog.firmwares, ...factoryReleases]) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
   for (const file of [...removedCandidates, ...F.developmentDownloads.map((entry) => entry.file),
-    markedRelease.file, "stock firmware", "AE64-Pro-v0.17.4-Endgame.bin", "AE64-Pro-v0.14.7-Tung-beo.bin"])
+    "AE64-Pro-v0.16.1.1-Safe-Mode.bin", "AE64-Pro-v0.17.5.1-Endgame.bin", markedRelease.file, "stock firmware", "AE64-Pro-v0.17.4-Endgame.bin", "AE64-Pro-v0.14.7-Tung-beo.bin"])
     equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });

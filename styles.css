@@ -534,14 +534,12 @@ button { color: inherit; }
 .lighting-selection-marquee { position: absolute; z-index: 8; display: none; border: 1px solid var(--mint); border-radius: 5px; background: rgb(115 240 192 / 14%); box-shadow: 0 0 16px rgb(115 240 192 / 20%); pointer-events: none; }
 .lighting-selection-marquee.active { display: block; }
 .lighting-preview { position: relative; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 13px; background: radial-gradient(circle at 50% 10%, rgb(112 165 255 / 9%), transparent 55%), #06111b; }
-.lighting-preview::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 22%, rgb(255 255 255 / 4%) 48%, transparent 72%); transform: translateX(-100%); animation: lighting-sheen 5s ease-in-out infinite; pointer-events: none; }
 .lighting-preview .keyboard { position: relative; z-index: 1; padding: 20px; }
 .lighting-preview .key { background: color-mix(in srgb, var(--key-color, #29475d) 58%, #102230); box-shadow: inset 0 -3px rgb(0 0 0 / 26%), 0 0 12px color-mix(in srgb, var(--key-color, transparent) 34%, transparent); transition: background .2s, box-shadow .2s, opacity .2s; }
 .lighting-preview .key.custom-light { border-color: color-mix(in srgb, var(--key-color) 72%, white); box-shadow: inset 0 -3px rgb(0 0 0 / 26%), 0 0 16px color-mix(in srgb, var(--key-color) 55%, transparent); }
 .lighting-preview .color-dot { background: transparent; }
 .lighting-preview .color-dot.custom { background: var(--key-color); box-shadow: 0 0 7px var(--key-color); }
 .lighting-page.keyboard-off .lighting-preview .key { opacity: .3; box-shadow: inset 0 -3px rgb(0 0 0 / 26%); }
-@keyframes lighting-sheen { 0%, 70%, 100% { transform: translateX(-100%); } 85% { transform: translateX(100%); } }
 .lighting-mode-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; max-height: 258px; overflow: auto; padding: 2px 3px 2px 0; }
 .lighting-mode-grid button { min-height: 57px; padding: 9px 6px; border: 1px solid var(--line-soft); border-radius: 9px; background: #081722; color: var(--muted); cursor: pointer; }
 .lighting-mode-grid button span, .lighting-mode-grid button small { display: block; }
@@ -573,7 +571,7 @@ button { color: inherit; }
 .palette button { position: relative; min-height: 46px; border: 2px solid transparent; border-radius: 9px; background: var(--swatch); cursor: pointer; }
 .palette button span { position: absolute; right: 6px; bottom: 5px; color: color-mix(in srgb, var(--swatch) 18%, white); font: 900 8px/1 ui-monospace, SFMono-Regular, Consolas, monospace; text-shadow: 0 1px 3px rgb(0 0 0 / 72%); }
 .palette button.active { border-color: white; box-shadow: 0 0 0 2px var(--mint), 0 0 20px color-mix(in srgb, var(--swatch) 38%, transparent); }
-.palette button.rainbow, .rainbow-chip, .color-preview.rainbow { background: linear-gradient(90deg, #f22, #ff9d00, #ffe600, #20d86a, #1fcfe5, #245cff, #b52ee8, #f22); background-size: 180% 100%; animation: rainbow-slide 3.4s linear infinite; }
+.palette button.rainbow, .rainbow-chip, .color-preview.rainbow { background: linear-gradient(90deg, #f22, #ff9d00, #ffe600, #20d86a, #1fcfe5, #245cff, #b52ee8, #f22); background-size: 180% 100%; }
 .palette button.rainbow span { color: white; text-shadow: 0 1px 4px rgb(0 0 0 / 78%); }
 .palette-large button { min-height: 62px; }
 .palette-editor { display: grid; grid-template-columns: 112px minmax(230px, 1fr) minmax(180px, .72fr); align-items: stretch; gap: 15px; margin-top: 18px; padding: 15px; border: 1px solid var(--line-soft); border-radius: 14px; background: radial-gradient(circle at 15% 0, color-mix(in srgb, var(--active-color, var(--mint)) 18%, transparent), transparent 190px), #081722; box-shadow: inset 0 1px rgb(255 255 255 / 4%); }
@@ -597,7 +595,6 @@ button { color: inherit; }
 .rainbow-chip { width: 100%; height: 62px; border: 1px solid rgb(255 255 255 / 42%); border-radius: 9px; box-shadow: 0 0 18px rgb(96 122 255 / 16%); }
 .rainbow-chip input { width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .palette-editor.rainbow-selected input:disabled { opacity: .72; color: var(--text); -webkit-text-fill-color: var(--text); }
-@keyframes rainbow-slide { to { background-position: 180% 0; } }
 .key-color-editor > input[type="color"] { width: 100%; height: 62px; padding: 3px; border: 1px solid #42647a; border-radius: 9px; background: #07131f; cursor: pointer; }
 .palette-note { display: grid; gap: 6px; padding-left: 15px; border-left: 1px solid var(--line); }
 .palette-note strong { color: var(--mint); font-size: 10px; }

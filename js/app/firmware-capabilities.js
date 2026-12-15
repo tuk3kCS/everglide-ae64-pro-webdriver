@@ -4,13 +4,14 @@ const POWER_ON_SAFE_MODE_FIRMWARE = "0.17.0.18";
 const POWER_ON_MANAGED_USB_FIRMWARE = "0.17.2.56";
 const EP2_RETIREMENT_FIRMWARE = new Set(["0.17.4.56", "0.17.4.58", "0.17.5.64"]);
 const EP2_DIAGNOSTIC_FIRMWARE = new Set(["0.17.3.56", "0.17.3.57", ...EP2_RETIREMENT_FIRMWARE]);
-const MANAGED_USB_FIRMWARE = new Set([POWER_ON_MANAGED_USB_FIRMWARE, "0.17.4.63", "0.17.5.63", "0.17.5.1", ...EP2_DIAGNOSTIC_FIRMWARE]);
-const POWER_ON_FIXED_PAIR_FIRMWARE = new Set(["0.16.1.0", "0.16.1.1", "0.17.0.50", "0.17.1.50", "0.17.3.52",
+const MANAGED_USB_FIRMWARE = new Set([POWER_ON_MANAGED_USB_FIRMWARE, "0.17.4.63", "0.17.5.63", "0.17.5.1", "0.17.5.2", "0.17.6.0", ...EP2_DIAGNOSTIC_FIRMWARE]);
+const POWER_ON_FIXED_PAIR_FIRMWARE = new Set(["0.16.1.0", "0.16.1.1", "0.16.2.0", "0.17.0.50", "0.17.1.50", "0.17.3.52",
   ...MANAGED_USB_FIRMWARE]);
 const PROFILE_CYCLE_FIRMWARE = new Set(["0.16.0.0", "0.17.0.0", "0.17.0.7", "0.17.0.8", "0.17.0.12",
   POWER_ON_SAFE_MODE_FIRMWARE, ...POWER_ON_FIXED_PAIR_FIRMWARE]);
 
 const profileCycleAvailable = () => Boolean(state.transport?.connected && PROFILE_CYCLE_FIRMWARE.has(state.hardware.info?.customFirmware));
+const recoveryAvailable = () => connected() && window.AE64GamepadProtocol?.supportsRecovery?.(state.hardware.info);
 const qolAvailable = () => connected() && window.AE64GamepadProtocol.QOL_FIRMWARE.includes(state.hardware.info?.customFirmware);
 const powerOnSafeModeAvailable = (info = state.hardware.info) => Boolean(state.transport?.connected &&
   (info?.customFirmware === POWER_ON_SAFE_MODE_FIRMWARE || POWER_ON_FIXED_PAIR_FIRMWARE.has(info?.customFirmware)));

@@ -13,6 +13,11 @@
 #include "qol_settings.h"
 #include "power_on_keymap.h"
 #define QOL_COMMAND 0x3fu
+#ifdef AE64_RECOVERY_V2
+#include "recovery.h"
+void stock_recovery_restart(void);
+static bool profile_cycle_protected(void);
+#endif
 #endif
 #ifdef AE64_POWER_ON_SAFE_MODE
 #include "power_on_safe_mode.h"
@@ -33,6 +38,9 @@ static inline bool managed_keyboard_usb(void) {
 static inline bool boot_keyboard_only(void) {
 #ifdef AE64_DUAL_USB
     /* Until startup commits a mode, keep the keyboard-only persona. */
+#ifdef AE64_RECOVERY_V2
+    if(board_power_on_safe_usb_selected==1u)return board_power_on_safe_usb();
+#endif
     return !board_power_on_managed_usb();
 #else
     return board_power_on_safe_usb();
@@ -707,6 +715,9 @@ static void program_active_trailer(uintptr_t address,uint32_t bytes,const uint8_
        (offset==GP_USB_STORAGE_OFFSET&&bytes==GP_USB_STORAGE_BYTES)||
 #ifdef AE64_QOL_CONTROLS
        (offset==QOL_OFFSET&&bytes==QOL_BYTES)||
+#ifdef AE64_RECOVERY_V2
+       (profile==0&&offset==RECOVERY_OFFSET&&bytes==sizeof(struct recovery_record))||
+#endif
 #endif
        (offset==MAIN_RGB_OFFSET&&bytes==16u)||
        (offset==MAIN_RGB_OFFSET+16u&&bytes==MAIN_RGB_BYTES))stock_flash_program(address,bytes,data);
@@ -715,6 +726,9 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
                                  const uint8_t *new_rgb,uint32_t rgb_revision
 #ifdef AE64_QOL_CONTROLS
                                  ,const struct qol_settings *controls
+#ifdef AE64_RECOVERY_V2
+                                 ,const struct recovery_record *proof
+#endif
 #endif
                                  ) {
     fn_ensure_current();
@@ -725,6 +739,10 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
 #ifdef AE64_QOL_CONTROLS
     struct qol_settings previous_controls;
     if(!controls&&qol_read(profile,&previous_controls))controls=&previous_controls;
+#ifdef AE64_RECOVERY_V2
+    struct recovery_record previous_proof;
+    if(!profile&&!proof&&controls&&recovery_read(&previous_proof,controls))proof=&previous_proof;
+#endif
 #endif
     stock_fn_save_original();
     /* Verify each trailer independently. An earlier failure must not skip
@@ -735,12 +753,19 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
     bool rgb_ok=!new_rgb||main_rgb_append(profile,new_rgb,rgb_revision,program_active_trailer,main_rgb_image(profile));
 #ifdef AE64_QOL_CONTROLS
     bool qol_ok=!controls||qol_append(profile,controls,program_active_trailer);
-    return fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok;
+    bool ok=fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok;
+#ifdef AE64_RECOVERY_V2
+    /* Publish authority last, after readback of all the adjacent records. */
+    if(ok&&proof)ok=!profile&&recovery_append(proof,program_active_trailer);
+#endif
+    return ok;
 #else
     return fn_ok&&gp_ok&&usb_ok&&rgb_ok;
 #endif
 }
-#ifdef AE64_QOL_CONTROLS
+#if defined(AE64_RECOVERY_V2)
+#define save_active_trailers(...) save_active_trailers_impl(__VA_ARGS__,0,0)
+#elif defined(AE64_QOL_CONTROLS)
 #define save_active_trailers(...) save_active_trailers_impl(__VA_ARGS__,0)
 #else
 #define save_active_trailers save_active_trailers_impl
@@ -753,6 +778,85 @@ static bool qol_request(const uint8_t *q,uint8_t *r) {
     if(q[0]!=0x10||q[1]!=QOL_COMMAND||get32(q+4)!=UINT32_C(0x31504741))return false;
     clear(r,64);copy(r,q,8);
     const uint8_t bytes=q[9];
+#ifdef AE64_RECOVERY_V2
+    if(q[2]!=1||q[8]||(bytes!=0&&bytes!=12)) { r[8]=GP_VENDOR_FORMAT;return true; }
+    struct qol_settings saved=qol_latest();
+    struct recovery_record proof;
+    recovery_read(&proof,&saved);
+#ifndef AE64_DUAL_USB
+    /* Use the same effective limits as startup, including for mouse-only
+     * saves. A user may explicitly enter the same numbers as a legacy pair. */
+    saved.pressed_max=proof.pressed;
+    saved.released_min=proof.released;
+#endif
+    const uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
+    if(bytes) {
+        struct qol_settings next={get32(q+10),qol_get16(q+14),qol_get16(q+16),qol_get16(q+18)};
+        const uint8_t pref=q[20],op=q[21];
+        const bool edit=next.pressed_max!=saved.pressed_max || next.released_min!=saved.released_min ||
+            pref!=proof.preference;
+        const bool speed=next.mouse_speed!=saved.mouse_speed;
+#ifdef AE64_DUAL_USB
+        const bool install=false;
+#else
+        const bool install=op==RECOVERY_INSTALL_RESET;
+#endif
+        /* The install command echoes all current fields. Only firmware can
+         * substitute the sentinel. Normal edits still require real limits. */
+        if(!qol_valid(&next)||pref>USB_MANAGED||(op>4&&!install)||(op&&(edit||speed)))r[8]=GP_VENDOR_CONFIG;
+        else if(next.revision!=saved.revision||state.usb_phase||UPLOAD_ACTIVE||!state.profile_valid||
+                state.profile!=profile||state.suspended||state.usb_reset_pending||
+                (install&&(profile_cycle_protected()||state.cycle.pending))||
+                ((edit||(op&&op!=4))&&profile!=0)||(load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING))
+            r[8]=GP_VENDOR_CONFLICT;
+        else if(op==4) {
+            /* This handler is serialized with all flash calls. Do not enter
+             * the updater, rewrite a marker, or allow a warm reset to provide
+             * either of the mandatory startup samples. The pinned factory
+             * tail only writes PPOR.SOFTWARE_RESET and waits for reset. */
+            const uint32_t mask=irq_lock();
+            if(proof.progress!=RECOVERY_PROVEN || profile_cycle_protected() || state.cycle.pending ||
+               load8(STOCK_VENDOR_RING_READ)!=load8(STOCK_VENDOR_RING_WRITE))r[8]=GP_VENDOR_CONFLICT;
+            else stock_recovery_restart();
+            irq_unlock(mask); /* reachable on rejection or a host mock only */
+        }
+        else if(edit||speed||(op&&!(op==3&&proof.progress<RECOVERY_REST))) {
+            if(install)next.pressed_max=next.released_min=UINT16_MAX;
+            if(!++next.revision)next.revision=1;
+            if(!profile&&!recovery_edit(&proof,&next,pref,op,board_recovery_capture())) {
+                r[8]=GP_VENDOR_CONFIG;return true;
+            }
+            recovery_consume();
+            const bool ok=save_active_trailers_impl(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,
+                                                   state.usb_saved_revision,0,0,&next,profile?0:&proof);
+            saved=qol_latest();
+            board_qol_set_speed(saved.mouse_speed);
+            const bool intact=recovery_read(&proof,&saved);
+            if(!ok||(!profile&&!intact)||saved.revision!=next.revision||
+               saved.pressed_max!=next.pressed_max||saved.released_min!=next.released_min||
+               saved.mouse_speed!=next.mouse_speed||proof.preference!=pref)r[8]=GP_VENDOR_STORAGE;
+        }
+        if(r[8])return true;
+    }
+    r[9]=24;r[10]=2;r[26]=proof.preference;r[27]=USB_FACTORY;
+#ifdef AE64_DUAL_USB
+    if(board_power_on_managed_usb())r[27]=USB_MANAGED;
+#endif
+    r[28]=proof.progress;
+    uint8_t status[POWER_ON_STATUS_BYTES];
+    board_power_on_status(status);
+    r[29]=status[2];r[30]=recovery_confirmable();
+    r[32]=profile;r[33]=recovery_at_boot();
+    for(unsigned i=0;i<2;i++) {
+        const unsigned slot=i?POWER_ON_SPACE_SLOT:POWER_ON_ESCAPE_SLOT;
+        const uintptr_t addr=PERFORMANCE_BASE+slot*STOCK_PERFORMANCE_COLUMN_STRIDE;
+        const uint16_t raw=load16(RECORD_BASE+slot*STOCK_RECORD_COLUMN_STRIDE+0x18u);
+        const uint16_t bottom=load16(addr+6u);
+        if(raw&&raw!=UINT16_MAX&&bottom&&bottom!=UINT16_MAX&&load8(addr+STOCK_PERFORMANCE_CALIBRATION)==1)
+            r[31]|=(uint8_t)(1u<<i);
+        qol_put16(r+22+2*i,raw);
+    }
+#else
     if(q[2]!=1||q[8]||(bytes!=0&&bytes!=10)) { r[8]=GP_VENDOR_FORMAT;return true; }
     struct qol_settings saved=qol_latest();
     if(bytes) {
@@ -772,12 +876,15 @@ static bool qol_request(const uint8_t *q,uint8_t *r) {
         if(r[8])return true;
     }
     r[9]=16;r[10]=1;
+#endif
     qol_put16(r+12,saved.pressed_max);qol_put16(r+14,saved.released_min);qol_put16(r+16,saved.mouse_speed);
     for(unsigned i=0;i<4;++i)r[18+i]=(uint8_t)(saved.revision>>(8*i));
+#ifndef AE64_RECOVERY_V2
     /* Native axis query 04:03 reads these halfwords and shifts them by four.
      * Read the published scanner values directly without reprogramming ADC. */
     qol_put16(r+22,load16(RECORD_BASE+POWER_ON_ESCAPE_SLOT*STOCK_RECORD_COLUMN_STRIDE+0x18u));
     qol_put16(r+24,load16(RECORD_BASE+POWER_ON_SPACE_SLOT*STOCK_RECORD_COLUMN_STRIDE+0x18u));
+#endif
     return true;
 }
 

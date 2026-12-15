@@ -9,7 +9,7 @@ function node(selector) {
   if (!nodes.has(selector)) nodes.set(selector, { listeners: {}, textContent: "", value: 0, disabled: false, isConnected: true, classList: { toggle(name, force) { this[name] = force; } }, addEventListener(type, fn) { this.listeners[type] = fn; }, showModal() { this.open = true; }, close() { this.open = false; }, scrollIntoView() {} });
   return nodes.get(selector);
 }
-const fakeTransport = { connected: true, device: {}, getDeviceInfo: async () => ({ runMode: 0, customFirmware: context.state.hardware.info.customFirmware }), close: async () => {} };
+const fakeTransport = { connected: true, device: {}, getDeviceInfo: async () => ({ boardId:F.BOARD, runMode: 0, customFirmware: context.state.hardware.info.customFirmware }), close: async () => {} };
 const context = {
   window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
@@ -37,7 +37,7 @@ async function main() {
   assert.equal(starts.length, 0);assert.equal(fetches[0], "https://example.test/keyboard-driver/firmware/catalog.json");
   assert.throws(() => vm.runInContext("firmwareFileUrl('../outside.bin')", context), /invalid firmware path/);
   assert.throws(() => vm.runInContext("firmwareFileUrl('https://other.test/firmware.bin')", context), /invalid firmware path/);
-  const [endgame, native] = catalog.firmwares;
+  const [, native, endgame] = catalog.firmwares;
   const featured = native;
   const [developmentBuild] = F.developmentDownloads;
   const firmwareIds = [...catalog.firmwares, ...catalog.factoryReleases].map(({ id }) => id);
@@ -50,15 +50,22 @@ async function main() {
   const markup = vm.runInContext("firmwarePage()", context);assert.ok(markup.includes("Review and flash firmware"));assert.ok(markup.includes(featured.sha256));
   const visible = (html) => [...html.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(visible(markup), firmwareIds);
-  assert.deepEqual(visible(markup.match(/<optgroup label="Custom firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.firmwares.map(({ id }) => id));
+  assert.deepEqual(visible(markup.match(/<optgroup label="Custom firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.firmwares.filter(e => !e.specialized).map(({ id }) => id));
+  assert.deepEqual(visible(markup.match(/<optgroup label="Specialized firmware">([\s\S]*?)<\/optgroup>/)[1]), ["v0.1.0.0-NozySlay"]);
+  assert.equal(markup.split("Recovery setup will be cleared.").length, 2);
   assert.deepEqual(visible(markup.match(/<optgroup label="Factory firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.factoryReleases.map(({ id }) => id));
   for (const table of ["Factory vs. XInput custom firmware", "Features by custom version", "USB transport", "Performance vs. factory"])
     assert.ok(markup.includes(`<caption>${table}</caption>`), `Firmware help is missing ${table}.`);
   for (const feature of ["Mouse mode", "Xbox / XInput controller", "Fn-layer lighting", "Main per-key lighting", "Profile Cycle key action"])
     assert.ok(markup.includes(`<th scope="row">${feature}</th>`), `Factory comparison is missing ${feature}.`);
-  assert.match(markup, /Fixed cursor speed<\/td><td>[^<]*50 to 3,000 counts\/s[^<]*v0\.16\.1\.1 or v0\.17\.5\.1/);
+  assert.match(markup, /Fixed cursor speed<\/td><td>[^<]*50 to 3,000 counts\/s[^<]*v0\.16\.2 or either Endgame build/);
+  assert.doesNotMatch(markup, /Development candidates|v0\.16\.1\.1|v0\.17\.5\.1/);
+  for (const version of ["v0.16.2","v0.17.5.2","v0.17.6-beta"]) {
+    assert.equal(markup.split(`<th scope="col">${version}</th>`).length - 1, 2);
+  }
+  assert.match(markup, /Overlapping L19 and L20 waves.*Up to 12 waves/);
   assert.match(markup, /same input logic and use fewer instructions/);
-  assert.match(markup, /Factory USB<\/th><th scope="col">Endgame USB \(v0\.17\.5\.1\)/);
+  assert.match(markup, /Factory USB<\/th><th scope="col">Managed USB/);
   assert.match(markup, /Stalled transfers[\s\S]*?before reusing its buffer/);
   context.state.page = "recovery";
   const recoveryMarkup = vm.runInContext("firmwarePage()", context);
@@ -88,7 +95,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /v0\.11|v0\.15\.1|v0\.17 Esc \+ Space Safe Mode/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version), ["0.17.5.1", "0.16.1.1", "0.16", "0.1.0.0-NozySlay"]);
+  assert.deepEqual(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay"]);
   assert.match(native.description, /chiều con vợ tùng không cằn nhằn/);
   assert.doesNotMatch(markup, /AE64-Pro-v0\.17\.4-Endgame\.bin|AE64-Pro-v0\.14\.7-Tung-beo\.bin|Development builds/);
   for (const entry of releases) {
@@ -106,6 +113,7 @@ async function main() {
   await vm.runInContext("selectCatalogFirmware(firmwareView.selectedId)", context);
   assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "custom");assert.equal(starts.length, 0);
   // Stale review cannot start another selected image.
+  await vm.runInContext("selectCatalogFirmware(customId)", context);
   vm.runInContext("bindFirmwarePage()", context);
   const acknowledgment = node("#firmwareRiskAcknowledgment"), start = node("#startFirmwareUpdate");
   await node("#reviewFirmware").listeners.click();acknowledgment.checked = true;acknowledgment.listeners.change();
@@ -181,10 +189,10 @@ async function main() {
   try {
     globalThis.location = new URL("http://127.0.0.1:4173/");
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(native.id)})`, context);
-    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.16.1.1");
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.16.2.0");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(endgame.id)})`, context);
-    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.5.1");
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.17.5.2");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled|Install v0\.16\.1 Safe Mode/);
     assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
     await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", endgame.file)), path.basename(endgame.file)));
@@ -369,6 +377,11 @@ async function main() {
     for (const page of ["recovery", "firmware"]) {
       context.state.page = page;
       assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+      for (const candidate of releases.slice(1,4)) {
+        await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
+        assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), candidate.sha256);
+        assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "custom");
+      }
       await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(ripple.id)})`, context);
       assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), ripple.sha256);
       assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
@@ -423,24 +436,37 @@ async function main() {
     node("#firmwareHelpDialog").close();
     context.state.hardware.info.customFirmware = "0.16.1.1";
     await node("#reviewFirmware").listeners.click();
-    assert.equal(node("#firmwareUpgradeAdvice").classList.hidden, true);
+    assert.equal(node("#firmwareUpgradeAdvice").classList.hidden, false);
     node("#cancelFirmwareReview").listeners.click();
     context.state.hardware.info.customFirmware = "0.17.5.63";
     await node("#reviewFirmware").listeners.click();
     assert.equal(node("#firmwareUpgradeAdvice").classList.hidden, false);
-    assert.equal(start.textContent, "Proceed and flash at my own risk");
+    assert.equal(start.textContent, "Recovery verification required");
     start.listeners.click();
     assert.equal(starts.length, beforeHosted);
     acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(starts.length, beforeHosted);
+    assert.equal(start.disabled, true);
+    node("#cancelFirmwareReview").listeners.click();
+    context.state.hardware.info.customFirmware = "0.16.2.0";
+    fakeTransport.raw = async q => {
+      const r = new Uint8Array(64); r.set(q.slice(0,8)); r[9]=24; r[10]=2;
+      [27000,50000,500,3,0,51500,53000].forEach((v,i)=>new DataView(r.buffer).setUint16(12+i*2,v,true));
+      r.set([2,1,3,2,0,3,0,2],26); return r;
+    };
+    await node("#reviewFirmware").listeners.click();
+    assert.equal(node("#firmwareUpgradeAdvice").classList.hidden,true);
+    acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(starts.length, beforeHosted + 1);
-    assert.equal(starts.at(-1).entry.customFirmware, "0.17.5.1");
+    assert.equal(starts.at(-1).entry.customFirmware, "0.17.5.2");
   } finally {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;
   }
-  // The same version advisory applies when recovery mode cannot report an app version.
-  assert.equal(vm.runInContext('needsSafeModePreparation({customFirmware:"0.17.5.1"},{runMode:255})', context), true);
+  // Every Endgame target requires fresh proof.
+  assert.equal(vm.runInContext('needsRecovery({customFirmware:"0.17.5.1"})', context), true);
   const protocol = context.AE64GamepadProtocol;
   const config = { pressedMax: 27000, releasedMin: 50000, mouseSpeed: 500, revision: 3 };
   const mockControls = {

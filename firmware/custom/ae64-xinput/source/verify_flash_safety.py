@@ -97,7 +97,7 @@ def elf_layout(data):
                             "USB ownership object outside reserved SRAM")
                     symbols[label] = value
                     workspace_sizes[label] = length
-                if label in ("stock_ep2_dtd_builder","stock_usb_prime"):
+                if label in ("stock_ep2_dtd_builder","stock_usb_prime","stock_recovery_restart","stock_recovery_uid"):
                     require(section == 0xfff1 and length == 0, "Invalid absolute publisher symbol")
                     symbols[label] = value
                 if label == "qol_defaults":
@@ -213,7 +213,14 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 and block(contents, symbols["adc_sensor_to_slot"] - address, len(table)) == table,
                 "Linked ADC inverse table differs from factory selectors")
     qol = "qol_latest" in symbols
-    require(manifest.get("qol_controls") == (1 if qol else None), "QoL build profile does not match linked image")
+    recovery = "recovery_start" in symbols
+    overlap = "endgame_rgb_ripple" in symbols
+    require(bool(manifest.get("rgb_overlap")) == overlap and (not overlap or recovery and dual_usb),
+            "RGB overlap does not match linked image")
+    if overlap:
+        diagnostic_rules.append({"offset":"0x9c78","stock":"ef927ff6","jal":"endgame_rgb_ripple","rd":0})
+        diagnostic_rules.append({"offset":"0x9f52","stock":"ef92dfc8","jal":"endgame_rgb_ripple","rd":0})
+    require(manifest.get("qol_controls") == (2 if recovery else 1 if qol else None), "QoL build profile does not match linked image")
     if qol:
         require(set(features) == allowed_features and "safe-mode" in endgame and "board_qol_native_mouse" in symbols,
                 "Missing QoL hooks")
@@ -222,11 +229,13 @@ def check_image(factory, baseline, candidate, elf, manifest):
         diagnostic_rules.append({**mouse_patch, "jal": mouse_patch["dual_jal"] if dual_usb else mouse_patch["jal"]})
         address, _, _, contents = sections[".rodata"]
         identity = bytes((65, 69, 54, 52, 1, 0, 17, 5, 1) if dual_usb else (65, 69, 54, 52, 1, 0, 16, 1, 1))
+        if recovery:
+            identity = b"AE64\x01" + bytes((0,17,6,0) if overlap else (0,17,5,2) if dual_usb else (0,16,2,0))
         require("board_device_info.identity" in symbols and
                 block(contents, symbols["board_device_info.identity"] - address, 9) == identity and
                 ".".join(map(str, identity[5:])) == manifest.get("version"), "QoL DeviceInfo identity differs")
         require("qol_defaults" in symbols and block(contents, symbols["qol_defaults"] - address, 10) ==
-                struct.pack("<I3H", 0, 27000, 50000, 500), "QoL defaults differ from the release profile")
+                struct.pack("<I3H", 0, 65535 if recovery else 27000, 65535 if recovery else 50000, 500), "QoL defaults differ from the release profile")
     for rule in policy["patches"] + endgame_rules + diagnostic_rules:
         off = int(rule["offset"], 16)
         raw = bytes.fromhex(rule["stock"])
@@ -318,6 +327,18 @@ def check_image(factory, baseline, candidate, elf, manifest):
                 all(inside(lo, hi-lo, bss, bss+size) for lo, hi in regions) and
                 all(a[1] <= b[0] for a, b in zip(regions,regions[1:])) and bss+size <= SRAM[1]-256,
                 "Combined Endgame DMA allocations or static headroom differ from policy")
+    if recovery:
+        require(symbols.get("stock_recovery_restart")==0x8002e74a and
+                symbols.get("stock_recovery_uid")==0x8002eca2 and
+                block(payload,0xd74a,10)==bytes.fromhex("b70710f42947d8cffdbf"),
+                "Invalid native software reset or UID binding")
+        require(qol and not probe and ep2 is None and set(endgame) ==
+                ({"travel-math","input-concurrency","native-usb","safe-mode"} if dual_usb else {"safe-mode"})
+                and manifest.get("power_on_safe_mode",{}).get("fixed_pair_only") and
+                workspace_sizes.get("config_upload")==412 and bool(dual_usb)==combined and
+                scanner=="record-pointer+positive-finite" and encoder=="lut4",
+                "Recovery production features or configuration workspace missing")
+        require(sections[".bss"][0]+sections[".bss"][2] <= SRAM[1]-256, "Insufficient SRAM headroom")
     bank = APP - HEADER
     end = bank + len(candidate)
     program_end = (end + PROGRAM_BYTES - 1) & -PROGRAM_BYTES
@@ -334,6 +355,9 @@ def check_image(factory, baseline, candidate, elf, manifest):
             "erase_status": "Geometry decoded from V1.0.4.0; complete updater command footprint and candidate acceptance require hardware.",
             "native_scanner": scanner, "native_rgb_encoder": encoder, "development_features": features,
             "endgame_features": endgame,
+            "recovery_v2": recovery, "rgb_overlap": overlap,
+            "static_ram_headroom": SRAM[1]-sections[".bss"][0]-sections[".bss"][2],
+            "ownership_regions": {key: [symbols[key], count] for key,count in workspace_sizes.items()},
             "combined_image": combined, "deferred_writeback_probe": probe,
             "flash_approved": False, "sha256": sha(candidate)}
 

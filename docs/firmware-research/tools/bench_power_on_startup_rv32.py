@@ -63,7 +63,8 @@ def fixed_pair_cases(released, pressed, additional_press=None, additional_reason
         yield name, (capture, reason)
 
 
-def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conservative=False, profile_flash=None):
+def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conservative=False, profile_flash=None,
+           *, recovery=None):
     core = Uc(UC_ARCH_RISCV, UC_MODE_RISCV32)
     core.mem_map(FLASH, 0x40000)
     core.mem_map(0x80000, 0x1A000)
@@ -71,6 +72,9 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conserv
         core.mem_map(0x800b2000, 4 * 0x4000)
         for address, data in profile_flash:
             core.mem_write(address, data)
+    if recovery:
+        for slot, bottom in zip((21,111), recovery['bottom']):
+            core.mem_write(0x865cc+slot*10+6, struct.pack('<HB',bottom,1))
     core.mem_write(FLASH, image)
     core.reg_write(UC_RISCV_REG_MSTATUS, mstatus)
     registers = tuple(UC_RISCV_REG_X0 + index for index in range(2, 32))
@@ -95,11 +99,22 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conserv
 
     native = reason in (1, 2) or conservative and reason == 3
 
+    if recovery:
+        native = recovery['safe']
+    uid_calls = 0
+
     def return_from_call(uc):
         uc.reg_write(UC_RISCV_REG_PC, uc.reg_read(RA))
 
     def on_code(uc, address, _size, _user):
-        nonlocal lowest_sp
+        nonlocal lowest_sp, uid_calls
+        if recovery and address == 0x8002eca2:
+            at = uc.reg_read(A0)
+            assert BOARD_STATE[0] <= at <= BOARD_STATE[1]-12 or STACK-512 <= at <= STACK-12
+            uc.mem_write(at, recovery["uid"])
+            uid_calls += 1
+            return_from_call(uc)
+            return
         lowest_sp = min(lowest_sp, uc.reg_read(SP))
         if address == detector:
             stack_alignment.append(uc.reg_read(SP) % 16)
@@ -121,7 +136,7 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conserv
                 assert BOARD_STATE[0] <= at < BOARD_STATE[1]
                 assert bytes(uc.mem_read(at, 2)) == capture_bytes[:2]
                 if selector is not None:
-                    assert bytes(uc.mem_read(selector, 1)) == bytes((1 if native else 2,))
+                    assert bytes(uc.mem_read(selector, 1)) == bytes((recovery["route"] if recovery else (1 if native else 2),))
             return_from_call(uc)
         elif address == capture:
             assert uc.reg_read(A0) == configured_slot
@@ -135,8 +150,9 @@ def replay(image, symbols, mstatus, held, assigned, measured, pair=None, conserv
 
     core.hook_add(UC_HOOK_CODE, on_code)
     core.hook_add(UC_HOOK_MEM_WRITE, check_write)
-    core.emu_start(STARTUP_SITES[0], STOP, count=18000)
+    core.emu_start(STARTUP_SITES[0], STOP, count=50000 if recovery else 18000)
     assert core.reg_read(UC_RISCV_REG_PC) == STOP
+    assert uid_calls == int(bool(recovery))
     assert paths == list(FACTORY_TARGETS)
     assert stack_alignment == [0]
     assert core.reg_read(SP) == STACK and core.reg_read(UC_RISCV_REG_MSTATUS) == mstatus
