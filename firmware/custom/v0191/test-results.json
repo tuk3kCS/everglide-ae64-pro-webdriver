@@ -1,0 +1,70 @@
+{
+  "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+  "elf_sha256": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
+  "hardware": false,
+  "python": "3.14.7",
+  "environment": "Windows AMD64",
+  "packages": {
+    "unicorn": "2.1.4",
+    "pyelftools": "0.33",
+    "capstone": "5.0.9"
+  },
+  "node": "v26.7.0",
+  "runs": {
+    "verify_image.py": {
+      "file": "verify_image.py",
+      "source_sha256": "b2cbf82119a2b7f89c7db4ab7d1bdeb8e5d8ac42d34ec8d5c8b4f196ade7ccbe",
+      "output": "Exact reconstruction 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d 107 21675 3528 {'direct': 656, 'linked': 2000, 'expanded': 2288}"
+    },
+    "verify_negative.py": {
+      "file": "verify_negative.py",
+      "source_sha256": "85219a7c666593d22f5b02bcc4bc8a974004cf36aeed1019222d53fd25408160",
+      "output": "Rejected 30 mutations 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    },
+    "verify_usb.py": {
+      "file": "verify_usb.py",
+      "source_sha256": "690f73ab8472003e7d1adf9663aa9defb72d23f5ab9936986aab385b29be449f",
+      "output": "boot: 330 RV32 instructions, 40 tracked stores\nNKRO: 330 RV32 instructions, 40 tracked stores\nsystem: 330 RV32 instructions, 40 tracked stores\nconsumer: 330 RV32 instructions, 40 tracked stores\nmouse: 330 RV32 instructions, 40 tracked stores\npage-crossing test fixture: 330 RV32 instructions, 40 tracked stores\nnative write: null and disabled errors, masked builder failure, PRIME without acceptance\nnative ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup\nlinked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME\neach committed boot once and forwarded vendor with retained or cleared dQH.current\nVerified USB replay 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    },
+    "verify_host.py": {
+      "file": "verify_host.py",
+      "source_sha256": "24bfa9da288d98307a7c62c30bfc62d86a4652a29914cd5366eaf5ca895cfd6b",
+      "output": "managed PASS: 139484 managed native USB controller, ownership, wrap and recovery checks.\ndiagnostics PASS: 139715 managed native USB controller, ownership, wrap and recovery checks.\ndeferred PASS: 139683 managed native USB controller, ownership, wrap and recovery checks.\naux PASS: 252176 auxiliary absolute-state and motion exclusion assertions."
+    },
+    "verify_driver.py": {
+      "file": "verify_driver.py",
+      "source_sha256": "520af5fcdba176d2286d6d93f91ebb306bc88ad103574ddb187518e6f2ea1a28",
+      "output": "Driver replay passed 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d 88 requests 8 modeled flash operations"
+    },
+    "input/verify_input.py": {
+      "file": "input/verify_input.py",
+      "source_sha256": "187ee6ce48b3c6d8790634f1eabc8b2782bfd76cbf6c3a15b67c963b72813a8e",
+      "output": "{\"sha256\": \"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d\", \"unicorn\": \"2.1.4\", \"hardware\": false, \"method\": \"RV32 synthetic RAM, stock input settings dispatch, stubbed TX enqueue\", \"native_scanner_frames\": 828, \"dense_frames\": 1024, \"group_transitions\": 864, \"fn_sequences\": 57, \"held_edits_and_resets\": 28, \"owner_collisions\": 14, \"xinput\": {\"frames\": 172, \"snapshots\": 13}, \"completion_and_rearm\": [[1, 0], [0, 1], [0, 1], [1, 0]]}"
+    },
+    "led/verify_led.py": {
+      "file": "led/verify_led.py",
+      "source_sha256": "dfc793c6db42eeba167338043c284f8fed825de1f35da775f1aa587be83a5e56",
+      "output": "Stock GRB parity 424\nMain L19 / L20 overlapping waves 36\nFn1\u20133 palette and return to split RGB\nSafe-mode amber then split lighting\nNative command and reply rings with endpoint submission stub verified\nNative save and reload with independent RGB and Fn records 4\nStatic half-frame task instructions 3273\nPer-bank target and modeled total submissions {60: 120, 75: 150, 90: 180, 120: 240}\nFour v1 and four v2 migration, invalid metadata and CRC cases passed\nVerified every flash service boundary during page rotation\nLinked client requests 836 Paired preview frames 352\n{'sha256': '9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d', 'hardware': False, 'encoder': 424, 'overlap': 36, 'layers': 3, 'amber': True, 'full_dispatch': True, 'trailers': 4, 'cadence': {'submissions': 120, 'static_task_instructions': 3273}, 'allocator': {'span': 10240, 'thread_bytes': 8528, 'additional_payload': 1624, 'led_static_bytes': 1424, 'static_bytes': 5296, 'initial_padding': 4}, 'damage': {'torn': 2, 'foreign': 7}, 'rates': {60: 120, 75: 150, 90: 180, 120: 240}, 'legacy_profiles': 8, 'rotation_boundaries': 9, 'animations': {'requests': 836, 'frame_pairs': 352, 'pixels': 47872}}"
+    },
+    "supervised/verify_recovery.py": {
+      "file": "supervised/verify_recovery.py",
+      "source_sha256": "52c20b9bff2142558c1eda72121de3e91e2de6d3a9ee0506fc96a3f69e72f196",
+      "output": "Recovery: 45 boot and USB descriptor scenarios, four loader rejections, 24 cycle/guard cases, eight queued mouse reports, native BSS clear, legacy startup, both native watchdogs passed 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    },
+    "supervised/verify_emergency.py": {
+      "file": "supervised/verify_emergency.py",
+      "source_sha256": "3ec0f5d8b65e785abe6c2f0d8fbf0f77e2dbb7c4a554f275c271309849f2766a",
+      "output": "Pinned emergency replay passed for 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    },
+    "supervised/verify_waits.py": {
+      "file": "supervised/verify_waits.py",
+      "source_sha256": "4186905e4a7b81634b8b68343adb3765c751c0ced5a6e6b0f35292deac3de692",
+      "output": "Verified exact linked USB waits: 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    },
+    "supervised/verify_platform.py": {
+      "file": "supervised/verify_platform.py",
+      "source_sha256": "86fa48580d5b37961bf66af35b64db4c8502ac26111d8539d7d4c4aa2e8eb2b4",
+      "output": "Verified recovery transfer, bank decisions, native waits, allocator and XInput: 9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d"
+    }
+  }
+}

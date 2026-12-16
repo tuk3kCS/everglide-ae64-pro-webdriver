@@ -9,22 +9,57 @@ function nsLedCurrent() {
 }
 function nsLedActive() { return Boolean(nsLedCurrent()?.draft?.enabled); }
 function nsLedEditing() { return nsLedActive() && state.lightingTab === "perKey"; }
-function nsLedPending() {
+function nsPalettePending() {
   const session = nsLedCurrent();
   return !!session?.draft && (session.draft.enabled !== session.saved.enabled ||
     ["effect","brightness","speed","paint"].some(k => session.draft[k] !== session.saved[k]) ||
     session.draft.colors.some((value, i) => session.saved.colors[i] !== value));
 }
+function nsLedPending() {
+  const s = nsLedCurrent();
+  return nsPalettePending() || (!!s?.draft && s.draft.fps !== s.saved.fps);
+}
+function nsRateKey(info) {
+  const uid = info.uidHex;
+  return typeof uid === "string" && /^[0-9a-f]{24}$/i.test(uid) && !/^(0{24}|f{24})$/i.test(uid)
+    ? "ae64.led.fps.v1." + uid.toLowerCase() + "." : "";
+}
+async function restoreNsRates(s) {
+  const current = await s.client.readRate(s.profile);
+  let active = current;
+  if (s.rateKey) for (let slot=0; slot<4; slot++) {
+    let preferred;
+    try { preferred = localStorage.getItem(s.rateKey + slot); }
+    catch { s.rateKey = ""; break; }
+    const fps = AE64NSLed.rates.find(value => String(value) === preferred);
+    if (!fps) continue;
+    const observed = slot===s.profile ? current : await s.client.readRate(slot);
+    if (fps !== observed) await s.client.setRate(slot, fps);
+    if (slot===s.profile) active = fps;
+  }
+  return active;
+}
 async function loadNsLed() {
   nsLedSession = null;
   if (!state.hardware.info?.nsLed || !connected()) return;
-  const session = nsLedSession = { profile: Number(state.profile.profileIndex), transport: state.transport,
+  const info = state.hardware.info;
+  const rates = !!info.nsLedMax && info.customFirmware === "0.19.1.0";
+  const session = nsLedSession = { rates, rateKey:rates ? nsRateKey(info) : "", profile: Number(state.profile.profileIndex), transport: state.transport,
     max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
   try {
     session.client = AE64NSLed.client(session.transport, session.profile, () => {
       if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
-    }, session.max);
+    }, session.max, session.rates);
     const data = await session.client.read();
+    if (session.rates) {
+      try { data.fps = await restoreNsRates(session); }
+      catch (error) {
+        if (session !== nsLedCurrent()) return;
+        session.rates = false;
+        session.error = "Refresh rate unavailable. Reconnect to retry.";
+        log("Per LED refresh unavailable", error.message);
+      }
+    }
     if (session !== nsLedCurrent()) return;
     if (!data.colors.length) {
       // A first test should not inherit a full-white palette at raw intensity.
@@ -46,7 +81,17 @@ async function applyNsLed(transport, profile) {
   if (!s?.draft || transport !== s.transport || profile !== s.profile)
     throw new Error("Reload the active LED profile first.");
   const target = clone(s.draft);
-  const verified = await s.client.save(target);
+  const verified = nsPalettePending() ? await s.client.save(target) : clone(s.saved);
+  if (s.rates) {
+    if (target.fps !== s.saved.fps) {
+      await s.client.setRate(profile, target.fps);
+      if (s.rateKey) {
+        try { localStorage.setItem(s.rateKey + profile, String(target.fps)); }
+        catch { s.rateKey = ""; }
+      }
+    }
+    verified.fps = target.fps;
+  }
   if (nsLedCurrent() !== s || await transport.getCurrentConfig() !== profile || nsLedCurrent() !== s)
     throw new Error("Profile changed during LED verification. Reconnect to check the saved colors.");
   s.saved = verified;

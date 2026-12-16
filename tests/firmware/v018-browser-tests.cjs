@@ -27,7 +27,8 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          const r = new Uint8Array(64);
          if(p[0]===1 && p[1]===2) {
            r.set([1,2,0,0,0,0x30,0,0x0a,0,1,3,0]); r[17]=42;
-           if(this.marker) r.set([78,83,76,69,68,Number(this.marker)],48);
+           if(this.marker===19) r.set([65,69,54,52,1,0,19,0,0],48);
+           else if(this.marker) r.set([78,83,76,69,68,Number(this.marker)],48);
            return this.reply(r);
          }
          if(p[0]!==17) return super.sendReport(id,p);
@@ -139,11 +140,29 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.waitForSelector(".firmware-hash");
    assert.equal(await p.locator(".firmware-hash").innerText(),require("node:crypto").createHash("sha256")
      .update(fs.readFileSync(path.join(root,"firmware/AE64-Pro-v0.18.bin"))).digest("hex"));
-   await p.selectOption("#firmwareSelect","v0.19");
-   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19");
+   await p.selectOption("#firmwareSelect","v0.19.1");
+   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.1");
    assert.equal(await p.evaluate(()=>needsRecovery(firmwareView.prepared.entry)),true);
    assert.equal(await p.locator(".firmware-hash").innerText(),require("node:crypto").createHash("sha256")
-     .update(fs.readFileSync(path.join(root,"firmware/custom/v019/AE64-Pro-v0.19.candidate"))).digest("hex"));
+     .update(fs.readFileSync(path.join(root,"firmware/custom/v0191/AE64-Pro-v0.19.1.candidate"))).digest("hex"));
+   await p.evaluate(async()=>{
+     await keyboard.open();
+     const t=new AE64Protocol.AE64HidTransport(keyboard);
+     await t.open(); state.transport=t; state.bootloaderConnected=false;
+     keyboard.marker=19; render();
+   });
+   await p.click("#reviewFirmware");
+   await p.waitForSelector("#firmwareReviewDialog[open]");
+   assert.equal(await p.isVisible("#firmwareUpgradeAdvice"),false);
+   assert.equal(await p.isDisabled("#startFirmwareUpdate"),true);
+   await p.check("#firmwareRiskAcknowledgment");
+   assert.equal(await p.isEnabled("#startFirmwareUpdate"),true);
+   await p.click("#cancelFirmwareReview");
+   await p.evaluate(()=>{keyboard.marker=false;});
+   await p.click("#reviewFirmware");
+   await p.waitForSelector("#firmwareUpgradeAdvice", {state:"visible"});
+   assert.equal(await p.isDisabled("#firmwareRiskAcknowledgment"),true);
+   assert.equal(await p.evaluate(()=>keyboard.sent.some(p=>p[0]===8 || p[0]===16 && p[1]===0x3f)),false);
    assert.deepEqual(errors,[]);
    console.log("PASS v0.18 browser · continuous RT, three-key SOCD, profile round trip and local image");
  } finally { await browser.close(); }

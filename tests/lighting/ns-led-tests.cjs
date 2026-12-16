@@ -22,6 +22,24 @@ async function main() {
   assert.equal(maxInfo.firmwareDisplay,"v0.1.0.0-NzySL-Max");
   info[53]=3;
   assert.equal((await transport.getDeviceInfo()).nsLed,undefined);
+  info.set([0,1,3,0],8);
+  info.set([65,69,54,52,1,0,19,1,0],48);
+  info.set([1,23,0,255],17);
+  const qualified=await transport.getDeviceInfo();
+  assert.equal(qualified.nsLedMax,true);
+  assert.equal(qualified.customFirmware,"0.19.1.0");
+  assert.equal(qualified.uidHex,"011700ff0000000000000000");
+  let sent=0;
+  const rejected={transact:async()=>{sent++;return new Uint8Array(64)}};
+  for (const old of [client(rejected,0,()=>{}),client(rejected,0,()=>{},true)]) {
+    await assert.rejects(old.readRate(0),/unavailable/);
+    await assert.rejects(old.setRate(0,90),/unavailable/);
+  }
+  const ratesClient=client(rejected,0,()=>{},true,true);
+  for(const bad of [0,59,61,119,121,255,"90",NaN])await assert.rejects(ratesClient.setRate(0,bad),/Invalid/);
+  await assert.rejects(ratesClient.readRate(4),/unavailable/);
+  assert.equal(sent,0);
+  await assert.rejects(ratesClient.readRate(0),/Unexpected/);
   assert.throws(()=>client({},4,()=>{}),/Invalid LED profile/);
   // Reject incompatible protocols, settings or mixed journal generations.
   const sample={enabled:true,colors:Array(136).fill("#cd2240"),effect:5,brightness:20,speed:50,paint:false};

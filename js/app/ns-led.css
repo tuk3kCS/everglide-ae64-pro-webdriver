@@ -42,6 +42,17 @@
 .ns-max .capture-note { margin-top: 14px; }
 .ns-max .field select { width: 100%; }
 .ns-max .rgb-editor-panel { min-width: 0; }
+.ns-refresh { min-width: 0; margin: 4px 0 0; border: 0; padding: 0; }
+.ns-refresh legend { padding: 0; font-size: .875rem; font-weight: 650; }
+.ns-refresh > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; margin: 8px 0; }
+.ns-refresh label { position: relative; cursor: pointer; }
+.ns-refresh input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.ns-refresh span { display: block; padding: 8px 0; text-align: center; font-size: .84rem; font-weight: 650; border-radius: 7px; border: 1px solid var(--line); }
+.ns-refresh input:checked + span { background: var(--mint); color: #0b1520; border-color: var(--mint); }
+.ns-refresh input:focus-visible + span { outline: 2px solid var(--mint); outline-offset: 2px; }
+.ns-refresh label:hover input:not(:checked) + span { background: var(--control-bg); border-color: var(--control-hover); }
+.ns-refresh input:disabled + span { opacity: .6; }
+.ns-refresh small { display: block; line-height: 1.5; color: var(--muted); }
 .ns-led-editor .capture-note { display:block; padding: .75rem; line-height:1.5; }
 .lighting-page:has(#nsLedEnabled) .lighting-command-controls { display:flex; flex-wrap:wrap; }
 .lighting-page:has(#nsLedEnabled) .lighting-command-controls > label { flex: 1 1 auto; }

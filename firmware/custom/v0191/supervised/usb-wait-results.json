@@ -1,0 +1,99 @@
+{
+  "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+  "elf_sha256": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
+  "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
+  "sites": 10,
+  "timeout_ticks": 480000,
+  "independent_cap": 1048576,
+  "stages": [
+    "reset_prime",
+    "reset_flush",
+    "reset_stat",
+    "close_prime",
+    "close_flush",
+    "close_stat",
+    "phy_200",
+    "phy_224",
+    "command_reset",
+    "setup",
+    "resume",
+    "clock",
+    "post_controller_idle",
+    "early_usb_clock"
+  ],
+  "patterns": [
+    "immediate",
+    "slow",
+    "before",
+    "at",
+    "after",
+    "stuck"
+  ],
+  "early_clock_cases": 6,
+  "early_no_timer_or_ram": true,
+  "ep0_builder_cases": 4,
+  "close_caller_cases": 4,
+  "timer_cases": 144,
+  "control_init_cases": 10,
+  "endpoint_direction_cases": 64,
+  "stale_completion_rejections": 16,
+  "lifecycle_cases": 4,
+  "stopped_timer_complete_cap": true,
+  "lifecycle": "Factory and managed, EP5 recovery, suspend/resume, disconnect/reconfigure, bus reset",
+  "masks_tested": [
+    8,
+    0
+  ],
+  "fault_ram": "0x8c124",
+  "instructions_stock_then_guarded": {
+    "reset_prime": [
+      112,
+      151
+    ],
+    "reset_flush": [
+      112,
+      151
+    ],
+    "reset_stat": [
+      112,
+      151
+    ],
+    "close_prime": [
+      31,
+      72
+    ],
+    "close_flush": [
+      31,
+      72
+    ],
+    "close_stat": [
+      31,
+      72
+    ],
+    "phy_200": [
+      3,
+      20
+    ],
+    "phy_224": [
+      2,
+      19
+    ],
+    "command_reset": [
+      3,
+      20
+    ],
+    "setup": [
+      3,
+      20
+    ],
+    "resume": [
+      5,
+      22
+    ],
+    "clock": [
+      41,
+      32
+    ]
+  },
+  "hardware_verified": false
+}

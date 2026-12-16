@@ -40,8 +40,8 @@ function firmwareReviewDialog(prepared) {
       ${entry.customFirmware === SAFE_MODE_PREPARATION_VERSION ? `<p class="firmware-review-caution"><strong>Recovery setup will be cleared.</strong> Every installation resets both Esc + Space thresholds and both boot checks. Keep the keyboard connected until the reset is verified.</p>` : ""}
       ${needsRecovery(entry) ? `<section id="firmwareUpgradeAdvice" class="firmware-review-caution hidden" aria-labelledby="firmwareUpgradeTitle">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
-        <div><h3 id="firmwareUpgradeTitle">Set up Esc + Space Safe Mode first</h3>
-        <p id="firmwareQualificationError">Install v0.16.2 and verify both power-on tests in Diagnostics before installing Endgame.</p>
+        <div><h3 id="firmwareUpgradeTitle">Upgrade requirements</h3>
+        <p id="firmwareQualificationError">Connect the keyboard in application mode to check the installed firmware.</p>
         ${firmwareCatalogEntries().some((e) => e.customFirmware === SAFE_MODE_PREPARATION_VERSION) ? '<div class="apply-row"><button class="button ghost" id="selectSafeModeFirmware" type="button">Choose v0.16.2</button></div>' : '<p>Reload the firmware list to select v0.16.2.</p>'}</div>
       </section>` : ""}
       ${factory ? "" : `<section class="firmware-review-caution" aria-labelledby="firmwareReviewRisk">
@@ -55,7 +55,8 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-              ${needsRecovery(entry) ? "<li>Keep only the intended AE64 Pro connected. If the factory bootloader has no serial number, use Allow recovery keyboard to select it. The driver checks the original serial again after restart.</li>" : ""}
+          ${entry.customFirmware === "0.19.1.0" ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+              ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
         </ul>
@@ -394,9 +395,9 @@ function bindFirmwarePage() {
         review.disabled = true;
         let issue = "";
         try {
-          if (state.bootloaderConnected) throw new Error("Return to v0.16.2 first. Recovery mode cannot verify the two startup tests.");
-          const info = await transport.getDeviceInfo();
-          await window.AE64Firmware.verifyRecovery(transport, info);
+          if (state.bootloaderConnected) throw new Error("Reconnect the running keyboard. The bootloader cannot confirm the installed custom firmware.");
+          const info = await window.AE64Firmware.identity({ request: transport.raw.bind(transport) });
+          await window.AE64Firmware.verifyUpgrade(transport, info, reviewedImage.entry);
         } catch (error) { issue = error.message || "Recovery verification failed."; }
         if (dialog.isConnected) review.disabled = false;
         if (!dialog.isConnected || state.transport !== transport || !transport.connected || reviewedImage !== firmwareView.prepared ||

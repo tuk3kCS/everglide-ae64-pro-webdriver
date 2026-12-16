@@ -21,7 +21,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      ${mock}
      Object.defineProperty(navigator,"hid",{value:Object.assign(new EventTarget(),{getDevices:async()=>[],requestDevice:async()=>[keyboard]})});
      window.keyboard=new class extends FakeDevice {
-       marker=true; tune=[0,100,50,0]; data=null; mode=0; calls=[];
+       marker=true; rates=[60,60,60,60]; tune=[0,100,50,0]; data=null; mode=0; calls=[];
        async sendReport(id,p){
          if(p[0]===8) throw Error("Firmware transfer forbidden");
          const r = new Uint8Array(64);
@@ -30,12 +30,23 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
            if(this.marker) r.set([78,83,76,69,68,Number(this.marker)],48);
            return this.reply(r);
          }
+         if(p[0]===16&&p[1]===0x3d){r.set(p.slice(0,8));return this.reply(r);}
          if(p[0]!==17) return super.sendReport(id,p);
          this.calls.push(p[1]);
          const [,op,slot,n,mode]=p;
          const v=Number(this.marker);
          if(p[8]!==48+v)throw Error("Unexpected LED protocol");
          r.set([17,op,slot,n,this.mode,0,78,83,v]);
+         if(op===5||op===6){
+           if(state.hardware.info.customFirmware!=="0.19.1.0")throw Error("Unqualified refresh command");
+           r[4]=0;
+           if(op===6){
+             if(AE64NSLed.crc32(p.slice(1,10))!==new DataView(p.buffer,p.byteOffset).getUint32(10,true))r[5]=4;
+             else this.rates[n]=p[9];
+           }
+           r.set([this.rates[n],70,80,83,this.badRate ? 0 : 1],9);
+           return this.reply(r);
+         }
          if(!op && v===2)r.set(this.tune,10);
          if(!op)r[9]=Number(!!this.data);
          if(op===1)r.set(this.data.slice(n*51,n*51+51),9);
@@ -135,6 +146,57 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.locator("#nsLedEnabled").click({force:true});
    assert.equal(await p.locator("#nsEffect").count(),0);
    assert(await p.locator('[data-lighting-tab="main"]').isEnabled());
+   // Preserve prior firmware controls and protocol. Model the device info
+   // returned by the validated v0.19.1 parser without enabling live WebHID.
+   const rate=input=>p.locator('input[name="nsRate"][value="'+input+'"]');
+   const loadRates=async(version,uid)=>p.evaluate(async({version,uid})=>{
+     state.hardware.info={...state.hardware.info,customFirmware:version,uidHex:uid};
+     keyboard.rates=[60,60,60,60]; keyboard.calls=[];
+     await loadNsLed(); render();
+     return keyboard.calls;
+   },{version,uid});
+   const uid="2a0000000000000000000000";
+   for(const version of ["0.19.0.0","0.19.2.0",null]){
+     const calls=await loadRates(version,uid);
+     assert(!calls.includes(5)&&!calls.includes(6));
+     assert.equal(await rate(60).count(),0);
+   }
+   await loadRates("0.19.1.0",uid);
+   assert.equal(await rate(60).isChecked(),true);
+   assert.equal(await p.locator('input[name="nsRate"]').count(),4);
+   await p.evaluate(()=>{keyboard.calls=[]});
+   await rate(90).check();
+   assert.notEqual(await p.locator(".ns-refresh input:checked + span").evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)");
+   if(process.env.NS_RATE_SCREENSHOT)await p.locator(".ns-refresh").screenshot({path:process.env.NS_RATE_SCREENSHOT});
+   assert.equal(await p.evaluate(()=>nsLedPending()),true);
+   assert.deepEqual(await p.evaluate(()=>keyboard.calls),[]);
+   await apply();
+   assert.deepEqual(await p.evaluate(()=>keyboard.calls),[6,5]);
+   assert.equal(await p.evaluate(()=>keyboard.rates[0]),90);
+   await rate(120).check();
+   await p.evaluate(()=>{revertNsLed();render()});
+   assert(await rate(90).isChecked());
+   assert.equal(await p.evaluate(()=>nsLedPending()),false);
+   for(const other of ["2b0000000000000000000000","0".repeat(24),"f".repeat(24),undefined]){
+     const calls=await loadRates("0.19.1.0",other);
+     assert(!calls.includes(6));
+     assert(await rate(60).isChecked());
+   }
+   await p.evaluate(()=>{
+     const key=nsRateKey({uidHex:"2a0000000000000000000000"});
+     for(const [i,choice] of [[1,"120"],[2,"75"],[3,"999"]])localStorage.setItem(key+i,choice);
+   });
+   assert((await loadRates("0.19.1.0",uid)).includes(6));
+   assert.deepEqual(await p.evaluate(()=>keyboard.rates),[90,120,75,60]);
+   assert(await rate(90).isChecked());
+   await p.selectOption("#nsEffect","20");
+   assert(await rate(90).isChecked());
+   await rate(75).check();await apply();
+   assert.equal(await p.evaluate(()=>keyboard.rates[0]),75);
+   await p.evaluate(()=>{keyboard.badRate=true;});
+   assert(!(await loadRates("0.19.1.0",uid)).includes(6));
+   assert.equal(await p.locator('input[name="nsRate"]').count(),0);
+   assert.equal(await p.locator("[data-ns-led]").count(),136);
    await reconnect("index.html",false);
    await nav("lighting");
    assert.equal(await p.locator("#nsLedEnabled").count(),0);

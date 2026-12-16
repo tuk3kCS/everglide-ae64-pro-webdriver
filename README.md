@@ -58,9 +58,9 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 - [NzySL-Max source and offline Windows builder](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) includes the prebuilt lighting firmware and the complete custom source chain. Extract the ZIP and open **BUILD.cmd** to reproduce the binary. [Instructions and checksums](firmware/custom/nzysl-max/README.md#offline-windows-build-kit).
 - [v0.18](firmware/custom/v018/README.md) adds continuous Rapid Trigger, three-key SOCD and split RGB on the 0.1.3.0 base. It has no XInput.
-- [v0.19 Endgame](firmware/custom/v019/README.md) adds XInput, selectable Managed USB, custom Fn lighting and held-key ownership to that base. It requires both power-on tests and a saved USB preference from the v0.16.2 recovery setup. A direct v0.18 upgrade is blocked.
+- [v0.19.1 Endgame](firmware/custom/v0191/README.md) includes XInput, Managed USB, custom Fn lighting, held-key ownership and bounded USB waits. Per LED RGB supports 60, 75, 90 and 120 Hz per side. Running custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode.
 
-The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) lists v0.18 and v0.19 under **Experimental builds**. Both have offline verification only. Physical USB behavior, LED storage and recovery are unverified. Back up profiles and calibration before changing bases. Settings can reset and profile JSON does not include split LED colors.
+The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) lists v0.18 and v0.19.1 under **Experimental builds**. Both have offline verification only. Physical USB behavior, LED storage and recovery are unverified. Back up profiles and calibration before changing bases. Settings can reset and profile JSON does not include split LED colors.
 
 ### Stock and custom firmware
 

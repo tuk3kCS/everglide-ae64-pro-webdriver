@@ -44,15 +44,15 @@
     sha256:"13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
     description:"Experimental AE64 Pro 0.1.3.0 build. No hardware validation. Back up your profiles first. Switching bases can reset settings and calibration. Expect to recalibrate. No XInput. Physical recovery and LED storage are unverified.",
   });
-  const endgame19Test=Object.freeze({
-    id:"v0.19", releaseName:"v0.19 Endgame", name:"v0.19 Endgame · XInput, managed USB and split RGB",
-    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.0.0", nsLed:true, nsLedMax:true,
-    file:"custom/v019/AE64-Pro-v0.19.candidate", bytes:194512,
-    sha256:"0c6557686223178380d5849a9543d5ee3ec8f35936cc5e0b22e7ab550f7ced55",
-    description:"Experimental build with continuous RT and three-key SOCD. Requires both v0.16.2 startup tests and a saved USB preference. Back up profiles and calibration before changing bases. Per LED RGB is separate from JSON backups. Physical USB, flash ownership and recovery are unverified.",
+  const endgame191Test = Object.freeze({
+    id:"v0.19.1", releaseName:"v0.19.1 Endgame", name:"v0.19.1 Endgame · USB guards and per-side RGB refresh",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.1.0", nsLed:true, nsLedMax:true,
+    file:"custom/v0191/AE64-Pro-v0.19.1.candidate", bytes:196076,
+    sha256:"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+    description:"Experimental build. Direct upgrade from v0.16.2 or newer skips recovery qualification. Verify Esc + Space before relying on Safe Mode. A USB timeout can stop the keyboard until power is removed. Early startup hangs can prevent recovery. Back up profiles and calibration before switching bases. LED settings are separate from profile backups."
   });
-  // Kept separate from release approval. These images always require test review.
-  const experimentalBuilds = Object.freeze([native18Test, endgame19Test]);
+  // Both the local picker and Pages ship the same hash-pinned experimental images.
+  const experimentalBuilds = Object.freeze([native18Test, endgame191Test]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -160,7 +160,7 @@
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
     const customFirmware=decodeCustomFirmware(reply,boardId);
-    const endgame19=customFirmware==="0.19.0.0" && [0,1,3,0].every((v,i)=>reply[8+i]===v);
+    const endgame19=["0.19.0.0","0.19.1.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
       boardId, native18, customFirmware,
       nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
@@ -200,6 +200,22 @@
     if (["revision", "pressedMax", "releasedMin", "preference", "mouseSpeed", "slot", "active", "reason"]
         .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
     return b;
+  }
+  // Only this experimental candidate accepts a running version in place of recovery proof.
+  // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
+  async function verifyUpgrade(transport, info, entry) {
+    if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)
+      throw new Error("Endgame requires a running keyboard with a readable device ID.");
+    if (entry.sha256 === endgame191Test.sha256) {
+      const version = info.native18 ? "0.18.0.0" : info.customFirmware;
+      const parts = version?.split(".").map(Number);
+      if (parts?.length === 4 && parts.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {
+        const [major, minor, patch] = parts;
+        if (major > 0 || minor > 16 || (minor === 16 && patch >= 2)) return;
+      }
+      throw new Error("Direct upgrade requires a running AE64 Pro custom firmware v0.16.2 or newer. Install v0.16.2 first.");
+    }
+    await verifyRecovery(transport, info);
   }
   function requireSameDevice(original, found) {
     if (!original.serial || original.serial !== found.serial)
@@ -266,12 +282,12 @@
         // A stale dialog, an uploaded filename or an explicit picker cannot grant proof.
         const endgame = requiresRecovery(expected);
         if (endgame) {
-          if (!original.serial || original.runMode !== 0) throw new Error("Endgame requires v0.16.2 recovery setup and a running keyboard with a readable device ID.");
-          await verifyRecovery({ raw: lease.request }, original);
+          await verifyUpgrade({ raw: lease.request }, original, expected);
           const current = await identity(lease);
           checkIdentity(current, 0, original);
           requireSameDevice(original, current);
-          if (current.customFirmware !== original.customFirmware) throw new Error("Firmware changed during recovery verification.");
+          if (current.customFirmware !== original.customFirmware || current.native18 !== original.native18 ||
+              current.firmware !== original.firmware) throw new Error("Firmware changed during upgrade verification.");
         }
         if (original.runMode === 0) {
           this.progress({ phase: "entering", percent: 0, written: 0, total: image.length });
@@ -284,7 +300,7 @@
           active = found.transport; lease = await active.acquireExclusive();
           const bootInfo = await identity(lease);
           checkIdentity(bootInfo, 255, original, Boolean(found.explicit));
-          // Factory V1.0.4.0 returns an empty ID. Keep the qualified application's
+          // Factory V1.0.4.0 returns an empty ID. Keep the running application's
           // UID for the restart and never guess between unrelated HID devices.
           if (endgame) {
             if (bootInfo.serial) requireSameDevice(original, bootInfo);
@@ -310,7 +326,7 @@
         try { await command(lease, COMMAND.RESTART); } catch (_) { /* Reset can remove USB before its response. */ }
         await lease.release(); lease = null; await active.close().catch(() => {});
         this.progress({ phase: "awaitingApp", percent: 99, written: image.length, total: image.length });
-        // Endgame must return with the qualified application UID. Other updates
+        // Endgame must return with the original application UID. Other updates
         // can follow an explicitly selected replacement bootloader.
         const found = await this.reconnect({ mode: 0, original: reconnectIdentity, preferred: active.device, endgame });
         active = found.transport; lease = await active.acquireExclusive();
@@ -347,7 +363,7 @@
       }
     }
   }
-  const api = Object.freeze({ requiresRecovery, verifyRecovery, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

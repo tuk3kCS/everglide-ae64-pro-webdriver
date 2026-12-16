@@ -71,7 +71,7 @@ class Keyboard {
       if (bytes[1] === F.COMMAND.VALIDATE) r[2] = this.validate ? 1 : 0;
       if (bytes[1] === F.COMMAND.RESTART) {
         this.mode = 0;
-        if (this.restartVersion !== undefined) this.customVersion = this.restartVersion;
+        if (this.restartVersion !== undefined) { this.customVersion = this.restartVersion; this.nsLed = 0; }
         if (this.restartAppVersion) this.applicationVersion = this.restartAppVersion;
       }
     }
@@ -152,7 +152,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.1.0.0-base-performance","v0.18","v0.19"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.1.0.0-base-performance","v0.18","v0.19.1"]);
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
       retired.set([...markerPrefix, ...version], F.HEADER);
@@ -187,6 +187,36 @@ async function main() {
       new DataView(edited.buffer).setUint32(16, F.crc32(edited.subarray(F.HEADER)), true);
       await assert.rejects(F.prepareTest(edited, entry.file), /not approved/);checks++;
     }
+    const local191 = F.localTestFirmwares().find(e => e.id === "v0.19.1");
+    const test191 = await F.prepareTest(readImage(local191), local191.file);
+    // The running identity alone qualifies a direct upgrade. A recovery read here is a regression.
+    for (const version of [[0,16,2,0], [0,17,5,2], "native18", [0,19,0,0], [0,19,1,0]]) {
+      const k = new Keyboard();
+      if (version === "native18") k.nsLed=3;
+      else k.customVersion=version;
+      if (version === "native18" || version[1] === 19) k.applicationVersion=[0,1,3,0];
+      k.restartVersion=[0,19,1,0]; k.restartAppVersion=[0,1,3,0];
+      k.modifyRecovery=()=>assert.fail("Unexpected recovery proof read");
+      const f=await updater(k);
+      const result=await f.update.run(test191,f.t);
+      equal(k.sent.slice(0,3).map(p=>p[0]),[1,1,8]);
+      equal(result.info.customFirmware,"0.19.1.0");
+      equal(Buffer.concat(k.chunks),readImage(local191));
+      await result.transport.close();
+    }
+    for (const setup of ["stock","old","blank","wrong base","changed","boot"]) {
+      const k = new Keyboard({mode:setup==="boot" ? 255 : 0,serial:setup==="blank" ? 0 : 1});
+      if (setup!=="stock") k.customVersion=setup==="old" ? [0,16,1,255] : [0,19,0,0];
+      if (setup!=="wrong base") k.applicationVersion=[0,1,3,0];
+      if (setup==="changed") {
+        const send=k.sendReport.bind(k);
+        k.sendReport=async (...args)=>{await send(...args); k.customVersion=null;};
+      }
+      const f=await updater(k);
+      await assert.rejects(f.update.run(test191,f.t));checks++;
+      equal(k.sent.filter(p=>p[0]===8), [],"No recovery or programming command for "+setup);
+      equal(k.chunks.length,0);
+    }
     const [hostedCandidate] = F.developmentDownloads;
     const hostedImage = readImage(hostedCandidate);
     for (const url of ["http://tuk3kcs.github.io/everglide-ae64-pro-webdriver/", "https://tuk3kcs.github.io/another-project/", "https://example.test/everglide-ae64-pro-webdriver/"]) {
@@ -194,19 +224,31 @@ async function main() {
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), [hostedCandidate.id,"v0.18","v0.19"]);
+    equal(F.testFirmwares().map(({ id }) => id), [hostedCandidate.id,"v0.18","v0.19.1"]);
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);
       const prepared = await F.prepareTest(bytes, candidate.file);
       equal(prepared.sha256, candidate.sha256);
       equal(prepared.entry.kind, "development");
-      equal(F.requiresRecovery(prepared.entry), candidate.id === "v0.19");
+      equal(F.requiresRecovery(prepared.entry), candidate.id === "v0.19.1");
       await assert.rejects(F.prepare(bytes), /not approved/); checks++;
       const changed = Uint8Array.from(bytes);
       changed[changed.length - 1] ^= 1;
       new DataView(changed.buffer).setUint32(16, F.crc32(changed.subarray(F.HEADER)), true);
       await assert.rejects(F.prepareLocalBin(changed, "test.bin"), /not approved/); checks++;
     }
+    const previous19 = { file: "custom/v019/AE64-Pro-v0.19.candidate" };
+    await assert.rejects(F.prepareTest(readImage(previous19), local191.file), /not approved/); checks++;
+    const hosted191 = await F.prepareTest(readImage(local191), local191.file);
+    const source19 = new Keyboard();
+    source19.applicationVersion = [0,1,3,0]; source19.customVersion = [0,19,0,0];
+    source19.restartVersion = [0,19,1,0];
+    source19.modifyRecovery = () => assert.fail("Pages should allow a direct v0.19 upgrade");
+    const attempt191 = await updater(source19);
+    const result191 = await attempt191.update.run(hosted191, attempt191.t);
+    equal(result191.info.customFirmware, "0.19.1.0");
+    equal(Buffer.concat(source19.chunks), readImage(local191));
+    await result191.transport.close();
     const hostedPrepared = await F.prepareTest(hostedImage, hostedCandidate.file);
     const native = catalog.firmwares.find(({ customFirmware }) => customFirmware === "0.16.2.0");
     const probe = readImage({ file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/diagnostic/AE64-Pro-v0.17.5-Endgame-USB-writeback-probe.candidate" });
@@ -517,7 +559,7 @@ async function main() {
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14-Tung-beo.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of [...catalog.firmwares, ...factoryReleases, ...F.experimentalBuilds]) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
-  for (const file of [...removedCandidates, ...F.developmentDownloads.map((entry) => entry.file),
+  for (const file of ["custom/v019/AE64-Pro-v0.19.candidate", ...removedCandidates, ...F.developmentDownloads.map((entry) => entry.file),
     "AE64-Pro-v0.16.1.1-Safe-Mode.bin", "AE64-Pro-v0.17.5.1-Endgame.bin", markedRelease.file, "stock firmware", "AE64-Pro-v0.17.4-Endgame.bin", "AE64-Pro-v0.14.7-Tung-beo.bin"])
     equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");

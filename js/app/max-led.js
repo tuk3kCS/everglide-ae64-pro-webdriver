@@ -30,6 +30,14 @@ function maxLedEditor(s) {
         <p class="effect-description">${d.effect?keyboardEffects[d.effect-1]:"Select the upper or lower half of a key to paint it. Space has five LEDs on each side."}</p>
         ${lightingRange("nsBrightness",t("lightingBrightness"),d.brightness,"Dark to bright")}
         ${d.effect?lightingRange("nsSpeed",t("lightingSpeed"),d.speed,"Slow to fast"):""}
+        ${s.rates?`<fieldset class="ns-refresh" aria-describedby="nsRefreshHint">
+          <legend>Refresh per side</legend>
+          <div>${AE64NSLed.rates.map(fps=>`<label><input type="radio" name="nsRate" value="${fps}"
+            ${d.fps===fps?"checked":""} ${state.writeInFlight?"disabled":""}><span>${fps} Hz</span></label>`).join("")}</div>
+          <small id="nsRefreshHint">Higher targets may reduce flicker. Actual rates depend on the effect and keyboard load.
+            ${s.rateKey?"This browser restores your choice when you connect.":"Applies until the keyboard restarts."}
+            Startup defaults to 60 Hz.</small>
+        </fieldset>`:""}
       </div>
       <p>Use Apply changes to save. Auto apply skips per-LED settings.</p>
     </section>${d.effect?motionPanel:staticPanel}</div>`;
@@ -55,6 +63,13 @@ function bindMaxLed(s) {
     render();
   };
   effect.addEventListener("change",()=>choose(Number(effect.value)));
+  if (s.rates) document.querySelectorAll('input[name="nsRate"]').forEach(radio=>{
+    radio.addEventListener("change",()=>{
+      if (state.writeInFlight || !radio.checked || nsLedCurrent()!==s) return;
+      d.fps=Number(radio.value);
+      renderStatus();
+    });
+  });
   for (const [id,key] of [["nsBrightness","brightness"],["nsSpeed","speed"]]) {
     const slider=document.getElementById(id);
     slider?.addEventListener("input",()=>{

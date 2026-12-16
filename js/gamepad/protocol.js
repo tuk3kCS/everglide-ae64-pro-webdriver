@@ -8,7 +8,7 @@
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
   const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f });
-  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0"]);
+  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0", "0.19.1.0"]);
   const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1", ...RECOVERY_FIRMWARE]);
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
@@ -313,7 +313,7 @@
   }
   function supportsRecovery(info) {
     return info?.boardId === BOARD && info.runMode === 0 && RECOVERY_FIRMWARE.includes(info.customFirmware) &&
-      (info.customFirmware!=="0.19.0.0" || info.firmware==="0.1.3.0");
+      (!["0.19.0.0","0.19.1.0"].includes(info.customFirmware) || info.firmware==="0.1.3.0");
   }
   function decodeRecovery(reply, info) {
     if (reply.length !== 24 || reply[0] !== 2 || reply[1]) throw new Error("Invalid recovery schema.");

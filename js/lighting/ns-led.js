@@ -22,7 +22,8 @@
         typeof paint !== "boolean") throw new Error("Invalid NzySL-Max effect settings");
     return [effect, brightness, speed, Number(paint)];
   }
-  function client(transport, profile, check, max = false) {
+  const rates = Object.freeze([60,75,90,120]);
+  function client(transport, profile, check, max = false, canSetRate = false) {
     const version = max ? 2 : 1;
     if (!Number.isInteger(profile) || profile < 0 || profile > 3) throw new Error("Invalid LED profile");
     async function command(op, chunk = 0, enabled = false, bytes = []) {
@@ -76,7 +77,27 @@
         throw new Error("Per LED RGB readback failed. Your edits remain staged.");
       return actual;
     }
-    return { read, save };
+    async function rate(slot, fps) {
+      if (!max || !canSetRate || !Number.isInteger(slot) || slot < 0 || slot > 3)
+        throw new Error("Per LED refresh rate is unavailable for this profile");
+      const write = fps !== undefined;
+      if (write && !rates.includes(fps)) throw new Error("Invalid per LED refresh rate");
+      // NSL2 operations 5/6 only access RAM. Slot is the target, profile guards
+      // against an active profile change while restoring browser preferences.
+      const crc = write ? crc32([6, profile, slot, 0, 78, 83, 76, 50, fps]) : 0;
+      const packet = await command(write ? 6 : 5, slot, false,
+        write ? [fps, crc & 255, crc >>> 8 & 255, crc >>> 16 & 255, crc >>> 24] : []);
+      if (packet[4] || packet[10] !== 70 || packet[11] !== 80 || packet[12] !== 83 || packet[13] !== 1 ||
+          !rates.includes(packet[9]) || (write && packet[9] !== fps))
+        throw new Error("Unexpected per LED refresh rate reply");
+      return packet[9];
+    }
+    async function setRate(slot, fps) {
+      if (!rates.includes(fps)) throw new Error("Invalid per LED refresh rate");
+      await rate(slot, fps);
+      if (await rate(slot) !== fps) throw new Error("Per LED refresh rate readback failed");
+    }
+    return { read, save, readRate:slot => rate(slot), setRate };
   }
-  root.AE64NSLed = { client, crc32, effects };
+  root.AE64NSLed = { client, crc32, effects, rates };
 })(globalThis);

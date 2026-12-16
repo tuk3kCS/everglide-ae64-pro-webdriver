@@ -1,0 +1,1288 @@
+{
+  "largest_bytes": 2000,
+  "largest_path": [
+    "fn_install",
+    "board_fn_save_hook",
+    "gp_load_current",
+    "gp_storage_read",
+    "wire_valid",
+    "gp_wire_decode",
+    "gp_physical_config_valid",
+    "make_core",
+    "gp_config_valid",
+    "analog_valid"
+  ],
+  "entry_paths": {
+    "board_scan_hook": {
+      "bytes": 1984,
+      "path": [
+        "board_scan_hook",
+        "gp_load_current",
+        "gp_storage_read",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ]
+    },
+    "board_schedule_hook": {
+      "bytes": 176,
+      "path": [
+        "board_schedule_hook",
+        "board_native_usb_publish_begin",
+        "board_native_usb_poll_protocol",
+        "discard_keyboard_session",
+        "begin_recovery",
+        "discard_ring",
+        "read_ring"
+      ]
+    },
+    "board_dispatch_hook": {
+      "bytes": 1936,
+      "path": [
+        "board_dispatch_hook",
+        "usb_switch_request",
+        "save_profile",
+        "save_active_trailers_impl",
+        "gp_storage_append",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ]
+    },
+    "board_fn_save_hook": {
+      "bytes": 1952,
+      "path": [
+        "board_fn_save_hook",
+        "gp_load_current",
+        "gp_storage_read",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ]
+    },
+    "board_fn_load_hook": {
+      "bytes": 1952,
+      "path": [
+        "board_fn_load_hook",
+        "gp_load_current",
+        "gp_storage_read",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ]
+    },
+    "board_usb_initialize": {
+      "bytes": 2000,
+      "path": [
+        "board_usb_initialize",
+        "gp_load_current",
+        "gp_storage_read",
+        "wire_valid",
+        "gp_wire_decode",
+        "gp_physical_config_valid",
+        "make_core",
+        "gp_config_valid",
+        "analog_valid"
+      ]
+    },
+    "in_complete": {
+      "bytes": 16,
+      "path": [
+        "in_complete",
+        "reset_physical"
+      ]
+    },
+    "out_complete": {
+      "bytes": 32,
+      "path": [
+        "out_complete",
+        "arm_out"
+      ]
+    },
+    "event": {
+      "bytes": 128,
+      "path": [
+        "event",
+        "board_native_usb_bus_event",
+        "discard_keyboard_session",
+        "begin_recovery",
+        "discard_ring",
+        "read_ring"
+      ]
+    },
+    "board_advanced_key_hook": {
+      "bytes": 16,
+      "path": [
+        "board_advanced_key_hook",
+        "stock_advanced_key_original"
+      ]
+    },
+    "board_adc_lookup": {
+      "bytes": 0,
+      "path": [
+        "board_adc_lookup"
+      ]
+    },
+    "board_adc_report_consumer": {
+      "bytes": 16,
+      "path": [
+        "board_adc_report_consumer"
+      ]
+    },
+    "board_profile_deferred": {
+      "bytes": 48,
+      "path": [
+        "board_profile_deferred",
+        "profile_cycle_protected"
+      ]
+    },
+    "board_profile_scan_release": {
+      "bytes": 64,
+      "path": [
+        "board_profile_scan_release",
+        "board_profile_note_release"
+      ]
+    },
+    "board_endgame_publish_now": {
+      "bytes": 112,
+      "path": [
+        "board_endgame_publish_now",
+        "board_native_usb_publish_begin",
+        "board_native_usb_poll_protocol",
+        "discard_keyboard_session",
+        "begin_recovery",
+        "discard_ring",
+        "read_ring"
+      ]
+    },
+    "board_endgame_link_reports": {
+      "bytes": 16,
+      "path": [
+        "board_endgame_link_reports"
+      ]
+    },
+    "board_keyboard_press_hook": {
+      "bytes": 16,
+      "path": [
+        "board_keyboard_press_hook",
+        "stock_keyboard_press_original"
+      ]
+    },
+    "board_keyboard_release_hook": {
+      "bytes": 16,
+      "path": [
+        "board_keyboard_release_hook",
+        "stock_keyboard_release_original"
+      ]
+    },
+    "board_keyboard_reset_hook": {
+      "bytes": 96,
+      "path": [
+        "board_keyboard_reset_hook",
+        "board_native_usb_keyboard_reset",
+        "discard_keyboard_session",
+        "begin_recovery",
+        "discard_ring",
+        "read_ring"
+      ]
+    },
+    "board_native_usb_consume": {
+      "bytes": 256,
+      "path": [
+        "board_native_usb_consume",
+        "submit",
+        "advance",
+        "fail_owned",
+        "forget_uncertain_auxiliary",
+        "commit_head",
+        "read_ring"
+      ]
+    },
+    "board_native_usb_push": {
+      "bytes": 96,
+      "path": [
+        "board_native_usb_push",
+        "queue_depth",
+        "read_ring"
+      ]
+    },
+    "board_native_usb_push_nkro": {
+      "bytes": 112,
+      "path": [
+        "board_native_usb_push_nkro",
+        "board_native_usb_push",
+        "queue_depth",
+        "read_ring"
+      ]
+    },
+    "board_native_usb_publish_aux": {
+      "bytes": 128,
+      "path": [
+        "board_native_usb_publish_aux",
+        "board_native_usb_push",
+        "queue_depth",
+        "read_ring"
+      ]
+    },
+    "board_native_usb_completion_capture": {
+      "bytes": 128,
+      "path": [
+        "board_native_usb_completion_capture",
+        "fail_owned",
+        "forget_uncertain_auxiliary",
+        "commit_head",
+        "read_ring"
+      ]
+    },
+    "endgame_rgb_ripple": {
+      "bytes": 112,
+      "path": [
+        "endgame_rgb_ripple",
+        "memset"
+      ]
+    },
+    "board_power_on_startup": {
+      "bytes": 256,
+      "path": [
+        "board_power_on_startup",
+        "board_power_on_detect",
+        "recovery_start",
+        "recovery_read",
+        "qol_read",
+        "gp_crc32"
+      ]
+    },
+    "board_qol_native_mouse": {
+      "bytes": 32,
+      "path": [
+        "board_qol_native_mouse",
+        "board_qol_motion"
+      ]
+    },
+    "board_dual_usb_publish_mouse": {
+      "bytes": 144,
+      "path": [
+        "board_dual_usb_publish_mouse",
+        "board_native_usb_publish_aux",
+        "board_native_usb_push",
+        "queue_depth",
+        "read_ring"
+      ]
+    }
+  },
+  "method": "Sum of immediate linked custom frames along decoded fixed edges, including tail edges conservatively.",
+  "excludes": [
+    "native callers and callees",
+    "indirect callback edges",
+    "asynchronous or nested interrupt frames"
+  ],
+  "indirect_transfer_functions": [
+    "ae64_xusb_out",
+    "ae64_xusb_submit",
+    "board_dispatch_hook",
+    "board_schedule_hook",
+    "encode",
+    "event",
+    "fn_storage_append",
+    "gp_usb_storage_append",
+    "gp_vendor_handle",
+    "input_rebuild",
+    "main_rgb_append",
+    "payload_crc",
+    "process",
+    "program_record",
+    "qol_append",
+    "recovery_append"
+  ],
+  "external_targets_by_function": {
+    "advance": [
+      "0x80035a7a"
+    ],
+    "append": [
+      "0x8003592a"
+    ],
+    "arm_out": [
+      "0x800321de"
+    ],
+    "board_adc_lookup": [
+      "0x80027c10",
+      "0x80027c68",
+      "0x80027cf0"
+    ],
+    "board_adc_observe_enter": [
+      "0x80024bde"
+    ],
+    "board_adc_observe_publish": [
+      "0x80024c1a"
+    ],
+    "board_adc_observe_traversal": [
+      "0x80028b0c"
+    ],
+    "board_adc_report_consumer": [
+      "0x8002e138"
+    ],
+    "board_advanced_config_copy": [
+      "0x80024c7a"
+    ],
+    "board_calibration_stamp": [
+      "0x8002d528",
+      "0x8002d5e4",
+      "0x8002d5f2"
+    ],
+    "board_device_info": [
+      "0x8002f2b8"
+    ],
+    "board_dispatch_hook": [
+      "0x800301e8",
+      "0x80030492",
+      "0x80035a7a"
+    ],
+    "board_dual_usb_capture_completion": [
+      "0x80031c80"
+    ],
+    "board_dual_usb_publish_aux": [
+      "0x80035802"
+    ],
+    "board_dual_usb_push_boot": [
+      "0x80035802"
+    ],
+    "board_dual_usb_push_nkro": [
+      "0x80035802"
+    ],
+    "board_endgame_link_reports": [
+      "0x8002e0ac"
+    ],
+    "board_endgame_publish_now": [
+      "0x80026c7a"
+    ],
+    "board_fn_release_trampoline": [
+      "0x80027812"
+    ],
+    "board_fn_render_hook": [
+      "0x80035a7a",
+      "0x80037456"
+    ],
+    "board_key_press_action": [
+      "0x8002597e"
+    ],
+    "board_key_process_hook": [
+      "0x80026d9c"
+    ],
+    "board_key_release_action": [
+      "0x80025a8a"
+    ],
+    "board_keyboard_complete": [
+      "0x8003174e"
+    ],
+    "board_keyboard_write": [
+      "0x80032184"
+    ],
+    "board_led_encode": [
+      "0x8002c856"
+    ],
+    "board_native_socd_release": [
+      "0x80025a8a"
+    ],
+    "board_native_usb_bus_event": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_completion_capture": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_consume": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_keyboard_reset": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_pause": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_poll_protocol": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_publish_aux": [
+      "0x80035a7a"
+    ],
+    "board_native_usb_push_nkro": [
+      "0x80026d2a"
+    ],
+    "board_power_on_detect": [
+      "0x80035a7a"
+    ],
+    "board_profile_deferred": [
+      "0x80024d18",
+      "0x80024d50",
+      "0x80024d88",
+      "0x80024dc2",
+      "0x8002d9f2"
+    ],
+    "board_qol_native_mouse": [
+      "0x80035802",
+      "0x80035a7a"
+    ],
+    "board_rgb_save_shared": [
+      "0x8002d7cc"
+    ],
+    "board_scan_evaluate": [
+      "0x80035a7a"
+    ],
+    "board_scan_hook": [
+      "0x80027d62",
+      "0x80035a7a"
+    ],
+    "board_schedule_hook": [
+      "0x80025c20",
+      "0x80026c7a",
+      "0x80035a7a"
+    ],
+    "board_socd_hook": [
+      "0x8002669c"
+    ],
+    "board_usb_initialize": [
+      "0x80033334",
+      "0x8003336a",
+      "0x8003347e"
+    ],
+    "compose_owned_report": [
+      "0x80025c20"
+    ],
+    "endgame_binary32_divide": [
+      "0x80023f10"
+    ],
+    "endgame_binary32_multiply": [
+      "0x8002429c"
+    ],
+    "endgame_binary32_sqrt": [
+      "0x80037a6c"
+    ],
+    "endgame_i16_to_binary32": [
+      "0x800248e2"
+    ],
+    "endgame_one_minus": [
+      "0x800244d6"
+    ],
+    "endgame_rgb_ripple": [
+      "0x800290aa",
+      "0x80029146"
+    ],
+    "endgame_travel_clamp": [
+      "0x80024998",
+      "0x80028278"
+    ],
+    "endgame_u17_to_binary32": [
+      "0x80024998"
+    ],
+    "event": [
+      "0x80035a7a"
+    ],
+    "in_complete": [
+      "0x80035a7a"
+    ],
+    "native_socd_end": [
+      "0x80025a8a"
+    ],
+    "ns_init": [
+      "0x80035a22"
+    ],
+    "ns_task": [
+      "0x8002cc9e",
+      "0x8002cd84",
+      "0x80035a52"
+    ],
+    "out_complete": [
+      "0x80035a7a"
+    ],
+    "persist": [
+      "0x80035900"
+    ],
+    "profile_cycle_protected": [
+      "0x80035a7a"
+    ],
+    "program_active_trailer": [
+      "0x8003592a"
+    ],
+    "recovery_start": [
+      "0x800309fe"
+    ],
+    "scanner_math_positive_guard": [
+      "0x8002822e",
+      "0x80028266"
+    ],
+    "socd_delegate": [
+      "0x8002669c"
+    ],
+    "socd_set_output": [
+      "0x8002597e",
+      "0x80025a8a"
+    ],
+    "stock_advanced_key_original": [
+      "0x80024c0e",
+      "0x8002796c"
+    ],
+    "stock_dispatch_original": [
+      "0x80024c0e",
+      "0x800304c2"
+    ],
+    "stock_ep0_original": [
+      "0x80024bde",
+      "0x800325f6"
+    ],
+    "stock_fn_load_original": [
+      "0x80024bf4",
+      "0x8002d2b0"
+    ],
+    "stock_fn_save_original": [
+      "0x80024c0e",
+      "0x8002d3ec"
+    ],
+    "stock_keyboard_press_original": [
+      "0x800258f8"
+    ],
+    "stock_keyboard_release_original": [
+      "0x80024c0e",
+      "0x80025a5e"
+    ],
+    "stock_keyboard_reset_original": [
+      "0x80024c0e",
+      "0x80026378"
+    ],
+    "strip": [
+      "0x8002c3e8",
+      "0x8002c7a0",
+      "0x80035a52"
+    ],
+    "submit": [
+      "0x80035a7a"
+    ],
+    "usb_start": [
+      "0x80032184"
+    ],
+    "usb_switch_request": [
+      "0x80035a7a"
+    ],
+    "usb_wait_close": [
+      "0x80036dc2"
+    ],
+    "usb_wait_command": [
+      "0x80036c78"
+    ],
+    "usb_wait_init": [
+      "0x80024c90",
+      "0x80031c20",
+      "0x80036c52"
+    ],
+    "usb_wait_phy": [
+      "0x80036b5c"
+    ],
+    "usb_wait_ready": [
+      "0x80036bce"
+    ],
+    "usb_wait_reset": [
+      "0x80036c50"
+    ],
+    "usb_wait_resume": [
+      "0x80031fd8"
+    ],
+    "usb_wait_setup": [
+      "0x80031d32"
+    ],
+    "v19_group_release": [
+      "0x80025a8a"
+    ],
+    "v19_press_member": [
+      "0x8002597e"
+    ],
+    "v19_release_member": [
+      "0x80025a8a"
+    ]
+  },
+  "callback_expanded": {
+    "largest_bytes": 2288,
+    "largest_path": [
+      "board_dispatch_hook",
+      "gp_vendor_handle",
+      "install",
+      "save_profile",
+      "save_active_trailers_impl",
+      "gp_storage_append",
+      "wire_valid",
+      "gp_wire_decode",
+      "gp_physical_config_valid",
+      "make_core",
+      "gp_config_valid",
+      "analog_valid"
+    ],
+    "entry_paths": {
+      "board_scan_hook": {
+        "bytes": 1984,
+        "path": [
+          "board_scan_hook",
+          "gp_load_current",
+          "gp_storage_read",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ]
+      },
+      "board_schedule_hook": {
+        "bytes": 176,
+        "path": [
+          "board_schedule_hook",
+          "board_native_usb_publish_begin",
+          "board_native_usb_poll_protocol",
+          "discard_keyboard_session",
+          "begin_recovery",
+          "discard_ring",
+          "read_ring"
+        ]
+      },
+      "board_dispatch_hook": {
+        "bytes": 2288,
+        "path": [
+          "board_dispatch_hook",
+          "gp_vendor_handle",
+          "install",
+          "save_profile",
+          "save_active_trailers_impl",
+          "gp_storage_append",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ]
+      },
+      "board_fn_save_hook": {
+        "bytes": 1952,
+        "path": [
+          "board_fn_save_hook",
+          "gp_load_current",
+          "gp_storage_read",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ]
+      },
+      "board_fn_load_hook": {
+        "bytes": 1952,
+        "path": [
+          "board_fn_load_hook",
+          "gp_load_current",
+          "gp_storage_read",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ]
+      },
+      "board_usb_initialize": {
+        "bytes": 2000,
+        "path": [
+          "board_usb_initialize",
+          "gp_load_current",
+          "gp_storage_read",
+          "wire_valid",
+          "gp_wire_decode",
+          "gp_physical_config_valid",
+          "make_core",
+          "gp_config_valid",
+          "analog_valid"
+        ]
+      },
+      "in_complete": {
+        "bytes": 16,
+        "path": [
+          "in_complete",
+          "reset_physical"
+        ]
+      },
+      "out_complete": {
+        "bytes": 32,
+        "path": [
+          "out_complete",
+          "arm_out"
+        ]
+      },
+      "event": {
+        "bytes": 128,
+        "path": [
+          "event",
+          "board_native_usb_bus_event",
+          "discard_keyboard_session",
+          "begin_recovery",
+          "discard_ring",
+          "read_ring"
+        ]
+      },
+      "board_advanced_key_hook": {
+        "bytes": 16,
+        "path": [
+          "board_advanced_key_hook",
+          "stock_advanced_key_original"
+        ]
+      },
+      "board_adc_lookup": {
+        "bytes": 0,
+        "path": [
+          "board_adc_lookup"
+        ]
+      },
+      "board_adc_report_consumer": {
+        "bytes": 16,
+        "path": [
+          "board_adc_report_consumer"
+        ]
+      },
+      "board_profile_deferred": {
+        "bytes": 48,
+        "path": [
+          "board_profile_deferred",
+          "profile_cycle_protected"
+        ]
+      },
+      "board_profile_scan_release": {
+        "bytes": 64,
+        "path": [
+          "board_profile_scan_release",
+          "board_profile_note_release"
+        ]
+      },
+      "board_endgame_publish_now": {
+        "bytes": 112,
+        "path": [
+          "board_endgame_publish_now",
+          "board_native_usb_publish_begin",
+          "board_native_usb_poll_protocol",
+          "discard_keyboard_session",
+          "begin_recovery",
+          "discard_ring",
+          "read_ring"
+        ]
+      },
+      "board_endgame_link_reports": {
+        "bytes": 16,
+        "path": [
+          "board_endgame_link_reports"
+        ]
+      },
+      "board_keyboard_press_hook": {
+        "bytes": 16,
+        "path": [
+          "board_keyboard_press_hook",
+          "stock_keyboard_press_original"
+        ]
+      },
+      "board_keyboard_release_hook": {
+        "bytes": 16,
+        "path": [
+          "board_keyboard_release_hook",
+          "stock_keyboard_release_original"
+        ]
+      },
+      "board_keyboard_reset_hook": {
+        "bytes": 96,
+        "path": [
+          "board_keyboard_reset_hook",
+          "board_native_usb_keyboard_reset",
+          "discard_keyboard_session",
+          "begin_recovery",
+          "discard_ring",
+          "read_ring"
+        ]
+      },
+      "board_native_usb_consume": {
+        "bytes": 256,
+        "path": [
+          "board_native_usb_consume",
+          "submit",
+          "advance",
+          "fail_owned",
+          "forget_uncertain_auxiliary",
+          "commit_head",
+          "read_ring"
+        ]
+      },
+      "board_native_usb_push": {
+        "bytes": 96,
+        "path": [
+          "board_native_usb_push",
+          "queue_depth",
+          "read_ring"
+        ]
+      },
+      "board_native_usb_push_nkro": {
+        "bytes": 112,
+        "path": [
+          "board_native_usb_push_nkro",
+          "board_native_usb_push",
+          "queue_depth",
+          "read_ring"
+        ]
+      },
+      "board_native_usb_publish_aux": {
+        "bytes": 128,
+        "path": [
+          "board_native_usb_publish_aux",
+          "board_native_usb_push",
+          "queue_depth",
+          "read_ring"
+        ]
+      },
+      "board_native_usb_completion_capture": {
+        "bytes": 128,
+        "path": [
+          "board_native_usb_completion_capture",
+          "fail_owned",
+          "forget_uncertain_auxiliary",
+          "commit_head",
+          "read_ring"
+        ]
+      },
+      "endgame_rgb_ripple": {
+        "bytes": 112,
+        "path": [
+          "endgame_rgb_ripple",
+          "memset"
+        ]
+      },
+      "board_power_on_startup": {
+        "bytes": 256,
+        "path": [
+          "board_power_on_startup",
+          "board_power_on_detect",
+          "recovery_start",
+          "recovery_read",
+          "qol_read",
+          "gp_crc32"
+        ]
+      },
+      "board_qol_native_mouse": {
+        "bytes": 32,
+        "path": [
+          "board_qol_native_mouse",
+          "board_qol_motion"
+        ]
+      },
+      "board_dual_usb_publish_mouse": {
+        "bytes": 144,
+        "path": [
+          "board_dual_usb_publish_mouse",
+          "board_native_usb_publish_aux",
+          "board_native_usb_push",
+          "queue_depth",
+          "read_ring"
+        ]
+      }
+    },
+    "method": "Same frame sum plus source-bound production callbacks matched against their linked call sites.",
+    "resolved_sites": [
+      {
+        "caller": "ae64_xusb_submit",
+        "offset": "0x5e",
+        "address": "0x80047a70",
+        "register": "a4",
+        "kind": "call",
+        "target": "usb_start"
+      },
+      {
+        "caller": "fn_storage_append",
+        "offset": "0xe6",
+        "address": "0x8004ad8a",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "fn_storage_append",
+        "offset": "0x116",
+        "address": "0x8004adba",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "gp_usb_storage_append",
+        "offset": "0x7a",
+        "address": "0x8004b640",
+        "register": "s3",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "gp_vendor_handle",
+        "offset": "0x648",
+        "address": "0x800476a2",
+        "register": "a4",
+        "kind": "call",
+        "target": "install"
+      },
+      {
+        "caller": "main_rgb_append",
+        "offset": "0xf2",
+        "address": "0x8004b0bc",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "main_rgb_append",
+        "offset": "0x134",
+        "address": "0x8004b0fe",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "payload_crc",
+        "offset": "0x48",
+        "address": "0x80044e02",
+        "register": "a4",
+        "kind": "call",
+        "target": "rgb_storage_read_range"
+      },
+      {
+        "caller": "process",
+        "offset": "0xa6",
+        "address": "0x80044842",
+        "register": "a5",
+        "kind": "call",
+        "target": "fn_read_metadata"
+      },
+      {
+        "caller": "process",
+        "offset": "0x18a",
+        "address": "0x80044926",
+        "register": "a5",
+        "kind": "call",
+        "target": "fn_read_metadata"
+      },
+      {
+        "caller": "process",
+        "offset": "0x348",
+        "address": "0x80044ae4",
+        "register": "a5",
+        "kind": "call",
+        "target": "fn_read_metadata"
+      },
+      {
+        "caller": "process",
+        "offset": "0x3b0",
+        "address": "0x80044b4c",
+        "register": "a4",
+        "kind": "call",
+        "target": "rgb_storage_read_range"
+      },
+      {
+        "caller": "process",
+        "offset": "0x4b4",
+        "address": "0x80044c50",
+        "register": "a4",
+        "kind": "call",
+        "target": "fn_read_metadata"
+      },
+      {
+        "caller": "process",
+        "offset": "0x502",
+        "address": "0x80044c9e",
+        "register": "s1",
+        "kind": "call",
+        "target": "fn_install"
+      },
+      {
+        "caller": "process",
+        "offset": "0x520",
+        "address": "0x80044cbc",
+        "register": "a4",
+        "kind": "call",
+        "target": "fn_read_metadata"
+      },
+      {
+        "caller": "program_record",
+        "offset": "0x94",
+        "address": "0x8004b43e",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "program_record",
+        "offset": "0xc6",
+        "address": "0x8004b470",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "qol_append",
+        "offset": "0xbc",
+        "address": "0x8004d39a",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      },
+      {
+        "caller": "recovery_append",
+        "offset": "0x40",
+        "address": "0x8004d750",
+        "register": "s2",
+        "kind": "call",
+        "target": "program_active_trailer"
+      }
+    ],
+    "unresolved_sites": [
+      {
+        "caller": "ae64_xusb_out",
+        "offset": "0x6a",
+        "address": "0x80047b06",
+        "register": "a3",
+        "kind": "call"
+      },
+      {
+        "caller": "ae64_xusb_out",
+        "offset": "0x7e",
+        "address": "0x80047b1a",
+        "register": "a3",
+        "kind": "call"
+      },
+      {
+        "caller": "board_dispatch_hook",
+        "offset": "0xa82",
+        "address": "0x80041dd2",
+        "register": "a0",
+        "kind": "jump"
+      },
+      {
+        "caller": "board_schedule_hook",
+        "offset": "0x21c",
+        "address": "0x80040c6c",
+        "register": "a0",
+        "kind": "jump"
+      },
+      {
+        "caller": "encode",
+        "offset": "0x234",
+        "address": "0x8004e988",
+        "register": "a5",
+        "kind": "jump"
+      },
+      {
+        "caller": "encode",
+        "offset": "0x51a",
+        "address": "0x8004ec6e",
+        "register": "a1",
+        "kind": "jump"
+      },
+      {
+        "caller": "event",
+        "offset": "0x7c",
+        "address": "0x800493d4",
+        "register": "a0",
+        "kind": "jump"
+      },
+      {
+        "caller": "event",
+        "offset": "0x1b2",
+        "address": "0x8004950a",
+        "register": "a5",
+        "kind": "jump"
+      },
+      {
+        "caller": "input_rebuild",
+        "offset": "0x116",
+        "address": "0x80043e88",
+        "register": "a0",
+        "kind": "jump"
+      }
+    ],
+    "unmatched_expected_sites": [],
+    "excludes": [
+      "unresolved transfers",
+      "native frame depths",
+      "asynchronous or nested interrupt frames"
+    ]
+  },
+  "native_partial": null,
+  "adc_interrupt_partial": null,
+  "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+  "direct": 656,
+  "direct_frames": {
+    "gp_load_current": 656,
+    "save_active_trailers_impl": 480,
+    "wire_valid": 416,
+    "rebuild_cache": 400,
+    "board_rgb_save_shared": 368,
+    "gp_physical_config_valid": 368,
+    "gp_vendor_handle": 368,
+    "gp_wire_decode": 336,
+    "program_record": 272,
+    "gp_physical_update_cached": 176,
+    "board_dispatch_hook": 144,
+    "board_scan_evaluate": 144,
+    "power_on_sensor_probe": 128,
+    "endgame_rgb_ripple": 112,
+    "ae64_xusb_interface_descriptor": 80,
+    "board_schedule_hook": 80,
+    "board_socd_hook": 80,
+    "encode": 80,
+    "persist": 80,
+    "process": 80,
+    "recovery_start": 80,
+    "advance": 64,
+    "board_fn_release_trampoline": 64,
+    "board_native_usb_completion_capture": 64,
+    "board_native_usb_consume": 64,
+    "board_native_usb_push": 64,
+    "board_native_usb_snapshot": 64,
+    "board_power_on_startup": 64,
+    "board_profile_scan_release": 64,
+    "board_usb_initialize": 64,
+    "classify": 64,
+    "fn_storage_decode": 64,
+    "gp_config_valid": 64,
+    "index_log": 64,
+    "inspect": 64,
+    "make_core": 64,
+    "payload_crc": 64,
+    "recovery_read": 64,
+    "socd_delegate": 64,
+    "submit": 64,
+    "append": 48,
+    "board_scan_hook": 48,
+    "cached_analog_update": 48,
+    "compose_owned_report": 48,
+    "fn_install": 48,
+    "fn_storage_append": 48,
+    "gp_usb_storage_append": 48,
+    "input_rebuild": 48,
+    "main_rgb_append": 48,
+    "ns_command": 48,
+    "recovery_edit": 48,
+    "ae64_xusb_ms_string": 32,
+    "board_advanced_config_copy": 32,
+    "board_fn_release_cleanup": 32,
+    "board_key_press_action": 32,
+    "board_key_process_hook": 32,
+    "board_native_usb_bus_event": 32,
+    "board_native_usb_publish_aux": 32,
+    "board_power_on_detect": 32,
+    "board_profile_deferred": 32,
+    "board_qol_native_mouse": 32,
+    "cached_axis": 32,
+    "commit_head": 32,
+    "discard_keyboard_session": 32,
+    "event": 32,
+    "fn_rgb_handle": 32,
+    "fn_rgb_init": 32,
+    "fn_storage_metadata": 32,
+    "gp_config_empty": 32,
+    "gp_physical_config_empty": 32,
+    "gp_storage_append": 32,
+    "gp_storage_read": 32,
+    "gp_usb_storage_read": 32,
+    "main_rgb_metadata": 32,
+    "main_rgb_read": 32,
+    "native_socd_end": 32,
+    "ns_task": 32,
+    "qol_append": 32,
+    "qol_latest": 32,
+    "queue_depth": 32,
+    "socd_end": 32,
+    "socd_reconcile_suppression": 32,
+    "socd_set_output": 32,
+    "strip": 32,
+    "unchanged": 32,
+    "usb_switch_request": 32,
+    "v19_group_release": 32,
+    "v19_press_member": 32,
+    "ae64_xusb_init": 16,
+    "ae64_xusb_ms_compatible_id": 16,
+    "ae64_xusb_out": 16,
+    "ae64_xusb_submit": 16,
+    "arm_out": 16,
+    "begin_recovery": 16,
+    "board_adc_report_consumer": 16,
+    "board_advanced_key_hook": 16,
+    "board_configuration": 16,
+    "board_device_info": 16,
+    "board_dual_usb_capture_completion": 16,
+    "board_dual_usb_consume": 16,
+    "board_dual_usb_publish_aux": 16,
+    "board_dual_usb_publish_mouse": 16,
+    "board_dual_usb_push_boot": 16,
+    "board_dual_usb_push_nkro": 16,
+    "board_endgame_link_reports": 16,
+    "board_endgame_publish_now": 16,
+    "board_ep0_hook": 16,
+    "board_fn_load_hook": 16,
+    "board_fn_render_hook": 16,
+    "board_fn_save_hook": 16,
+    "board_key_release_action": 16,
+    "board_keyboard_press_hook": 16,
+    "board_keyboard_release_hook": 16,
+    "board_keyboard_reset_hook": 16,
+    "board_keyboard_write": 16,
+    "board_native_socd_release": 16,
+    "board_native_usb_idle": 16,
+    "board_native_usb_keyboard_reset": 16,
+    "board_native_usb_pause": 16,
+    "board_native_usb_poll_protocol": 16,
+    "board_native_usb_publish_begin": 16,
+    "board_native_usb_push_nkro": 16,
+    "board_other_speed": 16,
+    "board_profile_cycle": 16,
+    "digital_report": 16,
+    "discard_ring": 16,
+    "fail_owned": 16,
+    "fn_load_current": 16,
+    "fn_read_metadata": 16,
+    "fn_reconcile_active": 16,
+    "forget_uncertain_auxiliary": 16,
+    "gp_physical_reset": 16,
+    "gp_reset": 16,
+    "gp_storage_matches": 16,
+    "in_complete": 16,
+    "install": 16,
+    "invalidate_owners": 16,
+    "load_palette": 16,
+    "main_rgb_load_current": 16,
+    "mapping_changed": 16,
+    "native_socd_cancel": 16,
+    "ns_init": 16,
+    "out_complete": 16,
+    "profile_cycle_protected": 16,
+    "qol_read": 16,
+    "record_integrity": 16,
+    "recovery_append": 16,
+    "released": 16,
+    "resolve_tracked_action": 16,
+    "settings": 16,
+    "usb_persona": 16,
+    "usb_start": 16,
+    "v19_defer_transition": 16,
+    "v19_dispatch_kind": 16,
+    "v19_release_member": 16,
+    "valid_format": 16
+  }
+}

@@ -23,7 +23,7 @@ function recoveryBanner() {
   banner.hidden = !recoveryAvailable() || Boolean(snapshot?.qualified);
   if (banner.hidden) return;
   banner.querySelector("span").textContent = snapshot
-    ? "Configure and verify Esc + Space before upgrading to Endgame."
+    ? "Verify Esc + Space in Diagnostics before using Managed USB."
     : "Couldn't read recovery status. Reconnect or retry in Diagnostics.";
   const open = banner.querySelector("button");
   open.disabled = toolOperationBusy();

@@ -9,7 +9,13 @@ function node(selector) {
   if (!nodes.has(selector)) nodes.set(selector, { listeners: {}, textContent: "", value: 0, disabled: false, isConnected: true, classList: { toggle(name, force) { this[name] = force; } }, addEventListener(type, fn) { this.listeners[type] = fn; }, showModal() { this.open = true; }, close() { this.open = false; }, scrollIntoView() {} });
   return nodes.get(selector);
 }
-const fakeTransport = { connected: true, device: {}, getDeviceInfo: async () => ({ boardId:F.BOARD, runMode: 0, customFirmware: context.state.hardware.info.customFirmware }), close: async () => {} };
+function deviceInfoReply() {
+  const r = new Uint8Array(64);
+  r.set([1,2,0,0,0,0x30,0,0x0a,0,1,0,0]); r[17]=1;
+  r.set([65,69,54,52,1,...context.state.hardware.info.customFirmware.split(".").map(Number)],48);
+  return r;
+}
+const fakeTransport = { raw: async () => deviceInfoReply(), connected: true, device: {}, getDeviceInfo: async () => ({ boardId:F.BOARD, runMode: 0, customFirmware: context.state.hardware.info.customFirmware }), close: async () => {} };
 const context = {
   window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
@@ -376,7 +382,7 @@ async function main() {
     const ripple = catalog.firmwares.find(e => e.factoryIdentity);
     for (const page of ["recovery", "firmware"]) {
       context.state.page = page;
-      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds,"v0.18","v0.19"]);
+      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds,"v0.18","v0.19.1"]);
       for (const candidate of releases.slice(1,4)) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
         assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), candidate.sha256);
@@ -412,7 +418,7 @@ async function main() {
     const correctFetch = context.fetch;
     try {
       context.fetch = () => correctFetch(live + "firmware/" + F.experimentalBuilds[0].file);
-      await vm.runInContext("selectCatalogFirmware('v0.19')",context);
+      await vm.runInContext("selectCatalogFirmware('v0.19.1')",context);
       assert.equal(vm.runInContext("firmwareView.prepared",context),null);
       assert.match(vm.runInContext("firmwareView.selectionError",context), /differs from the selected build/);
     } finally { context.fetch = correctFetch; }
@@ -420,7 +426,7 @@ async function main() {
       context.state.page = page;
       const html = vm.runInContext("firmwarePage()", context);
       assert.match(html, /Experimental builds/);
-      assert.deepEqual(visible(html), [...firmwareIds,"v0.18","v0.19"]);
+      assert.deepEqual(visible(html), [...firmwareIds,"v0.18","v0.19.1"]);
       for (const entry of F.experimentalBuilds) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
         assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + entry.file);
@@ -477,6 +483,7 @@ async function main() {
     node("#cancelFirmwareReview").listeners.click();
     context.state.hardware.info.customFirmware = "0.16.2.0";
     fakeTransport.raw = async q => {
+      if (q[0] === 1) return deviceInfoReply();
       const r = new Uint8Array(64); r.set(q.slice(0,8)); r[9]=24; r[10]=2;
       [27000,50000,500,3,0,51500,53000].forEach((v,i)=>new DataView(r.buffer).setUint16(12+i*2,v,true));
       r.set([2,1,3,2,0,3,0,2],26); return r;
@@ -491,7 +498,7 @@ async function main() {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;
   }
-  // Every Endgame target requires fresh proof.
+  // Older Endgame releases still require fresh proof.
   assert.equal(vm.runInContext('needsRecovery({customFirmware:"0.17.5.1"})', context), true);
   const protocol = context.AE64GamepadProtocol;
   const config = { pressedMax: 27000, releasedMin: 50000, mouseSpeed: 500, revision: 3 };
