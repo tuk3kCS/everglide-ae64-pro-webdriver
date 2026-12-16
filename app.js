@@ -195,6 +195,7 @@ document.querySelector("#sideNav").addEventListener("click", async (event) => {
     if (toolOperationBusy()) return;
     if (state.calibrationActive && button.dataset.page !== "performance") await stopCalibration(true);
     state.page = button.dataset.page;
+    if (state.page === "lighting" && typeof nsLedActive === "function" && nsLedActive()) state.lightingTab = "perKey";
     render();
   }
 });
@@ -262,6 +263,7 @@ if (navigator.hid) {
       syncScanRatePolling();
       disconnected.close().catch(() => {});
       resetFnLightingCapability();
+      if (typeof nsLedSession !== "undefined") nsLedSession = null;
       state.livePressDistance = false;
       stopTravelPolling(true);
       stopLightingPolling();

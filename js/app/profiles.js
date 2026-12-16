@@ -19,7 +19,7 @@ let autoApplyPointer = null;
 function pendingChangeCount({ writable = false, automatic = false } = {}) {
   const fn = typeof pendingFnLighting === "function" ? pendingFnLighting().length : 0;
   const gamepad = typeof pendingGamepad !== "undefined" && pendingGamepad && (!writable || canApplyGamepadChange()) && (!automatic || pendingGamepad.auto);
-  return dirtyCount() + fn + Number(Boolean(gamepad)) + Number(Boolean(state.profileTransfer));
+  return dirtyCount() + Number(!automatic && typeof nsLedPending === "function" && nsLedPending()) + fn + Number(Boolean(gamepad)) + Number(Boolean(state.profileTransfer));
 }
 function autoApplyReady() {
   return state.autoApply && connected() && pendingChangeCount({ writable: true, automatic: true }) &&
@@ -183,6 +183,7 @@ function summarizeChanges() {
     if (field === "shake")
       changes.push(`Shake optimization: ${value ? "on" : "off"}`);
   }
+  if (typeof nsLedPending === "function" && nsLedPending()) changes.push("Per LED RGB · north and south colors");
   if (typeof pendingFnLighting === "function")
     for (const layer of pendingFnLighting()) changes.push(`Fn ${layer} per-key RGB`);
   if (typeof canApplyGamepadChange === "function" && canApplyGamepadChange()) changes.push("Gamepad assignments and tuning");
@@ -655,6 +656,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     clearDirty();
     if (pollingRateChanged) state.dirty.settings.add("reportRate");
     driverStorage.setItem(STORAGE_KEY, JSON.stringify(state.profile));
+    if (!automatic && typeof nsLedPending === "function" && nsLedPending()) await applyNsLed(transport, profileIndex);
     const pendingLayers = typeof pendingFnLighting === "function" ? pendingFnLighting() : [];
     if (pendingLayers.length) await applyFnLighting(transport, profileIndex, pendingLayers);
     if (typeof pendingGamepad !== "undefined" && pendingGamepad && (!automatic || pendingGamepad.auto))
@@ -758,6 +760,7 @@ function revertChanges() {
       };
   }
   clearDirty();
+  if (typeof revertNsLed === "function") revertNsLed();
   const refreshFn = typeof revertFnLighting === "function" && revertFnLighting();
   if (typeof revertGamepadChange === "function") revertGamepadChange();
   render();
@@ -787,17 +790,10 @@ async function reloadProfileFromDevice(index) {
     throw new Error("The full keymap could not be read. Retrying the onboard profile.");
   await optional("Fn layer target", readFnLayerTarget);
   await readSelectedKey();
-  await optional(
-    "calibration status",
-    () => readAllPerformanceRecords({ renderDuringLoad: false }),
-    0,
-  );
-  await optional(
-    "advanced key assignments",
-    () => readAllAdvancedRecords({ renderDuringLoad: false }),
-    0,
-  );
+  await optional("calibration status", () => readAllPerformanceRecords({ renderDuringLoad: false }), 0);
+  await optional("advanced key assignments", () => readAllAdvancedRecords({ renderDuringLoad: false }), 0);
   if (typeof readLightingProfiles === "function") await readLightingProfiles({ force: true, renderAfter: false });
+  if (state.hardware.info?.nsLed) await loadNsLed();
   if (transport !== state.transport || await transport.getCurrentConfig() !== index || transport !== state.transport)
     throw new Error("The onboard profile changed while it was being read.");
   state.original = clone(state.profile);

@@ -137,6 +137,7 @@ function firmwareHelpDialog(performance) {
         <p class="form-hint firmware-comparison-note">The optimized sensor routines keep the same input logic and use fewer instructions to get the same results. That can shorten execution time and leave more time for other keyboard tasks.</p>
         <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages show the difference from factory firmware. Scan rate and input latency require hardware measurements.</p>` : ""}
       <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NozySlay</strong> keeps factory features and adds overlapping ripples to the Main L20 lighting effect.</p>
+      <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NzySL-Max</strong> adds ten animated effects to Per LED RGB. Profiles saved with Max need Max for split lighting.</p>
     </div>
   </dialog>`;
 }

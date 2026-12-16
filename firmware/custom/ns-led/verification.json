@@ -1,0 +1,57 @@
+{
+  "sha256": "468c440d8d72bd1979db9b79a2b5c73250cc882ec7f90b753977546086f7ad42",
+  "storage_tests": true,
+  "scheduler_tests": true,
+  "main_submissions": 120,
+  "stock_compositor_positions": 68,
+  "foreign_slot_cases": 28,
+  "modeled_submissions_one_second_by_task_interval_us": {
+    "250": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "500": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1000": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1750": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "2000": {
+      "north": 60,
+      "south": 59,
+      "strip": 59
+    },
+    "2100": {
+      "north": 60,
+      "south": 59,
+      "strip": 60
+    },
+    "2500": {
+      "north": 50,
+      "south": 50,
+      "strip": 50
+    },
+    "5000": {
+      "north": 33,
+      "south": 33,
+      "strip": 66
+    },
+    "10000": {
+      "north": 17,
+      "south": 16,
+      "strip": 33
+    }
+  },
+  "modeled_ticks_per_second": 24000000,
+  "hardware_tested": false
+}

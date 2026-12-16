@@ -83,9 +83,21 @@ function generate() {
       !original.subarray(0xb1bc).equals(patched.subarray(0xb1bc)))
     throw new Error("NozySlay differs from factory outside L20 and the checksum.");
   firmwares.push(ripple);
+  firmwares.push(verifiedEntry({
+    id: "v0.1.0.0-NzySL-Max", name: "v0.1.0.0-NzySL-Max", version: "0.1.0.0-NzySL-Max",
+    file: "AE64-Pro-v0.1.0.0-NzySL-Max.bin", appVersion: "0.1.0.0",
+    kind: "custom", experimental: true, nsLed: true, nsLedMax: true, specialized: true,
+    sha256: "c74ef46cb08000038b53ec9791c6913dc487096cfa733fa4d0d1efacb613ca5e",
+    description: "Experimental NS-LED upgrade with ten 10-row effects, including overlapping diamond ripples. Enable Per LED RGB to choose an effect or edit static colors. New saves require Max to read them. Untested on hardware.",
+    changelog: [
+      "Adjust brightness on all 136 LEDs and speed on animations. Choose spectrum or your saved colors.",
+      "Reads existing NS-LED colors. After saving, older NS-LED firmware falls back to normal lighting for that profile.",
+      "Uses the same four LED storage slots and targets 60 updates per side per second."
+    ],
+  }));
   const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-  console.log(`Firmware catalog: ${firmwares.filter(e => !e.specialized).length} custom, 1 specialized and ${factoryReleases.length} factory images.`);
+  console.log(`Firmware catalog: ${firmwares.filter(e => !e.specialized).length} custom, 2 specialized and ${factoryReleases.length} factory images.`);
   return catalog;
 }
 if (require.main === module) generate();

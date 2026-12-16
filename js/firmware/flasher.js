@@ -25,9 +25,10 @@
     [176520, "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014", "0.1.0.0", "0.17.6.0"],
     // NozySlay changes only L20. Its DeviceInfo is identical to factory v0.1.0.0.
     [118776, "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf", "0.1.0.0", undefined, true],
-  ].map(([bytes, sha256, appVersion, customFirmware, factoryIdentity = false]) => Object.freeze({
-    bytes, sha256, appVersion, customFirmware, factoryIdentity,
-    kind: customFirmware || factoryIdentity ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity),
+    [124160, "c74ef46cb08000038b53ec9791c6913dc487096cfa733fa4d0d1efacb613ca5e", "0.1.0.0", undefined, false, true, true],
+  ].map(([bytes, sha256, appVersion, customFirmware, factoryIdentity = false, nsLed = false, nsLedMax = false]) => Object.freeze({
+    bytes, sha256, appVersion, customFirmware, factoryIdentity, nsLed, nsLedMax,
+    kind: customFirmware || factoryIdentity || nsLed ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity || nsLed),
   })));
   const developmentDownloads = Object.freeze([{
     id: BASE_PERFORMANCE, name: "v0.1.0.0 Base Performance", basePerformanceFirmware: BASE_PERFORMANCE,
@@ -134,6 +135,8 @@
     const boardId = ((reply[4] << 24) | (reply[5] << 16) | (reply[6] << 8) | reply[7]) >>> 0;
     return {
       boardId, customFirmware: decodeCustomFirmware(reply, boardId),
+      nsLed: boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
+      nsLedMax: boardId === BOARD && reply[16] === 0 && [78,83,76,69,68,2].every((v,i) => reply[48+i] === v),
       basePerformanceFirmware: decodeBasePerformanceFirmware(reply, boardId),
       runMode: reply[16], firmware: Array.from(reply.slice(8, 12)).join("."),
       serial: reply.slice(17, 29).some((x) => x !== 0 && x !== 255) ? Array.from(reply.slice(17, 29), (x) => x.toString(16).padStart(2, "0")).join("") : "",
@@ -290,6 +293,7 @@
           throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
         if (expected.basePerformanceFirmware && app.basePerformanceFirmware !== expected.basePerformanceFirmware)
           throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
+        if (Boolean(expected.nsLed) !== Boolean(app.nsLed) || Boolean(expected.nsLedMax) !== Boolean(app.nsLedMax)) throw new Error("NS-LED identity mismatch after reconnect.");
         if ((expected.kind === "stock" || expected.factoryIdentity) && (app.customFirmware || app.basePerformanceFirmware))
           throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
         const recoveryReset = expected.customFirmware === "0.16.2.0";

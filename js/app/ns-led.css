@@ -1,0 +1,47 @@
+.lighting-page .lighting-tabs [data-lighting-tab]:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+.lighting-page .ns-led-board { min-width: 850px; user-select: none; touch-action: none; }
+.lighting-page .ns-led-board .ns-led-key {
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  height: clamp(3.5rem, var(--unit), 5.3rem);
+  background: var(--key-border);
+  transform: none;
+  box-shadow: none;
+}
+.ns-led-key button {
+  padding: 0 1px;
+  border: 0;
+  border-radius: 3px;
+  cursor: crosshair;
+  font-size: clamp(9px, .72vw, 12px);
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.1;
+}
+.ns-led-key button:disabled { cursor: default; opacity: 1; }
+.ns-led-key button:hover:enabled { box-shadow: inset 0 0 0 1px currentColor; }
+.ns-led-key button[aria-pressed="true"]:enabled, .ns-led-key button:focus-visible {
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #101820;
+}
+.ns-led-editor .apply-row { flex-wrap: wrap; }
+.ns-max .apply-row { gap: 8px; margin-top: 12px; }
+.ns-max .lighting-tune-panel { display: grid; gap: 10px; margin: 12px 0; }
+.ns-max .ns-sources { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+.ns-sources .button { display: grid; gap: 9px; justify-items: stretch; height: auto; padding: 12px; justify-content: stretch; }
+.ns-sources .button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ns-sources i { display: block; height: 20px; border-radius: 4px; }
+.ns-max .capture-note { margin-top: 14px; }
+.ns-max .field select { width: 100%; }
+.ns-max .rgb-editor-panel { min-width: 0; }
+.ns-led-editor .capture-note { display:block; padding: .75rem; line-height:1.5; }
+.lighting-page:has(#nsLedEnabled) .lighting-command-controls { display:flex; flex-wrap:wrap; }
+.lighting-page:has(#nsLedEnabled) .lighting-command-controls > label { flex: 1 1 auto; }

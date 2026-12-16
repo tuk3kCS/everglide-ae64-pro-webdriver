@@ -386,6 +386,7 @@ function marqueeSelection(initial, inside, ctrl) {
   return selection;
 }
 function commitLightingSelection(kind, selection, primary) {
+  if (kind === "ns") return markNsLed(selection);
   if (kind === "fn") {
     commitFnLightingSelection(selection, primary);
   } else if (kind === "key") {
@@ -408,6 +409,7 @@ function commitLightingSelection(kind, selection, primary) {
 function updateLightingMarquee(event) {
   const drag = state.selectionDrag;
   if (!drag) return;
+  if (drag.kind === "ns" && (!nsLedEditing() || drag.scope !== nsLedCurrent())) { cancelLightingSelection(); return; }
   if (drag.kind === "fn" && (!fnLightingEditing() || drag.scope !== fnLightingDraftKey())) { cancelLightingSelection(); return; }
   const left = Math.min(drag.startX, event.clientX),
     top = Math.min(drag.startY, event.clientY),
@@ -436,7 +438,7 @@ function updateLightingMarquee(event) {
       );
     })
     .map((node) =>
-      Number(drag.kind === "fn" ? node.dataset.fnLightingKey : drag.kind === "key" ? node.dataset.key : node.dataset.stripLed),
+      Number(drag.kind === "ns" ? node.dataset.nsLed : drag.kind === "fn" ? node.dataset.fnLightingKey : drag.kind === "key" ? node.dataset.key : node.dataset.stripLed),
     );
   commitLightingSelection(
     drag.kind,
@@ -457,6 +459,10 @@ function stopLightingSelection(event) {
   const drag = state.selectionDrag;
   if (!drag) return;
   cancelLightingSelection();
+  if (drag.kind === "ns" && (event?.type === "pointercancel" || !nsLedEditing() || drag.scope !== nsLedCurrent())) {
+    if (drag.scope === nsLedCurrent()) markNsLed(drag.initial);
+    render(); return;
+  }
   if (drag.kind === "fn" && (event?.type === "pointercancel" || drag.scope !== fnLightingDraftKey())) {
     if (drag.scope === fnLightingDraftKey()) commitFnLightingSelection(drag.initial, drag.startIndex);
     render(); return;
@@ -472,19 +478,20 @@ function stopLightingSelection(event) {
   render();
 }
 function beginLightingSelection(event) {
+  if (typeof nsLedEditing === "function" && nsLedEditing() && nsLedCurrent().draft.effect) return;
   if (event.button !== 0 || !["perKey", "strip"].includes(state.lightingTab) && !fnLightingEditing())
     return;
   if (fnLightingEditing() && (fnLightingView.busy || !fnLightingDraft())) return;
   event.preventDefault();
   const surface = event.currentTarget,
-    kind = fnLightingEditing() ? "fn" : state.lightingTab === "perKey" ? "key" : "strip",
-    selector = kind === "fn" ? "[data-fn-lighting-key]" : kind === "key" ? "[data-key]" : "[data-strip-led]",
+    kind = typeof nsLedEditing === "function" && nsLedEditing() ? "ns" : fnLightingEditing() ? "fn" : state.lightingTab === "perKey" ? "key" : "strip",
+    selector = kind === "ns" ? "[data-ns-led]" : kind === "fn" ? "[data-fn-lighting-key]" : kind === "key" ? "[data-key]" : "[data-strip-led]",
     startNode = event.target.closest(selector),
     startIndex = startNode
-      ? Number(kind === "fn" ? startNode.dataset.fnLightingKey : kind === "key" ? startNode.dataset.key : startNode.dataset.stripLed)
+      ? Number(kind === "ns" ? startNode.dataset.nsLed : kind === "fn" ? startNode.dataset.fnLightingKey : kind === "key" ? startNode.dataset.key : startNode.dataset.stripLed)
       : null,
     initial = new Set(
-      kind === "fn" ? fnLightingView.selected : kind === "key" ? state.lightingSelectedKeys : state.stripSelection,
+      kind === "ns" ? nsLedCurrent().selection : kind === "fn" ? fnLightingView.selected : kind === "key" ? state.lightingSelectedKeys : state.stripSelection,
     );
   state.selectionDrag = {
     surface,
@@ -496,7 +503,7 @@ function beginLightingSelection(event) {
     startIndex: Number.isInteger(startIndex) ? startIndex : null,
     initial,
     ctrl: event.ctrlKey || event.metaKey,
-    scope: kind === "fn" ? fnLightingDraftKey() : null,
+    scope: kind === "ns" ? nsLedCurrent() : kind === "fn" ? fnLightingDraftKey() : null,
     moved: false,
   };
   document.addEventListener("pointermove", updateLightingMarquee);
@@ -692,6 +699,7 @@ function bindPage() {
       activeBase =
         state.lightingTab === "strip" ? stripLighting.base : lighting.base;
     bindLightingSelection();
+    if (typeof bindNsLed === "function") bindNsLed();
     document.querySelectorAll("[data-lighting-tab]").forEach((button) =>
       button.addEventListener("click", () => {
         state.lightingTab = button.dataset.lightingTab;

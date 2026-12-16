@@ -1,0 +1,150 @@
+"use strict";
+
+// Keep unsaved split-bank data scoped to this transport and this board slot.
+// Native 64-key overrides remain intact when switching in either direction.
+let nsLedSession = null;
+function nsLedCurrent() {
+  return nsLedSession && nsLedSession.transport === state.transport && connected() &&
+    nsLedSession.profile === Number(state.profile.profileIndex) ? nsLedSession : null;
+}
+function nsLedActive() { return Boolean(nsLedCurrent()?.draft?.enabled); }
+function nsLedEditing() { return nsLedActive() && state.lightingTab === "perKey"; }
+function nsLedPending() {
+  const session = nsLedCurrent();
+  return !!session?.draft && (session.draft.enabled !== session.saved.enabled ||
+    ["effect","brightness","speed","paint"].some(k => session.draft[k] !== session.saved[k]) ||
+    session.draft.colors.some((value, i) => session.saved.colors[i] !== value));
+}
+async function loadNsLed() {
+  nsLedSession = null;
+  if (!state.hardware.info?.nsLed || !connected()) return;
+  const session = nsLedSession = { profile: Number(state.profile.profileIndex), transport: state.transport,
+    max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
+  try {
+    session.client = AE64NSLed.client(session.transport, session.profile, () => {
+      if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
+    }, session.max);
+    const data = await session.client.read();
+    if (session !== nsLedCurrent()) return;
+    if (!data.colors.length) {
+      // A first test should not inherit a full-white palette at raw intensity.
+      data.colors = Array(136).fill("#000000");
+      data.colors[0] = "#180000";
+      data.colors[68] = "#000018";
+    }
+    session.saved = data;
+    session.draft = clone(data);
+    if (data.enabled) state.lightingTab = "perKey";
+  } catch (error) {
+    if (session !== nsLedCurrent()) return;
+    session.error = error.message;
+    log("NS-LED read failed", error.message);
+  }
+}
+async function applyNsLed(transport, profile) {
+  const s = nsLedCurrent();
+  if (!s?.draft || transport !== s.transport || profile !== s.profile)
+    throw new Error("Reload the active LED profile first.");
+  const target = clone(s.draft);
+  const verified = await s.client.save(target);
+  if (nsLedCurrent() !== s || await transport.getCurrentConfig() !== profile || nsLedCurrent() !== s)
+    throw new Error("Profile changed during LED verification. Reconnect to check the saved colors.");
+  s.saved = verified;
+  rememberAppliedColors([...new Set(target.colors)].slice(0, 8));
+}
+function revertNsLed() {
+  const s = nsLedCurrent();
+  if (!s?.saved) return;
+  s.draft = clone(s.saved);
+  if (s.saved.enabled) state.lightingTab = "perKey";
+}
+function nsLedToggle() {
+  const s = nsLedCurrent();
+  if (!s) return "";
+  return `<label class="lighting-power" title="${esc(s.error || "Configure separate north and south colors")}">
+    <span><b>Per LED RGB</b><small>Experimental · 136 LEDs</small></span>
+    <input type="checkbox" id="nsLedEnabled" class="toggle" ${s.draft?.enabled ? "checked" : ""} ${s.draft ? "" : "disabled"}></label>
+    ${s.error ? `<small role="alert">${esc(s.error)}</small>` : ""}`;
+}
+function nsLedColor() {
+  const s = nsLedCurrent();
+  return s.draft.colors[[...s.selection].at(-1) ?? 0];
+}
+function nsLedInk(hex) {
+  const {r,g,b} = hexToRgb(hex);
+  return r*0.30 + g*0.59 + b*0.11 > 145 ? "#0b1520" : "#fff";
+}
+function nsLedBoard() {
+  const s = nsLedCurrent();
+  let cursor = 0;
+  return `<div class="keyboard ns-led-board" aria-label="North above south · individual LEDs">${layout.map((row, r) =>
+    `<div class="keyboard-row">${keys.filter(k => k.uiRow === r).map(key => {
+      const width = key.n === "Space" ? 5 : 1, start = cursor;
+      cursor += width;
+      const cells = [0,1].map(bank => Array.from({length:width}, (_, part) => {
+        const i = bank*68 + start + part, color = s.draft.colors[i];
+        const name = width === 5 ? "Space " + (part+1) : key.n;
+        const label = (bank ? "South" : "North") + " · " + name;
+        return `<button type="button" data-ns-led="${i}" aria-label="${esc(label)}" title="${esc(label)}"
+          aria-pressed="${!s.draft.effect && s.selection.has(i)}" style="background:${color};color:${nsLedInk(color)}"
+          ${nsLedEditing() && (!s.draft.effect || s.draft.effect === 20) ? "" : "disabled"}>${esc(name)}</button>`;
+      }).join("")).join("");
+      return `<div class="key ns-led-key" style="--u:${key.u};--cells:${width}">${cells}</div>`;
+    }).join("")}</div>`).join("")}</div>`;
+}
+function nsLedEditor() {
+  const s = nsLedCurrent(), count = s.selection.size;
+  if (s.max) return maxLedEditor(s);
+  return `<div class="lighting-layout reloaded-rgb-editors ns-led-editor">
+    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>LED color</h2><span class="badge ready">RGB888</span></div>
+      ${perKeyColorPicker(nsLedColor(), !count)}</section>
+    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>North &amp; south</h2><span class="badge">PROFILE ${s.profile+1}</span></div>
+      <p>Choose the top half for north and the bottom half for south. Each side of Space has five LEDs.</p>
+      <div class="apply-row">${["North","South","Both","None"].map(name=>`<button type="button" class="button ghost" data-ns-select="${name}">${name}</button>`).join("")}</div>
+      <p>Use Apply changes to save this profile. Auto apply skips these LEDs. The strip keeps its own settings.</p>
+      <p class="capture-note">Test with dim colors first. Per LED RGB bypasses Main brightness, bank controls and status overlays. Switching targets 60 Hz per side and may flicker. Turn it off and apply to restore Main effects.</p>
+    </section></div>`;
+}
+function stageNsLed(color) {
+  const s = nsLedCurrent();
+  if (!s?.selection.size || s.draft.effect || state.writeInFlight) return false;
+  for (const i of s.selection) {
+    s.draft.colors[i] = color;
+    const cell = document.querySelector(`[data-ns-led="${i}"]`);
+    if (cell && s.max) maxLedCell(cell,AE64MaxPreview.color(s.draft,i,0,[]));
+    else if (cell) { cell.style.background = color; cell.style.color = nsLedInk(color); }
+  }
+  updatePerKeyColorPicker(color);
+  renderStatus();
+  return true;
+}
+function markNsLed(selection) {
+  const s = nsLedCurrent();
+  s.selection = selection;
+  document.querySelectorAll("[data-ns-led]").forEach(node =>
+    node.setAttribute("aria-pressed",String(selection.has(Number(node.dataset.nsLed)))));
+  const summary = document.querySelector("#lightingSelectionSummary");
+  if (summary) summary.textContent = selection.size + " of 136 LEDs selected";
+}
+function bindNsLed() {
+  document.querySelector("#nsLedEnabled")?.addEventListener("change", event => {
+    const s = nsLedCurrent();
+    if (!s?.draft || state.writeInFlight) return;
+    s.draft.enabled = event.target.checked;
+    state.lightingTab = s.draft.enabled ? "perKey" : "main";
+    render();
+  });
+  if (!nsLedEditing()) return;
+  if (nsLedCurrent().max && bindMaxLed(nsLedCurrent())) return;
+  markNsLed(nsLedCurrent().selection);
+  document.querySelectorAll("[data-ns-select]").forEach(button => button.addEventListener("click", () => {
+    const bank = button.dataset.nsSelect;
+    markNsLed(new Set(Array.from({length:136}, (_,i)=>i).filter(i=>bank==="Both" || bank===(i<68?"North":"South"))));
+    render();
+  }));
+  document.querySelectorAll("[data-ns-led]").forEach(button => button.addEventListener("click", e => {
+    if (e.detail) return;
+    markNsLed(marqueeSelection(nsLedCurrent().selection,[Number(button.dataset.nsLed)],e.ctrlKey||e.metaKey));
+    render();
+  }));
+}

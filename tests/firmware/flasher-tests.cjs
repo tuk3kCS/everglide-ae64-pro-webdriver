@@ -35,6 +35,7 @@ class Keyboard {
     if (bytes[0] === 1 && bytes[1] === 2) {
       new DataView(r.buffer).setUint32(4, this.board, false); r.set(this.applicationVersion, 8); r[16] = this.mode; r[17] = this.serial;
       if (this.mode === 0 && this.customVersion) r.set([0x41, 0x45, 0x36, 0x34, 1, ...this.customVersion], 48);
+      if (this.mode === 0 && this.nsLed) r.set([78,83,76,69,68,this.nsLed],48);
       if (this.mode === 0 && this.basePerformance) r.set([0x41, 0x45, 0x50, 0x42, 1, 0, 1, 0, 0], 48);
     } else if (bytes[0] === 16 && bytes[1] === 0x3f) {
       assert.ok(!bytes[9] || bytes[9] === 12 && bytes[21] === 5);
@@ -335,7 +336,7 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay"]);
+  equal(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
   equal(catalog.firmwares, releases);
   for (const release of releases) {
     const image = fs.readFileSync(path.join(root, "firmware", release.file));
@@ -353,6 +354,14 @@ async function main() {
       const wrong = new Keyboard({mode: 255}), attempt = await updater(wrong);
       wrong.restartVersion = [0,17,5,1];
       await assert.rejects(attempt.update.run(mislabeled, attempt.t), /factory image could not be confirmed/);checks++;
+    } else if (release.nsLed) {
+      keyboard.nsLed = release.nsLedMax ? 2 : 1;
+      const wrong = new Keyboard({mode:255}), attempt = await updater(wrong);
+      const signed = await F.prepare(image, {kind:"stock", nsLed:false});
+      wrong.nsLed = release.nsLedMax ? 1 : 2;
+      equal(signed.entry.nsLed, true);
+      equal(signed.entry.nsLedMax, Boolean(release.nsLedMax));
+      await assert.rejects(attempt.update.run(signed, attempt.t), /NS-LED identity mismatch/); checks++;
     } else {
       keyboard.restartVersion = release.customFirmware.split(".").map(Number);
       check(image.includes(Buffer.from([0x41, 0x45, 0x36, 0x34, 1, ...keyboard.restartVersion])),
@@ -376,6 +385,7 @@ async function main() {
     {
       const recoveryDevice = new Keyboard({ mode: 255 });
       recoveryDevice.restartVersion = keyboard.restartVersion;
+      recoveryDevice.nsLed = keyboard.nsLed;
       const recovery = await updater(recoveryDevice);
       if (F.requiresRecovery(release)) {
         await assert.rejects(recovery.update.run(prepared, recovery.t), /running keyboard/); checks++;
@@ -483,7 +493,7 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 10);
+  const { packageFirmware } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 11);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(deployedCatalog.development, undefined);

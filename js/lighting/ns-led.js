@@ -1,0 +1,82 @@
+"use strict";
+
+// NS-LED v1. The application version alone is shared with factory firmware.
+(function (root) {
+  const errors = ["", "Invalid LED request", "Active profile changed", "Upload out of order",
+    "LED checksum mismatch", "Unknown or incomplete LED record. This profile’s LED storage is read-only.", "Flash verification failed", "Keyboard busy"];
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return ~crc >>> 0;
+  }
+  const effects = new Map([
+    [0, "Static per LED"], [3, "Row sweep"], [4, "Pulse rings"], [5, "Spiral"],
+    [6, "Diagonal bands"], [7, "Curved bands"], [11, "Wave"], [12, "Twin waves"],
+    [15, "Falling streaks"], [16, "Orbit"], [20, "Diamond ripple"],
+  ]);
+  function tuning({effect, brightness, speed, paint}) {
+    if (!effects.has(effect) || ![brightness, speed].every(v => Number.isInteger(v) && v >= 0 && v <= 100) ||
+        typeof paint !== "boolean") throw new Error("Invalid NzySL-Max effect settings");
+    return [effect, brightness, speed, Number(paint)];
+  }
+  function client(transport, profile, check, max = false) {
+    const version = max ? 2 : 1;
+    if (!Number.isInteger(profile) || profile < 0 || profile > 3) throw new Error("Invalid LED profile");
+    async function command(op, chunk = 0, enabled = false, bytes = []) {
+      check();
+      const frame = [0x11, op, profile, chunk, Number(enabled), 78, 83, 76, 48+version, ...bytes];
+      const r = await transport.transact(frame, { timeout: op === 3 ? 5000 : 1500, beforeSend: check });
+      check();
+      if (r.length !== 64 || r[0] !== 17 || r[1] !== op || r[6] !== 78 || r[7] !== 83 || r[8] !== version)
+        throw new Error("Unexpected NS-LED reply");
+      if (r[5]) throw new Error(errors[r[5]] || "NS-LED request rejected");
+      if (r[2] !== profile || r[3] !== chunk || r[4] > 1) throw new Error("Unexpected LED profile or chunk");
+      return r;
+    }
+    async function read() {
+      const info = await command(0);
+      if (info[9] > 1) throw new Error(errors[5]);
+      const options = max ? {effect:info[10], brightness:info[11], speed:info[12], paint:!!info[13]} : {};
+      if (max) {
+        if (info[13] > 1) throw new Error("Invalid NzySL-Max color mode");
+        tuning(options);
+      }
+      const colors = [];
+      if (info[9]) for (let i = 0; i < 8; i++) {
+        const packet = await command(1, i);
+        if (max && packet.slice(60).some((v,k)=>v!==info[60+k])) throw new Error("LED profile changed while reading");
+        if (packet[4] !== info[4]) throw new Error("LED mode changed while reading");
+        for (let j = 9; j < 60; j += 3)
+          colors.push("#" + [packet[j], packet[j+1], packet[j+2]].map(v => v.toString(16).padStart(2, "0")).join(""));
+      }
+      return { enabled: !!info[4], colors, ...options };
+    }
+    async function save({ enabled, colors, ...options }) {
+      if (typeof enabled !== "boolean") throw new Error("Invalid LED mode");
+      const params = max ? tuning(options) : [];
+      if (colors.length !== 136 || colors.some(c => !/^#[0-9a-f]{6}$/i.test(c)))
+        throw new Error("Expected 136 RGB888 colors");
+      const bytes = colors.flatMap(c => c.slice(1).match(/../g).map(hex => parseInt(hex, 16)));
+      const crc = crc32(max ? [profile, Number(enabled), 2, 0, ...bytes, ...params] : bytes);
+      if ((await command(0))[9] > 1) throw new Error(errors[5]);
+      try {
+        for (let i = 0; i < 8; i++) await command(2, i, enabled, bytes.slice(i*51, i*51+51));
+        await command(3, 0, enabled, [crc & 255, crc >>> 8 & 255, crc >>> 16 & 255, crc >>> 24, ...params]);
+      } catch (e) {
+        await command(4).catch(() => {});
+        throw e;
+      }
+      const actual = await read();
+      if (actual.enabled !== enabled || actual.colors.length !== 136 ||
+          (max && tuning(actual).some((v,i) => v !== params[i])) ||
+          actual.colors.some((c, i) => c !== colors[i].toLowerCase()))
+        throw new Error("Per LED RGB readback failed. Your edits remain staged.");
+      return actual;
+    }
+    return { read, save };
+  }
+  root.AE64NSLed = { client, crc32, effects };
+})(globalThis);

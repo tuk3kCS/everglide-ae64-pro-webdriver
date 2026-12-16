@@ -45,13 +45,17 @@ function lightingEffectPreviewSource() {
   return { kind: live ? "live" : "static", draft };
 }
 function lightingEffectPreviewLabel() {
+  if (typeof nsLedActive === "function" && nsLedActive()) {
+    const effect = nsLedCurrent().draft.effect;
+    return effect ? AE64NSLed.effects.get(effect) + " · preview" : "Per LED RGB · static layout";
+  }
   return lightingEffectPreviewSource().kind === "live" ? "Live hardware RGB" : "Static color layout";
 }
 function syncLightingEffectPreviewStatus() {
   const source = lightingEffectPreviewSource(), badge = document.querySelector("#lightingEffectPreviewStatus");
   if (badge) { badge.textContent = lightingEffectPreviewLabel(); badge.classList.toggle("ready", source.kind === "live"); }
   const note = document.querySelector("#lightingEffectPreviewNote");
-  if (note) note.textContent = source.kind === "live"
+  if (note) note.textContent = typeof nsLedActive === "function" && nsLedActive() ? "Key halves show a local preview. Live readings apply to the strip." : source.kind === "live"
     ? "Reading colors from the keyboard. Physical Fn overlays may differ."
     : "Apply changes to see the effect on your keyboard.";
   const liveStatus = document.querySelector("#liveRgbStatus");

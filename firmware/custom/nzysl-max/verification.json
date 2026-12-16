@@ -1,0 +1,76 @@
+{
+  "sha256": "c74ef46cb08000038b53ec9791c6913dc487096cfa733fa4d0d1efacb613ca5e",
+  "storage_tests": true,
+  "scheduler_tests": true,
+  "main_submissions": 120,
+  "stock_compositor_positions": 68,
+  "foreign_slot_cases": 28,
+  "modeled_submissions_one_second_by_task_interval_us": {
+    "250": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "500": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1000": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1750": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "2000": {
+      "north": 60,
+      "south": 59,
+      "strip": 59
+    },
+    "2100": {
+      "north": 60,
+      "south": 59,
+      "strip": 60
+    },
+    "2500": {
+      "north": 50,
+      "south": 50,
+      "strip": 50
+    },
+    "5000": {
+      "north": 33,
+      "south": 33,
+      "strip": 66
+    },
+    "10000": {
+      "north": 17,
+      "south": 16,
+      "strip": 33
+    }
+  },
+  "modeled_ticks_per_second": 24000000,
+  "hardware_tested": false,
+  "legacy_profiles": 4,
+  "animation_checks": {
+    "requests": 836,
+    "frame_pairs": 352,
+    "pixels": 47872
+  },
+  "sample_south_instructions": {
+    "0": 25632,
+    "3": 27889,
+    "4": 28069,
+    "5": 28153,
+    "6": 27842,
+    "7": 28460,
+    "11": 27391,
+    "12": 28789,
+    "15": 26618,
+    "16": 26647,
+    "20": 45734
+  }
+}

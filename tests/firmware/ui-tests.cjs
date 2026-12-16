@@ -51,7 +51,7 @@ async function main() {
   const visible = (html) => [...html.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(visible(markup), firmwareIds);
   assert.deepEqual(visible(markup.match(/<optgroup label="Custom firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.firmwares.filter(e => !e.specialized).map(({ id }) => id));
-  assert.deepEqual(visible(markup.match(/<optgroup label="Specialized firmware">([\s\S]*?)<\/optgroup>/)[1]), ["v0.1.0.0-NozySlay"]);
+  assert.deepEqual(visible(markup.match(/<optgroup label="Specialized firmware">([\s\S]*?)<\/optgroup>/)[1]), ["v0.1.0.0-NozySlay", "v0.1.0.0-NzySL-Max"]);
   assert.equal(markup.split("Recovery setup will be cleared.").length, 2);
   assert.deepEqual(visible(markup.match(/<optgroup label="Factory firmware">([\s\S]*?)<\/optgroup>/)[1]), catalog.factoryReleases.map(({ id }) => id));
   for (const table of ["Factory vs. XInput custom firmware", "Features by custom version", "USB transport", "Performance vs. factory"])
@@ -95,7 +95,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /v0\.11|v0\.15\.1|v0\.17 Esc \+ Space Safe Mode/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay"]);
+  assert.deepEqual(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
   assert.match(native.description, /chiều con vợ tùng không cằn nhằn/);
   assert.doesNotMatch(markup, /AE64-Pro-v0\.17\.4-Endgame\.bin|AE64-Pro-v0\.14\.7-Tung-beo\.bin|Development builds/);
   for (const entry of releases) {

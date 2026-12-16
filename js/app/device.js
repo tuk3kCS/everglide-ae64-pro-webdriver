@@ -133,6 +133,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
   try {
     stopProfilePolling();
     resetFnLightingCapability();
+    if (typeof nsLedSession !== "undefined") nsLedSession = null;
     if (state.transport) await state.transport.close();
     state.transport = targetDevice
       ? new AE64HidTransport(targetDevice, { allowBootloader: true })
@@ -284,6 +285,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     );
     if (connectionInfo.customFirmware) await probeFnLighting(state.transport);
     if (typeof readLightingProfiles === "function") await readLightingProfiles({ force: true, renderAfter: false });
+    if (connectionInfo.nsLed) await loadNsLed();
     if (await state.transport?.getCurrentConfig() !== currentConfig)
       throw new Error("The onboard profile changed while connecting. Reconnect to load it.");
     state.original = clone(state.profile);

@@ -237,6 +237,9 @@
       const data = await this.transact([FAMILY.DEVICE, 2]);
       const boardId = ((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]) >>> 0;
       const firmware = Array.from(data.slice(8, 12)).join(".");
+      const nsLed = boardId === 0x0030000a && data[16] === 0 && firmware === "0.1.0.0" && data.length === REPORT_LENGTH &&
+        [78,83,76,69,68].every((byte,i) => data[48+i] === byte) && [1,2].includes(data[53]);
+      const nsLedMax = nsLed && data[53] === 2;
       const customFirmware = decodeCustomFirmware(data, boardId);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
@@ -279,7 +282,9 @@
         type: data[2], subType: data[3], boardId,
         boardIdHex: boardId.toString(16).padStart(8, "0"),
         firmware, customFirmware, basePerformanceFirmware,
-        firmwareDisplay: basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
+        ...(nsLed ? { nsLed: true } : {}),
+        ...(nsLedMax ? { nsLedMax: true } : {}),
+        firmwareDisplay: nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
         pcb: Array.from(data.slice(12, 16)).join("-"),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
         timestamp: new TextDecoder().decode(data.slice(29, 41)).replace(/\0+$/g, ""),

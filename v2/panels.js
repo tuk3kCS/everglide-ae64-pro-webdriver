@@ -575,7 +575,8 @@ function paintReloadedLighting(page) {
   if (state.lightingTab === "main") footer.remove();
   else footer.firstElementChild.textContent = state.lightingTab === "strip"
     ? "Drag to select strip LEDs. Ctrl/⌘ toggles selection."
-    : "Drag to select keys. Ctrl/⌘ toggles selection.";
+    : typeof nsLedEditing === "function" && nsLedEditing() && nsLedCurrent().draft.effect ? (nsLedCurrent().draft.effect === 20 ? "Click a key to preview a ripple." : "Local preview · Apply changes to run on the keyboard.")
+    : typeof nsLedEditing === "function" && nsLedEditing() ? "Drag across LED halves. Ctrl/⌘ toggles selection." : "Drag to select keys. Ctrl/⌘ toggles selection.";
   top.append(preview);
   layout.prepend(top);
   const title = document.createElement("h2");
@@ -593,6 +594,11 @@ function paintReloadedLighting(page) {
     return;
   }
   command.setAttribute("aria-label", "Lighting controls");
+  if (layout.querySelector(".ns-led-editor")) {
+    const picker = layout.querySelector("#perKeyColorPicker");
+    if (picker) rgbPickerLayout(picker, picker.querySelector(".custom-color-details"));
+    return;
+  }
   const perKey = layout.querySelector(".per-key-editor");
   if (perKey) {
     paintReloadedKeyColors(perKey, layout.querySelector(".matrix-card"));

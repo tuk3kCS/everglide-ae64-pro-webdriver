@@ -144,6 +144,7 @@ function updatePerKeyColorPicker(color) {
 function stagePerKeyPreviewColor(value) {
   const color = normalizeHex(value);
   if (!color) return false;
+  if (typeof nsLedEditing === "function" && nsLedEditing()) return stageNsLed(color);
   const lighting = state.profile.lighting, ids = lightingKeyIds();
   if (!ids.length) return false;
   for (const id of ids) {
@@ -165,6 +166,10 @@ function stagePerKeyPreviewColor(value) {
   return true;
 }
 
+function currentKeyColor() {
+  if (typeof nsLedEditing === "function" && nsLedEditing()) return nsLedColor();
+  return state.profile.lighting.perKey[lightingAnchorKey().id] ?? "#73f0c0";
+}
 function bindPerKeyColorPicker() {
   const surface = document.querySelector("#keyColorSurface"), hue = document.querySelector("#keyColorHue"), hex = document.querySelector("#keyColorHex");
   if (!surface || surface.getAttribute?.("tabindex") === "-1") return;
@@ -185,22 +190,22 @@ function bindPerKeyColorPicker() {
   surface.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
-    const anchor = lightingAnchorKey(), current = rgbToHsv(hexToRgb(state.profile.lighting.perKey[anchor.id] || "#73f0c0")), step = event.shiftKey ? 0.05 : 0.01,
+    const current = rgbToHsv(hexToRgb(currentKeyColor())), step = event.shiftKey ? 0.05 : 0.01,
       saturation = clamp(current.s + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0), 0, 1),
       value = clamp(current.v + (event.key === "ArrowUp" ? step : event.key === "ArrowDown" ? -step : 0), 0, 1);
     stagePerKeyPreviewColor(hsvToHex(current.h, saturation, value));
   });
   hue?.addEventListener("input", (event) => {
-    const anchor = lightingAnchorKey(), current = rgbToHsv(hexToRgb(state.profile.lighting.perKey[anchor.id] || "#73f0c0"));
+    const current = rgbToHsv(hexToRgb(currentKeyColor()));
     stagePerKeyPreviewColor(hsvToHex(event.target.value, current.s, current.v));
   });
   hex?.addEventListener("change", (event) => {
     if (!stagePerKeyPreviewColor(event.target.value)) {
-      updatePerKeyColorPicker(state.profile.lighting.perKey[lightingAnchorKey().id] || "#73f0c0");
+      updatePerKeyColorPicker(currentKeyColor());
       showToast("Use a six-digit HEX color, for example #73F0C0.", true);
     }
   });
-  bindRgbColorInputs("keyColor", stagePerKeyPreviewColor, () => state.profile.lighting.perKey[lightingAnchorKey().id] || "#73f0c0");
+  bindRgbColorInputs("keyColor", stagePerKeyPreviewColor, () => currentKeyColor());
   document.querySelectorAll("[data-key-color-preset]").forEach((button) => button.addEventListener("click", () => stagePerKeyPreviewColor(button.dataset.keyColorPreset)));
 }
 
