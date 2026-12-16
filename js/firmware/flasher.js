@@ -37,11 +37,27 @@
     description: "Factory-based test build for the native performance changes.",
     kind: "development", appVersion: "0.1.0.0", releaseName: "v0.1.0.0 Base Performance", hostedTest: true,
   }].map(Object.freeze));
+  const native18Test=Object.freeze({
+    id:"v0.18", releaseName:"v0.18", name:"v0.18 · Continuous RT, three-key SOCD and split RGB", kind:"development",
+    appVersion:"0.1.3.0", native18:true, nsLed:true, nsLedMax:true,
+    file:"AE64-Pro-v0.18.bin", bytes:134328,
+    sha256:"13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+    description:"Experimental AE64 Pro 0.1.3.0 build. No hardware validation. Back up your profiles first. Switching bases can reset settings and calibration. Expect to recalibrate. No XInput. Physical recovery and LED storage are unverified.",
+  });
+  const endgame19Test=Object.freeze({
+    id:"v0.19", releaseName:"v0.19 Endgame", name:"v0.19 Endgame · XInput, managed USB and split RGB",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.0.0", nsLed:true, nsLedMax:true,
+    file:"custom/v019/AE64-Pro-v0.19.candidate", bytes:194512,
+    sha256:"0c6557686223178380d5849a9543d5ee3ec8f35936cc5e0b22e7ab550f7ced55",
+    description:"Experimental build with continuous RT and three-key SOCD. Requires both v0.16.2 startup tests and a saved USB preference. Back up profiles and calibration before changing bases. Per LED RGB is separate from JSON backups. Physical USB, flash ownership and recovery are unverified.",
+  });
+  // Kept separate from release approval. These images always require test review.
+  const experimentalBuilds = Object.freeze([native18Test, endgame19Test]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
   function localTestFirmwares() {
-    return isLoopback() ? [...developmentDownloads] : [];
+    return isLoopback() ? [...developmentDownloads, ...experimentalBuilds] : [];
   }
   function localDevelopmentDownloads() {
     return localTestFirmwares();
@@ -50,7 +66,7 @@
     if (isLoopback()) return localTestFirmwares();
     const site = root.location;
     return site?.origin === "https://tuk3kcs.github.io" && site.pathname.startsWith("/everglide-ae64-pro-webdriver/")
-      ? developmentDownloads.filter((entry) => entry.hostedTest) : [];
+      ? [...developmentDownloads.filter((entry) => entry.hostedTest), ...experimentalBuilds] : [];
   }
   function localFileTestFirmwares() {
     return testFirmwares();
@@ -117,6 +133,14 @@
     if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("Firmware hash differs from its catalog entry. Reload the firmware list.");
     return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry, ...approved } };
   }
+  async function prepareLocalBin(input, file) {
+    const bytes = bytesOf(input).slice();
+    // The 0.18 test has a .bin suffix. Only a listed, byte-identical test
+    // may use that route. Both preparation and transfer recheck identity.
+    const sha256 = await digest(bytes);
+    const match = testFirmwares().find(e => experimentalBuilds.includes(e) && e.sha256 === sha256);
+    return match ? prepareTest(bytes, file) : prepare(bytes, { file });
+  }
   async function prepareTest(input, file) {
     const bytes = bytesOf(input).slice(), { info, sha256, approved } = await inspectApprovedImage(bytes, true);
     return { bytes, info, sha256, name: approved.name, entry: { ...approved, file } };
@@ -133,10 +157,14 @@
   function decodeInfo(reply) {
     if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 1 || reply[1] !== 2) throw new Error("Keyboard identity response was incomplete.");
     const boardId = ((reply[4] << 24) | (reply[5] << 16) | (reply[6] << 8) | reply[7]) >>> 0;
+    const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
+      [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
+    const customFirmware=decodeCustomFirmware(reply,boardId);
+    const endgame19=customFirmware==="0.19.0.0" && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
-      boardId, customFirmware: decodeCustomFirmware(reply, boardId),
-      nsLed: boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
-      nsLedMax: boardId === BOARD && reply[16] === 0 && [78,83,76,69,68,2].every((v,i) => reply[48+i] === v),
+      boardId, native18, customFirmware,
+      nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
+      nsLedMax: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68,2].every((v,i) => reply[48+i] === v),
       basePerformanceFirmware: decodeBasePerformanceFirmware(reply, boardId),
       runMode: reply[16], firmware: Array.from(reply.slice(8, 12)).join("."),
       serial: reply.slice(17, 29).some((x) => x !== 0 && x !== 255) ? Array.from(reply.slice(17, 29), (x) => x.toString(16).padStart(2, "0")).join("") : "",
@@ -293,7 +321,7 @@
           throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
         if (expected.basePerformanceFirmware && app.basePerformanceFirmware !== expected.basePerformanceFirmware)
           throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
-        if (Boolean(expected.nsLed) !== Boolean(app.nsLed) || Boolean(expected.nsLedMax) !== Boolean(app.nsLedMax)) throw new Error("NS-LED identity mismatch after reconnect.");
+        if (Boolean(expected.native18) !== Boolean(app.native18) || Boolean(expected.nsLed) !== Boolean(app.nsLed) || Boolean(expected.nsLedMax) !== Boolean(app.nsLedMax)) throw new Error("NS-LED identity mismatch after reconnect.");
         if ((expected.kind === "stock" || expected.factoryIdentity) && (app.customFirmware || app.basePerformanceFirmware))
           throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
         const recoveryReset = expected.customFirmware === "0.16.2.0";
@@ -319,7 +347,7 @@
       }
     }
   }
-  const api = Object.freeze({ requiresRecovery, verifyRecovery, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ requiresRecovery, verifyRecovery, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -1,0 +1,34 @@
+{
+  "sha256": "0c6557686223178380d5849a9543d5ee3ec8f35936cc5e0b22e7ab550f7ced55",
+  "unicorn": "2.1.4",
+  "hardware": false,
+  "method": "RV32 synthetic RAM, stock input settings dispatch, stubbed TX enqueue",
+  "native_scanner_frames": 828,
+  "dense_frames": 1024,
+  "group_transitions": 864,
+  "fn_sequences": 57,
+  "held_edits_and_resets": 28,
+  "owner_collisions": 14,
+  "xinput": {
+    "frames": 172,
+    "snapshots": 13
+  },
+  "completion_and_rearm": [
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ]
+}

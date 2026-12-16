@@ -727,6 +727,15 @@ button { color: inherit; }
 .socd-mode-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 17px; }
 .socd-mode { display: grid; gap: 7px; min-height: 84px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--control-bg); color: var(--text); text-align: left; cursor: pointer; transition: border-color .16s, transform .16s, background .16s; }
 .socd-mode:hover { border-color: var(--control-hover); transform: translateY(-1px); }
+.triple-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.triple-slot { display:grid; gap:8px; min-width:0; }
+.triple-slot select { width:100%; min-width:0; }
+.triple-slot button[aria-pressed="true"] { background:var(--mint); color:#0d2131; }
+.socd-editor #tripleDelay { max-width:100px; }
+@media(max-width:600px) {
+  .triple-slots { grid-template-columns:1fr; }
+  .triple-slot { grid-template-columns:1fr 2fr; align-items:end; }
+}
 .socd-mode.active { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 10%, var(--control-bg)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mint) 12%, transparent); }
 .socd-mode b { font-size: 12px; }
 .socd-mode small { color: var(--muted); font-size: 10px; line-height: 1.45; }

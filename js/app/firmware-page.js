@@ -11,9 +11,12 @@ const firmwareHasPendingChanges = () => typeof pendingChangeCount === "function"
 const isFactoryFirmware = (entry) => entry.kind === "stock" && !entry.experimental;
 const SAFE_MODE_PREPARATION_VERSION = "0.16.2.0";
 const needsRecovery = (entry) => Boolean(window.AE64Firmware?.requiresRecovery?.(entry));
-const firmwareCatalogEntries = () => [...(firmwareView.catalog?.firmwares || []), ...(firmwareView.catalog?.factoryReleases || [])];
+const experimentalEntries = () => window.AE64Firmware?.testFirmwares?.().filter(
+  entry => window.AE64Firmware.experimentalBuilds.includes(entry)
+) || [];
+const firmwareCatalogEntries = () => [...(firmwareView.catalog?.firmwares || []), ...(firmwareView.catalog?.factoryReleases || []), ...experimentalEntries()];
 function firmwareFileUrl(file) {
-  if (typeof file !== "string" || !file.toLowerCase().endsWith(".bin") || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
+  if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
   return new URL("firmware/" + file.split("/").map(encodeURIComponent).join("/"), document.baseURI).href;
 }
 function firmwareReviewDialog(prepared) {
@@ -145,7 +148,7 @@ function firmwarePage() {
   const v = firmwareView, p = v.prepared;
   const changelog = Array.isArray(p?.entry.changelog) && p.entry.changelog.length
     ? `<section class="firmware-changelog"><h4>${esc(p.entry.changelogTitle || "Changelog")}</h4><ul>${p.entry.changelog.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></section>` : "";
-  const options = [["Custom firmware", v.catalog?.firmwares.filter(e => !e.specialized)], ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)], ["Factory firmware", v.catalog?.factoryReleases]].map(([label, entries]) =>
+  const options = [["Custom firmware", v.catalog?.firmwares.filter(e => !e.specialized)], ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)], ["Factory firmware", v.catalog?.factoryReleases], ["Experimental builds",experimentalEntries()]].map(([label, entries]) =>
     entries?.length ? `<optgroup label="${label}">${entries.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)}</option>`).join("")}</optgroup>` : ""
   ).join("");
   return `<div class="firmware-page">
@@ -157,7 +160,7 @@ function firmwarePage() {
         <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>Refresh list</button><label class="button ghost firmware-file-label">Choose local firmware<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
         <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
-        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
+        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
       </section>
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
         <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>
@@ -218,6 +221,8 @@ async function selectCatalogFirmware(id) {
     const bytes = await response.arrayBuffer();
     const prepared = entry.kind === "development" ? await window.AE64Firmware.prepareTest(bytes, entry.file) :
       await window.AE64Firmware.prepare(bytes, entry);
+    if (entry.kind === "development" && (prepared.sha256 !== entry.sha256 || prepared.entry.id !== entry.id))
+      throw new Error("The downloaded test image differs from the selected build. Refresh the list and try again.");
     if (generation === firmwareView.loadGeneration) {
       firmwareView.prepared = prepared;
     }
@@ -358,7 +363,7 @@ function bindFirmwarePage() {
     try {
       const bytes = await file.arrayBuffer();
       const prepared = manualTest ? await window.AE64Firmware.prepareTest(bytes, file.name) :
-        await window.AE64Firmware.prepare(bytes, { file: file.name });
+        await window.AE64Firmware.prepareLocalBin(bytes, file.name);
       const listed = firmwareCatalogEntries().find((entry) => entry.sha256 === prepared.sha256);
       if (!manualTest && !listed && !isFactoryFirmware(prepared.entry))
         throw new Error("Choose a listed custom build or an approved factory image.");

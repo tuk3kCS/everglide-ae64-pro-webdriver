@@ -1,0 +1,190 @@
+{
+  "version": "v0.18",
+  "image": "AE64-Pro-v0.18.bin",
+  "base": "XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin",
+  "base_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+  "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+  "bytes": 134328,
+  "crc32": "219173f0",
+  "compiler": "riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 15.2.0",
+  "flags": [
+    "-march=rv32imc",
+    "-mabi=ilp32",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-stack-protector",
+    "-fno-pic",
+    "-fno-unwind-tables",
+    "-msmall-data-limit=0",
+    "-mrelax",
+    "-nostdlib",
+    "-Os",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fstack-usage",
+    "-Wl,--build-id=none,-T,nsled.ld"
+  ],
+  "patches": [
+    {
+      "offset": "0x1350c",
+      "expected": "b7c50800",
+      "bytes": "b7b50800",
+      "role": "heap end hi"
+    },
+    {
+      "offset": "0x13514",
+      "expected": "9385c547",
+      "bytes": "93850508",
+      "role": "heap end lo"
+    },
+    {
+      "offset": "0x106be",
+      "expected": "ef504036",
+      "bytes": "eff0c039",
+      "role": "ns_init"
+    },
+    {
+      "offset": "0x1072c",
+      "expected": "efc08fe5",
+      "bytes": "eff0e039",
+      "role": "ns_task"
+    },
+    {
+      "offset": "0x104be",
+      "expected": "ef420ff5",
+      "bytes": "6ff0a00b",
+      "role": "ns_dispatch"
+    },
+    {
+      "offset": "0x15a6e",
+      "expected": "efb04fa7",
+      "bytes": "efa08002",
+      "role": "ns_select"
+    },
+    {
+      "offset": "0xe4c8",
+      "expected": "23920700",
+      "bytes": "6f204100",
+      "role": "protocol_131"
+    },
+    {
+      "offset": "0x7d6a",
+      "expected": "efe02feb",
+      "bytes": "ef80b11a",
+      "role": "input_rebuild"
+    },
+    {
+      "offset": "0x6e04",
+      "expected": "8347db00",
+      "bytes": "ef90711f",
+      "role": "input_layer_row"
+    },
+    {
+      "offset": "0x6f28",
+      "expected": "8347db00",
+      "bytes": "ef905116",
+      "role": "input_event_row"
+    },
+    {
+      "offset": "0x1c6bc",
+      "expected": "b8f20280",
+      "bytes": "38fa0380",
+      "role": "DeviceInfo"
+    },
+    {
+      "offset": "0x7e56",
+      "expected": "13078004",
+      "bytes": "03270d00",
+      "role": "scan cursor load"
+    },
+    {
+      "offset": "0x7e5a",
+      "expected": "3307e902",
+      "bytes": "13771700",
+      "role": "scan presence bit"
+    },
+    {
+      "offset": "0x7e5e",
+      "expected": "c2573e97",
+      "bytes": "6f00a000",
+      "role": "scan presence branch"
+    }
+  ],
+  "section": "0x8003ef88",
+  "text_bytes": 7472,
+  "static_bytes": 4848,
+  "static_budget": 5116,
+  "heap_end": "0x8b080",
+  "heap_remaining": 11268,
+  "symbols": {
+    "allowed": "0x8003ef88",
+    "append": "0x8003f462",
+    "band": "0x8003f3ec",
+    "copy": "0x8003efce",
+    "crc": "0x8003efea",
+    "erased": "0x8003f026",
+    "grid": "0x800409c4",
+    "idle": "0x8003f3bc",
+    "index_log": "0x8003f1a4",
+    "input_event_row": "0x8004088c",
+    "input_layer_row": "0x800407fa",
+    "input_rebuild": "0x80040714",
+    "inspect": "0x8003f310",
+    "motion": "0x8b080",
+    "nibbles": "0x80040c74",
+    "ns_dispatch": "0x8003f578",
+    "ns_info": "0x8003fa38",
+    "ns_init": "0x8003fa5a",
+    "ns_select": "0x8003fa96",
+    "ns_task": "0x8003faca",
+    "off": "0x8003f408",
+    "partner": "0x800404d4",
+    "protocol_131": "0x800404cc",
+    "rows.0": "0x80040c6c",
+    "s": "0x8b144",
+    "settings": "0x8003f134",
+    "step.1": "0x80040984",
+    "stock_dispatch": "0x800404c4",
+    "switching": "0x8003f182",
+    "unchanged": "0x80040576",
+    "valid": "0x8003f042"
+  },
+  "direct_stack_bytes": {
+    "partner": 0,
+    "unchanged": 48,
+    "input_rebuild": 32,
+    "input_layer_row": 0,
+    "input_event_row": 0,
+    "allowed": 16,
+    "copy": 0,
+    "crc": 0,
+    "erased": 0,
+    "valid": 16,
+    "settings": 16,
+    "switching": 0,
+    "index_log": 64,
+    "inspect": 80,
+    "idle": 0,
+    "band": 0,
+    "off": 0,
+    "append": 32,
+    "ns_dispatch": 96,
+    "ns_info": 16,
+    "ns_init": 16,
+    "ns_select": 0,
+    "ns_task": 144
+  },
+  "source_sha256_lf": {
+    "build.py": "4a5f153c902cdae5b3ff282f3986b37e81605d536aa1ba84d2130febc9a2c6e0",
+    "nsled.c": "03fab4f88fa231f31ff84501fb6f6702437569be2033586f0fa3b83682c089bd",
+    "effects.h": "9e914df3cf3cc05420e361c3eb27be0c5a70ac0a384bad033fcc36d0df8e4b2e",
+    "nsled.ld": "ef78a0f01086c92a13316156d07b3691eb32779e389fdfecca704544936aadb9",
+    "entry.S": "1ca4d34269bdb97aed9d144d52e733daf12e7b809e3ed0c828e12ce22e83bff0",
+    "storage.h": "dbc4749b6372e1ab78ba397a0b2a5fc5e2b933132929642e2e410c11a715515b",
+    "input.c": "c6b58a14f45fbdfb26ab2166219c38869fb58ba6a3897b2767a01c73a7163dcb",
+    "input_patch.py": "5fd87a71c773f14e5ec48303006a326c726c19820df53fa49f19e7d34e774db1",
+    "geometry.h": "52687a6fa57f1ce2a707c1f461a3bc19aa426f0a3e58d42859718a21491ae171"
+  },
+  "verified_on_hardware": false
+}

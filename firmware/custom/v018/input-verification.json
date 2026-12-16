@@ -1,0 +1,103 @@
+{
+  "native_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+  "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+  "unicorn": "2.1.4",
+  "basis": "RV32 simulation, synthetic ADC and clock, USB reply capture and simulated flash",
+  "cost_layout": "stock then linked, builder then dispatcher unless scanner test",
+  "stable_groups": {
+    "0": [
+      [
+        2439,
+        8498
+      ],
+      [
+        1521,
+        7262
+      ]
+    ],
+    "1": [
+      [
+        2857,
+        8644
+      ],
+      [
+        1759,
+        7748
+      ]
+    ],
+    "2": [
+      [
+        3269,
+        8790
+      ],
+      [
+        1991,
+        7894
+      ]
+    ]
+  },
+  "transitions": 1024,
+  "seeded_ticks": 1024,
+  "vendor_mirrors": {
+    "transitions": 2592,
+    "instructions": [
+      [
+        4081,
+        8647
+      ],
+      [
+        1837,
+        7755
+      ]
+    ]
+  },
+  "scanner": {
+    "frames": 828,
+    "instructions": {
+      "mode0_scan0": [
+        15003,
+        13581
+      ],
+      "mode0_scan119": [
+        15656,
+        14234
+      ],
+      "mode1_scan0": [
+        15067,
+        13645
+      ],
+      "mode1_scan119": [
+        15795,
+        14373
+      ],
+      "mode2_scan0": [
+        15067,
+        13645
+      ],
+      "mode2_scan119": [
+        15709,
+        14287
+      ]
+    }
+  },
+  "dense_scanner": {
+    "channels": 64,
+    "groups": 21,
+    "frames": 384,
+    "edits": 210,
+    "instructions": [
+      [
+        121068,
+        45700
+      ],
+      [
+        92160,
+        45856
+      ]
+    ]
+  },
+  "deferred_save_reload_slots": [
+    4,
+    4
+  ]
+}

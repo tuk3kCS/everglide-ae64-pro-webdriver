@@ -81,15 +81,15 @@ function pairBadge(pair) {
 // Every editor uses the board's physical order, even when the active layer is remapped.
 function advancedKeyboard({ attribute, label, selected, layer = 0, eligible }) {
   const { byKey } = advancedPairStyles();
-  const pair = selected.length === 2;
+  const pair = selected.length === 2 || selected.length === 3;
   const rows = layout.map((_, row) => {
     const buttons = keys.filter((key) => key.uiRow === row).map((key) => {
       const slot = selected.indexOf(key.id);
-      const marker = pair && slot >= 0 ? (slot === 0 ? "A" : "B") : "";
+      const marker = pair && slot >= 0 ? "ABC"[slot] : "";
       const mapped = displayedKeycode(key, layer) !== defaultKeycode(key)
         ? combinationMappingLabel(key, layer) : "";
       const name = mapped ? `${key.n} · ${mapped}` : key.n;
-      const action = pair ? `Set key ${state.socdPickerSlot === 1 ? "B" : "A"} to ` : "Select ";
+      const action = pair ? `Set key ${"ABC"[state.socdPickerSlot] || "A"} to ` : "Select ";
       const disabled = eligible && !eligible(key);
       const assignedPair = byKey.get(key.id);
       const prompt = disabled ? `${name} is unavailable for this action` : action + name;

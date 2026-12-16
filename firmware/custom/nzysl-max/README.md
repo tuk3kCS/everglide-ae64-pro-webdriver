@@ -4,6 +4,13 @@
 
 This specialized AE64 Pro application replaces the lighting extension of the exact NS-LED image. The original NozySlay L20 patch, native keyboard scanner, USB endpoints, startup heap boundary and factory Main effects remain in place. Repository baseline 140d94cbd30ddeee9c1766f2061bbaf184164b34 with the local NS-LED build pinned by SHA-256.
 
+## Offline Windows build kit
+
+[Download the NzySL-Max ZIP](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) and extract it. On Windows x64, open **BUILD.cmd** to compile all three stages offline. The script checks each stage and puts the verified binary under **Rebuilt**. **Ready-to-Flash** contains the matching prebuilt image. Use only the final Max image on board `0030000A`. No intermediate installation is needed. The builder never contacts USB.
+
+- ZIP SHA-256 `322ce466868948795509195ec0df3f1db18456307a49659108b93feecf3aa545`
+- Firmware SHA-256 `c74ef46cb08000038b53ec9791c6913dc487096cfa733fa4d0d1efacb613ca5e`
+
 ## Using the effects
 
 1. In the local Web Driver, choose **Firmware → Specialized firmware → v0.1.0.0-NzySL-Max**. Installation requires explicit confirmation.

@@ -147,7 +147,8 @@ function summarizeChanges() {
     );
   if (state.dirty.advanced) {
     const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
-    if (draft.feature === "MPT") changes.push(`MPT: ${keys[Number(draft.hostId)]?.n || "host key"}, ${multipointDraftDetails(draft)}`);
+    if (draft.feature === "SOCD3") changes.push("Three-key SOCD · "+tripleDetails(draft));
+    else if (draft.feature === "MPT") changes.push(`MPT: ${keys[Number(draft.hostId)]?.n || "host key"}, ${multipointDraftDetails(draft)}`);
     else if (draft.feature === "DKS") changes.push(`DKS: ${keys[Number(draft.hostId)]?.n || "host key"}, ${dksDraftDetails(draft)}`);
     else if (["MT", "TGL", "END"].includes(draft.feature)) changes.push(`${simpleAdvancedSpec(draft.feature).title}: ${keys[Number(draft.hostId)]?.n || "host key"}, ${simpleAdvancedDraftDetails(draft)}`);
     else {
@@ -263,7 +264,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     automatic ? "Auto applying changes" : "Applying staged changes",
     "Reading existing records and preserving firmware-owned fields.",
   );
-  let profileWriteLease = null;
+  let profileWriteLease = null, nativeWriter;
   try {
     const transport = state.transport, profileIndex = Number(state.profile.profileIndex), transfer = state.profileTransfer;
     const mappingCode = (token) => {
@@ -287,6 +288,8 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     if (state.dirty.customLighting.size && expectsProfileMainRgb()) requireProfileMainRgb();
     if (await transport.getCurrentConfig() !== profileIndex || transport !== state.transport)
       throw new Error("The onboard profile changed. Return to the staged profile on the keyboard or revert the edits.");
+    if (transport.nativeAutosave) { nativeWriter=transport; transport.nativeWriteSlot=profileIndex; }
+    if (typeof guardTripleEdits==="function") await guardTripleEdits(transport,profileIndex);
     if (profileCycleAvailable()) {
       const [token] = crypto.getRandomValues(new Uint32Array(1));
       profileWriteLease = { transport, slot: profileIndex, token: token || 1, renewAt: -Infinity, active: true };
@@ -346,8 +349,8 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       state.profile.performance[id] = verified;
       state.hardware.performance.set(id, verified);
     }
-    if (performanceIds.length)
-      await state.transport.saveParameters(SAVE_GROUP.PERFORMANCE);
+    if (performanceIds.length) await state.transport.saveParameters(SAVE_GROUP.PERFORMANCE);
+    if (transport.nativeAutosave && performanceIds.length) await verifyNativePerformance(transport,profileIndex,performanceIds);
     // Write and verify the shared macro slot before publishing a layer mapping
     // that can invoke it. A failed sequence therefore cannot leave a host key
     // pointing at a partially written slot.
@@ -380,10 +383,8 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         const key = advancedRemovalKeys[index];
         document.querySelector("#progressDetail").textContent =
           `Removing advanced assignment ${index + 1} of ${advancedRemovalKeys.length}: ${key.n}`;
-        tuningSnapshots.set(
-          key.id,
-          await state.transport.getPerformance(position(key)),
-        );
+        tuningSnapshots.set(key.id,await state.transport.getPerformance(position(key)));
+        if (transport.nativeAutosave) await assertProfileTransferTarget(transport, profileIndex);
         await state.transport.clearAdvancedKey(position(key));
         const verified = await state.transport.getAdvancedKey(position(key));
         if (Number(verified.mode) !== ADVANCED_MODE.NONE)
@@ -428,7 +429,8 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     }
     if (state.dirty.advanced) {
       const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
-      if (draft.feature === "MPT") await applyMultipointDraft(draft, performanceNormalizations);
+      if (draft.feature === "SOCD3") await applyTriple(draft,transport,profileIndex);
+      else if (draft.feature === "MPT") await applyMultipointDraft(draft, performanceNormalizations);
       else if (draft.feature === "DKS") await applyDynamicKeystrokeDraft(draft, performanceNormalizations);
       else if (["MT", "TGL", "END"].includes(draft.feature)) await applySimpleAdvancedDraft(draft, performanceNormalizations);
       else {
@@ -650,7 +652,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       restartIdentity = window.AE64Firmware.decodeInfo(await transport.raw([1, 2]));
       window.AE64Firmware.checkIdentity(restartIdentity, 0);
     }
-    if (profileWriteLease) await assertProfileTransferTarget(transport, profileIndex);
+    if (nativeWriter || profileWriteLease) await assertProfileTransferTarget(transport, profileIndex);
     state.original = clone(state.profile);
     if (pollingRateChanged) state.original.settings.reportRate = previousRate;
     clearDirty();
@@ -688,7 +690,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       ? ` Firmware normalized ${performanceNormalizations.length} key${performanceNormalizations.length === 1 ? "" : "s"}: ${performanceNormalizations.slice(0, 2).join("; ")}${performanceNormalizations.length > 2 ? `; +${performanceNormalizations.length - 2} more` : ""}.`
       : "";
     showToast(
-      `${automatic ? "Auto apply wrote and verified the completed edit." : "Changes written, committed, and verified on the AE64 Pro."}${normalizationNote}`,
+      `${transport.nativeAutosave ? "Settings read back. The keyboard saves automatically." : automatic ? "Auto apply wrote and verified the completed edit." : "Changes written, committed, and verified on the AE64 Pro."}${normalizationNote}`,
     );
     return true;
   } catch (error) {
@@ -703,6 +705,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     );
     return false;
   } finally {
+    if (nativeWriter) delete nativeWriter.nativeWriteSlot;
     if (profileWriteLease) {
       state.profileWriteLease = null;
       profileWriteLease.active = false;

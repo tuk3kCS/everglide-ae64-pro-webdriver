@@ -535,7 +535,7 @@ function bindPage() {
   );
   if (state.page === "performance") {
     const performance = state.profile.performance[selectedKey().id],
-      rapidTrigger = Number(performance.mode) === 1,
+      rapidTrigger = [1,2].includes(Number(performance.mode)),
       independentRt = rtIndependentForKey(selectedKey().id, performance);
     document.querySelectorAll("[data-performance-workspace]").forEach((button) =>
       button.addEventListener("click", async () => {
@@ -563,8 +563,8 @@ function bindPage() {
       ?.addEventListener("change", (event) =>
         setRapidTriggerForSelection(event.target.checked),
       );
-    document
-      .querySelector("#syncRt")
+    document.querySelector("#continuousRt")?.addEventListener("change", e => { stagePerformance("mode",e.target.checked ? 1 : 2); render(); });
+    document.querySelector("#syncRt")
       ?.addEventListener("change", (event) =>
         setRtIndependenceForSelection(!event.target.checked),
       );
@@ -960,6 +960,7 @@ function bindPage() {
       );
   }
   if (state.page === "advanced") {
+    if (typeof bindTripleEditor === "function") bindTripleEditor();
     document.querySelectorAll("[data-feature-info]").forEach((button) =>
       button.addEventListener("click", (event) => {
         event.stopPropagation();

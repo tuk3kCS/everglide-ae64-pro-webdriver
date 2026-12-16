@@ -86,7 +86,7 @@ async function run() {
       }, id);
       assert.equal(await page.locator("#firmwareSelect").inputValue(), id);
       assert.deepEqual(await page.locator("#firmwareSelect optgroup").evaluateAll(gs => gs.map(g => g.label)),
-        ["Custom firmware", "Specialized firmware", "Factory firmware"]);
+        ["Custom firmware", "Specialized firmware", "Factory firmware", "Experimental builds"]);
       assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Custom firmware");
       await page.click("#openFirmwareHelp");
       const tables = page.locator("#firmwareHelpDialog[open] table");

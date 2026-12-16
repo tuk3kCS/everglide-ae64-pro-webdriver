@@ -376,7 +376,7 @@ async function main() {
     const ripple = catalog.firmwares.find(e => e.factoryIdentity);
     for (const page of ["recovery", "firmware"]) {
       context.state.page = page;
-      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), firmwareIds);
+      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds,"v0.18","v0.19"]);
       for (const candidate of releases.slice(1,4)) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
         assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), candidate.sha256);
@@ -408,6 +408,32 @@ async function main() {
     assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + ripple.file);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "custom");
     assert.match(vm.runInContext("firmwarePage()", context), /firmwareRiskAcknowledgment/);
+    const beforeTests = starts.length;
+    const correctFetch = context.fetch;
+    try {
+      context.fetch = () => correctFetch(live + "firmware/" + F.experimentalBuilds[0].file);
+      await vm.runInContext("selectCatalogFirmware('v0.19')",context);
+      assert.equal(vm.runInContext("firmwareView.prepared",context),null);
+      assert.match(vm.runInContext("firmwareView.selectionError",context), /differs from the selected build/);
+    } finally { context.fetch = correctFetch; }
+    for (const page of ["firmware", "recovery"]) {
+      context.state.page = page;
+      const html = vm.runInContext("firmwarePage()", context);
+      assert.match(html, /Experimental builds/);
+      assert.deepEqual(visible(html), [...firmwareIds,"v0.18","v0.19"]);
+      for (const entry of F.experimentalBuilds) {
+        await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
+        assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + entry.file);
+        assert.equal(vm.runInContext("firmwareView.prepared.sha256",context), entry.sha256);
+        assert.match(vm.runInContext("firmwarePage()",context), /id="startFirmwareUpdate" disabled/);
+        await chooseLocal(localFile(fs.readFileSync(path.join(root,"firmware",entry.file)), entry.file));
+        assert.equal(vm.runInContext("firmwareView.prepared.entry.kind",context), "development");
+      }
+    }
+    context.state.page = "firmware";
+    await vm.runInContext("selectCatalogFirmware('v0.1.0.0-NzySL-Max')",context);
+    assert.match(vm.runInContext("firmwarePage()",context), /NzySL-Max-source\.zip/);
+    assert.equal(starts.length, beforeTests);
     const hosted = endgame;
     const beforeHosted = starts.length;
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(hosted.id)})`, context);

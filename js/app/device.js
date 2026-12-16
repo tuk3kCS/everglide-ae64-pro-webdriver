@@ -498,7 +498,7 @@ function clearDirty() {
 function performanceReadbackComparison(expected, actual, verifyAxis = false) {
   const hard = [],
     normalized = [],
-    rapidTrigger = Number(expected.mode) === 1,
+    rapidTrigger = [1,2].includes(Number(expected.mode)),
     labels = {
       mode: "mode",
       normalPress: "actuation",

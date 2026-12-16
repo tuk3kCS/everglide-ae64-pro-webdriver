@@ -1,0 +1,87 @@
+{
+  "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+  "storage_tests": true,
+  "scheduler_tests": true,
+  "main_submissions": 120,
+  "stock_compositor_positions": 68,
+  "foreign_slot_cases": 28,
+  "modeled_submissions_one_second_by_task_interval_us": {
+    "250": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "500": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1000": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "1750": {
+      "north": 60,
+      "south": 60,
+      "strip": 60
+    },
+    "2000": {
+      "north": 60,
+      "south": 59,
+      "strip": 59
+    },
+    "2100": {
+      "north": 60,
+      "south": 59,
+      "strip": 60
+    },
+    "2500": {
+      "north": 50,
+      "south": 50,
+      "strip": 50
+    },
+    "5000": {
+      "north": 33,
+      "south": 33,
+      "strip": 66
+    },
+    "10000": {
+      "north": 17,
+      "south": 16,
+      "strip": 33
+    }
+  },
+  "modeled_ticks_per_second": 24000000,
+  "hardware_tested": false,
+  "legacy_profiles": 8,
+  "rotation_boundaries": 9,
+  "allocator_probe": {
+    "thread_stack_requests": [
+      4096,
+      4096
+    ],
+    "allocator_used_after_threads": 8528,
+    "largest_further_payload_under_test": 2652,
+    "rejected_payload": 2656
+  },
+  "animation_checks": {
+    "requests": 836,
+    "frame_pairs": 352,
+    "pixels": 47872
+  },
+  "sample_south_instructions": {
+    "0": 11048,
+    "cached": 2245,
+    "3": 10841,
+    "4": 10953,
+    "5": 11037,
+    "6": 10726,
+    "7": 11412,
+    "11": 10207,
+    "12": 11605,
+    "15": 9502,
+    "16": 9531,
+    "20": 29503
+  }
+}

@@ -14,6 +14,7 @@
     if (boardId !== 0x0030000a || data[16] !== 0 || data.length !== REPORT_LENGTH ||
         ![0x41, 0x45, 0x36, 0x34, 1].every((byte, index) => data[48 + index] === byte)) return null;
     const version = data.slice(53, 57);
+    if(version.join(".")==="0.19.0.0" && ![0,1,3,0].every((v,i)=>data[8+i]===v)) return null;
     return version.some(Boolean) ? Array.from(version).join(".") : null;
   }
   function decodeBasePerformanceFirmware(data, boardId) {
@@ -33,7 +34,7 @@
   const FAMILY = Object.freeze({ DEVICE: 1, GLOBAL: 2, LAYOUT: 3, PERFORMANCE: 4, LIGHTING: 5, ADVANCED: 6, MACRO: 7, CUSTOM: 10 });
   const SAVE_GROUP = Object.freeze({ ALL: 0, CALIBRATION: 1, PERFORMANCE: 2, LIGHTING: 3, LAYOUT: 4, ADVANCED: 5, MACRO: 6, AXIS: 7 });
   const AXIS_DATA = Object.freeze({ adc: 0, route: 1, calibration: 2, keyStatus: 3 });
-  const ADVANCED_MODE = Object.freeze({ NONE: 0, DKS: 1, MPT: 2, MT: 3, TGL: 4, END: 5, SOCD: 6, RS: 7 });
+  const ADVANCED_MODE = Object.freeze({ NONE: 0, DKS: 1, MPT: 2, MT: 3, TGL: 4, END: 5, SOCD: 6, RS: 7, SOCD3: 10 });
   const SOCD_MODE = Object.freeze({ LAST_OVERRIDE: 0, A_PRIORITY: 1, B_PRIORITY: 2, NEUTRAL: 3 });
   const SOCD_PAIR_MODES = Object.freeze([
     Object.freeze([0, 0]),
@@ -101,6 +102,11 @@
     if (mode === ADVANCED_MODE.MT) return { ...base, keycodes: [read16(bytes, 5), read16(bytes, 7)], time: read16(bytes, 9) };
     if (mode === ADVANCED_MODE.TGL) return { ...base, keycode: read16(bytes, 5), time: read16(bytes, 7) };
     if (mode === ADVANCED_MODE.END) return { ...base, keycodes: [read16(bytes, 5), read16(bytes, 7)], delay: read16(bytes, 9) };
+    if (mode === ADVANCED_MODE.SOCD3) {
+      if (bytes.length < 18) throw new Error("Incomplete three-key SOCD record.");
+      return { ...base, partners: [{row:bytes[5],col:bytes[6]}, {row:bytes[7],col:bytes[8]}],
+        keycodes: [9,11,13].map(i => read16(bytes,i)), extra:read16(bytes,15), socdMode:bytes[17] };
+    }
     if (mode === ADVANCED_MODE.SOCD) return { ...base, pairedRow: bytes[5], pairedCol: bytes[6], keycodes: [read16(bytes, 7), read16(bytes, 9)], delay: read16(bytes, 11), socdMode: bytes[13] };
     if (mode === ADVANCED_MODE.RS) return { ...base, pairedRow: bytes[5], pairedCol: bytes[6], keycodes: [read16(bytes, 7), read16(bytes, 9)], delay: read16(bytes, 11) };
     return { ...base, raw: Array.from(bytes.slice(5)) };
@@ -188,9 +194,7 @@
       const request = Array.from(payload);
       const profileWriteGuard = this.profileWriteGuard;
       const matcher = settings.matcher || ((reply) => reply[0] === request[0] && reply[1] === request[1]);
-      const run = async () => {
-        settings.beforeSend?.();
-        profileWriteGuard?.(request);
+      const exchange = (request,matcher) => {
         if (!this.connected) throw new Error("AE64 Pro is not connected.");
         return new Promise(async (resolve, reject) => {
           const timer = setTimeout(() => {
@@ -206,6 +210,23 @@
             reject(error);
           }
         });
+      };
+      const slot=this.nativeWriteSlot;
+      const run = async () => {
+        const edit=this.nativeAutosave && request[0]>=3 && request[0]<=7 && [2,4].includes(request[1]);
+        if (this.nativeAutosave && request[0]===FAMILY.GLOBAL && request[1]===3 && request[2]===2)
+          await this.waitForNativeSave();
+        // Keep the check and its write adjacent on the transport queue, even
+        // after a deferred save. Native firmware has no exclusive slot lease.
+        if(edit && Number.isInteger(slot)) {
+          const current=await exchange([FAMILY.GLOBAL,3,1],r=>r[0]===FAMILY.GLOBAL && r[1]===3 && r[2]===1);
+          if(this.nativeWriteSlot!==slot || current[3]!==slot)
+            throw new Error("The onboard profile changed. Reload before applying more changes.");
+        }
+        settings.beforeSend?.();
+        profileWriteGuard?.(request);
+        try { return await exchange(request,matcher); }
+        finally { if(edit) this.lastProfileEdit=performance.now(); }
       };
       const result = this.queue.then(run, run);
       this.queue = result.catch(() => undefined);
@@ -237,9 +258,13 @@
       const data = await this.transact([FAMILY.DEVICE, 2]);
       const boardId = ((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]) >>> 0;
       const firmware = Array.from(data.slice(8, 12)).join(".");
-      const nsLed = boardId === 0x0030000a && data[16] === 0 && firmware === "0.1.0.0" && data.length === REPORT_LENGTH &&
-        [78,83,76,69,68].every((byte,i) => data[48+i] === byte) && [1,2].includes(data[53]);
-      const nsLedMax = nsLed && data[53] === 2;
+      this.nativeAutosave = boardId===0x0030000a && data[16]===0 && firmware==="0.1.3.0";
+      const splitMarker = boardId === 0x0030000a && data[16] === 0 && data.length === REPORT_LENGTH &&
+        [78,83,76,69,68].every((byte,i) => data[48+i] === byte);
+      const native18 = splitMarker && firmware === "0.1.3.0" && data[53] === 3;
+      const endgame19 = firmware==="0.1.3.0" && decodeCustomFirmware(data,boardId)==="0.19.0.0";
+      const nsLed = endgame19 || native18 || (splitMarker && firmware === "0.1.0.0" && [1,2].includes(data[53]));
+      const nsLedMax = endgame19 || native18 || (nsLed && data[53] === 2);
       const customFirmware = decodeCustomFirmware(data, boardId);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
@@ -284,7 +309,8 @@
         firmware, customFirmware, basePerformanceFirmware,
         ...(nsLed ? { nsLed: true } : {}),
         ...(nsLedMax ? { nsLedMax: true } : {}),
-        firmwareDisplay: nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
+        ...(native18 ? { native18:true } : {}),
+        firmwareDisplay: endgame19 ? "v0.19 Endgame · AE64 Pro" : native18 ? "v0.18 · AE64 Pro" : nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
         pcb: Array.from(data.slice(12, 16)).join("-"),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
         timestamp: new TextDecoder().decode(data.slice(29, 41)).replace(/\0+$/g, ""),
@@ -302,7 +328,16 @@
       };
     }
 
-    async saveParameters(group) { await this.transact([FAMILY.GLOBAL, 2, clampByte(group, "save group")]); }
+    // XS117 013 defers the profile worker for >500 ticks. The old
+    // explicit group-save request returns FF. A quiet interval is not a flash ACK.
+    async waitForNativeSave() {
+      const ms=(this.lastProfileEdit??-Infinity)+750-performance.now();
+      if(ms>0) await new Promise(resolve=>setTimeout(resolve,Math.ceil(ms)));
+    }
+    async saveParameters(group) {
+      if(this.nativeAutosave) { await this.queue; return this.waitForNativeSave(); }
+      await this.transact([FAMILY.GLOBAL, 2, clampByte(group, "save group")]);
+    }
 
     async getRtPrecision() {
       const data = await this.transact([FAMILY.GLOBAL, 12, 0]);
@@ -540,6 +575,27 @@
 
     async clearAdvancedKey(position) { await this.transact([FAMILY.ADVANCED, 2, clampByte(position.row, "row"), clampByte(position.col, "column"), ADVANCED_MODE.NONE]); }
 
+    // Factory SOCDV2 requires three reciprocal records, including a special C order for B priority.
+    async setSocdTriple({ positions, keycodes, extra = 0, socdMode = 0 }, verifySlot) {
+      if (!Array.isArray(positions) || positions.length !== 3 ||
+          !positions.every(p => Number.isInteger(p?.row) && p.row >= 0 && p.row < 6 &&
+           Number.isInteger(p.col) && p.col >= 0 && p.col < 21) ||
+          new Set(positions.map(p => p.row * 21 + p.col)).size !== 3)
+        throw new RangeError("Choose three distinct physical keys.");
+      if (!Array.isArray(keycodes) || keycodes.length !== 3 ||
+          !keycodes.every(c => Number.isInteger(c) && c > 0 && c <= 0xfff) ||
+          !Number.isInteger(extra) || extra < 0 || extra > 50 ||
+          !Number.isInteger(socdMode) || socdMode < 0 || socdMode > 3)
+        throw new RangeError("Invalid three-key SOCD settings.");
+      for (const {order,mode} of socdTripleRows(socdMode)) {
+        if(verifySlot) await verifySlot();
+        const [a,b,c] = order.map(i=>positions[i]);
+        await this.transact([FAMILY.ADVANCED,2,a.row,a.col,ADVANCED_MODE.SOCD3,
+          b.row,b.col,c.row,c.col,...order.flatMap(i=>le16(keycodes[i],"SOCD action")),
+          ...le16(extra,"SOCD delay"),mode]);
+      }
+    }
+
     // SOCD is a reciprocal relationship. The original driver writes one
     // record to each physical key, reverses the output keycodes in the second
     // record, and encodes A/B priority as complementary per-key mode bytes.
@@ -713,7 +769,11 @@
     }
   }
 
-  const api = Object.freeze({ AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware, decodeBasePerformanceFirmware });
+  function socdTripleRows(strategy) {
+    const modes=[[0,0,0],[1,2,2],[2,1,2],[3,3,3]][strategy];
+    return [[0,1,2],[1,0,2],strategy===2?[2,1,0]:[2,0,1]].map((order,i)=>({order,mode:modes[i]}));
+  }
+  const api = Object.freeze({ socdTripleRows, AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware, decodeBasePerformanceFirmware });
   global.AE64Protocol = api;
   global.AE64HidTransport = AE64HidTransport;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

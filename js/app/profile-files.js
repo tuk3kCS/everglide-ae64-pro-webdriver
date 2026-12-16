@@ -18,7 +18,7 @@ function profileMillimeters(value) {
 }
 
 function profileTuning(value) {
-  return { mode: profileBounded(value?.mode, 255), ...Object.fromEntries(profileTuningFields.map((field) => [field, profileMillimeters(value[field])])) };
+  return { mode: profileBounded(value?.mode, 2), ...Object.fromEntries(profileTuningFields.map((field) => [field, profileMillimeters(value[field])])) };
 }
 
 function profileColor(value) {
@@ -48,6 +48,7 @@ function profileRgbCell(cell) {
 function profileFirmwareIdentity() {
   const info = state.hardware.info;
   if (!connected() || !info?.firmware) return { family: "unknown", version: "", baseVersion: "" };
+  if (info.native18) return {family:'custom',version:'0.18.0.0',baseVersion:info.firmware};
   if (!info.customFirmware && fnLightingAvailable()) return { family: "unknown", version: "", baseVersion: info.firmware };
   return { family: info.customFirmware ? "custom" : "factory", version: info.customFirmware || info.firmware, baseVersion: info.firmware };
 }
@@ -68,10 +69,13 @@ function profileVerifiedName(value) {
 }
 
 function profileAdvancedRecord(value) {
-  const id = profileBounded(value.id, keys.length - 1), mode = profileBounded(value.mode, ADVANCED_MODE.RS, ADVANCED_MODE.DKS);
+  const id = profileBounded(value.id, keys.length - 1), mode = value.mode===10 ? 10 : profileBounded(value.mode, ADVANCED_MODE.RS, ADVANCED_MODE.DKS);
   const output = (length) => profileItems(value.keycodes, length, (n) => profileBounded(n, 65535));
   const word = (n) => profileBounded(n, 65535);
   switch (mode) {
+    case 10: return {id,mode,members:profileItems(value.members,2,i=>profileBounded(i,keys.length-1)),
+      keycodes:profileItems(value.keycodes,3,n=>profileBounded(n,4095,1)),extra:profileBounded(value.extra,50),
+      socdMode:profileBounded(value.socdMode,3)};
     case ADVANCED_MODE.DKS: return { id, mode, keycodes: output(4), travels: profileItems(value.travels, 4, (n) => profileBounded(n, 255)), deadzones: profileItems(value.deadzones, 2, profileMillimeters) };
     case ADVANCED_MODE.MPT: {
       const depths = profileItems(value.depths, 3, profileMillimeters), keycodes = output(3);
@@ -100,6 +104,7 @@ function profileAdvancedRecords(list) {
   const byId = new Map(records.map((record) => [record.id, record]));
   if (byId.size !== records.length) throw new Error("The profile has duplicate advanced keys.");
   for (const record of records) {
+    if(record.mode===10 && !tripleGroup(record.id,byId)) throw new Error("The profile has an incomplete three-key SOCD group.");
     if (record.partner === undefined) continue;
     const other = byId.get(record.partner);
     if (other?.partner !== record.id || other.id === record.id || other.mode !== record.mode || other.delay !== record.delay ||
@@ -127,6 +132,7 @@ function profileMacroRecords(list) {
 }
 
 function profileHasCurves(version) {
+  if(version==='0.18.0.0') return false; // XS117 native build has no controller interface.
   const [major, minor] = version.split(".").map(Number);
   return major > 0 || minor >= 10;
 }
@@ -179,6 +185,7 @@ async function assertProfileTransferTarget(transport, slot, reader = transport) 
 }
 
 function profileAdvancedFromKeyboard(id, value) {
+  if (value.mode===10) return profileAdvancedRecord({...value,id,members:tripleIds(id,value).slice(1)});
   const partner = keyAtFirmwarePosition(value.pairedRow, value.pairedCol)?.id;
   return profileAdvancedRecord({ ...value, id, partner });
 }
@@ -220,7 +227,7 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   }
   const lighting = await readProfileBaseLighting(reader, 0);
   lighting.decorative = await readProfileBaseLighting(reader, 1);
-  if (background ? fnLightingAvailable() : firmware.family === "custom") {
+  if (background ? fnLightingAvailable() : firmware.family === "custom" && !state.hardware.info.native18) {
     if (!background && (!fnLightingAvailable() || !fnLightingView.caps.persistent))
       throw new Error("The keyboard did not verify persistent Fn lighting. Reconnect and try again.");
     const client = background ? new window.AE64FnRgb.Client(reader) : fnLightingView.client;
@@ -308,7 +315,7 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
     if (sameFamily && source.custom[key] !== undefined && destination.custom[key] !== undefined) custom[key] = source.custom[key];
     else if (source.custom[key] !== undefined || swap && destination.custom[key] !== undefined) skipped.push(label);
   }
-  if (source.firmware.family === "custom" && !profileHasCurves(source.firmware.version)) {
+  if (source.firmware.family === "custom" && source.firmware.version!=="0.18.0.0" && !profileHasCurves(source.firmware.version)) {
     if (swap) skipped.push("legacy gamepad format");
   }
   const sharedMain = !swap && sameFamily && destination.sharedMain ? source.sharedMain : undefined;
@@ -483,6 +490,11 @@ async function writeTransferredMacros(transport, slot, records) {
 }
 
 async function writeTransferredAdvanced(transport, slot, records) {
+  const written=new Set();
+  if(records.some(r=>r.mode===10)) {
+    if(!supportsTriple()) throw new Error("This firmware cannot restore three-key SOCD.");
+    records=profileAdvancedRecords(records);
+  }
   const desired = new Map(records.map((record) => [record.id, record]));
   const existing = new Set();
   document.querySelector("#progressDetail").textContent = "Restoring profile advanced keys.";
@@ -500,6 +512,13 @@ async function writeTransferredAdvanced(transport, slot, records) {
     await assertProfileTransferTarget(transport, slot);
     const address = position(keys[record.id]), input = { ...record, position: address };
     switch (record.mode) {
+      case 10: {
+        if(written.has(record.id)) continue;
+        const group=tripleGroup(record.id,desired);
+        await transport.setSocdTriple({...group,positions:group.ids.map(id=>position(keys[id]))},()=>assertProfileTransferTarget(transport,slot));
+        group.ids.forEach(id=>written.add(id));
+        break;
+      }
       case ADVANCED_MODE.DKS: await transport.setDynamicKeystroke({ ...input, dbs: record.deadzones }); break;
       case ADVANCED_MODE.MPT: await transport.setMultipointTrigger(input); break;
       case ADVANCED_MODE.MT: await transport.setModTap({ ...input, delay: record.time }); break;
@@ -535,7 +554,7 @@ async function exportOnboardProfile() {
   try {
     const { bundle } = await withOnboardProfileRead("Exporting profile", slot, (transport) => readOnboardProfileBundle(transport, slot, { includeShared: true }));
     downloadJson(profileFileName(bundle.name), bundle);
-    showToast("Downloaded " + bundle.name + ".");
+    showToast("Downloaded " + bundle.name + "." + (state.hardware.info?.nsLed ? " Separate Per LED RGB settings are excluded." : ""));
   } catch (error) { showToast(error.message, true); }
 }
 

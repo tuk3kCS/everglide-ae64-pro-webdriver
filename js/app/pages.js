@@ -17,13 +17,13 @@ function calibrationStatusMeta(value) {
       : { label: "Uncalibrated", className: "uncalibrated" };
 }
 function activeActuationDistance(performance) {
-  return Number(performance?.mode) === 1
+  return [1,2].includes(Number(performance?.mode))
     ? Number(performance?.rtFirstTouch) || 0
     : Number(performance?.normalPress) || 0;
 }
 function performanceIndicators(performance) {
   const actuation = activeActuationDistance(performance).toFixed(3);
-  const rapid = Number(performance?.mode) === 1;
+  const rapid = [1,2].includes(Number(performance?.mode));
   const deadZones = deadZonesEnabled(performance);
   return `<span class="performance-actuation"><strong>${actuation}</strong><small>mm</small></span>${
     rapid ? '<i class="performance-flag rt" title="Rapid Trigger enabled">RT</i>' : ""}${
@@ -57,13 +57,16 @@ function advancedKeyMeta(key) {
   ) {
     const stagedIds = advancedDraftKeyIds(draft), partnerId = stagedIds.find((id) => id !== key.id);
     return {
-      feature: ADVANCED_FEATURES.find((item) => item.code === advancedDraftFeatureCode(draft)),
+      feature: draft.feature==='SOCD3' ? tripleFeature : ADVANCED_FEATURES.find((item) => item.code === advancedDraftFeatureCode(draft)),
       staged: true,
       removing: false,
       partner: partnerId === undefined ? "" : keys[partnerId]?.n || "paired key",
     };
   }
   const record = state.hardware.advancedByKey.get(key.id);
+  if (record?.mode===10 && typeof supportsTriple==="function" && supportsTriple())
+    return {feature:tripleFeature,staged:false,removing:state.dirty.advancedRemovals.has(key.id),
+      partner:tripleIds(key.id,record).slice(1).map(id=>keys[id]?.n||"?").join(" / ")};
   const feature = ADVANCED_FEATURES.find(
     (item) => Number(item.mode) === Number(record?.mode),
   );
@@ -312,12 +315,12 @@ function overviewPage() {
   const perf = state.profile.performance[selectedKey().id],
     info = state.hardware.info,
     rtCount = Object.values(state.profile.performance).filter(
-      (item) => item.mode === 1,
+      (item) => [1,2].includes(item.mode),
     ).length;
   const boot = connected() ? state.hardware.powerOnSafeMode : null;
   const safeNotice = boot?.safe && boot.reason !== "indeterminate"
     ? `<div class="panel full-span capture-note" role="status"><strong>${powerOnSafeModeSummary(boot)}</strong><span>Reconnect USB without holding a recovery key to return to normal. Use Firmware to install a known-good image if needed.</span></div>` : "";
-  return `<div class="page-grid">${safeNotice}<section class="panel full-span"><div class="summary-grid"><article class="summary-card"><span>Connection</span><strong>${connected() ? "Connected" : "Offline"}</strong><small>${connected() ? `${info?.serial ? `S/N ${esc(info.serial)}` : "AE64 Pro"} · FW ${esc(info?.firmwareDisplay || info?.firmware || "?")}` : "Demo data; no writes possible"}</small></article><article class="summary-card"><span>Current profile</span><strong>${esc(state.hardware.configNames[state.profile.profileIndex] || `Profile ${state.profile.profileIndex + 1}`)}</strong><small>Hardware configuration ${state.profile.profileIndex + 1}</small></article><article class="summary-card"><span>Rapid Trigger</span><strong>${rtCount} keys</strong><small>Selected: ${perf.mode ? "enabled" : "normal"}</small></article><article class="summary-card"><span>Pending changes</span><strong>${dirtyCount()}</strong><small>${state.autoApply ? "Auto apply writes completed edits" : "Written only when you apply"}</small></article></div></section>${gamepadOverviewPanel()}${layerBar("Choose a layer to inspect its assignments on the keyboard.")}${boardPanel()}<section class="panel"><div class="panel-head"><div><h2>Selected key</h2><p>The current working copy for this key.</p></div></div>${selectedCard()}${overviewGamepadSelectedKey(selectedKey())}<ul class="fact-list"><li><span>Actuation</span><strong>${activeActuationDistance(perf).toFixed(3)} mm</strong></li><li><span>Rapid Trigger</span><strong>${perf.mode ? `${perf.rtPress.toFixed(2)} / ${perf.rtRelease.toFixed(2)} mm` : "Off"}</strong></li><li><span>Dead zones</span><strong>${perf.pressDeadStroke.toFixed(2)} / ${perf.releaseDeadStroke.toFixed(2)} mm</strong></li><li><span>Hardware address</span><strong>${position(selectedKey()).row}:${position(selectedKey()).col}</strong></li></ul><div class="apply-row"><button class="button primary" data-goto="performance" type="button">Tune this key</button></div></section></div>`;
+  return `<div class="page-grid">${safeNotice}<section class="panel full-span"><div class="summary-grid"><article class="summary-card"><span>Connection</span><strong>${connected() ? "Connected" : "Offline"}</strong><small>${connected() ? `${info?.serial ? `S/N ${esc(info.serial)}` : "AE64 Pro"} · FW ${esc(info?.firmwareDisplay || info?.firmware || "?")}` : "Demo data; no writes possible"}</small></article><article class="summary-card"><span>Current profile</span><strong>${esc(state.hardware.configNames[state.profile.profileIndex] || `Profile ${state.profile.profileIndex + 1}`)}</strong><small>Hardware configuration ${state.profile.profileIndex + 1}</small></article><article class="summary-card"><span>Rapid Trigger</span><strong>${rtCount} keys</strong><small>Selected: ${perf.mode ? "enabled" : "normal"}</small></article><article class="summary-card"><span>Pending changes</span><strong>${dirtyCount()}</strong><small>${state.autoApply ? "Auto apply writes completed edits" : "Written only when you apply"}</small></article></div></section>${gamepadOverviewPanel()}${layerBar("Choose a layer to inspect its assignments on the keyboard.")}${boardPanel()}<section class="panel"><div class="panel-head"><div><h2>Selected key</h2><p>The current working copy for this key.</p></div></div>${selectedCard()}${overviewGamepadSelectedKey(selectedKey())}<ul class="fact-list"><li><span>Actuation</span><strong>${activeActuationDistance(perf).toFixed(3)} mm</strong></li><li><span>Rapid Trigger</span><strong>${perf.mode ? `${perf.rtPress.toFixed(3)} / ${perf.rtRelease.toFixed(3)} mm` : "Off"}</strong></li><li><span>Dead zones</span><strong>${perf.pressDeadStroke.toFixed(2)} / ${perf.releaseDeadStroke.toFixed(2)} mm</strong></li><li><span>Hardware address</span><strong>${position(selectedKey()).row}:${position(selectedKey()).col}</strong></li></ul><div class="apply-row"><button class="button primary" data-goto="performance" type="button">Tune this key</button></div></section></div>`;
 }
 function numberField(id, label, value, min, max, step, hint = "", disabled = false) {
   const inactive = disabled ? " disabled" : "";
@@ -326,7 +329,7 @@ function numberField(id, label, value, min, max, step, hint = "", disabled = fal
 function performanceControls() {
   const key = selectedKey(),
     value = state.profile.performance[key.id],
-    rapidTrigger = Number(value.mode) === 1,
+    rapidTrigger = [1,2].includes(Number(value.mode)),
     independentRt = rtIndependentForKey(key.id, value),
     syncRt = !independentRt,
     deadZoneOn = deadZonesEnabled(value),
@@ -337,7 +340,7 @@ function performanceControls() {
     ? `<label class="switch-row experimental-performance-toggle"><span><b>Expose normal release</b><small>Experimental: edit the firmware's normally hidden fixed release distance.</small></span><input id="normalReleaseExperiment" class="toggle" type="checkbox" ${state.showNormalReleaseExperimental ? "checked" : ""}></label>${state.showNormalReleaseExperimental ? `<div class="tuning-fields experimental-performance-field">${numberField("normalRelease", "Normal release", value.normalRelease, 0, 4, 0.01, "Experimental fixed-mode release value captured in the performance packet.")}</div>` : ""}`
     : "";
   const rapidSettings = rapidTrigger
-    ? `<div class="rt-settings"><label class="switch-row independent-rt-toggle"><span><b>Sync RT Press & Release</b><small>Keeps both RT sensitivity values identical. Turn off to tune them separately.</small></span><input id="syncRt" class="toggle" type="checkbox" ${syncRt ? "checked" : ""}></label><div class="tuning-fields">${numberField("rtPress", "RT Press", value.rtPress, 0.01, 2, 0.01, "Downstroke movement required to reactuate.")}${numberField("rtRelease", "RT Release", syncRt ? value.rtPress : value.rtRelease, 0.01, 2, 0.01, syncRt ? "Synced to RT Press." : "Upstroke movement required to reset.", syncRt)}</div></div>`
+    ? `<div class="rt-settings">${typeof continuousRtControl === "function" ? continuousRtControl(value.mode) : ""}<label class="switch-row independent-rt-toggle"><span><b>Sync RT Press & Release</b><small>Keeps both RT sensitivity values identical. Turn off to tune them separately.</small></span><input id="syncRt" class="toggle" type="checkbox" ${syncRt ? "checked" : ""}></label><div class="tuning-fields">${numberField("rtPress", "RT Press", value.rtPress, 0.01, 2, 0.01, "Downstroke movement required to reactuate.")}${numberField("rtRelease", "RT Release", syncRt ? value.rtPress : value.rtRelease, 0.01, 2, 0.01, syncRt ? "Synced to RT Press." : "Upstroke movement required to reset.", syncRt)}</div></div>`
     : "";
   return `${selectedCard()}
     <div class="actuation-tuning-columns">
@@ -793,6 +796,7 @@ function advancedAssignmentEntries() {
       feature = ADVANCED_FEATURES.find(
         (item) => Number(item.mode) === Number(record?.mode),
       );
+    if (record?.mode===10 && typeof supportsTriple==="function" && supportsTriple()) return appendTriple(key.id,seen,entries);
     if (!feature) return;
     const partner = [ADVANCED_MODE.SOCD, ADVANCED_MODE.RS].includes(
         Number(record.mode),
@@ -825,17 +829,17 @@ function advancedAssignmentEntries() {
   });
   if (state.dirty.advanced) {
     const draft = state.stagedAdvancedDraft ?? state.advancedDraft,
-      ids = advancedDraftKeyIds(draft).sort((a, b) => a - b),
+      ids = draft.feature==='SOCD3' ? [...draft.ids] : advancedDraftKeyIds(draft).sort((a, b) => a - b),
       featureCode = advancedDraftFeatureCode(draft),
-      feature = ADVANCED_FEATURES.find((item) => item.code === featureCode),
+      feature = featureCode==='SOCD3' ? tripleFeature : ADVANCED_FEATURES.find((item) => item.code === featureCode),
       existing = entries.findIndex(
-        (entry) => entry.feature.code === featureCode && entry.ids.join(":") === ids.join(":"),
+        (entry) => entry.feature.code === featureCode && (featureCode==='SOCD3' ? entry.ids.includes(draft.anchor) : entry.ids.join(":") === ids.join(":")),
       ),
       staged = {
         feature,
         ids,
         keys: ids.map((id) => keys[id]).filter(Boolean),
-        details: featureCode === "MPT" ? multipointDraftDetails(draft) : featureCode === "DKS" ? dksDraftDetails(draft) : ["MT", "TGL", "END"].includes(featureCode) ? simpleAdvancedDraftDetails(draft) : featureCode === "RS" ? `Deeper key wins · ${Number(draft.delay) || 0} ms delay` : `${SOCD_MODES[Number(draft.socdMode)]?.name || "SOCD mode"} · ${Number(draft.delay) || 0} ms delay`,
+        details: featureCode === 'SOCD3' ? tripleDetails(draft) : featureCode === "MPT" ? multipointDraftDetails(draft) : featureCode === "DKS" ? dksDraftDetails(draft) : ["MT", "TGL", "END"].includes(featureCode) ? simpleAdvancedDraftDetails(draft) : featureCode === "RS" ? `Deeper key wins · ${Number(draft.delay) || 0} ms delay` : `${SOCD_MODES[Number(draft.socdMode)]?.name || "SOCD mode"} · ${Number(draft.delay) || 0} ms delay`,
         staged: true,
         removing: false,
       };
@@ -866,17 +870,19 @@ function advancedAssignmentsPanel() {
         <div class="advanced-assignment-keys">${pair ? pairBadge(pair) : ""}${keyNames.map((name) => `<kbd>${esc(name)}</kbd>`).join("")}</div>
         <p>${esc(entry.details)}</p>
       </div>
+      ${entry.editable && !entry.removing ? `<button class="button ghost small" type="button" data-edit-triple="${entry.ids[0]}">Edit</button>` : ""}
       <button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" data-keyboard-input="allow" aria-label="${esc(`${action} ${entry.feature.title} assignment on ${keyNames.join(" and ")}`)}" ${removeAttribute}>${action}</button>
     </article>`;
   }).join("") : `<div class="advanced-assignment-empty"><b>No assignments found</b><p>${connected() ? "Choose a feature to configure an action." : "Connect your keyboard to read its onboard assignments."}</p></div>`}</div></section>`;
 }
+ADVANCED_FEATURE_INFO.SOCD3={title:"Three-key SOCD",body:"<p>Group three physical keys. Last Override favors the latest press, A or B Priority favors a specific key, and Neutral cancels overlaps. Release all three keys before applying changes.</p>"};
 function advancedPage() {
   return `<div class="page-grid advanced-page">
     ${layerBar("Choose a layer to inspect or use for a key combination.")}
     ${boardPanel({ full: true, title: "Advanced key map", description: "Color markers identify assigned features on the virtual keyboard." })}
     <section class="panel advanced-feature-panel" aria-labelledby="advancedFeaturesTitle">
       <div class="panel-head"><h2 id="advancedFeaturesTitle">Advanced features</h2></div>
-      <div class="advanced-grid">${ADVANCED_FEATURES.map((feature) => `<article class="advanced-card" style="--advanced-color:${feature.color}">
+      <div class="advanced-grid">${(typeof supportsTriple==="function" && supportsTriple() ? [...ADVANCED_FEATURES,tripleFeature] : ADVANCED_FEATURES).map((feature) => `<article class="advanced-card" style="--advanced-color:${feature.color}">
         <span class="advanced-card-symbol" aria-hidden="true">${feature.code}</span>
         <div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div>
         <div class="advanced-card-actions">

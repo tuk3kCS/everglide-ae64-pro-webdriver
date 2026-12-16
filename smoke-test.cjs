@@ -42,6 +42,7 @@ const APP_FILES = [
   "js/app/flash-inventory.js",
   "js/app/recovery-setup.js",
   "js/app/diagnostics.js",
+  "js/app/socd3.js",
   "js/app/pages.js",
   "js/app/runtime-diagnostics.js",
   "js/app/scan-rate.js",
@@ -95,6 +96,7 @@ class FakeDevice {
       reply[17] = this.serialByte;
     }
     if (packet[0] === 2 && packet[1] === 3) {
+      reply[2] = packet[2];
       if (packet[2] === 0) reply[3] = 4;
       if (packet[2] === 1) reply[3] = this.currentConfig;
       if (packet[2] === 2) {
