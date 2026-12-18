@@ -8,17 +8,12 @@
   const CUSTOM_MARKER = [65, 69, 54, 52, 1]; // DeviceInfo marker format, independent of the four version bytes.
   // Exact release identities are independent of filenames and downloaded catalog metadata.
   const RELEASE_IMAGES = Object.freeze([
+    [126856, "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81", "0.1.3.0"],
     [116464, "c7b14473c088edd1eb48fcf8099a3ac3c3a58b381f6793c8b3b8ba3a85d10785", "0.0.5.0"],
     [116608, "f950df33cb39f21b73a8d836262453561b11f95b4152409efde620fac6c04c85", "0.0.6.0"],
     [116992, "4381feb550b632cd5e9aaf9e7737a7ac039bd0cbf771bd28795be02151919042", "0.0.7.0"],
     [118232, "3fcca6d179cba068cb9204dd0cc5fd673f277560781844bd003a54ff4f94d522", "0.0.8.0"],
     [118776, "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d", "0.1.0.0"],
-    [145440, "ec90108b7f9eb6c6933c185d08083c2b54eebacd901d3e8df8ece139252444da", "0.1.0.0", "0.10.0.0"],
-    [148480, "d7412013a83ad47b32fe3d98b1ff958a73ccc86ddfda0990b3560665a233cfd4", "0.1.0.0", "0.12.0.0"],
-    [149048, "532e45b8fbdc4f5dda603eda27bf223ead4817b3ae2815ba2b0bbe70126f685b", "0.1.0.0", "0.14.0.0"],
-    [149912, "22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7", "0.1.0.0", "0.14.1.0"],
-    [156528, "72f8d6310c7a720faec6b1905b002f68d96e4ad794ce8a65d594071e8c3c691d", "0.1.0.0", "0.14.7.0"],
-    [171032, "8e7990a66a4731d240de1647899ac0c34f6bf38015d7368ea59be72b8cc6761f", "0.1.0.0", "0.17.4.63"],
     [159792, "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da", "0.1.0.0", "0.16.0.0"],
     [175616, "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d", "0.1.0.0", "0.17.5.2"],
     [166056, "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db", "0.1.0.0", "0.16.2.0"],
@@ -30,13 +25,6 @@
     bytes, sha256, appVersion, customFirmware, factoryIdentity, nsLed, nsLedMax,
     kind: customFirmware || factoryIdentity || nsLed ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity || nsLed),
   })));
-  const developmentDownloads = Object.freeze([{
-    id: BASE_PERFORMANCE, name: "v0.1.0.0 Base Performance", basePerformanceFirmware: BASE_PERFORMANCE,
-    file: "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate", bytes: 120352,
-    sha256: "43ca9f2cc1b3d6bd62da0eb1e69469e75e18d4e6b64b68d34178ae6e2863a47a",
-    description: "Factory-based test build for the native performance changes.",
-    kind: "development", appVersion: "0.1.0.0", releaseName: "v0.1.0.0 Base Performance", hostedTest: true,
-  }].map(Object.freeze));
   const native18Test=Object.freeze({
     id:"v0.18", releaseName:"v0.18", name:"v0.18 · Continuous RT, three-key SOCD and split RGB", kind:"development",
     appVersion:"0.1.3.0", native18:true, nsLed:true, nsLedMax:true,
@@ -57,7 +45,7 @@
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
   function localTestFirmwares() {
-    return isLoopback() ? [...developmentDownloads, ...experimentalBuilds] : [];
+    return isLoopback() ? [...experimentalBuilds] : [];
   }
   function localDevelopmentDownloads() {
     return localTestFirmwares();
@@ -66,7 +54,7 @@
     if (isLoopback()) return localTestFirmwares();
     const site = root.location;
     return site?.origin === "https://tuk3kcs.github.io" && site.pathname.startsWith("/everglide-ae64-pro-webdriver/")
-      ? [...developmentDownloads.filter((entry) => entry.hostedTest), ...experimentalBuilds] : [];
+      ? [...experimentalBuilds] : [];
   }
   function localFileTestFirmwares() {
     return testFirmwares();
@@ -363,7 +351,7 @@
       }
     }
   }
-  const api = Object.freeze({ requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, developmentDownloads, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

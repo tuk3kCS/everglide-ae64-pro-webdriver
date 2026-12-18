@@ -2,7 +2,7 @@
 
 v0.14.4 is an offline diagnostic candidate based on v0.14.3. DeviceInfo reports `0.14.4.0`. The Web Driver continues to support factory firmware and the existing approved custom images. The candidate stays outside the release list. Its earlier localhost hardware test option is retired. Factory boot recovery, existing profile formats, and baseline USB recovery stay in use. The physical transactional storage backend remains disabled.
 
-[Candidate image](../../../firmware/custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.4/build-manifest.json) · [Standard verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification.json) · [ASan verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification-address.json) · [UBSan verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification-undefined.json)
+[Candidate image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.4/build-manifest.json) · [Standard verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification.json) · [ASan verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification-address.json) · [UBSan verification](../../../firmware/custom/ae64-xinput/v0.14.4/verification-undefined.json)
 
 ## Keyboard delivery
 

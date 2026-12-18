@@ -53,7 +53,7 @@
 .firmware-review-header h2 { margin: .55rem 0 .35rem; font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .firmware-help-button { align-self: flex-start; min-width: 2.4rem; padding-inline: .65rem; }
 .firmware-page .firmware-help-dialog { width: min(57rem, calc(100vw - 2rem)); }
-.firmware-help-dialog .firmware-review-content { padding-top: 0; }
+.firmware-help-dialog .firmware-review-content { padding-top: 0; grid-template-columns: minmax(0, 1fr); }
 .firmware-help-dialog .firmware-review-header {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: center;
   justify-content: space-between; gap: .75rem; padding-block: .6rem;

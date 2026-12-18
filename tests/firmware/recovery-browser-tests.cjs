@@ -90,8 +90,12 @@ async function run() {
       assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Custom firmware");
       await page.click("#openFirmwareHelp");
       const tables = page.locator("#firmwareHelpDialog[open] table");
-      assert.equal(await tables.count(), 4);
-      for (const i of [1, 3]) {
+      assert.equal(await tables.count(), 6);
+      assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame"]);
+      assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
+        ["Item", "Factory v0.1.3.0", "v0.18", "v0.19.1"]);
+      for (const i of [3, 5]) {
         const titles = await tables.nth(i).locator("thead th").allTextContents();
         assert.deepEqual(titles.slice(-3), ["v0.16.2","v0.17.5.2","v0.17.6-beta"]);
       }

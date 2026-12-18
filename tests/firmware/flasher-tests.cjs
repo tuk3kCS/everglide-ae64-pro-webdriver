@@ -117,9 +117,7 @@ async function main() {
   equal(unapproved.sent.length, 0);await rejected.t.close();
   const promoted = catalog.firmwares.find((entry) => entry.version === "0.16");
   const published = readImage(promoted);
-  const archived = readImage({ file: "custom/ae64-xinput/v0.16/AE64-Pro-v0.16-input-pipeline.candidate" });
-  equal(published, archived);
-  await assert.rejects(F.prepareTest(archived, "v0.16.candidate"), /not approved/);checks++;
+  await assert.rejects(F.prepareTest(published, "v0.16.candidate"), /not approved/);checks++;
   const changed = await updater(new Keyboard());
   changed.prepared = await F.prepare(published, promoted);
   changed.prepared.bytes = readImage(stockRelease);
@@ -152,7 +150,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.1.0.0-base-performance","v0.18","v0.19.1"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.18","v0.19.1"]);
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
       retired.set([...markerPrefix, ...version], F.HEADER);
@@ -217,14 +215,14 @@ async function main() {
       equal(k.sent.filter(p=>p[0]===8), [],"No recovery or programming command for "+setup);
       equal(k.chunks.length,0);
     }
-    const [hostedCandidate] = F.developmentDownloads;
+    const [hostedCandidate] = F.experimentalBuilds;
     const hostedImage = readImage(hostedCandidate);
     for (const url of ["http://tuk3kcs.github.io/everglide-ae64-pro-webdriver/", "https://tuk3kcs.github.io/another-project/", "https://example.test/everglide-ae64-pro-webdriver/"]) {
       globalThis.location = new URL(url);
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), [hostedCandidate.id,"v0.18","v0.19.1"]);
+    equal(F.testFirmwares().map(({ id }) => id), ["v0.18","v0.19.1"]);
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);
       const prepared = await F.prepareTest(bytes, candidate.file);
@@ -237,8 +235,13 @@ async function main() {
       new DataView(changed.buffer).setUint32(16, F.crc32(changed.subarray(F.HEADER)), true);
       await assert.rejects(F.prepareLocalBin(changed, "test.bin"), /not approved/); checks++;
     }
-    const previous19 = { file: "custom/v019/AE64-Pro-v0.19.candidate" };
-    await assert.rejects(F.prepareTest(readImage(previous19), local191.file), /not approved/); checks++;
+    function obsoleteImage(version) {
+      const image = fixtureImage();
+      image.set([...markerPrefix,...version], F.HEADER);
+      new DataView(image.buffer).setUint32(16,F.crc32(image.subarray(F.HEADER)),true);
+      return image;
+    }
+    await assert.rejects(F.prepareTest(obsoleteImage([0,19,0,0]), local191.file), /not approved/); checks++;
     const hosted191 = await F.prepareTest(readImage(local191), local191.file);
     const source19 = new Keyboard();
     source19.applicationVersion = [0,1,3,0]; source19.customVersion = [0,19,0,0];
@@ -251,34 +254,28 @@ async function main() {
     await result191.transport.close();
     const hostedPrepared = await F.prepareTest(hostedImage, hostedCandidate.file);
     const native = catalog.firmwares.find(({ customFirmware }) => customFirmware === "0.16.2.0");
-    const probe = readImage({ file: "custom/ae64-xinput/v0.17-endgame/v0.17.5/diagnostic/AE64-Pro-v0.17.5-Endgame-USB-writeback-probe.candidate" });
+    const probe = obsoleteImage([0,17,5,64]);
     await assert.rejects(F.prepareTest(readImage(native), native.file), /not approved/);checks++;
     await assert.rejects(F.prepareTest(probe, hostedCandidate.file), /not approved/);checks++;
     const hostedDevice = new Keyboard(), hostedAttempt = await updater(hostedDevice);
-    hostedDevice.customVersion = [0, 17, 4, 63];
-    hostedDevice.restartVersion = null;
-    hostedDevice.basePerformance = true;
+    hostedDevice.restartAppVersion = [0,1,3,0];
+    hostedDevice.nsLed = 3;
     const hostedResult = await hostedAttempt.update.run(hostedPrepared, hostedAttempt.t);
-    equal(hostedResult.info.basePerformanceFirmware, hostedCandidate.basePerformanceFirmware);
+    equal(hostedResult.info.native18, true);
     equal(Buffer.concat(hostedDevice.chunks), hostedImage);
     await hostedResult.transport.close();
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    for (const file of [
-      ...removedCandidates.filter((file) => !file.includes("/v0.17-endgame/")),
-      "AE64-Pro-v0.13-reliability.bin",
-      "AE64-Pro-v0.14.2-Tung-beo.bin",
-      "custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate",
-      "custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate",
-      "custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate",
-      "custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate",
-      "custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate",
-      "custom/ae64-xinput/v0.14.4/AE64-Pro-v0.14.4-Tung-beo-diagnostics.candidate",
-    ]) {
-      const retired = readImage({ file });
-      check(!F.localTestFirmwares().some((entry) => entry.file === file));
-      await assert.rejects(F.prepare(retired, { file }), /not approved/);checks++;
-      await assert.rejects(F.prepareTest(retired, file), /not approved/);checks++;
+    for (const version of [[0,10,0,0],[0,12,0,0],[0,13,0,0],[0,13,1,0],[0,13,2,0],
+        [0,14,0,0],[0,14,1,0],[0,14,2,0],[0,14,4,0],[0,14,5,0],[0,14,6,0],[0,14,7,0],
+        [0,16,1,1],[0,17,4,63],[0,17,5,1],[0,19,0,0]]) {
+      const retired = obsoleteImage(version);
+      await assert.rejects(F.prepare(retired), /not approved/);checks++;
+      await assert.rejects(F.prepareTest(retired, local191.file), /not approved/);checks++;
     }
+    const oldBase = fixtureImage();
+    oldBase.set([65,69,80,66,1,0,1,0,0], F.HEADER);
+    new DataView(oldBase.buffer).setUint32(16,F.crc32(oldBase.subarray(F.HEADER)),true);
+    await assert.rejects(F.prepareTest(oldBase, "base-performance.candidate"), /not approved/);checks++;
     globalThis.location = new URL("https://example.test/");
     // Same-version installation must revoke a previously qualified keyboard.
     const setup = await F.prepare(readImage(native),native);
@@ -464,8 +461,7 @@ async function main() {
   equal(k.sent.filter((p) => p[0] === 8).map((p) => p[1]).slice(-2), [3, 4]);
   equal(answer.chunkAckWords, [0x12345678], "Unknown per-chunk ACK words are recorded; final validation gates success.");
   equal(success.events.at(-1).percent, 100);check(!success.update.running);await answer.transport.close();
-  const markedRelease = { file: "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin", customFirmware: "0.10.0.0" };
-  equal(markedRelease.customFirmware, "0.10.0.0");
+  const markedRelease = promoted;
   const markedImage = await F.prepare(readImage(markedRelease), { ...markedRelease, kind: "stock", customFirmware: "" });
   equal(markedImage.entry.kind, "custom");
   equal(markedImage.entry.customFirmware, markedRelease.customFirmware);
@@ -476,7 +472,7 @@ async function main() {
   stockUpdate.prepared.entry.kind = "custom";
   await assert.rejects(stockUpdate.update.run(stockUpdate.prepared, stockUpdate.t), /factory image could not be confirmed/);checks++;
   const factoryReleases = catalog.factoryReleases;
-  equal(factoryReleases.map(({ appVersion }) => appVersion), ["0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
+  equal(factoryReleases.map(({ appVersion }) => appVersion), ["0.1.3.0", "0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
   for (const entry of factoryReleases) {
     const image = readImage(entry);
     const prepared = await F.prepare(image, entry);
@@ -550,17 +546,20 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 13);
+  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 14);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination,"firmware",sourceKit.file))).digest("hex"),sourceKit.sha256);
   equal(deployedCatalog.development, undefined);
+  const packaged = fs.readdirSync(path.join(destination, "firmware"), {recursive:true})
+    .filter(name => /\.(bin|candidate)$/.test(name)).map(name => name.split(path.sep).join("/")).sort();
+  equal(packaged, [...catalog.firmwares, ...factoryReleases, ...F.experimentalBuilds].map(e=>e.file).sort());
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.11.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14-Tung-beo.bin")), false);
   equal(fs.existsSync(path.join(destination, "firmware/AE64-Pro-v0.14.1-Tung-beo.bin")), false);
   for (const e of [...catalog.firmwares, ...factoryReleases, ...F.experimentalBuilds]) equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination, "firmware", e.file))).digest("hex"), e.sha256);
-  for (const file of ["custom/v019/AE64-Pro-v0.19.candidate", ...removedCandidates, ...F.developmentDownloads.map((entry) => entry.file),
-    "AE64-Pro-v0.16.1.1-Safe-Mode.bin", "AE64-Pro-v0.17.5.1-Endgame.bin", markedRelease.file, "stock firmware", "AE64-Pro-v0.17.4-Endgame.bin", "AE64-Pro-v0.14.7-Tung-beo.bin"])
+  for (const file of ["custom/v019/AE64-Pro-v0.19.candidate", ...removedCandidates, "custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate",
+    "AE64-Pro-v0.16.1.1-Safe-Mode.bin", "AE64-Pro-v0.17.5.1-Endgame.bin", "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin", "stock firmware", "AE64-Pro-v0.17.4-Endgame.bin", "AE64-Pro-v0.14.7-Tung-beo.bin"])
     equal(fs.existsSync(path.join(destination, "firmware", file)), false);
   if (path.dirname(destination) !== path.resolve(os.tmpdir()) || !path.basename(destination).startsWith("ae64-firmware-package-")) throw new Error("Unexpected test temporary directory.");
   fs.rmSync(destination, { recursive: true, force: true });

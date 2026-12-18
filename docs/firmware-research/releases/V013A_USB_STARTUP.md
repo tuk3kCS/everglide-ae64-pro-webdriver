@@ -2,7 +2,7 @@
 
 Based on v0.13 reliability. DeviceInfo identifies this build as `0.13.1.0`. The candidate replaces one failed USB startup with a keyboard-only attempt. The application must reach its native USB callbacks and scheduler for this feature to run.
 
-[Candidate image](../../../firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.13.a/build-manifest.json) · [Regular verification](../../../firmware/custom/ae64-xinput/v0.13.a/verification.json) · [UndefinedBehaviorSanitizer](../../../firmware/custom/ae64-xinput/v0.13.a/verification-undefined.json) · [AddressSanitizer](../../../firmware/custom/ae64-xinput/v0.13.a/verification-address.json)
+[Candidate image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.13.a/AE64-Pro-v0.13.a-startup.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.13.a/build-manifest.json) · [Regular verification](../../../firmware/custom/ae64-xinput/v0.13.a/verification.json) · [UndefinedBehaviorSanitizer](../../../firmware/custom/ae64-xinput/v0.13.a/verification-undefined.json) · [AddressSanitizer](../../../firmware/custom/ae64-xinput/v0.13.a/verification-address.json)
 
 ## Startup behavior
 

@@ -44,7 +44,7 @@ The 40-instruction lookup replaces up to 120 stock record visits with one select
 
 The IRQ check accounts for 176 bytes of known wrapper and filter frames, 224 bytes through the native exceptional lookup, and 256 bytes through the known advanced or report-consumer frames. Native descendants, nested interrupts and runtime stack high-water remain outside that estimate. The original task stack budgets stay in force.
 
-The candidate covers 625 modeled 256-byte programming blocks through `0x800470FF` within the 256 KiB active bank. Its CRC-32 is `79619EDF`. SHA-256 is `6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da`. The linked ELF SHA-256 is `f18c6ccdbe6d177a0b3098ceb3db7332c930fb4b4cf07302e5bf985ce209a4ed`. [Candidate](../../../firmware/custom/ae64-xinput/v0.16/AE64-Pro-v0.16-input-pipeline.candidate) · [Linked ELF](../../../firmware/custom/ae64-xinput/v0.16/ae64-xinput-experimental.elf)
+The candidate covers 625 modeled 256-byte programming blocks through `0x800470FF` within the 256 KiB active bank. Its CRC-32 is `79619EDF`. SHA-256 is `6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da`. The linked ELF SHA-256 is `f18c6ccdbe6d177a0b3098ceb3db7332c930fb4b4cf07302e5bf985ce209a4ed`. [Release image](../../../firmware/AE64-Pro-v0.16-input-pipeline.bin) · [Linked ELF](../../../firmware/custom/ae64-xinput/v0.16/ae64-xinput-experimental.elf)
 
 ## Manual test
 

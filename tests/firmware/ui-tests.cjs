@@ -45,7 +45,7 @@ async function main() {
   assert.throws(() => vm.runInContext("firmwareFileUrl('https://other.test/firmware.bin')", context), /invalid firmware path/);
   const [, native, endgame] = catalog.firmwares;
   const featured = native;
-  const [developmentBuild] = F.developmentDownloads;
+  const [developmentBuild] = F.experimentalBuilds;
   const firmwareIds = [...catalog.firmwares, ...catalog.factoryReleases].map(({ id }) => id);
   const localFile = (bytes, name) => ({ name, arrayBuffer: async () => Uint8Array.from(bytes).buffer });
   const chooseLocal = (file) => node("#firmwareFileInput").listeners.change({ target: { files: [file] } });
@@ -78,14 +78,23 @@ async function main() {
   assert.deepEqual(visible(recoveryMarkup), firmwareIds);
   const comparison = (page) => page.match(/<dialog [^>]*id="firmwareHelpDialog"[\s\S]*?<\/dialog>/)[0];
   assert.equal(comparison(recoveryMarkup), comparison(markup));
+  assert.match(comparison(markup), /Factory v0\.1\.3\.0.*v0\.18.*v0\.19\.1 Endgame/);
+  assert.match(comparison(markup), /Three-key SOCD/);
+  assert.match(comparison(markup), /Scanner instructions vs\. factory v0\.1\.3\.0/);
+  assert.match(comparison(markup), /13,437 \(−10\.8%\)/);
   const factory = catalog.factoryReleases;
-  assert.deepEqual(factory.map(({ appVersion }) => appVersion), ["0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
+  assert.deepEqual(factory.map(({ appVersion }) => appVersion), ["0.1.3.0", "0.1.0.0", "0.0.8.0", "0.0.7.0", "0.0.6.0", "0.0.5.0"]);
   for (const entry of factory) {
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
     const selected = vm.runInContext("firmwarePage()", context);
     assert.deepEqual(visible(selected), firmwareIds);
     assert.equal(vm.runInContext("firmwareView.prepared.entry.kind", context), "stock");
     assert.match(selected, /<h4>Changelog<\/h4>/);
+    if (entry.appVersion === "0.1.3.0") {
+      assert.match(selected, /Back up your profiles first/);
+      assert.match(selected, /three-key SOCD/);
+      assert.doesNotMatch(selected, /id="firmwareRiskAcknowledgment"/);
+    }
     assert.ok(entry.changelog.length && entry.changelog.every((note) => selected.includes(note)));
     assert.match(selected, /id="startFirmwareUpdate"[^>]*>Flash factory firmware/);
     assert.doesNotMatch(selected, /id="startFirmwareUpdate"[^>]*disabled/);
@@ -166,21 +175,18 @@ async function main() {
   await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", stock.file)), stock.file));
   assert.equal(vm.runInContext("firmwareView.selectedId", context), stock.id);
   assert.match(vm.runInContext("firmwarePage()", context), /<h4>Changelog<\/h4>/);
-  const unlistedFirmware = "AE64-Pro-XInput-FnRGB-EXPERIMENTAL-v0.10.bin";
-  await chooseLocal(localFile(fs.readFileSync(path.join(root, "firmware", unlistedFirmware)), unlistedFirmware));
-  assert.match(vm.runInContext("firmwarePage()", context), /Choose a listed custom build/);
   const unverified = Uint8Array.from(bytes);unverified[4096] ^= 1;
   new DataView(unverified.buffer).setUint32(16, F.crc32(unverified.subarray(4096)), true);
   await chooseLocal(localFile(unverified, featured.file));
   const localMarkup = vm.runInContext("firmwarePage()", context);
   assert.match(localMarkup, /not approved/);
   assert.match(localMarkup, /id="reviewFirmware" disabled/);
-  const current = { file: "AE64-Pro-v0.14.7-Tung-beo.bin" };
+  const current = releases.find(e => e.version === "0.16");
   const unreleased = Uint8Array.from(fs.readFileSync(path.join(root, "firmware", current.file)));
-  const marker = Buffer.from([65, 69, 54, 52, 1, 0, 14, 7, 0]);
+  const marker = Buffer.from([65, 69, 54, 52, 1, 0, 16, 0, 0]);
   const versionOffset = Buffer.from(unreleased).indexOf(marker);
   assert.ok(versionOffset >= F.HEADER);
-  unreleased[versionOffset + 7] = 3;
+  unreleased[versionOffset + 6] = 14; unreleased[versionOffset + 7] = 3;
   new DataView(unreleased.buffer).setUint32(16, F.crc32(unreleased.subarray(F.HEADER)), true);
   await chooseLocal(localFile(unreleased, featured.file));
   assert.match(vm.runInContext("firmwarePage()", context), /v0\.14\.3\.0 is not approved/);
@@ -208,7 +214,7 @@ async function main() {
     const { releaseName } = developmentBuild;
     const before = starts.length;
     await chooseLocal(localFile(fs.readFileSync(file), path.basename(file)));
-    assert.equal(vm.runInContext("firmwareView.selectedId", context), "local");
+    assert.equal(vm.runInContext("firmwareView.selectedId", context), developmentBuild.id);
     const testMarkup = vm.runInContext("firmwarePage()", context);
     assert.doesNotMatch(testMarkup, /id="reviewFirmware" disabled/);
     assert.ok(testMarkup.includes(`Hardware test for ${releaseName}</h3>`));
@@ -397,7 +403,7 @@ async function main() {
     assert.equal(vm.runInContext("firmwareView.selectedId", context), ripple.id);
     assert.equal(starts.length, beforeLocal);
     const fetchCount = fetches.length;
-    await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(developmentBuild.id)})`, context);
+    await vm.runInContext(`selectCatalogFirmware("v0.1.0.0-base-performance")`, context);
     assert.equal(fetches.length, fetchCount);
     assert.equal(vm.runInContext("firmwareView.prepared", context), null);
     assert.equal(starts.length, beforeLocal);

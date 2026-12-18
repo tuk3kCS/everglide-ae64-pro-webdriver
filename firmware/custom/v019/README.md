@@ -1,8 +1,8 @@
 # AE64 Pro v0.19 Endgame development candidate
 
-**Public experimental candidate. No physical installation, hardware verification or stable release approval.** This build is for the XS117 AE64 Pro. It ports the v0.17.6-beta Endgame code onto the v0.1.3.0 application used by v0.18. SU66 was a behavior reference. There are no SU66 executable bytes or addresses in this build.
+**Archived experimental candidate. [v0.19.1](../v0191/README.md) replaces this build in the Web Driver.** This build is for the XS117 AE64 Pro. It ports the v0.17.6-beta Endgame code onto the v0.1.3.0 application used by v0.18. SU66 was a behavior reference. There are no SU66 executable bytes or addresses in this build.
 
-[Candidate](AE64-Pro-v0.19.candidate) · [Manifest](build-manifest.json) · [Source archive builder](verify_bundle.py)
+[Candidate (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/v019/AE64-Pro-v0.19.candidate) · [Manifest](build-manifest.json) · [Source archive builder](verify_bundle.py)
 
 The 194,512-byte application has SHA-256 `0c6557686223178380d5849a9543d5ee3ec8f35936cc5e0b22e7ab550f7ced55`. The builder preserves the 256 KiB application boundary. It neither builds nor installs a replacement bootloader.
 

@@ -57,7 +57,8 @@ def inputs():
                  'firmware/custom/ae64-xinput/source/board/test_native_usb_aux.c',
                  'docs/firmware-research/tools/bench_v017_boot_validation.py',
                  'docs/firmware-research/tools/bench_native_usb_dma_rv32.py',
-                 'firmware/catalog.json','firmware/performance-comparison.json','legacy/index.html',
+                 'firmware/catalog.json','firmware/performance-comparison.json','firmware/scanner-comparison.json',
+                 'docs/firmware-research/tools/bench_picker_013.py','legacy/index.html',
                  'index.html','app.js','about.html','protocol.js','styles.css','site-worker.js',
                  'languages.xml','smoke-test.cjs'):
         paths.add(ROOT/name)

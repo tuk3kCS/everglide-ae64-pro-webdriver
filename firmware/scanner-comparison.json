@@ -1,0 +1,20 @@
+{
+  "0.1.3.0": {
+    "sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+    "imageBytes": 126856,
+    "idleScan": 15060,
+    "movingScan": 7226
+  },
+  "0.18": {
+    "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+    "imageBytes": 134328,
+    "idleScan": 13638,
+    "movingScan": 6128
+  },
+  "0.19.1": {
+    "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+    "imageBytes": 196076,
+    "idleScan": 13437,
+    "movingScan": 5247
+  }
+}

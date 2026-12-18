@@ -1,26 +1,25 @@
-# AE64 Pro: reconstructed changes across five firmware images
+# AE64 Pro factory firmware changelog
 
-Target: AE64 Pro, USB `1CA6:300A`, board `0030000A`, product `C048P010`, catalog chip label `XS117`. Analysis date: October 28, 2026.
-
-These are **binary-derived findings, not manufacturer patch notes**. Every supplied image was checked, extracted, scanned for strings and descriptors, and disassembled as RV32 with compressed instructions. Selected command handlers and report paths were traced and compared. The stripped applications have not been completely decompiled, and no firmware was executed during this investigation. The findings below are a supported subset of the changes, not an exhaustive behavioral changelog.
+These findings come from the XS117 C048P010 application images for AE64 Pro board `0030000A` (USB `1CA6:300A`). The original October 28, 2026 comparison used static analysis of five releases through v0.1.0.0. The December update adds a separately supplied sixth image and offline instruction replay. This is a partial reconstruction. The manufacturer did not supply these notes.
 
 ## Version summary
 
-| Firmware / embedded build date | Container bytes | Payload bytes | Size change from prior supplied build | Confirmed or localized changes |
+| Firmware / build date | Container bytes | Payload bytes | Size change from prior supplied build | Confirmed or localized changes |
 | --- | ---: | ---: | ---: | --- |
 | v0.0.5.0 / March 5, 2026 | 116,464 | 112,368 | baseline | Already has Hall-performance settings, layout/global commands, WebHID and boot-entry handling. No earlier supplied image permits identifying what this release introduced. |
 | v0.0.6.0 / May 19, 2026 | 116,608 | 112,512 | +144 | Adds a cause/EPC diagnostic to an exception stop path; adds profile-specific event flags when configuration changes; changes USB connection-state bookkeeping and report-state reset logic; changes RAM/stack layout. |
 | v0.0.7.0 / June 25, 2026 | 116,992 | 112,896 | +384 | Clears the per-key `calibrate` status when the selected axis/switch ID changes; rewrites keyboard report construction, including an explicit ordinary-key bitmap bound and duplicate-bit checks. |
 | v0.0.8.0 / September 1, 2026 | 118,232 | 114,136 | +1,240 | Rejects performance modes above 2; clears a per-key runtime bit when mode changes; mirrors shake optimization into configuration state and marks it dirty; adds lock-LED output fields to shared/NKRO Report ID 1; changes command reply handling. |
 | v0.1.0.0 / September 30, 2026 | 118,776 | 114,680 | +544 | Changes shared/NKRO keyboard input to explicit key bits, padding and modifier bits; expands that input report from 16 to 17 bytes including ID; adds a 17-byte prior-report comparison/cache in the matching report-send path. |
+| v0.1.3.0 / December 9, 2026 | 126,856 | 122,760 | +8,080 | Three-key SOCD, held-key continuity, USB report staging, new settings markers and revised lighting. |
 
 Sizes alone do not quantify functionality or fixes. Many raw byte differences are relocated pointers, branch displacements and memory-layout changes.
 
 ## v0.0.5.0 baseline
 
-All five containers share a 4,096-byte header with magic `0xBEAF5AA5`, board ID `0x0030000A`, declared payload length and CRC-32. All stored CRCs match. Reserved header bytes after the first 20 bytes are zero in these originals. There is no signature field evident in this observed header, but that does **not** establish that the absent bootloader accepts arbitrary new payloads.
+All six containers share a 4,096-byte header with magic `0xBEAF5AA5`, board ID `0x0030000A`, declared payload length and CRC-32. All stored CRCs match. Reserved header bytes after the first 20 bytes are zero in these originals. There is no signature field evident in this observed header, but that does **not** establish that the absent bootloader accepts arbitrary new payloads.
 
-Every image contains the diagnostic protocol string `V1.2.1.0`, RT-Thread assertion/function-name strings, USB diagnostics, and a RISC-V/newlib build path. The separate USB boot-keyboard descriptor, vendor HID descriptor and device descriptor are byte-identical across these five files. Application version numbers must be read through DeviceInfo or the embedded app constants; USB `bcdDevice` remains `0002`.
+Each of the five October images contains the diagnostic protocol string `V1.2.1.0`, RT-Thread assertion/function-name strings, USB diagnostics, and a RISC-V/newlib build path. The separate USB boot-keyboard descriptor, vendor HID descriptor and device descriptor are byte-identical across these five files. Application version numbers must be read through DeviceInfo or the embedded app constants; USB `bcdDevice` remains `0002`.
 
 The native command table already includes global settings, key layout, per-key Hall-performance/calibration/status operations, and a transition into the updater. The five DeviceInfo handlers preserve the same response layout, with changing application version and build constants. See [native handlers](protocol/NATIVE_HANDLERS.md).
 
@@ -59,6 +58,16 @@ The shared HID descriptor itself remains identical to v6; this change is in the 
 **Report suppression/cache.** The matching native report-send path now includes a 17-byte comparison to retained prior-report data, skips an unchanged report in that path, and caches the buffer when sending. Its related reset helper clears the expanded keyboard data buffer. This is static code evidence, not a measurement of bus traffic or game behavior.
 
 The core native command-table family/count layout remains the same as v8. DeviceInfo reports the new app version. No additional named change was established in those request handlers in this pass.
+
+## v0.1.0.0 → v0.1.3.0
+
+**Back up before changing bases.** Profile, calibration and lighting loaders expect the second settings word to change from `0x20260929` to `0x20260625`. In offline replay a mismatched marker loaded defaults in all four slots, invalidated calibration and cleared color overrides in RAM. A later save can overwrite the old settings. Rolling back may require manual restoration.
+
+- **Three-key SOCD.** Advanced mode `0x0A` adds latest press, first-key priority, second-key priority and neutral on conflict. With either priority rule, releasing the preferred key returns control to the latest remaining press. The four strategies matched 864 ordered transitions.
+- **Fn continuity.** In Boot and NKRO replay, holding W while tapping Fn + F1 kept W active after Fn release across Fn1–3. A remapped two-key SOCD action could still remain active after its physical release on another layer.
+- **USB.** The keyboard stages EP1 and EP2 reports in dedicated buffers and checks pending transfers. The USB descriptors matched v0.1.0.0. Factory firmware still has no Xbox controller interface.
+- **Sensors and lighting.** The scanner bounds-checks sensor selection. Continuous Rapid Trigger already worked in v0.1.0.0. The L1 solid-color effect normalizes nonblack colors before applying brightness.
+- **Verification.** [Scanner comparison](../../firmware/scanner-comparison.json) and [replay code](tools/bench_picker_013.py) compare the December base with v0.18 and v0.19.1. The [manifest](../../firmware/manifest.json) pins the December application with CRC-32 `895C6DBF` and SHA-256 `f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81`. Physical USB behavior remains unverified.
 
 ## What cannot be concluded
 

@@ -1,6 +1,6 @@
 # AE64 Pro v0.14.6-Tung-beo execution efficiency
 
-This development build uses v0.14.5-Tung-beo as its baseline. It removes 796 bytes of aggregate copying from every successful board evaluation. The final publisher still writes the 14-byte controller report. The firmware preserves the native keyboard and USB ABI, profile storage, controller resolution, and diagnostic protocols. [Candidate](../../../firmware/custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate) · [Linked ELF](../../../firmware/custom/ae64-xinput/v0.14.6/ae64-xinput-experimental.elf) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.6/build-manifest.json)
+This development build uses v0.14.5-Tung-beo as its baseline. It removes 796 bytes of aggregate copying from every successful board evaluation. The final publisher still writes the 14-byte controller report. The firmware preserves the native keyboard and USB ABI, profile storage, controller resolution, and diagnostic protocols. [Candidate (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.14.6/AE64-Pro-v0.14.6-Tung-beo-execution.candidate) · [Linked ELF](../../../firmware/custom/ae64-xinput/v0.14.6/ae64-xinput-experimental.elf) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.6/build-manifest.json)
 
 ## Scan ownership and input changes
 

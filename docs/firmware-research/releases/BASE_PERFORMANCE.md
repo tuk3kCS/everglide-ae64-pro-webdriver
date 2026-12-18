@@ -2,7 +2,7 @@
 
 This diagnostic build starts with the pinned factory v0.1.0.0 application for board `0030000A`. The repository contains the compiled factory image. The included source builds an append-only patch for it. The stock DeviceInfo version and USB descriptors remain factory values. The patch adds a separate DeviceInfo marker so the Web Driver can show performance telemetry while keeping factory settings and profile handling.
 
-[Candidate](../../../firmware/custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate) · [Build manifest](../../../firmware/custom/base-performance/v0.1.0.0-base-performance/build-manifest.json) · [Patch source](../../../firmware/custom/base-performance/source/diagnostics.c)
+[Candidate (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/base-performance/v0.1.0.0-base-performance/AE64-Pro-v0.1.0.0-base-performance.candidate) · [Build manifest](../../../firmware/custom/base-performance/v0.1.0.0-base-performance/build-manifest.json) · [Patch source](../../../firmware/custom/base-performance/source/diagnostics.c)
 
 ## Measurements
 

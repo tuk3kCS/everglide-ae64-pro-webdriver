@@ -4,6 +4,7 @@ const fs = require("node:fs"), path = require("node:path"), crypto = require("no
 const F = require("../js/firmware/flasher.js");
 const factory = require("../firmware/manifest.json");
 const factoryNotes = require("../firmware/factory-research/release-notes.json");
+const scannerComparison = require("../firmware/scanner-comparison.json");
 const performance = require("../firmware/performance-comparison.json");
 const directory = path.resolve(__dirname, "../firmware");
 const vietnameseDescription = "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không.";
@@ -45,7 +46,8 @@ function verifiedEntry(entry) {
   return { ...entry, bytes: info.bytes, boardId: "0030000A", payloadCrc32: info.crc32.toString(16).padStart(8, "0") };
 }
 function generate() {
-  const factoryReleases = factory.firmwares.map((entry) => {
+  // Keep the original server history intact for the five-image research tools.
+  const factoryReleases = [...factory.additional_firmwares, ...factory.firmwares].map((entry) => {
     const { firmware_name: file, firmware_version: version, firmware_time: date, bytes, sha256 } = entry;
     const changelog = factoryNotes[version];
     if (!changelog?.length) throw new Error(`No verified factory changelog for ${version}.`);
@@ -95,7 +97,15 @@ function generate() {
       "Uses the same four LED storage slots and targets 60 updates per side per second."
     ],
   }));
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance };
+  const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), ...F.experimentalBuilds];
+  for (const entry of scannerImages) {
+    const key = entry.kind === "stock" ? entry.appVersion : entry.id.slice(1);
+    const result = scannerComparison[key];
+    if (result?.sha256 !== entry.sha256 || result.imageBytes !== entry.bytes ||
+        ![result.idleScan, result.movingScan].every(n => Number.isSafeInteger(n) && n > 0))
+      throw new Error("Scanner replay is stale for " + entry.name);
+  }
+  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance, scannerComparison };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Firmware catalog: ${firmwares.filter(e => !e.specialized).length} custom, 2 specialized and ${factoryReleases.length} factory images.`);
   return catalog;

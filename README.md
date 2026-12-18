@@ -1,14 +1,12 @@
 # AE64 Pro Control
 
-
 <p align="center">
-  <img src="assets/showcase/showcase1.png" alt="" width="48%" />
-  <img src="assets/showcase/showcase2.png" alt="" width="48%" />
+  <img src="assets/showcase/showcase1.png" alt="Hall switch selection and actuation settings" width="46%" />
+  <img src="assets/showcase/showcase2.png" alt="Key remapping in the Web Driver" width="46%" />
 </p>
 <p align="center">
-<img src="assets/showcase/showcase3.png" alt="" width="96%" />
+  <img src="assets/showcase/showcase3.png" alt="Per-key lighting editor with a rainbow layout" width="560" />
 </p>
-
 
 An unofficial WebHID driver for the **Everglide AE64 Pro** magnetic keyboard. Configure keymaps, Hall-effect performance, RGB, advanced key behavior, firmware updates, and custom gamepad output from one browser interface.
 
@@ -18,25 +16,48 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 ## Unleashing AE64 Pro's full potential using custom firmware
 
+### Per LED RGB settings
+
+With **Endgame v0.19 or later**, you can give the north and south LEDs on each key different colors. In the example below, Esc lights up green above red, and Tab lights up blue above yellow.
+
+<p align="center">
+  <img src="assets/showcase/per-led-rgb.svg" alt="The Web Driver preview beside the exposed Esc and Tab switches, showing the same two colors on each key" width="820" />
+</p>
+
+1. Open **RGB Settings**, turn on **Per LED RGB**, and choose **Static per LED** under **Per-key RGB**.
+2. Select the top half of a key for the north LED or the bottom half for the south LED. Drag across several LEDs to color them together.
+3. Pick a color, then select **Apply changes**.
+
+If you notice flicker on **v0.19.1 or later**, try raising **Refresh per side** from 60 Hz to 75 or 90 Hz. The highest setting is 120 Hz per side.
+
 ### Controller emulation mode
 
-This project's experimental firmware adds native Xbox/XInput to the AE64 Pro. The bundled factory releases lack that interface. The four-point analog editor requires this project's v0.10 or later firmware. See the [firmware library](firmware/README.md) and [curve implementation report](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
+Custom firmware with Xbox/XInput support lets you map keys to controller buttons, sticks and triggers. On supported builds from v0.10 onward, the four-point analog editor lets you adjust how key travel translates into controller input. See the [firmware library](firmware/README.md) and [curve implementation report](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
-<img src="assets/showcase/gamepad.gif" alt="" width="96%" />
+<p align="center">
+  <img src="assets/showcase/gamepad.gif" alt="Assigning keyboard keys to controller inputs in the Gamepad editor" width="600" />
 </p>
 
-### Per-key FN layer RGB effect (from Wooting)
+### Per-key RGB for Fn layers
 
-<img src="assets/showcase/fn_rgb1.png" alt="" height="80%" />
+Give each Fn layer its own colors to highlight shortcuts while you hold Fn. This feature was inspired by Wooting.
+
+<p align="center">
+  <img src="assets/showcase/fn_rgb1.png" alt="Fn layer shortcuts highlighted in the lighting editor" width="430" />
+  <img src="assets/showcase/fn_rgb2.gif" alt="The keyboard lighting changes while Fn is held" width="332" />
 </p>
-<img src="assets/showcase/fn_rgb2.gif" alt="" width="96%" />
+
+### Per-key RGB for each profile
+
+Save a different color layout for each onboard profile. Switching profiles restores that profile’s colors.
+
+<p align="center">
+  <img src="assets/showcase/profile_rgb.gif" alt="Switching profiles changes the lighting on the keyboard and in the preview" width="520" />
 </p>
 
-### Independent per-key led effect for each profile
+### Adjustable mouse speed
 
-
-<img src="assets/showcase/profile_rgb.gif" alt="" width="96%" />
-</p>
+Factory firmware lets you move the cursor with keyboard keys at a fixed speed. On supported custom firmware, open **Remap**, adjust **Mouse movement speed** from 50 to 3,000 counts/s, then select **Save speed** to store your setting on the keyboard.
 
 ## Getting started
 
@@ -64,15 +85,21 @@ The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmwar
 
 ### Stock and custom firmware
 
-| Feature | Bundled stock firmware (v0.0.5.0 through v0.1.0.0) | XInput firmware (v0.16, v0.16.2, v0.17.5.2, v0.17.6-beta) |
-| --- | --- | --- |
-| Keymaps, Hall performance and live travel, advanced actions, macros, standard RGB | Native AE64 configuration interface | Same native configuration interface |
-| Gamepad workspace | Read switch travel and edit or export local drafts | Read and apply onboard mappings with verified four-point curve support |
-| Xbox controller device switch | Unavailable | Available when AGP1 advertises USB switching |
-| Custom Fn1–Fn3 colors | Unavailable | Available when FNR1 is verified |
-| Main per-key RGB | Shared across the four onboard profiles | Independent maps when per-profile storage is verified |
-| Firmware update and recovery | Board-matched application and recovery workflow | Same board-matched workflow |
-| Configurable Esc + Space Safe Mode and onboard mouse speed | Unavailable | v0.16.2, v0.17.5.2 and v0.17.6-beta |
+| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.18 | v0.19.1 Endgame |
+| --- | --- | --- | --- | --- |
+| Continuous Rapid Trigger | Yes | Yes | Yes | Yes |
+| Three-key SOCD | No | Four rules | Four rules | Four rules |
+| Hold W through Fn + F1 | W can drop | W stays down | W stays down | W stays down |
+| Native Xbox / XInput | No | No | No | Yes |
+| USB transport | Factory | Factory | Factory | Factory or Managed |
+| Custom Fn lighting | No | No | No | Fn1–Fn3 |
+| Per LED RGB | No | No | 60 Hz per side | 60, 75, 90 or 120 Hz per side |
+| Onboard mouse speed | Fixed | Fixed | Fixed | Adjustable |
+| Firmware size | 116.0 KiB | 123.9 KiB | 131.2 KiB | 191.5 KiB |
+
+The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 and v0.18 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
+
+All six factory versions support the standard keyboard editors. The v0.16 and v0.17 custom builds add XInput, independent Main lighting for each profile and custom Fn colors. Starting with v0.16.2, these builds also support adjustable mouse speed and Esc + Space recovery setup. The Web Driver checks each extension before enabling writes.
 
 The driver identifies custom builds by their build marker when available. Factory images display their native application version. The driver verifies each extension before enabling onboard Gamepad, custom Fn RGB, or per-profile Main RGB writes.
 
@@ -190,11 +217,11 @@ The controls are integrated into the main driver; there is no standalone /gamepa
 
 The Custom firmware list includes [three recovery builds](firmware/custom/ae64-xinput/candidates/README.md) with separate source bundles, audit reports and a manual Esc + Space workflow. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
 
-Firmware and Recovery share the same three release groups. **Custom firmware** offers **v0.16 Input Pipeline**, **v0.16.2 Safe Mode**, **v0.17.5.2 Endgame** and **v0.17.6-beta**. **Specialized firmware** contains **v0.1.0.0-NozySlay**. **Factory firmware** offers the five original images for rollback. The **?** beside the picker compares factory and XInput features, explains the differences among the four XInput builds, and shows offline instruction counts and image sizes against factory v0.1.0.0. [Firmware library](firmware/README.md)
+Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16, v0.16.2, v0.17.5.2 and v0.17.6-beta. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists v0.18 and v0.19.1. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
-To revert, select one of the five original images under **Factory firmware**. The review shows the changelog for the selected image. [Factory firmware archive](firmware/README.md) · [Factory changelogs](firmware/factory-research/release-notes.json)
+To revert, choose a version under **Factory firmware**. Read its changelog before flashing. **Switching between the v0.1.0.0 and v0.1.3.0 bases can reset profiles, calibration and lighting in either direction.** Export profiles and record calibration and colors before switching. [Factory firmware archive](firmware/README.md) · [Factory changelogs](firmware/factory-research/release-notes.json)
 
 1. Export settings and gamepad/Fn-color backups you want to retain.
 2. Connect the intended keyboard, open **Firmware**, and choose an image.

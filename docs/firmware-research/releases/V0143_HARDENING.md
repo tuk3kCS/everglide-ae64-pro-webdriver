@@ -2,7 +2,7 @@
 
 This offline candidate is based on v0.14.2. DeviceInfo reports `0.14.3.0`. The Web Driver keeps the five bundled factory images and the exact approved custom releases available, including normal factory recovery. It verifies size and SHA-256 before review and before USB writes. Development identity is decoded independently of the version. Even a CRC-correct image with its version marker removed needs an approved hash. Existing exact archived test images retain their manual flow. The new candidate remains outside both allowlists.
 
-[Candidate image](../../../firmware/custom/ae64-xinput/v0.14.3/AE64-Pro-v0.14.3-Tung-beo-hardening.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.3/build-manifest.json) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.3/verification.json)
+[Candidate image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.14.3/AE64-Pro-v0.14.3-Tung-beo-hardening.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.3/build-manifest.json) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.3/verification.json)
 
 ## Changes
 

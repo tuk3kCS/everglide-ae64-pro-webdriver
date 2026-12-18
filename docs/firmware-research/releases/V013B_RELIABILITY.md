@@ -2,7 +2,7 @@
 
 v0.13.b builds on v0.13.a and reports custom version `0.13.2.0` in DeviceInfo. The standard release remains v0.12. This candidate passed offline verification. This work did not flash the keyboard or validate bootloader acceptance, rollback, Windows XInput, USB recovery timing, or input latency on hardware.
 
-[Candidate](../../../firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.13.b/build-manifest.json) · [Verification](../../../firmware/custom/ae64-xinput/v0.13.b/verification.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.13.b/verification-undefined.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.13.b/verification-address.json)
+[Candidate (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.13.b/AE64-Pro-v0.13.b-reliability.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.13.b/build-manifest.json) · [Verification](../../../firmware/custom/ae64-xinput/v0.13.b/verification.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.13.b/verification-undefined.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.13.b/verification-address.json)
 
 ## Changelog
 

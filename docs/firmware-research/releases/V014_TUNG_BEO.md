@@ -2,7 +2,7 @@
 
 v0.14-Tung-beo is a debugging build based on v0.13.b. DeviceInfo reports custom version `0.14.0.0`. An ordinary keyboard key keeps the action it resolved on its logical press across Fn1, Fn2 and Fn3 changes. A new logical press resolves against the native layer selection. A native logical release ends the saved action, including a Rapid Trigger release above the bottom of the key travel.
 
-[Firmware image](../../../firmware/AE64-Pro-v0.14-Tung-beo.bin) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14/build-manifest.json) · [Offline verification](../../../firmware/custom/ae64-xinput/v0.14/verification.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.14/verification-undefined.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.14/verification-address.json)
+[Firmware image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/AE64-Pro-v0.14-Tung-beo.bin) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14/build-manifest.json) · [Offline verification](../../../firmware/custom/ae64-xinput/v0.14/verification.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.14/verification-undefined.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.14/verification-address.json)
 
 ## Root cause and patch sites
 
@@ -58,7 +58,7 @@ The factory mode-6 handler at `0x80025EBA` could reassert the earlier key only w
 
 Boot and NKRO regressions cover the A/D sequence in both orders, releasing the losing key first, stale partner events, logical Rapid Trigger release, duplicate output owners, controller suppression and reset. The full firmware and sanitizer suites passed. Physical testing remains pending.
 
-The image is 149,912 bytes and uses 3,280 bytes of the existing custom RAM reservation. SHA-256 is `22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7`. [Hotfix image](../../../firmware/AE64-Pro-v0.14.1-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.1/verification.json)
+The image is 149,912 bytes and uses 3,280 bytes of the existing custom RAM reservation. SHA-256 is `22f9e38ba76e3b1c57019fe3a1dc1c07c00f4a73e8dac9512e135442cac45ee7`. [Hotfix image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/AE64-Pro-v0.14.1-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.1/verification.json)
 
 ## v0.14.2 SOCD continuity across Fn
 
@@ -66,4 +66,4 @@ v0.14.1 tracked the keys participating in Last Override SOCD, but its Fn-release
 
 v0.14.2 retains active Last Override SOCD owners alongside ordinary keyboard owners during Fn cleanup. The native Main-layer SOCD path is unchanged. If Fn selects the generic key path while an existing SOCD key is still down, that path keeps the original action alive and routes its native logical release to the Last Override handler. Thus, releasing the winning direction while Fn is held can still restore the other direction if its logical latch is down. New presses continue to use the native layer selection. No new firmware patch site was needed.
 
-The combined boot and NKRO tests reproduce the v0.14.1 failure and verify W/S throughout Fn transitions, including the original Fn1/F1 chord and releasing a SOCD direction while Fn remains held. The image is 150,104 bytes. Custom RAM use is 3,280 bytes. SHA-256 is `2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964`. Physical validation remains pending. [Hotfix image](../../../firmware/AE64-Pro-v0.14.2-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.2/verification.json)
+The combined boot and NKRO tests reproduce the v0.14.1 failure and verify W/S throughout Fn transitions, including the original Fn1/F1 chord and releasing a SOCD direction while Fn remains held. The image is 150,104 bytes. Custom RAM use is 3,280 bytes. SHA-256 is `2f44570b2c09ad5dd573708ac962d4b8587bca6776fedd2b5b54102b6c7b3964`. Physical validation remains pending. [Hotfix image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/AE64-Pro-v0.14.2-Tung-beo.bin) · [Verification](../../../firmware/custom/ae64-xinput/v0.14.2/verification.json)

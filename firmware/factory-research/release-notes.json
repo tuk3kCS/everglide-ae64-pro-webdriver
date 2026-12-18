@@ -1,4 +1,11 @@
 {
+  "v0.1.3.0": [
+    "Back up profiles and lighting before switching between v0.1.0.0 and v0.1.3.0. Settings may reset and the keyboard may need recalibration.",
+    "Adds three-key SOCD with four rules. Choose the latest press, prioritize the first or second key, or cancel overlapping presses.",
+    "Keeps ordinary held keys active when you release Fn after a shortcut. Remapped two-key SOCD actions can still stick across Fn changes.",
+    "Uses dedicated USB report buffers and checks for pending transfers before submitting another report.",
+    "Changes how the solid lighting effect scales dim colors."
+  ],
   "v0.1.0.0": [
     "Expanded the NKRO input report from 16 to 17 bytes, including the report ID. The new layout gives all eight modifier keys dedicated bits.",
     "Caches the last NKRO report and skips requeueing it when the input report is unchanged."

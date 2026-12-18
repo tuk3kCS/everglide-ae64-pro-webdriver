@@ -2,7 +2,7 @@
 
 This diagnostic candidate builds from v0.14.4-Tung-beo and reports DeviceInfo `0.14.5.0`. The local Web Driver offers the exact candidate in **Firmware → Development builds** with manual review and confirmation. The public release list, stock image approval, and exact SHA-256 checks remain in force. The physical transactional storage backend remains disabled.
 
-[Candidate](../../../firmware/custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.5/build-manifest.json) · [Standard verification](../../../firmware/custom/ae64-xinput/v0.14.5/verification.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.14.5/verification-address.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.14.5/verification-undefined.json)
+[Candidate (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.14.5/AE64-Pro-v0.14.5-Tung-beo-scan-rate.candidate) · [Build manifest](../../../firmware/custom/ae64-xinput/v0.14.5/build-manifest.json) · [Standard verification](../../../firmware/custom/ae64-xinput/v0.14.5/verification.json) · [ASan](../../../firmware/custom/ae64-xinput/v0.14.5/verification-address.json) · [UBSan](../../../firmware/custom/ae64-xinput/v0.14.5/verification-undefined.json)
 
 ## Live scan rate
 

@@ -129,6 +129,29 @@
   ],
   "factoryReleases": [
     {
+      "id": "XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin",
+      "file": "XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin",
+      "name": "Factory v0.1.3.0",
+      "kind": "stock",
+      "experimental": false,
+      "version": "v0.1.3.0",
+      "appVersion": "0.1.3.0",
+      "date": "2026-12-09",
+      "bytes": 126856,
+      "sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+      "description": "Original manufacturer firmware for the AE64 Pro.",
+      "changelog": [
+        "Back up profiles and lighting before switching between v0.1.0.0 and v0.1.3.0. Settings may reset and the keyboard may need recalibration.",
+        "Adds three-key SOCD with four rules. Choose the latest press, prioritize the first or second key, or cancel overlapping presses.",
+        "Keeps ordinary held keys active when you release Fn after a shortcut. Remapped two-key SOCD actions can still stick across Fn changes.",
+        "Uses dedicated USB report buffers and checks for pending transfers before submitting another report.",
+        "Changes how the solid lighting effect scales dim colors."
+      ],
+      "changelogTitle": "Changelog",
+      "boardId": "0030000A",
+      "payloadCrc32": "895c6dbf"
+    },
+    {
       "id": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
       "file": "XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",
       "name": "Factory v0.1.0.0",
@@ -270,6 +293,26 @@
       "adcCountdownInstructions": 976,
       "adcLookupInstructions": 40,
       "travelMathInstructions": 327
+    }
+  },
+  "scannerComparison": {
+    "0.1.3.0": {
+      "sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+      "imageBytes": 126856,
+      "idleScan": 15060,
+      "movingScan": 7226
+    },
+    "0.18": {
+      "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
+      "imageBytes": 134328,
+      "idleScan": 13638,
+      "movingScan": 6128
+    },
+    "0.19.1": {
+      "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+      "imageBytes": 196076,
+      "idleScan": 13437,
+      "movingScan": 5247
     }
   }
 }

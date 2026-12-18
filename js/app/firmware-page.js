@@ -37,6 +37,7 @@ function firmwareReviewDialog(prepared) {
         <div><dt>Selected firmware</dt><dd>${esc(name)}</dd></div>
         ${file !== name ? `<div><dt>File</dt><dd class="firmware-review-file">${esc(file)}</dd></div>` : ""}
       </dl>
+      ${factory && entry.appVersion === "0.1.3.0" ? '<p class="firmware-review-caution"><strong>Back up your profiles first.</strong> Switching from the v0.1.0.0 base can reset keymaps, lighting and calibration. Record your settings and be ready to recalibrate.</p>' : ""}
       ${entry.customFirmware === SAFE_MODE_PREPARATION_VERSION ? `<p class="firmware-review-caution"><strong>Recovery setup will be cleared.</strong> Every installation resets both Esc + Space thresholds and both boot checks. Keep the keyboard connected until the reset is verified.</p>` : ""}
       ${needsRecovery(entry) ? `<section id="firmwareUpgradeAdvice" class="firmware-review-caution hidden" aria-labelledby="firmwareUpgradeTitle">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
@@ -81,7 +82,17 @@ function firmwareComparisonTable(title, versions, rows) {
     </table>
   </div>`;
 }
-function firmwareHelpDialog(performance) {
+function firmwareHelpDialog(performance, scanner) {
+  const current = [
+    ["Continuous Rapid Trigger", "Yes", "Yes", "Yes", "Yes"],
+    ["Three-key SOCD", "No", "Four rules", "Four rules", "Four rules"],
+    ["Hold W through Fn + F1", "W can drop", "W stays down", "W stays down", "W stays down"],
+    ["Xbox / XInput", "No", "No", "No", "Yes"],
+    ["USB transport", "Factory", "Factory", "Factory", "Selectable"],
+    ["Custom Fn lighting", "No", "No", "No", "Fn1–Fn3"],
+    ["Per LED RGB", "No", "No", "60 Hz per side", "60 / 75 / 90 / 120 Hz per side"],
+    ["Onboard mouse speed", "Fixed", "Fixed", "Fixed", "Adjustable"],
+  ];
   const versions = ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta"], labels = versions.map((version) => `v${version}`);
   const factoryComparison = [
     ["Keyboard tuning", "Per-key actuation, Rapid Trigger, deadzones, and Hall calibration", "Same tuning controls"],
@@ -102,7 +113,7 @@ function firmwareHelpDialog(performance) {
     ["Overlapping L19 and L20 waves", "—", "—", "—", "Up to 12 waves"],
   ];
   const usbComparison = [
-    ["When active", "Always on factory firmware, v0.16 and v0.16.2. Also available on both Endgame builds.", "Only on Endgame after selecting Managed USB, verifying recovery and starting with both keys released."],
+    ["When active", "Always on factory firmware, v0.16 and v0.16.2. Also available on Endgame builds.", "Only on Endgame after selecting Managed USB, verifying recovery and starting with both keys released."],
     ["Key reports", "Takes the next report out of the queue before USB confirms the transfer.", "Tracks each report until the USB controller confirms a complete, error-free transfer."],
     ["Stalled transfers", "Can mark a USB endpoint ready again after a timeout without confirming that the previous transfer stopped.", "Waits for the endpoint to stop before reusing its buffer, then sends the current key state."],
     ["Mouse and media keys", "Share a USB endpoint with full rollover (NKRO) key reports.", "Tracks transfers on that shared endpoint. After an error, restores button state and avoids repeating uncertain mouse movement."],
@@ -128,18 +139,29 @@ function firmwareHelpDialog(performance) {
         ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
       ]
     : [];
+  const recent = ["0.1.3.0", "0.18", "0.19.1"];
+  const scanRows = recent.every(v => scanner?.[v]) ? [
+    ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
+      [label, ...recent.map(v => formatCount(scanner[v][field], scanner["0.1.3.0"][field]))]),
+    ["Firmware image", ...recent.map(v => (scanner[v].imageBytes / 1024).toFixed(1) + " KiB")],
+  ] : [];
   return `<dialog class="app-dialog firmware-review-dialog firmware-help-dialog" id="firmwareHelpDialog" aria-labelledby="firmwareHelpTitle" data-keyboard-input="allow">
     <div class="firmware-review-content">
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
         <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
       </header>
-      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory firmware", "Custom v0.16 series and Endgame"], factoryComparison)}
+      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame"], current)}
+      <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0 and v0.18.</p>
+      <p class="form-hint firmware-comparison-note">v0.19.1 accepts direct upgrades from custom v0.16.2 or newer. Verify Esc + Space separately before relying on Safe Mode or using Managed USB.</p>
+      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.18", "v0.19.1"], scanRows) +
+        '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
+      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.17 series"], factoryComparison)}
       ${firmwareComparisonTable("Features by custom version", labels, features)}
-      <p class="form-hint firmware-comparison-note">Start with v0.16.2 to verify recovery. v0.17.5.2 adds selectable USB transport. v0.17.6-beta also changes the L19 and L20 lighting effects. Hardware testing is ongoing.</p>
+      <p class="form-hint firmware-comparison-note">For v0.17 builds, start with v0.16.2 to verify recovery. v0.17.5.2 adds selectable USB transport. v0.17.6-beta also changes the L19 and L20 lighting effects. Hardware testing is ongoing.</p>
       ${firmwareComparisonTable("USB transport", ["Factory USB", "Managed USB"], usbComparison)}
       ${metrics.length ? `${firmwareComparisonTable("Performance vs. factory", ["Factory v0.1.0.0", ...labels], metrics)}
         <p class="form-hint firmware-comparison-note">The optimized sensor routines keep the same input logic and use fewer instructions to get the same results. That can shorten execution time and leave more time for other keyboard tasks.</p>
-        <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages show the difference from factory firmware. Scan rate and input latency require hardware measurements.</p>` : ""}
+        <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages here compare with factory v0.1.0.0. Scan rate and input latency require hardware measurements.</p>` : ""}
       <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NozySlay</strong> keeps factory features and adds overlapping ripples to the Main L20 lighting effect.</p>
       <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NzySL-Max</strong> adds ten animated effects to Per LED RGB. Profiles saved with Max need Max for split lighting.</p>
     </div>
@@ -172,7 +194,7 @@ function firmwarePage() {
       </section>
     </div>
     ${firmwareReviewDialog(p)}
-    ${firmwareHelpDialog(v.catalog?.performance)}
+    ${firmwareHelpDialog(v.catalog?.performance, v.catalog?.scannerComparison)}
   </div>`;
 }
 function firmwareProgress(update) {

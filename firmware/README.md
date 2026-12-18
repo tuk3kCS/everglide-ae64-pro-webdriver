@@ -1,6 +1,6 @@
 # AE64 Pro firmware library
 
-Extracted on October 28, 2026 from https://www.xsyd.top/v2-app.
+The original five releases came from [the factory driver](https://www.xsyd.top/v2-app) on October 28, 2026. The separately supplied v0.1.3.0 application is dated December 9, 2026.
 
 Device: AE64 Pro; USB VID:PID 1CA6:300A; board ID 0030000A; product C048P010; chip XS117.
 At initial extraction, the keyboard ran v0.0.7.0 and only read-only queries were used. The user later flashed the separately named experimental XInput image; Windows controller enumeration and AGP1 responses were subsequently observed.
@@ -9,19 +9,18 @@ At initial extraction, the keyboard ran v0.0.7.0 and only read-only queries were
 
 | Version | Firmware date | File size (bytes) | Original filename |
 | --- | --- | ---: | --- |
+| v0.1.3.0 | 2026-12-09 | 126,856 | XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin |
 | v0.1.0.0 | 2026-09-30 | 118,776 | XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin |
 | v0.0.8.0 | 2026-09-01 | 118,232 | XS117_C048P010_AE64Pro_App_v0.0.8.0_20260901a.bin |
 | v0.0.7.0 | 2026-06-25 | 116,992 | XS117_C048P010_AE64Pro_App_v0.0.7.0_20260625a.bin |
 | v0.0.6.0 | 2026-05-19 | 116,608 | XS117_C048P010_AE64Pro_App_v0.0.6.0_20260519a.bin |
 | v0.0.5.0 | 2026-03-05 | 116,464 | XS117_C048P010_AE64Pro_App_v0.0.5.0_20260305a.bin |
 
-The server selected v0.1.0.0 as latest. Firmware dates are taken from the server firmware_time field; upload timestamps are retained separately in manifest.json and server-response.json.
+**Before switching between v0.1.0.0 and v0.1.3.0**, export profiles, record calibration and save a reference for your colors. The firmware versions expect different settings markers. Either direction can restore defaults. [See the reconstructed changelog](../docs/firmware-research/CHANGELOG_RECONSTRUCTED.md#v0100--v0130).
 
 ## Scope and verification
 
-This archive contains all five entries returned in the driver firmware-history array for this exact board and USB ID on the retrieval date. The current-firmware and latest-firmware entries duplicate v0.1.0.0. Earlier releases not exposed by that history list, removed files, or unpublished versions cannot be established from this result.
-
-The five factory .bin downloads are unchanged original files. Each has the same firmware header signature and board ID 0030000A, and its declared payload size matches the downloaded length. All five stored CRC-32 checksums match their firmware payloads. SHA256SUMS.txt provides independently computed hashes. The manifest records source download URLs, sizes, HTTP metadata, original catalog fields, and header checks.
+The October server response listed v0.1.0.0 as the newest release. The original response and the five entries in `manifest.json` under `firmwares` remain intact. The separate `additional_firmwares` list records v0.1.3.0 with its filename date. All six containers match the AE64 Pro board ID, payload length and CRC-32. [SHA-256 checksums](SHA256SUMS.txt) cover all six.
 
 Source catalog endpoint: https://api.sparklinkplayjoy.com/api/v1/getKeyboardFirmware?board_id=0030000a&vid=1ca6&pid=300a
 
@@ -51,7 +50,9 @@ The previous v0.16.1.1 and v0.17.5.1 builds are archived. Existing keyboards ret
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-Firmware and Recovery list **v0.16**, **v0.16.2**, **v0.17.5.2**, and **v0.17.6-beta** under **Custom firmware**. [**v0.1.0.0-NozySlay**](custom/nozyslay/README.md) appears under **Specialized firmware**. The five original images appear under **Factory firmware**. NozySlay changes only the Main L20 effect and its required firmware checksum. The **?** compares the four XInput builds and shows instruction counts and image sizes against factory v0.1.0.0. [Factory changelogs](factory-research/release-notes.json) · [Replay data](performance-comparison.json) · [Replay script](../docs/firmware-research/tools/bench_firmware_picker_rv32.py)
+Firmware and Recovery offer six factory releases, four v0.16/v0.17 custom builds, two specialized lighting builds and two experimental builds. The picker and manual uploads accept only the listed images. Older builds remain available in Git history. Historical source, test reports and build instructions may reference retired binaries.
+
+The **?** button compares factory v0.1.0.0 and v0.1.3.0 with v0.18 and v0.19.1. The [scanner replay](../docs/firmware-research/tools/bench_picker_013.py) uses 32 matching sensor frames and checks the full key state after each frame. It counts instructions on frames 16 and 17. Run with Unicorn 2.1.4 and compare the output with [scanner-comparison.json](scanner-comparison.json). The [older sensor benchmarks](performance-comparison.json) retain their [v0.1.0.0 baseline](../docs/firmware-research/tools/bench_firmware_picker_rv32.py).
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 

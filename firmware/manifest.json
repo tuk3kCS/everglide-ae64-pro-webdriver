@@ -11,6 +11,27 @@
     "microchip_id": "XS117",
     "installed_version": "v0.0.7.0"
   },
+  "additional_firmwares": [
+    {
+      "firmware_name": "XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin",
+      "firmware_version": "v0.1.3.0",
+      "firmware_time": 20261209,
+      "microchip_id": "XS117",
+      "source": "Separately supplied XS117 C048P010 application. Date from the filename.",
+      "bytes": 126856,
+      "sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+      "header_hex": "a55aafbe0a0030000010000088df0100bf6d5c890000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "header_check": {
+        "magic_hex": "BEAF5AA5",
+        "board_id": "0030000A",
+        "payload_offset": 4096,
+        "payload_bytes": 122760,
+        "stored_checksum_hex": "895C6DBF",
+        "standard_crc32_hex": "895C6DBF",
+        "standard_crc32_matches": true
+      }
+    }
+  ],
   "firmwares": [
     {
       "firmware_file": "/storage/firmware/cos/202610/XS117_C048P010_AE64Pro_App_v0.1.0.0_20260930a.bin",

@@ -4,7 +4,7 @@ The candidate builds on released v0.12 and the exact AE64 Pro factory applicatio
 
 | Artifact | Details |
 | --- | --- |
-| [Candidate image](../../../firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate) | 146,856 bytes, 142,760-byte payload, CRC-32 `69A9C755` |
+| [Candidate image (archived)](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/blob/f59a01c4ebfe68ee71e2e72fce75b02db03b5fe4/firmware/custom/ae64-xinput/v0.13/AE64-Pro-v0.13-reliability.candidate) | 146,856 bytes, 142,760-byte payload, CRC-32 `69A9C755` |
 | SHA-256 | `56f288689e1b7d5c1fd5df36a61161215fbe3bca31780fe063f6b77b531e1b3f` |
 | [Source and rebuild instructions](../../../firmware/custom/ae64-xinput/README.md#rebuild) | Zig `0.17.0`, RV32IMAC, ILP32 soft float |
 | [Build manifest](../../../firmware/custom/ae64-xinput/v0.13/build-manifest.json) | Exact factory SHA, patch bytes, linked symbols and sections, compiler commands, source hashes and budgets |
