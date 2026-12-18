@@ -49,6 +49,12 @@ function maybeShowFirmwareShowcase() {
         <button class="dialog-close-button" type="submit" value="close" aria-label="Close firmware showcase" autofocus>×</button>
       </div>
       <div class="firmware-showcase-content">
+        <p class="form-hint">${STABLE_FIRMWARE_NOTE}</p>
+        <section>
+          <h3>Per LED RGB</h3>
+          <p>Independent north and south colors debuted in v0.1.0.0-NS-LED. Animated effects followed in v0.1.0.0-NzySL-Max. Experimental v0.19.1 Endgame supports both.</p>
+          <img src="assets/showcase/per-led-rgb.svg" width="1025" height="335" alt="Esc and Tab each show two different LED colors in the editor and on the keyboard">
+        </section>
         <section>
           <h3>Controller emulation mode</h3>
           <img src="assets/showcase/gamepad.gif" width="664" height="412" alt="Assigning keyboard keys to controller inputs in the Gamepad editor">

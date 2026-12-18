@@ -39,17 +39,28 @@ async function restoreNsRates(s) {
   }
   return active;
 }
+function createNsLedSession(transport, profile) {
+  const info = state.hardware.info;
+  const rates = !!info.nsLedMax && info.customFirmware === "0.19.1.0";
+  const session = { rates, rateKey:rates ? nsRateKey(info) : "", profile, transport,
+    max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
+  session.client = AE64NSLed.client(transport, profile, () => {
+    if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
+  }, session.max, rates);
+  return session;
+}
+function defaultNsLedColors() {
+  // Keep the first preview dim when there is no saved palette.
+  const colors = Array(136).fill("#000000");
+  colors[0] = "#180000";
+  colors[68] = "#000018";
+  return colors;
+}
 async function loadNsLed() {
   nsLedSession = null;
   if (!state.hardware.info?.nsLed || !connected()) return;
-  const info = state.hardware.info;
-  const rates = !!info.nsLedMax && info.customFirmware === "0.19.1.0";
-  const session = nsLedSession = { rates, rateKey:rates ? nsRateKey(info) : "", profile: Number(state.profile.profileIndex), transport: state.transport,
-    max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
+  const session = nsLedSession = createNsLedSession(state.transport, Number(state.profile.profileIndex));
   try {
-    session.client = AE64NSLed.client(session.transport, session.profile, () => {
-      if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
-    }, session.max, session.rates);
     const data = await session.client.read();
     if (session.rates) {
       try { data.fps = await restoreNsRates(session); }
@@ -61,12 +72,7 @@ async function loadNsLed() {
       }
     }
     if (session !== nsLedCurrent()) return;
-    if (!data.colors.length) {
-      // A first test should not inherit a full-white palette at raw intensity.
-      data.colors = Array(136).fill("#000000");
-      data.colors[0] = "#180000";
-      data.colors[68] = "#000018";
-    }
+    if (!data.colors.length) data.colors = defaultNsLedColors();
     session.saved = data;
     session.draft = clone(data);
     if (data.enabled) state.lightingTab = "perKey";

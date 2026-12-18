@@ -43,6 +43,23 @@ async function main() {
   assert.throws(()=>client({},4,()=>{}),/Invalid LED profile/);
   // Reject incompatible protocols, settings or mixed journal generations.
   const sample={enabled:true,colors:Array(136).fill("#cd2240"),effect:5,brightness:20,speed:50,paint:false};
+  const journalPackets=[];
+  let hasHead=1;
+  const recovery=client({async transact(p){
+    journalPackets.push(p[1]);
+    const r=new Uint8Array(64);
+    r.set([17,p[1],0,p[3],0,0,78,83,2]);
+    if (!p[1]) r.set([2,5,20,50,0,hasHead],9);
+    else r.fill(0x7a,9,60);
+    return r;
+  }},0,()=>{},true,true);
+  await assert.rejects(recovery.read(),/read-only/);
+  const salvage=await recovery.read({backup:true});
+  assert.ok(salvage.recovered && !salvage.enabled && salvage.colors.length===136 && salvage.colors.every(c=>c==="#7a7a7a"));
+  await assert.rejects(recovery.save(sample),/read-only/);
+  hasHead=0;
+  assert.deepEqual(await recovery.read({backup:true}),{unavailable:true});
+  assert.ok(journalPackets.every(n=>n===0||n===1));
   let version=2, serial=4;
   const max=client({async transact(p) {
     assert.equal(p[8],50);

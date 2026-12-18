@@ -37,7 +37,7 @@
     kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.1.0", nsLed:true, nsLedMax:true,
     file:"custom/v0191/AE64-Pro-v0.19.1.candidate", bytes:196076,
     sha256:"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
-    description:"Experimental build. Direct upgrade from v0.16.2 or newer skips recovery qualification. Verify Esc + Space before relying on Safe Mode. A USB timeout can stop the keyboard until power is removed. Early startup hangs can prevent recovery. Back up profiles and calibration before switching bases. LED settings are separate from profile backups."
+    description:"Experimental build. Direct upgrade from v0.16.2 or newer skips recovery qualification. Verify Esc + Space before relying on Safe Mode. A USB timeout can stop the keyboard until power is removed. Early startup hangs can prevent recovery. Back up profiles and calibration before switching bases. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them."
   });
   // Both the local picker and Pages ship the same hash-pinned experimental images.
   const experimentalBuilds = Object.freeze([native18Test, endgame191Test]);

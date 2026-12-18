@@ -46,6 +46,7 @@ jobs:
           node tests/firmware/recovery-linked-tests.cjs
           node tests/firmware/handoff-tests.cjs
           node tests/profiles/profile-bundle-tests.cjs
+          node tests/profiles/profile-reply-tests.cjs
           node tests/profiles/settings-refresh-tests.cjs
           node tests/gamepad/tests.cjs
           node tests/gamepad/protocol-tests.cjs
@@ -82,7 +83,7 @@ jobs:
           node scripts/package-firmware.cjs _site
           mkdir -p _site/assets/controller_icons _site/assets/showcase
           cp assets/controller_icons/*.png _site/assets/controller_icons/
-          cp assets/showcase/{gamepad.gif,fn_rgb1.png,fn_rgb2.gif,profile_rgb.gif} _site/assets/showcase/
+          cp assets/showcase/{per-led-rgb.svg,gamepad.gif,fn_rgb1.png,fn_rgb2.gif,profile_rgb.gif} _site/assets/showcase/
           cp assets/images/axis.png _site/assets/images/
           mkdir -p _site/assets/profiles
           cp assets/profiles/typing.json _site/assets/profiles/

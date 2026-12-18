@@ -148,8 +148,8 @@ function paintReloadedProfiles(page) {
   panel.querySelector("h2").textContent = "Onboard profiles";
   panel.querySelector(".panel-head p").textContent =
     "Click to activate a profile. Drag onboard cards to rearrange the list, or drop an inactive profile onto a slot to replace it.";
-  page.querySelector("#exportProfile small").textContent = connected() ? "Download the active onboard profile" : "Download the current workspace";
-  page.querySelector("#importProfile small").textContent = "Stage compatible settings in the active slot";
+  page.querySelector("#exportProfile small").textContent = connected() ? "Active profile or full keyboard" : "Download the current workspace";
+  page.querySelector("#importProfile small").textContent = "Open a profile or full keyboard backup";
   panel.querySelector(".panel-head").after(list);
   list.setAttribute("aria-label", "Onboard profiles");
   list.innerHTML = slots.map((slot, index) => `

@@ -16,23 +16,32 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 ## Unleashing AE64 Pro's full potential using custom firmware
 
+**The current stable releases are v0.16, v0.16.1 and v0.17.5.2.** The Web Driver lists v0.16 and v0.17.5.2. The v0.16.1 release is archived.
+
+Support varies by firmware family. The experimental [v0.19.1 Endgame](firmware/custom/v0191/README.md) includes all five features below.
+
 ### Per LED RGB settings
 
-With **Endgame v0.19 or later**, you can give the north and south LEDs on each key different colors. In the example below, Esc lights up green above red, and Tab lights up blue above yellow.
+| Feature | First supported firmware | Current Endgame build |
+| --- | --- | --- |
+| Per LED RGB | [v0.1.0.0-NS-LED](firmware/custom/ns-led/README.md) | [v0.19.1](firmware/custom/v0191/README.md) |
+| Animated Per LED RGB | [v0.1.0.0-NzySL-Max](firmware/custom/nzysl-max/README.md) | [v0.19.1](firmware/custom/v0191/README.md) |
+
+Give the north and south LEDs on each key different colors. In the example below, Esc lights up green above red, and Tab lights up blue above yellow.
 
 <p align="center">
   <img src="assets/showcase/per-led-rgb.svg" alt="The Web Driver preview beside the exposed Esc and Tab switches, showing the same two colors on each key" width="820" />
 </p>
 
-1. Open **RGB Settings**, turn on **Per LED RGB**, and choose **Static per LED** under **Per-key RGB**.
-2. Select the top half of a key for the north LED or the bottom half for the south LED. Drag across several LEDs to color them together.
-3. Pick a color, then select **Apply changes**.
-
 If you notice flicker on **v0.19.1 or later**, try raising **Refresh per side** from 60 Hz to 75 or 90 Hz. The highest setting is 120 Hz per side.
+
+Special thanks to [@NozySlay](https://github.com/NozySlay/) for suggesting this features.
 
 ### Controller emulation mode
 
-Custom firmware with Xbox/XInput support lets you map keys to controller buttons, sticks and triggers. On supported builds from v0.10 onward, the four-point analog editor lets you adjust how key travel translates into controller input. See the [firmware library](firmware/README.md) and [curve implementation report](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
+**First available in v0.1 XInput** · [Four-point analog curves](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md) arrived in **v0.10**.
+
+Map keys to Xbox controller buttons, sticks and triggers. Use the four-point editor to adjust how far a stick moves or how hard a trigger pulls as you press a key.
 
 <p align="center">
   <img src="assets/showcase/gamepad.gif" alt="Assigning keyboard keys to controller inputs in the Gamepad editor" width="600" />
@@ -40,7 +49,9 @@ Custom firmware with Xbox/XInput support lets you map keys to controller buttons
 
 ### Per-key RGB for Fn layers
 
-Give each Fn layer its own colors to highlight shortcuts while you hold Fn. This feature was inspired by Wooting.
+**First available in [v0.2 XInput + Fn RGB](docs/firmware-research/fn-rgb/README.md)**
+
+Give Fn1, Fn2 and Fn3 their own colors to highlight shortcuts while you hold the corresponding Fn key. This feature was inspired by Wooting.
 
 <p align="center">
   <img src="assets/showcase/fn_rgb1.png" alt="Fn layer shortcuts highlighted in the lighting editor" width="430" />
@@ -49,13 +60,19 @@ Give each Fn layer its own colors to highlight shortcuts while you hold Fn. This
 
 ### Per-key RGB for each profile
 
-Save a different color layout for each onboard profile. Switching profiles restores that profile’s colors.
+**First available in [v0.9](firmware/custom/ae64-xinput/README.md)**
+
+Factory firmware **v0.1.0.0** and **v0.1.3.0** share one custom per-key color layout across all four onboard profiles. Each key can have its own color, but changing a key’s color in one profile changes it in all four.
+
+On supported custom firmware, save a different layout for each profile. For example, WASD can be green in your gaming profile and white in your typing profile. Switching profiles restores that profile’s colors.
 
 <p align="center">
   <img src="assets/showcase/profile_rgb.gif" alt="Switching profiles changes the lighting on the keyboard and in the preview" width="520" />
 </p>
 
 ### Adjustable mouse speed
+
+**First available in [v0.16.1.1 Safe Mode and v0.17.5.1 Endgame](docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)**
 
 Factory firmware lets you move the cursor with keyboard keys at a fixed speed. On supported custom firmware, open **Remap**, adjust **Mouse movement speed** from 50 to 3,000 counts/s, then select **Save speed** to store your setting on the keyboard.
 
@@ -93,6 +110,7 @@ The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmwar
 | Native Xbox / XInput | No | No | No | Yes |
 | USB transport | Factory | Factory | Factory | Factory or Managed |
 | Custom Fn lighting | No | No | No | Fn1–Fn3 |
+| Main per-key RGB layout | Shared across profiles | Shared across profiles | Shared across profiles | One per profile |
 | Per LED RGB | No | No | 60 Hz per side | 60, 75, 90 or 120 Hz per side |
 | Onboard mouse speed | Fixed | Fixed | Fixed | Adjustable |
 | Firmware size | 116.0 KiB | 123.9 KiB | 131.2 KiB | 191.5 KiB |
@@ -113,11 +131,35 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 **Apply changes** and **Revert** cover keyboard settings, Gamepad mappings, and custom Fn colors. **Auto apply** saves completed edits as soon as the keyboard is ready. Firmware flashing and the Xbox USB device toggle use their own controls.
 
+### Back up and convert profiles before a firmware update
+
+Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.1 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
+
+1. Connect in normal mode, apply or revert pending edits, then open **Firmware → Back up four profiles**. Leave the keyboard connected while the driver visits each slot and returns to the starting profile. Check that the JSON file downloaded before flashing. If you use both Windows and macOS layouts, repeat in the other layout and keep both files.
+2. Review and install the firmware separately. The backup button closes the flash review without starting an update. Recovery mode cannot read profiles.
+3. Reconnect in the same OS layout. Open **Firmware → Convert and restore** and select your backup. A four-profile backup replaces the corresponding slots. A single version 2 profile export targets the active slot.
+4. Review the destination, skipped settings and device-wide values. Confirm only if you trust the file. Keep the keyboard connected and avoid switching profiles. If verification fails, check the completed slots and the last attempted slot before retrying.
+
+The backup includes profile names, four keymap layers, actuation and Rapid Trigger settings, switch assignments, advanced keys, macros, keyboard and strip colors, and supported Fn, gamepad and Per LED RGB settings. Only recognized switch settings are restored. A shared factory color layout can populate each Endgame profile. Separate per-profile Main colors are skipped on a shared-only destination.
+
+**After restoring**, check calibration and recalibrate as needed. Review polling rate, lighting sleep, shake optimization, Xbox visibility, mouse speed and USB preference separately. Available values are included for reference. Recovery thresholds, boot checks and calibration data are never imported. The converter also supports transfers within either base. Use **My Profiles → Import** for compatible settings when downgrading.
+
 ### My Profiles
+
+Connect the keyboard, apply or revert pending edits, then choose **My Profiles → Export**. Both options download one JSON file.
+
+| Export option | What it saves | What Import does |
+| --- | --- | --- |
+| **Active profile** | The selected slot, including its name, four layers, actuation, Rapid Trigger, advanced keys, macros and lighting | Stages compatible settings in the active slot. Use **Apply changes** for Per LED RGB. |
+| **Full keyboard** | All four slots in the current Windows or macOS layout, switch assignments and device-wide settings for reference | Shows a review before replacing the four slots. Export each OS layout separately. |
+
+Both include keyboard and strip effects, palettes and static overrides. On compatible custom firmware, they also include gamepad mode, bindings and curves, Fn1–Fn3 colors, per-profile Main colors, and Per LED RGB. The latter saves all 136 colors, effect, brightness, speed, color mode and the per-side refresh rate where available. Gamepad mode controls how keys behave. Xbox USB visibility is a separate device-wide setting.
+
+**Importing on factory firmware** skips custom settings and unsupported assignments. Standard settings still load. A change of firmware base can also exclude advanced keys and macros. Use **Firmware → Convert and restore** for the v0.1.0.0 to v0.1.3.0 upgrade. Older files without Per LED RGB leave the current split lighting unchanged.
 
 Use **Save active profile** to keep an inactive copy in this browser, or **Add JSON** to add a backup made with the new export format. Drag an inactive card onto an onboard slot or choose a slot and click **Swap**. The driver saves the outgoing profile before writing the replacement. Inactive profiles show their firmware version and can be downloaded or deleted. To edit one, swap it into an onboard slot first.
 
-An export from compatible custom firmware combines native profile settings, all three custom Fn RGB layers, per-profile Main RGB, and gamepad mappings and curves in one JSON. Inactive swaps require compatible firmware and the same Windows or macOS layout bank. Use the regular **Import** action to transfer compatible settings between firmware families. That path skips custom-only data on factory firmware and stages the supported settings for **Apply changes**. Calibration, USB polling, and Xbox device visibility remain device-wide.
+Inactive swaps require compatible firmware and the same Windows or macOS layout bank. Use **Import** to transfer a profile between firmware families or open a full backup.
 
 Older single-layer Fn RGB JSON files can also be imported from **My Profiles**. The file's Fn layer is staged in the active onboard profile.
 
@@ -211,7 +253,7 @@ The driver reads the onboard gamepad profile and switch travel on connection. La
 
 The Software Solution opens the separate [Hall Analog Mapper project](https://github.com/z750sasr/he-kb-analog-mapper) for users who prefer a software solution with factory firmware. That application is maintained separately and is not installed or run by this website.
 
-The controls are integrated into the main driver; there is no standalone /gamepad page. Keyboard-workspace, gamepad, and Fn-color backups use their respective import/export controls.
+**My Profiles** includes supported gamepad and Fn settings in both export options. You can also import an older standalone gamepad or Fn backup on a compatible keyboard.
 
 ## Firmware updates and recovery
 

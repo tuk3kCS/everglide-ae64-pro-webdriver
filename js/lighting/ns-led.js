@@ -37,9 +37,13 @@
       if (r[2] !== profile || r[3] !== chunk || r[4] > 1) throw new Error("Unexpected LED profile or chunk");
       return r;
     }
-    async function read() {
+    async function read({ backup = false } = {}) {
       const info = await command(0);
-      if (info[9] > 1) throw new Error(errors[5]);
+      // v0.19.1 explicitly advertises the last readable record of a damaged
+      // journal. Only an export may read it. Never bypass save's status check.
+      const damaged = backup && max && canSetRate && info[9] === 2;
+      if (damaged && info[14] === 0) return { unavailable: true };
+      if (info[9] > 1 && !(damaged && info[14] === 1 && !info[4])) throw new Error(errors[5]);
       const options = max ? {effect:info[10], brightness:info[11], speed:info[12], paint:!!info[13]} : {};
       if (max) {
         if (info[13] > 1) throw new Error("Invalid NzySL-Max color mode");
@@ -53,7 +57,7 @@
         for (let j = 9; j < 60; j += 3)
           colors.push("#" + [packet[j], packet[j+1], packet[j+2]].map(v => v.toString(16).padStart(2, "0")).join(""));
       }
-      return { enabled: !!info[4], colors, ...options };
+      return { enabled: !!info[4], colors, ...options, ...(damaged ? { recovered: true } : {}) };
     }
     async function save({ enabled, colors, ...options }) {
       if (typeof enabled !== "boolean") throw new Error("Invalid LED mode");

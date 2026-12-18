@@ -32,6 +32,7 @@ function run(source) { return vm.runInContext(source, browser); }
 for (const file of [
   "protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/app/foundation.js", "js/app/firmware-capabilities.js",
   "js/app/macro.js", "js/app/fn-lighting.js", "js/app/mapping.js", "js/app/profile-files.js", "v2/inactive-profiles.js", "v2/remap-catalog.js",
+  "js/lighting/ns-led.js", "js/app/profile-migration.js",
 ]) run(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
 
 (async () => {
@@ -77,6 +78,67 @@ for (const file of [
         3: { ...custom.profile.keycodes[3], 0: PROFILE_CYCLE_KEYCODE } } } };
   `);
   assert.equal(run("cycleProfile.profile.keycodes[3][0]"), 0xf204);
+  run(`
+    const v191 = { ...custom, firmware: {family:"custom", version:"0.19.1.0", baseVersion:"0.1.3.0"} };
+    const newStock = { ...factory, firmware: {family:"factory",version:"0.1.3.0",baseVersion:"0.1.3.0"} };
+    const session191 = { first:2, bank:0, firmware:v191.firmware };
+    const previous = parseProfileBundle({ ...cycleProfile, firmware:{...cycleProfile.firmware,version:"0.17.5.2"},
+      native:{advanced:[{id:2,mode:ADVANCED_MODE.TGL,keycode:4,time:100}],
+        macros:[{macroId:1,mode:0,repeatCount:1,actions:[{pressed:true,delay:25,keycode:4},{pressed:false,delay:0,keycode:4}]}]} });
+    const portable191 = profileImportPolicy(previous, v191, {migration:true});
+    const led = {enabled:true,colors:Array(136).fill("#ffff00"),effect:12,brightness:40,speed:30,paint:false,fps:90};
+    const backup = { format:migrationFormat,version:1,activeSlot:2,board:"0030000a",
+      profiles:migrationSlots.map(slot=>({slot,bundle:previous,led,
+        switches:keys.map(()=>({axisV2Id:3,axisRangeMax:3600,axisCoefficient:150}))})) };
+  `);
+  assert.equal(run("parseMigration(previous, session191)[0].slot"), 2);
+  assert.equal(run("parseMigration(backup, session191)[3].bundle.custom.perLedRgb.fps"), 90);
+  assert.equal(run("portable191.profileCycle && portable191.native.advanced.length === 1 && portable191.native.macros[0].actions.length === 2"), true);
+  assert.deepEqual(Object.keys(run("portable191.custom")), ["fnLighting","mainRgb","gamepad"]);
+  assert.equal(run("profileImportPolicy(factory, v191, {migration:true}).custom.mainRgb[1].g"), 34);
+  assert.equal(run("profileImportPolicy(factory, newStock, {migration:true}).sharedMain[0].b"), 56);
+  assert.deepEqual(Array.from(run("profileImportPolicy(previous, newStock, {migration:true}).skipped")),
+    ["Profile Cycle key assignments", "Fn RGB", "per-profile Main RGB", "gamepad"]);
+  assert.equal(run("profileImportPolicy(previous, v191).native.macros"), undefined);
+  assert.throws(() => run("profileImportPolicy(previous,v191,{swap:true})"), /inactive profile/i);
+  assert.deepEqual(Object.keys(run("parseMigration(v191, {first:0,bank:0,firmware:factory.firmware})[0].bundle.custom")), []);
+  run(`
+    const fullCustom = parseProfileBundle({...v191,custom:{...v191.custom,perLedRgb:led}});
+    const cleanStock = parseProfileForDestination({...fullCustom,custom:{...fullCustom.custom,perLedRgb:{future:3}}},newStock.firmware);
+    const restricted = parseProfileBundle({...v191,native:{
+      advanced:[{id:2,mode:ADVANCED_MODE.TGL,keycode:PROFILE_CYCLE_KEYCODE,time:20}],
+      macros:[{macroId:1,mode:0,repeatCount:1,actions:[{pressed:true,delay:2,keycode:POWER_ON_SAFE_MODE_KEYCODE}]}]}});
+  `);
+  assert.deepEqual(Object.keys(run("cleanStock.custom")), []);
+  assert.equal(run("cleanStock.skippedCustom.length"), 4);
+  assert.equal(run("cleanStock.profile.lighting.base.mode === fullCustom.profile.lighting.base.mode"),true);
+  assert.deepEqual(Object.keys(run("profileImportPolicy(restricted,newStock).native")),[]);
+  assert.equal(run("profileImportPolicy(fullCustom,newStock).custom.perLedRgb"),undefined);
+  assert.equal(run("parseProfileBundle(JSON.parse(JSON.stringify(fullCustom))).custom.perLedRgb.colors.length"),136);
+  assert.equal(run("parseMigration(fullCustom,session191)[0].bundle.custom.perLedRgb.effect"),12);
+  assert.equal(run("parseProfileBundle(v191).custom.perLedRgb"),undefined);
+  run("state.hardware.info={nsLed:true,nsLedMax:true}");
+  assert.equal(run("profileImportPolicy(fullCustom,fullCustom).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(fullCustom,{...fullCustom,custom:{perLedRgb:{}}}).custom.perLedRgb.fps"),undefined);
+  run("state.hardware.info=null");
+  assert.throws(() => run("parseMigration(backup,{...session191,bank:1})"), /Windows/);
+  assert.throws(() => run("parseMigration({...backup,board:'other'},session191)"), /AE64/);
+  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice().reverse()},session191)"), /slots/);
+  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice(1)},session191)"), /incomplete/);
+  assert.throws(() => run("profileLed({...led,fps:240})"), /Per LED/);
+  assert.throws(() => run("profileLed({...led,colors:led.colors.slice(1)})"), /incomplete/);
+  await assert.rejects(run("validateProfileTransfer(portable191,{macroSpace:{count:16,capacity:16}}, {})"), /macro space/);
+  run(`
+    const travelPolicy = {native:{},custom:{gamepad:{...AE64GamepadModel.defaults(), mode:"controller", transport:"xinput"}}};
+    const forecast = {gamepad:{transports:{xinput:true}}, performance:{0:{axisRangeMax:3000}},
+      switchChanges:new Map([[0,{axisRangeMax:4000}]])};
+    globalThis.gamepadPhysicalKey=()=>({id:0});
+  `);
+  await run("validateProfileTransfer(travelPolicy,forecast,{})");
+  run("forecast.switchChanges.set(0,{axisRangeMax:1000})");
+  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), /travel|limit|range|exceed/i);
+  run("forecast.gamepad.transports.xinput=false");
+  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), /controller type/);
   assert.equal(run("profileImportPolicy(cycleProfile, factory).profileCycle"), false);
   assert.ok(run("profileImportPolicy(cycleProfile, factory).skipped.includes('Profile Cycle key assignments')"));
   assert.equal(run("profileImportPolicy(cycleProfile, cycleProfile).profileCycle"), true);

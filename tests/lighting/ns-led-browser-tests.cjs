@@ -129,6 +129,24 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await apply();
    assert.deepEqual(await p.evaluate(()=>keyboard.tune),[5,85,74,1]);
    assert.deepEqual(await p.evaluate(()=>keyboard.data),data);
+   // JSON export must get the saved hardware palette and effect. Import
+   // stages changes until Apply, even when the user has enabled Auto Apply.
+   const exported = await p.evaluate(async () => {
+     const slot=Number(state.profile.profileIndex);
+     return (await readOnboardProfileBundle(state.transport,slot,{ includeShared:true,backup:true })).bundle;
+   });
+   assert.equal(exported.custom.perLedRgb.colors.length,136);
+   assert.deepEqual([exported.custom.perLedRgb.effect,exported.custom.perLedRgb.brightness,exported.custom.perLedRgb.speed],[5,85,74]);
+   const staged=await p.evaluate(async bundle=>{
+     state.autoApply=true;
+     bundle.custom.perLedRgb.speed=50;
+     await importProfileBundle(bundle);
+     const status=[nsLedPending(),nsLedCurrent().draft.speed,state.profileTransfer?.auto,keyboard.tune[2]];
+     state.autoApply=false;
+     revertChanges();
+     return status;
+   },exported);
+   assert.deepEqual(staged,[true,50,false,74]);
    await p.evaluate(async()=>{await loadNsLed();render();});
    assert.equal(await p.locator("#nsEffect").inputValue(),"5");
    assert.equal(await p.locator("#nsSpeed").inputValue(),"74");

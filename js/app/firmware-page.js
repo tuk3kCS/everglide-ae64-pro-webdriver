@@ -10,6 +10,7 @@ const isFirmwarePage = () => state.page === "firmware" || state.page === "recove
 const firmwareHasPendingChanges = () => typeof pendingChangeCount === "function" ? pendingChangeCount() : dirtyCount();
 const isFactoryFirmware = (entry) => entry.kind === "stock" && !entry.experimental;
 const SAFE_MODE_PREPARATION_VERSION = "0.16.2.0";
+const STABLE_FIRMWARE_NOTE = "The current stable releases are v0.16, v0.16.1 and v0.17.5.2. The v0.16.1 release is archived.";
 const needsRecovery = (entry) => Boolean(window.AE64Firmware?.requiresRecovery?.(entry));
 const experimentalEntries = () => window.AE64Firmware?.testFirmwares?.().filter(
   entry => window.AE64Firmware.experimentalBuilds.includes(entry)
@@ -37,7 +38,11 @@ function firmwareReviewDialog(prepared) {
         <div><dt>Selected firmware</dt><dd>${esc(name)}</dd></div>
         ${file !== name ? `<div><dt>File</dt><dd class="firmware-review-file">${esc(file)}</dd></div>` : ""}
       </dl>
-      ${factory && entry.appVersion === "0.1.3.0" ? '<p class="firmware-review-caution"><strong>Back up your profiles first.</strong> Switching from the v0.1.0.0 base can reset keymaps, lighting and calibration. Record your settings and be ready to recalibrate.</p>' : ""}
+      ${entry.appVersion === "0.1.3.0" || state.hardware.info?.firmware === "0.1.3.0" ? `<div class="firmware-review-caution"><div>
+        <strong>Back up your profiles first.</strong> Switching firmware bases can reset keymaps, lighting and calibration.
+        ${state.bootloaderConnected ? "Recovery mode cannot read profiles. Use a previously saved backup after reconnecting." :
+          '<p>Save all four profiles for this OS layout. After flashing, reconnect and choose Convert and restore. Recalibrate separately.</p><button class="button ghost" id="backupBeforeFlash" type="button">Back up four profiles</button>'}
+      </div></div>` : ""}
       ${entry.customFirmware === SAFE_MODE_PREPARATION_VERSION ? `<p class="firmware-review-caution"><strong>Recovery setup will be cleared.</strong> Every installation resets both Esc + Space thresholds and both boot checks. Keep the keyboard connected until the reset is verified.</p>` : ""}
       ${needsRecovery(entry) ? `<section id="firmwareUpgradeAdvice" class="firmware-review-caution hidden" aria-labelledby="firmwareUpgradeTitle">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
@@ -179,7 +184,8 @@ function firmwarePage() {
     ${v.recoveryRequired ? `<section class="panel firmware-recovery" role="alert"><span class="badge experimental">RECOVERY MODE</span><h2>Install firmware to finish recovering your keyboard</h2><p>${esc(v.recoveryMessage || "Choose an intact firmware below, then review and start the update.")}</p></section>` : ""}
     <div class="page-grid">
       <section class="panel"><div class="panel-head"><div><h2>1. Choose firmware</h2><p>File integrity and keyboard compatibility are checked before writing.</p></div><button class="button ghost firmware-help-button" id="openFirmwareHelp" type="button" aria-label="Compare firmware versions and performance" aria-haspopup="dialog" data-keyboard-input="allow">?</button></div>
-        <label class="field"><span>Firmware</span><select id="firmwareSelect" data-keyboard-input="allow" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "Loading firmware list…" : "Choose a firmware release"}</option>${options}</select></label>
+        <p class="form-hint" id="stableFirmwareNote">${STABLE_FIRMWARE_NOTE}</p>
+        <label class="field"><span>Firmware</span><select id="firmwareSelect" aria-describedby="stableFirmwareNote" data-keyboard-input="allow" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "Loading firmware list…" : "Choose a firmware release"}</option>${options}</select></label>
         <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>Refresh list</button><label class="button ghost firmware-file-label">Choose local firmware<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
         <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
@@ -193,6 +199,15 @@ function firmwarePage() {
         <p class="form-hint">A failed validation leaves the keyboard in bootloader mode. Select an intact image and start a fresh update. USB recovery is not guaranteed if the bootloader is unavailable.</p>
       </section>
     </div>
+    ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
+      <h2>Profile backup and conversion</h2>
+      <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
+      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
+      <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
+        <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
+        <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>
+      <p role="status" id="profileMigrationStatus"></p>
+    </section>` : ""}
     ${firmwareReviewDialog(p)}
     ${firmwareHelpDialog(v.catalog?.performance, v.catalog?.scannerComparison)}
   </div>`;
@@ -360,7 +375,9 @@ async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
     const connectedAgain = await connectKeyboard(result.transport.device, { silent: true });
     if (!connectedAgain) throw new Error("Firmware validated and restarted, but loading its settings failed. Connect the keyboard again.");
     firmwareView.recoveryRequired = false; firmwareView.recoveryMessage = "";
-    showToast(result.recoveryReset ? "Firmware updated. Set up Esc + Space recovery in Diagnostics." : "Firmware updated. Recalibrate if requested.");
+    showToast(result.recoveryReset ? "Firmware updated. Set up Esc + Space recovery in Diagnostics." :
+      selected.entry.appVersion === "0.1.3.0" ? "Firmware updated. Use Convert and restore below, then check calibration." :
+      "Firmware updated. Recalibrate if requested.");
   } catch (error) {
     state.firmwareBusy = false; if (!state.transport?.connected) state.transport = null;
     if (state.bootloaderConnected || error.mode === 255 || error.firmwareStage?.wrote && !error.firmwareStage.validated) { firmwareView.recoveryRequired = true; state.bootloaderConnected = true; }
@@ -372,6 +389,14 @@ async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
   }
 }
 function bindFirmwarePage() {
+  document.querySelector("#backupFirmwareProfiles")?.addEventListener("click", () => backupFirmwareProfiles());
+  const backupFile = document.querySelector("#firmwareBackupFile");
+  document.querySelector("#restoreFirmwareProfiles")?.addEventListener("click", () => backupFile?.click());
+  backupFile?.addEventListener("change", () => {
+    const file = backupFile.files?.[0];
+    backupFile.value = "";
+    reviewFirmwareBackup(file);
+  });
   document.querySelector("#openFirmwareHelp")?.addEventListener("click", () => document.querySelector("#firmwareHelpDialog").showModal());
   document.querySelector("#firmwareSelect")?.addEventListener("change", (e) => selectCatalogFirmware(e.target.value));
   document.querySelector("#reloadFirmwareCatalog")?.addEventListener("click", () => { firmwareView.catalog = null; loadFirmwareCatalog(); });
@@ -409,6 +434,11 @@ function bindFirmwarePage() {
       ? document.querySelector("#firmwareUpgradeAdvice") : null;
     const normalLabel = start.textContent;
     let reviewedTransport, blocked = needsRecovery(reviewedImage.entry);
+    document.querySelector("#backupBeforeFlash")?.addEventListener("click", () => {
+      if (!dialog.open || reviewedTransport !== state.transport || reviewedImage !== firmwareView.prepared) return;
+      dialog.close();
+      backupFirmwareProfiles();
+    });
     const acknowledgment = isFactoryFirmware(reviewedImage.entry) ? null : document.querySelector("#firmwareRiskAcknowledgment");
     review?.addEventListener("click", async () => {
       if (dialog.open || toolOperationBusy() || !state.transport?.connected) return;

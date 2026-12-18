@@ -66,6 +66,17 @@
     return Number(data[offset] || 0) | (Number(data[offset + 1] || 0) << 8);
   }
 
+  // A timed-out request can still reply while the next read is pending. Only
+  // match selectors echoed by these GETs. There is no wire sequence number
+  // to distinguish two identical requests. Writes keep their own ACK rules.
+  function readHeader(header) {
+    return reply => reply.length === REPORT_LENGTH && header.every((value, i) => reply[i] === value);
+  }
+
+  function readEchoed(transport, header, tail = []) {
+    return transport.transact([...header, ...tail], { matcher: readHeader(header) });
+  }
+
   function millimetres(value, field) {
     return le16(Math.round(Number(value || 0) * 1000), field);
   }
@@ -219,7 +230,8 @@
         // Keep the check and its write adjacent on the transport queue, even
         // after a deferred save. Native firmware has no exclusive slot lease.
         if(edit && Number.isInteger(slot)) {
-          const current=await exchange([FAMILY.GLOBAL,3,1],r=>r[0]===FAMILY.GLOBAL && r[1]===3 && r[2]===1);
+          const selector = [FAMILY.GLOBAL, 3, 1];
+          const current = await exchange(selector, readHeader(selector));
           if(this.nativeWriteSlot!==slot || current[3]!==slot)
             throw new Error("The onboard profile changed. Reload before applying more changes.");
         }
@@ -346,12 +358,12 @@
     }
 
     async getConfigList() {
-      const data = await this.transact([FAMILY.GLOBAL, 3, 0]);
+      const data = await readEchoed(this, [FAMILY.GLOBAL, 3, 0]);
       return Array.from({ length: data[3] || 0 }, (_, index) => index);
     }
 
     async getCurrentConfig() {
-      const data = await this.transact([FAMILY.GLOBAL, 3, 1]);
+      const data = await readEchoed(this, [FAMILY.GLOBAL, 3, 1]);
       return data[3] || 0;
     }
 
@@ -361,7 +373,7 @@
     }
 
     async getConfigName(index) {
-      const data = await this.transact([FAMILY.GLOBAL, 3, 3, clampByte(index, "config index")]);
+      const data = await readEchoed(this, [FAMILY.GLOBAL, 3, 3], [clampByte(index, "config index")]);
       return new TextDecoder().decode(Uint8Array.from(data.slice(4, 36).filter((value) => value !== 0 && value !== 0xff)));
     }
 
@@ -460,7 +472,7 @@
     }
 
     async getKeyLayout(layer, row) {
-      const data = await this.transact([FAMILY.LAYOUT, 1, clampByte(layer, "layer"), clampByte(row, "row")]);
+      const data = await readEchoed(this, [FAMILY.LAYOUT, 1, clampByte(layer, "layer"), clampByte(row, "row")]);
       const keycodes = [];
       for (let offset = 4; offset + 1 < data.length; offset += 2) keycodes.push(read16(data, offset));
       return { layer: data[2], row: data[3], keycodes };
@@ -472,7 +484,7 @@
     }
 
     async getKeyCode(position, layer = 0) {
-      const data = await this.transact([FAMILY.LAYOUT, 3, clampByte(layer, "layer"), clampByte(position.row, "row"), clampByte(position.col, "column")]);
+      const data = await readEchoed(this, [FAMILY.LAYOUT, 3, clampByte(layer, "layer"), clampByte(position.row, "row"), clampByte(position.col, "column")]);
       return { layer: data[2], row: data[3], col: data[4], keycode: read16(data, 5) };
     }
 
@@ -489,7 +501,7 @@
     }
 
     async getPerformance(position) {
-      const data = await this.transact([FAMILY.PERFORMANCE, 1, clampByte(position.row, "row"), clampByte(position.col, "column")]);
+      const data = await readEchoed(this, [FAMILY.PERFORMANCE, 1, clampByte(position.row, "row"), clampByte(position.col, "column")]);
       return {
         mode: data[4], normalPress: read16(data, 5) / 1000, normalRelease: read16(data, 7) / 1000,
         rtFirstTouch: read16(data, 9) / 1000, rtPress: read16(data, 11) / 1000, rtRelease: read16(data, 13) / 1000,
@@ -513,7 +525,7 @@
     async getAxisData(type, row) {
       const kind = typeof type === "string" ? AXIS_DATA[type] : type;
       if (!Number.isInteger(kind)) throw new RangeError("Unknown axis-data type.");
-      const data = await this.transact([FAMILY.PERFORMANCE, 3, kind, clampByte(row, "row")]);
+      const data = await readEchoed(this, [FAMILY.PERFORMANCE, 3, kind, clampByte(row, "row")]);
       const values = [];
       for (let offset = 4; offset + 1 < data.length; offset += 2) values.push(read16(data, offset));
       return { type: data[2], row: data[3], values };
@@ -542,7 +554,7 @@
     }
 
     async getCustomLightingPacket(packet, area = 0) {
-      const data = await this.transact([FAMILY.LIGHTING, 3, clampByte(area, "lighting area"), clampByte(packet, "packet")]);
+      const data = await readEchoed(this, [FAMILY.LIGHTING, 3, clampByte(area, "lighting area"), clampByte(packet, "packet")]);
       return decodeColors(data, 4);
     }
 
@@ -570,7 +582,7 @@
     }
 
     async getAdvancedKey(position) {
-      const data = await this.transact([FAMILY.ADVANCED, 1, clampByte(position.row, "row"), clampByte(position.col, "column"), 0]);
+      const data = await readEchoed(this, [FAMILY.ADVANCED, 1, clampByte(position.row, "row"), clampByte(position.col, "column")], [0]);
       return decodeAdvanced(data);
     }
 
@@ -711,7 +723,7 @@
     }
 
     async getMacroMode(macroId) {
-      const data = await this.transact([FAMILY.MACRO, 1, clampByte(macroId, "macro ID")]);
+      const data = await readEchoed(this, [FAMILY.MACRO, 1, clampByte(macroId, "macro ID")]);
       return { macroId: data[2], valid: data[3] === 1, actionCount: read16(data, 4), repeatCount: read16(data, 6), mode: data[8] };
     }
 
@@ -725,7 +737,7 @@
     }
 
     async getMacroData(macroId, offset = 0) {
-      const data = await this.transact([FAMILY.MACRO, 3, clampByte(macroId, "macro ID"), clampByte(offset, "macro offset")]);
+      const data = await readEchoed(this, [FAMILY.MACRO, 3, clampByte(macroId, "macro ID"), clampByte(offset, "macro offset")]);
       const actions = [];
       for (let index = 4; index + 3 < data.length; index += 4) {
         const packed = (data[index] | (data[index + 1] << 8) | (data[index + 2] << 16) | (data[index + 3] << 24)) >>> 0;

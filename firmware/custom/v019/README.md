@@ -12,7 +12,7 @@ Choose **Experimental builds → v0.19 Endgame** in the [Web Driver](https://tuk
 
 **A direct upgrade from v0.18 is blocked.** The flasher requires a running keyboard with matching device identity, a saved USB preference and both verified power-on tests from the v0.16.2 Recovery v2 setup in Diagnostics. It repeats the reads before changing modes. Being in the bootloader cannot supply proof. Managed USB and XInput are separate settings.
 
-Back up profiles and calibration before changing bases. The factory profile markers changed. A different base can load defaults and subsequent saves can overwrite existing settings. The startup path can read compatible legacy calibration for recovery without rewriting it. Plan for recalibration. Split RGB is stored outside ordinary profile JSON backups.
+Back up profiles and calibration before changing bases. The factory profile markers changed. A different base can load defaults and subsequent saves can overwrite existing settings. The startup path can read compatible legacy calibration for recovery without rewriting it. Plan for recalibration. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them.
 
 ## Implementation and differences
 

@@ -8,7 +8,7 @@ Experimental firmware for the AE64 Pro only. The executable base is the exact XS
 
 Choose **Experimental builds → v0.18** in the [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) or a local checkout. The driver requires the exact size and SHA-256. Selecting an entry reads and checks its bytes. Flashing is a separate manual action.
 
-**Before changing bases**, save your profile files and record calibration and LED settings. The 0.1.0.0 and 0.1.3.0 settings markers differ. Expect possible reset and recalibration in either direction. JSON profile backups omit the separate Per LED RGB journal. Never rely on an older profile surviving once the other base saves its settings. Keep an independent recovery method available.
+**Before changing bases**, save your profile files and record calibration and LED settings. The 0.1.0.0 and 0.1.3.0 settings markers differ. Expect possible reset and recalibration in either direction. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them. Never rely on an older profile surviving once the other base saves its settings. Keep an independent recovery method available.
 
 - In Performance, select keys and enable Rapid Trigger. The Continuous Rapid Trigger switch chooses continuous (1) or bounded (2). Turning off Rapid Trigger restores fixed operation (0).
 - In Advanced, choose Three-key SOCD. Set A, B and C, output keys, strategy and delay. Stage, release the keys and apply. On reopening a group the A/B labels can swap because of the manufacturer's reciprocal encoding. The priority stays with the same physical key. [Vendor review and packet evidence](vendor-review.md) and [input test details](input.md) describe the implementation.

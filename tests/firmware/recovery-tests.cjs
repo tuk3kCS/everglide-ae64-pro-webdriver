@@ -123,6 +123,10 @@ async function main() {
     assert.equal(f.state.bootloaderConnected, false);assert.ok(app.sent.length > 1);assert.deepEqual(app.sent[0].slice(0, 2), [1, 2]);
     const showcase = f.showcase();
     assert.ok(showcase?.open);
+    assert.match(showcase.innerHTML, /v0\.1\.0\.0-NS-LED.*v0\.1\.0\.0-NzySL-Max.*v0\.19\.1/);
+    for (const html of [showcase.innerHTML, f.run("firmwarePage()")]) {
+      assert.match(html, /stable releases are v0\.16, v0\.16\.1 and v0\.17\.5\.2\. The v0\.16\.1 release is archived/);
+    }
     assert.equal(f.run("localStorage.getItem(FIRMWARE_SHOWCASE_RELEASE_KEY)"), "release-a");
     assert.equal(await f.run("connectKeyboard()"), true);
     assert.equal(f.showcase(), showcase, "Another successful connection does not reopen the showcase.");

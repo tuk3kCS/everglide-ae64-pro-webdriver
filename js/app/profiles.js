@@ -894,7 +894,7 @@ function downloadJson(filename, value) {
   downloadBlob(filename, new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
 }
 function exportProfile() {
-  if (connected() && typeof exportOnboardProfile === "function") return exportOnboardProfile();
+  if (connected() && typeof chooseExportScope === "function") return chooseExportScope();
   downloadJson("ae64-pro-profile.json", {
     format: "ae64-control-profile",
     version: 1,
@@ -915,8 +915,9 @@ async function importProfile(file) {
   if (toolOperationBusy()) return;
   const transport = state.transport, profile = state.profile.profileIndex;
   try {
-    const data = typeof readProfileFile === "function" ? await readProfileFile(file) : JSON.parse(await file.text());
+    const data = typeof readProfileFile === "function" ? await readProfileFile(file, { allowFull: true }) : JSON.parse(await file.text());
     if (toolOperationBusy() || transport !== state.transport || profile !== state.profile.profileIndex) return;
+    if (data?.format === "ae64-profile-backup") return reviewFirmwareBackup(file, data);
     if (data?.format === "ae64-fn-rgb") {
       stageFnLightingBackup(data, data.layer);
       showToast(`Fn ${data.layer} colors staged for the active profile.`);

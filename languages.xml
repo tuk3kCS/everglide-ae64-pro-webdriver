@@ -162,6 +162,8 @@
     <string key="tryBrandSearch">Try another brand or search term.</string>
     <string key="switchSearch">Search switch, brand, or alias</string>
     <string key="firmwareBehavior">Firmware behavior</string>
+    <string key="stableFirmwareNote">The current stable releases are v0.16, v0.16.1 and v0.17.5.2. The v0.16.1 release is archived.</string>
+    <string key="perLedShowcase">Independent north and south colors debuted in v0.1.0.0-NS-LED. Animated effects followed in v0.1.0.0-NzySL-Max. Experimental v0.19.1 Endgame supports both.</string>
 
     <!-- Key mapping and common pickers -->
     <string key="physicalKey">PHYSICAL KEY</string>
@@ -588,6 +590,8 @@
     <string key="tryBrandSearch">Thử hãng hoặc từ khóa khác.</string>
     <string key="switchSearch">Tìm switch, hãng hoặc bí danh</string>
     <string key="firmwareBehavior">Hành vi firmware</string>
+    <string key="stableFirmwareNote">Các phiên bản ổn định hiện tại là v0.16, v0.16.1 và v0.17.5.2. Bản v0.16.1 đã được lưu trữ và không còn trong danh sách tải.</string>
+    <string key="perLedShowcase">Từ v0.1.0.0-NS-LED, bạn có thể đặt màu riêng cho đèn LED phía trên và phía dưới mỗi phím. Bản v0.1.0.0-NzySL-Max bổ sung hiệu ứng động. Bản thử nghiệm v0.19.1 Endgame hỗ trợ cả hai tính năng.</string>
 
     <!-- Ánh xạ phím và bộ chọn dùng chung -->
     <string key="physicalKey">PHÍM VẬT LÝ</string>

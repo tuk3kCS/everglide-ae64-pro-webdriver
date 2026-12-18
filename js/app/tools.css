@@ -15,6 +15,14 @@
 .hardware-solution-info p, .firmware-intro p { color: var(--muted); line-height: 1.7; margin: 0; max-width: 52rem; }
 .hardware-solution-info .button { flex: none; }
 .firmware-page .page-grid { align-items: start; }
+.firmware-migration { margin-top: 1.5rem; }
+.firmware-migration p { line-height: 1.55; margin: .6rem 0; }
+.firmware-migration .apply-row { flex-wrap: wrap; }
+.firmware-migration [role="status"]:empty { display: none; }
+.firmware-migration [role="status"] { overflow-wrap: anywhere; }
+#backupBeforeFlash { margin-top: .75rem; }
+.app-dialog:has(#migrationTitle) { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
+.app-dialog:has(#migrationTitle) .dialog-copy { line-height: 1.55; font-size: .9rem; }
 .firmware-page .field select { width: 100%; min-height: 2.8rem; }
 .firmware-file-label { position: relative; overflow: hidden; cursor: pointer; }
 .firmware-file-label input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }

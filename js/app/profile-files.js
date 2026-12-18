@@ -45,6 +45,11 @@ function profileRgbCell(cell) {
   return { r: profileBounded(cell.r, 255), g: profileBounded(cell.g, 255), b: profileBounded(cell.b, 255), custom: cell.custom };
 }
 
+// Native RGB reads also contain the current effect frame for unassigned cells.
+function sameRgbOverride(a, b) {
+  return a.custom === b.custom && (!a.custom || (a.r === b.r && a.g === b.g && a.b === b.b));
+}
+
 function profileFirmwareIdentity() {
   const info = state.hardware.info;
   if (!connected() || !info?.firmware) return { family: "unknown", version: "", baseVersion: "" };
@@ -137,6 +142,29 @@ function profileHasCurves(version) {
   return major > 0 || minor >= 10;
 }
 
+function profileLed(value) {
+  if (typeof value?.enabled !== "boolean" || typeof value.paint !== "boolean" ||
+      !AE64NSLed.effects.has(value.effect) || (value.fps !== undefined && !AE64NSLed.rates.includes(value.fps)))
+    throw new Error("Invalid Per LED RGB settings.");
+  return { enabled: value.enabled, colors: profileItems(value.colors, 136, profileColor),
+    effect: value.effect, brightness: profileBounded(value.brightness, 100),
+    speed: profileBounded(value.speed, 100), paint: value.paint, fps: value.fps };
+}
+
+async function readProfileLed(transport, slot, backup) {
+  const info = state.hardware.info, rates = info.customFirmware === "0.19.1.0";
+  // Read directly. Switching slots for a backup must not apply cached rate preferences.
+  const client = AE64NSLed.client(transport, slot, () => {
+    if (transport !== state.transport || !connected()) throw new Error("LED session changed.");
+  }, info.nsLedMax, rates);
+  const data = await client.read({ backup });
+  if (data.unavailable) return { warning: "Per LED RGB could not be recovered." };
+  if (!data.colors.length) data.colors = defaultNsLedColors();
+  if (rates) data.fps = await client.readRate(slot);
+  return { value: profileLed({ effect: 0, brightness: 100, speed: 50, paint: false, ...data }),
+    warning: data.recovered ? "Recovered the last readable Per LED palette with lighting disabled." : undefined };
+}
+
 function parseProfileBundle(data) {
   if (data?.format !== profileFileFormat || data.version !== 2 ||
       data.device?.vendorId !== "1CA6" || data.device?.productId !== "300A") throw new Error("Choose an AE64 Pro profile exported in the new format.");
@@ -159,6 +187,8 @@ function parseProfileBundle(data) {
       window.AE64GamepadProtocol.encode(custom.gamepad);
     }
   }
+  // Specialized lighting builds report the factory version and a separate LED marker.
+  if (data.custom?.perLedRgb !== undefined) custom.perLedRgb = profileLed(data.custom.perLedRgb);
   const native = {};
   if (data.native?.advanced !== undefined) native.advanced = profileAdvancedRecords(data.native.advanced);
   if (data.native?.macros !== undefined) native.macros = profileMacroRecords(data.native.macros);
@@ -177,6 +207,22 @@ function parseProfileBundle(data) {
   };
 }
 
+function parseProfileForDestination(data, firmware, legacyLed) {
+  // Factory imports do not need to understand even a future custom schema.
+  // An offline library import still validates and retains the whole profile.
+  if (firmware.family === "factory" && !state.hardware.info?.nsLed) {
+    const bundle = parseProfileBundle({ ...data, custom: {} });
+    const labels = { fnLighting: "Fn RGB", mainRgb: "per-profile Main RGB", gamepad: "gamepad", perLedRgb: "Per LED RGB" };
+    const names = Object.keys(data.custom || {});
+    if (legacyLed !== undefined) names.push("perLedRgb");
+    bundle.skippedCustom = names.map(key => Object.hasOwn(labels, key) ? labels[key] : "custom settings");
+    return bundle;
+  }
+  const bundle = parseProfileBundle(data);
+  if (legacyLed !== undefined && !bundle.custom.perLedRgb) bundle.custom.perLedRgb = profileLed(legacyLed);
+  return bundle;
+}
+
 async function assertProfileTransferTarget(transport, slot, reader = transport) {
   if (transport !== state.transport || !connected() || await reader.getCurrentConfig() !== slot || transport !== state.transport)
     throw new Error("The onboard profile changed or disconnected during the transfer.");
@@ -190,7 +236,7 @@ function profileAdvancedFromKeyboard(id, value) {
   return profileAdvancedRecord({ ...value, id, partner });
 }
 
-async function readOnboardProfileBundle(transport, slot, { includeShared = false, reader = transport } = {}) {
+async function readOnboardProfileBundle(transport, slot, { includeShared = false, reader = transport, backup = false } = {}) {
   await assertProfileTransferTarget(transport, slot, reader);
   const background = reader !== transport;
   const firmware = profileFirmwareIdentity(), performance = {}, keycodes = {}, native = { advanced: [], macros: [] }, custom = {};
@@ -248,6 +294,8 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
     custom.gamepad = gamepad.config;
     if (background && gamepad.usbDeviceSwitch) usb = await window.AE64GamepadProtocol.readUsbState(reader);
   }
+  const led = !background && state.hardware.info?.nsLed ? await readProfileLed(transport, slot, backup) : null;
+  if (led?.value) custom.perLedRgb = led.value;
   const sharedMain = includeShared && !custom.mainRgb && (!background || !expectsProfileMainRgb())
     ? await (background ? reader.readCustomLighting(MATRIX_ROWS, MATRIX_COLS, 0) : readMainRgbMatrix(transport)) : undefined;
   const sharedStrip = includeShared ? await reader.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1) : undefined;
@@ -258,7 +306,9 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   await assertProfileTransferTarget(transport, slot, reader);
   const data = { format: profileFileFormat, version: 2, device: { vendorId: "1CA6", productId: "300A" },
     firmware, name, systemMode, profile: { keycodes, performance, lighting }, native, custom, sharedMain, sharedStrip };
-  return { bundle: background ? data : parseProfileBundle(data), performance, macroSpace, advanced, fnRevisions, gamepad, usb };
+  const bundle = background ? data : parseProfileBundle(data);
+  if (led?.warning) bundle.exportWarning = led.warning;
+  return { bundle, performance, macroSpace, advanced, fnRevisions, gamepad, usb };
 }
 
 async function readProfileBaseLighting(transport, area) {
@@ -291,13 +341,13 @@ async function withOnboardProfileRead(title, slot, operation, { switchSlot = fal
   }
 }
 
-function profileImportPolicy(source, destination, { swap = false } = {}) {
+function profileImportPolicy(source, destination, { swap = false, migration = false } = {}) {
   const sameFamily = source.firmware.family !== "unknown" && source.firmware.family === destination.firmware.family;
   if (swap && (!sameFamily || source.firmware.family === "unknown"))
     throw new Error("Inactive profiles can only swap onto the same firmware family. Use JSON Import for compatible settings.");
   if (swap && source.systemMode !== destination.systemMode)
     throw new Error("Switch the keyboard to the profile's Windows or macOS mode before swapping it.");
-  const skipped = [];
+  const skipped = [...(source.skippedCustom || [])];
   const profileCycle = destination.firmware.family === "custom" && PROFILE_CYCLE_FIRMWARE.has(destination.firmware.version);
   if (!profileCycle && profileLayers.some((layer) => Object.values(source.profile?.keycodes?.[layer] || {})
     .includes(PROFILE_CYCLE_KEYCODE))) skipped.push("Profile Cycle key assignments");
@@ -307,19 +357,48 @@ function profileImportPolicy(source, destination, { swap = false } = {}) {
     if (error) throw new Error(error);
   } else if (profileLayers.some((layer) => Object.values(source.profile.keycodes[layer] || {})
     .includes(POWER_ON_SAFE_MODE_KEYCODE))) skipped.push("Power-on Safe Mode key assignment");
-  const native = source.firmware.family !== "unknown" && destination.firmware.family !== "unknown" &&
-    source.firmware.baseVersion === destination.firmware.baseVersion ? source.native : {};
-  if (native !== source.native && (source.native.advanced || source.native.macros)) skipped.push("advanced keys and macros");
+  // Only the reviewed migration tool can cross this boundary. The input is a
+  // validated set of logical records, never bytes from a factory flash page.
+  const upgrade = migration && !swap && source.firmware.baseVersion === "0.1.0.0" &&
+    destination.firmware.baseVersion === "0.1.3.0" && source.systemMode === destination.systemMode;
+  const nativeCompatible = source.firmware.family !== "unknown" && destination.firmware.family !== "unknown" &&
+    (source.firmware.baseVersion === destination.firmware.baseVersion || upgrade);
+  const native = nativeCompatible ? { ...source.native } : {};
+  if (!nativeCompatible && (source.native.advanced || source.native.macros)) skipped.push("advanced keys and macros");
+  // Native tables are replaced as a unit. Do not delete an existing table or
+  // import dangling macro bindings if any output requires a missing extension.
+  const unsupported = code => (code === PROFILE_CYCLE_KEYCODE && !profileCycle) ||
+    (code === POWER_ON_SAFE_MODE_KEYCODE && !powerOnSafeMode);
+  if (native.macros?.some(record => record.actions.some(action => unsupported(action.keycode)))) {
+    delete native.macros;
+    skipped.push("macros with unsupported actions");
+  }
+  if (native.advanced?.some(record => (record.keycodes || [record.keycode]).some(code =>
+      unsupported(code) || (!native.macros && macroSlotFromKeycode(code) !== null)))) {
+    delete native.advanced;
+    skipped.push("advanced keys with unsupported actions");
+  }
   const custom = {};
   for (const [key, label] of Object.entries({ fnLighting: "Fn RGB", mainRgb: "per-profile Main RGB", gamepad: "gamepad" })) {
     if (sameFamily && source.custom[key] !== undefined && destination.custom[key] !== undefined) custom[key] = source.custom[key];
     else if (source.custom[key] !== undefined || swap && destination.custom[key] !== undefined) skipped.push(label);
   }
+  const led = source.custom.perLedRgb, targetLed = destination.custom.perLedRgb;
+  if (led) {
+    if (!targetLed || !state.hardware.info?.nsLed) skipped.push("Per LED RGB");
+    else if (!state.hardware.info.nsLedMax && led.effect) skipped.push("animated Per LED RGB");
+    else {
+      custom.perLedRgb = { ...led, fps: targetLed.fps === undefined ? undefined : led.fps ?? targetLed.fps };
+      if (led.fps !== undefined && targetLed.fps === undefined) skipped.push("LED refresh rate");
+    }
+  }
   if (source.firmware.family === "custom" && source.firmware.version!=="0.18.0.0" && !profileHasCurves(source.firmware.version)) {
     if (swap) skipped.push("legacy gamepad format");
   }
-  const sharedMain = !swap && sameFamily && destination.sharedMain ? source.sharedMain : undefined;
-  if (!swap && source.sharedMain && !sharedMain) skipped.push("shared Main RGB");
+  const sharedMain = !swap && destination.sharedMain ? source.sharedMain : undefined;
+  if (migration && source.sharedMain && destination.custom.mainRgb && !custom.mainRgb)
+    custom.mainRgb = source.sharedMain;
+  if (!swap && source.sharedMain && !sharedMain && !custom.mainRgb) skipped.push("shared Main RGB");
   if (swap && (skipped.length || !native.advanced || !native.macros)) throw new Error("This inactive profile cannot fully replace the current slot on this firmware. Use JSON Import to load supported settings.");
   return { native, custom, skipped, profileCycle, powerOnSafeMode, sharedMain, sharedStrip: !swap && destination.sharedStrip ? source.sharedStrip : undefined };
 }
@@ -335,8 +414,7 @@ function profileStageLighting(target, incoming, defaultModes, dirtyBase, dirtyPa
   Object.assign(target, { base, palette: [...incoming.palette] });
 }
 
-async function stageProfileBundle(source, target, transport, slot, { swap = false, beforeStage } = {}) {
-  const destination = target.bundle, policy = profileImportPolicy(source, destination, { swap });
+async function validateProfileTransfer(policy, target, transport) {
   if (policy.native.macros) {
     const { count, capacity } = target.macroSpace;
     if (policy.native.macros.some((macro) => macro.macroId >= count) ||
@@ -344,9 +422,21 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
       throw new Error("The profile's macros exceed this keyboard's available macro space.");
   }
   if (policy.custom.gamepad?.mode && policy.custom.gamepad.mode !== "off") {
-    const api = window.AE64GamepadProtocol;
-    api.validateTravelLimits(policy.custom.gamepad, await api.readTravelLimits(transport, policy.custom.gamepad, profileGamepadPosition));
+    const api = window.AE64GamepadProtocol, config = policy.custom.gamepad;
+    if (!target.gamepad?.transports?.[config.transport])
+      throw new Error("The selected controller type is unavailable on this firmware.");
+    // Full imports apply recognized switch changes before the controller profile.
+    // Validate the projected limits now. Upload validates the actual readback again.
+    const limits = target.switchChanges ? await api.readTravelLimits({
+      getPerformance: key => target.switchChanges.get(key.id) || target.performance[key.id],
+    }, config, gamepadPhysicalKey) : await api.readTravelLimits(transport, config, profileGamepadPosition);
+    api.validateTravelLimits(config, limits);
   }
+}
+
+async function stageProfileBundle(source, target, transport, slot, { swap = false, beforeStage, migration = false } = {}) {
+  const destination = target.bundle, policy = profileImportPolicy(source, destination, { swap, migration });
+  await validateProfileTransfer(policy, target, transport);
   await assertProfileTransferTarget(transport, slot);
   if (beforeStage) beforeStage();
   const stageGamepad = policy.custom.gamepad && !gamepadConfigurationEqual(policy.custom.gamepad, destination.custom.gamepad);
@@ -385,9 +475,9 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
     advanced: policy.native.advanced && !profileCoreEqual(policy.native.advanced, destination.native.advanced) ? policy.native.advanced : null,
     macros: policy.native.macros && !profileCoreEqual(policy.native.macros, destination.native.macros) ? policy.native.macros : null,
     mainRgb: policy.custom.mainRgb && !profileCoreEqual(policy.custom.mainRgb, destination.custom.mainRgb) ? policy.custom.mainRgb : null,
-    sharedMain: policy.sharedMain && !profileCoreEqual(policy.sharedMain, destination.sharedMain) ? policy.sharedMain : null,
+    sharedMain: policy.sharedMain?.some((cell, i) => !sameRgbOverride(cell, destination.sharedMain[i])) ? policy.sharedMain : null,
   };
-  state.profileTransfer = Object.values(transfer).some(Boolean) ? { ...transfer, transport, slot, auto: !swap } : null;
+  state.profileTransfer = Object.values(transfer).some(Boolean) ? { ...transfer, transport, slot, auto: !swap && !migration } : null;
   for (const { id } of keys) {
     if (!profileCoreEqual(next.performance[id], previous.performance[id])) {
       Object.assign(profile.performance[id], next.performance[id]);
@@ -410,7 +500,7 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
   profileStageLighting(profile.lighting, next.lighting, swap ? Infinity : lightingModeCount(0, AE64_MAIN_MODE_COUNT), "lightingBase", "lightingPalette", policy.skipped);
   profileStageLighting(profile.lighting.decorative, next.lighting.decorative, swap ? Infinity : lightingModeCount(1, AE64_DECORATIVE_MODE_COUNT), "decorativeBase", "decorativePalette", policy.skipped);
   policy.sharedStrip?.forEach((cell, index) => {
-    if (profileCoreEqual(cell, destination.sharedStrip[index])) return;
+    if (sameRgbOverride(cell, destination.sharedStrip[index])) return;
     profile.lighting.decorative.perLed[index] = rgbToHex(cell);
     profile.lighting.decorative.customEnabled[index] = cell.custom;
     state.dirty.decorativeLighting.add(index);
@@ -430,8 +520,18 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
     rememberGamepadProfile(destination.custom.gamepad, transport);
     stageGamepadChange(policy.custom.gamepad, destination.custom.gamepad);
   }
+  if (destination.custom.perLedRgb) {
+    const session = createNsLedSession(transport, slot);
+    const settings = led => session.max ? clone(led) : { enabled: led.enabled, colors: [...led.colors] };
+    session.saved = settings(destination.custom.perLedRgb);
+    session.draft = settings(policy.custom.perLedRgb || destination.custom.perLedRgb);
+    nsLedSession = session;
+    if (session.draft.enabled) state.lightingTab = "perKey";
+  }
   stageFnReleaseMappings();
-  if (!state.profileTransfer && pendingChangeCount()) state.profileTransfer = { transport, slot, auto: !swap };
+  if (!state.profileTransfer && pendingChangeCount()) state.profileTransfer = { transport, slot, auto: !swap && !migration };
+  // Per LED writes require a manual Apply. Never auto-apply only half the import.
+  if (state.profileTransfer && policy.custom.perLedRgb && nsLedPending()) state.profileTransfer.auto = false;
   return [...new Set(policy.skipped)];
 }
 
@@ -544,17 +644,58 @@ async function writeTransferredAdvanced(transport, slot, records) {
   }
 }
 
-async function readProfileFile(file) {
-  if (file.size > 2 * 1024 * 1024) throw new Error("The profile file is larger than 2 MiB.");
-  return JSON.parse(await file.text());
+async function readProfileFile(file, { allowFull = false } = {}) {
+  const large = file.size > 2 * 1024 * 1024;
+  if (large && (!allowFull || file.size > migrationLimit)) throw new Error("Maximum backup size is 2 MiB for one profile or 8 MiB for the full keyboard.");
+  const data = JSON.parse(await file.text());
+  if (large && data?.format !== migrationFormat) throw new Error("The profile file is larger than 2 MiB.");
+  return data;
+}
+
+function chooseExportScope() {
+  if (toolOperationBusy() || state.profileNeedsReload) return showToast("Finish the current keyboard operation first.", true);
+  if (pendingChangeCount()) return showToast("Apply or revert staged edits before exporting.", true);
+  const transport = state.transport, slot = Number(state.profile.profileIndex);
+  const layout = Number(state.profile.settings.systemMode) === 1 ? "macOS" : "Windows";
+  const dialog = document.createElement("dialog");
+  dialog.className = "app-dialog";
+  dialog.setAttribute("aria-labelledby", "exportScopeTitle");
+  dialog.setAttribute("data-keyboard-input", "allow");
+  dialog.innerHTML = `<form method="dialog">
+    <div class="dialog-copy">
+      <h2 id="exportScopeTitle">Export keyboard settings</h2>
+      <p>Both options include saved keymaps, tuning, macros, lighting effects and supported gamepad, Fn and Per LED RGB settings.</p>
+    </div>
+    <fieldset class="typing-restore-scope">
+      <legend>Choose a JSON backup</legend>
+      <label><input type="radio" name="scope" value="active" checked><span><strong>Active profile</strong><br>Slot ${slot + 1} · ${esc(state.hardware.configNames[slot] || "Profile " + (slot + 1))}</span></label>
+      <label><input type="radio" name="scope" value="full"><span><strong>Full keyboard</strong><br>All four ${layout} profiles, switch assignments and device-wide settings for reference. The keyboard briefly switches profiles.</span></label>
+    </fieldset>
+    <p class="form-hint">Export each OS layout separately. Calibration and recovery checks stay on the device.</p>
+    <div class="dialog-actions">
+      <button class="button ghost" value="cancel">Cancel</button>
+      <button class="button primary" value="export">Download JSON</button>
+    </div>
+  </form>`;
+  dialog.addEventListener("close", () => {
+    const full = dialog.querySelector('[name="scope"]:checked').value === "full";
+    dialog.remove();
+    if (dialog.returnValue !== "export") return;
+    if (transport !== state.transport || !connected() || slot !== Number(state.profile.profileIndex))
+      return showToast("The keyboard or slot changed. Choose Export again.", true);
+    if (full) backupFirmwareProfiles();
+    else exportOnboardProfile();
+  }, { once: true });
+  document.body.append(dialog);
+  return openDialog(dialog);
 }
 
 async function exportOnboardProfile() {
   const slot = Number(state.profile.profileIndex);
   try {
-    const { bundle } = await withOnboardProfileRead("Exporting profile", slot, (transport) => readOnboardProfileBundle(transport, slot, { includeShared: true }));
+    const { bundle } = await withOnboardProfileRead("Exporting profile", slot, (transport) => readOnboardProfileBundle(transport, slot, { includeShared: true, backup: true }));
     downloadJson(profileFileName(bundle.name), bundle);
-    showToast("Downloaded " + bundle.name + "." + (state.hardware.info?.nsLed ? " Separate Per LED RGB settings are excluded." : ""));
+    showToast("Downloaded " + bundle.name + ". " + (bundle.exportWarning || ""), !!bundle.exportWarning);
   } catch (error) { showToast(error.message, true); }
 }
 
@@ -678,13 +819,15 @@ async function restoreTypingProfiles(transport, firstSlot, bank, all) {
 }
 
 async function importProfileBundle(data) {
-  const source = parseProfileBundle(data), slot = Number(state.profile.profileIndex);
+  const source = parseProfileForDestination(data, profileFirmwareIdentity()), slot = Number(state.profile.profileIndex);
   const skipped = await withOnboardProfileRead("Preparing profile import", slot, async (transport) => {
     const target = await readOnboardProfileBundle(transport, slot, { includeShared: true });
     return stageProfileBundle(source, target, transport, slot);
   });
   const note = skipped.length ? " Skipped " + skipped.join(", ") + "." : "";
-  showToast((state.autoApply ? "Compatible settings are ready for Auto Apply." : "Compatible settings are staged. Review and apply them to the keyboard.") + note);
+  showToast((!pendingChangeCount() ? "Compatible settings already match." :
+    state.autoApply && state.profileTransfer?.auto !== false ? "Compatible settings are ready for Auto Apply." :
+    "Compatible settings are staged. Review and apply them to the keyboard.") + note);
 }
 
 async function importGamepadBackup(data) {

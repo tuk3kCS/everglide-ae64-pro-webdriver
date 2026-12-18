@@ -43,7 +43,7 @@ These are new spatial renderers inspired by the numbered originals. L1, L2, L8, 
 
 ## Persistence and transport
 
-Max reads NS-LED v1 records as static at brightness 100 and speed 50. An empty slot starts disabled with brightness 35. Reading, previewing or submitting unchanged settings does not migrate the journal. A changed save writes v2. **After saving with Max, an older NS-LED installation treats that profile as foreign and falls back to ordinary lighting.** Reinstall Max to access the split settings again. Native profile backup does not include the additional LED journal.
+Max reads NS-LED v1 records as static at brightness 100 and speed 50. An empty slot starts disabled with brightness 35. Reading, previewing or submitting unchanged settings does not migrate the journal. A changed save writes v2. **After saving with Max, an older NS-LED installation treats that profile as foreign and falls back to ordinary lighting.** Reinstall Max to access the split settings again. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them.
 
 The four 16 KiB slots still occupy 0x800C0000–0x800CFFFF. A 512-byte slot entry contains the 12-byte NSL1 header, 408 bytes of RGB888, four new bytes for effect ID, brightness, speed and painted-color flag, a CRC-32 over the first 424 bytes, a four-byte final seal and an erased tail. The header version is 2. v1 entries have the CRC and seal starting four bytes earlier. Unrecognized or torn records inhibit writes and restore factory lighting. No additional sectors are claimed.
 
