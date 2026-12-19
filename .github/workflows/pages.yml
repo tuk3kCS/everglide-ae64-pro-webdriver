@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -92,7 +94,16 @@ jobs:
           if [ -d assets/hall-effect-switches/images ]; then cp -R assets/hall-effect-switches/images _site/assets/hall-effect-switches/; fi
           cp assets/tutorial-videos/*.webm _site/assets/tutorial-videos/
           touch _site/.nojekyll
-          node scripts/version-pages-release.cjs _site "$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          # The open driver reloads on a release ID change. Keep this incident's
+          # live release only for the standalone capture page on the same app.
+          if [[ "$(git rev-parse HEAD^)" == "335b22372f8a15576de4e85c8b178fd886509490" ]] &&
+             git diff --quiet HEAD^ HEAD -- . ':(exclude)key-check/index.html' ':(exclude).github/workflows/pages.yml'; then
+            release="335b22372f8a15576de4e85c8b178fd886509490-50414990937-1"
+          fi
+          node scripts/version-pages-release.cjs _site "$release"
+          mkdir -p _site/key-check
+          cp key-check/index.html _site/key-check/
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
