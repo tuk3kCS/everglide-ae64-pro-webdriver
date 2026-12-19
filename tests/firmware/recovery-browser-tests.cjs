@@ -102,37 +102,75 @@ async function run() {
     };
     const nav = name => name === "settings" ? page.locator('.tool-rail [data-page="settings"]').click() : page.locator('#keyboardNavigation [data-page="' + name + '"]').first().click();
     const records = patch => page.evaluate(p => Object.assign(keyboard.records,p),patch);
-    const reviewEndgame = async (id, qualified) => {
+    const reviewEndgame = async eligible => {
+      const id = "v0.19.4";
       await page.evaluate(async id => {
         state.page = "firmware";
         await loadFirmwareCatalog();
         await selectCatalogFirmware(id);
       }, id);
       assert.equal(await page.locator("#firmwareSelect").inputValue(), id);
-      assert.deepEqual(await page.locator("#firmwareSelect optgroup").evaluateAll(gs => gs.map(g => g.label)),
+      const groups = await page.locator("#firmwareSelect optgroup").evaluateAll(gs =>
+        gs.map(g => [g.label, Array.from(g.children, o => o.value)]));
+      assert.deepEqual(groups.map(([label]) => label),
         ["Custom firmware", "Specialized firmware", "Factory firmware", "Experimental builds"]);
-      assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Custom firmware");
+      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode"]);
+      assert.deepEqual(groups[1][1], ["v0.1.0.0-NozySlay", "v0.1.0.0-NzySL-Max"]);
+      assert.equal(groups[2][1].length, 6);
+      assert.deepEqual(groups[3][1], [id]);
+      assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Experimental builds");
+      assert.equal(await page.locator("[data-factory-013-caution]").count(), 0);
       await page.click("#openFirmwareHelp");
       const tables = page.locator("#firmwareHelpDialog[open] table");
       assert.equal(await tables.count(), 6);
       assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame", "v0.19.2 Endgame", "v0.19.3 Endgame"]);
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 Endgame"]);
       assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.3.0", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"]);
-      for (const i of [3, 5]) {
-        const titles = await tables.nth(i).locator("thead th").allTextContents();
-        assert.deepEqual(titles.slice(-3), ["v0.16.2","v0.17.5.2","v0.17.6-beta"]);
-      }
+        ["Item", "Factory v0.1.3.0", "v0.19.4"]);
+      assert.deepEqual(await tables.nth(3).locator("thead th").allTextContents(), ["Item", "v0.16", "v0.16.2"]);
+      assert.deepEqual(await tables.nth(5).locator("thead th").allTextContents(),
+        ["Item", "Factory v0.1.0.0", "v0.16", "v0.16.2"]);
+      assert.ok(await tables.evaluateAll(ts => ts.every(t =>
+        Array.from(t.tBodies[0].rows).every(row => row.cells.length === t.tHead.rows[0].cells.length))));
       await page.click("#firmwareHelpDialog button");
       await page.click("#reviewFirmware");
       await page.waitForSelector("#firmwareReviewDialog[open]");
-      assert.equal(await page.locator("#firmwareUpgradeAdvice").isVisible(), !qualified);
-      assert.equal(await page.locator("#firmwareRiskAcknowledgment").isDisabled(), !qualified);
-      if (qualified) await page.check("#firmwareRiskAcknowledgment");
-      assert.equal(await page.locator("#startFirmwareUpdate").isDisabled(), !qualified);
+      assert.equal(await page.locator("#firmwareUpgradeAdvice").isVisible(), !eligible);
+      assert.equal(await page.locator("#firmwareRiskAcknowledgment").isDisabled(), !eligible);
+      assert.ok(await page.locator("#startFirmwareUpdate").isDisabled());
+      if (eligible) await page.check("#firmwareRiskAcknowledgment");
+      else assert.match(await page.innerText("#firmwareQualificationError"), /v0\.16\.2/);
+      assert.equal(await page.locator("#startFirmwareUpdate").isDisabled(), !eligible);
       await page.click("#cancelFirmwareReview");
     };
-    // A manually configured but unverified pair still requires both boot tests.
+    const checkFactoryCaution = async () => {
+      const ids = await page.locator("#firmwareSelect optgroup option").evaluateAll(options => options.map(o => o.value));
+      const target = "XS117_C048P010_AE64Pro_App_v0.1.3.0_20261209a.bin";
+      assert.ok(ids.includes(target));
+      for (const id of ids) {
+        await page.selectOption("#firmwareSelect", id);
+        await page.waitForFunction(id => firmwareView.prepared?.entry.id === id, id);
+        const caution = page.locator("[data-factory-013-caution]");
+        if (id !== target) {
+          assert.equal(await caution.count(), 0, id);
+          continue;
+        }
+        const preview = caution.filter({visible:true});
+        assert.equal(await preview.count(), 1);
+        const warning = await preview.innerText();
+        assert.match(warning, /leave keys stuck or release them early/);
+        assert.match(warning, /Release all keys before remapping/);
+        await page.click("#reviewFirmware");
+        const review = page.locator("#firmwareReviewDialog[open] [data-factory-013-caution]");
+        await review.waitFor();
+        assert.equal(await review.innerText(), warning);
+        await page.click("#cancelFirmwareReview");
+      }
+    };
+    // Direct upgrades require v0.16.2 or newer, independently of the two recovery checks.
+    await connect([0,16,0,0]);
+    await reviewEndgame(false);
+    await checkFactoryCaution();
     await records({slot:2, p:28000, r:48000, progress:1, revision:7});
     await connect([0,16,2,0]);
     for (const target of ["settings", "diagnostics"]) {
@@ -150,7 +188,7 @@ async function run() {
     await records({...initial});
     await page.waitForSelector(".recovery-caution", {state:"detached"});
     assert.ok(await page.locator("[name=pressedMax]").isEnabled());
-    await reviewEndgame("v0.17.5.2-Endgame", false);
+    await reviewEndgame(true);
     assert.ok(await page.locator("#recoveryBanner").isVisible());
     await page.click("#recoveryBanner button");
     assert.ok(await page.locator("#recoverySetup details").isVisible());
@@ -191,8 +229,8 @@ async function run() {
     await page.waitForFunction(() => state.hardware.recovery.qualified === true);
     assert.ok(await page.locator("#recoveryBanner").isHidden());
     assert.equal(await page.evaluate(() => keyboard.records.writes),4);
-    await reviewEndgame("v0.17.5.2-Endgame", true);
-    await reviewEndgame("v0.17.6-beta", true);
+    await reviewEndgame(true);
+    // Existing installations still need recovery controls after their images leave the picker.
     for (const version of [[0,17,5,2], [0,17,6,0]]) {
       await records({reason:0, active:2});
       await connect(version);
@@ -275,48 +313,52 @@ async function run() {
     await connect([0,19,1,0]);
     await nav("diagnostics");
     assert.equal(await page.locator("#snapshotKey").count(), 0);
-    // 0.19.3 keeps the Endgame transport selector while accepting device boot observations.
-    await records({...initial,p:28000,r:48000,revision:25,pref:2,boot:2,progress:1,reason:0,confirmable:1});
-    await connect([0,19,3,0]);
-    await nav("diagnostics");
-    assert.equal(await page.locator("#snapshotKey option").count(),64);
+    for (const patch of [3, 4]) {
+      // Each verified release keeps the Endgame transport selector while accepting device boot observations.
+      await records({...initial,p:28000,r:48000,revision:25,pref:2,boot:2,progress:1,reason:0,confirmable:1});
+      await connect([0,19,patch,0]);
+      await nav("diagnostics");
+      assert.equal(await page.locator("#snapshotKey option").count(),64);
+      const confirm=page.locator("[data-confirm-boot]");
+      await confirm.waitFor();
+      assert.match(await confirm.innerText(),/normal boot/);
+      await records({slot:3});
+      await page.waitForFunction(()=>document.querySelector("[data-confirm-boot]")?.disabled);
+      await records({slot:0,valid:1});
+      await page.waitForSelector('[data-sensor=space][data-state="Invalid or unavailable"]');
+      assert.ok(await confirm.isDisabled());
+      await records({valid:3});
+      await confirm.click();
+      await page.waitForFunction(()=>keyboard.records.progress===2);
+      await confirm.waitFor({state:"detached"});
+      assert.equal(await page.evaluate(()=>keyboard.records.active),1);
+      await records({reason:2,confirmable:2});
+      await connect([0,19,patch,0]);
+      await nav("diagnostics");
+      await confirm.waitFor();
+      assert.match(await confirm.innerText(),/Esc \+ Space recovery boot/);
+      await confirm.click();
+      await page.waitForFunction(()=>keyboard.records.progress===3);
+      assert.equal(await page.evaluate(()=>keyboard.records.active),1);
+      assert.match(await page.innerText(".recovery-step"),/reconnect with both keys released/);
+      await records({reason:0,active:2});
+      await connect([0,19,patch,0]);
+      await nav("diagnostics");
+      assert.match(await page.innerText(".transport-facts"),/Managed USB/);
+      assert.equal(await page.isVisible("#recoveryBanner"),false);
+      await records({progress:1,active:1,rearm:true});
+      await connect([0,19,patch,0]);
+      await nav("diagnostics");
+      await page.getByRole("button",{name:"Restart verification",exact:true}).click();
+      await page.waitForFunction(()=>!keyboard.records.rearm);
+      assert.equal(await confirm.count(),0);
+    }
     const confirm=page.locator("[data-confirm-boot]");
-    await confirm.waitFor();
-    assert.match(await confirm.innerText(),/normal boot/);
-    await records({slot:3});
-    await page.waitForFunction(()=>document.querySelector("[data-confirm-boot]")?.disabled);
-    await records({slot:0,valid:1});
-    await page.waitForSelector('[data-sensor=space][data-state="Invalid or unavailable"]');
-    assert.ok(await confirm.isDisabled());
-    await records({valid:3});
-    await confirm.click();
-    await page.waitForFunction(()=>keyboard.records.progress===2);
-    await confirm.waitFor({state:"detached"});
-    assert.equal(await page.evaluate(()=>keyboard.records.active),1);
-    await records({reason:2,confirmable:2});
-    await connect([0,19,3,0]);
-    await nav("diagnostics");
-    await confirm.waitFor();
-    assert.match(await confirm.innerText(),/Esc \+ Space recovery boot/);
-    await confirm.click();
-    await page.waitForFunction(()=>keyboard.records.progress===3);
-    assert.equal(await page.evaluate(()=>keyboard.records.active),1);
-    assert.match(await page.innerText(".recovery-step"),/reconnect with both keys released/);
-    await records({reason:0,active:2});
-    await connect([0,19,3,0]);
-    await nav("diagnostics");
-    assert.match(await page.innerText(".transport-facts"),/Managed USB/);
-    assert.equal(await page.isVisible("#recoveryBanner"),false);
-    await records({progress:1,active:1,rearm:true});
-    await connect([0,19,3,0]);
-    await nav("diagnostics");
-    await page.getByRole("button",{name:"Restart verification",exact:true}).click();
-    await page.waitForFunction(()=>!keyboard.records.rearm);
-    assert.equal(await confirm.count(),0);
     await connect([0,19,2,0]);
     await nav("diagnostics");
     assert.equal(await confirm.count(),0);
-    assert.match(await page.innerText(".recovery-step"),/v0.19.3/);
+    assert.match(await page.innerText(".recovery-step"),/v0\.19\.4/);
+    assert.doesNotMatch(await page.innerText(".recovery-step"),/v0\.19\.3/);
     assert.doesNotMatch(await page.innerText("#recoverySetup"),/v0\.16\.2/);
     assert.deepEqual(errors, []);
     console.log("PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 25 presets.");

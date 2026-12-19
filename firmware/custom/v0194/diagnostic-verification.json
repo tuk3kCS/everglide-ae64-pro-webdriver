@@ -1,0 +1,18 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+  "hardware": false,
+  "physical_keys": 64,
+  "boot_nkro_and_release": 192,
+  "guard_cases": 447,
+  "protected_ranges": true,
+  "ledger_overflow": true,
+  "isolated_flags": 8,
+  "stage_pages": 11,
+  "synthetic_wrapped_intervals": [
+    32,
+    65,
+    48
+  ],
+  "delivered_usb": false
+}

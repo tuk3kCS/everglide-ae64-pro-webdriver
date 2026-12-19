@@ -10,7 +10,7 @@ const isFirmwarePage = () => state.page === "firmware" || state.page === "recove
 const firmwareHasPendingChanges = () => typeof pendingChangeCount === "function" ? pendingChangeCount() : dirtyCount();
 const isFactoryFirmware = (entry) => entry.kind === "stock" && !entry.experimental;
 const SAFE_MODE_PREPARATION_VERSION = "0.16.2.0";
-const STABLE_FIRMWARE_NOTE = "The current stable releases are v0.16, v0.16.1 and v0.17.5.2. The v0.16.1 release is archived.";
+const STABLE_FIRMWARE_NOTE = "The current stable release is v0.16. The v0.16.1 release is archived.";
 const needsRecovery = (entry) => Boolean(window.AE64Firmware?.requiresRecovery?.(entry));
 const experimentalEntries = () => window.AE64Firmware?.testFirmwares?.().filter(
   entry => window.AE64Firmware.experimentalBuilds.includes(entry)
@@ -19,6 +19,15 @@ const firmwareCatalogEntries = () => [...(firmwareView.catalog?.firmwares || [])
 function firmwareFileUrl(file) {
   if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
   return new URL("firmware/" + file.split("/").map(encodeURIComponent).join("/"), document.baseURI).href;
+}
+function factory013Caution(entry) {
+  if (!entry || !isFactoryFirmware(entry) || entry.appVersion !== "0.1.3.0") return "";
+  return `<section class="firmware-review-caution" data-factory-013-caution role="note">
+    <span class="firmware-review-icon" aria-hidden="true">!</span>
+    <div><h3>Factory v0.1.3.0 can leave keys stuck or release them early</h3>
+      <p>In offline tests, changing a held key’s assignment could leave its old action active. Two keys mapped to the same action could also release each other. Release all keys before remapping and test shared assignments afterward.</p>
+    </div>
+  </section>`;
 }
 function firmwareReviewDialog(prepared) {
   if (!prepared) return "";
@@ -50,6 +59,7 @@ function firmwareReviewDialog(prepared) {
         <p id="firmwareQualificationError">Connect the keyboard in application mode to check the installed firmware.</p>
         ${firmwareCatalogEntries().some((e) => e.customFirmware === SAFE_MODE_PREPARATION_VERSION) ? '<div class="apply-row"><button class="button ghost" id="selectSafeModeFirmware" type="button">Choose v0.16.2</button></div>' : '<p>Reload the firmware list to select v0.16.2.</p>'}</div>
       </section>` : ""}
+      ${factory013Caution(entry)}
       ${factory ? "" : `<section class="firmware-review-caution" aria-labelledby="firmwareReviewRisk">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
         <div>
@@ -61,7 +71,7 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${["0.19.1.0", "0.19.2.0", "0.19.3.0"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+          ${["0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
               ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
@@ -89,35 +99,34 @@ function firmwareComparisonTable(title, versions, rows) {
 }
 function firmwareHelpDialog(performance, scanner) {
   const current = [
-    ["Continuous Rapid Trigger", "Yes", "Yes", "Yes", "Yes"],
-    ["Three-key SOCD", "No", "Four rules", "Four rules", "Four rules"],
-    ["Hold W through Fn + F1", "W can drop", "W stays down", "W stays down", "W stays down"],
-    ["Xbox / XInput", "No", "No", "No", "Yes"],
-    ["USB transport", "Factory", "Factory", "Factory", "Selectable"],
-    ["Custom Fn lighting", "No", "No", "No", "Fn1–Fn3"],
-    ["Per LED RGB", "No", "No", "60 Hz per side", "60 / 75 / 90 / 120 Hz per side"],
-    ["Onboard mouse speed", "Fixed", "Fixed", "Fixed", "Adjustable"],
-  ].map(row => [...row, row.at(-1), row.at(-1)]);
-  current.push(["Physical key snapshots and stage timing", "No", "No", "No", "No", "Yes", "Yes"]);
-  current.push(["Verify Esc + Space on this build", "No", "No", "No", "No", "No", "Yes"]);
-  const versions = ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta"], labels = versions.map((version) => `v${version}`);
+    ["Continuous Rapid Trigger", "Yes", "Yes", "Yes"],
+    ["Three-key SOCD", "No", "Four rules", "Four rules"],
+    ["Hold W through Fn + F1", "W can drop", "W stays down", "W stays down"],
+    ["Xbox / XInput", "No", "No", "Yes"],
+    ["USB transport", "Factory", "Factory", "Selectable"],
+    ["Custom Fn lighting", "No", "No", "Fn1–Fn3"],
+    ["Per LED RGB", "No", "No", "60 / 75 / 90 / 120 Hz per side"],
+    ["Onboard mouse speed", "Fixed", "Fixed", "Adjustable"],
+    ["Physical key snapshots and stage timing", "No", "No", "Yes"],
+    ["Verify Esc + Space on this build", "No", "No", "Yes"],
+    ["Explicit physical owner on ordinary inputs", "No", "No", "Yes"],
+  ];
+  const versions = ["0.16", "0.16.2"], labels = versions.map((version) => `v${version}`);
   const factoryComparison = [
     ["Keyboard tuning", "Per-key actuation, Rapid Trigger, deadzones, and Hall calibration", "Same tuning controls"],
     ["Remap and advanced keys", "Four keymap layers per profile, native advanced actions, and macros", "Same editors, with improved held-key continuity across Fn layer changes"],
-    ["Mouse mode", "Fixed cursor speed", "Adjust cursor speed in Remap from 50 to 3,000 counts/s and save it on the keyboard with v0.16.2 or either Endgame build. v0.16 uses fixed speed."],
+    ["Mouse mode", "Fixed cursor speed", "Adjust cursor speed in Remap from 50 to 3,000 counts/s and save it on the keyboard with v0.16.2. v0.16 uses fixed speed."],
     ["Xbox / XInput controller", "No native controller interface", "Native Xbox output on Windows, per-key assignments, four-point analog curves, and an Xbox USB switch"],
     ["Fn-layer lighting", "Factory Fn colors", "Independent per-key colors for Fn1–Fn3 on each onboard profile"],
     ["Main per-key lighting", "Per-key colors shared across onboard profiles", "Independent per-key colors for each onboard profile"],
     ["Profile Cycle key action", "Unavailable", "Assign a key to cycle through onboard profiles"],
   ];
   const features = [
-    ["ADC filtering and Profile Cycle", "Included", "Included", "Included", "Included"],
-    ["USB transport", "Factory", "Factory", "Selectable", "Selectable"],
-    ["Esc + Space recovery", "Unavailable", "Configure and verify", "Requires verification", "Requires verification"],
-    ["Live Esc and Space readings", "Unavailable", "Included", "Included", "Included"],
-    ["Onboard mouse speed", "Fixed", "Adjustable", "Adjustable", "Adjustable"],
-    ["Enhanced input concurrency", "—", "—", "Included", "Included"],
-    ["Overlapping L19 and L20 waves", "—", "—", "—", "Up to 12 waves"],
+    ["ADC filtering and Profile Cycle", "Included", "Included"],
+    ["USB transport", "Factory", "Factory"],
+    ["Esc + Space recovery", "Unavailable", "Configure and verify"],
+    ["Live Esc and Space readings", "Unavailable", "Included"],
+    ["Onboard mouse speed", "Fixed", "Adjustable"],
   ];
   const usbComparison = [
     ["When active", "Always on factory firmware, v0.16 and v0.16.2. Also available on Endgame builds.", "Only on Endgame after selecting Managed USB, verifying recovery and starting with both keys released."],
@@ -146,7 +155,7 @@ function firmwareHelpDialog(performance, scanner) {
         ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
       ]
     : [];
-  const recent = ["0.1.3.0", "0.18", "0.19.1", "0.19.2", "0.19.3"];
+  const recent = ["0.1.3.0", "0.19.4"];
   const scanRows = recent.every(v => scanner?.[v]) ? [
     ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
       [label, ...recent.map(v => formatCount(scanner[v][field], scanner["0.1.3.0"][field]))]),
@@ -157,14 +166,13 @@ function firmwareHelpDialog(performance, scanner) {
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
         <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
       </header>
-      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame", "v0.19.2 Endgame", "v0.19.3 Endgame"], current)}
-      <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0 and v0.18.</p>
-      <p class="form-hint firmware-comparison-note">v0.19.1 through v0.19.3 accept direct upgrades from custom v0.16.2 or newer. On v0.19.3, use Diagnostics on profile 1 to verify Esc + Space before using Managed USB.</p>
-      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"], scanRows) +
+      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 Endgame"], current)}
+      <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0.</p>
+      <p class="form-hint firmware-comparison-note">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Use Diagnostics on profile 1 to verify Esc + Space before using Managed USB.</p>
+      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.19.4"], scanRows) +
         '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
-      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.17 series"], factoryComparison)}
+      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
       ${firmwareComparisonTable("Features by custom version", labels, features)}
-      <p class="form-hint firmware-comparison-note">For v0.17 builds, start with v0.16.2 to verify recovery. v0.17.5.2 adds selectable USB transport. v0.17.6-beta also changes the L19 and L20 lighting effects. Hardware testing is ongoing.</p>
       ${firmwareComparisonTable("USB transport", ["Factory USB", "Managed USB"], usbComparison)}
       ${metrics.length ? `${firmwareComparisonTable("Performance vs. factory", ["Factory v0.1.0.0", ...labels], metrics)}
         <p class="form-hint firmware-comparison-note">The optimized sensor routines keep the same input logic and use fewer instructions to get the same results. That can shorten execution time and leave more time for other keyboard tasks.</p>
@@ -191,6 +199,7 @@ function firmwarePage() {
         <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>Refresh list</button><label class="button ghost firmware-file-label">Choose local firmware<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
         <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
+        ${factory013Caution(p?.entry)}
         ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
       </section>
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
@@ -204,7 +213,7 @@ function firmwarePage() {
     ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
       <h2>Profile backup and conversion</h2>
       <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
-      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 through v0.19.3 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
+      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 through v0.19.4 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
       <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
         <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
         <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>

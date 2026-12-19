@@ -1,0 +1,371 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+  "baseline": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+  "baseline_elf": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
+  "unicorn": "2.1.4",
+  "hardware": false,
+  "method": "Linked RV32 entry through return, synthetic RAM, no physical USB or flash",
+  "permutations_and_ties": 2240,
+  "random_frames": 1152,
+  "edits_and_profile_loads": 532,
+  "invalid_and_stale": 277,
+  "dirty_dispatch": 126,
+  "fault_injections": 40,
+  "writer_boundaries": 6,
+  "instructions": [
+    {
+      "mirrored_groups": 0,
+      "scenario": "stable",
+      "v0191": {
+        "builder": 1313,
+        "dispatcher": 6805,
+        "builder_stack_bytes": 48,
+        "dispatcher_stack_bytes": 208
+      },
+      "v0194": {
+        "builder": 617,
+        "dispatcher": 6045,
+        "builder_stack_bytes": 48,
+        "dispatcher_stack_bytes": 208
+      },
+      "sampled": {
+        "builder": 652,
+        "dispatcher": 6076,
+        "builder_stack_bytes": 48,
+        "dispatcher_stack_bytes": 208
+      }
+    },
+    {
+      "mirrored_groups": 1,
+      "scenario": "stable",
+      "v0191": {
+        "builder": 1645,
+        "dispatcher": 7419,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "v0194": {
+        "builder": 946,
+        "dispatcher": 6659,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "sampled": {
+        "builder": 981,
+        "dispatcher": 6690,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      }
+    },
+    {
+      "mirrored_groups": 1,
+      "scenario": "held",
+      "v0191": {
+        "builder": 1645,
+        "dispatcher": 7863,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "v0194": {
+        "builder": 946,
+        "dispatcher": 7106,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "sampled": {
+        "builder": 981,
+        "dispatcher": 7137,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      }
+    },
+    {
+      "mirrored_groups": 1,
+      "scenario": "transition",
+      "v0191": {
+        "builder": 1645,
+        "dispatcher": 10500,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 946,
+        "dispatcher": 10029,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 981,
+        "dispatcher": 10060,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 1,
+      "scenario": "fallback",
+      "v0191": {
+        "builder": 4563,
+        "dispatcher": 9658,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 4366,
+        "dispatcher": 9127,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 4368,
+        "dispatcher": 9158,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 1,
+      "scenario": "held_edit",
+      "v0191": {
+        "builder": 5001,
+        "dispatcher": 10422,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 4807,
+        "dispatcher": 9894,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 4809,
+        "dispatcher": 9925,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 4,
+      "scenario": "stable",
+      "v0191": {
+        "builder": 2626,
+        "dispatcher": 8252,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "v0194": {
+        "builder": 1918,
+        "dispatcher": 7492,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "sampled": {
+        "builder": 1953,
+        "dispatcher": 7523,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      }
+    },
+    {
+      "mirrored_groups": 4,
+      "scenario": "held",
+      "v0191": {
+        "builder": 2626,
+        "dispatcher": 9793,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "v0194": {
+        "builder": 1918,
+        "dispatcher": 9042,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "sampled": {
+        "builder": 1953,
+        "dispatcher": 9073,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      }
+    },
+    {
+      "mirrored_groups": 4,
+      "scenario": "transition",
+      "v0191": {
+        "builder": 2626,
+        "dispatcher": 20577,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 1918,
+        "dispatcher": 20394,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 1953,
+        "dispatcher": 20425,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 4,
+      "scenario": "fallback",
+      "v0191": {
+        "builder": 9681,
+        "dispatcher": 10839,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 9484,
+        "dispatcher": 10308,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 9486,
+        "dispatcher": 10339,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 4,
+      "scenario": "held_edit",
+      "v0191": {
+        "builder": 10144,
+        "dispatcher": 12096,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 9950,
+        "dispatcher": 11568,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 9952,
+        "dispatcher": 11599,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 21,
+      "scenario": "stable",
+      "v0191": {
+        "builder": 8185,
+        "dispatcher": 14346,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "v0194": {
+        "builder": 7426,
+        "dispatcher": 13586,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      },
+      "sampled": {
+        "builder": 7461,
+        "dispatcher": 13617,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 272
+      }
+    },
+    {
+      "mirrored_groups": 21,
+      "scenario": "held",
+      "v0191": {
+        "builder": 8185,
+        "dispatcher": 22895,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "v0194": {
+        "builder": 7426,
+        "dispatcher": 22183,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      },
+      "sampled": {
+        "builder": 7461,
+        "dispatcher": 22214,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 304
+      }
+    },
+    {
+      "mirrored_groups": 21,
+      "scenario": "transition",
+      "v0191": {
+        "builder": 8185,
+        "dispatcher": 77812,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 7426,
+        "dispatcher": 80033,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 7461,
+        "dispatcher": 80064,
+        "builder_stack_bytes": 80,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 21,
+      "scenario": "fallback",
+      "v0191": {
+        "builder": 38377,
+        "dispatcher": 16933,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 38180,
+        "dispatcher": 16402,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 38182,
+        "dispatcher": 16433,
+        "builder_stack_bytes": 208,
+        "dispatcher_stack_bytes": 320
+      }
+    },
+    {
+      "mirrored_groups": 21,
+      "scenario": "held_edit",
+      "v0191": {
+        "builder": 38996,
+        "dispatcher": 22621,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "v0194": {
+        "builder": 38802,
+        "dispatcher": 22093,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      },
+      "sampled": {
+        "builder": 38804,
+        "dispatcher": 22124,
+        "builder_stack_bytes": 256,
+        "dispatcher_stack_bytes": 320
+      }
+    }
+  ],
+  "dirty_row_register_checks": 132
+}

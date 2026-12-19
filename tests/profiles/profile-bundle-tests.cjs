@@ -119,11 +119,14 @@ for (const file of [
   assert.equal(run("parseProfileBundle(v191).custom.perLedRgb"),undefined);
   run("state.hardware.info={nsLed:true,nsLedMax:true}");
   run(`
+    const v194 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.0"}});
     const v193 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.3.0"}});
     const v192 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.2.0"}});
     const portable192 = profileImportPolicy(previous,v192,{migration:true});
   `);
   assert.equal(run("profileImportPolicy(v192,v193,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(v193,v194,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileHasCurves(v194.firmware.version)"),true);
   assert.equal(run("profileHasCurves(v193.firmware.version)"),true);
   assert.equal(run("JSON.stringify(portable192) === JSON.stringify(portable191)"),true);
   assert.equal(run("NS_LED_RATE_FIRMWARE.has(v192.firmware.version) && profileHasCurves(v192.firmware.version)"),true);

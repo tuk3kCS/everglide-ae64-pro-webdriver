@@ -17,6 +17,7 @@ async function fixture(options = {}) {
       if(q[0]===1&&q[1]===2) {new DataView(r.buffer).setUint32(4,this.board,false);r.set([0,1,0,0],8);r[16]=this.mode;r[17]=this.serial;
         if (options.endgame && this.mode===0) {
           const version = world.phase === "app" ? [0,16,2,0] : options.endgame.customFirmware.split(".").map(Number);
+          if (world.phase !== "app") r.set(options.endgame.appVersion.split(".").map(Number),8);
           r.set([65,69,54,52,1,...version],48);
         }
       } else if (options.endgame && q[0]===16 && q[1]===63) {
@@ -52,7 +53,7 @@ async function fixture(options = {}) {
     async connectKeyboard(device){const t=new AE64HidTransport(device,{allowBootloader:true});await t.open();state.transport=t;return true},
   };c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(__dirname,"../../js/app/firmware-page.js"),"utf8"),c);
   const prepared=options.endgame
-    ? await F.prepare(fs.readFileSync(path.join(__dirname,"../../firmware",options.endgame.file)),options.endgame)
+    ? await F.prepareTest(fs.readFileSync(path.join(__dirname,"../../firmware",options.endgame.file)),options.endgame.file)
     : await F.prepare(stockImage,{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
   vm.runInContext("firmwareView.prepared=prepared;firmwareView.selectedId='local';",c);
   return{world,state,app,boot,restarted,wrong,c,node,prepared,run:code=>vm.runInContext(code,c),async close(){if(state.transport)await state.transport.close()}};
@@ -61,8 +62,8 @@ async function main(){
   const previous = globalThis.location;
   try {
     globalThis.location = new URL("http://127.0.0.1/");
-    const endgames = require("../../firmware/catalog.json").firmwares.filter(F.requiresRecovery);
-    assert.equal(endgames.length,2);
+    const endgames = F.testFirmwares().filter(F.requiresRecovery);
+    assert.deepEqual(endgames.map(e=>e.id),["v0.19.4"]);
     for (const endgame of endgames) {
       let prompted = false;
       const f = await fixture({endgame,onPoll:async({c,world})=>{

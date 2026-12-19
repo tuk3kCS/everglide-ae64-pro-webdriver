@@ -1,0 +1,39 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "hardware": false,
+  "encoder": 424,
+  "overlap": 36,
+  "layers": 3,
+  "amber": true,
+  "full_dispatch": true,
+  "trailers": 4,
+  "cadence": {
+    "submissions": 120,
+    "static_task_instructions": 3310
+  },
+  "allocator": {
+    "span": 10240,
+    "thread_bytes": 8528,
+    "additional_payload": 1624,
+    "led_static_bytes": 1424,
+    "static_bytes": 5776,
+    "initial_padding": 4
+  },
+  "damage": {
+    "torn": 2,
+    "foreign": 7
+  },
+  "rates": {
+    "60": 120,
+    "75": 150,
+    "90": 180,
+    "120": 240
+  },
+  "legacy_profiles": 8,
+  "rotation_boundaries": 9,
+  "animations": {
+    "requests": 836,
+    "frame_pairs": 352,
+    "pixels": 47872
+  }
+}

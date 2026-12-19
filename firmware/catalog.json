@@ -44,46 +44,6 @@
       "payloadCrc32": "9a6bdd13"
     },
     {
-      "id": "v0.17.5.2-Endgame",
-      "file": "AE64-Pro-v0.17.5.2-Endgame.bin",
-      "name": "v0.17.5.2 Endgame",
-      "version": "0.17.5.2",
-      "customFirmware": "0.17.5.2",
-      "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
-      "description": "Endgame with selectable Factory USB or Managed USB. Complete both recovery checks on v0.16.2 first. Hardware testing is ongoing.",
-      "changelog": [
-        "Save a device-wide USB preference for the next startup.",
-        "Use Factory USB when startup readings are uncertain or Esc + Space is held.",
-        "Retains the optimized input pipeline and adjustable mouse speed."
-      ],
-      "kind": "custom",
-      "experimental": true,
-      "appVersion": "0.1.0.0",
-      "bytes": 175616,
-      "boardId": "0030000A",
-      "payloadCrc32": "4906dc03"
-    },
-    {
-      "id": "v0.17.6-beta",
-      "file": "AE64-Pro-v0.17.6-beta.bin",
-      "name": "v0.17.6-beta",
-      "version": "0.17.6-beta",
-      "customFirmware": "0.17.6.0",
-      "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
-      "description": "Experimental RGB update based on v0.17.5.2 Endgame. Requires verified recovery. Physical lighting tests are pending.",
-      "changelog": [
-        "L19 keeps the brighter wave where horizontal waves overlap.",
-        "L20 lets earlier diamond ripples finish as new keys are pressed.",
-        "Up to 12 waves can run together. Further presses are ignored until a slot opens."
-      ],
-      "kind": "custom",
-      "experimental": true,
-      "appVersion": "0.1.0.0",
-      "bytes": 176520,
-      "boardId": "0030000A",
-      "payloadCrc32": "26fb64e9"
-    },
-    {
       "id": "v0.1.0.0-NozySlay",
       "name": "v0.1.0.0-NozySlay",
       "version": "0.1.0.0-NozySlay",
@@ -277,22 +237,6 @@
       "adcCountdownInstructions": 976,
       "adcLookupInstructions": 40,
       "travelMathInstructions": 958
-    },
-    "0.17.5.2": {
-      "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
-      "imageBytes": 175616,
-      "adcStableInstructions": 1753,
-      "adcCountdownInstructions": 976,
-      "adcLookupInstructions": 40,
-      "travelMathInstructions": 327
-    },
-    "0.17.6-beta": {
-      "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
-      "imageBytes": 176520,
-      "adcStableInstructions": 1753,
-      "adcCountdownInstructions": 976,
-      "adcLookupInstructions": 40,
-      "travelMathInstructions": 327
     }
   },
   "scannerComparison": {
@@ -302,27 +246,9 @@
       "idleScan": 15060,
       "movingScan": 7226
     },
-    "0.18": {
-      "sha256": "13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
-      "imageBytes": 134328,
-      "idleScan": 13638,
-      "movingScan": 6128
-    },
-    "0.19.1": {
-      "sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
-      "imageBytes": 196076,
-      "idleScan": 13437,
-      "movingScan": 5247
-    },
-    "0.19.2": {
-      "sha256": "12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
-      "imageBytes": 200380,
-      "idleScan": 12741,
-      "movingScan": 4551
-    },
-    "0.19.3": {
-      "sha256": "b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
-      "imageBytes": 200736,
+    "0.19.4": {
+      "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+      "imageBytes": 202520,
       "idleScan": 12741,
       "movingScan": 4551
     }

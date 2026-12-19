@@ -4,8 +4,8 @@ const fs = require("node:fs"), path = require("node:path"), crypto = require("no
 const F = require("../js/firmware/flasher.js");
 const factory = require("../firmware/manifest.json");
 const factoryNotes = require("../firmware/factory-research/release-notes.json");
-const scannerComparison = require("../firmware/scanner-comparison.json");
-const performance = require("../firmware/performance-comparison.json");
+const scannerHistory = require("../firmware/scanner-comparison.json");
+const performanceHistory = require("../firmware/performance-comparison.json");
 const directory = path.resolve(__dirname, "../firmware");
 const vietnameseDescription = "chiều con vợ tùng không cằn nhằn việc đang chạy trong Apex mà bấm F1 để nâng skill thì nhân vật bị khựng lại, giờ tha hồ mà lo chạy mà không bị khựng. À quên giờ còn không biết có thời gian chơi game không.";
 const currentCustom = [
@@ -20,18 +20,6 @@ const currentCustom = [
     sha256: "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db",
     description: `${vietnameseDescription} Configure and verify Esc + Space recovery on Factory USB before installing Endgame. Hardware testing is ongoing.`,
     changelog: ["Every Web Driver installation resets both Esc + Space thresholds and clears both recovery checks, including reinstalls.", "Save manual thresholds and confirm separate normal and recovery power-ons.", "Choose a USB preference for Endgame. This build always runs Factory USB."],
-  },
-  {
-    id: "v0.17.5.2-Endgame", file: "AE64-Pro-v0.17.5.2-Endgame.bin", name: "v0.17.5.2 Endgame", version: "0.17.5.2", customFirmware: "0.17.5.2",
-    sha256: "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d",
-    description: "Endgame with selectable Factory USB or Managed USB. Complete both recovery checks on v0.16.2 first. Hardware testing is ongoing.",
-    changelog: ["Save a device-wide USB preference for the next startup.", "Use Factory USB when startup readings are uncertain or Esc + Space is held.", "Retains the optimized input pipeline and adjustable mouse speed."],
-  },
-  {
-    id: "v0.17.6-beta", file: "AE64-Pro-v0.17.6-beta.bin", name: "v0.17.6-beta", version: "0.17.6-beta", customFirmware: "0.17.6.0",
-    sha256: "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014",
-    description: "Experimental RGB update based on v0.17.5.2 Endgame. Requires verified recovery. Physical lighting tests are pending.",
-    changelog: ["L19 keeps the brighter wave where horizontal waves overlap.", "L20 lets earlier diamond ripples finish as new keys are pressed.", "Up to 12 waves can run together. Further presses are ignored until a slot opens."],
   },
 ].map((entry) => ({ ...entry, id: entry.id || entry.file, kind: "custom", experimental: true,
   customFirmware: entry.customFirmware || entry.version, appVersion: "0.1.0.0" }));
@@ -61,7 +49,9 @@ function generate() {
   }).map(verifiedEntry);
   const firmwares = currentCustom.map(verifiedEntry);
   const stockBaseline = factoryReleases.find((entry) => entry.appVersion === "0.1.0.0");
+  const performance = {};
   for (const [version, entry] of [["0.1.0.0", stockBaseline], ...firmwares.map((item) => [item.version, item])]) {
+    performance[version] = performanceHistory[version];
     if (performance[version]?.sha256 !== entry.sha256 || performance[version]?.imageBytes !== entry.bytes)
       throw new Error(`Performance comparison is stale for ${entry.name}.`);
   }
@@ -97,10 +87,12 @@ function generate() {
       "Uses the same four LED storage slots and targets 60 updates per side per second."
     ],
   }));
+  const scannerComparison = {};
   const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), ...F.experimentalBuilds];
   for (const entry of scannerImages) {
     const key = entry.kind === "stock" ? entry.appVersion : entry.id.slice(1);
-    const result = scannerComparison[key];
+    const result = scannerHistory[key];
+    scannerComparison[key] = result;
     if (result?.sha256 !== entry.sha256 || result.imageBytes !== entry.bytes ||
         ![result.idleScan, result.movingScan].every(n => Number.isSafeInteger(n) && n > 0))
       throw new Error("Scanner replay is stale for " + entry.name);

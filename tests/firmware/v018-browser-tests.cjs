@@ -136,21 +136,12 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    }),true);
    assert.equal(await p.evaluate(()=>{state.hardware.info.firmware="0.1.0.0";return supportsTriple();}),false);
    await p.goto("http://localhost/index.html#recovery");
-   await p.selectOption("#firmwareSelect","v0.18");
-   await p.waitForSelector(".firmware-hash");
-   assert.equal(await p.locator(".firmware-hash").innerText(),require("node:crypto").createHash("sha256")
-     .update(fs.readFileSync(path.join(root,"firmware/AE64-Pro-v0.18.bin"))).digest("hex"));
-   await p.selectOption("#firmwareSelect","v0.19.1");
-   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.1");
+   assert.deepEqual(await p.locator('#firmwareSelect optgroup[label="Experimental builds"] option').evaluateAll(
+     options=>options.map(option=>option.value)),["v0.19.4"]);
+   await p.selectOption("#firmwareSelect","v0.19.4");
+   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.4");
    assert.equal(await p.evaluate(()=>needsRecovery(firmwareView.prepared.entry)),true);
-   assert.equal(await p.locator(".firmware-hash").innerText(),require("node:crypto").createHash("sha256")
-     .update(fs.readFileSync(path.join(root,"firmware/custom/v0191/AE64-Pro-v0.19.1.candidate"))).digest("hex"));
-   await p.selectOption("#firmwareSelect","v0.19.2");
-   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.2");
-   assert.equal(await p.locator(".firmware-hash").innerText(),"12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151");
-   await p.selectOption("#firmwareSelect","v0.19.3");
-   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.3");
-   assert.equal(await p.locator(".firmware-hash").innerText(),"b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d");
+   assert.equal(await p.locator(".firmware-hash").innerText(),"ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b");
    await p.evaluate(async()=>{
      await keyboard.open();
      const t=new AE64Protocol.AE64HidTransport(keyboard);

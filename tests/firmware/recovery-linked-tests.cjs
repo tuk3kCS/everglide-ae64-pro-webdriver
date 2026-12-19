@@ -39,6 +39,26 @@ async function check(entry) {
 async function main() {
   globalThis.location = new URL("http://localhost/");
   const candidates = require("../../firmware/catalog.json").firmwares.filter(e => protocol.supportsRecovery({boardId:firmware.BOARD,runMode:0,customFirmware:e.customFirmware}));
+  // Installed v0.17 keyboards still need recovery support after removal from the picker.
+  const retired = [
+    {
+      "id": "v0.17.5.2-Endgame",
+      "file": "AE64-Pro-v0.17.5.2-Endgame.bin",
+      "customFirmware": "0.17.5.2",
+      "sha256": "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d"
+    },
+    {
+      "id": "v0.17.6-beta",
+      "file": "AE64-Pro-v0.17.6-beta.bin",
+      "customFirmware": "0.17.6.0",
+      "sha256": "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014"
+    }
+  ];
+  for (const entry of retired) {
+    assert.ok(protocol.supportsRecovery({boardId:firmware.BOARD,runMode:0,customFirmware:entry.customFirmware}));
+    assert.ok(!candidates.some(e => e.id === entry.id));
+    candidates.push(entry);
+  }
   assert.equal(candidates.length, 3);
   for (const candidate of candidates) await check(candidate);
   console.log("PASS: three exact linked RV32 replies, qualification checks and restart packets agree with Web Driver.");

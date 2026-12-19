@@ -1,0 +1,1636 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+  "hardware": false,
+  "row": [
+    "scan instructions",
+    "dispatch instructions",
+    "visited slots",
+    "completed",
+    "event writes"
+  ],
+  "notes": "25 measured frames at synthetic 7 ms steps. Hook rows include policy and XInput, no controller or RGB service. Legacy mode 1 is native RT, not necessarily continuous.",
+  "results": {
+    "factory010": {
+      "mode0": {
+        "exclusive_pc_bands": {},
+        "idle": [
+          12116,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5654,
+          5766,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5529,
+            4979,
+            51,
+            0,
+            1
+          ],
+          [
+            5521,
+            5123,
+            51,
+            0,
+            1
+          ],
+          [
+            4412,
+            4972,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 277267,
+        "dispatch": 20840
+      },
+      "mode1": {
+        "exclusive_pc_bands": {},
+        "idle": [
+          12180,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5697,
+          5766,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5615,
+            4979,
+            51,
+            0,
+            1
+          ],
+          [
+            5599,
+            5123,
+            51,
+            0,
+            1
+          ],
+          [
+            4481,
+            4972,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 279948,
+        "dispatch": 20840
+      }
+    },
+    "v01752": {
+      "mode0": {
+        "exclusive_pc_bands": {},
+        "idle": [
+          11557,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          4749,
+          5558,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            4603,
+            4492,
+            51,
+            0,
+            1
+          ],
+          [
+            4625,
+            4710,
+            51,
+            0,
+            1
+          ],
+          [
+            4182,
+            4485,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 256358,
+        "dispatch": 19245
+      },
+      "mode1": {
+        "exclusive_pc_bands": {},
+        "idle": [
+          11621,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          4792,
+          5558,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            4689,
+            4492,
+            51,
+            0,
+            1
+          ],
+          [
+            4703,
+            4710,
+            51,
+            0,
+            1
+          ],
+          [
+            4251,
+            4485,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 259039,
+        "dispatch": 19245
+      }
+    },
+    "factory013": {
+      "mode0": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 128315,
+          "other": 14541,
+          "configuration": 60050,
+          "actuation_and_event": 144646,
+          "travel": 787,
+          "group_and_layer": 13020,
+          "dispatch": 21863
+        },
+        "idle": [
+          14996,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          8245,
+          9375,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            8119,
+            8574,
+            51,
+            0,
+            1
+          ],
+          [
+            8112,
+            8708,
+            51,
+            0,
+            1
+          ],
+          [
+            7004,
+            8561,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 348004,
+        "dispatch": 35218
+      },
+      "mode1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 128315,
+          "other": 14541,
+          "configuration": 60050,
+          "actuation_and_event": 147091,
+          "travel": 787,
+          "group_and_layer": 13020,
+          "dispatch": 21863
+        },
+        "idle": [
+          15060,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          8288,
+          9375,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            8197,
+            8574,
+            51,
+            0,
+            1
+          ],
+          [
+            8178,
+            8708,
+            51,
+            0,
+            1
+          ],
+          [
+            7061,
+            8561,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 350449,
+        "dispatch": 35218
+      },
+      "mode2": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 128315,
+          "other": 14541,
+          "configuration": 60050,
+          "actuation_and_event": 146640,
+          "travel": 787,
+          "group_and_layer": 13020,
+          "dispatch": 21863
+        },
+        "idle": [
+          15060,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          8288,
+          9375,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            8198,
+            8574,
+            51,
+            0,
+            1
+          ],
+          [
+            8128,
+            8708,
+            51,
+            0,
+            1
+          ],
+          [
+            7027,
+            8561,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 349998,
+        "dispatch": 35218
+      },
+      "groups1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 142467,
+          "other": 50181,
+          "configuration": 68000,
+          "actuation_and_event": 163527,
+          "group_and_layer": 84925,
+          "dispatch": 131226,
+          "travel": 787
+        },
+        "idle": [
+          16770,
+          8644,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          17645,
+          9521,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            17554,
+            8720,
+            126,
+            1,
+            1
+          ],
+          [
+            17535,
+            8854,
+            126,
+            1,
+            1
+          ],
+          [
+            16418,
+            8707,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 423787,
+        "dispatch": 217326
+      },
+      "groups4": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 142467,
+          "other": 154581,
+          "configuration": 91400,
+          "actuation_and_event": 163527,
+          "group_and_layer": 95575,
+          "dispatch": 131526,
+          "travel": 787
+        },
+        "idle": [
+          21882,
+          9082,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          22757,
+          9959,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            22666,
+            9158,
+            126,
+            1,
+            1
+          ],
+          [
+            22647,
+            9292,
+            126,
+            1,
+            1
+          ],
+          [
+            21530,
+            9145,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 551587,
+        "dispatch": 228276
+      }
+    },
+    "v0191": {
+      "mode0": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 40064,
+          "actuation_and_event": 144586,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19791
+        },
+        "idle": [
+          13373,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6242,
+          7987,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6095,
+            7033,
+            51,
+            0,
+            1
+          ],
+          [
+            6118,
+            7255,
+            51,
+            0,
+            1
+          ],
+          [
+            5676,
+            7049,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 300359,
+        "dispatch": 29324
+      },
+      "mode1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 40064,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19791
+        },
+        "idle": [
+          13437,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6285,
+          7987,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6173,
+            7033,
+            51,
+            0,
+            1
+          ],
+          [
+            6184,
+            7255,
+            51,
+            0,
+            1
+          ],
+          [
+            5733,
+            7049,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 302804,
+        "dispatch": 29324
+      },
+      "mode2": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 40064,
+          "actuation_and_event": 146580,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19791
+        },
+        "idle": [
+          13437,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6285,
+          7987,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6174,
+            7033,
+            51,
+            0,
+            1
+          ],
+          [
+            6134,
+            7255,
+            51,
+            0,
+            1
+          ],
+          [
+            5699,
+            7049,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 302353,
+        "dispatch": 29324
+      },
+      "groups1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 129867,
+          "other": 2788,
+          "extension": 64436,
+          "actuation_and_event": 163467,
+          "group_and_layer": 47425,
+          "dispatch": 118570,
+          "travel": 559
+        },
+        "idle": [
+          13769,
+          7372,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          13971,
+          8601,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            13859,
+            7647,
+            126,
+            1,
+            1
+          ],
+          [
+            13870,
+            7869,
+            126,
+            1,
+            1
+          ],
+          [
+            13419,
+            7663,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 340520,
+        "dispatch": 186592
+      },
+      "groups4": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 129867,
+          "other": 2788,
+          "extension": 98861,
+          "actuation_and_event": 163467,
+          "group_and_layer": 58075,
+          "dispatch": 118870,
+          "travel": 559
+        },
+        "idle": [
+          14750,
+          8206,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          14952,
+          9435,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            14840,
+            8481,
+            126,
+            1,
+            1
+          ],
+          [
+            14851,
+            8703,
+            126,
+            1,
+            1
+          ],
+          [
+            14400,
+            8497,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 365045,
+        "dispatch": 207442
+      },
+      "hook_usb1_groups0_x0": {
+        "exclusive_pc_bands": {
+          "extension": 42127,
+          "other": 2098,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19791
+        },
+        "idle": [
+          13518,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6366,
+          8034,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6254,
+            7080,
+            51,
+            0,
+            1
+          ],
+          [
+            6265,
+            7302,
+            51,
+            0,
+            1
+          ],
+          [
+            5814,
+            7096,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 304829,
+        "dispatch": 29512
+      },
+      "hook_usb1_groups0_x1": {
+        "exclusive_pc_bands": {
+          "extension": 61050,
+          "other": 1998,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19572
+        },
+        "idle": [
+          14299,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          7167,
+          7644,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            7055,
+            6916,
+            51,
+            0,
+            1
+          ],
+          [
+            7049,
+            6916,
+            51,
+            0,
+            1
+          ],
+          [
+            6598,
+            6916,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 324553,
+        "dispatch": 28392
+      },
+      "hook_usb1_groups4_x1": {
+        "exclusive_pc_bands": {
+          "extension": 120822,
+          "other": 2838,
+          "acquisition_and_filter": 129867,
+          "actuation_and_event": 163467,
+          "group_and_layer": 58075,
+          "dispatch": 118651,
+          "travel": 559
+        },
+        "idle": [
+          15612,
+          8253,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          15831,
+          9092,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            15719,
+            8364,
+            126,
+            1,
+            1
+          ],
+          [
+            15713,
+            8364,
+            126,
+            1,
+            1
+          ],
+          [
+            15262,
+            8364,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 386782,
+        "dispatch": 207497
+      },
+      "hook_usb2_groups0_x0": {
+        "exclusive_pc_bands": {
+          "extension": 42127,
+          "other": 2098,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19791
+        },
+        "idle": [
+          13518,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6366,
+          8034,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6254,
+            7080,
+            51,
+            0,
+            1
+          ],
+          [
+            6265,
+            7302,
+            51,
+            0,
+            1
+          ],
+          [
+            5814,
+            7096,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 304829,
+        "dispatch": 29512
+      },
+      "hook_usb2_groups0_x1": {
+        "exclusive_pc_bands": {
+          "extension": 61050,
+          "other": 1998,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 5820,
+          "dispatch": 19572
+        },
+        "idle": [
+          14299,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          7167,
+          7644,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            7055,
+            6916,
+            51,
+            0,
+            1
+          ],
+          [
+            7049,
+            6916,
+            51,
+            0,
+            1
+          ],
+          [
+            6598,
+            6916,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 324553,
+        "dispatch": 28392
+      },
+      "hook_usb2_groups4_x1": {
+        "exclusive_pc_bands": {
+          "extension": 120822,
+          "other": 2838,
+          "acquisition_and_filter": 129867,
+          "actuation_and_event": 163467,
+          "group_and_layer": 58075,
+          "dispatch": 118651,
+          "travel": 559
+        },
+        "idle": [
+          15612,
+          8253,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          15831,
+          9092,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            15719,
+            8364,
+            126,
+            1,
+            1
+          ],
+          [
+            15713,
+            8364,
+            126,
+            1,
+            1
+          ],
+          [
+            15262,
+            8364,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 386782,
+        "dispatch": 207497
+      }
+    },
+    "v0194": {
+      "mode0": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 24060,
+          "actuation_and_event": 144586,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19791
+        },
+        "idle": [
+          12677,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5546,
+          7283,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5399,
+            6285,
+            51,
+            0,
+            1
+          ],
+          [
+            5422,
+            6531,
+            51,
+            0,
+            1
+          ],
+          [
+            4980,
+            6301,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 282959,
+        "dispatch": 26400
+      },
+      "mode1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 24060,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19791
+        },
+        "idle": [
+          12741,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5589,
+          7283,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5477,
+            6285,
+            51,
+            0,
+            1
+          ],
+          [
+            5488,
+            6531,
+            51,
+            0,
+            1
+          ],
+          [
+            5037,
+            6301,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 285404,
+        "dispatch": 26400
+      },
+      "mode2": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 116915,
+          "other": 1948,
+          "extension": 24060,
+          "actuation_and_event": 146580,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19791
+        },
+        "idle": [
+          12741,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5589,
+          7283,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5478,
+            6285,
+            51,
+            0,
+            1
+          ],
+          [
+            5438,
+            6531,
+            51,
+            0,
+            1
+          ],
+          [
+            5003,
+            6301,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 284953,
+        "dispatch": 26400
+      },
+      "groups1": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 129867,
+          "other": 2788,
+          "extension": 54909,
+          "actuation_and_event": 163467,
+          "group_and_layer": 20425,
+          "dispatch": 118570,
+          "travel": 559
+        },
+        "idle": [
+          13070,
+          6604,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          13272,
+          7897,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            13160,
+            6899,
+            126,
+            1,
+            1
+          ],
+          [
+            13171,
+            7145,
+            126,
+            1,
+            1
+          ],
+          [
+            12720,
+            6915,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 323045,
+        "dispatch": 167540
+      },
+      "groups4": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 129867,
+          "other": 2788,
+          "extension": 89109,
+          "actuation_and_event": 163467,
+          "group_and_layer": 31075,
+          "dispatch": 118870,
+          "travel": 559
+        },
+        "idle": [
+          14042,
+          7438,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          14244,
+          8731,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            14132,
+            7733,
+            126,
+            1,
+            1
+          ],
+          [
+            14143,
+            7979,
+            126,
+            1,
+            1
+          ],
+          [
+            13692,
+            7749,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 347345,
+        "dispatch": 188390
+      },
+      "hook_usb1_groups0_x0": {
+        "exclusive_pc_bands": {
+          "extension": 27714,
+          "other": 2098,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19791
+        },
+        "idle": [
+          12881,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5725,
+          7338,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5613,
+            6340,
+            51,
+            0,
+            1
+          ],
+          [
+            5624,
+            6586,
+            51,
+            0,
+            1
+          ],
+          [
+            5173,
+            6356,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 288988,
+        "dispatch": 26620
+      },
+      "hook_usb1_groups0_x1": {
+        "exclusive_pc_bands": {
+          "extension": 46694,
+          "other": 1998,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19572
+        },
+        "idle": [
+          13669,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6533,
+          6884,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6421,
+            6156,
+            51,
+            0,
+            1
+          ],
+          [
+            6415,
+            6156,
+            51,
+            0,
+            1
+          ],
+          [
+            5964,
+            6156,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 308917,
+        "dispatch": 25352
+      },
+      "hook_usb1_groups4_x1": {
+        "exclusive_pc_bands": {
+          "extension": 112933,
+          "other": 2838,
+          "acquisition_and_filter": 129867,
+          "actuation_and_event": 163467,
+          "group_and_layer": 31075,
+          "dispatch": 118651,
+          "travel": 559
+        },
+        "idle": [
+          14970,
+          7493,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          15189,
+          8332,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            15077,
+            7604,
+            126,
+            1,
+            1
+          ],
+          [
+            15071,
+            7604,
+            126,
+            1,
+            1
+          ],
+          [
+            14620,
+            7604,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 370861,
+        "dispatch": 188529
+      },
+      "hook_usb2_groups0_x0": {
+        "exclusive_pc_bands": {
+          "extension": 27714,
+          "other": 2098,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19791
+        },
+        "idle": [
+          12881,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          5725,
+          7338,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            5613,
+            6340,
+            51,
+            0,
+            1
+          ],
+          [
+            5624,
+            6586,
+            51,
+            0,
+            1
+          ],
+          [
+            5173,
+            6356,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 288988,
+        "dispatch": 26620
+      },
+      "hook_usb2_groups0_x1": {
+        "exclusive_pc_bands": {
+          "extension": 46694,
+          "other": 1998,
+          "acquisition_and_filter": 116915,
+          "actuation_and_event": 147031,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19572
+        },
+        "idle": [
+          13669,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          6533,
+          6884,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            6421,
+            6156,
+            51,
+            0,
+            1
+          ],
+          [
+            6415,
+            6156,
+            51,
+            0,
+            1
+          ],
+          [
+            5964,
+            6156,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 308917,
+        "dispatch": 25352
+      },
+      "hook_usb2_groups4_x1": {
+        "exclusive_pc_bands": {
+          "extension": 112933,
+          "other": 2838,
+          "acquisition_and_filter": 129867,
+          "actuation_and_event": 163467,
+          "group_and_layer": 31075,
+          "dispatch": 118651,
+          "travel": 559
+        },
+        "idle": [
+          14970,
+          7493,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          15189,
+          8332,
+          126,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            15077,
+            7604,
+            126,
+            1,
+            1
+          ],
+          [
+            15071,
+            7604,
+            126,
+            1,
+            1
+          ],
+          [
+            14620,
+            7604,
+            126,
+            1,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 25,
+        "dispatches": 25,
+        "scan": 370861,
+        "dispatch": 188529
+      }
+    }
+  }
+}

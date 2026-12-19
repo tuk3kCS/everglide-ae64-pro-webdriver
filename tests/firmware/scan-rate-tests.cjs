@@ -259,7 +259,7 @@ async function measurements() {
 }
 
 async function pipelineRates() {
-  for (const version of ["0.17.0.0", "0.19.0.0", "0.19.1.0", "0.19.2.0", "0.19.3.0"]) {
+  for (const version of ["0.17.0.0", "0.19.0.0", "0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0"]) {
     const f = fixture();
     f.state.hardware.info.customFirmware = version;
     f.samples.push(

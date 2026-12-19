@@ -1,0 +1,100 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+  "hardware": false,
+  "evidence": {
+    "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+    "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+    "hardware": false,
+    "reference_sha256": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+    "emulator": "2.1.4",
+    "empty_row_continuations": 6,
+    "reference_adc": {
+      "rebind_and_press_frames": 324,
+      "early_only_pulses_with_residual_pair": 2,
+      "partial_reversals_with_early_up": 2,
+      "subsequent_cycles_recovered": 2
+    },
+    "candidate_adc": {
+      "rebind_and_press_frames": 324,
+      "early_only_pulses_with_residual_pair": 0,
+      "partial_reversals_with_early_up": 2,
+      "subsequent_cycles_recovered": 2
+    },
+    "reference_adc_instructions": {
+      "no_edge": 1689,
+      "one_early_I_press": 2808
+    },
+    "candidate_adc_instructions": {
+      "no_edge": 1696,
+      "one_early_I_press": 3086
+    },
+    "sampled_adc_instructions": {
+      "no_edge": 1725,
+      "one_early_I_press": 3115
+    },
+    "adc_timing": {
+      "synthetic_helper_calls": 128,
+      "samples": 4,
+      "timer_wrap_and_total_carry": true
+    },
+    "preemption": {
+      "event_and_ownership_points": 32,
+      "interrupted_compositions": 1
+    },
+    "layers_and_edits": 192,
+    "profiles": {
+      "held_profile_changes": 128,
+      "lock_sources": 2
+    },
+    "provisional": {
+      "aliases": 64,
+      "lifecycle": 3
+    },
+    "controller_frames": 232,
+    "transport": {
+      "submitted": 256,
+      "synthetic_success_callbacks": 256,
+      "host_delivery": false
+    },
+    "sensor": {
+      "frames": 12447,
+      "partial": 6701,
+      "completed": 5746,
+      "presses": 1951,
+      "releases": 1951
+    },
+    "random_typing_transitions": 16384
+  },
+  "owners": {
+    "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+    "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+    "hardware": false,
+    "emulator": "Unicorn 2.1.4",
+    "script_sha256": "0e1402d2354bd1a73987ef5973fbc046f5a62bc0b8a12859c247d84826a36d85",
+    "limits": "Synthetic keyboard samples and IRQ placements, USB attachment and registration stubbed. No physical timing, reconnect or host-delivery claim.",
+    "usb_persona": {
+      "positions": 64,
+      "retained_after_release": 0
+    },
+    "mid_clear": {
+      "positions": 64,
+      "retained_after_release": 0
+    },
+    "fn_alias_frames": 4608,
+    "context_cases": 640,
+    "capacity": "64 simultaneous aliases and 128 modifier+alias pairs"
+  },
+  "edits": {
+    "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+    "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+    "script_sha256": "0af0ece37128ea43dd951af4832fc435604f4599997da97c91b696e599552ab1",
+    "hardware": false,
+    "emulator": "Unicorn 2.1.4",
+    "positions": 64,
+    "tests": 704,
+    "frames": 134336,
+    "failed_checks": 0,
+    "first_failures": []
+  }
+}

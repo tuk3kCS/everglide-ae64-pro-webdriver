@@ -1,0 +1,64 @@
+"""Execute all offline checks. --web adds the full repository browser/Node suites."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import importlib.metadata as md
+import hashlib,json,os,platform,sys,subprocess
+D=Path(__file__).resolve().parent
+ROOT=D.parents[2]
+M=json.loads((D/'build-manifest.json').read_bytes())
+BIN=D/'AE64-Pro-v0.19.4.candidate'
+def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def write(name,**kw):
+    assert digest(BIN)==M['sha256']
+    (D/name).write_bytes((json.dumps(dict(sha256=M['sha256'],elf_sha256=M['elf_sha256'],hardware=False,**kw),indent=2)+'\n').encode())
+def execute(file):
+    node=file.endswith('.cjs')
+    options=['--all'] if file.endswith('remap194.py') else []
+    p=subprocess.run((['node'] if node else [sys.executable,'-B'])+[file]+options,cwd=ROOT if node else D,
+        stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf8',errors='replace',timeout=300)
+    if p.returncode:raise RuntimeError(file+'\n'+p.stdout)
+    print('PASS',file,flush=True)
+    return dict(file=file,source_sha256=digest((ROOT if node else D)/file),output=p.stdout.strip().replace(str(ROOT),'$ROOT'))
+def load(path):
+    result=json.loads((D/path).read_bytes())
+    assert result['sha256']==M['sha256'],path
+    return result
+def web():
+    jobs=sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'tests').rglob('*tests.cjs'))+['smoke-test.cjs']
+    with ThreadPoolExecutor(4) as pool:results=list(pool.map(execute,jobs))
+    write('web-verification.json',node=subprocess.check_output(['node','-v'],text=True).strip(),
+        playwright=subprocess.check_output(['node','-p',"require('playwright/package.json').version"],cwd=ROOT,text=True).strip(),
+        suites=len(jobs),runs=results)
+def run():
+    if not __debug__:raise SystemExit('Use assertions')
+    assert digest(BIN)==M['sha256'] and digest(BIN.with_suffix('.elf'))==M['elf_sha256']
+    assert not M['approved'] and not M['verified_on_hardware'] and M['sha256'] in (ROOT/'js/firmware/flasher.js').read_text('utf8')
+    print('Application',M['sha256'],flush=True)
+    jobs=['../../../docs/firmware-research/incident-v0192/review194.py','../../../docs/firmware-research/incident-v0192/remap194.py','verify_setup.py','verify_image.py','verify_negative.py','verify_usb.py','verify_host.py','verify_driver.py',
+          'input/verify_input.py','led/verify_led.py','input/verify_socd.py','input/verify_ordinary.py',
+          'verify_signal.py','verify_perf.py','verify_peripherals.py','verify_diagnostics.py','supervised/verify_recovery.py',
+          'supervised/verify_emergency.py','supervised/verify_waits.py','supervised/verify_platform.py']
+    with ThreadPoolExecutor(4) as pool:results=dict(zip(jobs,pool.map(execute,jobs)))
+    ordinary=json.loads(results['input/verify_ordinary.py']['output'].splitlines()[-1])
+    assert ordinary['sha256']==M['sha256']
+    owners=json.loads(results[jobs[0]]['output'])
+    assert owners['sha256']==M['sha256'] and owners['usb_persona']['retained_after_release']==owners['mid_clear']['retained_after_release']==0
+    edits=json.loads(results[jobs[1]]['output'])
+    assert edits['sha256']==M['sha256'] and edits['positions']==64 and edits['failed_checks']==0
+    write('ordinary-verification.json',evidence=ordinary,owners=owners,edits=edits)
+    waits=load('supervised/usb-wait-results.json')
+    platform_data=load('supervised/platform-results.json')
+    assert waits==platform_data['native_waits']
+    write('usb-verification.json',waits=waits,xinput=platform_data['xinput'],linked=results['verify_usb.py'],
+          host=results['verify_host.py'],sanitizer='Zig 0.17.0 clang -fsanitize=undefined -fsanitize-trap=undefined. No ASan runtime in this Windows toolchain.')
+    write('recovery-verification.json',onboard=json.loads(results['verify_setup.py']['output']),startup=results['supervised/verify_recovery.py'],
+          platform=platform_data['recovery'],emergency=load('supervised/emergency-results.json'))
+    for item in ('image-verification.json','negative-verification.json','input/input-verification.json',
+                 'led/verification.json','driver-verification.json','stack-audit.json',
+                 'input/socd-verification.json','peripherals-verification.json','performance-verification.json',
+                 'diagnostic-verification.json','ordinary-verification.json','signal-verification.json'):load(item)
+    write('test-results.json',python=platform.python_version(),environment=platform.system()+' '+platform.machine(),
+          packages={name:md.version(name) for name in ('unicorn','pyelftools','capstone')},
+          node=subprocess.check_output(['node','-v'],text=True).strip(),runs=results)
+    if '--web' in sys.argv:web()
+if __name__=='__main__':run()

@@ -28,5 +28,11 @@
     "imageBytes": 200736,
     "idleScan": 12741,
     "movingScan": 4551
+  },
+  "0.19.4": {
+    "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+    "imageBytes": 202520,
+    "idleScan": 12741,
+    "movingScan": 4551
   }
 }

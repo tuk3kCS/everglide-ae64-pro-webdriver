@@ -15,9 +15,7 @@
     [118232, "3fcca6d179cba068cb9204dd0cc5fd673f277560781844bd003a54ff4f94d522", "0.0.8.0"],
     [118776, "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d", "0.1.0.0"],
     [159792, "6f1e2224f4616eb6e314b4ec18950fbf6e7fc37d6095829606268fb1a1f9b1da", "0.1.0.0", "0.16.0.0"],
-    [175616, "57775eb0a775a7788a6dae6a22b0821db3e31334a42bb1240b97572fc2d9e63d", "0.1.0.0", "0.17.5.2"],
     [166056, "d4ce3b2c187514510659d290613a5c73a0373b2b255449703525a4d807a468db", "0.1.0.0", "0.16.2.0"],
-    [176520, "349b46965be7beea0bfa934030e98f9524d72ccea1ba21f419213105fb6cd014", "0.1.0.0", "0.17.6.0"],
     // NozySlay changes only L20. Its DeviceInfo is identical to factory v0.1.0.0.
     [118776, "88e090267caeee78a618fbf7867b81b8e9410a5e22c3596bb1758f7a47715bbf", "0.1.0.0", undefined, true],
     [124160, "c74ef46cb08000038b53ec9791c6913dc487096cfa733fa4d0d1efacb613ca5e", "0.1.0.0", undefined, false, true, true],
@@ -25,36 +23,15 @@
     bytes, sha256, appVersion, customFirmware, factoryIdentity, nsLed, nsLedMax,
     kind: customFirmware || factoryIdentity || nsLed ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity || nsLed),
   })));
-  const native18Test=Object.freeze({
-    id:"v0.18", releaseName:"v0.18", name:"v0.18 · Continuous RT, three-key SOCD and split RGB", kind:"development",
-    appVersion:"0.1.3.0", native18:true, nsLed:true, nsLedMax:true,
-    file:"AE64-Pro-v0.18.bin", bytes:134328,
-    sha256:"13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11",
-    description:"Experimental AE64 Pro 0.1.3.0 build. No hardware validation. Back up your profiles first. Switching bases can reset settings and calibration. Expect to recalibrate. No XInput. Physical recovery and LED storage are unverified.",
-  });
-  const endgame191Test = Object.freeze({
-    id:"v0.19.1", releaseName:"v0.19.1 Endgame", name:"v0.19.1 Endgame · USB guards and per-side RGB refresh",
-    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.1.0", nsLed:true, nsLedMax:true,
-    file:"custom/v0191/AE64-Pro-v0.19.1.candidate", bytes:196076,
-    sha256:"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
-    description:"Experimental build. Direct upgrade from v0.16.2 or newer skips recovery qualification. Verify Esc + Space before relying on Safe Mode. A USB timeout can stop the keyboard until power is removed. Early startup hangs can prevent recovery. Back up profiles and calibration before switching bases. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them."
-  });
-  const endgame192Test = Object.freeze({
-    id:"v0.19.2", releaseName:"v0.19.2 Endgame", name:"v0.19.2 Endgame · Key diagnostics and faster three-key SOCD",
-    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.2.0", nsLed:true, nsLedMax:true,
-    file:"custom/v0192/AE64-Pro-v0.19.2.candidate", bytes:200380,
-    sha256:"12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
-    description:"Experimental build tested offline only. Fixes two key ownership issues and reduces scanner work. Intermittent missed inputs remain under investigation. If a key fails, capture it in Diagnostics before switching profiles. Back up your profiles first. Startup or USB failures can prevent recovery."
-  });
-  const endgame193Test = Object.freeze({
-    id:"v0.19.3", releaseName:"v0.19.3 Endgame", name:"v0.19.3 Endgame · Esc + Space setup",
-    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.3.0", nsLed:true, nsLedMax:true,
-    file:"custom/v0193/AE64-Pro-v0.19.3.candidate", bytes:200736,
-    sha256:"b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
-    description:"Experimental build tested offline. Verify both Esc + Space startup checks in Diagnostics on profile 1 without downgrading. Unverified keyboards start on Factory USB. Back up all profiles first. Startup or USB failures can prevent recovery."
+  const endgame194Test = Object.freeze({
+    id:"v0.19.4", releaseName:"v0.19.4 Endgame", name:"v0.19.4 Endgame · Physical key ownership",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.4.0", nsLed:true, nsLedMax:true,
+    file:"custom/v0194/AE64-Pro-v0.19.4.candidate", bytes:202520,
+    sha256:"ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+    description:"Carries the physical key identity through ordinary presses and releases on all 64 keys. Blocks early ADC input during USB initialization. Tested offline only. Back up your profiles and verify Esc + Space before using Managed USB. Startup or USB failures can prevent recovery."
   });
   // Both the local picker and Pages ship the same hash-pinned experimental images.
-  const experimentalBuilds = Object.freeze([native18Test, endgame191Test, endgame192Test, endgame193Test]);
+  const experimentalBuilds = Object.freeze([endgame194Test]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -137,7 +114,7 @@
   }
   async function prepareLocalBin(input, file) {
     const bytes = bytesOf(input).slice();
-    // The 0.18 test has a .bin suffix. Only a listed, byte-identical test
+    // Only a listed, byte-identical test image with a .bin suffix
     // may use that route. Both preparation and transfer recheck identity.
     const sha256 = await digest(bytes);
     const match = testFirmwares().find(e => experimentalBuilds.includes(e) && e.sha256 === sha256);
@@ -162,7 +139,7 @@
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
     const customFirmware=decodeCustomFirmware(reply,boardId);
-    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
+    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
       boardId, native18, customFirmware,
       nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
@@ -203,12 +180,12 @@
         .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
     return b;
   }
-  // Only these hash-pinned Endgame candidates accept a running version in place of recovery proof.
+  // Only the hash-pinned Endgame candidate accepts a running version in place of recovery proof.
   // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
   async function verifyUpgrade(transport, info, entry) {
     if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)
       throw new Error("Endgame requires a running keyboard with a readable device ID.");
-    if (entry.sha256 === endgame191Test.sha256 || entry.sha256 === endgame192Test.sha256 || entry.sha256 === endgame193Test.sha256) {
+    if (entry.sha256 === endgame194Test.sha256) {
       const version = info.native18 ? "0.18.0.0" : info.customFirmware;
       const parts = version?.split(".").map(Number);
       if (parts?.length === 4 && parts.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {

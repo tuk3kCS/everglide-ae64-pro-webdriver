@@ -16,9 +16,9 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 ## Unleashing AE64 Pro's full potential using custom firmware
 
-**The current stable releases are v0.16, v0.16.1 and v0.17.5.2.** The Web Driver lists v0.16 and v0.17.5.2. The v0.16.1 release is archived.
+**The current stable release is v0.16.** The v0.16.1 release is archived.
 
-Support varies by firmware family. The experimental [v0.19.1 Endgame](firmware/custom/v0191/README.md) includes all five features below.
+Support varies by firmware family. The experimental [v0.19.4 Endgame](firmware/custom/v0194/README.md) includes all five features below.
 
 ### Per LED RGB settings
 
@@ -95,27 +95,28 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 ### Firmware downloads and experimental builds
 
 - [NzySL-Max source and offline Windows builder](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) includes the prebuilt lighting firmware and the complete custom source chain. Extract the ZIP and open **BUILD.cmd** to reproduce the binary. [Instructions and checksums](firmware/custom/nzysl-max/README.md#offline-windows-build-kit).
-- [v0.18](firmware/custom/v018/README.md) adds continuous Rapid Trigger, three-key SOCD and split RGB on the 0.1.3.0 base. It has no XInput.
-- [v0.19.1 Endgame](firmware/custom/v0191/README.md) includes XInput, Managed USB, custom Fn lighting, held-key ownership and bounded USB waits. Per LED RGB supports 60, 75, 90 and 120 Hz per side. Running custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode.
+- [v0.19.4 Endgame](firmware/custom/v0194/README.md) is the only **Experimental build** in the [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
 
-The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) lists v0.18 and v0.19.1 under **Experimental builds**. Both have offline verification only. Physical USB behavior, LED storage and recovery are unverified. Back up profiles and calibration before changing bases. Settings can reset and profile JSON does not include split LED colors.
+**Before flashing**, export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
+
+**Factory v0.1.3.0 caution** — In [offline tests](docs/firmware-research/incident-v0192/audit18.md), editing a held key could leave its old action active. Two keys assigned to the same action could also release each other early. Release all keys before remapping and test shared assignments afterward.
 
 ### Stock and custom firmware
 
-| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.18 | v0.19.1 Endgame |
-| --- | --- | --- | --- | --- |
-| Continuous Rapid Trigger | Yes | Yes | Yes | Yes |
-| Three-key SOCD | No | Four rules | Four rules | Four rules |
-| Hold W through Fn + F1 | W can drop | W stays down | W stays down | W stays down |
-| Native Xbox / XInput | No | No | No | Yes |
-| USB transport | Factory | Factory | Factory | Factory or Managed |
-| Custom Fn lighting | No | No | No | Fn1–Fn3 |
-| Main per-key RGB layout | Shared across profiles | Shared across profiles | Shared across profiles | One per profile |
-| Per LED RGB | No | No | 60 Hz per side | 60, 75, 90 or 120 Hz per side |
-| Onboard mouse speed | Fixed | Fixed | Fixed | Adjustable |
-| Firmware size | 116.0 KiB | 123.9 KiB | 131.2 KiB | 191.5 KiB |
+| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.19.4 Endgame |
+| --- | --- | --- | --- |
+| Continuous Rapid Trigger | Yes | Yes | Yes |
+| Three-key SOCD | No | Four rules | Four rules |
+| Hold W through Fn + F1 | W can drop | W stays down | W stays down |
+| Native Xbox / XInput | No | No | Yes |
+| USB transport | Factory | Factory | Factory or Managed |
+| Custom Fn lighting | No | No | Fn1–Fn3 |
+| Main per-key RGB layout | Shared across profiles | Shared across profiles | One per profile |
+| Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side |
+| Onboard mouse speed | Fixed | Fixed | Adjustable |
+| Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB |
 
-The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 and v0.18 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
+The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
 
 All six factory versions support the standard keyboard editors. The v0.16 and v0.17 custom builds add XInput, independent Main lighting for each profile and custom Fn colors. Starting with v0.16.2, these builds also support adjustable mouse speed and Esc + Space recovery setup. The Web Driver checks each extension before enabling writes.
 
@@ -133,7 +134,7 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 ### Back up and convert profiles before a firmware update
 
-Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.1 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
+Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.4 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
 
 1. Connect in normal mode, apply or revert pending edits, then open **Firmware → Back up four profiles**. Leave the keyboard connected while the driver visits each slot and returns to the starting profile. Check that the JSON file downloaded before flashing. If you use both Windows and macOS layouts, repeat in the other layout and keep both files.
 2. Review and install the firmware separately. The backup button closes the flash review without starting an update. Recovery mode cannot read profiles.
@@ -259,7 +260,7 @@ The Software Solution opens the separate [Hall Analog Mapper project](https://gi
 
 The Custom firmware list includes [three recovery builds](firmware/custom/ae64-xinput/candidates/README.md) with separate source bundles, audit reports and a manual Esc + Space workflow. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
 
-Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16, v0.16.2, v0.17.5.2 and v0.17.6-beta. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists v0.18 and v0.19.1. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
+Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16 and v0.16.2. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists only v0.19.4 Endgame. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
@@ -284,7 +285,7 @@ node scripts/build-firmware-catalog.cjs
 
 GitHub Pages regenerates the catalog and packages the actual binaries during deployment. Flashing/recovery on physical hardware is not guaranteed by file checks or simulated tests.
 
-On **v0.16.2**, select profile 1, open Diagnostics and set your Esc and Space thresholds manually. Every completed v0.16.2 Web Driver flash resets both stored limits to 65,535 and clears both boot checks. Keep the keyboard connected until the reset is verified. Diagnostics shows **Unconfigured**. Mouse speed and the USB preference are retained. Ordinary restarts preserve your setup. Save a USB preference and verify two separate power-ons, first with the keys released and then with both fully held. **v0.17.5.2** and **v0.17.6-beta** require this verification before updating. Both support Factory USB and Managed USB. The beta also changes L19 and L20 lighting. See the [recovery workflow](docs/firmware-research/releases/RECOVERY_WEB_DRIVER.md).
+On **v0.16.2**, select profile 1, open Diagnostics and set your Esc and Space thresholds manually. Every completed v0.16.2 Web Driver flash resets both stored limits to 65,535 and clears both boot checks. Keep the keyboard connected until the reset is verified. Diagnostics shows **Unconfigured**. Mouse speed and the USB preference are retained. Ordinary restarts preserve your setup. Save a USB preference and verify two separate power-ons, first with the keys released and then with both fully held. The driver no longer offers v0.17.5.2 or v0.17.6-beta because an [offline replay](docs/firmware-research/incident-v0192/audit17.md) reproduced stuck keys during USB initialization. See the [recovery workflow](docs/firmware-research/releases/RECOVERY_WEB_DRIVER.md).
 
 Those two builds also provide an onboard **Mouse movement speed** slider on Remap. Choose a value from **50 to 3,000 counts/s** and use **Save speed**. [Safe Mode and mouse controls](docs/firmware-research/releases/QOL_SAFE_MODE_MOUSE.md)
 

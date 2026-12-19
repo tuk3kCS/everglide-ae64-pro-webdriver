@@ -1,0 +1,19 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "elf_sha256": "a23cfdf6518956c079373a215eeeccf4c6341abb66a5a7cd062db7939de8b4a1",
+  "hardware": false,
+  "emulator": "Unicorn 2.1.4",
+  "script_sha256": "0e1402d2354bd1a73987ef5973fbc046f5a62bc0b8a12859c247d84826a36d85",
+  "limits": "Synthetic keyboard samples and IRQ placements, USB attachment and registration stubbed. No physical timing, reconnect or host-delivery claim.",
+  "usb_persona": {
+    "positions": 64,
+    "retained_after_release": 0
+  },
+  "mid_clear": {
+    "positions": 64,
+    "retained_after_release": 0
+  },
+  "fn_alias_frames": 4608,
+  "context_cases": 640,
+  "capacity": "64 simultaneous aliases and 128 modifier+alias pairs"
+}

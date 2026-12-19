@@ -6,7 +6,7 @@ const transportLabel = ["Not selected", "Factory USB", "Managed USB"];
 const recoveryStage = ["Unconfigured", "Configured · unverified", "Normal boot verified", "Configured and verified"];
 const preparingRecovery = () => state.hardware.info?.customFirmware === "0.16.2.0";
 
-const onboardRecoverySetup = () => state.hardware.info?.customFirmware === "0.19.3.0" &&
+const onboardRecoverySetup = () => ["0.19.3.0", "0.19.4.0"].includes(state.hardware.info?.customFirmware) &&
   window.AE64GamepadProtocol.supportsRecovery(state.hardware.info);
 const canConfirmRecovery = () => preparingRecovery() || onboardRecoverySetup();
 
@@ -120,7 +120,7 @@ function recoveryRetry() {
 function recoverySetup() {
   const d = state.hardware.recovery;
   const setupBuild = canConfirmRecovery() ? "On this build," :
-    state.hardware.info?.firmware === "0.1.3.0" ? "On v0.19.3," : "On v0.16.2,";
+    state.hardware.info?.firmware === "0.1.3.0" ? "On v0.19.3 or v0.19.4," : "On v0.16.2,";
   return `<section class="panel recovery-setup" id="recoverySetup" data-recovery data-keyboard-input="allow">
     <h2>Esc + Space recovery</h2>
     ${recoveryProfileNotice(d)}
@@ -144,7 +144,7 @@ function recoverySetup() {
 
 function recoveryStep(d) {
   return !canConfirmRecovery() && !d.qualified ?
-    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.3 in Experimental builds to verify Esc + Space on this firmware base." :
+    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.4 in Experimental builds to verify Esc + Space on this firmware base." :
       "Install v0.16.2 to complete physical verification.") :
     onboardRecoverySetup() && (d.esc === null || d.space === null) ? "Check Esc and Space calibration before verifying startup." :
     d.needsRearm ? "The previous verification no longer matches calibration. Restart verification, then reconnect with both keys released." :

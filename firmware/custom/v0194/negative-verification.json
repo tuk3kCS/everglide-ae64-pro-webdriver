@@ -1,0 +1,126 @@
+{
+  "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "rejected": 30,
+  "cases": [
+    {
+      "test": "wrong factory application",
+      "reason": "factory digest"
+    },
+    {
+      "test": "wrong board",
+      "reason": "board header"
+    },
+    {
+      "test": "modified source hash",
+      "reason": "source digest"
+    },
+    {
+      "test": "omitted input",
+      "reason": "review digest"
+    },
+    {
+      "test": "wrong ELF digest",
+      "reason": "ELF digest"
+    },
+    {
+      "test": "wrong machine",
+      "reason": "ELF ABI"
+    },
+    {
+      "test": "invalid patch offset",
+      "reason": "patch bounds"
+    },
+    {
+      "test": "unexpected original",
+      "reason": "factory bytes"
+    },
+    {
+      "test": "overlap",
+      "reason": "patch overlap"
+    },
+    {
+      "test": "branch to self",
+      "reason": "branch destination"
+    },
+    {
+      "test": "wrong link register",
+      "reason": "link register"
+    },
+    {
+      "test": "odd instruction",
+      "reason": "instruction alignment"
+    },
+    {
+      "test": "missing site",
+      "reason": "missing patch"
+    },
+    {
+      "test": "altered callback",
+      "reason": "branch destination"
+    },
+    {
+      "test": "changed continuation",
+      "reason": "native continuation"
+    },
+    {
+      "test": "extra allocated debug section",
+      "reason": "unexpected allocated section"
+    },
+    {
+      "test": "code outside partition",
+      "reason": "flash range"
+    },
+    {
+      "test": "RAM outside reservation",
+      "reason": "static range"
+    },
+    {
+      "test": "misaligned linked data",
+      "reason": "section alignment"
+    },
+    {
+      "test": "forged RAM allocation",
+      "reason": "RAM budget"
+    },
+    {
+      "test": "changed metadata",
+      "reason": "unexplained header change"
+    },
+    {
+      "test": "changed extension and new CRC",
+      "reason": "extension mismatch"
+    },
+    {
+      "test": "file length",
+      "reason": "file length"
+    },
+    {
+      "test": "bad payload size",
+      "reason": "payload length"
+    },
+    {
+      "test": "bad CRC",
+      "reason": "payload CRC"
+    },
+    {
+      "test": "modified native code with new CRC",
+      "reason": "unexplained native change"
+    },
+    {
+      "test": "wrong final SHA",
+      "reason": "application SHA-256"
+    },
+    {
+      "test": "wrong map",
+      "reason": "link metadata"
+    },
+    {
+      "test": "wrong linker script",
+      "reason": "link metadata"
+    },
+    {
+      "test": "different compiler options",
+      "reason": "review digest"
+    }
+  ]
+}
