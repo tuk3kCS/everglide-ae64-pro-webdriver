@@ -12,6 +12,7 @@ function diagnosticsPage() {
       ${diagnosticsDevicePanel(live, info, protocol)}
     </div>
     <div class="diagnostics-tools">
+      ${developmentDiagnosticsAvailable(info) ? developmentDiagnostics() : ""}
       ${live && powerOnSafeModeAvailable(info) ? powerOnSafeModePanel() : ""}
       ${runtimeDiagnosticsPanel(live, supportsRuntime)}
       ${PROFILE_CYCLE_FIRMWARE.has(info.customFirmware) ? adcPipelinePanel() : ""}
@@ -21,6 +22,19 @@ function diagnosticsPage() {
     </div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
   </div>`;
+}
+
+function bindDiagnostics() {
+  bindFlashInventory();
+  bindDevelopmentDiagnostics();
+  document.querySelector("#readStorageStatus")?.addEventListener("click", readStorageStatus);
+  document.querySelector("#readRuntimeDiagnostics")?.addEventListener("click", readRuntimeDiagnostics);
+  document.querySelector("#readAdcPipeline")?.addEventListener("click", readAdcPipeline);
+  document.querySelector("#exportSafeModeCapture")?.addEventListener("click", exportSafeModeCapture);
+  document.querySelector("#exportEp2Trace")?.addEventListener("click", exportEp2Trace);
+  document.querySelector("#readEndgameDiagnostic")?.addEventListener("click", readEndgameDiagnostic);
+  document.querySelector("#readLayoutStyle")?.addEventListener("click", readLayoutStyle);
+  document.querySelector("#exportLog")?.addEventListener("click", exportLog);
 }
 
 function powerOnSafeModeSummary(boot, managed = false) {
@@ -41,7 +55,7 @@ function powerOnSafeModePanel() {
     indeterminate: boot?.safe ? "The startup readings could not confirm both keys were released. The keyboard is using native USB." : fixedPair
       ? `The startup readings did not qualify the chord. The keyboard is using ${managed ? "Endgame USB" : "its normal USB configuration"}.`
       : "The detector could not verify the startup key state. This qualification build uses native USB. Thresholds need startup captures with the key released, partially pressed, and fully pressed.",
-    normal: "No recovery trigger was detected. The keyboard is using its normal USB configuration.",
+    normal: boot?.safe ? "Both keys were released. Factory USB is active because recovery was unverified at startup." : "No recovery trigger was detected. The keyboard is using its normal USB configuration.",
   }[boot?.reason] || "Reconnect the keyboard to read its startup status.";
   const location = [
     boot?.profile == null ? "" : `Profile ${boot.profile + 1}`,
@@ -184,6 +198,160 @@ function exportSafeModeCapture() {
   downloadJson("ae64-power-on-safe-mode.json", {
     format: "ae64-power-on-safe-mode", version: 1, exportedAt: new Date().toISOString(),
     firmware: state.hardware.info.customFirmware, status, acquisition,
+  });
+}
+
+const keyCaptures = new WeakMap();
+const keySampleLimits = "The CPU reads this snapshot with interrupts masked. The raw ADC buffer can change independently. Published ADC, filtered values and the report can come from different processing steps. For advanced actions, compare the matching ledger usages. The ordinary target can differ from a group winner. A composed report does not prove USB delivery.";
+const diagnosticStages = ["Scan interval", "Native scanner", "Report composition", "Scheduling", "Dispatch",
+  "SOCDV2 builder", "Ownership policy", "Main RGB", "Split RGB encoding", "XInput", "ADC helper"];
+
+function developmentDiagnosticsAvailable(info) {
+  return ["0.19.2.0", "0.19.3.0"].includes(info?.customFirmware) && window.AE64GamepadProtocol.supportsRecovery(info);
+}
+
+function developmentDiagnostics() {
+  const selected = keyCaptures.get(state.transport)?.sample.id ?? keys.find(key => key.n === "I").id;
+  return `<section class="panel" aria-labelledby="keySnapshotTitle">
+    <div class="panel-head"><div><h2 id="keySnapshotTitle">Physical key snapshot</h2>
+      <p>Before switching profiles, capture the affected key while held and export the result. Repeat after release. Each read replaces the last snapshot.</p></div></div>
+    <label class="field"><span>Physical key</span>
+      <select id="snapshotKey" data-keyboard-input="allow">${keys.map(key =>
+        `<option value="${key.id}"${key.id === selected ? " selected" : ""}>${esc(key.n)} · #${key.id}</option>`).join("")}</select>
+    </label>
+    <div class="apply-row diagnostics-actions">
+      <button class="button primary" type="button" id="readKeySnapshot">Capture once</button>
+      <button class="button ghost" type="button" id="exportKeySnapshot" disabled>Export JSON</button>
+    </div>
+    <p class="diagnostics-feedback" role="status" id="keySnapshotStatus"></p>
+    <div class="diagnostics-snapshot" id="keySnapshotOutput"></div>
+    <p class="form-hint">${keySampleLimits}</p>
+  </section>
+  <section class="panel" aria-labelledby="intervalTitle">
+    <div class="panel-head"><div><h2 id="intervalTitle">Firmware timing</h2>
+      <p>Cumulative timer samples since startup. Stages may overlap and include interrupts. Do not add their durations.</p></div></div>
+    <label class="field"><span>Measurement</span>
+      <select id="intervalStage" data-keyboard-input="allow">${diagnosticStages.map((label, i) =>
+        `<option value="${i}">${label}</option>`).join("")}<option value="summary">Stage summary</option></select>
+    </label>
+    <div class="apply-row diagnostics-actions"><button class="button ghost" type="button" id="readIntervals">Read timing</button></div>
+    <p class="diagnostics-feedback" role="status" id="intervalStatus"></p>
+    <dl class="diagnostics-facts" id="intervalOutput"></dl>
+    <p class="form-hint">Durations use the nominal 24 MHz machine timer and include timing overhead. Some stages are sampled every 32 scans. ADC helper timing samples one in 32 helper calls and includes exception callbacks.</p>
+  </section>`;
+}
+
+function diagnosticFacts(rows) {
+  return rows.map(([label, value]) =>
+    `<div><dt>${esc(label)}</dt><dd>${esc(value ?? "Unavailable")}</dd></div>`).join("");
+}
+
+function keySnapshotHtml({ sample: s, key, capturedAt }) {
+  const hex = (value, digits = 2) => "0x" + value.toString(16).padStart(digits, "0");
+  const yes = value => value == null ? null : value ? "Yes" : "No";
+  const mm = value => (value / 1000).toFixed(3) + " mm";
+  const event = { 1: "Press", 2: "Held", 11: "Release" }[s.event] ?? "Other";
+  const mode = ["Normal", "Continuous RT", "Interval RT"][s.mode] ?? "Unknown";
+  const protocol = { 0: "Boot", 3: "NKRO" }[s.protocol] ?? "Unknown";
+  const o = s.ownership;
+  const groups = [
+    ["Sample", [
+      ["Key · ID", `${key} · #${s.id}`], ["Profile · layer", `${s.profile + 1} · ${s.layer}`],
+      ["Matrix row · column", `${s.row} · ${s.col}`], ["Native scan count", s.scans], ["Received", capturedAt],
+    ]],
+    ["Sensor and actuation", [
+      ["Raw ADC (DMA)", s.rawAdc], ["ADC consumed by scanner", s.publishedAdc], ["Filtered ADC", s.filteredAdc],
+      ["Travel", mm(s.travelUm)], ["Normal press · RT first touch", `${mm(s.actuationUm)} · ${mm(s.releaseUm)}`],
+      ["Mode", `${mode} (${s.mode})`], ["RT press · release", `${mm(s.rtPressUm)} · ${mm(s.rtReleaseUm)}`],
+      ["RT state (+34, +40, +42, +44)", s.rtState.join(" · ")],
+    ]],
+    ["Native state and actions", [
+      ["Pressed latch", hex(s.latch)], ["Event", `${event} (${hex(s.event)})`],
+      ["Record flags", hex(s.recordFlags)], ["Present", yes(s.recordFlags & 1)], ["Locked", yes(s.recordFlags & 16)],
+      ["Pending", yes(s.recordFlags & 128)], ["Advanced type", s.advanced],
+      ["Layer action before fallback", hex(s.configuredAction, 4)],
+      ["Resolved action before arbitration", hex(s.resolvedAction, 4)],
+    ]],
+    ["Ownership", [
+      ["Held", yes(o.held)], ["Native SOCD", yes(o.nativeSocd)], ["SOCD pressed", yes(o.socdPressed)],
+      ["SOCD output", yes(o.socdOutput)], ["Triple owner", yes(o.tripleOwner)], ["Triple output", yes(o.tripleOutput)],
+      ["Fn origin", hex(s.fnOrigin)], ["Fn origin key", yes(o.fnOriginKey)],
+      ["Controller suppression", yes(o.controllerSuppression)], ["Keyboard rearm", yes(o.keyboardRearm)],
+      ["Profile cycle held", yes(o.cycleHeld)], ["Profile cycle released", yes(o.cycleReleased)],
+    ]],
+    ["Keyboard report", [
+      ["USB", `${s.managed ? "Managed" : "Factory"} · ${protocol} (${s.protocol})`],
+      ["Total ledger entries", s.ledgerCount], ["Matching entries", s.matches],
+      ["First two matching usages", s.matches == null ? null : s.usages.map(value => hex(value)).join(", ") || "None"],
+      ["Target usage before arbitration", hex(s.targetUsage)], ["Target in composed report", yes(s.reportPresent)],
+    ]],
+  ];
+  return groups.map(([label, rows]) => `<div><h3>${label}</h3><dl class="diagnostics-facts">${diagnosticFacts(rows)}</dl></div>`).join("");
+}
+
+async function readDevelopmentSnapshot(button, select, status, read, show) {
+  if (button.disabled) return;
+  const { transport } = state, info = state.hardware.info;
+  const guard = () => {
+    const context = scanRateContext();
+    if (!button.isConnected || !context.visible || context.blocked || !context.transport ||
+        context.transport !== transport || state.hardware.info !== info || !developmentDiagnosticsAvailable(info))
+      throw new Error("The keyboard is busy or the diagnostics view changed.");
+  };
+  button.disabled = select.disabled = true;
+  status.textContent = "Reading keyboard…";
+  try {
+    guard();
+    const result = await read(transport, guard);
+    guard();
+    show(result);
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = `Read failed. ${error.message}`;
+  } finally {
+    button.disabled = select.disabled = false;
+  }
+}
+
+function bindDevelopmentDiagnostics() {
+  if (!connected() || !developmentDiagnosticsAvailable(state.hardware.info)) return;
+  const transport = state.transport, api = window.AE64GamepadProtocol;
+  const key = document.querySelector("#snapshotKey"), capture = document.querySelector("#readKeySnapshot");
+  const save = document.querySelector("#exportKeySnapshot"), status = document.querySelector("#keySnapshotStatus");
+  const showKey = record => {
+    document.querySelector("#keySnapshotOutput").innerHTML = keySnapshotHtml(record);
+    save.disabled = false;
+  };
+  if (keyCaptures.has(transport)) showKey(keyCaptures.get(transport));
+  capture.addEventListener("click", () => readDevelopmentSnapshot(capture, key, status,
+    (t, guard) => api.readKeySnapshot(t, Number(key.value), guard), sample => {
+      const record = { format: "ae64-key-snapshot", version: 1, firmware: state.hardware.info.customFirmware,
+        capturedAt: new Date().toISOString(), key: keys[sample.id].n, limits: keySampleLimits, sample };
+      keyCaptures.set(transport, record);
+      showKey(record);
+    }));
+  save.addEventListener("click", () => {
+    const record = keyCaptures.get(transport);
+    if (record) downloadJson(`ae64-key-${record.sample.id}-profile-${record.sample.profile + 1}-${record.sample.scans}.json`, record);
+  });
+
+  const stage = document.querySelector("#intervalStage"), read = document.querySelector("#readIntervals");
+  const output = document.querySelector("#intervalOutput"), feedback = document.querySelector("#intervalStatus");
+  stage.addEventListener("change", () => { output.textContent = feedback.textContent = ""; });
+  read.addEventListener("click", () => {
+    output.textContent = "";
+    const summary = stage.value === "summary";
+    return readDevelopmentSnapshot(read, stage, feedback,
+      (t, guard) => summary ? api.readStageTiming(t, guard) : api.readScanIntervals(t, guard, Number(stage.value)), result => {
+        const ticks = value => `${value} ticks · ${(value / 24).toFixed(2)} µs`;
+        const rows = summary ? [["Empty bracket (ticks)", result.bracket],
+          ...result.stages.map(({ name, value }) => [name, value && `${value.samples} samples · last ${value.last} ticks · max ${value.max} ticks`])]
+          : [["Samples", result.count], ["Timer overhead", ticks(result.overhead)]];
+        if (!summary && result.count) rows.push(["Last", ticks(result.last)], ["Minimum", ticks(result.min)],
+          ["Maximum", ticks(result.max)], ["Range", ticks(result.max - result.min)],
+          ["Mean", `${(Number(result.total) / result.count / 24).toFixed(2)} µs`], ["Total ticks", result.total.toString()]);
+        output.innerHTML = diagnosticFacts(rows);
+      });
   });
 }
 

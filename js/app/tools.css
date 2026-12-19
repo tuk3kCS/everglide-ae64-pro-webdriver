@@ -173,6 +173,7 @@
   background: var(--line-soft);
 }
 .scan-rate-values > div { min-width: 0; padding: 10px 12px; background: var(--panel-2); }
+.scan-rate-pipeline { margin-top: 8px; }
 .scan-rate-values .scan-rate-primary { grid-column: 1 / -1; }
 .scan-rate-values dt { color: var(--diagnostics-subtle); font-size: .78rem; line-height: 1.35; }
 .scan-rate-values dd { margin: 5px 0 0; color: var(--text); font-size: 1.03rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -243,6 +244,7 @@
 .diagnostics-capabilities .diagnostics-reported { color: var(--diagnostics-accent); font-weight: 750; }
 
 @container diagnostics (min-width: 36rem) {
+  .scan-rate-values.scan-rate-pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .scan-rate-values { grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)); }
   .scan-rate-values .scan-rate-primary { grid-column: auto; }
 }

@@ -16,5 +16,17 @@
     "imageBytes": 196076,
     "idleScan": 13437,
     "movingScan": 5247
+  },
+  "0.19.2": {
+    "sha256": "12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
+    "imageBytes": 200380,
+    "idleScan": 12741,
+    "movingScan": 4551
+  },
+  "0.19.3": {
+    "sha256": "b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
+    "imageBytes": 200736,
+    "idleScan": 12741,
+    "movingScan": 4551
   }
 }

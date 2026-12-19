@@ -1,0 +1,140 @@
+{
+  "sha256": "12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
+  "elf_sha256": "54d54d19dbb4dfeb601d80b79e17d88e497a339f0f6eba14d08730477bb24b0b",
+  "baseline": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
+  "baseline_elf": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
+  "hardware": false,
+  "unicorn": "2.1.4",
+  "unit": "RV32 instructions including modeled peripheral service entry PCs",
+  "rgb": "100 ms synthetic window after 100 ms warm-up, 100 us poll spacing, sample flag every 32 polls",
+  "usb": "board_schedule_hook per call, synthetic endpoints, no bus delivery",
+  "identical_fixture_outputs": true,
+  "v0191": {
+    "native_off": {
+      "polls": 1000,
+      "total": 343245,
+      "minimum": 129,
+      "maximum": 23196,
+      "main": 10,
+      "strip": 10
+    },
+    "native_on": {
+      "polls": 1000,
+      "total": 419802,
+      "minimum": 129,
+      "maximum": 31646,
+      "main": 10,
+      "strip": 10
+    },
+    "split_60": {
+      "polls": 1000,
+      "total": 209652,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 12,
+      "strip": 6
+    },
+    "split_75": {
+      "polls": 1000,
+      "total": 214923,
+      "minimum": 92,
+      "maximum": 9802,
+      "main": 15,
+      "strip": 7
+    },
+    "split_90": {
+      "polls": 1000,
+      "total": 219564,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 18,
+      "strip": 6
+    },
+    "split_120": {
+      "polls": 1000,
+      "total": 229224,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 24,
+      "strip": 6
+    },
+    "factory_usb": {
+      "initial_xinput": 880,
+      "same_tick": 260,
+      "in_flight": 266,
+      "keyboard_dirty": 663,
+      "changed_xinput": 873
+    },
+    "managed_usb": {
+      "initial_xinput": 993,
+      "same_tick": 375,
+      "in_flight": 381,
+      "keyboard_dirty": 381,
+      "changed_xinput": 988
+    }
+  },
+  "v0192": {
+    "native_off": {
+      "polls": 1000,
+      "total": 347423,
+      "minimum": 132,
+      "maximum": 23199,
+      "main": 10,
+      "strip": 10
+    },
+    "native_on": {
+      "polls": 1000,
+      "total": 423980,
+      "minimum": 132,
+      "maximum": 31687,
+      "main": 10,
+      "strip": 10
+    },
+    "split_60": {
+      "polls": 1000,
+      "total": 210084,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 12,
+      "strip": 6
+    },
+    "split_75": {
+      "polls": 1000,
+      "total": 215463,
+      "minimum": 92,
+      "maximum": 9839,
+      "main": 15,
+      "strip": 7
+    },
+    "split_90": {
+      "polls": 1000,
+      "total": 220212,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 18,
+      "strip": 6
+    },
+    "split_120": {
+      "polls": 1000,
+      "total": 230088,
+      "minimum": 92,
+      "maximum": 8665,
+      "main": 24,
+      "strip": 6
+    },
+    "factory_usb": {
+      "initial_xinput": 883,
+      "same_tick": 263,
+      "in_flight": 269,
+      "keyboard_dirty": 702,
+      "changed_xinput": 876
+    },
+    "managed_usb": {
+      "initial_xinput": 996,
+      "same_tick": 378,
+      "in_flight": 384,
+      "keyboard_dirty": 384,
+      "changed_xinput": 991
+    }
+  }
+}

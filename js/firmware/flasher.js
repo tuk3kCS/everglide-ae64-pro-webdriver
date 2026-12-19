@@ -39,8 +39,22 @@
     sha256:"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
     description:"Experimental build. Direct upgrade from v0.16.2 or newer skips recovery qualification. Verify Esc + Space before relying on Safe Mode. A USB timeout can stop the keyboard until power is removed. Early startup hangs can prevent recovery. Back up profiles and calibration before switching bases. The current Web Driver exports Per LED RGB settings with each profile. Older backups may omit them."
   });
+  const endgame192Test = Object.freeze({
+    id:"v0.19.2", releaseName:"v0.19.2 Endgame", name:"v0.19.2 Endgame · Key diagnostics and faster three-key SOCD",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.2.0", nsLed:true, nsLedMax:true,
+    file:"custom/v0192/AE64-Pro-v0.19.2.candidate", bytes:200380,
+    sha256:"12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
+    description:"Experimental build tested offline only. Fixes two key ownership issues and reduces scanner work. Intermittent missed inputs remain under investigation. If a key fails, capture it in Diagnostics before switching profiles. Back up your profiles first. Startup or USB failures can prevent recovery."
+  });
+  const endgame193Test = Object.freeze({
+    id:"v0.19.3", releaseName:"v0.19.3 Endgame", name:"v0.19.3 Endgame · Esc + Space setup",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.3.0", nsLed:true, nsLedMax:true,
+    file:"custom/v0193/AE64-Pro-v0.19.3.candidate", bytes:200736,
+    sha256:"b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
+    description:"Experimental build tested offline. Verify both Esc + Space startup checks in Diagnostics on profile 1 without downgrading. Unverified keyboards start on Factory USB. Back up all profiles first. Startup or USB failures can prevent recovery."
+  });
   // Both the local picker and Pages ship the same hash-pinned experimental images.
-  const experimentalBuilds = Object.freeze([native18Test, endgame191Test]);
+  const experimentalBuilds = Object.freeze([native18Test, endgame191Test, endgame192Test, endgame193Test]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -148,7 +162,7 @@
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
     const customFirmware=decodeCustomFirmware(reply,boardId);
-    const endgame19=["0.19.0.0","0.19.1.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
+    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
       boardId, native18, customFirmware,
       nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
@@ -189,12 +203,12 @@
         .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
     return b;
   }
-  // Only this experimental candidate accepts a running version in place of recovery proof.
+  // Only these hash-pinned Endgame candidates accept a running version in place of recovery proof.
   // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
   async function verifyUpgrade(transport, info, entry) {
     if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)
       throw new Error("Endgame requires a running keyboard with a readable device ID.");
-    if (entry.sha256 === endgame191Test.sha256) {
+    if (entry.sha256 === endgame191Test.sha256 || entry.sha256 === endgame192Test.sha256 || entry.sha256 === endgame193Test.sha256) {
       const version = info.native18 ? "0.18.0.0" : info.customFirmware;
       const parts = version?.split(".").map(Number);
       if (parts?.length === 4 && parts.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {

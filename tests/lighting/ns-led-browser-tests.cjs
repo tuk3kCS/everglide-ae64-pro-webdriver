@@ -38,7 +38,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          if(p[8]!==48+v)throw Error("Unexpected LED protocol");
          r.set([17,op,slot,n,this.mode,0,78,83,v]);
          if(op===5||op===6){
-           if(state.hardware.info.customFirmware!=="0.19.1.0")throw Error("Unqualified refresh command");
+           if(!["0.19.1.0","0.19.2.0","0.19.3.0"].includes(state.hardware.info.customFirmware))throw Error("Unqualified refresh command");
            r[4]=0;
            if(op===6){
              if(AE64NSLed.crc32(p.slice(1,10))!==new DataView(p.buffer,p.byteOffset).getUint32(10,true))r[5]=4;
@@ -174,11 +174,14 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      return keyboard.calls;
    },{version,uid});
    const uid="2a0000000000000000000000";
-   for(const version of ["0.19.0.0","0.19.2.0",null]){
+   for(const version of ["0.19.0.0","0.19.4.0",null]){
      const calls=await loadRates(version,uid);
      assert(!calls.includes(5)&&!calls.includes(6));
      assert.equal(await rate(60).count(),0);
    }
+   assert((await loadRates("0.19.3.0",uid)).includes(5));
+   assert((await loadRates("0.19.2.0",uid)).includes(5));
+   assert(await rate(60).isChecked());
    await loadRates("0.19.1.0",uid);
    assert.equal(await rate(60).isChecked(),true);
    assert.equal(await p.locator('input[name="nsRate"]').count(),4);

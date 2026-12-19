@@ -6,6 +6,10 @@ const transportLabel = ["Not selected", "Factory USB", "Managed USB"];
 const recoveryStage = ["Unconfigured", "Configured · unverified", "Normal boot verified", "Configured and verified"];
 const preparingRecovery = () => state.hardware.info?.customFirmware === "0.16.2.0";
 
+const onboardRecoverySetup = () => state.hardware.info?.customFirmware === "0.19.3.0" &&
+  window.AE64GamepadProtocol.supportsRecovery(state.hardware.info);
+const canConfirmRecovery = () => preparingRecovery() || onboardRecoverySetup();
+
 function recoveryReason(data) {
   if (!data) return "Startup information unavailable";
   if (data.reason === 2) return "Esc + Space at power-on";
@@ -23,7 +27,8 @@ function recoveryBanner() {
   banner.hidden = !recoveryAvailable() || Boolean(snapshot?.qualified);
   if (banner.hidden) return;
   banner.querySelector("span").textContent = snapshot
-    ? "Verify Esc + Space in Diagnostics before using Managed USB."
+    ? canConfirmRecovery() ? "Verify Esc + Space in Diagnostics before using Managed USB."
+      : "Esc + Space is unverified. Open Diagnostics for compatible setup firmware."
     : "Couldn't read recovery status. Reconnect or retry in Diagnostics.";
   const open = banner.querySelector("button");
   open.disabled = toolOperationBusy();
@@ -114,6 +119,8 @@ function recoveryRetry() {
 
 function recoverySetup() {
   const d = state.hardware.recovery;
+  const setupBuild = canConfirmRecovery() ? "On this build," :
+    state.hardware.info?.firmware === "0.1.3.0" ? "On v0.19.3," : "On v0.16.2,";
   return `<section class="panel recovery-setup" id="recoverySetup" data-recovery data-keyboard-input="allow">
     <h2>Esc + Space recovery</h2>
     ${recoveryProfileNotice(d)}
@@ -125,8 +132,9 @@ function recoverySetup() {
         <li>Reset the range, fully hold both keys and observe their pressed ranges.</li>
         <li>Enter the highest raw value that counts as <b>pressed</b> and the lowest that counts as <b>released</b>. Allow for normal variation. Readings in between are <b>indeterminate</b> and prevent a normal Managed USB startup.</li>
         <li>Press and release both repeatedly. Check the states below, save thresholds and select your preferred USB transport.</li>
-        <li>On v0.16.2 unplug and reconnect with both keys untouched. Return here and confirm the normal boot.</li>
+        <li>${setupBuild} unplug and reconnect with both keys untouched. Return here and confirm the normal boot.</li>
         <li>Unplug again. Hold Esc + Space fully down as you reconnect, then release after startup. Return here to confirm the recovery boot. Live readings alone cannot verify a boot.</li>
+        ${onboardRecoverySetup() ? "<li>Reconnect once more with both keys released. Check Active this session to verify your USB preference.</li>" : ""}
       </ol>
     </details>
     ${d ? recoveryEditor(d) : recoveryRetry()}
@@ -134,11 +142,20 @@ function recoverySetup() {
   </section>`;
 }
 
-function recoveryEditor(d) {
-  const step = !preparingRecovery() && !d.qualified ? "Install v0.16.2 to complete physical verification." :
+function recoveryStep(d) {
+  return !canConfirmRecovery() && !d.qualified ?
+    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.3 in Experimental builds to verify Esc + Space on this firmware base." :
+      "Install v0.16.2 to complete physical verification.") :
+    onboardRecoverySetup() && (d.esc === null || d.space === null) ? "Check Esc and Space calibration before verifying startup." :
+    d.needsRearm ? "The previous verification no longer matches calibration. Restart verification, then reconnect with both keys released." :
+    onboardRecoverySetup() && d.qualified && (d.reason || d.active !== d.preference) ?
+      "Both cold boots are verified. Unplug and reconnect with both keys released to use your saved USB preference." :
     !d.progress ? "Enter and save your thresholds." : !d.preference ? "Save a transport preference." :
     d.qualified ? "Both cold boots are verified." : d.confirmable ? "Confirm the startup recorded by the keyboard." :
     d.progress === 1 ? "Next, reconnect with both keys released." : "Next, reconnect while holding Esc + Space.";
+}
+
+function recoveryEditor(d) {
   return `${transportFacts(d)}
     <div class="recovery-scroll">
       <table aria-label="Live recovery sensors">
@@ -157,9 +174,9 @@ function recoveryEditor(d) {
       <button class="button primary" ${d.slot ? "disabled" : ""}>Save thresholds</button>
     </form>
     ${transportForm(d)}
-    <div class="recovery-step"><strong>${step}</strong>
-      ${d.confirmable && d.esc !== null && d.space !== null && preparingRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot ? "disabled" : ""}>Confirm ${d.confirmable === 1 ? "normal" : "Esc + Space recovery"} boot</button>` : ""}
-      ${d.progress >= 2 ? `<button class="button ghost" type="button" data-clear-proof ${d.slot ? "disabled" : ""}>Clear verification</button>` : ""}
+    <div class="recovery-step"><strong>${recoveryStep(d)}</strong>
+      ${d.confirmable && canConfirmRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot || d.esc === null || d.space === null ? "disabled" : ""}>Confirm ${d.confirmable === 1 ? "normal" : "Esc + Space recovery"} boot</button>` : ""}
+      ${d.progress >= 2 || d.needsRearm ? `<button class="button ghost" type="button" data-clear-proof ${d.slot ? "disabled" : ""}>${d.needsRearm ? "Restart verification" : "Clear verification"}</button>` : ""}
     </div>`;
 }
 
@@ -177,6 +194,9 @@ function recoverySensors(panel) {
   let ranges = {}, snapshot = null;
   function draw(data) {
     snapshot = data;
+    const confirm = panel.querySelector("[data-confirm-boot]");
+    if (confirm) confirm.disabled = !data || !!data.slot || data.esc === null || data.space === null;
+    if (data) panel.querySelector(".recovery-step strong").textContent = recoveryStep(data);
     const { pressedMax, releasedMin } = form.elements;
     for (const row of rows) {
       const name = row.dataset.sensor, raw = data?.[name];
@@ -213,7 +233,7 @@ async function refreshRecovery({ force = false, sensor = null } = {}) {
     if (!current()) return;
     const previous = state.hardware.recovery;
     state.hardware.recovery = data;
-    const changed = !previous || ["revision", "progress", "slot", "confirmable", "qualified", "active"].some(k => previous[k] !== data[k]);
+    const changed = !previous || ["revision", "progress", "slot", "confirmable", "qualified", "active", "needsRearm"].some(k => previous[k] !== data[k]);
     sensor?.(data);
     recoveryBanner();
     if (changed && document.querySelector("[data-recovery]")) render();
@@ -303,7 +323,7 @@ function restartDialog(automatic, device) {
   dialog.innerHTML = `<form method="dialog"><div class="dialog-copy">
     <h2 id="restartGuideTitle">Restart keyboard</h2>
     <p>${automatic ? "Release all keys. Restarting briefly disconnects the keyboard and applies your saved preference if startup checks pass." :
-      "Recovery verification requires a physical power cycle. Unplug USB and reconnect with both keys released for a normal startup."}</p>
+      "Recovery verification requires a physical power cycle. Follow the current step in Diagnostics before reconnecting USB."}</p>
     <p>For one Factory USB recovery boot, unplug USB and hold Esc + Space fully down while reconnecting. The driver will check the active transport after reconnection.</p>
   </div><div class="dialog-actions"><button value="cancel" class="button ghost" autofocus>Cancel</button>
     ${automatic ? '<button value="restart" class="button primary">Restart keyboard</button>' : ""}</div></form>`;

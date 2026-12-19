@@ -61,7 +61,7 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${entry.customFirmware === "0.19.1.0" ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+          ${["0.19.1.0", "0.19.2.0", "0.19.3.0"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
               ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
@@ -97,7 +97,9 @@ function firmwareHelpDialog(performance, scanner) {
     ["Custom Fn lighting", "No", "No", "No", "Fn1–Fn3"],
     ["Per LED RGB", "No", "No", "60 Hz per side", "60 / 75 / 90 / 120 Hz per side"],
     ["Onboard mouse speed", "Fixed", "Fixed", "Fixed", "Adjustable"],
-  ];
+  ].map(row => [...row, row.at(-1), row.at(-1)]);
+  current.push(["Physical key snapshots and stage timing", "No", "No", "No", "No", "Yes", "Yes"]);
+  current.push(["Verify Esc + Space on this build", "No", "No", "No", "No", "No", "Yes"]);
   const versions = ["0.16", "0.16.2", "0.17.5.2", "0.17.6-beta"], labels = versions.map((version) => `v${version}`);
   const factoryComparison = [
     ["Keyboard tuning", "Per-key actuation, Rapid Trigger, deadzones, and Hall calibration", "Same tuning controls"],
@@ -144,7 +146,7 @@ function firmwareHelpDialog(performance, scanner) {
         ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
       ]
     : [];
-  const recent = ["0.1.3.0", "0.18", "0.19.1"];
+  const recent = ["0.1.3.0", "0.18", "0.19.1", "0.19.2", "0.19.3"];
   const scanRows = recent.every(v => scanner?.[v]) ? [
     ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
       [label, ...recent.map(v => formatCount(scanner[v][field], scanner["0.1.3.0"][field]))]),
@@ -155,10 +157,10 @@ function firmwareHelpDialog(performance, scanner) {
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
         <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
       </header>
-      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame"], current)}
+      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame", "v0.19.2 Endgame", "v0.19.3 Endgame"], current)}
       <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0 and v0.18.</p>
-      <p class="form-hint firmware-comparison-note">v0.19.1 accepts direct upgrades from custom v0.16.2 or newer. Verify Esc + Space separately before relying on Safe Mode or using Managed USB.</p>
-      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.18", "v0.19.1"], scanRows) +
+      <p class="form-hint firmware-comparison-note">v0.19.1 through v0.19.3 accept direct upgrades from custom v0.16.2 or newer. On v0.19.3, use Diagnostics on profile 1 to verify Esc + Space before using Managed USB.</p>
+      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"], scanRows) +
         '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
       ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.17 series"], factoryComparison)}
       ${firmwareComparisonTable("Features by custom version", labels, features)}
@@ -202,7 +204,7 @@ function firmwarePage() {
     ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
       <h2>Profile backup and conversion</h2>
       <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
-      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
+      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 through v0.19.3 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
       <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
         <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
         <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>

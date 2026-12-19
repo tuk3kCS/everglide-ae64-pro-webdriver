@@ -14,11 +14,17 @@ function scanRatePanel() {
       <span class="diagnostics-badge" id="scanRateState" data-state="idle" aria-hidden="true">Offline</span>
     </div>
     <dl class="scan-rate-values">
-      <div class="scan-rate-primary"><dt>Current rate</dt><dd id="scanRateFrequency">—</dd></div>
+      <div class="scan-rate-primary"><dt>Native invocations</dt><dd id="scanRateFrequency">—</dd></div>
       <div><dt>Average interval</dt><dd id="scanRateInterval">—</dd></div>
       <div><dt>Session average</dt><dd id="scanRateAverage">—</dd></div>
       <div><dt>Session min</dt><dd id="scanRateMin">—</dd></div>
       <div><dt>Session max</dt><dd id="scanRateMax">—</dd></div>
+    </dl>
+    <dl class="scan-rate-values scan-rate-pipeline">
+      <div><dt>Matrix traversals completed</dt><dd id="scanRateTraversals">—</dd></div>
+      <div><dt>ADC filter publications</dt><dd id="scanRatePublications">—</dd></div>
+      <div><dt>ADC helper calls</dt><dd id="scanRateHelpers">—</dd></div>
+      <div><dt>Interval jitter across windows</dt><dd id="scanRateJitter">—</dd></div>
     </dl>
     <figure class="scan-rate-history">
       <figcaption><strong>Recent samples</strong><span id="scanRateWindow">Up to 30 samples</span></figcaption>
@@ -34,7 +40,7 @@ function scanRatePanel() {
       <div class="scan-rate-axis" id="scanRateAxis" hidden aria-hidden="true"><span>Oldest</span><span>Latest</span></div>
     </figure>
     <p id="scanRateStatus" class="diagnostics-feedback" role="status">Connect a keyboard to measure scan rate.</p>
-    <p class="scan-rate-note">Includes partial scan passes. Physical acquisition and USB polling rates are unavailable.</p>
+    <p class="scan-rate-note">Native invocations include partial passes. Physical sensor acquisition and USB polling rates are unavailable. Jitter shows the standard deviation of average intervals across recent windows. For individual scan interval statistics on v0.19.2 and later, use Firmware timing below.</p>
   </section>`;
 }
 
@@ -113,6 +119,8 @@ function acceptScanRate(session, sample) {
   if (!previous) return;
   const elapsed = (sample.tick - previous.tick) >>> 0;
   const invocations = (sample.scans - previous.scans) >>> 0;
+  const fields = sample.adc && previous.adc ? ["completedTraversals", "filterPublications", "helperInvocations"] : [];
+  const delta = field => (sample.adc[field] - previous.adc[field]) >>> 0;
   // The device reads its counter somewhere within each request's send/receive
   // window. Use monotonic browser time to screen clock discontinuities only.
   const hostMin = sample.sentAt - previous.receivedAt;
@@ -120,7 +128,8 @@ function acceptScanRate(session, sample) {
   const tolerance = Math.max(50, hostMax * 0.02);
   // A 100 MHz scan-rate jump on backward counters identifies an implausible
   // wrap even when the device timestamp alone cannot disambiguate it.
-  if (elapsed > hostMax + tolerance || (sample.scans < previous.scans && invocations > elapsed * 100000)) {
+  if (elapsed > hostMax + tolerance || (sample.scans < previous.scans && invocations > elapsed * 100000) ||
+      fields.some(field => sample.adc[field] < previous.adc[field] && delta(field) > elapsed * 100000)) {
     resetScanRateStats(session);
     session.note = "Device counters restarted. Waiting for the next sample.";
     return;
@@ -137,6 +146,7 @@ function acceptScanRate(session, sample) {
   }
   const hz = invocations * 1000 / elapsed;
   session.latest = { hz, receivedAt: sample.receivedAt };
+  for (const field of fields) session.latest[field] = delta(field) * 1000 / elapsed;
   session.fresh = true;
   session.min = Math.min(session.min, hz);
   session.max = Math.max(session.max, hz);
@@ -144,6 +154,13 @@ function acceptScanRate(session, sample) {
   session.elapsed += elapsed;
   session.history.push(hz);
   if (session.history.length > SCAN_RATE_HISTORY) session.history.shift();
+}
+
+function scanWindowJitter(history) {
+  if (history.length < 2 || history.includes(0)) return null;
+  const intervals = history.map(hz => 1e6 / hz);
+  const mean = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+  return Math.sqrt(intervals.reduce((sum, value) => sum + (value - mean) ** 2, 0) / intervals.length);
 }
 
 async function pollScanRate() {
@@ -156,18 +173,26 @@ async function pollScanRate() {
   monitor.pending = request;
   monitor.lastRequestAt = now;
   syncScanRatePolling();
+  const protocol = window.AE64GamepadProtocol;
+  const pipeline = PROFILE_CYCLE_FIRMWARE.has(context.build) && !request.session.scanOnly;
   let sentAt;
   try {
-    const sample = await window.AE64GamepadProtocol.readScanRate(context.transport, () => {
+    const guard = () => {
       if (!requestStillCurrent(request)) throw new Error("Scan-rate request no longer applies.");
       sentAt = performance.now();
       monitor.lastRequestAt = sentAt;
-    });
+    };
+    // 0x38 includes both 0x36 counters in the same interrupt-locked snapshot.
+    const adc = pipeline && await protocol.readAdcPipeline(context.transport, guard);
+    const sample = adc ? { scans: adc.scannerInvocations, tick: adc.tick, adc }
+      : await protocol.readScanRate(context.transport, guard);
     if (!requestStillCurrent(request)) return;
     if (sample) acceptScanRate(request.session, { ...sample, sentAt, receivedAt: performance.now() });
     else request.session.unavailable = true;
-  } catch (_) {
+  } catch (error) {
     if (requestStillCurrent(request)) {
+      if (pipeline && (error instanceof protocol.UnsupportedFirmwareError ||
+          (error instanceof protocol.KeyboardRejectedError && error.status === 1))) request.session.scanOnly = true;
       request.session.baseline = null;
       request.session.fresh = false;
       request.session.note = "Scan-rate reading unavailable. Retrying.";
@@ -219,6 +244,10 @@ function paintScanRate(context) {
   document.querySelector("#scanRateMin").textContent = sample ? number(session.min, "Hz") : "—";
   document.querySelector("#scanRateMax").textContent = sample ? number(session.max, "Hz") : "—";
   document.querySelector("#scanRateAverage").textContent = sample ? number(session.invocations * 1000 / session.elapsed, "Hz") : "—";
+  for (const [id, field] of [["Traversals", "completedTraversals"], ["Publications", "filterPublications"], ["Helpers", "helperInvocations"]])
+    document.querySelector("#scanRate" + id).textContent = sample?.[field] == null ? "—" : number(sample[field], "Hz");
+  const jitter = scanWindowJitter(session.history);
+  document.querySelector("#scanRateJitter").textContent = jitter == null ? "—" : number(jitter, "µs");
   chart.hidden = !sample;
   document.querySelector("#scanRateEmpty").hidden = Boolean(sample);
   document.querySelector("#scanRateScale").hidden = !sample;

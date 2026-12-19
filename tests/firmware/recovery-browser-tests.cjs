@@ -39,11 +39,30 @@ async function run() {
           if (p[0] === 1 && p[1] === 2) {
             const r = new Uint8Array(64);
             r.set([1,2,0,0,0,0x30,0,0x0a,0,1,0,0]); r[17] = 42;
+            if (this.version?.[1] === 19) r[10] = 3;
             if (this.version) r.set([65,69,54,52,1,...this.version],48);
             this.reply(r); return;
           }
           if (p[0] === 0x10) {
             this.custom.push(p[1]);
+            if (p[1] === 0x40 || p[1] === 0x41) {
+              if (p[8] || p[9] !== 1 || this.version?.[2] !== 2) throw Error("Unexpected diagnostic");
+              const r = new Uint8Array(64);
+              r.set(p.slice(0,8));
+              if (p[1] === 0x40) {
+                r.set([54,1,p[10],2,p[10]-14,2,1,0,3,1,1,2,0],9);
+                r.set([1,0,0,1,12,0,1,2,1,12],40);
+                r[63] = 1;
+                if (this.delay) return setTimeout(() => this.reply(r), 150);
+              } else {
+                if (p[10] !== 5 && p[10] !== 10) throw Error("Unexpected timing stage");
+                r.set([32,1],9);
+                const view = new DataView(r.buffer);
+                const last = p[10] === 10 ? 72 : 48;
+                [2,last,24,last,last+24,0,3].forEach((x,i) => view.setUint32(14+i*4,x,true));
+              }
+              return this.reply(r);
+            }
             if (p[1] === 0x3f && p[9] === 12 && p[21] === 4) {
               this.resets++;
               if (this.reject) {
@@ -55,7 +74,12 @@ async function run() {
               this.records.reason = 0;
               return setTimeout(window.disconnect, 5);
             }
-            if (p[1] === 0x3f) return this.reply(simulate(p,this.records));
+            if (p[1] === 0x3f) {
+              const reply=simulate(p,this.records);
+              if (p[21]===3 && !reply[8]) this.records.rearm=false;
+              if (this.records.rearm) reply[11]=1;
+              return this.reply(reply);
+            }
             if (p[1] === 0x3b) {
               const r = new Uint8Array(64); r.set(p.slice(0,8)); r.set([8,1,0,this.records.reason,0,0,0,0,0],9);
               return this.reply(r);
@@ -92,9 +116,9 @@ async function run() {
       const tables = page.locator("#firmwareHelpDialog[open] table");
       assert.equal(await tables.count(), 6);
       assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame"]);
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.18", "v0.19.1 Endgame", "v0.19.2 Endgame", "v0.19.3 Endgame"]);
       assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.3.0", "v0.18", "v0.19.1"]);
+        ["Item", "Factory v0.1.3.0", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"]);
       for (const i of [3, 5]) {
         const titles = await tables.nth(i).locator("thead th").allTextContents();
         assert.deepEqual(titles.slice(-3), ["v0.16.2","v0.17.5.2","v0.17.6-beta"]);
@@ -215,8 +239,87 @@ async function run() {
       }
     }
     assert.deepEqual(await page.evaluate(() => keyboard.custom), []);
+    await connect([0,19,2,0]);
+    await nav("diagnostics");
+    assert.equal(await page.locator("#snapshotKey option").count(), 64);
+    assert.equal(await page.inputValue("#snapshotKey"), "22");
+    assert.equal(await page.isDisabled("#exportKeySnapshot"), true);
+    assert.equal(await page.evaluate(() => keyboard.custom.includes(0x40)), false);
+    await page.click("#readKeySnapshot");
+    await page.waitForSelector("#keySnapshotOutput h3");
+    assert.match(await page.innerText("#keySnapshotOutput"), /I · #22/);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#exportKeySnapshot")]);
+    const record = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+    assert.match(await page.innerText("#keySnapshotOutput"), /Normal press · RT first touch/);
+    assert.equal(record.sample.profile, 2);
+    assert.equal(record.sample.rawAdc, 513);
+    assert.equal(record.sample.reportPresent, true);
+    assert.equal(record.key, "I");
+    assert.match(record.limits, /USB delivery/);
+    await page.selectOption("#snapshotKey", "23");
+    await page.click("#readKeySnapshot");
+    await page.waitForFunction(() => document.querySelector("#keySnapshotOutput").textContent.includes("O · #23"));
+    await page.selectOption("#intervalStage", "5");
+    await page.click("#readIntervals");
+    await page.waitForFunction(() => document.querySelector("#intervalOutput").textContent.includes("1.50 µs"));
+    await page.selectOption("#intervalStage", { label: "ADC helper" });
+    await page.click("#readIntervals");
+    await page.waitForFunction(() => document.querySelector("#intervalOutput").textContent.includes("Mean2.00 µs"));
+    await page.evaluate(() => { keyboard.delay = true; });
+    await page.selectOption("#snapshotKey", "22");
+    await page.click("#readKeySnapshot");
+    await page.evaluate(() => { state.profile.profileIndex = 0; render(); });
+    await page.waitForFunction(() => !state.transport.pending);
+    assert.match(await page.innerText("#keySnapshotOutput"), /O · #23/);
+    assert.deepEqual(await page.evaluate(() => keyboard.custom.filter(c => c >= 0x40)), [0x40,0x40,0x41,0x41,0x40]);
+    await connect([0,19,1,0]);
+    await nav("diagnostics");
+    assert.equal(await page.locator("#snapshotKey").count(), 0);
+    // 0.19.3 keeps the Endgame transport selector while accepting device boot observations.
+    await records({...initial,p:28000,r:48000,revision:25,pref:2,boot:2,progress:1,reason:0,confirmable:1});
+    await connect([0,19,3,0]);
+    await nav("diagnostics");
+    assert.equal(await page.locator("#snapshotKey option").count(),64);
+    const confirm=page.locator("[data-confirm-boot]");
+    await confirm.waitFor();
+    assert.match(await confirm.innerText(),/normal boot/);
+    await records({slot:3});
+    await page.waitForFunction(()=>document.querySelector("[data-confirm-boot]")?.disabled);
+    await records({slot:0,valid:1});
+    await page.waitForSelector('[data-sensor=space][data-state="Invalid or unavailable"]');
+    assert.ok(await confirm.isDisabled());
+    await records({valid:3});
+    await confirm.click();
+    await page.waitForFunction(()=>keyboard.records.progress===2);
+    await confirm.waitFor({state:"detached"});
+    assert.equal(await page.evaluate(()=>keyboard.records.active),1);
+    await records({reason:2,confirmable:2});
+    await connect([0,19,3,0]);
+    await nav("diagnostics");
+    await confirm.waitFor();
+    assert.match(await confirm.innerText(),/Esc \+ Space recovery boot/);
+    await confirm.click();
+    await page.waitForFunction(()=>keyboard.records.progress===3);
+    assert.equal(await page.evaluate(()=>keyboard.records.active),1);
+    assert.match(await page.innerText(".recovery-step"),/reconnect with both keys released/);
+    await records({reason:0,active:2});
+    await connect([0,19,3,0]);
+    await nav("diagnostics");
+    assert.match(await page.innerText(".transport-facts"),/Managed USB/);
+    assert.equal(await page.isVisible("#recoveryBanner"),false);
+    await records({progress:1,active:1,rearm:true});
+    await connect([0,19,3,0]);
+    await nav("diagnostics");
+    await page.getByRole("button",{name:"Restart verification",exact:true}).click();
+    await page.waitForFunction(()=>!keyboard.records.rearm);
+    assert.equal(await confirm.count(),0);
+    await connect([0,19,2,0]);
+    await nav("diagnostics");
+    assert.equal(await confirm.count(),0);
+    assert.match(await page.innerText(".recovery-step"),/v0.19.3/);
+    assert.doesNotMatch(await page.innerText("#recoverySetup"),/v0\.16\.2/);
     assert.deepEqual(errors, []);
-    console.log("PASS: Edge WebHID simulation, 3 candidate identities, manual thresholds and both proofs, restart guard and reconnect, factory isolation, 25 presets.");
+    console.log("PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 25 presets.");
   } finally { await browser.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode=1; });

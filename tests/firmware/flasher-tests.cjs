@@ -150,7 +150,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.18","v0.19.1"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.18","v0.19.1","v0.19.2","v0.19.3"]);
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
       retired.set([...markerPrefix, ...version], F.HEADER);
@@ -186,34 +186,36 @@ async function main() {
       await assert.rejects(F.prepareTest(edited, entry.file), /not approved/);checks++;
     }
     const local191 = F.localTestFirmwares().find(e => e.id === "v0.19.1");
-    const test191 = await F.prepareTest(readImage(local191), local191.file);
-    // The running identity alone qualifies a direct upgrade. A recovery read here is a regression.
-    for (const version of [[0,16,2,0], [0,17,5,2], "native18", [0,19,0,0], [0,19,1,0]]) {
-      const k = new Keyboard();
-      if (version === "native18") k.nsLed=3;
-      else k.customVersion=version;
-      if (version === "native18" || version[1] === 19) k.applicationVersion=[0,1,3,0];
-      k.restartVersion=[0,19,1,0]; k.restartAppVersion=[0,1,3,0];
-      k.modifyRecovery=()=>assert.fail("Unexpected recovery proof read");
-      const f=await updater(k);
-      const result=await f.update.run(test191,f.t);
-      equal(k.sent.slice(0,3).map(p=>p[0]),[1,1,8]);
-      equal(result.info.customFirmware,"0.19.1.0");
-      equal(Buffer.concat(k.chunks),readImage(local191));
-      await result.transport.close();
-    }
-    for (const setup of ["stock","old","blank","wrong base","changed","boot"]) {
-      const k = new Keyboard({mode:setup==="boot" ? 255 : 0,serial:setup==="blank" ? 0 : 1});
-      if (setup!=="stock") k.customVersion=setup==="old" ? [0,16,1,255] : [0,19,0,0];
-      if (setup!=="wrong base") k.applicationVersion=[0,1,3,0];
-      if (setup==="changed") {
-        const send=k.sendReport.bind(k);
-        k.sendReport=async (...args)=>{await send(...args); k.customVersion=null;};
+    for (const target of [local191, F.localTestFirmwares().find(e => e.id === "v0.19.2"), F.localTestFirmwares().find(e => e.id === "v0.19.3")]) {
+      const preparedUpgrade = await F.prepareTest(readImage(target), target.file);
+      // The running identity alone qualifies a direct upgrade. A recovery read here is a regression.
+      for (const version of [[0,16,2,0], [0,17,5,2], "native18", [0,19,0,0], [0,19,1,0]]) {
+        const k = new Keyboard();
+        if (version === "native18") k.nsLed=3;
+        else k.customVersion=version;
+        if (version === "native18" || version[1] === 19) k.applicationVersion=[0,1,3,0];
+        k.restartVersion=target.customFirmware.split(".").map(Number); k.restartAppVersion=[0,1,3,0];
+        k.modifyRecovery=()=>assert.fail("Unexpected recovery proof read");
+        const f=await updater(k);
+        const result=await f.update.run(preparedUpgrade,f.t);
+        equal(k.sent.slice(0,3).map(p=>p[0]),[1,1,8]);
+        equal(result.info.customFirmware,target.customFirmware);
+        equal(Buffer.concat(k.chunks),readImage(target));
+        await result.transport.close();
       }
-      const f=await updater(k);
-      await assert.rejects(f.update.run(test191,f.t));checks++;
-      equal(k.sent.filter(p=>p[0]===8), [],"No recovery or programming command for "+setup);
-      equal(k.chunks.length,0);
+      for (const setup of ["stock","old","blank","wrong base","changed","boot"]) {
+        const k = new Keyboard({mode:setup==="boot" ? 255 : 0,serial:setup==="blank" ? 0 : 1});
+        if (setup!=="stock") k.customVersion=setup==="old" ? [0,16,1,255] : [0,19,0,0];
+        if (setup!=="wrong base") k.applicationVersion=[0,1,3,0];
+        if (setup==="changed") {
+          const send=k.sendReport.bind(k);
+          k.sendReport=async (...args)=>{await send(...args); k.customVersion=null;};
+        }
+        const f=await updater(k);
+        await assert.rejects(f.update.run(preparedUpgrade,f.t));checks++;
+        equal(k.sent.filter(p=>p[0]===8), [],"No recovery or programming command for "+setup);
+        equal(k.chunks.length,0);
+      }
     }
     const [hostedCandidate] = F.experimentalBuilds;
     const hostedImage = readImage(hostedCandidate);
@@ -222,13 +224,13 @@ async function main() {
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), ["v0.18","v0.19.1"]);
+    equal(F.testFirmwares().map(({ id }) => id), ["v0.18","v0.19.1","v0.19.2","v0.19.3"]);
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);
       const prepared = await F.prepareTest(bytes, candidate.file);
       equal(prepared.sha256, candidate.sha256);
       equal(prepared.entry.kind, "development");
-      equal(F.requiresRecovery(prepared.entry), candidate.id === "v0.19.1");
+      equal(F.requiresRecovery(prepared.entry), ["v0.19.1","v0.19.2","v0.19.3"].includes(candidate.id));
       await assert.rejects(F.prepare(bytes), /not approved/); checks++;
       const changed = Uint8Array.from(bytes);
       changed[changed.length - 1] ^= 1;
@@ -546,7 +548,7 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 14);
+  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 16);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination,"firmware",sourceKit.file))).digest("hex"),sourceKit.sha256);

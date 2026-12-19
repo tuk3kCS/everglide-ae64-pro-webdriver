@@ -145,6 +145,12 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    assert.equal(await p.evaluate(()=>needsRecovery(firmwareView.prepared.entry)),true);
    assert.equal(await p.locator(".firmware-hash").innerText(),require("node:crypto").createHash("sha256")
      .update(fs.readFileSync(path.join(root,"firmware/custom/v0191/AE64-Pro-v0.19.1.candidate"))).digest("hex"));
+   await p.selectOption("#firmwareSelect","v0.19.2");
+   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.2");
+   assert.equal(await p.locator(".firmware-hash").innerText(),"12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151");
+   await p.selectOption("#firmwareSelect","v0.19.3");
+   await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.3");
+   assert.equal(await p.locator(".firmware-hash").innerText(),"b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d");
    await p.evaluate(async()=>{
      await keyboard.open();
      const t=new AE64Protocol.AE64HidTransport(keyboard);

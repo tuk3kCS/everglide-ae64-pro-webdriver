@@ -41,7 +41,7 @@ async function restoreNsRates(s) {
 }
 function createNsLedSession(transport, profile) {
   const info = state.hardware.info;
-  const rates = !!info.nsLedMax && info.customFirmware === "0.19.1.0";
+  const rates = !!info.nsLedMax && NS_LED_RATE_FIRMWARE.has(info.customFirmware);
   const session = { rates, rateKey:rates ? nsRateKey(info) : "", profile, transport,
     max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
   session.client = AE64NSLed.client(transport, profile, () => {

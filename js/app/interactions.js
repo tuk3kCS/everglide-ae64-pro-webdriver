@@ -984,16 +984,6 @@ function bindPage() {
       button.addEventListener("click", () => removeMacroAssignment(button.dataset.removeMacro)),
     );
   }
-  if (state.page === "diagnostics") {
-    bindFlashInventory();
-    document.querySelector("#readStorageStatus")?.addEventListener("click", readStorageStatus);
-    document.querySelector("#readRuntimeDiagnostics")?.addEventListener("click", readRuntimeDiagnostics);
-    document.querySelector("#readAdcPipeline")?.addEventListener("click", readAdcPipeline);
-    document.querySelector("#exportSafeModeCapture")?.addEventListener("click", exportSafeModeCapture);
-    document.querySelector("#exportEp2Trace")?.addEventListener("click", exportEp2Trace);
-    document.querySelector("#readEndgameDiagnostic")?.addEventListener("click", readEndgameDiagnostic);
-    document.querySelector("#readLayoutStyle")?.addEventListener("click", readLayoutStyle);
-    document.querySelector("#exportLog")?.addEventListener("click", exportLog);
-  }
+  if (state.page === "diagnostics") bindDiagnostics();
   if (state.page === "diagnostics" || state.page === "keymap") bindQolControls();
 }

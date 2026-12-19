@@ -1,0 +1,121 @@
+{
+  "sha256": "b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
+  "elf_sha256": "777e8c26b825ae53c722c607110d573b3532ac68a661ed59e703bec8b1f659b9",
+  "hardware": false,
+  "waits": {
+    "sha256": "b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d",
+    "elf_sha256": "777e8c26b825ae53c722c607110d573b3532ac68a661ed59e703bec8b1f659b9",
+    "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
+    "sites": 10,
+    "timeout_ticks": 480000,
+    "independent_cap": 1048576,
+    "stages": [
+      "reset_prime",
+      "reset_flush",
+      "reset_stat",
+      "close_prime",
+      "close_flush",
+      "close_stat",
+      "phy_200",
+      "phy_224",
+      "command_reset",
+      "setup",
+      "resume",
+      "clock",
+      "post_controller_idle",
+      "early_usb_clock"
+    ],
+    "patterns": [
+      "immediate",
+      "slow",
+      "before",
+      "at",
+      "after",
+      "stuck"
+    ],
+    "early_clock_cases": 6,
+    "early_no_timer_or_ram": true,
+    "ep0_builder_cases": 4,
+    "close_caller_cases": 4,
+    "timer_cases": 144,
+    "control_init_cases": 10,
+    "endpoint_direction_cases": 64,
+    "stale_completion_rejections": 16,
+    "lifecycle_cases": 4,
+    "stopped_timer_complete_cap": true,
+    "lifecycle": "Factory and managed, EP5 recovery, suspend/resume, disconnect/reconfigure, bus reset",
+    "masks_tested": [
+      8,
+      0
+    ],
+    "fault_ram": "0x8c244",
+    "instructions_stock_then_guarded": {
+      "reset_prime": [
+        112,
+        151
+      ],
+      "reset_flush": [
+        112,
+        151
+      ],
+      "reset_stat": [
+        112,
+        151
+      ],
+      "close_prime": [
+        31,
+        72
+      ],
+      "close_flush": [
+        31,
+        72
+      ],
+      "close_stat": [
+        31,
+        72
+      ],
+      "phy_200": [
+        3,
+        20
+      ],
+      "phy_224": [
+        2,
+        19
+      ],
+      "command_reset": [
+        3,
+        20
+      ],
+      "setup": [
+        3,
+        20
+      ],
+      "resume": [
+        5,
+        22
+      ],
+      "clock": [
+        41,
+        32
+      ]
+    },
+    "hardware_verified": false
+  },
+  "xinput": {
+    "usb_modes": 2,
+    "safe_chords": 2,
+    "live_reports": 2,
+    "in_flight_preserved": true
+  },
+  "linked": {
+    "file": "verify_usb.py",
+    "source_sha256": "c7b6144514c9d28d8ec39b82216827f41edfb94ac82fbb1e33b2abf9e4cd3de0",
+    "output": "boot: 330 RV32 instructions, 40 tracked stores\nNKRO: 330 RV32 instructions, 40 tracked stores\nsystem: 330 RV32 instructions, 40 tracked stores\nconsumer: 330 RV32 instructions, 40 tracked stores\nmouse: 330 RV32 instructions, 40 tracked stores\npage-crossing test fixture: 330 RV32 instructions, 40 tracked stores\nnative write: null and disabled errors, masked builder failure, PRIME without acceptance\nnative ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup\nlinked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME\neach committed boot once and forwarded vendor with retained or cleared dQH.current\nVerified USB replay b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d"
+  },
+  "host": {
+    "file": "verify_host.py",
+    "source_sha256": "24bfa9da288d98307a7c62c30bfc62d86a4652a29914cd5366eaf5ca895cfd6b",
+    "output": "managed PASS: 139484 managed native USB controller, ownership, wrap and recovery checks.\ndiagnostics PASS: 139715 managed native USB controller, ownership, wrap and recovery checks.\ndeferred PASS: 139683 managed native USB controller, ownership, wrap and recovery checks.\naux PASS: 252176 auxiliary absolute-state and motion exclusion assertions."
+  },
+  "sanitizer": "Zig 0.17.0 clang -fsanitize=undefined -fsanitize-trap=undefined. No ASan runtime in this Windows toolchain."
+}

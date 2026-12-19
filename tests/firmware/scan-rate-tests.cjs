@@ -46,6 +46,13 @@ function fixture() {
       if (sample.delayed) await wait(sample.delayed);
       if (sample.error) throw new Error("Timed out");
       const response = frame(outgoing, sample);
+      if (outgoing[1] === 0x38) {
+        assert.equal(outgoing[9], 0);
+        response.set([36, 1, 0x1f], 9);
+        const data = new DataView(response.buffer);
+        [sample.calls, sample.publications, sample.scans, sample.traversals, 0, sample.tick]
+          .forEach((value, i) => data.setUint32(14 + 4 * i, value, true));
+      }
       assert.equal(options.matcher(response), true);
       return response;
     } };
@@ -58,6 +65,7 @@ function fixture() {
     getComputedStyle: () => ({ getPropertyValue: () => "" }),
     performance: { now: () => time }, setTimeout: timer, clearTimeout: (id) => timers.delete(id),
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../../js/app/firmware-capabilities.js"), "utf8"), context);
   vm.runInContext(source, context);
   const run = (code) => vm.runInContext(code, context);
   const sync = () => run("syncScanRatePolling()");
@@ -140,6 +148,81 @@ async function wire() {
   await assert.rejects(Protocol.readAdcPipeline(adcTransport(0x7f), beforeSend), /Invalid ADC/);
 }
 
+async function developmentDiagnostics() {
+  const { AE64HidTransport } = require("../../protocol.js");
+  const keyboard = new AE64HidTransport({});
+  const identity = new Uint8Array(64);
+  identity.set([1, 2, 0, 0, 0, 48, 0, 10, 0, 1, 3, 0]);
+  identity.set([65, 69, 54, 52, 1, 0, 19, 2, 0], 48);
+  keyboard.transact = async () => identity;
+  const info = await keyboard.getDeviceInfo();
+  assert.equal(info.customFirmware, "0.19.2.0");
+  assert.ok(info.nsLedMax && info.uidHex && keyboard.nativeAutosave && Protocol.supportsRecovery(info));
+  assert.match(info.firmwareDisplay, /Development candidate/);
+  identity[10] = 0;
+  assert.equal((await keyboard.getDeviceInfo()).customFirmware, null);
+  assert.ok(!Protocol.supportsRecovery({ ...info, firmware: "0.1.0.0" }));
+
+  let reads = 0, corrupt = () => {};
+  const transport = { async raw(packet, { beforeSend, matcher }) {
+    beforeSend();
+    const r = new Uint8Array(64), p = r.subarray(10), d = new DataView(r.buffer, 10);
+    r.set(packet.slice(0, 8));
+    assert.ok(matcher(r));
+    const id = packet[10];
+    assert.deepEqual([...packet.slice(8, 10)], [0, 1]);
+    assert.equal(packet.slice(11).some(Boolean), false);
+    if (packet[1] === 0x40) {
+      r[9] = 54;
+      p.set([1, id, 2, 8, 1, 2, 1, 3, 1, 11, 2, 0]);
+      [1100, 1050, 1500, 1000, 950, 100, 125, 1, 12, 0x7ff].forEach((v, i) => d.setUint16(12 + 2*i, v, true));
+      p.set([3, 3, 12, 13, 1, 2, 1, 12], 32);
+      [100, 200, 300, 400].forEach((v, i) => d.setUint16(40 + 2*i, v, true));
+      d.setUint32(48, 0xfffffff0, true);
+      p.set([0x91, 4], 52);
+    } else {
+      assert.equal(packet[1], 0x41);
+      r[9] = 32;
+      p[0] = 1;
+      [5000000, 1100, 1000, 2000, 5, 2, 12].forEach((v, i) => d.setUint32(4 + 4*i, v, true));
+    }
+    corrupt(p, r);
+    return r;
+  }};
+  const guard = () => reads++;
+  const read = id => Protocol.readKeySnapshot(transport, id, guard);
+  for (const id of [-1, 64, 1.5, "1"]) await assert.rejects(read(id), /Invalid physical/);
+  assert.equal(reads, 0);
+  for (let id = 0; id < 64; id++) {
+    const s = await read(id);
+    assert.equal(s.id, id);
+    assert.equal(s.rawAdc, 513);
+    assert.equal(s.resolvedAction, 12);
+    assert.equal(s.scans, 0xfffffff0);
+    assert.ok(s.reportPresent && Object.values(s.ownership).every(Boolean));
+    assert.deepEqual(s.usages, [12, 13]);
+    assert.deepEqual(s.rtState, [100, 200, 300, 400]);
+  }
+  assert.equal(reads, 64);
+  corrupt = p => { p[30] = p[31] = 0; p[33] = p[36] = p[37] = p[38] = p[53] = 255; };
+  const empty = await read(23);
+  for (const field of ["rawAdc", "matches", "reportPresent", "ledgerCount"]) assert.equal(empty[field], null);
+  assert.equal(empty.resolvedAction, 12, "transparent fallback without current ownership");
+  assert.deepEqual(empty.usages, []);
+  for (const [i, v] of [[0, 0], [1, 22], [3, 21], [4, 4], [6, 2], [31, 8], [33, 5], [38, 3], [53, 255]]) {
+    corrupt = p => p[i] = v;
+    await assert.rejects(read(23), /Invalid physical/);
+  }
+  corrupt = () => {};
+  for (let i = 0; i <= 10; i++) {
+    const result = await Protocol.readScanIntervals(transport, guard, i);
+    assert.deepEqual(result, { count: 5000000, last: 1100, min: 1000, max: 2000, total: 8589934597n, overhead: 12 });
+  }
+  await assert.rejects(Protocol.readScanIntervals(transport, guard, 11), /Invalid timing/);
+  corrupt = p => p[15] = 1;
+  await assert.rejects(Protocol.readScanIntervals(transport, guard), /Invalid scan interval range/);
+}
+
 async function measurements() {
   const f = fixture();
   f.samples.push(
@@ -173,6 +256,40 @@ async function measurements() {
   assert.equal(f.run("scanRateMonitor.session.latest.hz"), 2000);
   assert.deepEqual(f.times(), [0, 2000, 4000, 6000, 8000]);
   assert.ok(f.writes.every(({ command }) => command === 0x36));
+}
+
+async function pipelineRates() {
+  for (const version of ["0.17.0.0", "0.19.0.0", "0.19.1.0", "0.19.2.0", "0.19.3.0"]) {
+    const f = fixture();
+    f.state.hardware.info.customFirmware = version;
+    f.samples.push(
+      { scans: 0, tick: 0, calls: 0xfffffff0, publications: 500, traversals: 100 },
+      { scans: 2000, tick: 2000, calls: 5984, publications: 4500, traversals: 1900 },
+      { scans: 6000, tick: 4000, calls: 11984, publications: 8500, traversals: 5500 },
+      { scans: 8000, tick: 6000, calls: 18000, publications: 2, traversals: 7300 },
+    );
+    f.sync();
+    await f.advance(2000);
+    assert.equal(f.run("scanRateMonitor.session.latest.hz"), 1000);
+    assert.equal(f.text("#scanRateTraversals"), "900 Hz");
+    assert.equal(f.run("scanRateMonitor.session.latest.helperInvocations"), 3000);
+    assert.equal(f.run("scanRateMonitor.session.latest.filterPublications"), 2000);
+    assert.equal(f.text("#scanRateJitter"), "—");
+    await f.advance(4000);
+    assert.equal(f.text("#scanRateJitter"), "250 µs");
+    await f.advance(6000);
+    assert.match(f.text("#scanRateStatus"), /counters restarted/);
+    assert.equal(f.text("#scanRateHelpers"), "—");
+    assert.deepEqual(f.writes.map(w => w.command), [0x38, 0x38, 0x38, 0x38]);
+  }
+  const f = fixture();
+  f.state.hardware.info.customFirmware = "0.17.0.0";
+  f.samples.push({ status: 1 });
+  f.sync();
+  await f.advance(4000);
+  assert.deepEqual(f.writes.map(w => w.command), [0x38, 0x36, 0x36]);
+  assert.equal(f.text("#scanRateHelpers"), "—");
+  assert.equal(f.run("scanRateMonitor.session.latest.hz"), 2000);
 }
 
 async function pauseAndReconnect() {
@@ -314,11 +431,13 @@ async function basePerformance() {
 
 (async () => {
   await wire();
+  await developmentDiagnostics();
   await measurements();
+  await pipelineRates();
   await pauseAndReconnect();
   await exclusivityAndStaleRequests();
   await unavailableAndStale();
   await delayedSendCadence();
   await basePerformance();
-  console.log("PASS: scan-rate and watchdog codecs, two-second send cadence, no overlap, clock and counter wrap, reboot, visibility, page/device changes, busy gates, delayed and stale replies, and stock silence.");
+  console.log("PASS: scan and ADC rates, window jitter, 64 key IDs and eleven timer pages, watchdogs, cadence, rollover, reboot, visibility, busy gates, stale replies and stock silence.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });

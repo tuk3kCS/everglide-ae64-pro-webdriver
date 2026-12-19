@@ -152,7 +152,7 @@ function profileLed(value) {
 }
 
 async function readProfileLed(transport, slot, backup) {
-  const info = state.hardware.info, rates = info.customFirmware === "0.19.1.0";
+  const info = state.hardware.info, rates = NS_LED_RATE_FIRMWARE.has(info.customFirmware);
   // Read directly. Switching slots for a backup must not apply cached rate preferences.
   const client = AE64NSLed.client(transport, slot, () => {
     if (transport !== state.transport || !connected()) throw new Error("LED session changed.");

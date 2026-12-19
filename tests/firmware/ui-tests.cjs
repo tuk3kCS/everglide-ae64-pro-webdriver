@@ -388,7 +388,7 @@ async function main() {
     const ripple = catalog.firmwares.find(e => e.factoryIdentity);
     for (const page of ["recovery", "firmware"]) {
       context.state.page = page;
-      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds,"v0.18","v0.19.1"]);
+      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds,"v0.18","v0.19.1","v0.19.2","v0.19.3"]);
       for (const candidate of releases.slice(1,4)) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
         assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), candidate.sha256);
@@ -432,7 +432,7 @@ async function main() {
       context.state.page = page;
       const html = vm.runInContext("firmwarePage()", context);
       assert.match(html, /Experimental builds/);
-      assert.deepEqual(visible(html), [...firmwareIds,"v0.18","v0.19.1"]);
+      assert.deepEqual(visible(html), [...firmwareIds,"v0.18","v0.19.1","v0.19.2","v0.19.3"]);
       for (const entry of F.experimentalBuilds) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
         assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + entry.file);

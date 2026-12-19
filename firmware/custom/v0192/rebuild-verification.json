@@ -1,0 +1,16 @@
+{
+  "sha256": "12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151",
+  "elf_sha256": "54d54d19dbb4dfeb601d80b79e17d88e497a339f0f6eba14d08730477bb24b0b",
+  "map_sha256": "f2b4869a5637616b9e11ec6d6b66b4c951bf90f3f0d1817336cbe78e7d740647",
+  "initial_sources": 74,
+  "factory_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+  "rendered_files": 40,
+  "method": "Empty directory, only pinned sources and factory input. Compiled with the same installed Zig on Windows x64.",
+  "exact_byte_matches": [
+    "candidate",
+    "ELF including non-allocated DWARF",
+    "linker map",
+    "all generated sources",
+    "manifest"
+  ]
+}

@@ -7,8 +7,8 @@
   const CONFIG_VERSION = 2, ANALOG_COUNT = 10, BINDING_BYTES = 8;
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
-  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f });
-  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0", "0.19.1.0"]);
+  const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f, KEY_SNAPSHOT: 0x40, SCAN_INTERVALS: 0x41 });
+  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0", "0.19.1.0", "0.19.2.0","0.19.3.0"]);
   const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1", ...RECOVERY_FIRMWARE]);
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
@@ -193,6 +193,41 @@
       freshAcquisitions: null,
     };
   }
+  async function readKeySnapshot(transport, id, beforeSend) {
+    if (!Number.isInteger(id) || id < 0 || id >= 64) throw new RangeError("Invalid physical key ID.");
+    const p = await request(transport, CMD.KEY_SNAPSHOT, [id], beforeSend);
+    if (p.length !== 54 || p[0] !== 1 || p[1] !== id || p[2] >= 6 || p[3] >= 21 || p[4] >= 4 ||
+        p[6] > 1 || (p[31] & 0xf8) || ![0, 1, 255].includes(p[38]) ||
+        (p[53] === 255 ? p[33] !== 255 : p[53] > 128 || p[33] > p[53]))
+      throw new Error("Invalid physical key snapshot.");
+    const data = view(p), word = offset => data.getUint16(offset, true);
+    const flags = word(30), flagNames = ["held", "nativeSocd", "socdPressed", "socdOutput", "tripleOutput",
+      "fnOriginKey", "controllerSuppression", "keyboardRearm", "cycleHeld", "cycleReleased", "tripleOwner"];
+    return {
+      schema: 1, id, row: p[2], col: p[3], profile: p[4], layer: p[5], managed: Boolean(p[6]), protocol: p[7],
+      latch: p[8], event: p[9], mode: p[10], advanced: p[11],
+      publishedAdc: word(12), filteredAdc: word(14), travelUm: word(16), actuationUm: word(18),
+      // Retain the existing JSON name. Native offset 20 is the RT first-touch threshold.
+      releaseUm: word(20), rtPressUm: word(22), rtReleaseUm: word(24), configuredAction: word(26),
+      resolvedAction: word(28),
+      ownership: Object.fromEntries(flagNames.map((name, i) => [name, Boolean(flags & (1 << i))])),
+      fnOrigin: p[32], matches: p[33] === 255 ? null : p[33],
+      usages: p[33] === 255 ? [] : Array.from(p.slice(34, 34 + Math.min(2, p[33]))),
+      rawAdc: word(36) === 0xffff ? null : word(36),
+      reportPresent: p[38] === 255 ? null : Boolean(p[38]), targetUsage: p[39],
+      rtState: [40, 42, 44, 46].map(word), scans: data.getUint32(48, true), recordFlags: p[52],
+      ledgerCount: p[53] === 255 ? null : p[53],
+    };
+  }
+  async function readScanIntervals(transport, beforeSend, stage = 0) {
+    if (!Number.isInteger(stage) || stage < 0 || stage > 10) throw new RangeError("Invalid timing stage.");
+    const p = await request(transport, CMD.SCAN_INTERVALS, [stage], beforeSend);
+    if (p.length !== 32 || p[0] !== 1 || p[1] || p[2] || p[3]) throw new Error("Invalid scan intervals.");
+    const data = view(p), ticks = offset => data.getUint32(offset, true);
+    const count = ticks(4), last = ticks(8), min = ticks(12), max = ticks(16);
+    if (count && (min > last || last > max)) throw new Error("Invalid scan interval range.");
+    return { count, last, min, max, total: data.getBigUint64(20, true), overhead: ticks(28) };
+  }
   async function readKeyboardTransport(transport, beforeSend) {
     const reply = await request(transport, CMD.KEYBOARD_TRANSPORT, [], beforeSend);
     const schemas = { 1: 52, 2: 54 };
@@ -313,10 +348,11 @@
   }
   function supportsRecovery(info) {
     return info?.boardId === BOARD && info.runMode === 0 && RECOVERY_FIRMWARE.includes(info.customFirmware) &&
-      (!["0.19.0.0","0.19.1.0"].includes(info.customFirmware) || info.firmware==="0.1.3.0");
+      (!["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0"].includes(info.customFirmware) || info.firmware==="0.1.3.0");
   }
   function decodeRecovery(reply, info) {
-    if (reply.length !== 24 || reply[0] !== 2 || reply[1]) throw new Error("Invalid recovery schema.");
+    const onboardSetup = info.customFirmware === "0.19.3.0";
+    if (reply.length !== 24 || reply[0] !== 2 || reply[1] > (onboardSetup ? 1 : 0)) throw new Error("Invalid recovery schema.");
     const data = view(reply), [preference, active, progress, reason, confirmable, validMask, slot, bootPreference] = reply.slice(16);
     const pressedMax = data.getUint16(2, true), releasedMin = data.getUint16(4, true);
     const mouseSpeed = data.getUint16(6, true), revision = data.getUint32(8, true);
@@ -328,7 +364,9 @@
           !validQolControls({ pressedMax, releasedMin, mouseSpeed })) ||
         (progress >= 2 && (!preference || !revision || releasedMin - pressedMax < 1024)) ||
         (active === 2 && (preparation || bootPreference !== 2 || reason !== 0)) ||
-        (confirmable && (!preparation || !preference || confirmable !== progress ||
+        (reply[1] && (progress !== 1 || !preference || confirmable)) ||
+        (confirmable && ((!preparation && !onboardSetup) || !preference || confirmable !== progress ||
+          (onboardSetup && (active !== 1 || !revision || bootPreference !== preference || releasedMin - pressedMax < 1024)) ||
           reason !== (confirmable === 1 ? 0 : 2))))
       throw new Error("Inconsistent recovery settings. Reconnect to retry.");
     const reading = (offset, bit) => {
@@ -338,6 +376,7 @@
     const esc = reading(12, 1), space = reading(14, 2);
     return { pressedMax, releasedMin, mouseSpeed, revision, esc, space,
       preference, active, progress, reason, confirmable, validMask, slot, bootPreference,
+      ...(onboardSetup ? { needsRearm: Boolean(reply[1]) } : {}),
       qualified: progress === 3 && esc !== null && space !== null };
   }
   async function readRecovery(transport, info, beforeSend) {
@@ -393,7 +432,8 @@
       throw new Error("Switch to profile 1 before changing recovery or USB settings.");
     if (![0, 1, 2, 3].includes(op) || (op && changed) ||
         (op && op < 3 && (current.confirmable !== op || current.esc === null || current.space === null)))
-      throw new Error("Complete the required cold boot on v0.16.2 first.");
+      throw new Error(info.customFirmware === "0.19.3.0"
+        ? "Reconnect with the requested keys held or released before confirming." : "Complete the required cold boot on v0.16.2 first.");
     if (thresholds && (!validQolControls(next) || next.releasedMin - next.pressedMax < 1024))
       throw new RangeError("Enter thresholds from 1 to 65534 with the pressed value at least 1024 below the released value.");
     if (!Number.isInteger(next.mouseSpeed) || next.mouseSpeed < 50 || next.mouseSpeed > 3000 ||
@@ -405,7 +445,7 @@
     const result = await readRecovery(transport, info, beforeSend);
     if (result.revision !== ack.revision || result.revision === current.revision || result.progress !== ack.progress || result.active !== current.active ||
         fields.some(k => result[k] !== next[k] || ack[k] !== next[k]) ||
-        (op === 1 && result.progress !== 2) || (op === 2 && !result.qualified) ||
+        (op === 1 && result.progress !== 2) || (op === 2 && !result.qualified) || (op === 3 && result.needsRearm) ||
         ((thresholds || op === 3) && result.progress > 1))
       throw new Error("The keyboard did not confirm the saved recovery settings.");
     return result;
@@ -543,7 +583,7 @@
       throw error;
     } finally { locks.delete(transport); }
   }
-  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, qolControls, QOL_FIRMWARE, supportsRecovery, readRecovery, saveRecovery, resetRecoveryForInstall, requestRecoveryRestart, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
+  const api = Object.freeze({ probe, upload, read, readUsbState, readDiagnostics, readStorageStatus, readRuntimeDiagnostics, readNativeWatchdog, readScanRate, readAdcPipeline, readKeySnapshot, readScanIntervals, readKeyboardTransport, readStageTiming, readEp2Trace, readPowerOnSafeMode, readSafeModeCapture, qolControls, QOL_FIRMWARE, supportsRecovery, readRecovery, saveRecovery, resetRecoveryForInstall, requestRecoveryRestart, updateProfileWriteLease, supportsNativeDiagnostics, reportTuning, setUsbEnabled, encode, decode, crc32, packet, CMD, CONFIG_BYTES, UnsupportedFirmwareError, KeyboardRejectedError, readTravelLimits, validateTravelLimits, fitTravelLimits });
   root.AE64GamepadProtocol = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
