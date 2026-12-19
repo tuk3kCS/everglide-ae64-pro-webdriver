@@ -97,7 +97,7 @@ jobs:
           release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           # The open driver reloads on a release ID change. Keep this incident's
           # live release only for the standalone capture page on the same app.
-          if [[ "$(git rev-parse HEAD^)" == "335b22372f8a15576de4e85c8b178fd886509490" ]] &&
+          if [[ "$(git rev-parse HEAD^)" == "adf8e5c344d93b3bbc75e59ee35eca2b0d5aac24" ]] &&
              git diff --quiet HEAD^ HEAD -- . ':(exclude)key-check/index.html' ':(exclude).github/workflows/pages.yml'; then
             release="335b22372f8a15576de4e85c8b178fd886509490-50414990937-1"
           fi
