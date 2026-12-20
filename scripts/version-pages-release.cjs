@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const releaseIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,95}$/;
+const githubPagesOrigin = "https://tuk3kcs.github.io";
+const githubPagesPath = "/everglide-ae64-pro-webdriver/";
+const canonicalOrigin = "https://ae64pro.pages.dev/";
 const editions = [
   { file: "index.html", base: "./", route: "" },
   { file: "legacy/index.html", base: "../", route: "legacy/" },
@@ -38,7 +41,7 @@ function launcher(html, { file, base, route }) {
     </nav>
     <p id="releaseStatus" role="status">Checking for the latest release…</p>
     <button id="retryRelease" type="button" hidden>Try again</button>
-    <noscript><p>Enable JavaScript to open the driver.</p></noscript>
+    <noscript><p><a href="${canonicalOrigin}${route}">Open the driver on Cloudflare Pages</a>. Enable JavaScript to use the driver.</p></noscript>
   </main>
   <script>
     const releaseStatus = document.querySelector("#releaseStatus");
@@ -46,6 +49,15 @@ function launcher(html, { file, base, route }) {
     retryRelease.onclick = () => location.reload();
 
     async function openLatestRelease() {
+      const current = new URL(location.href);
+      if (current.origin === ${JSON.stringify(githubPagesOrigin)} &&
+          current.pathname.startsWith(${JSON.stringify(githubPagesPath)})) {
+        const destination = new URL(${JSON.stringify(route)}, ${JSON.stringify(canonicalOrigin)});
+        destination.search = current.search;
+        destination.hash = current.hash;
+        location.replace(destination);
+        return;
+      }
       const root = new URL(${JSON.stringify(base)}, location.href);
       const manifest = new URL("release.json", root);
       manifest.searchParams.set("check", Date.now().toString(36));
@@ -55,8 +67,8 @@ function launcher(html, { file, base, route }) {
       if (typeof release !== "string" || !${releaseIdPattern}.test(release))
         throw new Error("Invalid release identifier.");
       const entry = new URL("_releases/" + release + "/" + ${JSON.stringify(file)}, root);
-      entry.search = location.search;
-      entry.hash = location.hash;
+      entry.search = current.search;
+      entry.hash = current.hash;
       location.replace(entry);
     }
 

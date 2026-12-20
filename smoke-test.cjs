@@ -231,7 +231,7 @@ function testSearchMetadata(entry, markup) {
   }
 }
 
-function testPagesRelease() {
+async function testPagesRelease() {
   const { versionPagesRelease } = require("./scripts/version-pages-release.cjs");
   const site = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ae64-pages-"));
   const assets = new Map();
@@ -270,6 +270,30 @@ function testPagesRelease() {
         throw new Error(entry + " must describe the driver and link to the other edition before JavaScript runs.");
       if (!launcher.includes('cache: "no-store"') || !launcher.includes('manifest.searchParams.set("check"'))
         throw new Error("A cached launcher must still check for the current release.");
+      const script = launcher.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
+      const route = entry === "index.html" ? "" : "legacy/";
+      for (const [host, relocated] of [
+        ["https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/", true],
+        [publicUrl, false],
+        ["https://everglide-ae64-pro-webdriver.pages.dev/", false],
+        ["https://tuk3kcs.github.io/another-project/", false],
+      ]) {
+        const queryAndTab = "?example=value#firmware";
+        const requests = [], navigations = [];
+        await vm.runInNewContext(script, {
+          URL, Date, AbortSignal,
+          document: { querySelector: () => ({}) },
+          location: { href: host + route + queryAndTab, replace: url => navigations.push(url.href) },
+          fetch: async url => {
+            requests.push(url.href);
+            return { ok: true, json: async () => ({ release: "release-test" }) };
+          },
+        });
+        equal(navigations, [
+          (relocated ? publicUrl + route : host + "_releases/release-test/" + entry) + queryAndTab,
+        ], entry + " launcher destination at " + host);
+        equal(requests.length, relocated ? 0 : 1, "Release fetch count at " + host);
+      }
       equal(Array.from(html.matchAll(/<(?:style|script) data-source="([^"]+)">/g), m => m[1]), files, entry + " must embed every UI asset in order.");
       if (/<script src=|<link rel="stylesheet"/.test(html) || !html.includes('id: "release-test"'))
         throw new Error("The interface must load from a single release.");
@@ -283,7 +307,7 @@ function testPagesRelease() {
 }
 
 async function main() {
-  testPagesRelease();
+  await testPagesRelease();
   for (const file of ["protocol.js", ...APP_FILES]) new Function(read(file));
   const reloaded = read("index.html");
   const html = read("legacy/index.html");
