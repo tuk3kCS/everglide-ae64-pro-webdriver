@@ -1,11 +1,12 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), vm = require("node:vm");
-const { ensureProject, prepareSite, project } = require("../../scripts/cloudflare-pages.cjs");
+const { ensureProject, prepareSite, projects } = require("../../scripts/cloudflare-pages.cjs");
 const { sourceKit } = require("../../scripts/package-firmware.cjs");
 const source = fs.readFileSync(require.resolve("../../js/firmware/flasher.js"), "utf8");
-const env = { CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "fixture" };
-const info = { name: project, production_branch: "main", subdomain: project + "-123.pages.dev" };
+const env = { CLOUDFLARE_PROJECT: "ae64pro", CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "fixture" };
+const project = env.CLOUDFLARE_PROJECT;
+const info = { name: project, production_branch: "main", subdomain: project + ".pages.dev" };
 const reply = (result, status = 200) => ({ status, ok: status === 200, json: async () => ({ success: status === 200, result }) });
 
 async function test() {
@@ -21,14 +22,22 @@ async function test() {
   });
   assert.deepEqual(calls, ["GET", "POST", "GET"]);
   assert.equal(origin, "https://" + info.subdomain);
-  assert.equal(await ensureProject(env, async () => reply(info)), origin);
-  await assert.rejects(ensureProject({}, async () => assert.fail()), /secrets/);
+  assert.deepEqual(projects, ["ae64pro", "everglide-ae64-pro-webdriver"]);
+  for (const name of projects) {
+    const subdomain = name + ".pages.dev";
+    const found = await ensureProject({ ...env, CLOUDFLARE_PROJECT: name }, async () =>
+      reply({ ...info, name, subdomain }));
+    assert.equal(found, "https://" + subdomain);
+  }
+  await assert.rejects(ensureProject({ ...env, CLOUDFLARE_PROJECT: "other" }, async () => assert.fail()), /project/);
+  await assert.rejects(ensureProject({ CLOUDFLARE_PROJECT: project }, async () => assert.fail()), /secrets/);
   await assert.rejects(ensureProject(env, async (_, opts) => {
     assert.ok(!opts.method);
     return reply(null, 403);
   }), /HTTP 403/);
   for (const override of [{ source: { type: "github" } }, { production_branch: "dev" },
-    { name: "other" }, { subdomain: "preview." + info.subdomain }, { subdomain: info.subdomain + ".example.org" }])
+    { name: "other" }, { subdomain: "ae64pro-123.pages.dev" }, { subdomain: projects[1] + ".pages.dev" },
+    { subdomain: "preview." + info.subdomain }, { subdomain: info.subdomain + ".example.org" }])
     await assert.rejects(ensureProject(env, async () => reply({ ...info, ...override })), /Expected|Unexpected/);
 
   const site = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-cf-"));
@@ -53,7 +62,7 @@ async function test() {
         assert.equal(app.AE64Firmware.localDevelopmentDownloads().length, 0);
       }
       for (const url of ["https://preview." + info.subdomain, "http://" + info.subdomain,
-        origin + ".example.org", origin + ":8443", "https://other.pages.dev"]) {
+        origin + ".example.org", origin + ":8443", "https://other.pages.dev", "https://" + projects[1] + ".pages.dev"]) {
         app.location = new URL(url);
         assert.equal(app.AE64Firmware.testFirmwares().length, 0);
       }

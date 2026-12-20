@@ -125,7 +125,12 @@ jobs:
         uses: actions/deploy-pages@v5
 
   cloudflare:
-    name: Deploy Cloudflare Pages
+    name: Deploy ${{ matrix.project }}.pages.dev
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep existing bookmarks and browser permissions working on the original origin.
+        project: [ae64pro, everglide-ae64-pro-webdriver]
     if: github.ref == 'refs/heads/main' && github.repository == 'tuk3kCS/everglide-ae64-pro-webdriver'
     needs: build
     permissions:
@@ -147,6 +152,7 @@ jobs:
       - name: Check or create the Direct Upload project and prepare the site
         id: pages
         env:
+          CLOUDFLARE_PROJECT: ${{ matrix.project }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/cloudflare-pages.cjs
@@ -163,7 +169,7 @@ jobs:
         run: |
           for attempt in {1..20}; do
             if curl --max-time 10 -fsS "$ORIGIN/release.json?verify=$GITHUB_RUN_ID-$attempt" | cmp -s - _site/release.json; then
-              echo "[Open Cloudflare Pages]($ORIGIN/)" >> "$GITHUB_STEP_SUMMARY"
+              echo "[$ORIGIN]($ORIGIN/)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 5

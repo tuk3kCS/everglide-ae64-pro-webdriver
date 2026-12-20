@@ -2,9 +2,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const project = "everglide-ae64-pro-webdriver";
+const projects = Object.freeze(["ae64pro", "everglide-ae64-pro-webdriver"]);
 
-async function ensureProject({ CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: token }, request = fetch) {
+async function ensureProject({ CLOUDFLARE_PROJECT: project, CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: token }, request = fetch) {
+  if (!projects.includes(project)) throw new Error("Unexpected Cloudflare Pages project.");
   if (!/^[a-f0-9]{32}$/i.test(id) || !token)
     throw new Error("Check the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN repository secrets.");
   const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + id + "/pages/projects";
@@ -27,8 +28,7 @@ async function ensureProject({ CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: 
   const info = body.result;
   if (info?.name !== project || info.production_branch !== "main" || info.source?.type)
     throw new Error("Expected a Direct Upload project with production branch main.");
-  if (typeof info.subdomain !== "string" ||
-      !/^everglide-ae64-pro-webdriver(?:-[a-z0-9]+)?\.pages\.dev$/.test(info.subdomain))
+  if (info.subdomain !== project + ".pages.dev")
     throw new Error("Unexpected Cloudflare Pages production hostname.");
   return "https://" + info.subdomain;
 }
@@ -53,6 +53,7 @@ function prepareSite(site, origin) {
 }
 
 async function main() {
+  const project = process.env.CLOUDFLARE_PROJECT;
   const origin = await ensureProject(process.env);
   prepareSite("_site", origin);
   fs.appendFileSync(process.env.GITHUB_OUTPUT, "project=" + project + "\norigin=" + origin + "\n");
@@ -63,4 +64,4 @@ if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { project, ensureProject, prepareSite };
+module.exports = { projects, ensureProject, prepareSite };
