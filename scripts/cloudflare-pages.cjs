@@ -39,6 +39,16 @@ function prepareSite(site, origin) {
   const { release } = JSON.parse(fs.readFileSync(path.join(site, "release.json"), "utf8"));
   if (!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,95}$/.test(release)) throw new Error("Invalid release ID.");
   const root = path.join(site, "_releases", release);
+  // Keep this Search Console verification on the primary host, before and after launch.
+  if (origin === "https://ae64pro.pages.dev") {
+    const tag = '<meta name="google-site-verification" content="R3_jZZciW0_Ok8cyaW-a2UIBmVvXuW6cJAQMxNv4x3g" />';
+    for (const dir of [site, root]) {
+      const home = path.join(dir, "index.html");
+      const html = fs.readFileSync(home, "utf8");
+      if (!html.includes("</head>")) throw new Error("Missing homepage head in " + home);
+      fs.writeFileSync(home, html.replace("</head>", "  " + tag + "\n</head>"));
+    }
+  }
   const marker = "const cloudflareOrigin = null;";
   for (const file of ["index.html", "legacy/index.html", "js/firmware/flasher.js"]) {
     const target = path.join(root, file);

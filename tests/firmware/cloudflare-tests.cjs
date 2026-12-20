@@ -46,15 +46,26 @@ async function test() {
     const scripts = ["index.html", "legacy/index.html", "js/firmware/flasher.js"];
     const archive = path.join(root, "firmware", sourceKit.file);
     fs.writeFileSync(path.join(site, "release.json"), JSON.stringify({ release: "test" }));
-    for (const name of [...scripts, "firmware/" + sourceKit.file]) {
-      fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-      fs.writeFileSync(path.join(root, name), source);
+    const homepage = '<head><meta name="google-site-verification" content="existing"></head>';
+    const tag = '<meta name="google-site-verification" content="R3_jZZciW0_Ok8cyaW-a2UIBmVvXuW6cJAQMxNv4x3g" />';
+    for (const host of ["https://" + projects[1] + ".pages.dev", origin]) {
+      fs.writeFileSync(path.join(site, "index.html"), homepage);
+      for (const name of [...scripts, "firmware/" + sourceKit.file]) {
+        fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+        fs.writeFileSync(path.join(root, name), name === "index.html" ? homepage + source : source);
+      }
+      prepareSite(site, host);
+      for (const dir of [site, root]) {
+        const head = fs.readFileSync(path.join(dir, "index.html"), "utf8").split("</head>")[0];
+        assert.ok(head.includes('content="existing"'));
+        assert.equal(head.includes(tag), host === origin);
+      }
+      assert.ok(!fs.existsSync(archive));
     }
-    prepareSite(site, origin);
-    assert.ok(!fs.existsSync(archive));
     for (const name of scripts) {
       const app = { AE64Protocol: {} };
-      vm.runInNewContext(fs.readFileSync(path.join(root, name), "utf8"), app);
+      const code = fs.readFileSync(path.join(root, name), "utf8");
+      vm.runInNewContext(name === "index.html" ? code.split("</head>")[1] : code, app);
       assert.equal(app.AE64Firmware.sourceKitIncluded, false);
       for (const route of ["/", "/legacy/", "/_releases/test/"]) {
         app.location = new URL(origin + route);
