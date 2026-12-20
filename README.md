@@ -12,7 +12,7 @@ An unofficial WebHID driver for the **Everglide AE64 Pro** magnetic keyboard. Co
 
 The driver is a static website. It communicates directly with the keyboard and does not require an account or the manufacturer’s cloud service.
 
-[Open the web driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/) · [Firmware library](firmware/README.md) · [Firmware research](docs/firmware-research/README.md)
+[Open the web driver](https://ae64pro.pages.dev/) · [Firmware library](firmware/README.md) · [Firmware research](docs/firmware-research/README.md)
 
 ## Unleashing AE64 Pro's full potential using custom firmware
 
@@ -95,7 +95,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 ### Firmware downloads and experimental builds
 
 - [NzySL-Max source and offline Windows builder](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) includes the prebuilt lighting firmware and the complete custom source chain. Extract the ZIP and open **BUILD.cmd** to reproduce the binary. [Instructions and checksums](firmware/custom/nzysl-max/README.md#offline-windows-build-kit).
-- [v0.19.4 Endgame](firmware/custom/v0194/README.md) is the only **Experimental build** in the [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
+- [v0.19.4 Endgame](firmware/custom/v0194/README.md) is the only **Experimental build** in the [Web Driver](https://ae64pro.pages.dev/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
 
 **Before flashing**, export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
 

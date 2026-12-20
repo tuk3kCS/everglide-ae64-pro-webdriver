@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/sitemap.xml
+Sitemap: https://ae64pro.pages.dev/sitemap.xml

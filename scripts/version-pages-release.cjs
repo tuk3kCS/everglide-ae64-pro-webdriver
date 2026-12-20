@@ -9,7 +9,7 @@ const editions = [
   { file: "legacy/index.html", base: "../", route: "legacy/" },
 ];
 
-function launcher(html, { file, base }) {
+function launcher(html, { file, base, route }) {
   // Keep the page title, search metadata and structured data in the public entry.
   const head = html.slice(0, html.indexOf("</head>"))
     .replace(/^[ \t]*<(?:base\b|link rel="stylesheet"\s|script src=)[^\n]*\n/gm, "")
@@ -17,15 +17,25 @@ function launcher(html, { file, base }) {
   return `${head}
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #191a1c; color: #f5f6fa; font: 1rem/1.5 system-ui, sans-serif; }
-    main { padding: 1.5rem; text-align: center; }
-    h1 { margin: 0; font-size: 1.25rem; }
+    main { max-width: 35rem; padding: 1.5rem; text-align: center; }
+    h1 { margin: 0; font-size: 1.5rem; }
     p { color: #c2c7d1; }
+    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; }
+    a, #releaseStatus { color: #ffd456; }
     button { padding: .65rem 1rem; background: #ffd456; color: #191a1c; border: 0; border-radius: .5rem; cursor: pointer; font: inherit; }
   </style>
 </head>
 <body>
   <main>
-    <h1>AE64 Pro Web Driver</h1>
+    <h1>Everglide AE64 Pro Web Driver${route ? " · Legacy Mode" : ""}</h1>
+    <p>${route
+      ? "Use the classic interface to configure Hall-effect switches, calibrate keys and manage onboard profiles."
+      : "AE64 Pro Reloaded is an independent web driver for the Everglide AE64 Pro magnetic keyboard. Remap keys, tune Rapid Trigger and SOCD, customize RGB lighting and update firmware."}</p>
+    <p>Connect your keyboard in desktop Chrome or Edge. Settings go directly to the keyboard through WebHID. No account is required.</p>
+    <nav>
+      <a href="${route ? "../" : "legacy/"}">${route ? "AE64 Pro Reloaded" : "Legacy mode"}</a>
+      <a href="https://github.com/tuk3kCS/everglide-ae64-pro-webdriver">Source code and documentation</a>
+    </nav>
     <p id="releaseStatus" role="status">Checking for the latest release…</p>
     <button id="retryRelease" type="button" hidden>Try again</button>
     <noscript><p>Enable JavaScript to open the driver.</p></noscript>

@@ -212,6 +212,25 @@ class FakeDevice {
   }
 }
 
+const publicUrl = "https://ae64pro.pages.dev/";
+function testSearchMetadata(entry, markup) {
+  const home = entry === "index.html";
+  const url = home ? publicUrl : publicUrl + "legacy/";
+  const head = markup.split("</head>")[0];
+  for (const marker of ['name="robots" content="index, follow', 'name="google-site-verification"',
+    '<title>Everglide AE64 Pro Web Driver', `property="og:url" content="${url}"`,
+    `rel="sitemap" type="application/xml" href="${publicUrl}sitemap.xml"`])
+    if (!head.includes(marker)) throw new Error(`${entry} is missing ${marker}`);
+  equal(Array.from(head.matchAll(/rel="canonical" href="([^"]+)"/g), m => m[1]), [url], entry + " canonical URL");
+  const data = Array.from(head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g), m => JSON.parse(m[1]));
+  equal(data.find(item => item["@type"] === "WebApplication")?.url, url, entry + " application URL");
+  if (home) {
+    equal(data.find(item => item["@type"] === "WebSite")?.url, publicUrl, "Homepage site identity");
+    if (!head.includes(`property="og:image" content="${publicUrl}ae64-pro-remap.png"`))
+      throw new Error("Homepage must reference the public preview image.");
+  }
+}
+
 function testPagesRelease() {
   const { versionPagesRelease } = require("./scripts/version-pages-release.cjs");
   const site = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ae64-pages-"));
@@ -244,6 +263,11 @@ function testPagesRelease() {
     for (const [entry, files] of assets) {
       const launcher = readSite(entry);
       const html = readSite("_releases/release-test/" + entry);
+      testSearchMetadata(entry, launcher);
+      testSearchMetadata(entry, html);
+      if (!launcher.includes("<h1>Everglide AE64 Pro Web Driver") || !launcher.includes("WebHID") ||
+          !launcher.includes(entry === "index.html" ? '<a href="legacy/">' : '<a href="../">'))
+        throw new Error(entry + " must describe the driver and link to the other edition before JavaScript runs.");
       if (!launcher.includes('cache: "no-store"') || !launcher.includes('manifest.searchParams.set("check"'))
         throw new Error("A cached launcher must still check for the current release.");
       equal(Array.from(html.matchAll(/<(?:style|script) data-source="([^"]+)">/g), m => m[1]), files, entry + " must embed every UI asset in order.");
@@ -300,12 +324,13 @@ async function main() {
 
   if (!reloaded.includes('data-edition="reloaded"') || !reloaded.includes('id="legacyModeLink" href="legacy/"') || !html.includes('<base href="../">'))
     throw new Error("Reloaded and Legacy must resolve from the root and legacy routes.");
-  const publicUrl = "https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/";
-  for (const marker of ['name="robots" content="index, follow', `rel="canonical" href="${publicUrl}"`, 'type="application/ld+json"', '"@type": "WebApplication"'])
-    if (!reloaded.includes(marker)) throw new Error(`Search metadata is missing: ${marker}.`);
+  testSearchMetadata("index.html", reloaded);
+  testSearchMetadata("legacy/index.html", html);
+  if (!pagesWorkflow.includes("cp assets/showcase/showcase2.png _site/ae64-pro-remap.png") || !fs.existsSync(path.join(root, "assets/showcase/showcase2.png")))
+    throw new Error("Pages must package the social preview at a stable URL.");
   const robots = read("robots.txt"), sitemap = read("sitemap.xml");
   if (!robots.includes("User-agent: *") || !robots.includes("Allow: /") || !robots.includes(`${publicUrl}sitemap.xml`)) throw new Error("robots.txt must allow crawling and advertise the sitemap.");
-  if (!sitemap.includes(`<loc>${publicUrl}</loc>`) || !sitemap.includes("<urlset")) throw new Error("sitemap.xml must include the canonical GitHub Pages URL.");
+  equal(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]), [publicUrl, publicUrl + "legacy/"], "Sitemap must list both canonical driver URLs.");
   for (const [entry, markup] of [["index.html", reloaded], ["legacy/index.html", html]]) {
     if (!markup.includes('id="heroConnect"') || !markup.includes('id="applyButton"'))
       throw new Error(`Required connect/apply controls are missing from ${entry}.`);

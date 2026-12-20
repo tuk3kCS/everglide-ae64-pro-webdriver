@@ -104,6 +104,7 @@ jobs:
             release="335b22372f8a15576de4e85c8b178fd886509490-50414990937-1"
           fi
           node scripts/version-pages-release.cjs _site "$release"
+          cp assets/showcase/showcase2.png _site/ae64-pro-remap.png
           mkdir -p _site/key-check
           cp key-check/index.html _site/key-check/
 
