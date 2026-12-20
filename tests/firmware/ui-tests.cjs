@@ -476,6 +476,9 @@ async function main() {
     context.state.page = "firmware";
     await vm.runInContext("selectCatalogFirmware('v0.1.0.0-NzySL-Max')",context);
     assert.match(vm.runInContext("firmwarePage()",context), /NzySL-Max-source\.zip/);
+    context.window.AE64Firmware.sourceKitIncluded = false;
+    assert.doesNotMatch(vm.runInContext("firmwarePage()",context), /NzySL-Max-source\.zip/);
+    context.window.AE64Firmware.sourceKitIncluded = true;
     assert.equal(starts.length, beforeTests);
     const hosted = developmentBuild;
     const beforeHosted = starts.length;

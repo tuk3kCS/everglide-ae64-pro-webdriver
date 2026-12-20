@@ -1,0 +1,66 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), vm = require("node:vm");
+const { ensureProject, prepareSite, project } = require("../../scripts/cloudflare-pages.cjs");
+const { sourceKit } = require("../../scripts/package-firmware.cjs");
+const source = fs.readFileSync(require.resolve("../../js/firmware/flasher.js"), "utf8");
+const env = { CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "fixture" };
+const info = { name: project, production_branch: "main", subdomain: project + "-123.pages.dev" };
+const reply = (result, status = 200) => ({ status, ok: status === 200, json: async () => ({ success: status === 200, result }) });
+
+async function test() {
+  const calls = [];
+  const origin = await ensureProject(env, async (url, options) => {
+    assert.equal(options.redirect, "error");
+    calls.push(options.method || "GET");
+    if (options.method === "POST") {
+      assert.ok(url.endsWith("/pages/projects"));
+      assert.deepEqual(JSON.parse(options.body), { name: project, production_branch: "main" });
+    } else assert.ok(url.endsWith("/pages/projects/" + project));
+    return calls.length === 1 ? reply(null, 404) : reply(info);
+  });
+  assert.deepEqual(calls, ["GET", "POST", "GET"]);
+  assert.equal(origin, "https://" + info.subdomain);
+  assert.equal(await ensureProject(env, async () => reply(info)), origin);
+  await assert.rejects(ensureProject({}, async () => assert.fail()), /secrets/);
+  await assert.rejects(ensureProject(env, async (_, opts) => {
+    assert.ok(!opts.method);
+    return reply(null, 403);
+  }), /HTTP 403/);
+  for (const override of [{ source: { type: "github" } }, { production_branch: "dev" },
+    { name: "other" }, { subdomain: "preview." + info.subdomain }, { subdomain: info.subdomain + ".example.org" }])
+    await assert.rejects(ensureProject(env, async () => reply({ ...info, ...override })), /Expected|Unexpected/);
+
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-cf-"));
+  try {
+    const root = path.join(site, "_releases/test");
+    const scripts = ["index.html", "legacy/index.html", "js/firmware/flasher.js"];
+    const archive = path.join(root, "firmware", sourceKit.file);
+    fs.writeFileSync(path.join(site, "release.json"), JSON.stringify({ release: "test" }));
+    for (const name of [...scripts, "firmware/" + sourceKit.file]) {
+      fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+      fs.writeFileSync(path.join(root, name), source);
+    }
+    prepareSite(site, origin);
+    assert.ok(!fs.existsSync(archive));
+    for (const name of scripts) {
+      const app = { AE64Protocol: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(root, name), "utf8"), app);
+      assert.equal(app.AE64Firmware.sourceKitIncluded, false);
+      for (const route of ["/", "/legacy/", "/_releases/test/"]) {
+        app.location = new URL(origin + route);
+        assert.ok(app.AE64Firmware.testFirmwares().length > 0);
+        assert.equal(app.AE64Firmware.localDevelopmentDownloads().length, 0);
+      }
+      for (const url of ["https://preview." + info.subdomain, "http://" + info.subdomain,
+        origin + ".example.org", origin + ":8443", "https://other.pages.dev"]) {
+        app.location = new URL(url);
+        assert.equal(app.AE64Firmware.testFirmwares().length, 0);
+      }
+    }
+  } finally {
+    fs.rmSync(site, { recursive: true, force: true });
+  }
+  console.log("Cloudflare Pages project, packaging and origin tests passed.");
+}
+test().catch(error => { console.error(error); process.exitCode = 1; });

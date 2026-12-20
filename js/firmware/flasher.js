@@ -41,10 +41,13 @@
   function localDevelopmentDownloads() {
     return localTestFirmwares();
   }
+  // Only the Cloudflare deployment replaces this with the verified production origin.
+  const cloudflareOrigin = null;
   function testFirmwares() {
     if (isLoopback()) return localTestFirmwares();
     const site = root.location;
-    return site?.origin === "https://tuk3kcs.github.io" && site.pathname.startsWith("/everglide-ae64-pro-webdriver/")
+    const githubPages = site?.origin === "https://tuk3kcs.github.io" && site.pathname.startsWith("/everglide-ae64-pro-webdriver/");
+    return githubPages || (cloudflareOrigin && site?.origin === cloudflareOrigin)
       ? [...experimentalBuilds] : [];
   }
   function localFileTestFirmwares() {
@@ -342,7 +345,7 @@
       }
     }
   }
-  const api = Object.freeze({ requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ sourceKitIncluded: !cloudflareOrigin, requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
