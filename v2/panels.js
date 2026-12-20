@@ -200,7 +200,7 @@ function paintReloadedProfiles(page) {
     card.addEventListener("dragstart", (event) => {
       if (toolOperationBusy() || event.target.closest("[data-swap-profile]")) return event.preventDefault();
       event.dataTransfer.setData(reloadedProfileDragType, String(slot));
-      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.effectAllowed = "copyMove";
       dragged = slot;
       card.classList.add("dragging");
     });
@@ -232,6 +232,7 @@ function paintReloadedProfiles(page) {
     card.addEventListener("dragend", clearDrag);
   }
   paintInactiveProfiles(panel);
+  globalThis.AE64Cloud?.paint(panel, () => dragged);
 }
 
 function paintReloadedFirmware(page) {

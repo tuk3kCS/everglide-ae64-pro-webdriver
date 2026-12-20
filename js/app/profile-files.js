@@ -33,7 +33,8 @@ function profileBaseLighting(value) {
 
 function profileLighting(value) {
   if (!Array.isArray(value?.palette) || value.palette.length !== 8) throw new Error("The profile must include eight colors per lighting palette.");
-  return { base: profileBaseLighting(value.base), palette: value.palette.map(profileColor) };
+  return { base: profileBaseLighting(value.base), palette: value.palette.map(profileColor),
+    ...(value.hues === undefined ? {} : {hues:profileItems(value.hues,8,n=>profileBounded(n,255))}) };
 }
 
 function profileMatrix(value) {
@@ -236,7 +237,12 @@ function profileAdvancedFromKeyboard(id, value) {
   return profileAdvancedRecord({ ...value, id, partner });
 }
 
-async function readOnboardProfileBundle(transport, slot, { includeShared = false, reader = transport, backup = false } = {}) {
+async function readProfilePart(label, read) {
+  try { return await read(); }
+  catch (error) { throw new Error(label + " · " + error.message, { cause:error }); }
+}
+
+async function readOnboardProfileBundle(transport, slot, { includeShared = false, reader = transport, backup = false, strict = false } = {}) {
   await assertProfileTransferTarget(transport, slot, reader);
   const background = reader !== transport;
   const firmware = profileFirmwareIdentity(), performance = {}, keycodes = {}, native = { advanced: [], macros: [] }, custom = {};
@@ -246,7 +252,7 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   for (const layer of profileLayers) {
     const records = new Map();
     for (const row of rows) {
-      const reply = await reader.getKeyLayout(layer, row);
+      const reply = await readProfilePart("Keymap layer " + layer, () => reader.getKeyLayout(layer, row));
       if (reply.row !== row || reply.layer !== layer) throw new Error("The keyboard returned the wrong keymap layer.");
       records.set(row, reply.keycodes);
     }
@@ -257,48 +263,60 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   }
   for (const key of keys) {
     const address = position(key);
-    performance[key.id] = await reader.getPerformance(address);
-    const record = await reader.getAdvancedKey(address);
+    performance[key.id] = await readProfilePart("Travel and switch · " + key.n, () => reader.getPerformance(address));
+    const record = await readProfilePart("Advanced key · " + key.n, () => reader.getAdvancedKey(address));
     if (record.mode !== ADVANCED_MODE.NONE) {
       advanced.set(key.id, record);
       if (!background) native.advanced.push(profileAdvancedFromKeyboard(key.id, record));
     }
   }
-  const macroSpace = await reader.getMacroSpaceInfo();
+  const macroSpace = await readProfilePart("Macro bank", () => reader.getMacroSpaceInfo());
   profileBounded(macroSpace.count, 16);
   for (let macroId = 0; macroId < macroSpace.count; macroId++) {
-    const mode = await reader.getMacroMode(macroId);
+    const mode = await readProfilePart("Macro " + (macroId + 1), () => reader.getMacroMode(macroId));
+    if (strict && (typeof mode.valid !== "boolean" || mode.valid && (!Number.isInteger(mode.actionCount) ||
+        mode.actionCount < 0 || mode.actionCount > MACRO_PROTOCOL_EVENT_LIMIT)))
+      throw new Error("Invalid macro header in slot " + (macroId + 1) + ".");
     if (mode.macroId !== macroId) throw new Error("The keyboard returned the wrong macro slot.");
-    if (mode.valid && mode.actionCount) native.macros.push({ ...mode, actions: await reader.getMacroActions(macroId, mode.actionCount) });
+    if (mode.valid && mode.actionCount) {
+      const actions = await readProfilePart("Macro actions " + (macroId + 1), () => reader.getMacroActions(macroId, mode.actionCount));
+      if (actions.length !== mode.actionCount) throw new Error("Incomplete macro " + (macroId + 1) + ".");
+      native.macros.push({ ...mode, actions });
+    }
   }
-  const lighting = await readProfileBaseLighting(reader, 0);
-  lighting.decorative = await readProfileBaseLighting(reader, 1);
+  const lighting = await readProfilePart("Main lighting", () => readProfileBaseLighting(reader, 0, strict));
+  lighting.decorative = await readProfilePart("Strip lighting", () => readProfileBaseLighting(reader, 1, strict));
   if (background ? fnLightingAvailable() : firmware.family === "custom" && !state.hardware.info.native18) {
     if (!background && (!fnLightingAvailable() || !fnLightingView.caps.persistent))
       throw new Error("The keyboard did not verify persistent Fn lighting. Reconnect and try again.");
     const client = background ? new window.AE64FnRgb.Client(reader) : fnLightingView.client;
     custom.fnLighting = [];
     for (const layer of profileLayers.slice(1)) {
-      const value = await client.read(slot, layer);
+      const value = await readProfilePart("Fn" + layer + " lighting", () => client.read(slot, layer));
       custom.fnLighting.push(value);
       fnRevisions.push(value.revision);
     }
     if (background ? profileMainRgbAvailable() : expectsProfileMainRgb())
-      custom.mainRgb = (await (background ? client : requireProfileMainRgb()).read(slot, 0)).matrix;
+      custom.mainRgb = (await readProfilePart("Main RGB", () => (background ? client : requireProfileMainRgb()).read(slot, 0))).matrix;
+    if (strict && expectsProfileMainRgb() && !custom.mainRgb) throw new Error("Missing per-profile Main RGB.");
     if (new Set(fnRevisions).size !== 1) throw new Error("Fn lighting changed during the profile read. Try again.");
   }
   let gamepad, usb;
   if (firmware.family === "custom" && profileHasCurves(firmware.version)) {
-    gamepad = await window.AE64GamepadProtocol.read(reader);
+    gamepad = await readProfilePart("Gamepad", () => window.AE64GamepadProtocol.read(reader));
+    if (strict && !gamepad?.config) throw new Error("Missing gamepad configuration.");
     if (!background && !gamepad.persistent) throw new Error("The keyboard did not verify persistent gamepad profiles.");
     custom.gamepad = gamepad.config;
     if (background && gamepad.usbDeviceSwitch) usb = await window.AE64GamepadProtocol.readUsbState(reader);
   }
-  const led = !background && state.hardware.info?.nsLed ? await readProfileLed(transport, slot, backup) : null;
+  const led = !background && state.hardware.info?.nsLed ? await readProfilePart("Per LED RGB", () => readProfileLed(transport, slot, backup)) : null;
+  if (strict && state.hardware.info?.nsLed && (!led?.value || led.warning)) throw new Error("Per LED RGB is unreadable.");
   if (led?.value) custom.perLedRgb = led.value;
   const sharedMain = includeShared && !custom.mainRgb && (!background || !expectsProfileMainRgb())
-    ? await (background ? reader.readCustomLighting(MATRIX_ROWS, MATRIX_COLS, 0) : readMainRgbMatrix(transport)) : undefined;
-  const sharedStrip = includeShared ? await reader.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1) : undefined;
+    ? await readProfilePart("Shared Main RGB", () => background ? reader.readCustomLighting(MATRIX_ROWS, MATRIX_COLS, 0) : readMainRgbMatrix(transport)) : undefined;
+  const sharedStrip = includeShared ? await readProfilePart("Shared strip RGB", () => reader.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1)) : undefined;
+  if (strict && !sharedStrip) throw new Error("Missing shared strip RGB.");
+  if (strict && !custom.mainRgb && !sharedMain) throw new Error("Missing Main RGB.");
   const name = (await reader.getConfigName(slot)) || "Profile " + (slot + 1);
   const systemMode = await reader.getSystemMode();
   if (initialOsBank !== null && systemMode !== initialOsBank)
@@ -311,9 +329,20 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   return { bundle, performance, macroSpace, advanced, fnRevisions, gamepad, usb };
 }
 
-async function readProfileBaseLighting(transport, area) {
+async function writeProfilePalette(transport, area, palette, transfer) {
+  const hues = transfer?.paletteHues?.[area];
+  await transport.setLightingPalette(palette.map((hex,i) => ({...hexToRgb(hex),hue:hues?.[i] ?? 0})), area);
+}
+
+async function readProfileBaseLighting(transport, area, strict = false) {
   const base = await transport.getLightingBase(area);
-  return { base, palette: (await transport.getLightingPalette(area)).map(rgbToHex) };
+  const colors = await transport.getLightingPalette(area);
+  if (strict) {
+    profileItems(colors, 8, c => ["r","g","b"].forEach(k => profileBounded(c[k],255)));
+    profileBaseLighting(base);
+  }
+  return { base, palette: colors.map(rgbToHex),
+    ...(strict && colors.some(c => c.hue !== undefined) ? {hues:colors.map(c=>profileBounded(c.hue,255))} : {}) };
 }
 
 async function withOnboardProfileRead(title, slot, operation, { switchSlot = false } = {}) {
@@ -410,7 +439,8 @@ function profileStageLighting(target, incoming, defaultModes, dirtyBase, dirtyPa
     skipped.push("unsupported RGB effect");
   }
   state.dirty[dirtyBase] = !profileCoreEqual(target.base, base);
-  state.dirty[dirtyPalette] = !profileCoreEqual(target.palette, incoming.palette);
+  state.dirty[dirtyPalette] = !profileCoreEqual(target.palette, incoming.palette) ||
+    Boolean(incoming.hues && !profileCoreEqual(target.hues,incoming.hues));
   Object.assign(target, { base, palette: [...incoming.palette] });
 }
 
@@ -459,7 +489,7 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
   profile.performance = clone(target.performance);
   profile.combinationBases = {};
   profile.macroBases = {};
-  Object.assign(profile.lighting, { base: previous.lighting.base, palette: previous.lighting.palette });
+  Object.assign(profile.lighting, { base: previous.lighting.base, palette: previous.lighting.palette, hues:previous.lighting.hues });
   Object.assign(profile.lighting.decorative, previous.lighting.decorative);
   state.hardware.customMatrix = null;
   const oldMain = destination.custom.mainRgb || destination.sharedMain;
@@ -530,6 +560,7 @@ async function stageProfileBundle(source, target, transport, slot, { swap = fals
   }
   stageFnReleaseMappings();
   if (!state.profileTransfer && pendingChangeCount()) state.profileTransfer = { transport, slot, auto: !swap && !migration };
+  if (state.profileTransfer && migration) state.profileTransfer.paletteHues = [next.lighting.hues, next.lighting.decorative.hues];
   // Per LED writes require a manual Apply. Never auto-apply only half the import.
   if (state.profileTransfer && policy.custom.perLedRgb && nsLedPending()) state.profileTransfer.auto = false;
   return [...new Set(policy.skipped)];

@@ -260,6 +260,7 @@ if (navigator.hid) {
     if (event.device === state.knownDevice) state.knownDevice = null;
     if (event.device === state.transport?.device) {
       const disconnected = state.transport;
+      globalThis.AE64Cloud?.disconnect();
       state.transport = null;
       state.hardware.recovery = null;
       for (const id of ["firmwareUpdateRecommendationDialog", "calibrationRecommendationDialog"]) {

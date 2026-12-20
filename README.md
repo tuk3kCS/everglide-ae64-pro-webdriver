@@ -132,6 +132,17 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 **Apply changes** and **Revert** cover keyboard settings, Gamepad mappings, and custom Fn colors. **Auto apply** saves completed edits as soon as the keyboard is ready. Firmware flashing and the Xbox USB device toggle use their own controls.
 
+### Cloud Configs
+
+On [ae64pro.pages.dev](https://ae64pro.pages.dev/), open **My Profiles** to see four onboard slots and eight cloud slots. A normal connection sends the keyboard’s 12-byte serial to the cloud service to open its collection. Profile contents are uploaded only when you save to cloud.
+
+**Anyone who knows your serial can read, replace or delete your cloud profiles, including macros.** The same collection follows a keyboard to its next owner. Avoid saving sensitive macros and keep an independent JSON export.
+
+- Apply or revert pending edits, then drag an onboard card into a cloud slot or use **Save to Cloud**. Reading an inactive profile temporarily activates it.
+- **Edit** changes a cloud draft. Rename the profile, change brightness and colors, or edit individual settings as JSON. **Delete** removes only the cloud copy.
+- Drag a cloud card onto an onboard slot or use **Load to Keyboard**. Review firmware compatibility and shared changes before confirming. The outgoing profile is backed up in **Inactive profiles** in this browser. Download its JSON to retain the original shared settings.
+- If the service is unavailable, you can still use onboard profiles. Use **Retry** to reconnect. The [API and testing guide](cloud-worker/README.md) covers storage and deployment.
+
 ### Back up and convert profiles before a firmware update
 
 Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.4 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.

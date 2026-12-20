@@ -63,7 +63,7 @@ async function loadNsLed() {
   try {
     const data = await session.client.read();
     if (session.rates) {
-      try { data.fps = await restoreNsRates(session); }
+      try { data.fps = state.profileRestoreInFlight ? await session.client.readRate(session.profile) : await restoreNsRates(session); }
       catch (error) {
         if (session !== nsLedCurrent()) return;
         session.rates = false;

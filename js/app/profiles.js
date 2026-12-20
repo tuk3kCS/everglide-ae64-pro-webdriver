@@ -544,10 +544,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         };
       }
       if (state.dirty.lightingPalette)
-        await state.transport.setLightingPalette(
-          state.profile.lighting.palette.map(hexToRgb),
-          0,
-        );
+        await writeProfilePalette(transport, 0, state.profile.lighting.palette, transfer);
       await state.transport.saveParameters(SAVE_GROUP.LIGHTING);
       await rememberAppliedPalette(transport, 0, state.profile.lighting, state.original.lighting, state.dirty.lightingPalette);
     }
@@ -594,10 +591,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         decorative.base = { ...decorative.base, ...verified };
       }
       if (state.dirty.decorativePalette)
-        await state.transport.setLightingPalette(
-          decorative.palette.map(hexToRgb),
-          1,
-        );
+        await writeProfilePalette(transport, 1, decorative.palette, transfer);
       await state.transport.saveParameters(SAVE_GROUP.LIGHTING);
       await rememberAppliedPalette(transport, 1, decorative, state.original.lighting.decorative, state.dirty.decorativePalette);
     }

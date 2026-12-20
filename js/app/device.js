@@ -307,6 +307,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     startProfilePolling();
     if (typeof pendingGamepad !== "undefined" && pendingGamepad && state.page !== "gamepad")
       refreshGamepadOverview(true);
+    globalThis.AE64Cloud?.open();
     showConnectionRecommendations();
     showToast(`AE64 Pro connected · firmware ${info.firmwareDisplay || info.firmware}`);
     return true;

@@ -41,6 +41,12 @@ async function migrationReference(session, target) {
     reference.mouseSpeed = controls.mouseSpeed;
     if (controls.preference !== undefined) reference.usbPreference = controls.preference;
   }
+  if (typeof reference.shake !== "boolean" || target.gamepad?.usbDeviceSwitch && typeof reference.xboxEnabled !== "boolean")
+    throw new Error("Incomplete device preferences.");
+  profileBounded(reference.reportRate,255);
+  profileBounded(reference.sleepTime,65535);
+  if (qolAvailable()) profileBounded(reference.mouseSpeed,3000,50);
+  if (recoveryAvailable()) profileBounded(reference.usbPreference,2);
   return reference;
 }
 
@@ -100,10 +106,12 @@ function migrationSwitchChanges(entry, target, skipped) {
 
 // Visit slots through the public profile selector. Never switch OS banks or
 // switch back over a user's physical profile change.
-async function visitMigrationSlots(session, profiles, restoring) {
+async function visitMigrationSlots(session, profiles, restoring, cloud = null) {
+  if (cloud && (profiles.length !== 1 || !migrationSlots.includes(profiles[0].slot)))
+    throw new Error("Choose one onboard slot.");
   const { first, transport } = session;
   const completed = [], saved = [], skipped = new Set();
-  let active = first, failed, failureSlot, reference, writing = false;
+  let active = first, failed, failureSlot, reference, writing = false, cancelled = false;
   state.profileRestoreInFlight = true;
   clearTimeout(state.timers.autoApply);
   stopPolling();
@@ -125,28 +133,38 @@ async function visitMigrationSlots(session, profiles, restoring) {
       const { slot } = entry;
       await select(slot);
       showProgress(restoring ? "Checking backup" : "Backing up profiles", "Reading slot " + (slot + 1) + " of 4.");
-      const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, backup: !restoring });
+      const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, backup: !restoring && !cloud, strict: Boolean(cloud) });
       if (!restoring) {
-        if (slot === first) reference = await migrationReference(session, target);
+        if (cloud || slot === first) reference = cloud ? await readProfilePart("Device preferences", () => migrationReference(session,target)) : await migrationReference(session,target);
         saved.push({ slot, bundle: target.bundle, switches: keys.map(({ id }) => migrationSwitch(target.performance[id])) });
       } else {
         const policy = profileImportPolicy(entry.bundle, target.bundle, { migration: true });
         target.switchChanges = migrationSwitchChanges(entry, target, skipped);
         await validateProfileTransfer(policy, target, transport);
+        if (cloud) {
+          await checkMigrationSlot(session, slot);
+          if (!await cloud.review(entry, target, policy, skipped)) { cancelled = true; break; }
+        }
       }
       await checkMigrationSlot(session, slot);
     }
-    if (restoring) {
+    if (restoring && !cancelled) {
       for (const entry of profiles) {
         const { slot, bundle } = entry;
         await select(slot);
         showProgress("Restoring profiles", "Restoring slot " + (slot + 1) + ".");
         // Fetch a fresh revision and shared RGB after earlier slots have been saved.
-        const target = await readOnboardProfileBundle(transport, slot, { includeShared: true });
+        const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, strict:Boolean(cloud) });
         await checkMigrationSlot(session, slot);
+        if (cloud) {
+          const reference = await readProfilePart("Device preferences", () => migrationReference(session,target));
+          await checkMigrationSlot(session, slot);
+          cloud.backup(target, reference);
+        }
         writing = true;
         target.switchChanges = migrationSwitchChanges(entry, target, skipped);
         for (const reason of await stageProfileBundle(bundle, target, transport, slot, { migration: true })) skipped.add(reason);
+        if (target.switchChanges?.size) state.profileTransfer ||= {transport, slot, auto:false};
         for (const [id, sw] of target.switchChanges || []) {
           Object.assign(state.profile.performance[id], sw);
           state.switchAssignmentKeys.add(id);
@@ -196,8 +214,10 @@ async function visitMigrationSlots(session, profiles, restoring) {
       "Slot " + (failureSlot + 1) + " may be partially written.";
     throw new Error("Restore stopped. Completed slots " + (completed.join(", ") || "none") + ". " + detail + " " + failed.message);
   }
+  if (cancelled) return null;
   if (restoring) return "Restored slots " + completed.join(", ") + ". " +
     (skipped.size ? "Skipped " + [...skipped].join(", ") + ". " : "") + "Check switch calibration and device settings.";
+  if (cloud) return { ...saved[0].bundle, switches: saved[0].switches, reference };
   const backup = { format: migrationFormat, version: 1, board: "0030000a", exportedAt: new Date().toISOString(),
     activeSlot: first, reference, profiles: saved };
   parseMigration(backup, session);

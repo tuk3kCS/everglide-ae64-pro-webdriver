@@ -1,0 +1,16 @@
+{
+  "name": "ae64-cloud-configs",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled":false,"logs":{"enabled":false,"invocation_logs":false},"traces":{"enabled":false}},
+  "logpush": false,
+  "build": {"command": "node prepare.js"},
+  "vars": {"ORIGINS": "https://ae64pro.pages.dev"},
+  "ratelimits": [
+    {"name":"OPEN_LIMIT","namespace_id":"64001","simple":{"limit":20,"period":60}},
+    {"name":"SLOT_LIMIT","namespace_id":"64002","simple":{"limit":90,"period":60}}
+  ]
+}

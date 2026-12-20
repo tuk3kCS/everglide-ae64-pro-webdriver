@@ -325,6 +325,7 @@
         ...(["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(customFirmware) ? { uidHex: Array.from(data.slice(17,29), v => v.toString(16).padStart(2, "0")).join("") } : {}),
         firmwareDisplay: customFirmware==="0.19.4.0" ? "v0.19.4 Endgame · Development candidate" : customFirmware==="0.19.3.0" ? "v0.19.3 Endgame · Development candidate" : customFirmware==="0.19.2.0" ? "v0.19.2 Endgame · Development candidate" : customFirmware==="0.19.1.0" ? "v0.19.1 Endgame · AE64 Pro" : endgame19 ? "v0.19 Endgame · AE64 Pro" : native18 ? "v0.18 · AE64 Pro" : nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
         pcb: Array.from(data.slice(12, 16)).join("-"),
+        serialHex: Array.from(data.slice(17, 29), byte => byte.toString(16).padStart(2, "0")).join(""),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
         timestamp: new TextDecoder().decode(data.slice(29, 41)).replace(/\0+$/g, ""),
       };

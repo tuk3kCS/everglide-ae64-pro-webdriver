@@ -71,7 +71,8 @@ async function swapInactiveProfile(id, slot) {
     }, { switchSlot: true });
     if (pendingChangeCount() && !await applyChanges())
       throw new Error("The keyboard did not verify the swap. Both profiles are saved in the library.");
-    removeInactiveProfile(id);
+    // Slot swaps don't apply device-wide fields. Retain full cloud restore backups.
+    if (!record.bundle.reference) removeInactiveProfile(id);
     showToast(incoming.name + " loaded in slot " + (slot + 1) + ". " + backup.bundle.name + " is now inactive.");
   } catch (error) {
     showToast(error.message, true);

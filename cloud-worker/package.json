@@ -1,0 +1,1 @@
+{"name":"ae64-cloud-configs","private":true,"type":"module","scripts":{"test":"node --test api.test.js browser.test.js","deploy":"wrangler deploy","pretest":"node prepare.js"},"dependencies":{"mongodb":"7.10.1"},"devDependencies":{"mongodb-memory-server-core":"12.1.0","playwright":"1.66.1","wrangler":"4.176.0"}}

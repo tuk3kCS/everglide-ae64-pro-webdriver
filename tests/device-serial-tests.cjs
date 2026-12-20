@@ -29,6 +29,7 @@ async function decode(serial, { marker = [], board = 0x0a, runMode = 0, firmware
   const mixed = Uint8Array.from([80, 54, 55, 66, 52, 53, 0, 128, 0, 0, 255, 7]);
   const info = await decode(mixed);
   assert.equal(info.serial, Array.from(mixed).join(""));
+  assert.equal(info.serialHex, "50363742343500800000ff07");
   assert.equal(info.serial, "8054556652530128002557");
   assert.match(info.serial, /^\d+$/);
   assert.equal(info.boardIdHex, "0030000a");

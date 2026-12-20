@@ -53,10 +53,13 @@ async function rememberAppliedPalette(transport, area, target, original, palette
   if (paletteWritten) target.palette.forEach((color, index) => {
     if (index > 0 && color !== original.palette[index]) changed.add(index);
   });
+  const hues = state.profileTransfer?.paletteHues?.[area];
+  if (state.profileRestoreInFlight && paletteWritten) target.palette.forEach((_,i) => changed.add(i));
   if (!changed.size) return;
   const verified = await transport.getLightingPalette(area);
   const colors = [...changed].map((index) => {
-    if (!verified[index] || rgbToHex(verified[index]) !== normalizeHex(target.palette[index]))
+    if (!verified[index] || rgbToHex(verified[index]) !== normalizeHex(target.palette[index]) ||
+        hues && verified[index].hue !== hues[index])
       throw new Error(`Palette read-back verification failed for area ${area}, color ${index}.`);
     return rgbToHex(verified[index]);
   });

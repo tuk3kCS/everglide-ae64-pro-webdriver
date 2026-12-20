@@ -1,0 +1,38 @@
+.cloud-configs { grid-column: 1 / -1; container-type: inline-size; }
+.cloud-configs .panel-head, .cloud-actions, .cloud-dialog footer {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.cloud-configs .panel-head { justify-content: space-between; margin-bottom: 12px; }
+.cloud-configs .panel-head p { margin: 4px 0 0; }
+.cloud-warning { margin: 0 0 14px; padding-left: 12px; border-left: 2px solid var(--mint); line-height: 1.55; font-size: .85rem; }
+.cloud-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.cloud-card {
+  display: flex; flex-direction: column; align-items: start; gap: 6px; border-radius: 10px;
+  border: 1px dashed var(--line); padding: 14px; min-height: 104px; overflow-wrap: anywhere;
+  font-size: .82rem; color: var(--muted); background: var(--panel);
+}
+.cloud-card small { font-size: .73rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
+.cloud-card:not(.saved) span { align-self: center; margin-block: auto; padding-bottom: 10px; }
+.cloud-card.saved { border-style: solid; cursor: grab; }
+.cloud-card b { color: var(--text); font-size: 1rem; }
+.cloud-card .cloud-actions { margin-top: auto; padding-top: 8px; gap: 6px; }
+.cloud-card button { color: var(--text); font: inherit; font-weight: 600; padding: 7px 9px;
+  border: 1px solid var(--line); background: var(--control-bg); border-radius: 7px; cursor: pointer; }
+.cloud-card [data-load] { color: var(--mint); }
+.cloud-card button:hover, .cloud-card.drop-target { border-color: var(--mint); background: var(--active-surface); }
+.cloud-dialog { background: var(--panel); color: var(--text); padding: 0; border: 1px solid var(--line);
+  width: min(520px,94vw); max-height: 87dvh; border-radius: 16px; }
+.cloud-dialog::backdrop { background: #000a; }
+.cloud-dialog form { padding: 22px; display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.cloud-dialog h2, .cloud-dialog p { margin: 0; }
+.cloud-dialog p { font-size: .9rem; white-space: pre-line; line-height: 1.45; overflow-wrap: anywhere; }
+.cloud-dialog label { display: grid; gap: 6px; }
+.cloud-dialog input, .cloud-dialog select, .cloud-dialog textarea { width: 100%; min-width: 0; }
+.cloud-dialog textarea { height: 12rem; background: var(--control-bg); color: var(--text); font-family: monospace; }
+.cloud-dialog summary { cursor: pointer; font-size: .88rem; }
+.cloud-dialog footer { justify-content: end; position: sticky; bottom: 0; background: var(--panel); padding-block: 8px; }
+.cloud-dialog [role=alert] { color: var(--mint); }
+.cloud-colors { display: grid; grid-template-columns: repeat(8,1fr); gap: 5px; }
+.cloud-colors input { padding: 2px; height: 34px; }
+@container (max-width: 980px) { .cloud-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@container (max-width: 515px) { .cloud-grid { grid-template-columns: minmax(0,1fr); } }
