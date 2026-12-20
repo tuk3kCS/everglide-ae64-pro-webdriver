@@ -134,7 +134,7 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 ### Cloud Configs
 
-On [ae64pro.pages.dev](https://ae64pro.pages.dev/), open **My Profiles** to see four onboard slots and eight cloud slots. A normal connection sends the keyboard’s 12-byte serial to the cloud service to open its collection. Profile contents are uploaded only when you save to cloud.
+On [ae64pro.pages.dev](https://ae64pro.pages.dev/), open **My Profiles** to see four onboard slots and eight cloud slots. A normal connection sends the keyboard’s 12-byte serial to the cloud service to open its collection. The service saves a list of distinct country codes that Cloudflare detects from connection IPs for that serial. It does not save IP addresses in the database. A VPN or proxy can change the detected country. Profile contents are uploaded only when you save to cloud.
 
 **Anyone who knows your serial can read, replace or delete your cloud profiles, including macros.** The same collection follows a keyboard to its next owner. Avoid saving sensitive macros and keep an independent JSON export.
 

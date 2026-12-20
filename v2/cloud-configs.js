@@ -4,6 +4,16 @@ globalThis.AE64Cloud = (() => {
   const local = /^http:\/\/(127\.0\.0\.1|localhost):4176$/.test(location.origin);
   const endpoint = local ? "http://127.0.0.1:8787" :
     location.origin === "https://ae64pro.pages.dev" && globalThis.AE64_CLOUD_API;
+  if (endpoint) {
+    const notice = document.createElement("p");
+    notice.textContent = "Cloud Configs saves your keyboard serial and the countries detected from your IP when you connect. The database does not store your IP address.";
+    notice.id = "cloud-connection-notice";
+    document.querySelector("#heroConnect")?.before(notice);
+    for (const button of document.querySelectorAll("#heroConnect, #connectButton")) {
+      button.setAttribute("aria-describedby", notice.id);
+      button.title = notice.textContent;
+    }
+  }
   const slots = Array.from({length: 8}, (_, i) => i + 1);
   const type = "application/x-ae64-cloud";
   const warning = "Anyone who knows this serial, including a future owner, can read, replace or delete these profiles and macros. Keep a separate JSON backup.";

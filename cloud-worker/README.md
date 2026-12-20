@@ -6,7 +6,9 @@ The standalone Worker uses the MongoDB Node driver over TLS. The production web 
 
 A normal DeviceInfo response supplies 12 bytes from offsets 17 through 28. The API uses 24 lowercase hex digits, excluding all-zero and all-FF placeholders. The displayed serial stays unchanged. There is no proof of possession. Anyone with the serial can view or modify all eight slots. CORS and rate limits cannot prevent a caller outside the browser from supplying an allowed origin.
 
-Atlas database `ae64` uses the default unique primary keys. The first open upserts `keyboards` by serial with a creation timestamp. The first save inserts a `cloud_profiles` document keyed by serial and slot. Empty slots have no document. Deleting the last slot leaves the keyboard record. Monitor free-tier space, CPU, latency and connections before raising limits.
+Atlas database `ae64` uses the default unique primary keys. The first open upserts `keyboards` by serial with a creation timestamp. Every successful registration or reopen adds the two-letter country from Cloudflare’s [request metadata](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties) to the keyboard’s `countries` array with an atomic `$addToSet`. Unavailable or unknown values add nothing. Existing records acquire the field on their next open. The database stores no IP address or per-country timestamps, and the API never returns the list. The countries describe requests for a serial. VPNs, proxies and other people using the serial can affect the list.
+
+The first save inserts a `cloud_profiles` document keyed by serial and slot. Empty slots have no document. Deleting the last slot leaves the keyboard record. Monitor free-tier space, CPU, latency and connections before raising limits.
 
 Use a dedicated Atlas project and a generated database user scoped to readWrite on `ae64` and only the intended cluster. The current project allows IPv4 access from any network for changing Worker egress IPs. Keep unrelated data out of that project. Use a restricted egress arrangement if network isolation is required.
 

@@ -5,6 +5,24 @@ const canonical = "https://ae64pro.pages.dev";
 const cardFields = { projection: { _id:0, slot:1, name:1, sourceFirmware:1, baseFirmware:1, osLayout:1, revision:1, updatedAt:1 } };
 const conflict = { error: "Slot changed in another browser. Review the updated card and try again." };
 
+// Only accept country codes from Cloudflare's edge metadata. Exclude unknown (XX),
+// Tor (T1), and unassigned codes. Never persist the IP used for rate limiting.
+const countries = new Set(`
+AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY
+MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
+NA NC NE NF NG NI NL NO NP NR NU NZ OM
+PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW
+SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
+TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ
+UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
+`.trim().split(/\s+/));
+
 async function upload(request) {
   if (!request.body || !/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "")) return 415;
   if (Number(request.headers.get("Content-Length")) > maxBytes) return 413;
@@ -54,7 +72,12 @@ export async function handle(request, env, connect) {
     const db = await connect(), keyboards = db.collection("keyboards"), profiles = db.collection("cloud_profiles");
     const _id = keyboardId + ":" + slot;
     if (open) {
-      await keyboards.updateOne({_id:keyboardId},{$setOnInsert:{createdAt:new Date()}},{upsert:true});
+      const country = request.cf?.country;
+      const observed = countries.has(country) ? [country] : [];
+      await keyboards.updateOne({_id:keyboardId}, {
+        $setOnInsert:{createdAt:new Date()},
+        $addToSet:{countries:{$each:observed}}
+      }, {upsert:true});
     }
     if (!num) {
       const ids = Array.from({length:8},(_,i)=>keyboardId+":"+(i+1));

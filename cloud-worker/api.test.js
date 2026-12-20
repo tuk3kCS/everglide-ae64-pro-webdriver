@@ -27,17 +27,33 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   const limit=async()=>({success:true}), env={OPEN_LIMIT:{limit},SLOT_LIMIT:{limit}};
   const origin="https://ae64pro.pages.dev", body=JSON.stringify(fixture()), create={"If-None-Match":"*"};
   const match=revision=>({"If-Match":'"'+revision+'"'});
-  async function send(method,slot,headers={},data,serial=id) {
+  async function send(method,slot,headers={},data,serial=id,country) {
     const route = slot==="open" ? slot : "cloud-slots"+(slot===null?"":"/"+slot);
     const req=new Request("https://api.test/v1/keyboards/"+serial+"/"+route,
       {method,headers:{Origin:origin,"Content-Type":"application/json",...headers},body:data});
+    if (country !== undefined) Object.defineProperty(req,"cf",{value:{country}});
     const res=await handle(req,env,()=>db);
     assert.equal(res.headers.get("Cache-Control"),"no-store");
     return {status:res.status,...await res.json()};
   }
-  const open=()=>send("POST","open");
-  for(const r of await Promise.all([open(),open(),open()])) assert.deepEqual(r.cards,[]);
-  assert.equal(await db.collection("keyboards").countDocuments(),1);
+  const open=country=>send("POST","open",{},undefined,id,country);
+  const keyboards=db.collection("keyboards");
+  const getRecord=()=>keyboards.findOne({_id:id});
+  for(const r of await Promise.all([open("VN"),open("US"),open("VN")]))
+    assert.deepEqual(r,{status:200,cards:[]});
+  assert.equal(await keyboards.countDocuments(),1);
+  const initial=await getRecord();
+  assert.deepEqual(initial.countries.slice().sort(),["US","VN"]);
+  assert.deepEqual(Object.keys(initial).sort(),["_id","countries","createdAt"]);
+  for (const country of [undefined,null,"XX","T1","ZZ","USA","",["CA"],"VN"]) await open(country);
+  await send("POST","open",{"CF-IPCountry":"FR","CF-Connecting-IP":"192.0.2.1"},'{"country":"GB"}');
+  await send("GET",null,{},undefined,id,"DE");
+  assert.equal((await send("POST","open",{Origin:"https://evil.invalid"},undefined,id,"CA")).status,403);
+  assert.deepEqual(await getRecord(),initial);
+  const oldId="cd".repeat(12), createdAt=new Date(0);
+  await keyboards.insertOne({_id:oldId,createdAt});
+  await send("POST","open",{},undefined,oldId,"JP");
+  assert.deepEqual(await keyboards.findOne({_id:oldId}),{_id:oldId,createdAt,countries:["JP"]});
   assert.equal((await send("POST","open",{},undefined,"AB".repeat(12))).status,404);
   assert.equal((await send("GET",null,{Origin:"https://evil.invalid"})).status,403);
   for (const n of [0,9,"01",-1]) assert.equal((await send("PUT",n,create,body)).status,404);
@@ -57,12 +73,19 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   assert.equal((await send("GET",1)).status,404);
   for(let n=1;n<=8;n++) assert.equal((await send("PUT",n,create,body)).status,201);
   assert.equal((await send("PUT",1,match(next),body)).status,409);
-  const {cards}=await open();
+  const {cards}=await open("CA");
+  const updated=await getRecord();
+  assert.deepEqual(updated.countries.sort(),["CA","US","VN"]);
+  assert.deepEqual(updated.createdAt,initial.createdAt);
   assert.equal(cards.length,8);
   assert.ok(!cards.some(card=>"bundle" in card));
   assert.deepEqual((await send("GET",8)).bundle,JSON.parse(body));
   assert.deepEqual((await send("POST","open",{},undefined,other)).cards,[]);
   assert.equal((await send("GET",8,{},undefined,other)).status,404);
+  assert.deepEqual((await keyboards.findOne({_id:other})).countries,[]);
+  env.OPEN_LIMIT.limit=async()=>({success:false});
+  assert.equal((await open("JP")).status,429);
+  assert.deepEqual((await getRecord()).countries.sort(),updated.countries);
   env.SLOT_LIMIT.limit=async()=>({success:false});
   assert.equal((await send("GET",1)).status,429);
 });
