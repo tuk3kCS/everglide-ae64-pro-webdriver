@@ -220,12 +220,27 @@ function testPagesRelease() {
     for (const entry of ["index.html", "legacy/index.html"]) {
       const files = Array.from(read(entry).matchAll(/<(?:link rel="stylesheet" href|script src)="([^"?]+)/g), m => m[1]);
       assets.set(entry, files);
-      for (const file of [entry, ...files, "v2/index.html", "about.html"]) {
+      for (const file of [entry, ...files, "v2/index.html", "about.html", "favicon.ico", "favicon.svg"]) {
         fs.mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
         fs.copyFileSync(path.join(root, file), path.join(site, file));
       }
     }
     versionPagesRelease(site, "release-test");
+    // A project site lives under a subdirectory on GitHub Pages.
+    const project = new URL("https://example.org/driver/");
+    for (const prefix of ["", "_releases/release-test/"]) {
+      for (const entry of ["index.html", "legacy/index.html", "v2/index.html", "about.html"]) {
+        const head = readSite(prefix + entry).split("</head>")[0];
+        const base = new URL(head.match(/<base href="([^"]+)"/)?.[1] || ".", new URL(prefix + entry, project));
+        const icons = Array.from(head.matchAll(/<link rel="icon" href="([^"]+)"/g), m => new URL(m[1], base));
+        for (const file of ["favicon.ico", "favicon.svg"]) {
+          const icon = icons.find(url => url.pathname.endsWith("/" + file));
+          if (!icon?.href.startsWith(project.href) ||
+              !fs.readFileSync(path.join(site, icon.href.slice(project.href.length))).equals(fs.readFileSync(path.join(root, file))))
+            throw new Error(prefix + entry + " must serve " + file + " from the project.");
+        }
+      }
+    }
     for (const [entry, files] of assets) {
       const launcher = readSite(entry);
       const html = readSite("_releases/release-test/" + entry);
@@ -270,7 +285,7 @@ async function main() {
   });
   for (const action of ["actions/checkout@v6", "actions/configure-pages@v6", "actions/upload-pages-artifact@v5", "actions/deploy-pages@v5"])
     if (!pagesWorkflow.includes(action)) throw new Error(`GitHub Pages workflow is missing ${action}.`);
-  for (const file of ["index.html", "styles.css", "protocol.js", "app.js", "languages.xml", "about.html", "robots.txt", "sitemap.xml", "js/app/*.js", "assets/images/axis.png", "assets/images/he_switch_images", "assets/hall-effect-switches/catalog.json", "assets/tutorial-videos/*.webm"])
+  for (const file of ["index.html", "styles.css", "protocol.js", "app.js", "languages.xml", "about.html", "robots.txt", "sitemap.xml", "favicon.ico", "favicon.svg", "js/app/*.js", "assets/images/axis.png", "assets/images/he_switch_images", "assets/hall-effect-switches/catalog.json", "assets/tutorial-videos/*.webm"])
     if (!pagesWorkflow.includes(file)) throw new Error(`GitHub Pages artifact omits ${file}.`);
   if (!pagesWorkflow.includes("cp index.html styles.css protocol.js app.js languages.xml about.html robots.txt sitemap.xml _site/") || !pagesWorkflow.includes("cp js/app/*.js _site/js/app/") || !pagesWorkflow.includes("cp assets/images/axis.png _site/assets/images/") || !pagesWorkflow.includes("cp -R assets/images/he_switch_images _site/assets/images/") || !pagesWorkflow.includes("node scripts/sync-switch-catalog.cjs --validate") || !pagesWorkflow.includes("cp assets/hall-effect-switches/catalog.json _site/assets/hall-effect-switches/") || !pagesWorkflow.includes("cp assets/tutorial-videos/*.webm _site/assets/tutorial-videos/") || !pagesWorkflow.includes("path: _site"))
     throw new Error("GitHub Pages must upload the isolated runtime-only artifact.");

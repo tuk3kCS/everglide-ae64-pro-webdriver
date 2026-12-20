@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>AE64</title>
+  <rect x="1" y="1" width="30" height="30" rx="5" fill="#191a1c" stroke="#ffd456" stroke-width="2"/>
+  <path fill="#fff" fill-rule="evenodd" d="M4 14V7l3-3h4l3 3v7h-3v-2H7v2Zm3-4h4V7.8L10 6.5H8L7 7.8ZM18 4h10v2.5h-7V8h6v2h-6v1.5h7V14H18Z"/>
+  <path fill="#ffd456" fill-rule="evenodd" d="M14 18H7l-3 3v5l2 2h6l2-2v-3l-1.5-1.5H7l1-1.2h6ZM7 24h4v2H7ZM18 18h3v5h3v-5h3v5h1v2.5h-1V28h-3v-2.5h-6Z"/>
+</svg>

@@ -12,7 +12,8 @@ const editions = [
 function launcher(html, { file, base }) {
   // Keep the page title, search metadata and structured data in the public entry.
   const head = html.slice(0, html.indexOf("</head>"))
-    .replace(/^[ \t]*<(?:base\b|link rel="stylesheet"\s|script src=)[^\n]*\n/gm, "");
+    .replace(/^[ \t]*<(?:base\b|link rel="stylesheet"\s|script src=)[^\n]*\n/gm, "")
+    .replaceAll('href="favicon.', 'href="' + base + 'favicon.');
   return `${head}
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #191a1c; color: #f5f6fa; font: 1rem/1.5 system-ui, sans-serif; }
@@ -124,6 +125,9 @@ function versionPagesRelease(destination, release) {
   const target = path.join(releases, release);
   fs.mkdirSync(target, { recursive: true });
   for (const name of runtime) fs.renameSync(path.join(site, name), path.join(target, name));
+  // Public launchers and redirects need icons before the versioned UI loads.
+  for (const icon of ["favicon.ico", "favicon.svg"])
+    fs.copyFileSync(path.join(target, icon), path.join(site, icon));
 
   for (const page of pages) {
     const entry = pinRuntime(page.html, page, release);
