@@ -64,6 +64,18 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
     assert.ok(await p.evaluate(() => applyChanges()), await p.locator("#toast").innerText());
     assert.deepEqual(await p.evaluate(() => [...keyboard.written].sort()), await p.evaluate(() =>
       keys.filter(k => ["Q","E","R"].includes(k.n)).map(k => ["0:" + position(k).row + ":" + position(k).col,[5,0]]).sort()));
+    assert.equal(await p.locator('[data-catalog-group="basic"] [data-catalog-code]').first().innerText(), "Unassigned");
+    const search = p.locator("#reloadedRemapSearch");
+    for (const query of ["empty key", "Unassigned"]) {
+      await search.fill(query);
+      assert.equal(await code(0).isVisible(), true);
+      assert.equal(await code(1).isVisible(), false);
+    }
+    await code(0).click();
+    await search.fill("");
+    assert.ok(await p.evaluate(() => applyChanges()), await p.locator("#toast").innerText());
+    assert.deepEqual(await p.evaluate(() => [...keyboard.written.values()]), [[0,0],[0,0],[0,0]]);
+    assert.equal(await key("Q").locator(".mapped").innerText(), "None");
     await drag("Q","S");
     assert.equal(await chosen(), "QWAS");
     await drag("T","Y",true);
@@ -75,9 +87,15 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
     await p.click('[data-layer="2"]');
     await p.click("#openMappingPicker");
     assert.equal(await p.locator("#mappingPickerTitle").innerText(), "Map 6 keys");
+    await p.locator("#mappingPickerSearch").fill("Unassigned");
+    await p.locator('[data-mapping-picker-keycode="0"]').click();
+    assert.deepEqual(await p.evaluate(() => selectedKeyIds().map(id => resolvedLayerKeycode(keys[id],2))), Array(6).fill(0));
+    await p.click("#openMappingPicker");
+    await p.locator("#mappingPickerSearch").fill("");
     await p.locator('[data-mapping-picker-keycode="6"]').first().click();
     const mapped = () => p.evaluate(() => selectedKeyIds().map(id => state.profile.keycodes[state.profile.layer][id]));
     assert.deepEqual(await mapped(), Array(6).fill(6));
+    await p.locator("#toast.show").waitFor({ state: "detached" });
     await key("T").evaluate(k => k.scrollIntoView({ block: "center", behavior: "instant" }));
     await code(7).dragTo(key("T"));
     assert.deepEqual(await mapped(), Array(6).fill(7));
@@ -86,6 +104,18 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
     await code(8).dragTo(key("X"));
     assert.equal(await chosen(), "X");
     assert.deepEqual(await mapped(), [8]);
+    // Simulate a saved Main X = Fn2 trigger with transparent higher layers.
+    await drag("X", "C");
+    const before = await mapped();
+    await p.evaluate(id => state.hardware.keycodes.set("0:" + id, 0xf102), ids.X);
+    await code(0).click();
+    assert.match(await p.locator("#toast").innerText(), /X activates Fn2/);
+    assert.deepEqual(await mapped(), before);
+    await p.click("#openMappingPicker");
+    await p.locator("#mappingPickerSearch").fill("Unassigned");
+    await p.locator('[data-mapping-picker-keycode="0"]').click();
+    assert.equal(await p.locator("#mappingPickerDialog").isVisible(), false);
+    assert.deepEqual(await mapped(), before);
     await nav("performance");
     await drag("W", "R");
     await nav("keymap");

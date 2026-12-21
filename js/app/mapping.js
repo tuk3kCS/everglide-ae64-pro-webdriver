@@ -55,12 +55,17 @@ const KEYBOARD_MAPPING_GROUPS = Object.freeze([
   { id: "modifiers", label: "Modifiers", test: (code) => code >= 224 && code <= 231 },
 ]);
 
+function mappingMatchesSearch(code, label, query) {
+  return label.toLowerCase().includes(query) ||
+    (code === 0 && ["empty key", "disabled", "no action", "none"].some(alias => alias.includes(query)));
+}
+
 function mappingPickerEntries(group = state.mappingPickerGroup, search = state.mappingSearch) {
   const query = search.trim().toLowerCase();
   if (query) {
     return KEYMAP_SELECTABLE_GROUPS.flatMap((category) =>
       KEYCODE_GROUPS[category]
-        .filter((entry) => keymapCodeSupported(entry.code) && entry.label.toLowerCase().includes(query))
+        .filter((entry) => keymapCodeSupported(entry.code) && mappingMatchesSearch(entry.code, entry.label, query))
         .map((entry) => ({ ...entry, category })),
     );
   }
@@ -187,6 +192,18 @@ function openMappingPicker() {
 
 function applyMappingPickerKeycode(code) {
   if (!keymapCodeSupported(code)) return showToast(`${keycodeLabel(code)} requires compatible AE64 Pro firmware.`, true);
+  // A saved layer trigger needs its release to reach the lower layer, too.
+  const targetLayer = Number(state.profile.layer);
+  if (Number(code) === 0 && targetLayer > 0) {
+    for (const id of selectedKeyIds()) {
+      for (let lower = 0; lower < targetLayer; lower++) {
+        if (fnLayerFromKeycode(displayedKeycode(keys[id], lower)) === targetLayer) {
+          closeDialog(document.querySelector("#mappingPickerDialog"));
+          return showToast(`${keys[id].n} activates Fn${targetLayer}. Keep it transparent so the layer releases. Deselect it and try again.`, true);
+        }
+      }
+    }
+  }
   if (Number(code) === POWER_ON_SAFE_MODE_KEYCODE) {
     const layer = state.profile.layer;
     const mappings = { ...state.profile.keycodes[layer] };
@@ -280,7 +297,7 @@ const VIRTUAL_KEYCODE_LABELS = new Map([
   [0x2183, "Music"], [0x218a, "Mail"], [0x2192, "Calc"], [0x2194, "PC"], [0x2223, "Browser"],
   [0x4000, "M Rel"], [0x4100, "M Left"], [0x4200, "M Right"], [0x4300, "M Mid"], [0x4400, "M Fwd"], [0x4500, "M Back"],
   [0x4600, "M ←"], [0x4700, "M →"], [0x4800, "M ↑"], [0x4900, "M ↓"], [0x4a01, "Whl +"], [0x4b01, "Whl -"],
-  [0, "Empty"], [1, "Trans"], [0xf100, "Main"], [0xf101, "Fn1"], [0xf102, "Fn2"], [0xf103, "Fn3"],
+  [0, "None"], [1, "Trans"], [0xf100, "Main"], [0xf101, "Fn1"], [0xf102, "Fn2"], [0xf103, "Fn3"],
   [0xf200, "Reset"], [0xf201, "Win Mode"], [0xf202, "Mac Mode"], [0xf203, "Calibrate"], [PROFILE_CYCLE_KEYCODE, "P Cycle"], [0xf205, "P1"], [0xf206, "P2"], [0xf207, "P3"], [0xf208, "P4"], [0xf209, "Win Lock"], [POWER_ON_SAFE_MODE_KEYCODE, "Safe Boot"],
   [0xf300, "RGB Mode"], [0xf301, "RGB Color"], [0xf302, "RGB Br +"], [0xf303, "RGB Br -"], [0xf304, "RGB Spd +"], [0xf305, "RGB Spd -"], [0xf306, "RGB Prev"], [0xf307, "RGB On/Off"], [0xf308, "RGB Dir"],
   ...Array.from({ length: 3 }, (_, index) => {

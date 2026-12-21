@@ -114,6 +114,8 @@ const keys = layout
 const POWER_ON_SAFE_MODE_KEYCODE = 0xf20b, PROFILE_CYCLE_KEYCODE = 0xf204;
 const KEYCODE_GROUPS = {
   keyboard: [
+    ["Unassigned", 0],
+    ["Transparent Key", 1],
     ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"
       .split("")
       .map((label, index) => ({ label, code: 4 + index })),
@@ -180,8 +182,6 @@ const KEYCODE_GROUPS = {
     ["Right Shift", 229],
     ["Right Alt", 230],
     ["Right Win", 231],
-    ["Empty Key", 0],
-    ["Transparent Key", 1],
   ].map((item) =>
     Array.isArray(item) ? { label: item[0], code: item[1] } : item,
   ),

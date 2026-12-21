@@ -883,7 +883,7 @@ async function main() {
     fullTitle: true,
   }, "Virtual key mapping labels must use intentional compact names and retain the full assignment in the title.");
   equal(settingsEnums.selectorCoverage, {
-    empty: "Empty Key",
+    empty: "Unassigned",
     transparent: "Transparent Key",
     decorative2: "Decorative lighting 2 mode",
     decorative3: "Decorative lighting 3 direction",
@@ -947,10 +947,10 @@ async function main() {
   const mappingPickerMarkup = vm.runInContext(`(() => { state.mappingPickerGroup = "keyboard"; state.mappingKeyboardGroup = "function"; state.mappingSearch = ""; renderMappingPicker(); return document.querySelector("#mappingPickerBody").innerHTML; })()`, browser);
   if (!mappingPickerMarkup.includes('data-mapping-keyboard-group="function"') || !mappingPickerMarkup.includes("F1")) throw new Error("Keyboard mapping popup did not render its grouped function-key list.");
   const crossCategorySearch = vm.runInContext(`(() => {
-    const queries = [" Numpad Enter ", "volume up", "mouse wheel back", "switch fn2 layer", "lighting direction", "macro"];
+    const queries = [" Numpad Enter ", "volume up", "mouse wheel back", "switch fn2 layer", "lighting direction", "macro", "unassigned", "empty key", "transparent"];
     return queries.map((query) => mappingPickerEntries("keyboard", query).map(({ code }) => code));
   })()`, browser);
-  equal(crossCategorySearch, [[88], [0x20e9], [0x4b01], [0xf102], [0xf308, 0xf318], []],
+  equal(crossCategorySearch, [[88], [0x20e9], [0x4b01], [0xf102], [0xf308, 0xf318], [], [0], [0], [1]],
     "Keymap search must find actions outside the active category and preserve the selectable catalog.");
   const multipleSelection = vm.runInContext(`(() => {
     state.profile.selected = 2;

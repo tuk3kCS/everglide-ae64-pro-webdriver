@@ -82,7 +82,7 @@ function paintReloadedRemapCatalog(intro, board) {
       const matchesCategory = header.textContent.trim().toLowerCase().includes(query);
       const choices = Array.from(group.querySelectorAll("[data-catalog-code]"));
       for (const button of choices)
-        button.hidden = Boolean(query) && !matchesCategory && !button.title.toLowerCase().includes(query);
+        button.hidden = Boolean(query) && !matchesCategory && !mappingMatchesSearch(Number(button.dataset.catalogCode), button.title, query);
       group.hidden = !choices.some((button) => !button.hidden);
       const expanded = Boolean(query) || reloadedRemapExpanded.has(group.dataset.catalogGroup);
       header.setAttribute("aria-expanded", String(expanded));

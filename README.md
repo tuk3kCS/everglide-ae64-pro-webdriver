@@ -137,6 +137,8 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 Choose a layer in **Remap**. Drag a rectangle across the keyboard, or hold **Ctrl** (⌘ on Mac) and click keys to add or remove them. Click a catalog assignment or drag it onto a selected key to map the group. Dropping it on a key outside the selection changes only that key. **Restore physical defaults** resets each selected key to its own default.
 
+Choose **Unassigned** to clear the regular key output on the selected layer. Separate gamepad and advanced assignments remain in place. On Fn layers, choose **Transparent Key** to use the mapping from the layer below.
+
 ### Where to save spare profiles
 
 In **My Profiles**, drag an onboard profile to the storage location you want. Copying another onboard slot temporarily activates it, then restores the slot you were using. Apply or revert pending edits first.
