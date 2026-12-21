@@ -8,7 +8,7 @@
   const POINTS_OFFSET = 16 + ANALOG_COUNT * BINDING_BYTES;
   const DIGITAL_OFFSET = POINTS_OFFSET + ANALOG_COUNT * BINDING_BYTES;
   const CMD = Object.freeze({ INFO: 0x20, BEGIN: 0x21, WRITE: 0x22, COMMIT: 0x23, ABORT: 0x24, READ: 0x25, USB_STATUS: 0x26, USB_SET: 0x27, DIAGNOSTICS: 0x28, REPORT_TUNING: 0x29, STORAGE_STATUS: 0x2e, RUNTIME_DIAGNOSTICS: 0x2f, SCAN_RATE: 0x36, NATIVE_WATCHDOG: 0x37, ADC_PIPELINE: 0x38, KEYBOARD_TRANSPORT: 0x39, STAGE_TIMING: 0x3a, POWER_ON_SAFE_MODE: 0x3b, SAFE_MODE_CAPTURE: 0x3c, PROFILE_WRITE_LEASE: 0x3d, EP2_TRACE: 0x3e, QOL_CONTROLS: 0x3f, KEY_SNAPSHOT: 0x40, SCAN_INTERVALS: 0x41 });
-  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0", "0.19.1.0", "0.19.2.0","0.19.3.0", "0.19.4.0"]);
+  const RECOVERY_FIRMWARE = Object.freeze(["0.16.2.0", "0.17.5.2", "0.17.6.0", "0.19.0.0", "0.19.1.0", "0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"]);
   const QOL_FIRMWARE = Object.freeze(["0.16.1.1", "0.17.5.1", ...RECOVERY_FIRMWARE]);
   const MODES = ["off", "controller", "mixed"], OPPOSITION = ["difference", "neutral", "deeper"];
   const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration conflict", "invalid configuration", "transfer incomplete", "checksum mismatch", "backend unavailable", "storage failure"];
@@ -348,10 +348,10 @@
   }
   function supportsRecovery(info) {
     return info?.boardId === BOARD && info.runMode === 0 && RECOVERY_FIRMWARE.includes(info.customFirmware) &&
-      (!["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(info.customFirmware) || info.firmware==="0.1.3.0");
+      (!["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(info.customFirmware) || info.firmware==="0.1.3.0");
   }
   function decodeRecovery(reply, info) {
-    const onboardSetup = ["0.19.3.0", "0.19.4.0"].includes(info.customFirmware);
+    const onboardSetup = ["0.19.3.0", "0.19.4.0","0.19.4.1"].includes(info.customFirmware);
     if (reply.length !== 24 || reply[0] !== 2 || reply[1] > (onboardSetup ? 1 : 0)) throw new Error("Invalid recovery schema.");
     const data = view(reply), [preference, active, progress, reason, confirmable, validMask, slot, bootPreference] = reply.slice(16);
     const pressedMax = data.getUint16(2, true), releasedMin = data.getUint16(4, true);
@@ -432,7 +432,7 @@
       throw new Error("Switch to profile 1 before changing recovery or USB settings.");
     if (![0, 1, 2, 3].includes(op) || (op && changed) ||
         (op && op < 3 && (current.confirmable !== op || current.esc === null || current.space === null)))
-      throw new Error(["0.19.3.0", "0.19.4.0"].includes(info.customFirmware)
+      throw new Error(["0.19.3.0", "0.19.4.0","0.19.4.1"].includes(info.customFirmware)
         ? "Reconnect with the requested keys held or released before confirming." : "Complete the required cold boot on v0.16.2 first.");
     if (thresholds && (!validQolControls(next) || next.releasedMin - next.pressedMax < 1024))
       throw new RangeError("Enter thresholds from 1 to 65534 with the pressed value at least 1024 below the released value.");

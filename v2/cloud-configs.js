@@ -286,7 +286,7 @@ globalThis.AE64Cloud = (() => {
     const status = !ctx ? "Connect a keyboard to open its cloud slots." :
       ctx.busy ? (ctx.ready ? "Working…" : "Opening cloud slots…") :
       ctx.ready ? ctx.cards.length + " of 8 saved" : "Cloud Configs unavailable · Retry";
-    panel.innerHTML = '<div class="panel-head"><div><h2>Cloud Configs</h2><p role="status">' + esc(status) +
+    panel.innerHTML = '<div class="panel-head"><div><h2>Cloud Configs</h2><p>Keep spare profiles online for this keyboard. Connect it in another browser to access them.</p><p role="status">' + esc(status) +
       '</p></div><div class="cloud-actions"><button class="button ghost small" data-refresh>' +
       (ctx?.ready ? "Refresh" : "Retry") + '</button><button class="button primary small" data-save>Save to Cloud</button></div></div>' +
       '<p class="cloud-warning">' + esc(warning) + '</p><div class="cloud-grid"></div>';

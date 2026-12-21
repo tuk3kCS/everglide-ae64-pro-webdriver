@@ -103,7 +103,7 @@ async function run() {
     const nav = name => name === "settings" ? page.locator('.tool-rail [data-page="settings"]').click() : page.locator('#keyboardNavigation [data-page="' + name + '"]').first().click();
     const records = patch => page.evaluate(p => Object.assign(keyboard.records,p),patch);
     const reviewEndgame = async eligible => {
-      const id = "v0.19.4";
+      const id = "v0.19.4-non-SOCDv2";
       await page.evaluate(async id => {
         state.page = "firmware";
         await loadFirmwareCatalog();
@@ -114,7 +114,7 @@ async function run() {
         gs.map(g => [g.label, Array.from(g.children, o => o.value)]));
       assert.deepEqual(groups.map(([label]) => label),
         ["Custom firmware", "Specialized firmware", "Factory firmware", "Experimental builds"]);
-      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode"]);
+      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode", "v0.19.4"]);
       assert.deepEqual(groups[1][1], ["v0.1.0.0-NozySlay", "v0.1.0.0-NzySL-Max"]);
       assert.equal(groups[2][1].length, 6);
       assert.deepEqual(groups[3][1], [id]);
@@ -124,9 +124,9 @@ async function run() {
       const tables = page.locator("#firmwareHelpDialog[open] table");
       assert.equal(await tables.count(), 6);
       assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 Endgame"]);
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"]);
       assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.3.0", "v0.19.4"]);
+        ["Item", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"]);
       assert.deepEqual(await tables.nth(3).locator("thead th").allTextContents(), ["Item", "v0.16", "v0.16.2"]);
       assert.deepEqual(await tables.nth(5).locator("thead th").allTextContents(),
         ["Item", "Factory v0.1.0.0", "v0.16", "v0.16.2"]);
@@ -313,10 +313,10 @@ async function run() {
     await connect([0,19,1,0]);
     await nav("diagnostics");
     assert.equal(await page.locator("#snapshotKey").count(), 0);
-    for (const patch of [3, 4]) {
+    for (const [patch,revision] of [[3,0],[4,0],[4,1]]) {
       // Each verified release keeps the Endgame transport selector while accepting device boot observations.
       await records({...initial,p:28000,r:48000,revision:25,pref:2,boot:2,progress:1,reason:0,confirmable:1});
-      await connect([0,19,patch,0]);
+      await connect([0,19,patch,revision]);
       await nav("diagnostics");
       assert.equal(await page.locator("#snapshotKey option").count(),64);
       const confirm=page.locator("[data-confirm-boot]");
@@ -333,7 +333,7 @@ async function run() {
       await confirm.waitFor({state:"detached"});
       assert.equal(await page.evaluate(()=>keyboard.records.active),1);
       await records({reason:2,confirmable:2});
-      await connect([0,19,patch,0]);
+      await connect([0,19,patch,revision]);
       await nav("diagnostics");
       await confirm.waitFor();
       assert.match(await confirm.innerText(),/Esc \+ Space recovery boot/);
@@ -342,12 +342,12 @@ async function run() {
       assert.equal(await page.evaluate(()=>keyboard.records.active),1);
       assert.match(await page.innerText(".recovery-step"),/reconnect with both keys released/);
       await records({reason:0,active:2});
-      await connect([0,19,patch,0]);
+      await connect([0,19,patch,revision]);
       await nav("diagnostics");
       assert.match(await page.innerText(".transport-facts"),/Managed USB/);
       assert.equal(await page.isVisible("#recoveryBanner"),false);
       await records({progress:1,active:1,rearm:true});
-      await connect([0,19,patch,0]);
+      await connect([0,19,patch,revision]);
       await nav("diagnostics");
       await page.getByRole("button",{name:"Restart verification",exact:true}).click();
       await page.waitForFunction(()=>!keyboard.records.rearm);

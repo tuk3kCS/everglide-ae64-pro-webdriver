@@ -9,9 +9,12 @@ const tripleRules = [
   "B wins while held. Otherwise the newest press wins.",
   "Only a single held key produces output."
 ];
-function supportsTriple() {
+function canReadTriple() {
   const info=state.hardware.info;
   return connected() && info?.boardId===0x0030000a && info.firmware==="0.1.3.0" && info.runMode===0;
+}
+function supportsTriple() {
+  return canReadTriple() && state.hardware.info.customFirmware!=="0.19.4.1";
 }
 function continuousRtControl(mode) {
   const info=state.hardware.info;
@@ -53,7 +56,7 @@ function appendTriple(id,seen,entries) {
   const group=tripleGroup(id,state.hardware.advancedByKey), ids=group?.ids || [id];
   ids.forEach(i=>seen.add(i));
   entries.push({feature:tripleFeature,ids,keys:ids.map(i=>keys[i]),staged:false,
-    details:group?tripleDetails(group):"Incomplete group · remove before editing",editable:Boolean(group),
+    details:group?(supportsTriple()?tripleDetails(group):"Inactive on this firmware · remove to reassign"):"Incomplete group · remove before editing",editable:Boolean(group) && supportsTriple(),
     removing:ids.some(i=>state.dirty.advancedRemovals.has(i))});
 }
 function tripleDetails(record) {
@@ -65,7 +68,7 @@ function tripleDraft(anchor,record) {
     socdMode:record.socdMode,extra:record.extra,anchor};
 }
 function tripleConflict(draft,table) {
-  if (!supportsTriple()) return "Three-key SOCD needs AE64 Pro firmware 0.1.3.0 or v0.18.";
+  if (!supportsTriple()) return "This firmware does not support three-key SOCD.";
   if (draft.ids.some(id=>!keys[id]) || new Set(draft.ids).size!==3) return "Choose three different keys.";
   const current=draft.anchor===null?null:tripleGroup(draft.anchor,table);
   if (draft.anchor!==null && !current) return "The original group changed. Reload the keyboard.";
@@ -164,7 +167,7 @@ function bindTripleEditor() {
 // Reject stale or overlapping writes before mutating the board, including attempts
 // to replace only part of a mirrored group with a single-key assignment.
 async function guardTripleEdits(transport,slot) {
-  if (!supportsTriple() || (!state.dirty.advanced && !state.dirty.advancedRemovals.size)) return;
+  if (!canReadTriple() || (!state.dirty.advanced && !state.dirty.advancedRemovals.size)) return;
   const cached=state.hardware.advancedByKey, current=new Map();
   for (const key of keys) {
     const p=position(key), r=await transport.getAdvancedKey(p);

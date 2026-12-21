@@ -315,8 +315,8 @@ async function readOnboardProfileBundle(transport, slot, { includeShared = false
   const sharedMain = includeShared && !custom.mainRgb && (!background || !expectsProfileMainRgb())
     ? await readProfilePart("Shared Main RGB", () => background ? reader.readCustomLighting(MATRIX_ROWS, MATRIX_COLS, 0) : readMainRgbMatrix(transport)) : undefined;
   const sharedStrip = includeShared ? await readProfilePart("Shared strip RGB", () => reader.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1)) : undefined;
-  if (strict && !sharedStrip) throw new Error("Missing shared strip RGB.");
-  if (strict && !custom.mainRgb && !sharedMain) throw new Error("Missing Main RGB.");
+  if (strict && includeShared && !sharedStrip) throw new Error("Missing shared strip RGB.");
+  if (strict && includeShared && !custom.mainRgb && !sharedMain) throw new Error("Missing Main RGB.");
   const name = (await reader.getConfigName(slot)) || "Profile " + (slot + 1);
   const systemMode = await reader.getSystemMode();
   if (initialOsBank !== null && systemMode !== initialOsBank)
@@ -370,7 +370,13 @@ async function withOnboardProfileRead(title, slot, operation, { switchSlot = fal
   }
 }
 
+function incompatibleTripleProfile(source, firmware) {
+  return firmware.version === "0.19.4.1" && source.native?.advanced?.some(record => record.mode === 10);
+}
+
 function profileImportPolicy(source, destination, { swap = false, migration = false } = {}) {
+  if (incompatibleTripleProfile(source, destination.firmware))
+    throw new Error("This profile uses three-key SOCD. Remove the group before exporting or use v0.19.4 - SOCDv2.");
   const sameFamily = source.firmware.family !== "unknown" && source.firmware.family === destination.firmware.family;
   if (swap && (!sameFamily || source.firmware.family === "unknown"))
     throw new Error("Inactive profiles can only swap onto the same firmware family. Use JSON Import for compatible settings.");

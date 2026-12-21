@@ -176,7 +176,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
@@ -215,7 +215,7 @@ async function main() {
     for (const target of F.localTestFirmwares()) {
       const preparedUpgrade = await F.prepareTest(readImage(target), target.file);
       // The running identity alone qualifies a direct upgrade. A recovery read here is a regression.
-      for (const version of [[0,16,2,0], [0,17,5,2], [0,17,6,0], "native18", [0,19,0,0], [0,19,1,0], [0,19,2,0], [0,19,3,0]]) {
+      for (const version of [[0,16,2,0], [0,17,5,2], [0,17,6,0], "native18", [0,19,0,0], [0,19,1,0], [0,19,2,0], [0,19,3,0], [0,19,4,0], [0,19,4,1]]) {
         const k = new Keyboard();
         if (version === "native18") k.nsLed=3;
         else k.customVersion=version;
@@ -250,7 +250,7 @@ async function main() {
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4"]);
+    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);
@@ -274,11 +274,11 @@ async function main() {
     const hostedPrepared = await F.prepareTest(hostedImage, hostedCandidate.file);
     const source19 = new Keyboard();
     source19.applicationVersion = [0,1,3,0]; source19.customVersion = [0,19,0,0];
-    source19.restartVersion = [0,19,4,0];
+    source19.restartVersion = [0,19,4,1];
     source19.modifyRecovery = () => assert.fail("Pages should allow a direct v0.19 upgrade");
     const attempt194 = await updater(source19);
     const result194 = await attempt194.update.run(hostedPrepared, attempt194.t);
-    equal(result194.info.customFirmware, "0.19.4.0");
+    equal(result194.info.customFirmware, "0.19.4.1");
     equal(Buffer.concat(source19.chunks), hostedImage);
     await result194.transport.close();
     const native = catalog.firmwares.find(({ customFirmware }) => customFirmware === "0.16.2.0");
@@ -287,10 +287,10 @@ async function main() {
     await assert.rejects(F.prepareTest(probe, hostedCandidate.file), /not approved/);checks++;
     const hostedDevice = new Keyboard(), hostedAttempt = await updater(hostedDevice);
     hostedDevice.applicationVersion = [0,1,3,0];
-    hostedDevice.restartVersion = [0,19,4,0];
+    hostedDevice.restartVersion = [0,19,4,1];
     hostedDevice.nsLed = 3;
     const hostedResult = await hostedAttempt.update.run(hostedPrepared, hostedAttempt.t);
-    equal(hostedResult.info.customFirmware, "0.19.4.0");
+    equal(hostedResult.info.customFirmware, "0.19.4.1");
     equal(hostedResult.info.native18, false);
     equal(Buffer.concat(hostedDevice.chunks), hostedImage);
     await hostedResult.transport.close();
@@ -375,7 +375,7 @@ async function main() {
     for (const returnedSerial of [null, 0, 2, 1]) {
       const app = new Keyboard(), boot = new Keyboard({mode:255,serial:0});
       const resumed = new Keyboard({serial:returnedSerial});
-      app.customVersion = [0,16,2,0]; resumed.customVersion = [0,19,4,0];
+      app.customVersion = [0,16,2,0]; resumed.customVersion = [0,19,4,1];
       resumed.applicationVersion = [0,1,3,0];
       const f = await updater(app,{reconnect:async({mode,original})=>{
         equal(original.serial,"01"+"00".repeat(11));
@@ -384,7 +384,7 @@ async function main() {
       const transfer = f.update.run(direct,f.t);
       if (returnedSerial === 1) {
         const result = await transfer;
-        equal(result.info.customFirmware,"0.19.4.0");
+        equal(result.info.customFirmware,"0.19.4.1");
         equal(Buffer.concat(boot.chunks),hostedImage);
         await result.transport.close();
       } else {
@@ -426,7 +426,7 @@ async function main() {
   await fullBankRun.t.close();
 
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  equal(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
+  equal(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.19.4", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
   equal(catalog.firmwares, releases);
   for (const release of releases) {
     const image = fs.readFileSync(path.join(root, "firmware", release.file));
@@ -444,7 +444,7 @@ async function main() {
       const wrong = new Keyboard({mode: 255}), attempt = await updater(wrong);
       wrong.restartVersion = [0,17,5,1];
       await assert.rejects(attempt.update.run(mislabeled, attempt.t), /factory image could not be confirmed/);checks++;
-    } else if (release.nsLed) {
+    } else if (release.nsLed && !release.customFirmware) {
       keyboard.nsLed = release.nsLedMax ? 2 : 1;
       const wrong = new Keyboard({mode:255}), attempt = await updater(wrong);
       const signed = await F.prepare(image, {kind:"stock", nsLed:false});
@@ -466,7 +466,12 @@ async function main() {
     await assert.rejects(F.prepare(modified, { ...release, sha256: forged.sha256 }), /not approved/);checks++;
     await assert.rejects(flash.update.run(forged, flash.t), /not approved/);checks++;
     equal(keyboard.sent.length, 0);
-    if (F.requiresRecovery(release)) keyboard.customVersion=[0,16,2,0];
+    if (F.requiresRecovery(release)) {
+      keyboard.customVersion=[0,16,2,0];
+      keyboard.restartAppVersion=release.appVersion.split(".").map(Number);
+      equal((await F.prepareLocalBin(image,release.file)).entry.kind,"custom");
+      await assert.rejects(F.prepareTest(image, release.file), /not approved/); checks++;
+    }
     const result = await flash.update.run(prepared, flash.t);
     equal(result.info.customFirmware, release.customFirmware ?? null);
     equal(Boolean(keyboard.resetStored), release.customFirmware==="0.16.2.0");
@@ -582,11 +587,11 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 11);
+  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 12);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(Object.keys(deployedCatalog.performance).sort(), ["0.1.0.0", "0.16", "0.16.2"]);
-  equal(Object.keys(deployedCatalog.scannerComparison).sort(), ["0.1.3.0", "0.19.4"]);
+  equal(Object.keys(deployedCatalog.scannerComparison).sort(), ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"]);
   equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(destination,"firmware",sourceKit.file))).digest("hex"),sourceKit.sha256);
   equal(deployedCatalog.development, undefined);
   const packaged = fs.readdirSync(path.join(destination, "firmware"), {recursive:true})

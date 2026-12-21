@@ -416,6 +416,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .reloaded-profile-card:hover { background: var(--control-bg); }
 .reloaded-profile-card.active, .reloaded-profile-card.drop-target { border-color: var(--mint); }
+.reloaded-inactive-profiles.drop-target,
 .reloaded-profile-card.drop-target { background: var(--active-surface); box-shadow: 0 0 0 1px var(--mint); }
 .reloaded-profile-card.dragging { opacity: .5; cursor: grabbing; }
 .profile-slot-row .reloaded-profile-load {

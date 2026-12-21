@@ -27,10 +27,12 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          const r = new Uint8Array(64);
          if(p[0]===1 && p[1]===2) {
            r.set([1,2,0,0,0,0x30,0,0x0a,0,1,3,0]); r[17]=42;
-           if(this.marker===19) r.set([65,69,54,52,1,0,19,0,0],48);
+           if(this.marker==="non-socdv2") r.set([65,69,54,52,1,0,19,4,1],48);
+           else if(this.marker===19) r.set([65,69,54,52,1,0,19,0,0],48);
            else if(this.marker) r.set([78,83,76,69,68,Number(this.marker)],48);
            return this.reply(r);
          }
+         if(p[0]===16 && p[1]===0x3d && this.marker==="non-socdv2") {r.set(p.slice(0,8));return this.reply(r);}
          if(p[0]!==17) return super.sendReport(id,p);
          this.calls.push(p[1]);
          const [,op,slot,n,mode]=p;
@@ -130,14 +132,40 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.evaluate(async records=>{await writeTransferredAdvanced(state.transport,state.profile.profileIndex,records);render();},records);
    assert.equal(await p.locator(group).count(),1);
    assert.equal(await p.evaluate(async()=>{
+     keyboard.marker="non-socdv2";
+     state.hardware.info=await state.transport.getDeviceInfo();
+     render();
+     const info=state.hardware.info;
+     return info.customFirmware==="0.19.4.1" && info.nsLed && info.nsLedMax && !supportsTriple()
+       && !!continuousRtControl(1) && AE64GamepadProtocol.supportsRecovery(info);
+   }),true);
+   assert.equal(await p.locator('[data-advanced-config="SOCD3"], [data-edit-triple]').count(),0);
+   assert.equal(await p.locator('[data-advanced-config="SOCD"]').count(),1);
+   assert.match(await p.locator(group).innerText(),/Inactive on this firmware/);
+   assert.equal(await p.evaluate(async records=>{
+     const start=keyboard.sent.length, t=state.transport;
+     try { await writeTransferredAdvanced(t,state.profile.profileIndex,records);return false; }
+     catch(e){if(!/cannot restore/.test(e.message))return false;}
+     try { await t.setSocdTriple({});return false; }
+     catch(e){return /unavailable/.test(e.message) && keyboard.sent.length===start;}
+   },records),true);
+   await p.click(group+" [data-remove-advanced]");
+   await apply();
+   assert.equal(await p.locator(group).count(),0);
+   assert.equal(await p.evaluate(()=>[...keyboard.advanced.values()].filter(a=>a[4]===10).length),0);
+   assert.equal(await p.evaluate(async()=>{
      keyboard.marker=false;
      state.hardware.info=await state.transport.getDeviceInfo();
      return supportsTriple() && !state.hardware.info.nsLed;
    }),true);
    assert.equal(await p.evaluate(()=>{state.hardware.info.firmware="0.1.0.0";return supportsTriple();}),false);
+   // Applying advanced edits on Endgame may refresh QOL settings. The
+   // following assertion checks the firmware review itself for extra reads.
+   await p.evaluate(()=>{keyboard.reviewStart=keyboard.sent.length;});
    await p.goto("http://localhost/index.html#recovery");
    assert.deepEqual(await p.locator('#firmwareSelect optgroup[label="Experimental builds"] option').evaluateAll(
-     options=>options.map(option=>option.value)),["v0.19.4"]);
+     options=>options.map(option=>option.value)),["v0.19.4-non-SOCDv2"]);
+   assert.equal(await p.locator('#firmwareSelect optgroup[label="Custom firmware"] option[value="v0.19.4"]').innerText(),"v0.19.4 - SOCDv2");
    await p.selectOption("#firmwareSelect","v0.19.4");
    await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.4");
    assert.equal(await p.evaluate(()=>needsRecovery(firmwareView.prepared.entry)),true);
@@ -159,7 +187,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.click("#reviewFirmware");
    await p.waitForSelector("#firmwareUpgradeAdvice", {state:"visible"});
    assert.equal(await p.isDisabled("#firmwareRiskAcknowledgment"),true);
-   assert.equal(await p.evaluate(()=>keyboard.sent.some(p=>p[0]===8 || p[0]===16 && p[1]===0x3f)),false);
+   assert.equal(await p.evaluate(()=>keyboard.sent.some((p,i)=>p[0]===8 || i>=(keyboard.reviewStart??0) && p[0]===16 && p[1]===0x3f)),false);
    assert.deepEqual(errors,[]);
    console.log("PASS v0.18 browser · continuous RT, three-key SOCD, profile round trip and local image");
  } finally { await browser.close(); }

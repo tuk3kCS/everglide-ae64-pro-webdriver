@@ -106,9 +106,12 @@ function migrationSwitchChanges(entry, target, skipped) {
 
 // Visit slots through the public profile selector. Never switch OS banks or
 // switch back over a user's physical profile change.
-async function visitMigrationSlots(session, profiles, restoring, cloud = null) {
-  if (cloud && (profiles.length !== 1 || !migrationSlots.includes(profiles[0].slot)))
+async function visitMigrationSlots(session, profiles, restoring, single = null) {
+  if (single && (profiles.length !== 1 || !migrationSlots.includes(profiles[0].slot)))
     throw new Error("Choose one onboard slot.");
+  // Local copies carry only swappable slot settings. Cloud captures also
+  // include switch assignments and shared settings for restore review.
+  const slotOnly = !restoring && single?.slotOnly;
   const { first, transport } = session;
   const completed = [], saved = [], skipped = new Set();
   let active = first, failed, failureSlot, reference, writing = false, cancelled = false;
@@ -133,17 +136,19 @@ async function visitMigrationSlots(session, profiles, restoring, cloud = null) {
       const { slot } = entry;
       await select(slot);
       showProgress(restoring ? "Checking backup" : "Backing up profiles", "Reading slot " + (slot + 1) + " of 4.");
-      const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, backup: !restoring && !cloud, strict: Boolean(cloud) });
-      if (!restoring) {
-        if (cloud || slot === first) reference = cloud ? await readProfilePart("Device preferences", () => migrationReference(session,target)) : await migrationReference(session,target);
+      const target = await readOnboardProfileBundle(transport, slot, { includeShared: !slotOnly, backup: !restoring && !single, strict: Boolean(single) });
+      if (slotOnly) {
+        saved.push({ slot, bundle: target.bundle });
+      } else if (!restoring) {
+        if (single || slot === first) reference = single ? await readProfilePart("Device preferences", () => migrationReference(session,target)) : await migrationReference(session,target);
         saved.push({ slot, bundle: target.bundle, switches: keys.map(({ id }) => migrationSwitch(target.performance[id])) });
       } else {
         const policy = profileImportPolicy(entry.bundle, target.bundle, { migration: true });
         target.switchChanges = migrationSwitchChanges(entry, target, skipped);
         await validateProfileTransfer(policy, target, transport);
-        if (cloud) {
+        if (single) {
           await checkMigrationSlot(session, slot);
-          if (!await cloud.review(entry, target, policy, skipped)) { cancelled = true; break; }
+          if (!await single.review(entry, target, policy, skipped)) { cancelled = true; break; }
         }
       }
       await checkMigrationSlot(session, slot);
@@ -154,12 +159,12 @@ async function visitMigrationSlots(session, profiles, restoring, cloud = null) {
         await select(slot);
         showProgress("Restoring profiles", "Restoring slot " + (slot + 1) + ".");
         // Fetch a fresh revision and shared RGB after earlier slots have been saved.
-        const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, strict:Boolean(cloud) });
+        const target = await readOnboardProfileBundle(transport, slot, { includeShared: true, strict:Boolean(single) });
         await checkMigrationSlot(session, slot);
-        if (cloud) {
+        if (single) {
           const reference = await readProfilePart("Device preferences", () => migrationReference(session,target));
           await checkMigrationSlot(session, slot);
-          cloud.backup(target, reference);
+          single.backup(target, reference);
         }
         writing = true;
         target.switchChanges = migrationSwitchChanges(entry, target, skipped);
@@ -217,7 +222,8 @@ async function visitMigrationSlots(session, profiles, restoring, cloud = null) {
   if (cancelled) return null;
   if (restoring) return "Restored slots " + completed.join(", ") + ". " +
     (skipped.size ? "Skipped " + [...skipped].join(", ") + ". " : "") + "Check switch calibration and device settings.";
-  if (cloud) return { ...saved[0].bundle, switches: saved[0].switches, reference };
+  if (slotOnly) return saved[0].bundle;
+  if (single) return { ...saved[0].bundle, switches: saved[0].switches, reference };
   const backup = { format: migrationFormat, version: 1, board: "0030000a", exportedAt: new Date().toISOString(),
     activeSlot: first, reference, profiles: saved };
   parseMigration(backup, session);

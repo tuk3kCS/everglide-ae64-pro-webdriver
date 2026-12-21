@@ -6,7 +6,7 @@ const transportLabel = ["Not selected", "Factory USB", "Managed USB"];
 const recoveryStage = ["Unconfigured", "Configured · unverified", "Normal boot verified", "Configured and verified"];
 const preparingRecovery = () => state.hardware.info?.customFirmware === "0.16.2.0";
 
-const onboardRecoverySetup = () => ["0.19.3.0", "0.19.4.0"].includes(state.hardware.info?.customFirmware) &&
+const onboardRecoverySetup = () => ["0.19.3.0", "0.19.4.0","0.19.4.1"].includes(state.hardware.info?.customFirmware) &&
   window.AE64GamepadProtocol.supportsRecovery(state.hardware.info);
 const canConfirmRecovery = () => preparingRecovery() || onboardRecoverySetup();
 
@@ -144,7 +144,7 @@ function recoverySetup() {
 
 function recoveryStep(d) {
   return !canConfirmRecovery() && !d.qualified ?
-    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.4 in Experimental builds to verify Esc + Space on this firmware base." :
+    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.4 - SOCDv2 in Custom firmware to verify Esc + Space on this firmware base." :
       "Install v0.16.2 to complete physical verification.") :
     onboardRecoverySetup() && (d.esc === null || d.space === null) ? "Check Esc and Space calibration before verifying startup." :
     d.needsRearm ? "The previous verification no longer matches calibration. Restart verification, then reconnect with both keys released." :

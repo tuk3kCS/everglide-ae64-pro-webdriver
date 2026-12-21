@@ -18,7 +18,7 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 **The current stable release is v0.16.** The v0.16.1 release is archived.
 
-Support varies by firmware family. The experimental [v0.19.4 Endgame](firmware/custom/v0194/README.md) includes all five features below.
+Support varies by firmware family. The custom [v0.19.4 - SOCDv2](firmware/custom/v0194/README.md) includes all five features below.
 
 ### Per LED RGB settings
 
@@ -95,7 +95,8 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 ### Firmware downloads and experimental builds
 
 - [NzySL-Max source and offline Windows builder](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) includes the prebuilt lighting firmware and the complete custom source chain. Extract the ZIP and open **BUILD.cmd** to reproduce the binary. [Instructions and checksums](firmware/custom/nzysl-max/README.md#offline-windows-build-kit).
-- [v0.19.4 Endgame](firmware/custom/v0194/README.md) is the only **Experimental build** in the [Web Driver](https://ae64pro.pages.dev/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
+- [v0.19.4 - SOCDv2](firmware/custom/v0194/README.md) is available under **Custom firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
+- [v0.19.4-non-SOCDv2](firmware/custom/v0194-non-socdv2/README.md) is available under **Experimental builds**. It keeps two-key SOCD and skips three-key grouping. Previously saved three-key groups are inactive. Their keys use ordinary layer assignments. Clear the group before reassigning those keys, or switch back to the SOCDv2 build to use a saved group again.
 
 **Before flashing**, export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
 
@@ -103,18 +104,18 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 
 ### Stock and custom firmware
 
-| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.19.4 Endgame |
-| --- | --- | --- | --- |
-| Continuous Rapid Trigger | Yes | Yes | Yes |
-| Three-key SOCD | No | Four rules | Four rules |
-| Hold W through Fn + F1 | W can drop | W stays down | W stays down |
-| Native Xbox / XInput | No | No | Yes |
-| USB transport | Factory | Factory | Factory or Managed |
-| Custom Fn lighting | No | No | Fn1–Fn3 |
-| Main per-key RGB layout | Shared across profiles | Shared across profiles | One per profile |
-| Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side |
-| Onboard mouse speed | Fixed | Fixed | Adjustable |
-| Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB |
+| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.19.4 - SOCDv2 | v0.19.4-non-SOCDv2 |
+| --- | --- | --- | --- | --- |
+| Continuous Rapid Trigger | Yes | Yes | Yes | Yes |
+| Three-key SOCD | No | Four rules | Four rules | No |
+| Hold W through Fn + F1 | W can drop | W stays down | W stays down | W stays down |
+| Native Xbox / XInput | No | No | Yes | Yes |
+| USB transport | Factory | Factory | Factory or Managed | Factory or Managed |
+| Custom Fn lighting | No | No | Fn1–Fn3 | Fn1–Fn3 |
+| Main per-key RGB layout | Shared across profiles | Shared across profiles | One per profile | One per profile |
+| Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side |
+| Onboard mouse speed | Fixed | Fixed | Adjustable | Adjustable |
+| Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB | 197.8 KiB |
 
 The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
 
@@ -131,6 +132,15 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 3. Make changes, review the staged edits, then use **Apply changes** to write and verify them. **Revert** discards ordinary staged keyboard edits.
 
 **Apply changes** and **Revert** cover keyboard settings, Gamepad mappings, and custom Fn colors. **Auto apply** saves completed edits as soon as the keyboard is ready. Firmware flashing and the Xbox USB device toggle use their own controls.
+
+### Where to save spare profiles
+
+In **My Profiles**, drag an onboard profile to the storage location you want. Copying another onboard slot temporarily activates it, then restores the slot you were using. Apply or revert pending edits first.
+
+| Destination | Where the copy lives | How to use it |
+| --- | --- | --- |
+| **Inactive profiles** | This browser on this device | Drop onto the panel to keep a local copy. Export JSON before clearing site data or changing browsers. |
+| **Cloud Configs** | Online, linked to the keyboard serial | Drop onto a cloud slot to use the profile in other browsers with the same keyboard. |
 
 ### Cloud Configs
 
@@ -271,7 +281,7 @@ The Software Solution opens the separate [Hall Analog Mapper project](https://gi
 
 The Custom firmware list includes [three recovery builds](firmware/custom/ae64-xinput/candidates/README.md) with separate source bundles, audit reports and a manual Esc + Space workflow. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
 
-Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16 and v0.16.2. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists only v0.19.4 Endgame. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
+Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16, v0.16.2 and v0.19.4 - SOCDv2. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists v0.19.4-non-SOCDv2. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 

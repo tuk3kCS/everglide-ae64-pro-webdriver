@@ -14,7 +14,7 @@
     if (boardId !== 0x0030000a || data[16] !== 0 || data.length !== REPORT_LENGTH ||
         ![0x41, 0x45, 0x36, 0x34, 1].every((byte, index) => data[48 + index] === byte)) return null;
     const version = data.slice(53, 57);
-    if(["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(version.join(".")) && ![0,1,3,0].every((v,i)=>data[8+i]===v)) return null;
+    if(["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(version.join(".")) && ![0,1,3,0].every((v,i)=>data[8+i]===v)) return null;
     return version.some(Boolean) ? Array.from(version).join(".") : null;
   }
   function decodeBasePerformanceFirmware(data, boardId) {
@@ -275,7 +275,8 @@
         [78,83,76,69,68].every((byte,i) => data[48+i] === byte);
       const native18 = splitMarker && firmware === "0.1.3.0" && data[53] === 3;
       const customFirmware = decodeCustomFirmware(data, boardId);
-      const endgame19 = firmware==="0.1.3.0" && ["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(customFirmware);
+      this.socdV2Disabled = customFirmware === "0.19.4.1";
+      const endgame19 = firmware==="0.1.3.0" && ["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware);
       const nsLed = endgame19 || native18 || (splitMarker && firmware === "0.1.0.0" && [1,2].includes(data[53]));
       const nsLedMax = endgame19 || native18 || (nsLed && data[53] === 2);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
@@ -322,8 +323,8 @@
         ...(nsLed ? { nsLed: true } : {}),
         ...(nsLedMax ? { nsLedMax: true } : {}),
         ...(native18 ? { native18:true } : {}),
-        ...(["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(customFirmware) ? { uidHex: Array.from(data.slice(17,29), v => v.toString(16).padStart(2, "0")).join("") } : {}),
-        firmwareDisplay: customFirmware==="0.19.4.0" ? "v0.19.4 Endgame · Development candidate" : customFirmware==="0.19.3.0" ? "v0.19.3 Endgame · Development candidate" : customFirmware==="0.19.2.0" ? "v0.19.2 Endgame · Development candidate" : customFirmware==="0.19.1.0" ? "v0.19.1 Endgame · AE64 Pro" : endgame19 ? "v0.19 Endgame · AE64 Pro" : native18 ? "v0.18 · AE64 Pro" : nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
+        ...(["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware) ? { uidHex: Array.from(data.slice(17,29), v => v.toString(16).padStart(2, "0")).join("") } : {}),
+        firmwareDisplay: customFirmware==="0.19.4.1" ? "v0.19.4-non-SOCDv2" : customFirmware==="0.19.4.0" ? "v0.19.4 - SOCDv2" : customFirmware==="0.19.3.0" ? "v0.19.3 Endgame · Development candidate" : customFirmware==="0.19.2.0" ? "v0.19.2 Endgame · Development candidate" : customFirmware==="0.19.1.0" ? "v0.19.1 Endgame · AE64 Pro" : endgame19 ? "v0.19 Endgame · AE64 Pro" : native18 ? "v0.18 · AE64 Pro" : nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
         pcb: Array.from(data.slice(12, 16)).join("-"),
         serialHex: Array.from(data.slice(17, 29), byte => byte.toString(16).padStart(2, "0")).join(""),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
@@ -591,6 +592,7 @@
 
     // Factory SOCDV2 requires three reciprocal records, including a special C order for B priority.
     async setSocdTriple({ positions, keycodes, extra = 0, socdMode = 0 }, verifySlot) {
+      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on v0.19.4-non-SOCDv2.");
       if (!Array.isArray(positions) || positions.length !== 3 ||
           !positions.every(p => Number.isInteger(p?.row) && p.row >= 0 && p.row < 6 &&
            Number.isInteger(p.col) && p.col >= 0 && p.col < 21) ||

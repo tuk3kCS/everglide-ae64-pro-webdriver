@@ -1,6 +1,6 @@
 # AE64 Pro v0.19.4 Endgame
 
-**Experimental application for XS117 only. No physical validation or release approval.** Based on v0.19.3 with the 0.1.3.0 application. The [Web Driver](https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware) lists the exact hash under **Firmware > Experimental builds > v0.19.4 Endgame**. Device, version, manual confirmation and recovery checks remain in force. Preserve any live diagnostic session and export profiles before considering an update.
+**Custom application for XS117 only. Physical validation remains outstanding.** Based on v0.19.3 with the 0.1.3.0 application. The [Web Driver](https://ae64pro.pages.dev/#firmware) lists the exact hash under **Firmware > Custom firmware > v0.19.4 - SOCDv2**. Device, version, manual confirmation and recovery checks remain in force. Preserve any live diagnostic session and export profiles before considering an update.
 
 [Application](AE64-Pro-v0.19.4.candidate) | [Build manifest](build-manifest.json) | [Patch ledger](PATCHES.md) | [Offline results](test-results.json) | [Browser checks](web-verification.json)
 

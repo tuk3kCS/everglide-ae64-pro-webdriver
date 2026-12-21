@@ -27,21 +27,21 @@ function removeInactiveProfile(id) {
 
 function inactiveProfileCanSwap(bundle) {
   const current = profileFirmwareIdentity();
-  return current.family !== "unknown" && bundle.firmware.family === current.family &&
+  return !incompatibleTripleProfile(bundle, current) && current.family !== "unknown" && bundle.firmware.family === current.family &&
     bundle.firmware.baseVersion === current.baseVersion &&
     bundle.systemMode === Number(state.profile.settings.systemMode) &&
     (current.family !== "custom" || (profileHasCurves(current.version) && fnLightingAvailable() && profileMainRgbAvailable() &&
       Boolean(bundle.custom?.fnLighting && bundle.custom?.mainRgb && bundle.custom?.gamepad)));
 }
 
-async function saveInactiveProfile() {
-  const slot = Number(state.profile.profileIndex);
+async function saveInactiveProfile(slot) {
   try {
-    await withOnboardProfileRead("Saving inactive profile", slot, async (transport) => {
-      const { bundle } = await readOnboardProfileBundle(transport, slot);
-      addInactiveProfile(bundle);
-      showToast(bundle.name + " saved in Inactive profiles.");
-    });
+    const session = migrationSession();
+    const bundle = await visitMigrationSlots(session, [{ slot }], false, { slotOnly: true });
+    if (bundle.exportWarning) throw new Error(bundle.exportWarning);
+    addInactiveProfile(bundle);
+    render();
+    showToast(bundle.name + " saved in this browser.");
   } catch (error) { showToast("Could not save the inactive profile. " + error.message, true); }
 }
 
@@ -79,10 +79,10 @@ async function swapInactiveProfile(id, slot) {
   } finally { render(); }
 }
 
-function paintInactiveProfiles(panel) {
+function paintInactiveProfiles(panel, dragged) {
   const section = document.createElement("section");
   section.className = "panel reloaded-inactive-profiles";
-  section.innerHTML = '<div class="panel-head"><div><h2>Inactive profiles</h2><p>Stored in this browser. Drag a compatible profile onto an onboard slot to swap it.</p></div>' +
+  section.innerHTML = '<div class="panel-head"><div><h2>Inactive profiles</h2><p>Keep spare profiles in this browser only. Drag an onboard profile here to save a copy, or drag a saved profile onto a slot to swap.</p></div>' +
     '<div class="inactive-profile-actions"><button class="button ghost small" type="button" data-save-inactive data-keyboard-input="allow">Save active profile</button>' +
     '<button class="button ghost small" type="button" data-import-inactive data-keyboard-input="allow">Add JSON</button>' +
     '<input type="file" accept=".json,application/json" data-inactive-file hidden></div></div>' +
@@ -91,7 +91,31 @@ function paintInactiveProfiles(panel) {
   const list = section.querySelector(".inactive-profile-list"), save = section.querySelector("[data-save-inactive]"), file = section.querySelector("[data-inactive-file]");
   save.disabled = !connected() || toolOperationBusy() || Boolean(pendingChangeCount());
   if (connected() && pendingChangeCount()) save.title = "Apply or revert your changes first.";
-  save.addEventListener("click", saveInactiveProfile);
+  save.addEventListener("click", () => saveInactiveProfile(Number(state.profile.profileIndex)));
+
+  // Only accept a drag that started on this page's onboard list. Recheck
+  // the payload on drop, when the browser allows access to its contents.
+  const source = (event) => {
+    const slot = dragged();
+    return slot !== null && state.hardware.configIndexes.includes(slot) &&
+      event.dataTransfer.types.includes(reloadedProfileDragType) ? slot : null;
+  };
+  section.addEventListener("dragover", (event) => {
+    if (source(event) === null || !connected() || toolOperationBusy()) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    section.classList.add("drop-target");
+  });
+  section.addEventListener("dragleave", (event) => {
+    if (!section.contains(event.relatedTarget)) section.classList.remove("drop-target");
+  });
+  section.addEventListener("drop", (event) => {
+    section.classList.remove("drop-target");
+    const slot = source(event);
+    if (slot === null || event.dataTransfer.getData(reloadedProfileDragType) !== String(slot)) return;
+    event.preventDefault();
+    saveInactiveProfile(slot);
+  });
   section.querySelector("[data-import-inactive]").addEventListener("click", () => file.click());
   file.addEventListener("change", async () => {
     const [selected] = file.files;
@@ -106,7 +130,7 @@ function paintInactiveProfiles(panel) {
     return;
   }
   if (!entries.length) {
-    list.innerHTML = '<p class="inactive-profile-empty">Save the active onboard profile or add a profile JSON to start your library.</p>';
+    list.innerHTML = '<p class="inactive-profile-empty">Drop a profile here or add a JSON file.</p>';
     return;
   }
   const slots = reloadedProfileSlots(), names = state.hardware.configNames;

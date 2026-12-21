@@ -64,7 +64,7 @@ function advancedKeyMeta(key) {
     };
   }
   const record = state.hardware.advancedByKey.get(key.id);
-  if (record?.mode===10 && typeof supportsTriple==="function" && supportsTriple())
+  if (record?.mode===10 && typeof canReadTriple==="function" && canReadTriple())
     return {feature:tripleFeature,staged:false,removing:state.dirty.advancedRemovals.has(key.id),
       partner:tripleIds(key.id,record).slice(1).map(id=>keys[id]?.n||"?").join(" / ")};
   const feature = ADVANCED_FEATURES.find(
@@ -796,7 +796,7 @@ function advancedAssignmentEntries() {
       feature = ADVANCED_FEATURES.find(
         (item) => Number(item.mode) === Number(record?.mode),
       );
-    if (record?.mode===10 && typeof supportsTriple==="function" && supportsTriple()) return appendTriple(key.id,seen,entries);
+    if (record?.mode===10 && typeof canReadTriple==="function" && canReadTriple()) return appendTriple(key.id,seen,entries);
     if (!feature) return;
     const partner = [ADVANCED_MODE.SOCD, ADVANCED_MODE.RS].includes(
         Number(record.mode),

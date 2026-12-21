@@ -207,7 +207,7 @@ const diagnosticStages = ["Scan interval", "Native scanner", "Report composition
   "SOCDV2 builder", "Ownership policy", "Main RGB", "Split RGB encoding", "XInput", "ADC helper"];
 
 function developmentDiagnosticsAvailable(info) {
-  return ["0.19.2.0", "0.19.3.0", "0.19.4.0"].includes(info?.customFirmware) && window.AE64GamepadProtocol.supportsRecovery(info);
+  return ["0.19.2.0", "0.19.3.0", "0.19.4.0","0.19.4.1"].includes(info?.customFirmware) && window.AE64GamepadProtocol.supportsRecovery(info);
 }
 
 function developmentDiagnostics() {

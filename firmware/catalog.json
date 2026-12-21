@@ -44,6 +44,28 @@
       "payloadCrc32": "9a6bdd13"
     },
     {
+      "id": "v0.19.4",
+      "name": "v0.19.4 - SOCDv2",
+      "version": "0.19.4",
+      "kind": "custom",
+      "experimental": true,
+      "appVersion": "0.1.3.0",
+      "customFirmware": "0.19.4.0",
+      "nsLed": true,
+      "nsLedMax": true,
+      "file": "custom/v0194/AE64-Pro-v0.19.4.candidate",
+      "bytes": 202520,
+      "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+      "description": "Endgame with two-key and three-key SOCD, Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB. Verify Esc + Space before using Managed USB.",
+      "changelog": [
+        "Supports three-key SOCD with four priority rules alongside two-key SOCD.",
+        "Keeps the physical owner of an ordinary key through press and release, including during USB initialization.",
+        "Clears unconfirmed early presses. Hardware verification is still pending."
+      ],
+      "boardId": "0030000A",
+      "payloadCrc32": "aeaef863"
+    },
+    {
       "id": "v0.1.0.0-NozySlay",
       "name": "v0.1.0.0-NozySlay",
       "version": "0.1.0.0-NozySlay",
@@ -251,6 +273,12 @@
       "imageBytes": 202520,
       "idleScan": 12741,
       "movingScan": 4551
+    },
+    "0.19.4-non-SOCDv2": {
+      "sha256": "25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e",
+      "imageBytes": 202520,
+      "idleScan": 12126,
+      "movingScan": 3936
     }
   }
 }

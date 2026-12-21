@@ -147,7 +147,7 @@ function paintReloadedProfiles(page) {
   const name = (slot) => state.hardware.configNames[slot] || `Profile ${slot + 1}`;
   panel.querySelector("h2").textContent = "Onboard profiles";
   panel.querySelector(".panel-head p").textContent =
-    "Click to activate a profile. Drag onboard cards to rearrange the list, or drop an inactive profile onto a slot to replace it.";
+    "Click to activate a profile. Drag cards to reorder them or save a copy below. Copying another slot briefly activates it.";
   page.querySelector("#exportProfile small").textContent = connected() ? "Active profile or full keyboard" : "Download the current workspace";
   page.querySelector("#importProfile small").textContent = "Open a profile or full keyboard backup";
   panel.querySelector(".panel-head").after(list);
@@ -165,7 +165,7 @@ function paintReloadedProfiles(page) {
         <button type="button" data-swap-profile="${slots[index + 1] ?? ""}" ${index === slots.length - 1 ? "disabled" : ""}
           data-keyboard-input="allow" aria-label="Move ${esc(name(slot))} later" title="Move later">↓</button>
       </div>
-      <span class="reloaded-profile-grip" aria-hidden="true" title="Drag to swap profiles">⠿</span>
+      <span class="reloaded-profile-grip" aria-hidden="true" title="Drag to reorder or save a copy">⠿</span>
     </div>`).join("");
 
   function swap(source, target, restoreFocus = false) {
@@ -186,6 +186,7 @@ function paintReloadedProfiles(page) {
 
   let dragged = null;
   function clearDrag() {
+    page.querySelector(".reloaded-inactive-profiles")?.classList.remove("drop-target");
     list.querySelector(".dragging")?.classList.remove("dragging");
     list.querySelector(".drop-target")?.classList.remove("drop-target");
     dragged = null;
@@ -231,7 +232,7 @@ function paintReloadedProfiles(page) {
     });
     card.addEventListener("dragend", clearDrag);
   }
-  paintInactiveProfiles(panel);
+  paintInactiveProfiles(panel, () => dragged);
   globalThis.AE64Cloud?.paint(panel, () => dragged);
 }
 

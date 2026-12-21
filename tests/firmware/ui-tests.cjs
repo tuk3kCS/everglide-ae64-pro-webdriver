@@ -48,11 +48,11 @@ async function main() {
   const [stable, native] = catalog.firmwares;
   const featured = native;
   const [developmentBuild] = F.experimentalBuilds;
-  assert.deepEqual(F.experimentalBuilds.map(e => e.id), ["v0.19.4"]);
-  assert.equal(developmentBuild.customFirmware, "0.19.4.0");
+  assert.deepEqual(F.experimentalBuilds.map(e => e.id), ["v0.19.4-non-SOCDv2"]);
+  assert.equal(developmentBuild.customFirmware, "0.19.4.1");
   assert.deepEqual(Object.keys(catalog.performance).sort(), ["0.1.0.0", "0.16", "0.16.2"]);
-  assert.deepEqual(Object.keys(catalog.scannerComparison).sort(), ["0.1.3.0", "0.19.4"]);
-  assert.equal(catalog.scannerComparison["0.19.4"].sha256, developmentBuild.sha256);
+  assert.deepEqual(Object.keys(catalog.scannerComparison).sort(), ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"]);
+  assert.equal(catalog.scannerComparison["0.19.4-non-SOCDv2"].sha256, developmentBuild.sha256);
   const retired = ["v0.17.5.2-Endgame", "v0.17.6-beta", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"];
   const firmwareIds = [...catalog.firmwares, ...catalog.factoryReleases].map(({ id }) => id);
   const localFile = (bytes, name) => ({ name, arrayBuffer: async () => Uint8Array.from(bytes).buffer });
@@ -87,7 +87,7 @@ async function main() {
   assert.deepEqual(visible(recoveryMarkup), firmwareIds);
   const comparison = (page) => page.match(/<dialog [^>]*id="firmwareHelpDialog"[\s\S]*?<\/dialog>/)[0];
   assert.equal(comparison(recoveryMarkup), comparison(markup));
-  assert.match(comparison(markup), /Factory v0\.1\.3\.0.*v0\.19\.4 Endgame/);
+  assert.match(comparison(markup), /Factory v0\.1\.3\.0.*v0\.19\.4 - SOCDv2.*v0\.19\.4-non-SOCDv2/);
   assert.doesNotMatch(comparison(markup), /v0\.17\.|v0\.18\b|v0\.19\.[123]\b/);
   assert.match(comparison(markup), /Three-key SOCD/);
   assert.match(comparison(markup), /Explicit physical owner on ordinary inputs.*Yes/);
@@ -126,7 +126,7 @@ async function main() {
   // Public releases use the normal catalog path and are selectable for review.
   assert.doesNotMatch(markup, /v0\.11|v0\.15\.1|v0\.17 Esc \+ Space Safe Mode/);
   const releases = catalog.firmwares.filter((entry) => entry.kind === "custom");
-  assert.deepEqual(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
+  assert.deepEqual(releases.map((entry) => entry.version), ["0.16", "0.16.2", "0.19.4", "0.1.0.0-NozySlay", "0.1.0.0-NzySL-Max"]);
   assert.match(native.description, /chiều con vợ tùng không cằn nhằn/);
   assert.doesNotMatch(markup, /AE64-Pro-v0\.17\.4-Endgame\.bin|AE64-Pro-v0\.14\.7-Tung-beo\.bin|Development builds/);
   for (const entry of releases) {
@@ -221,7 +221,7 @@ async function main() {
     assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.16.2.0");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled/);
     await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(developmentBuild.id)})`, context);
-    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.19.4.0");
+    assert.equal(vm.runInContext("firmwareView.prepared.entry.customFirmware", context), "0.19.4.1");
     assert.doesNotMatch(vm.runInContext("firmwarePage()", context), /id="reviewFirmware" disabled|Install v0\.16\.1 Safe Mode/);
     assert.match(vm.runInContext("firmwarePage()", context), /id="startFirmwareUpdate" disabled/);
     context.state.hardware.info = { ...infoBeforeLocal, customFirmware: "0.16.2.0" };
@@ -406,7 +406,7 @@ async function main() {
     const ripple = catalog.firmwares.find(e => e.factoryIdentity);
     for (const page of ["recovery", "firmware"]) {
       context.state.page = page;
-      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds, "v0.19.4"]);
+      assert.deepEqual(visible(vm.runInContext("firmwarePage()", context)), [...firmwareIds, "v0.19.4-non-SOCDv2"]);
       for (const candidate of releases) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(candidate.id)})`, context);
         assert.equal(vm.runInContext("firmwareView.prepared.sha256", context), candidate.sha256);
@@ -446,7 +446,7 @@ async function main() {
     try {
       // A different download fails approval before a prepared image can reach review.
       context.fetch = () => correctFetch(live + "firmware/" + stable.file);
-      await vm.runInContext("selectCatalogFirmware('v0.19.4')",context);
+      await vm.runInContext("selectCatalogFirmware('v0.19.4-non-SOCDv2')",context);
       assert.equal(vm.runInContext("firmwareView.prepared",context),null);
       assert.match(vm.runInContext("firmwareView.selectionError",context), /not approved/);
       context.fetch = correctFetch;
@@ -455,7 +455,7 @@ async function main() {
         const image = await prepareTest(...args);
         return { ...image, entry: { ...image.entry, id: retired.at(-1) } };
       };
-      await vm.runInContext("selectCatalogFirmware('v0.19.4')",context);
+      await vm.runInContext("selectCatalogFirmware('v0.19.4-non-SOCDv2')",context);
       assert.equal(vm.runInContext("firmwareView.prepared",context),null);
       assert.match(vm.runInContext("firmwareView.selectionError",context), /differs from the selected build/);
     } finally { context.fetch = correctFetch; context.AE64Firmware.prepareTest = prepareTest; }
@@ -463,7 +463,7 @@ async function main() {
       context.state.page = page;
       const html = vm.runInContext("firmwarePage()", context);
       assert.match(html, /Experimental builds/);
-      assert.deepEqual(visible(html), [...firmwareIds, "v0.19.4"]);
+      assert.deepEqual(visible(html), [...firmwareIds, "v0.19.4-non-SOCDv2"]);
       for (const entry of F.experimentalBuilds) {
         await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(entry.id)})`, context);
         assert.equal(fetches.at(-1), context.document.baseURI + "firmware/" + entry.file);
@@ -534,7 +534,7 @@ async function main() {
     acknowledgment.checked = true;acknowledgment.listeners.change();start.listeners.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(starts.length, beforeHosted + 1);
-    assert.equal(starts.at(-1).entry.customFirmware, "0.19.4.0");
+    assert.equal(starts.at(-1).entry.customFirmware, "0.19.4.1");
   } finally {
     if (previousLocation === undefined) delete globalThis.location;
     else globalThis.location = previousLocation;

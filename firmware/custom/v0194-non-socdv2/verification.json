@@ -1,0 +1,57 @@
+{
+  "sha256": "25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e",
+  "hardware": false,
+  "unicorn": "2.1.4",
+  "triples": {
+    "frames": 9216,
+    "rejected_group_writes": 768,
+    "dormant_slots_cleared": 768
+  },
+  "pair_frames": 288,
+  "fn_layers": 3,
+  "ordinary_chords": 1536,
+  "instructions": {
+    "v0194": {
+      "idle_scan": 12357,
+      "empty_dispatch": 6045
+    },
+    "non_socdv2": {
+      "idle_scan": 11742,
+      "empty_dispatch": 4818
+    }
+  },
+  "scanner": 828,
+  "adc": {
+    "rebind_and_press_frames": 324,
+    "early_only_pulses_with_residual_pair": 0,
+    "partial_reversals_with_early_up": 2,
+    "subsequent_cycles_recovered": 2
+  },
+  "preemption": {
+    "event_and_ownership_points": 32,
+    "interrupted_compositions": 1
+  },
+  "layers_and_edits": 192,
+  "profiles": {
+    "held_profile_changes": 128,
+    "lock_sources": 2
+  },
+  "provisional": {
+    "aliases": 64,
+    "lifecycle": 3
+  },
+  "controller_frames": 232,
+  "transport": {
+    "submitted": 256,
+    "synthetic_success_callbacks": 256,
+    "host_delivery": false
+  },
+  "sensor": {
+    "frames": 12447,
+    "partial": 6701,
+    "completed": 5746,
+    "presses": 1951,
+    "releases": 1951
+  },
+  "dormant_adc_frames": 12672
+}

@@ -17,7 +17,7 @@ const experimentalEntries = () => window.AE64Firmware?.testFirmwares?.().filter(
 ) || [];
 const firmwareCatalogEntries = () => [...(firmwareView.catalog?.firmwares || []), ...(firmwareView.catalog?.factoryReleases || []), ...experimentalEntries()];
 function firmwareFileUrl(file) {
-  if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
+  if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && file !== window.AE64Firmware.endgame194?.file && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
   return new URL("firmware/" + file.split("/").map(encodeURIComponent).join("/"), document.baseURI).href;
 }
 function factory013Caution(entry) {
@@ -71,7 +71,7 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${["0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+          ${["0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
               ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
@@ -155,7 +155,7 @@ function firmwareHelpDialog(performance, scanner) {
         ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
       ]
     : [];
-  const recent = ["0.1.3.0", "0.19.4"];
+  const recent = ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"];
   const scanRows = recent.every(v => scanner?.[v]) ? [
     ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
       [label, ...recent.map(v => formatCount(scanner[v][field], scanner["0.1.3.0"][field]))]),
@@ -166,10 +166,10 @@ function firmwareHelpDialog(performance, scanner) {
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
         <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
       </header>
-      ${firmwareComparisonTable("Factory and experimental builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 Endgame"], current)}
+      ${firmwareComparisonTable("Factory and Endgame builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], current.map(row => [...row, row[0] === "Three-key SOCD" ? "No" : row[3]]))}
       <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0.</p>
       <p class="form-hint firmware-comparison-note">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Use Diagnostics on profile 1 to verify Esc + Space before using Managed USB.</p>
-      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.19.4"], scanRows) +
+      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], scanRows) +
         '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
       ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
       ${firmwareComparisonTable("Features by custom version", labels, features)}
@@ -421,8 +421,7 @@ function bindFirmwarePage() {
     const generation = ++firmwareView.loadGeneration; firmwareView.prepared = null; firmwareView.selectedId = "local"; firmwareView.loading = true; firmwareView.selectionError = ""; render();
     try {
       const bytes = await file.arrayBuffer();
-      const prepared = manualTest ? await window.AE64Firmware.prepareTest(bytes, file.name) :
-        await window.AE64Firmware.prepareLocalBin(bytes, file.name);
+      const prepared = await window.AE64Firmware.prepareLocalBin(bytes, file.name);
       const listed = firmwareCatalogEntries().find((entry) => entry.sha256 === prepared.sha256);
       if (!manualTest && !listed && !isFactoryFirmware(prepared.entry))
         throw new Error("Choose a listed custom build or an approved factory image.");

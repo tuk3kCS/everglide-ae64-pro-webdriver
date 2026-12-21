@@ -25,7 +25,7 @@ const currentCustom = [
   customFirmware: entry.customFirmware || entry.version, appVersion: "0.1.0.0" }));
 function verifiedEntry(entry) {
   const file = path.resolve(directory, entry.file);
-  if (!file.startsWith(directory + path.sep) || path.extname(file) !== ".bin") throw new Error("Invalid firmware catalog path.");
+  if (!file.startsWith(directory + path.sep) || (path.extname(file) !== ".bin" && entry.file !== F.endgame194.file)) throw new Error("Invalid firmware catalog path.");
   const bytes = fs.readFileSync(file);
   const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
   if (sha256 !== entry.sha256 || (entry.bytes !== undefined && bytes.length !== entry.bytes))
@@ -55,6 +55,11 @@ function generate() {
     if (performance[version]?.sha256 !== entry.sha256 || performance[version]?.imageBytes !== entry.bytes)
       throw new Error(`Performance comparison is stale for ${entry.name}.`);
   }
+  firmwares.push(verifiedEntry({ ...F.endgame194, changelog: [
+    "Supports three-key SOCD with four priority rules alongside two-key SOCD.",
+    "Keeps the physical owner of an ordinary key through press and release, including during USB initialization.",
+    "Clears unconfirmed early presses. Hardware verification is still pending."
+  ] }));
   // Lighting-only variant. Do not assign it an XInput marker or benchmark results.
   const ripple = verifiedEntry({
     id: "v0.1.0.0-NozySlay", name: "v0.1.0.0-NozySlay", version: "0.1.0.0-NozySlay",
@@ -88,7 +93,7 @@ function generate() {
     ],
   }));
   const scannerComparison = {};
-  const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), ...F.experimentalBuilds];
+  const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), F.endgame194, ...F.experimentalBuilds];
   for (const entry of scannerImages) {
     const key = entry.kind === "stock" ? entry.appVersion : entry.id.slice(1);
     const result = scannerHistory[key];

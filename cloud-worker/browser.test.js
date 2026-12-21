@@ -132,6 +132,92 @@ async function connect(page, serial, custom = false) {
   },{serial,custom,data:fixture()});
 }
 
+test("onboard drops copy into browser storage without cloud, writes or changing the active slot",async t=>{
+  const api=mockApi(), errors=[];
+  const page=await browserPage(t,api,errors);
+  await connect(page,serialA,true);
+  await waitForStatus(page,"0 of 8");
+  assert.match(await page.locator(".cloud-configs .panel-head").innerText(),/online for this keyboard/);
+  const local=page.locator(".reloaded-inactive-profiles");
+  assert.match(await local.innerText(),/this browser only/);
+  const requests=api.requests.length;
+  const source=slot=>page.locator('[data-reloaded-slot="'+slot+'"]');
+  const saved=()=>page.evaluate(()=>inactiveProfiles().map(r=>r.bundle.name));
+  // At laptop height the destination starts below the fold. Begin the drag
+  // before scrolling, so the source slot and its copy gesture stay bound.
+  await page.setViewportSize({width:1366,height:768});
+  await source(0).hover();
+  await page.mouse.down();
+  const start=await source(0).boundingBox();
+  await page.mouse.move(start.x+start.width/2,start.y+start.height/2+20,{steps:5});
+  const empty=local.locator(".inactive-profile-empty");
+  await empty.scrollIntoViewIfNeeded();
+  const end=await empty.boundingBox();
+  await page.mouse.move(end.x+20,end.y+20,{steps:5});
+  await page.locator(".reloaded-inactive-profiles.drop-target").waitFor();
+  await page.mouse.up();
+  await page.setViewportSize({width:1820,height:1450});
+  await local.locator("b").filter({hasText:"One"}).waitFor();
+  const copy=await page.evaluate(()=>inactiveProfiles()[0].bundle);
+  assert.equal(copy.custom.gamepad.bindings.length,24);
+  assert.equal(copy.custom.perLedRgb.fps,90);
+  assert.equal(copy.custom.fnLighting.length,3);
+  assert.equal(copy.native.macros[15].actions.length,64);
+  assert.equal(copy.reference,undefined);
+  assert.equal(copy.sharedStrip,undefined);
+  // Drop on an existing card. Its copy is retained, not overwritten.
+  await source(2).dragTo(local.locator(".inactive-profile-card"));
+  await local.locator("b").filter({hasText:"Three"}).waitFor();
+  await local.locator("[data-save-inactive]").click();
+  await local.locator("b").filter({hasText:"Two"}).waitFor();
+  assert.deepEqual(await saved(),["One","Three","Two"]);
+  assert.deepEqual(await page.evaluate(()=>[board.slot,board.switches,board.writes]),[1,[0,1,2,1],[]]);
+  assert.equal(api.requests.length,requests);
+  assert.deepEqual(errors,[]);
+});
+
+test("browser copies work with cloud offline and reject foreign drags, pending edits and failed reads",async t=>{
+  const api=mockApi(), errors=[];
+  api.offline=true;
+  const page=await browserPage(t,api,errors);
+  await connect(page,serialB);
+  await waitForStatus(page,"Cloud Configs unavailable");
+  const panel=page.locator(".reloaded-inactive-profiles");
+  const drop=()=>page.locator('[data-reloaded-slot="3"]').dragTo(panel);
+  await panel.evaluate(el=>{
+    const dataTransfer=new DataTransfer();
+    dataTransfer.setData(reloadedProfileDragType,"3");
+    el.dispatchEvent(new DragEvent("drop",{dataTransfer,bubbles:true,cancelable:true}));
+  });
+  await page.evaluate(()=>{state.profileTransfer={};});
+  await drop();
+  assert.match(await page.locator("#toast").innerText(),/apply or revert/i);
+  assert.deepEqual(await page.evaluate(()=>[board.switches,inactiveProfiles()]),[[],[]]);
+  await page.evaluate(()=>{
+    state.profileTransfer=null;
+    board.old=state.transport.getMacroMode;
+    state.transport.getMacroMode=async macroId=>({macroId,valid:true});
+  });
+  await drop();
+  assert.match(await page.locator("#toast").innerText(),/macro header/i);
+  assert.deepEqual(await page.evaluate(()=>[board.slot,board.switches,inactiveProfiles()]),[1,[3,1],[]]);
+  await page.evaluate(()=>{state.transport.getMacroMode=board.old;});
+  await drop();
+  await panel.locator("b").filter({hasText:"Four"}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>[board.slot,board.switches,board.writes]),[1,[3,1,3,1],[]]);
+  await page.evaluate(()=>{
+    const set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v) {
+      if (k===inactiveProfileStorageKey) throw new DOMException("Storage quota exceeded","QuotaExceededError");
+      return set.call(this,k,v);
+    };
+  });
+  await drop();
+  assert.match(await page.locator("#toast").innerText(),/quota exceeded/i);
+  assert.deepEqual(await page.evaluate(()=>[board.slot,board.writes,inactiveProfiles().map(r=>r.bundle.name)]),[1,[],["Four"]]);
+  assert.deepEqual(errors,[]);
+});
+
 test("two browsers share only the same serial and require explicit verified replacement",async t=>{
   const api = mockApi(), errors = [];
   const [a,b] = await Promise.all([browserPage(t,api,errors),browserPage(t,api,errors)]);

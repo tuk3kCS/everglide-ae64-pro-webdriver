@@ -53,7 +53,7 @@ async function fixture(options = {}) {
     async connectKeyboard(device){const t=new AE64HidTransport(device,{allowBootloader:true});await t.open();state.transport=t;return true},
   };c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(__dirname,"../../js/app/firmware-page.js"),"utf8"),c);
   const prepared=options.endgame
-    ? await F.prepareTest(fs.readFileSync(path.join(__dirname,"../../firmware",options.endgame.file)),options.endgame.file)
+    ? await F.prepareLocalBin(fs.readFileSync(path.join(__dirname,"../../firmware",options.endgame.file)),options.endgame.file)
     : await F.prepare(stockImage,{name:"Reviewed local image",file:"reviewed.bin",appVersion:"0.1.0.0"});c.prepared=prepared;
   vm.runInContext("firmwareView.prepared=prepared;firmwareView.selectedId='local';",c);
   return{world,state,app,boot,restarted,wrong,c,node,prepared,run:code=>vm.runInContext(code,c),async close(){if(state.transport)await state.transport.close()}};
@@ -62,8 +62,8 @@ async function main(){
   const previous = globalThis.location;
   try {
     globalThis.location = new URL("http://127.0.0.1/");
-    const endgames = F.testFirmwares().filter(F.requiresRecovery);
-    assert.deepEqual(endgames.map(e=>e.id),["v0.19.4"]);
+    const endgames = [F.endgame194,...F.testFirmwares()].filter(F.requiresRecovery);
+    assert.deepEqual(endgames.map(e=>e.id),["v0.19.4","v0.19.4-non-SOCDv2"]);
     for (const endgame of endgames) {
       let prompted = false;
       const f = await fixture({endgame,onPoll:async({c,world})=>{

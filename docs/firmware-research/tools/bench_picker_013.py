@@ -16,6 +16,7 @@ IMAGES = {
     "0.19.2": ("custom/v0192/AE64-Pro-v0.19.2.candidate", "12f3b1451b128aa7a4503d63a03ff9c036c0948b7cd97175c874c9d06d1b3151"),
     "0.19.3": ("custom/v0193/AE64-Pro-v0.19.3.candidate", "b0a7cc9424bc32decc6b9ddd2a7feef42e012289f3b76f51ffefe82b9f81472d"),
     "0.19.4": ("custom/v0194/AE64-Pro-v0.19.4.candidate", "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b"),
+    "0.19.4-non-SOCDv2": ("custom/v0194-non-socdv2/AE64-Pro-v0.19.4-non-SOCDv2.candidate", "25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e"),
 }
 
 

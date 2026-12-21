@@ -23,15 +23,21 @@
     bytes, sha256, appVersion, customFirmware, factoryIdentity, nsLed, nsLedMax,
     kind: customFirmware || factoryIdentity || nsLed ? "custom" : "stock", experimental: Boolean(customFirmware || factoryIdentity || nsLed),
   })));
-  const endgame194Test = Object.freeze({
-    id:"v0.19.4", releaseName:"v0.19.4 Endgame", name:"v0.19.4 Endgame · Physical key ownership",
-    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.4.0", nsLed:true, nsLedMax:true,
+  const endgame194 = Object.freeze({
+    id:"v0.19.4", name:"v0.19.4 - SOCDv2", version:"0.19.4",
+    kind:"custom", experimental:true, appVersion:"0.1.3.0", customFirmware:"0.19.4.0", nsLed:true, nsLedMax:true,
     file:"custom/v0194/AE64-Pro-v0.19.4.candidate", bytes:202520,
     sha256:"ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
-    description:"Carries the physical key identity through ordinary presses and releases on all 64 keys. Blocks early ADC input during USB initialization. Tested offline only. Back up your profiles and verify Esc + Space before using Managed USB. Startup or USB failures can prevent recovery."
+    description:"Endgame with two-key and three-key SOCD, Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB. Verify Esc + Space before using Managed USB."
   });
-  // Both the local picker and Pages ship the same hash-pinned experimental images.
-  const experimentalBuilds = Object.freeze([endgame194Test]);
+  const nonSocdV2 = Object.freeze({
+    id:"v0.19.4-non-SOCDv2", releaseName:"v0.19.4-non-SOCDv2", name:"v0.19.4-non-SOCDv2",
+    kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.4.1", nsLed:true, nsLedMax:true,
+    file:"custom/v0194-non-socdv2/AE64-Pro-v0.19.4-non-SOCDv2.candidate", bytes:202520,
+    sha256:"25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e",
+    description:"Endgame without three-key SOCD. Two-key SOCD, Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB remain available. Back up profiles and remove three-key groups before switching. Offline testing only."
+  });
+  const experimentalBuilds = Object.freeze([nonSocdV2]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -84,7 +90,7 @@
     const offset = markerOffset(bytes, CUSTOM_MARKER);
     const version = offset < 0 ? undefined : Array.from(bytes.subarray(offset + CUSTOM_MARKER.length, offset + 9)).join(".");
     const base = markerOffset(bytes, BASE_PERFORMANCE_MARKER) < 0 ? undefined : BASE_PERFORMANCE;
-    const allowlist = manualTest ? localFileTestFirmwares() : RELEASE_IMAGES;
+    const allowlist = manualTest ? localFileTestFirmwares() : [...RELEASE_IMAGES, endgame194];
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;
@@ -117,11 +123,11 @@
   }
   async function prepareLocalBin(input, file) {
     const bytes = bytesOf(input).slice();
-    // Only a listed, byte-identical test image with a .bin suffix
-    // may use that route. Both preparation and transfer recheck identity.
+    // Both preparation and transfer recheck identity regardless of filename.
     const sha256 = await digest(bytes);
     const match = testFirmwares().find(e => experimentalBuilds.includes(e) && e.sha256 === sha256);
-    return match ? prepareTest(bytes, file) : prepare(bytes, { file });
+    const candidate = file?.toLowerCase().endsWith(".candidate") && sha256 !== endgame194.sha256;
+    return match || candidate ? prepareTest(bytes, file) : prepare(bytes, { file });
   }
   async function prepareTest(input, file) {
     const bytes = bytesOf(input).slice(), { info, sha256, approved } = await inspectApprovedImage(bytes, true);
@@ -142,7 +148,7 @@
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
     const customFirmware=decodeCustomFirmware(reply,boardId);
-    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
+    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
       boardId, native18, customFirmware,
       nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
@@ -183,12 +189,12 @@
         .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
     return b;
   }
-  // Only the hash-pinned Endgame candidate accepts a running version in place of recovery proof.
+  // Each hash-pinned Endgame build accepts a running version in place of recovery proof.
   // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
   async function verifyUpgrade(transport, info, entry) {
     if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)
       throw new Error("Endgame requires a running keyboard with a readable device ID.");
-    if (entry.sha256 === endgame194Test.sha256) {
+    if (entry.sha256 === endgame194.sha256 || entry.sha256 === nonSocdV2.sha256) {
       const version = info.native18 ? "0.18.0.0" : info.customFirmware;
       const parts = version?.split(".").map(Number);
       if (parts?.length === 4 && parts.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {
@@ -345,7 +351,7 @@
       }
     }
   }
-  const api = Object.freeze({ sourceKitIncluded: !cloudflareOrigin, requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
+  const api = Object.freeze({ endgame194, sourceKitIncluded: !cloudflareOrigin, requiresRecovery, verifyRecovery, verifyUpgrade, BOARD, HEADER, CHUNK, MAX_IMAGE, COMMAND, experimentalBuilds, prepareLocalBin, testFirmwares, localTestFirmwares, localDevelopmentDownloads, localFileTestFirmwares, crc32, inspectContainer, inspect, prepare, prepareTest, packet, decodeInfo, checkIdentity, identity, Updater });
   root.AE64Firmware = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);
