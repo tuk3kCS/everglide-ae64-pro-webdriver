@@ -146,22 +146,26 @@
     if (event.key === "Escape" && !startMenu.hidden) { setStartMenu(false); startButton.focus(); }
   });
 
-  document.querySelector("#copyDiscord").addEventListener("click", async () => {
-    const hint = document.querySelector("#copyHint");
-    try {
-      await navigator.clipboard.writeText("hmtchokeking");
-      hint.textContent = "Username copied. Say hello!";
-      announcement.textContent = "Discord username hmtchokeking copied to clipboard.";
-    } catch {
-      const selection = getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(document.querySelector("#copyDiscord").previousElementSibling.querySelector("strong"));
-      selection.removeAllRanges();
-      selection.addRange(range);
-      hint.textContent = "Username selected. Press Ctrl/Cmd+C to copy.";
-      announcement.textContent = hint.textContent;
-    }
-  });
+  for (const button of document.querySelectorAll(".contacts-window .copy-button")) {
+    const entry = button.closest(".contact-entry");
+    const username = entry.querySelector("strong");
+    const hint = entry.querySelector(".contact-hint");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(username.textContent);
+        hint.textContent = "Username copied. Say hello!";
+        announcement.textContent = `Discord username ${username.textContent} copied to clipboard.`;
+      } catch {
+        const selection = getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(username);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        hint.textContent = "Username selected. Press Ctrl/Cmd+C to copy.";
+        announcement.textContent = hint.textContent;
+      }
+    });
+  }
 
   document.querySelector("#backToKeyboard").addEventListener("click", () => {
     if (parent === window) location.href = new URL("./#quick-settings", document.baseURI).href;

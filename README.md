@@ -98,7 +98,7 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 - [v0.19.4 - SOCDv2](firmware/custom/v0194/README.md) is available under **Custom firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
 - [v0.19.4-non-SOCDv2](firmware/custom/v0194-non-socdv2/README.md) is available under **Experimental builds**. It keeps two-key SOCD and skips three-key grouping. Previously saved three-key groups are inactive. Their keys use ordinary layer assignments. Clear the group before reassigning those keys, or switch back to the SOCDv2 build to use a saved group again.
 
-**Before flashing**, export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
+**Before flashing**, click **?** beside **Choose firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware) to compare features, performance and compatibility. Export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
 
 **Factory v0.1.3.0 caution** — In [offline tests](docs/firmware-research/incident-v0192/audit18.md), editing a held key could leave its old action active. Two keys assigned to the same action could also release each other early. Release all keys before remapping and test shared assignments afterward.
 
@@ -116,6 +116,8 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 | Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side |
 | Onboard mouse speed | Fixed | Fixed | Adjustable | Adjustable |
 | Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB | 197.8 KiB |
+
+[v0.19.3](firmware/custom/v0193/build-manifest.json) is based on factory v0.1.3.0. The reported drop in keyboard scan rate with three-key SOCD (SOCDv2) is **about 15%**. USB polling rate is a separate measurement.
 
 The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
 
@@ -198,7 +200,7 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 | Area | Available controls |
 | --- | --- |
 | Overview | Select any virtual key to inspect its mapping, performance and controller assignment, including local-draft versus keyboard-confirmed status. |
-| Key mapping | Four layers per profile. Search across Keyboard, Media, Mouse, Firmware, and Lighting from any catalog tab. Create key combinations in Advanced. |
+| Key mapping | Remap one key or a group on Main or Fn1–Fn3. Choose **Unassigned** to clear a mapping or **Transparent Key** to inherit it. Search across Keyboard, Media, Mouse, Firmware, and Lighting from any catalog tab. Create key combinations in Advanced. |
 | Quick Settings | Actuation Point, Rapid Trigger, and Deadzones in one page. Tune selected keys, copy settings to every key, or view live press distance. |
 | Switches and calibration | A local switch catalog, per-key switch assignments, multi-key editing, Hall calibration, and live travel/ADC inspection. |
 | Advanced Keys | Compact feature rows with Configure and Help buttons. The assignment list shows each action’s keys and whether it is onboard or staged. |
@@ -207,7 +209,8 @@ In **Device Settings**, **Settings refresh interval** defaults to 30 seconds and
 | Device settings | Profile switching/renaming, Windows/macOS mode, firmware-supported polling rates, RGB sleep timer, and shake optimization. |
 | Gamepad mode | Native-controller configuration with compatible custom firmware, plus a link to a separate software-mapper solution. |
 | Firmware | Bundled or local binary selection, integrity checks, explicit review/start, automatic mode reconnection, and recovery-mode connections. |
-| Workspace | Separate JSON import/export controls, English/Vietnamese languages, Mint/Dark/Light themes, diagnostics, and an editable About page. |
+| Workspace | Separate JSON import/export controls, English/Vietnamese languages, Mint/Dark/Light themes, and diagnostics. |
+| Help | Open either [contact window](#help-and-contacts) from the desktop or Start menu. In the legacy layout, open **About us**. |
 
 The live-distance gauge in **Quick Settings** tracks the furthest pressed key across the keyboard by default. Enable **Track selected keys only** to restrict it to the current selection. Stock and custom firmware use the same native travel-reading command.
 
@@ -372,6 +375,15 @@ Further documentation:
 - [Key combinations and onboard limits](docs/KEY_COMBINATIONS_AND_MEMORY.md)
 - [Firmware reverse engineering and reconstructed version changes](docs/firmware-research/README.md)
 - [Custom Fn lighting](docs/firmware-research/fn-rgb/README.md)
+
+## Help and contacts
+
+Open [Help](https://ae64pro.pages.dev/about) and select a window to copy a Discord username or visit a profile.
+
+| Window | Steam | Discord | GitHub |
+| --- | --- | --- | --- |
+| My contacts | [Steam profile](https://steamcommunity.com/profiles/76561198317725930/) | `hmtchokeking` | [z750sasr](https://github.com/z750sasr) |
+| Tier 1.5 Negev Operator | [tuk3k](https://steamcommunity.com/id/tuk3k/) | `tuktuktuktuktuk_` | [tuk3kCS](https://github.com/tuk3kCS/) |
 
 ## Contributing
 

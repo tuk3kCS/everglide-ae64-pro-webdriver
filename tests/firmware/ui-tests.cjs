@@ -88,7 +88,12 @@ async function main() {
   const comparison = (page) => page.match(/<dialog [^>]*id="firmwareHelpDialog"[\s\S]*?<\/dialog>/)[0];
   assert.equal(comparison(recoveryMarkup), comparison(markup));
   assert.match(comparison(markup), /Factory v0\.1\.3\.0.*v0\.19\.4 - SOCDv2.*v0\.19\.4-non-SOCDv2/);
-  assert.doesNotMatch(comparison(markup), /v0\.17\.|v0\.18\b|v0\.19\.[123]\b/);
+  assert.ok(markup.includes("Before flashing, click <strong>?</strong>"));
+  const baseNote = "v0.19.3 is based on factory v0.1.3.0.";
+  assert.ok(comparison(markup).includes(baseNote));
+  assert.match(comparison(markup), /reported drop in keyboard scan rate.*SOCDv2.*about 15%.*USB polling rate/);
+  assert.doesNotMatch(comparison(markup).replace(baseNote, ""), /v0\.17\.|v0\.18\b|v0\.19\.[123]\b/);
+  assert.ok(!visible(markup).includes("v0.19.3"));
   assert.match(comparison(markup), /Three-key SOCD/);
   assert.match(comparison(markup), /Explicit physical owner on ordinary inputs.*Yes/);
   assert.match(comparison(markup), /Scanner instructions vs\. factory v0\.1\.3\.0/);
