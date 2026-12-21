@@ -45,7 +45,6 @@
   const paint = render;
   const paintStatus = renderStatus;
   const paintToolbar = renderToolbar;
-  const selectClassicMappingKey = selectMappingKey;
 
   navigation.addEventListener("click", (event) => {
     const view = event.target.closest("button[data-view]")?.dataset.view;
@@ -70,16 +69,6 @@
     const options = new Map(Array.from(select.options, (option) => [Number(option.value), option]));
     select.append(...reloadedProfileSlots().map((slot) => options.get(slot)));
     select.value = state.profile.profileIndex;
-  };
-
-  selectMappingKey = (event) => {
-    if (state.page !== "keymap") return selectClassicMappingKey(event);
-    const id = Number(event.target.closest("[data-key]")?.dataset.key);
-    if (!keys[id]) return;
-    state.profile.selected = id;
-    state.selectedKeys = new Set([id]);
-    render();
-    if (connected()) readSelectedKey().then(render).catch((error) => showToast(error.message, true));
   };
 
   function paintPreview(board) {
@@ -154,7 +143,7 @@
     intro.before(titleBar);
     const speed = intro.querySelector(".qol-mouse-controls");
     if (speed) titleBar.append(speed);
-    intro.querySelector(".mapping-launcher p").textContent = "Drag a key from the catalog onto the keyboard, or select a key and click its new assignment.";
+    intro.querySelector(".mapping-launcher p").textContent = "Drag across keys to select a group. Ctrl or ⌘ + click toggles individual keys. Click an assignment or drop it on a selected key.";
     intro.querySelector("#openMappingPicker").textContent = "Open full catalog";
     paintReloadedRemapCatalog(intro, board);
   }

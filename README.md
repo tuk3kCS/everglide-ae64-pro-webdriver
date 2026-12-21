@@ -133,6 +133,10 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 **Apply changes** and **Revert** cover keyboard settings, Gamepad mappings, and custom Fn colors. **Auto apply** saves completed edits as soon as the keyboard is ready. Firmware flashing and the Xbox USB device toggle use their own controls.
 
+### Remap several keys at once
+
+Choose a layer in **Remap**. Drag a rectangle across the keyboard, or hold **Ctrl** (⌘ on Mac) and click keys to add or remove them. Click a catalog assignment or drag it onto a selected key to map the group. Dropping it on a key outside the selection changes only that key. **Restore physical defaults** resets each selected key to its own default.
+
 ### Where to save spare profiles
 
 In **My Profiles**, drag an onboard profile to the storage location you want. Copying another onboard slot temporarily activates it, then restores the slot you were using. Apply or revert pending edits first.

@@ -74,21 +74,71 @@ function mappingKeyboardGroupForCode(code) {
   return KEYBOARD_MAPPING_GROUPS.find((group) => group.test(Number(code)))?.id || "basic";
 }
 
+function selectMappingKey(event) {
+  const key = event.target.closest("[data-key]"), id = Number(key?.dataset.key);
+  if (!key || !Number.isInteger(id) || !keys[id]) return;
+  const remap = state.page === "keymap";
+  if (remap && toolOperationBusy()) return;
+  const toggle = remap && (event.ctrlKey || event.metaKey || event.shiftKey);
+  const next = new Set(toggle ? state.selectedKeys : []);
+  if (next.has(id) && next.size > 1) next.delete(id);
+  else next.add(id);
+  commitKeySelection(next, id);
+  const picker = remap && !toggle && !key.closest(".remap-board");
+  render();
+  if (picker) openMappingPicker();
+  if (connected())
+    readSelectedKey()
+      .then(() => {
+        if (!state.keySelectionDrag) render();
+      })
+      .catch((error) => showToast(error.message, true));
+}
+function bindMappingKeySelection() {
+  if (state.page === "keymap") bindKeySelection();
+  document.querySelector(".layout-board")?.addEventListener("click", selectMappingKey);
+}
+
+function keymapPage() {
+  const primaryKey = selectedKey().id;
+  if (state.remapProfile !== state.profile || !state.selectedKeys.has(primaryKey))
+    state.selectedKeys = new Set([primaryKey]);
+  state.remapProfile = state.profile;
+  const summary = mappingSelectionSummary(),
+    mappingGroup = KEYMAP_SELECTABLE_GROUPS.includes(state.mappingGroup)
+      ? state.mappingGroup
+      : KEYMAP_SELECTABLE_GROUPS[0],
+    groups = KEYMAP_SELECTABLE_GROUPS;
+  const layers = ["Main", "Fn1", "Fn2", "Fn3"];
+  return `<div class="page-grid keymap-page">${layerBar("Drag to select keys or Ctrl/⌘ + click to toggle keys.")}${boardPanel({description:"Select one or more keys, then choose an assignment."})}<section class="keymap-assignment-workspace">${qolAvailable() ? mouseSpeedControls() : ""}<div class="keymap-workspace-head"><div><span class="eyebrow">SELECTED KEY${summary.count > 1 ? "S" : ""}</span><h2>${esc(summary.label)}</h2><p>${layers[Number(state.profile.layer)]} layer · ${esc(summary.assignment)}</p></div>${summary.code === null ? "" : `<span class="keymap-workspace-code">0x${Number(summary.code).toString(16).padStart(4, "0").toUpperCase()}</span>`}</div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "Keyboard" : group[0].toUpperCase() + group.slice(1)}</button>`).join("")}</div><p>Click one key to open the picker. For a group, drag across keys or Ctrl/⌘ + click, then open the catalog.</p><button class="button primary" id="openMappingPicker" type="button">Open keymap catalog</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">Restore physical default${summary.count > 1 ? "s" : ""}</button></div></section></div>`;
+}
+
+function mappingSelectionSummary() {
+  const ids = selectedKeyIds();
+  const first = displayedKeycode(selectedKey());
+  const mixed = ids.some(id => displayedKeycode(keys[id]) !== first);
+  return {
+    count: ids.length,
+    label: ids.length > 1 ? `${ids.length} keys` : selectedKey().n,
+    code: mixed ? null : first,
+    assignment: mixed ? "Mixed assignments" : keycodeLabel(first),
+  };
+}
 function renderMappingPicker() {
   const body = document.querySelector("#mappingPickerBody"), title = document.querySelector("#mappingPickerTitle");
   if (!body) return;
   const group = KEYMAP_SELECTABLE_GROUPS.includes(state.mappingPickerGroup) ? state.mappingPickerGroup : "keyboard";
-  const active = displayedKeycode(selectedKey());
+  const summary = mappingSelectionSummary();
   const searching = Boolean(state.mappingSearch.trim());
   const entries = mappingPickerEntries(group);
   const groupLabel = group === "keyboard" ? (KEYBOARD_MAPPING_GROUPS.find((item) => item.id === state.mappingKeyboardGroup)?.label || "Keyboard") : group[0].toUpperCase() + group.slice(1);
-  if (title) title.textContent = `Map ${selectedKey().n}`;
+  if (title) title.textContent = `Map ${summary.label}`;
   body.innerHTML = `
     <div class="mapping-picker-shell">
       <aside class="mapping-picker-sidebar">
         <div class="mapping-picker-summary">
-          <span>PHYSICAL KEY</span><strong>${esc(selectedKey().n)}</strong>
-          <small>${esc(["Main", "Fn1", "Fn2", "Fn3"][Number(state.profile.layer)])} · currently ${esc(keycodeLabel(active))}</small>
+          <span>PHYSICAL KEY${summary.count > 1 ? "S" : ""}</span><strong>${esc(summary.label)}</strong>
+          <small>${esc(["Main", "Fn1", "Fn2", "Fn3"][Number(state.profile.layer)])} · ${esc(summary.assignment)}</small>
         </div>
         <div class="mapping-picker-groups" role="tablist" aria-label="Keymap groups">
           ${KEYMAP_SELECTABLE_GROUPS.map((item) => {
@@ -115,7 +165,7 @@ function renderMappingPicker() {
         ${entries.some(({ code }) => code === POWER_ON_SAFE_MODE_KEYCODE) ? `<p class="mapping-picker-empty">${powerOnSafeModeAssignmentHelp}</p>` : ""}
         <div class="mapping-picker-list${searching ? " search-results" : ""}">
           ${entries.length ? entries.map((entry) => {
-            const current = Number(entry.code) === Number(active);
+            const current = summary.code !== null && Number(entry.code) === Number(summary.code);
             const category = entry.category?.toUpperCase();
             const badge = current ? category ? `CURRENT · ${category}` : "CURRENT" : category || "KEY VALUE";
             return `<button type="button" data-mapping-picker-keycode="${entry.code}" class="${current ? "active" : ""}"><span>${badge}</span><b>${esc(entry.label)}</b><small>0x${Number(entry.code).toString(16).padStart(4, "0").toUpperCase()}</small></button>`;

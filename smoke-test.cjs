@@ -957,12 +957,17 @@ async function main() {
     state.selectedKeys = new Set([1, 2]);
     stagePerformance("normalPress", 1.25);
     const performanceMulti = performancePage().includes("2 keys selected");
-    const keymapSingle = !keymapPage().includes("Assign 2 keys");
-    const result = [performanceMulti, keymapSingle, [...state.selectedKeys], state.profile.performance[1].normalPress, state.profile.performance[2].normalPress];
+    state.remapProfile = null; // entering Remap from Performance
+    keymapPage();
+    const isolated = state.selectedKeys.size === 1 && state.selectedKeys.has(2);
+    state.selectedKeys = new Set([1, 2]);
+    const keymapMulti = keymapPage().includes("2 keys selected");
+    state.remapProfile = null;
+    const result = [performanceMulti, isolated, keymapMulti, [...state.selectedKeys], state.profile.performance[1].normalPress, state.profile.performance[2].normalPress];
     clearDirty();
     return result;
   })()`, browser);
-  equal(multipleSelection, [true, true, [2], 1.25, 1.25], "Only Performance may retain multi-key selection for shared staged edits.");
+  equal(multipleSelection, [true, true, true, [1,2], 1.25, 1.25], "Remap must retain its own group without inheriting a Performance selection.");
   const performanceWorkflow = vm.runInContext(`(() => {
     state.page = "performance";
     state.profile.selected = 0;

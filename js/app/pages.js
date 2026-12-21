@@ -490,20 +490,6 @@ function layerBar(description) {
   const layers = ["Main", "Fn1", "Fn2", "Fn3"];
   return `<div class="layer-bar full-span"><div class="layer-tabs" role="tablist" aria-label="Keyboard layer">${layers.map((label, layer) => `<button type="button" role="tab" data-layer="${layer}" aria-selected="${layer === Number(state.profile.layer)}" class="${layer === Number(state.profile.layer) ? "active" : ""}"><span>0${layer + 1}</span>${label}</button>`).join("")}</div><span>${description}</span></div>`;
 }
-function keymapPage() {
-  const primaryKey = selectedKey().id;
-  if (state.selectedKeys.size !== 1 || !state.selectedKeys.has(primaryKey))
-    state.selectedKeys = new Set([primaryKey]);
-  const active = displayedKeycode(selectedKey()),
-    selected = selectedKeyIds(),
-    mappingGroup = KEYMAP_SELECTABLE_GROUPS.includes(state.mappingGroup)
-      ? state.mappingGroup
-      : KEYMAP_SELECTABLE_GROUPS[0],
-    groups = KEYMAP_SELECTABLE_GROUPS;
-  const layers = ["Main", "Fn1", "Fn2", "Fn3"];
-  return `<div class="page-grid keymap-page">${layerBar("Choose a layer, then select a physical key to open its keymap.")}${boardPanel()}<section class="keymap-assignment-workspace">${qolAvailable() ? mouseSpeedControls() : ""}<div class="keymap-workspace-head"><div><span class="eyebrow">SELECTED KEY</span><h2>${esc(selectedKey().n)}</h2><p>${layers[Number(state.profile.layer)]} layer · ${esc(keycodeLabel(active))}</p></div><span class="keymap-workspace-code">0x${Number(active).toString(16).padStart(4, "0").toUpperCase()}</span></div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "Keyboard" : group[0].toUpperCase() + group.slice(1)}</button>`).join("")}</div><p>Click any virtual key, or open the catalog directly. The picker keeps keyboard, media, mouse, firmware and lighting values separated.</p><button class="button primary" id="openMappingPicker" type="button">Open keymap catalog</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">Restore physical default</button></div></section></div>`;
-}
-
 function lightingArea(index) {
   return (
     state.hardware.lightingAreas.find(
@@ -901,6 +887,11 @@ function aboutPage() {
 function render() {
   if (state.firmwareBusy || state.gamepadBusy || state.fnLightingBusy) return;
   if (state.bootloaderConnected && !isFirmwarePage()) state.page = "firmware";
+  if (state.keySelectionDrag?.remap) stopKeySelection();
+  if (state.page !== "keymap" && state.remapProfile) {
+    state.remapProfile = null;
+    state.selectedKeys = new Set([selectedKey().id]);
+  }
   disposeGamepadPage();
   stopPolling();
   if (state.page !== "lighting" || !state.liveLighting) {

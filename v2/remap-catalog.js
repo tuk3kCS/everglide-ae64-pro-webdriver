@@ -94,8 +94,7 @@ function paintReloadedRemapCatalog(intro, board) {
   }
   function assign(code, id) {
     if (toolOperationBusy() || !keys[id] || !reloadedRemapCodes.has(code) || !keymapCodeSupported(code)) return;
-    state.profile.selected = id;
-    state.selectedKeys = new Set([id]);
+    if (!state.selectedKeys.has(id)) commitKeySelection(new Set([id]), id);
     applyMappingPickerKeycode(code);
   }
   function search() {

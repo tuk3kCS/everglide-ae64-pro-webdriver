@@ -5,14 +5,17 @@ const listeners = {}, keys = KEYS.map((key) => ({ ...key, n: key.label }));
 let reads = 0, pickerOpens = 0, renders = 0, overviewBinds = 0;
 const board = { addEventListener: (name, fn) => { listeners[name] = fn; } };
 const context = {
+  KEYCODE_GROUPS: { keyboard: [] }, PROFILE_CYCLE_KEYCODE: 0xf204, POWER_ON_SAFE_MODE_KEYCODE: 0xf20b,
   state: { page: "overview", profile: { selected: 15 }, selectedKeys: new Set([15]) }, keys,
   document: { querySelector: (selector) => selector === ".layout-board" ? board : null, querySelectorAll: () => [] },
   bindGamepadOverview: () => { overviewBinds++; }, connected: () => true,
   render: () => { renders++; }, readSelectedKey: async () => { reads++; },
-  openMappingPicker: () => { pickerOpens++; }, showToast: (message) => { throw new Error(message); },
+  showToast: (message) => { throw new Error(message); },
 };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "../../js/app/interactions.js"), "utf8"), context);
+for (const moduleName of ["mapping", "interactions"])
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../../js/app/" + moduleName + ".js"), "utf8"), context);
+context.openMappingPicker = () => { pickerOpens++; };
 async function main() {
   context.bindPage();assert.equal(overviewBinds, 1);assert.equal(typeof listeners.click, "function");
   for (const id of [0, 16, 29, 40, 60, 63]) {

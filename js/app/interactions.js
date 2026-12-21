@@ -275,42 +275,54 @@ function commitKeySelection(selection, primary) {
 }
 function updateKeyMarquee(event) {
   const drag = state.keySelectionDrag;
-  if (!drag) return;
+  if (!drag || event.pointerId !== drag.pointerId) return;
   const left = Math.min(drag.startX, event.clientX),
     top = Math.min(drag.startY, event.clientY),
     width = Math.abs(event.clientX - drag.startX),
     height = Math.abs(event.clientY - drag.startY),
     bounds = drag.surface.getBoundingClientRect();
-  if (width < 4 && height < 4) return;
+  if (!drag.moved && width < 4 && height < 4) return;
   drag.moved = true;
   Object.assign(drag.marquee.style, {
     left: `${left - bounds.left}px`,
     top: `${top - bounds.top}px`,
-    width: `${width}px`,
-    height: `${height}px`,
+    width: `${Math.max(1, width)}px`,
+    height: `${Math.max(1, height)}px`,
   });
   drag.marquee.classList.add("active");
-  const inside = [...document.querySelectorAll(".layout-board [data-key]")]
+  const inside = [...drag.surface.querySelectorAll("[data-key]")]
     .filter((node) => {
       const rect = node.getBoundingClientRect(),
         centerX = rect.left + rect.width / 2,
         centerY = rect.top + rect.height / 2;
+      // Include both endpoints, even for a straight drag along a row.
+      if (drag.remap) return rect.left <= left + width && rect.right >= left &&
+        rect.top <= top + height && rect.bottom >= top;
       return centerX >= left && centerX <= left + width && centerY >= top && centerY <= top + height;
     })
     .map((node) => Number(node.dataset.key));
-  commitKeySelection(
-    new Set(drag.ctrl ? [...drag.initial, ...inside] : inside),
-    drag.startKey,
-  );
+  const next = new Set(drag.ctrl ? [...drag.initial, ...inside] : inside);
+  if (drag.remap && !next.size) commitKeySelection(drag.initial, drag.primary);
+  else commitKeySelection(next, drag.startKey);
 }
-function stopKeySelection() {
+function stopKeySelection(event) {
   const drag = state.keySelectionDrag;
-  if (!drag) return;
+  if (!drag || (event?.pointerId != null && event.pointerId !== drag.pointerId)) return;
+  if (drag.remap && event?.type === "pointerup") updateKeyMarquee(event);
+  window.removeEventListener("blur", stopKeySelection);
   document.removeEventListener("pointermove", updateKeyMarquee);
   document.removeEventListener("pointerup", stopKeySelection);
   document.removeEventListener("pointercancel", stopKeySelection);
   state.keySelectionDrag = null;
   drag.marquee.classList.remove("active");
+  if (drag.remap) {
+    if (event?.type !== "pointerup") {
+      commitKeySelection(drag.initial, drag.primary);
+      return;
+    }
+    // Use the normal click handler for taps, modifiers and keyboard activation.
+    if (!drag.moved) return;
+  }
   if (!drag.moved) {
     if (Number.isInteger(drag.startKey)) {
       const selection = new Set(drag.initial);
@@ -329,26 +341,28 @@ function stopKeySelection() {
   render();
   if (connected())
     readSelectedKey()
-      .then(() => render())
+      .then(() => { if (!state.keySelectionDrag) render(); })
       .catch((error) => showToast(error.message, true));
 }
 function beginKeySelection(event) {
-  if (event.button !== 0 || state.calibrationActive) return;
+  const remap = state.page === "keymap";
+  if (event.button !== 0 || state.calibrationActive || state.keySelectionDrag || (remap && toolOperationBusy())) return;
   const keyboardSurface = event.target.closest(".keyboard-wrap");
   if (!keyboardSurface || !event.currentTarget.contains(keyboardSurface)) return;
   event.preventDefault();
   const surface = event.currentTarget,
     startKey = Number(event.target.closest("[data-key]")?.dataset.key);
   state.keySelectionDrag = {
-    surface,
+    surface, remap, pointerId: event.pointerId, primary: state.profile.selected,
     marquee: surface.querySelector(".key-selection-marquee"),
     startX: event.clientX,
     startY: event.clientY,
     startKey: Number.isInteger(startKey) ? startKey : null,
     initial: new Set(state.selectedKeys),
-    ctrl: event.ctrlKey,
+    ctrl: event.ctrlKey || (remap && (event.metaKey || event.shiftKey)),
     moved: false,
   };
+  if (remap) window.addEventListener("blur", stopKeySelection);
   document.addEventListener("pointermove", updateKeyMarquee);
   document.addEventListener("pointerup", stopKeySelection);
   document.addEventListener("pointercancel", stopKeySelection);
@@ -357,24 +371,6 @@ function bindKeySelection() {
   document
     .querySelectorAll(".layout-board")
     .forEach((node) => node.addEventListener("pointerdown", beginKeySelection));
-}
-function selectMappingKey(event) {
-  const key = event.target.closest("[data-key]"), id = Number(key?.dataset.key);
-  if (!key || !Number.isInteger(id) || !keys[id]) return;
-  state.selectedKeys = new Set([id]);
-  state.profile.selected = id;
-  render();
-  if (state.page === "keymap") openMappingPicker();
-  if (connected())
-    readSelectedKey()
-      .then(() => {
-        render();
-        if (state.page === "keymap") openMappingPicker();
-      })
-      .catch((error) => showToast(error.message, true));
-}
-function bindMappingKeySelection() {
-  document.querySelector(".layout-board")?.addEventListener("click", selectMappingKey);
 }
 function marqueeSelection(initial, inside, ctrl) {
   if (!ctrl) return new Set(inside);
