@@ -1,10 +1,10 @@
 {
-  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
-  "elf_sha256": "66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15",
+  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
   "hardware": false,
   "node": "v26.7.0",
   "playwright": "1.66.0",
-  "suites": 42,
+  "suites": 43,
   "runs": [
     {
       "file": "tests/device-serial-tests.cjs",
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (76.2121ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (53.1086ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (100.0466ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (175.772ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (69.2269ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 489.7945"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (47.0587ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (31.7469ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (86.1485ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (152.4664ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (97.7267ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 436.6511"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",
@@ -188,7 +188,7 @@
     },
     {
       "file": "tests/profiles/profile-bundle-tests.cjs",
-      "source_sha256": "42c0445aad94fad61bb40eeee9eca700f4d2cca1d3b5b348cba60882102f9126",
+      "source_sha256": "20809bc955b7b04dda1c453a705125380b5ed984a6116e2c886633ef32fed112",
       "output": "PASS: profile export format, compatibility, inactive swaps, Typing restore scopes, slot recovery, and partial failure isolation."
     },
     {
@@ -200,6 +200,11 @@
       "file": "tests/profiles/settings-refresh-tests.cjs",
       "source_sha256": "5b5b7bc0293b588f39efba3f37b5264fae440d1e4ede36096b99d17ea3c493ab",
       "output": "PASS: settings refresh interval, focus and draft guards, cancellation, complete snapshots and read-only packets."
+    },
+    {
+      "file": "tests/profiles/v020-cloud-tests.cjs",
+      "source_sha256": "f04a4729c5ba2fc030b2d8188d4a79ea956869f3bc0949391225b7b1485ad8b9",
+      "output": "PASS cloud profile validation for v0.20, older custom builds and both factory versions"
     },
     {
       "file": "tests/remap-browser-tests.cjs",

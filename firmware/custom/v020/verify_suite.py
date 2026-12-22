@@ -47,12 +47,16 @@ def run():
           'replay/compare.py','replay/verify_time.py',
           'replay/cursor.py',
           'replay/sensitivity.py',
-          'replay/census.py','verify_contracts.py','audit/verify_boundary.py','audit/verify_restore.py','audit/verify_lighting.py']
+          'replay/census.py','verify_contracts.py','audit/verify_boundary.py','audit/verify_restore.py','audit/verify_lighting.py',
+          'audit/verify_coalescing.py','audit/verify_native_save.py','audit/verify_dense_profiles.py']
     with ThreadPoolExecutor(4) as pool:results=dict(zip(jobs,pool.map(execute,jobs)))
     load('audit/boundary-results.json')
     load('replay/time-verification.json')
     load('audit/restore-results.json')
     load('audit/lighting-results.json')
+    load('audit/coalescing-results.json')
+    load('audit/native-save-results.json')
+    load('audit/dense-results.json')
     for f in ['cursor','sensitivity','v020','census']:
         run=json.loads((D/'replay'/(f+'.json')).read_bytes())
         assert (run['images']['v020']['sha256'] if f=='census' else run.get('candidate',run.get('image')))==M['sha256']

@@ -32,7 +32,7 @@ function run(source) { return vm.runInContext(source, browser); }
 for (const file of [
   "protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/app/foundation.js", "js/app/firmware-capabilities.js",
   "js/app/macro.js", "js/app/fn-lighting.js", "js/app/mapping.js", "js/app/profile-files.js", "v2/inactive-profiles.js", "v2/remap-catalog.js",
-  "js/lighting/ns-led.js", "js/app/profile-migration.js",
+  "js/lighting/ns-led.js", "js/app/socd3.js", "js/app/profile-migration.js",
 ]) run(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
 
 (async () => {
@@ -127,6 +127,24 @@ for (const file of [
     const v192 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.2.0"}});
     const portable192 = profileImportPolicy(previous,v192,{migration:true});
   `);
+  run(`
+    const denseRecords = Array.from({length:21}, (_, g) =>
+      AE64Protocol.socdTripleRows(g % 4).map(({order, mode}) => {
+        const [id,...members] = order.map(i=>3*g+i);
+        return {id,members,mode:10,keycodes:order.map(i=>3*g+i+4),socdMode:mode,extra:25};
+      })).flat();
+    const dense = {...v020,native:{...v020.native,advanced:denseRecords}};
+    const denseBackup = {...backup,profiles:backup.profiles.map(({slot,switches})=>({slot,switches,bundle:dense}))};
+    const session020 = {...session191,firmware:v020.firmware};
+    const priorTransport=state.transport, priorInfo=state.hardware.info;
+    state.transport={connected:true};
+    state.hardware.info={boardId:0x0030000a,firmware:"0.1.3.0",runMode:0,customFirmware:"0.20.0.0"};
+  `);
+  assert.equal(run("parseMigration(dense,session020)[0].bundle.native.advanced.length"),63);
+  assert.equal(run("parseMigration(denseBackup,session020).every(p=>p.bundle.native.advanced.length===63)"),true);
+  assert.throws(()=>run("parseMigration(dense,session191)"),/three-key SOCD/);
+  assert.throws(()=>run("parseMigration({...dense,native:{...dense.native,advanced:denseRecords.slice(1)}},session020)"),/incomplete three-key/);
+  run("state.transport=priorTransport;state.hardware.info=priorInfo;");
   assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
   assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(withTriple,v020).native.advanced[0].mode"),10);

@@ -7,10 +7,10 @@
 | Item | Value |
 |---|---|
 | Application | `AE64-Pro-v0.20.candidate` |
-| SHA-256 | `0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937` |
+| SHA-256 | `69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748` |
 | Exact v0.19.5 reference | `70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef` |
 | Identity | Factory 0.1.3.0, custom 0.20.0.0 |
-| Application footprint | 203,356 bytes including the 4 KiB header, 50 sectors in recovery replay |
+| Application footprint | 203,844 bytes including the 4 KiB header, 50 sectors in recovery replay |
 | Custom static reservation | 5,536 of 6,144 bytes, 608 bytes remaining |
 | Reserved heap | 10,240 bytes |
 | Stack estimates | 512 bytes direct, 1,792 linked, 2,144 with callbacks against 2,432 bytes |
@@ -18,13 +18,15 @@
 
 ## What changed since v0.19.5
 
-The first v0.20 checkpoint (7bdea4a) separated the board source from the old build-time text substitutions and preserved the original instructions. This candidate adds three changes to runtime behavior and reduces memory use. The build pins the new execution image. Both versions use the same 117 native patch sites and 90 native ABI entries. The [layout comparison](audit/boundary-results.json) accounts for moved addresses.
+The first v0.20 checkpoint (7bdea4a) separated the board source from the old build-time text substitutions and preserved the original instructions. This candidate adds five changes to runtime behavior and reduces memory use. The build pins the new execution image. Both versions use the same 117 native patch sites and 90 native ABI entries. The [layout comparison](audit/boundary-results.json) accounts for moved addresses.
 
 1. **Early key reports have a time limit.** Every tentative press gets its own timestamp. The first scanner return at or after 48,000 nominal 24 MHz ticks retires an unconfirmed press, including on a partial traversal. A repeated observation of the same action cannot renew it. A new action receives its own deadline. Confirmed presses keep normal ownership. Unsigned subtraction handles timer rollover and a 128-return cap bounds the lifetime if the clock stalls. No busy wait is introduced.
 2. **An LED save can finish safely when the profile changes.** Once a record body has been programmed, the journal verifies every byte, verifies the unused tail is erased, and seals that same record before stopping on a switch. The caller gets a profile-change result and should reload. A verified write to the original profile can therefore be present even after that result. Failed writes or ambiguous pre-existing records still block further writes. No automatic erase or repair is attempted.
 3. **The factory Main color command works on the active profile.** The original dispatcher stages the colors and the existing delayed save writes them through the same profile storage as the custom driver. See the protocol details below.
+4. **Simultaneous keymap and Main color changes share a save.** The original scheduler still owns its deadlines. When the keymap is the next writer and already due, its mandatory save includes the pending Main colors. The same profile pair needs only one erase. A later deadline, rearmed timer or intervening task can still require separate writes.
+5. **The native keymap now has a readback check.** The factory save at `+0xd3e8` provides no success status. The [storage code](board/runtime/profile_storage.h) verifies the active slot, both header words, and all 1,449 payload words against RAM at 0x85a40–0x870e3 after restoring the neighboring records. A mismatch fails the internal save and withholds a new profile 0 recovery proof. This does not undo an interrupted erase, restore lost data, or turn the original USB staging echo into a durability guarantee.
 
-The LED rotation helper now holds one record on its stack only while copying it. This removes 432 bytes of permanent LED state. The [state layout](board/runtime/platform.h) fits 32 bytes of counters into existing alignment space and adds 256 bytes of timestamps. Total static use is 240 bytes lower. The [gamepad restore path](board/gp_storage.c) validates the trailer and decodes into a private mapping once, then publishes the mapping with the current revision. Its 64 protocol limits share a read-only table. Actual switch calibration still applies at runtime. The callback-expanded stack estimate fell by 144 bytes and the application grew by 708 bytes.
+The LED rotation helper now holds one record on its stack only while copying it. This removes 432 bytes of permanent LED state. The [state layout](board/runtime/platform.h) fits 32 bytes of counters into existing alignment space and adds 256 bytes of timestamps. Total static use is 240 bytes lower. The [gamepad restore path](board/gp_storage.c) validates the trailer and decodes into a private mapping once, then publishes the mapping with the current revision. Its 64 protocol limits share a read-only table. Actual switch calibration still applies at runtime. The callback-expanded stack estimate fell by 144 bytes and the application grew by 1,196 bytes.
 
 ### One runtime
 
@@ -46,13 +48,18 @@ The [Web Driver](../../../protocol.js) recognizes v0.20 and the v0.19.5 referenc
 
 - At application offset `+0xfe5a`, `05 04 00` maps nine 15-entry packets from a 6 × 21 address space to a 6 × 15 matrix. Each entry contains blue, green, red and a flag. The documented flags are `00` and `ff`. Invalid flags on real cells and writes during a profile transition are rejected. Unused columns are ignored. The final packet is entirely padding. `05 03` reads the live rendered frame, which can lag the upload.
 - The factory service at `+0xda5c` sets the quiet deadline. In the fixture no save occurred through tick 500, then `+0xda8c` called the [save hook](board/runtime/profile_install.h) at tick 501. The initial USB echo confirms staging only. Reloading or switching before the deadline cancels the pending Main owner. Wait until the save completes before changing profiles or unplugging.
-- Main uses the active slot's existing MRG1 area. The strip stays shared. Unconfigured slots keep the original shared colors. Returning to stock exposes the stock shared colors. Valid custom data is retained by the custom save path, though the gamepad revision and checksum may change. The native keymap and Main timers can cause two erases of the same pair if both expire together. Four simulated slots retained both changes. Avoid repeatedly saving both in a tight loop.
+- Main uses the active slot's existing MRG1 area. The strip stays shared. Unconfigured slots keep the original shared colors. Returning to stock exposes the stock shared colors. Valid custom data is retained by the custom save path, though the gamepad revision and checksum may change. The first build with OEM writes (8c74014) erased the same pair twice when both timers expired together.
+- The [deferred scheduler tests](audit/coalescing-results.json) compare that earlier build to this candidate. The native scheduler snapshots time at 0x8dda4, checks the RGB deadline at 0x8dd94, and checks the keymap deadline at 0x8dd9c. The handoff requires a nonzero keymap deadline strictly less than the same snapshot, clear low dirty bits and no other due macro write. A late rearm falls back to the standalone Main path on scheduler return. The strip still uses its own shared sector.
+
+### Profile backup compatibility
+
+The [migration tool](../../../js/app/profile-migration.js) accepts 21 disjoint three-key SOCD groups on the qualified v0.20 target. [Cloud validation](../../../cloud-worker/schema.js) checks reciprocal assignments and requires the 0.1.3.0 base, Per LED RGB palette and refresh rate for v0.20. Single profiles and four-slot backups use the same record parser. Older destinations retain their existing limits. These changes are local until the Web Driver and worker are published together.
 
 ## Recovery and switching firmware
 
 The application bank starts at 0x80020000 and ends before 0x80060000. The complete 128 KiB at 0x80000000–0x8001ffff is excluded from the image. [Recovery replay](audit/verify_boundary.py) executed the linked 08 01 entry on all four applications and the captured loader in Unicorn with modeled ROM services, NOR, reset and USB.
 
-- The active app staged 1,024 backup blocks of 256 bytes. Each successful transfer reached the first instruction at 0x80021000. Loading v0.20 programmed 795 blocks with last erase byte 0x80051fff.
+- The active app staged 1,024 backup blocks of 256 bytes. Each successful transfer reached the first instruction at 0x80021000. Loading v0.20 programmed 797 blocks with last erase byte 0x80051fff.
 - All six directions between v0.20 and factory 0.1.0.0, factory 0.1.3.0 and custom v0.19.5 preserved the entire low region. Six interrupted transfers between 0.1.3.0 and v0.20 restored the staged backup. A corrupt active image with valid backup recovered. Two invalid images stayed in recovery.
 - This is a code and emulator result. It cannot guarantee access to recovery on a physical board, successful USB enumeration, power-failure recovery, or compatible settings after changing factory generations. Keep exports and calibration records separate from the firmware.
 
@@ -60,7 +67,7 @@ The application bank starts at 0x80020000 and ends before 0x80060000. The comple
 
 | Evidence | Result |
 |---|---|
-| [Firmware](test-results.json) and [driver](web-verification.json) | 29 offline jobs and 42 browser/Node jobs passed |
+| [Firmware](test-results.json) and [driver](web-verification.json) | 32 offline jobs and 43 browser/Node jobs passed |
 | [Clean rebuild](rebuild-verification.json) | 96 source inputs plus factory image reproduced application, ELF, map, linker and manifest |
 | [Replay](replay/v020.json) | 12 byte-exact and 27 timing-aware trace comparisons, 48,252 scans, 4,031 balanced press/release pairs, 2,355 boot and 5,101 NKRO submit entries |
 | [Live edits in emulation](ordinary-verification.json) | 704 remap scenarios across 64 keys, 134,336 frames, zero failed checks |
@@ -69,12 +76,29 @@ The application bank starts at 0x80020000 and ends before 0x80060000. The comple
 | [Ownership stress](host/test_ownership.c) | 32,768 randomized transitions, 2,097,152 per-key comparisons under trapping UBSan |
 | Rejection tests | 30 image/layout mutations, 14 candidate and 13 reference boundary mutations and 15 invalid feature or identity configurations |
 | [Gamepad restore](audit/restore-results.json) | 132 cold loads, 8 sequential loads including revision rollover, 1,920 single-bit corruptions, zero flash writes |
+| [Combined saves](audit/coalescing-results.json) | 60 scheduler scenarios. Eight simultaneous updates used 8 profile erases, down from 16 |
+| [Native readback](audit/native-save-results.json) | 8 successful reloads, 72 rejected faulty writes, 18 cases with recovery proof withheld |
+| [SOCD profile restore](audit/dense-results.json) | 21 groups per profile. All 252 records matched after reloading four slots through the driver and emulated firmware |
+| [Cloud profiles](../../../tests/profiles/v020-cloud-tests.cjs) | Checked 1, 4, 5 and 21 groups and rejected duplicate or inconsistent records |
 | [OEM colors](audit/lighting-results.json) | 8 Main saves across 4 profiles, 32 fresh loads and 8 deferred-save scenarios |
 | [LED journal](led/verification.json) | 112 switches, 112 successful subsequent saves, 4 corrupted slots rejected |
 
 [Timing tests](replay/time-verification.json) cover 128 position and clock boundary cases. First expiry in 12 pulse cases occurred at simulated 2.000–2.073 ms. [Paired waveform tests](replay/sensitivity.json) impose 8 and 13 kHz scan rates. These tests use the v0.19.4 ELF as the timing reference. Its two scan rates gave different report counts for 12 of 60 waveform pairs. All 60 now agree. [Long replay](replay/v020.json) preserves both historical baselines and checks the four expected extra release/repress pairs are absent. Submit entries are observations at an emulated call boundary. No field failure rate, physical scan frequency or host delivery measurement follows from these experiments.
 
 The Windows host harness used trapping UBSan. This toolchain did not include an ASan runtime. The next physical qualification must measure stack and heap peaks, sensor cadence, real USB completion and host edges under load, Fn-held movement, aliased keys, SOCD, calibration, LED switching and independent recovery. This project did not perform those operations.
+
+### Physical qualification still open
+
+No row below has physical evidence for this build. Record the tested image digest, host, keyboard revision, calibration state, profile and captures alongside each result. Keep device identifiers out of shared reports.
+
+| Area | Evidence needed before release |
+|---|---|
+| Recovery | Independently demonstrate recovery entry and return to both supported factory applications on a test board. Verify the low region and separately confirm which settings survived. |
+| USB delivery | Compare real host reports with press/release sequences in boot and NKRO modes, including resume, reconnect, XInput changes and repeated controller-only WASD presses. Check for duplicate, missing, stuck or leaked keyboard events. |
+| Key ownership | Hold W, press Fn and 1, release 1 and Fn, then release W. Require zero premature W releases. Repeat with Fn2 and Fn3, two-key arbitration, three-key groups and aliased outputs. |
+| Input timing | Correlate sensor movement, native latch, tentative action and actual host packets for short taps, partial travel and fast reversals. Verify calibration across cold starts. |
+| Lighting and persistence | Confirm all four slots on both drivers and the three custom Fn layers on the project driver. Reconnect after ordinary and combined edits. Check actual north/south timing at each refresh setting and verify strip independence. |
+| Resource limits | Measure real stack and heap usage under combined USB, LED rotation, profile reload and rapid input. Record unavailable measurements explicitly. |
 
 ## Reproduction on Windows
 
@@ -86,6 +110,8 @@ python -B verify_gate.py --check-reports
 python -B verify_evidence.py
 ```
 
-The first command builds, repeats the build in an isolated folder, runs the firmware and Web Driver suites and checks the reports. The second checks existing reports. The third tests rejection of 22 stale or incomplete report variants in memory. For compilation alone use `python -B build20.py`. Preserve checkout line endings for digest verification. The complete local verification needs the v0.19.1 and v0.19.4 reference ELFs next to their applications, v0.19.5 candidate and manifest in the sibling v0195 folder, and the private digest-pinned 128 KiB capture under `firmware/stock firmware`. These fixtures are available in the development worktree. Do not publish the private capture.
+The first command builds, repeats the build in an isolated folder, runs the firmware and Web Driver suites and checks the reports. The second checks existing reports. The third tests rejection of 28 stale or incomplete report variants in memory. For compilation alone use `python -B build20.py`. Preserve checkout line endings for digest verification. The complete local verification needs the v0.19.1 and v0.19.4 reference ELFs next to their applications, v0.19.5 candidate and manifest in the sibling v0195 folder, and the private digest-pinned 128 KiB capture under `firmware/stock firmware`. These fixtures are available in the development worktree. Do not publish the private capture.
 
-The local Graphify board graph (397 nodes, 1,241 edges) and preprocessed C graph (326 nodes, 1,215 edges) provide navigation. Assembly and conditional includes require direct inspection. Static REA analysis parsed both driver bridge scripts. The Linux-only firmware signature scanner was unavailable on Windows. Native conclusions here use direct byte comparison, Capstone RV32 instruction checks, pyelftools and Unicorn replay.
+For the erase comparison, keep local Git history through commit 8c74014. The verifier can also use that commit’s pinned candidate and manifest in `graphify-out/phase2`. For the additional six worker/API and headless browser checks use `npm ci --ignore-scripts` and `npm test` in `cloud-worker` with the matching Playwright Chromium installed. These tests use a temporary local MongoDB instance and mock browser requests. They are separate from the 43 Web Driver jobs.
+
+The local Graphify board graph (402 nodes, 1,263 edges) and preprocessed C graph (331 nodes, 1,240 edges) provide navigation. Assembly and conditional includes require direct inspection. Static REA analysis parsed both driver bridge scripts. The Linux-only firmware signature scanner was unavailable on Windows. Native conclusions here use direct byte comparison, Capstone RV32 instruction checks, pyelftools and Unicorn replay.

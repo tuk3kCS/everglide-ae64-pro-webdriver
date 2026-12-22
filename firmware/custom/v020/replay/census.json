@@ -678,7 +678,7 @@
       "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b"
     },
     "v020": {
-      "bytes": 203356,
+      "bytes": 203844,
       "idle": {
         "instructions": 11103,
         "uniquePCs": 451,
@@ -794,12 +794,12 @@
         "scan": 247705,
         "dispatch": 26400
       },
-      "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937"
+      "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748"
     }
   },
   "ablations": {
     "selector_0_cursor_0": {
-      "bytes": 203356,
+      "bytes": 203844,
       "idle": {
         "instructions": 12677,
         "uniquePCs": 469,
@@ -914,7 +914,7 @@
       }
     },
     "selector_1_cursor_0": {
-      "bytes": 203356,
+      "bytes": 203844,
       "idle": {
         "instructions": 11487,
         "uniquePCs": 457,
@@ -1032,7 +1032,7 @@
       }
     },
     "selector_0_cursor_1": {
-      "bytes": 203356,
+      "bytes": 203844,
       "idle": {
         "instructions": 12293,
         "uniquePCs": 463,
@@ -1147,7 +1147,7 @@
       }
     },
     "selector_1_cursor_1": {
-      "bytes": 203356,
+      "bytes": 203844,
       "idle": {
         "instructions": 11103,
         "uniquePCs": 451,

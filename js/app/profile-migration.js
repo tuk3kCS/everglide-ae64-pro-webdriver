@@ -84,7 +84,11 @@ function parseMigration(data, session) {
     if (bundle.systemMode !== session.bank)
       throw new Error("Switch to the backup’s " + (bundle.systemMode === 1 ? "macOS" : "Windows") + " layout in Device Settings first.");
     const triples = bundle.native.advanced.filter(record => record.mode === 10);
-    if (triples.length && (from.baseVersion !== "0.1.3.0" || triples.length > 12 ||
+    // Each group occupies three distinct, reciprocal rows checked by
+    // profileAdvancedRecords. Keep the old limit on unqualified targets.
+    const maxTripleRows = target.family === "custom" && target.version === "0.20.0.0" &&
+      target.baseVersion === "0.1.3.0" ? 63 : 12;
+    if (triples.length && (from.baseVersion !== "0.1.3.0" || triples.length > maxTripleRows ||
         (target.baseVersion === "0.1.3.0" && !supportsTriple())))
       throw new Error("The three-key SOCD groups cannot be transferred to this firmware.");
   }

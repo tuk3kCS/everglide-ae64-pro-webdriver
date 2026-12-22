@@ -1,7 +1,40 @@
+static bool oem_main_ready(uint8_t p) {
+    return p<STOCK_PROFILE_COUNT && state.profile_valid && p==state.profile &&
+        p==main_rgb_loaded_profile && !(load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING) &&
+        !(load32(STOCK_FLAGS)&STOCK_PROFILE_ACTION_BLOCK);
+}
+static bool main_flags_ok(const uint8_t *colors) {
+    for(unsigned i=3;i<MAIN_RGB_BYTES;i+=4)if(colors[i]&&colors[i]!=255)return false;
+    return true;
+}
+static bool main_matches(const struct rgb_metadata *m,const uint8_t *colors) {
+    for(unsigned i=0;i<MAIN_RGB_BYTES;i++)if(m->source[i]!=colors[i])return false;
+    return true;
+}
 void board_fn_save_hook(void) {
     if(state.initialized && state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     const uint8_t *wire=state.initialized&&state.profile_valid?state.vendor.active:0;
-    fn_save_ok=save_active_trailers(wire,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,0,0);
+    const uint8_t owner=due_main_owner;
+    due_main_owner=0;
+    const uint8_t *rgb=0;
+    uint32_t revision=0;
+    if(owner) {
+        const uint8_t p=load8(STOCK_ACTIVE_PROFILE);
+        if(owner==p+1 && oem_main_ready(p) && main_flags_ok(RAM(MAIN_RGB_MATRIX))) {
+            rgb=RAM(MAIN_RGB_MATRIX);
+            struct rgb_metadata m;
+            if(main_rgb_metadata(main_rgb_image(p),p,&m)) {
+                revision=m.revision;
+                if(!main_matches(&m,rgb))++revision;
+            } else revision=1;
+        } else main_rgb_load_current();
+    }
+    /* The keymap save is mandatory even if Main was unchanged. */
+    fn_save_ok=save_active_trailers(wire,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,rgb,revision);
+    if(rgb) {
+        if(!fn_save_ok)main_rgb_load_current();
+        store32(STOCK_RGB_REFRESH_AT,0);
+    }
 }
 static bool save_profile(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision) {
     return state.profile_valid&&state.profile==load8(STOCK_ACTIVE_PROFILE)&&
@@ -56,15 +89,12 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
     if(profile!=load8(STOCK_ACTIVE_PROFILE)||profile>=4||layer>3)return false;
     if(layer==0) {
         if(!enabled||main_rgb_loaded_profile!=profile||!state.profile_valid||state.profile!=profile)return false;
-        for(unsigned i=3;i<MAIN_RGB_BYTES;i+=4)if(colors[i]&&colors[i]!=255)return false;
+        if(!main_flags_ok(colors))return false;
         struct rgb_metadata stored;
-        if(main_rgb_metadata(main_rgb_image(profile),profile,&stored)&&stored.revision==revision) {
-            unsigned i=0;
-            while(i<MAIN_RGB_BYTES&&stored.source[i]==colors[i])i++;
-            if(i==MAIN_RGB_BYTES) {
-                if(oem_main_owner)main_rgb_load_current();
-                return true;
-            }
+        if(main_rgb_metadata(main_rgb_image(profile),profile,&stored) &&
+           stored.revision==revision && main_matches(&stored,colors)) {
+            if(oem_main_owner || due_main_owner)main_rgb_load_current();
+            return true;
         }
         if(!save_active_trailers(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,colors,revision+1u))return false;
         retire_oem_main();
@@ -96,11 +126,6 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
  * 21 columns, to the 15x6 matrix. The live readout is a separate buffer.
  * Keep the native echo, timer and padding semantics. Only defined flags
  * may enter a CRC-protected MRG1 trailer. */
-static bool oem_main_ready(uint8_t p) {
-    return p<STOCK_PROFILE_COUNT && state.profile_valid && p==state.profile &&
-        p==main_rgb_loaded_profile && !(load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING) &&
-        !(load32(STOCK_FLAGS)&STOCK_PROFILE_ACTION_BLOCK);
-}
 static bool stage_oem_colors(const uint8_t *q) {
     if(q[2]==1) {if(q[3]<=2)oem_strip_pending=true;return true;}
     if(q[2]||q[3]>8)return true; /* original factory error reply */
@@ -117,22 +142,35 @@ static bool stage_oem_colors(const uint8_t *q) {
     return true;
 }
 
-/* The stock scheduler calls here once after its 500-tick quiet period.
- * No erase per packet. Preserve a concurrently staged strip change even
- * if an intervening profile reload retired the Main write. */
+static void flush_due_main(void) {
+    uint8_t p=load8(STOCK_ACTIVE_PROFILE),owner=due_main_owner;
+    due_main_owner=0;
+    if(owner==p+1 && oem_main_ready(p)) {
+        struct rgb_metadata meta;
+        fn_read_metadata(0,p,0,&meta);
+        if(fn_install(0,p,0,RAM(MAIN_RGB_MATRIX),true,meta.revision))return;
+    }
+    main_rgb_load_current();
+}
+
+/* Mirror the native unsigned comparisons, including equality and wrap.
+ * The factory still owns every dirty bit and deadline. Only hand off if
+ * the next native writer will be the keymap in this scheduler pass. */
+static bool keymap_due_next(void) {
+    const uint32_t now=load32(STOCK_DEFERRED_TICK);
+    const uint32_t keymap=load32(STOCK_KEYMAP_DEADLINE);
+    const uint32_t macro=load32(STOCK_MACRO_DEADLINE);
+    return !(load32(STOCK_DEFERRED_FLAGS)&0xffu) && keymap && keymap<now &&
+           (!macro || macro>=now);
+}
 void board_rgb_save_shared(void) {
     uint8_t owner=oem_main_owner;
     bool strip=oem_strip_pending;
     oem_main_owner=0;
     oem_strip_pending=false;
-    if(owner && owner<=STOCK_PROFILE_COUNT) {
-        uint8_t p=load8(STOCK_ACTIVE_PROFILE);
-        if(owner==p+1 && oem_main_ready(p)) {
-            struct rgb_metadata meta;
-            fn_read_metadata(0,p,0,&meta);
-            if(!fn_install(0,p,0,RAM(MAIN_RGB_MATRIX),true,meta.revision))
-                main_rgb_load_current();
-        } else main_rgb_load_current();
-    }
     if(strip || !owner)save_strip_with_legacy_main();
+    if(owner && owner<=STOCK_PROFILE_COUNT) {
+        due_main_owner=owner;
+        if(!keymap_due_next())flush_due_main();
+    }
 }

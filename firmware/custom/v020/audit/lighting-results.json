@@ -1,5 +1,5 @@
 {
-  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
+  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
   "stock_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
   "prior_sha256": "70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef",
   "evidence": "Linked RV32 application emulation. Synthetic clock, RAM, identity, flash and USB transport. No device, physical flash or emitter measurements.",

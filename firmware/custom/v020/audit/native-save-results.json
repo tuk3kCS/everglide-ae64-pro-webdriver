@@ -1,0 +1,27 @@
+{
+  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
+  "hardware": false,
+  "script_sha256": "fe0969a833f955eedeae8ae819c2beeceac62d9f1970f3cbf10a15df19b78a08",
+  "paths": [
+    "keymap",
+    "keymap and Main RGB"
+  ],
+  "profiles": 4,
+  "faults": [
+    "omit_magic",
+    "omit_body",
+    "magic_0",
+    "magic_3",
+    "magic_4",
+    "magic_7",
+    "body_start",
+    "body_middle",
+    "body_end"
+  ],
+  "successes": 8,
+  "rejected": 72,
+  "proof_withheld": 18,
+  "all_neighbors_preserved": true,
+  "scope": "Synthetic XS117 flash. Readback detects native damage, without rollback."
+}

@@ -1,6 +1,6 @@
 {
-  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
-  "elf_sha256": "66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15",
+  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
   "boot_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
   "backup_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
   "hardware_verified": false,
@@ -32,26 +32,26 @@
     "partial_header_page": {
       "valid_backup": "restore",
       "invalid_backup": "recovery",
-      "active_hash": "0e748ad8b4e8e1b34136a862896939c4b1a42394b934f16854d4f813cac48d88"
+      "active_hash": "b1eebe20f0802383373277f80a6db365048e8882ff0bff60e290eb673a431516"
     },
     "partial_payload_sector_erase": {
       "valid_backup": "restore",
       "invalid_backup": "recovery",
-      "active_hash": "2c109e4a14b51182209540e680e730abbf256208b58b70a8b21cd47ab28d6764"
+      "active_hash": "558297eb4a116c6d23b200962c4870663a20a69a90e8b36f7185a3fadf8e5994"
     },
     "partial_payload_page": {
       "valid_backup": "restore",
       "invalid_backup": "recovery",
-      "active_hash": "aaff2ebaf0b4c3d3eb78002b31fd5578130759c28ca067ef0b70a0d011521f46"
+      "active_hash": "cfb0181bc219fdc2f9cf976de9c178a436e1885943f5e388cffc4eb49e802ca8"
     },
     "after_64KiB_boundary": {
       "valid_backup": "restore",
       "invalid_backup": "recovery",
-      "active_hash": "a541dfd5a20a13556104fc622f96774fb418a6c10820c595186627f142248b65"
+      "active_hash": "f5c7f3cb3e2f1033c8e83d8f73c26a8cf7b4346602320c238d5cb919e39a9b28"
     },
     "restore_erase_partial": {
       "next_start": "restore",
-      "active_hash": "fc4477b39664b956f3bfae2d8d44f49ebc6ed52617b9b783cd515316d85851bd"
+      "active_hash": "30063683d3d4bf721b95d7daa50499bd1b9e3476f1e16fb2c0210ee8fb678250"
     },
     "restore_erase_complete": {
       "next_start": "restore",
@@ -284,7 +284,7 @@
   "injected_stalls": {
     "application_entry": {
       "pc": "0x80021000",
-      "fixture_sha256": "daa6f9c4eaf85a0318c92a0cc99d09c1953f7b9a2989ab5c6048d214de1086c8",
+      "fixture_sha256": "09c5765163840710e31401804d1ba491749d4da070ac9df0edf5f220e4be990b",
       "boot_decisions": [
         "active",
         "active"
@@ -293,7 +293,7 @@
     },
     "profile_load": {
       "pc": "0x8002d2ac",
-      "fixture_sha256": "45033058a5e4deee0b2e8815f28c90cd52beacbd4b13c709021ce794bee584bf",
+      "fixture_sha256": "b5ca021e67ae9fc9fcac3dcff9222d5c5c192f094812ec25ed60626f72fb7656",
       "boot_decisions": [
         "active",
         "active"
@@ -302,7 +302,7 @@
     },
     "calibration_load": {
       "pc": "0x8002d504",
-      "fixture_sha256": "83be89035003fdfbf9a5daa2135676d8b855aabcdf71a7da277854817bccb976",
+      "fixture_sha256": "da191478f1ebb440c72d28b44852cd9096c02ffc43bf98a511dfd3863e3bda65",
       "boot_decisions": [
         "active",
         "active"
@@ -311,7 +311,7 @@
     },
     "adc_setup": {
       "pc": "0x80035960",
-      "fixture_sha256": "2d8c096adb9a4837542dac47812c565f60ec7b67455da1664b05caf563f19980",
+      "fixture_sha256": "c3b18768377e56377dd15b24aeb149531c19e93f686a0e13489cb5f46078a8fc",
       "boot_decisions": [
         "active",
         "active"
@@ -319,8 +319,8 @@
       "spin_visits": 128
     },
     "recovery_detector": {
-      "pc": "0x8004e4de",
-      "fixture_sha256": "fff93d02375d646e6555b207e9903ddf626c92b61a9f3e76d6c2e4fea31a1ace",
+      "pc": "0x8004e6c8",
+      "fixture_sha256": "b59eb0742bca243929ee8ea4e813931b9cbf6c4068f9e95fa7701322235c210c",
       "boot_decisions": [
         "active",
         "active"
@@ -328,8 +328,8 @@
       "spin_visits": 128
     },
     "after_detection_rgb": {
-      "pc": "0x80043a4a",
-      "fixture_sha256": "516f14755b8ef43e879a61ba8eef073a71ae67a4ab621f8f591a476957ef849a",
+      "pc": "0x80043b2a",
+      "fixture_sha256": "b56b19b6192d799e871c2554b077ab2a4c0d9e772dcac63e04ad079d6d4f3060",
       "boot_decisions": [
         "active",
         "active"
@@ -337,8 +337,8 @@
       "spin_visits": 128
     },
     "normal_optional_profile": {
-      "pc": "0x80048802",
-      "fixture_sha256": "4ea26617f3115bc315d8e497f9d8a346eed459bf4afbc50ada776eb45b776a80",
+      "pc": "0x800488e6",
+      "fixture_sha256": "91b4dc2f6c7ca8e885aa55365ec75540e5f914138cd631b29b76faa6bf3cf357",
       "boot_decisions": [
         "active",
         "active"
@@ -347,7 +347,7 @@
     },
     "factory_usb_init": {
       "pc": "0x8003347e",
-      "fixture_sha256": "9023ddf965276e6591af081b0d059d63ec7a9957111579ab3b4264a02abedb6f",
+      "fixture_sha256": "228a7f18f6fabe227ec6c11d4e876bd896bca838f05ff24aedb17c7b247d83ed",
       "boot_decisions": [
         "active",
         "active"
@@ -356,7 +356,7 @@
     },
     "managed_usb_init": {
       "pc": "0x8003347e",
-      "fixture_sha256": "9023ddf965276e6591af081b0d059d63ec7a9957111579ab3b4264a02abedb6f",
+      "fixture_sha256": "228a7f18f6fabe227ec6c11d4e876bd896bca838f05ff24aedb17c7b247d83ed",
       "boot_decisions": [
         "active",
         "active"
@@ -364,8 +364,8 @@
       "spin_visits": 128
     },
     "forced_after_usb_profile": {
-      "pc": "0x80048802",
-      "fixture_sha256": "4ea26617f3115bc315d8e497f9d8a346eed459bf4afbc50ada776eb45b776a80",
+      "pc": "0x800488e6",
+      "fixture_sha256": "91b4dc2f6c7ca8e885aa55365ec75540e5f914138cd631b29b76faa6bf3cf357",
       "boot_decisions": [
         "active",
         "active"

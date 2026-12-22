@@ -10,6 +10,7 @@ def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def check_driver():
     # Canonicalize line endings for Git checkouts. Raw firmware inputs stay byte-pinned.
     files = [*(ROOT.glob('*.js')), ROOT/'index.html', ROOT/'legacy/index.html',
+             *(ROOT/'cloud-worker'/name for name in ('schema.js','prepare.js','fixture.js','worker.js')),
              D/'driver.cjs', D/'setup.cjs', *(ROOT/'js').rglob('*.js'), *(ROOT/'v2').rglob('*.js')]
     current={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
              for p in sorted(files)}
@@ -21,12 +22,12 @@ def check():
     verify(**data)
     m=data["m"]
     assert not m["approved"] and not m["verified_on_hardware"]
-    assert m["sha256"]=="0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937"
+    assert m["sha256"]=="69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748"
     assert m["static_bytes"]<=5536 and len(m["patches"])==117
     stack=load("stack-audit.json")
     assert stack["direct"]<=512 and stack["largest_bytes"]<=1792 and stack["callback_expanded"]["largest_bytes"]<=2144
     totals={}
-    for name,base,minimum in [('test-results.json',D,29),('web-verification.json',ROOT,42)]:
+    for name,base,minimum in [('test-results.json',D,32),('web-verification.json',ROOT,43)]:
         r=load(name)
         assert r["sha256"]==m["sha256"] and r["elf_sha256"]==m["elf_sha256"] and r["hardware"] is False
         runs=r["runs"] if base==ROOT else r["runs"].values()
@@ -36,10 +37,13 @@ def check():
             assert run["source_sha256"]==digest(base/f), f
             names.add(f)
         assert len(names)==len(runs) and len(names)>=minimum
-        if base==ROOT:assert "tests/firmware/v020-compatibility-tests.cjs" in names
+        if base==ROOT:
+            assert {"tests/firmware/v020-compatibility-tests.cjs","tests/profiles/v020-cloud-tests.cjs",
+                    "tests/profiles/profile-bundle-tests.cjs"}<=names
         else:
             assert {"verify_contracts.py","audit/verify_boundary.py","replay/compare.py","verify_negative.py",
-                    "replay/verify_time.py","audit/verify_restore.py","audit/verify_lighting.py"}<=names
+                    "replay/verify_time.py","audit/verify_restore.py","audit/verify_lighting.py",
+                    "audit/verify_coalescing.py","audit/verify_native_save.py","audit/verify_dense_profiles.py"}<=names
             assert r['verification_sources']==verification_sources()
         totals[name]=len(names)
     rebuild=load('rebuild-verification.json')
@@ -62,10 +66,22 @@ def check():
     for report in ("negative-verification","image-verification","driver-verification","led/verification",
                    "input/input-verification","input/socd-verification","usb-verification","recovery-verification",
                    "ordinary-verification","performance-verification","signal-verification","diagnostic-verification",
-                   "peripherals-verification","audit/lighting-results","audit/restore-results","replay/time-verification"):
+                   "peripherals-verification","audit/lighting-results","audit/native-save-results","audit/dense-results","audit/coalescing-results","audit/restore-results","replay/time-verification"):
         data=load(report+".json")
         assert data["sha256"]==m["sha256"] and data.get("hardware",False) is False, report
         if "elf_sha256" in data:assert data["elf_sha256"]==m["elf_sha256"],report
+    dense=load("audit/dense-results.json")
+    assert dense["profiles"]==4 and dense["groups_per_profile"]==21 and dense["result"]=="PASS"
+    assert dense["rows_written"]==dense["rows_reloaded"]==252 and dense["profile_order"]==[2,1,0,3]
+    assert dense["erases_8192"]==[1]*4 and dense["first_save_tick"]==501
+    native=load("audit/native-save-results.json")
+    assert native["successes"]==8 and native["rejected"]==72 and native["proof_withheld"]==18
+    assert native["all_neighbors_preserved"] is True and native["profiles"]==4
+    saves=load("audit/coalescing-results.json")
+    assert saves["profiles"]==4 and saves["result"]=="PASS"
+    combined=saves["coincident_main_and_keymap"]
+    assert combined["prior_8192_byte_erases"]==[2]*8 and combined["candidate_8192_byte_erases"]==[1]*8
+    assert combined["early_saves_through_500_ticks"]==0 and combined["elapsed_ticks_at_save"]==501
     rgb=load("audit/lighting-results.json")
     assert rgb["request_reply_sha256"]=="ef4aad3bd67cb06653846e7228e7875bbaa7893aba3235273c0fe7c9711cc1d4"
     assert rgb["v0195_main_packets_rejected"]==9 and sum(rgb["oem_packets_equal_to_stock"].values())==47

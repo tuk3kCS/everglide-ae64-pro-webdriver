@@ -1,0 +1,52 @@
+{
+  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "baseline_sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
+  "baseline_commit": "8c74014ed4d37e8c2b351cbeb7c630380d0ea00c",
+  "hardware": false,
+  "evidence": "Linked RV32 board wrapper and native deferred scheduler. Synthetic RAM, time, flash, UID and USB. Macro writer stubbed in the macro timing check.",
+  "profiles": 4,
+  "coincident_main_and_keymap": {
+    "order": "Profiles 0-3, each without strip then with strip",
+    "prior_8192_byte_erases": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "candidate_8192_byte_erases": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "shared_4096_byte_erases_per_case": "One if strip changed, zero otherwise",
+    "early_saves_through_500_ticks": 0,
+    "elapsed_ticks_at_save": 501,
+    "full_region_compared_bytes": 131072,
+    "fresh_load": "Main and all four keymap layers"
+  },
+  "candidate_cases_per_profile": {
+    "coincident": 2,
+    "unchanged_main": 2,
+    "forced_load_with_and_without_strip": 2,
+    "separate_deadlines_at_strict_equality": 2,
+    "unequal_deadlines_both_overdue": 2,
+    "rearm": [
+      "keymap",
+      "Main",
+      "late keymap flag at +0xda90"
+    ],
+    "separate_writes_when_macro_due": 1,
+    "first_MRG1": 1
+  },
+  "switch_scope": "Forced load cancels pending Main. The native keymap timer saves the destination once, matching the keymap-only control. GPR2 revision and CRC may change.",
+  "result": "PASS"
+}

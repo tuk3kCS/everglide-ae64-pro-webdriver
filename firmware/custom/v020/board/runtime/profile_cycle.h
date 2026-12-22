@@ -25,8 +25,8 @@ static bool profile_cycle_protected(void) {
      * delayed saves. Changing slots could otherwise save to a new slot. */
     return profile_cycle_input_blocked() || state.cycle.lease_token ||
         state.cycle.native_write || UPLOAD_ACTIVE ||
-        (load32(STOCK_DEFERRED_FLAGS)&0xffu) || load32(0x8dd94u) ||
-        load32(0x8dd98u) || load32(0x8dd9cu) || load32(0x8dda0u);
+        (load32(STOCK_DEFERRED_FLAGS)&0xffu) || load32(STOCK_RGB_DEADLINE) ||
+        load32(STOCK_ADVANCED_DEADLINE) || load32(STOCK_KEYMAP_DEADLINE) || load32(STOCK_MACRO_DEADLINE);
 }
 
 void board_profile_cycle(uintptr_t address) {
@@ -102,6 +102,9 @@ void board_profile_deferred(void) {
         }
     }
     stock_profile_deferred();
+    /* A late rearm can skip +db2a. Never carry colors to a later
+     * keymap write. Finish this due save or cancel on profile change. */
+    if(due_main_owner)flush_due_main();
 }
 
 static bool profile_cycle_lease(const uint8_t *q,uint8_t *r) {

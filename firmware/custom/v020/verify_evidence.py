@@ -27,6 +27,12 @@ def run():
         ('audit/lighting-results.json', lambda j: j.update(sha256='0'*64)),
         ('audit/lighting-results.json', lambda j: j['mrg1'].update(fresh_loads=0)),
         ('audit/restore-results.json', lambda j: j.update(flash_writes=1)),
+        ('audit/native-save-results.json', lambda j: j.update(proof_withheld=17)),
+        ('audit/native-save-results.json', lambda j: j.update(all_neighbors_preserved=False)),
+        ('audit/coalescing-results.json', lambda j: j['coincident_main_and_keymap'].update(candidate_8192_byte_erases=[2]*8)),
+        ('driver-lock.json', lambda j: j.pop('cloud-worker/schema.js')),
+        ('audit/dense-results.json', lambda j: j.update(rows_reloaded=251)),
+        ('audit/dense-results.json', lambda j: j.update(erases_8192=[1,1,1,2])),
         ('negative-verification.json', lambda j: j.update(rejected=29)),
     ]
     gate.check()

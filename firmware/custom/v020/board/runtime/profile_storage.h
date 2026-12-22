@@ -18,7 +18,10 @@ static void main_rgb_legacy(uint8_t *colors) {
  * owner even when the new profile number happens to be identical. */
 static uint8_t oem_main_owner; /* zero idle, 1..4 active, 255 cancelled */
 static bool oem_strip_pending;
+/* Valid only between +da8c and +db2a of one foreground scheduler pass. */
+static uint8_t due_main_owner;
 static void retire_oem_main(void) {
+    due_main_owner=0;
     if(oem_main_owner)oem_main_owner=255;
 }
 static void main_rgb_load_current(void) {
@@ -67,6 +70,20 @@ static void program_active_trailer(uintptr_t address,uint32_t bytes,const uint8_
        (offset==MAIN_RGB_OFFSET&&bytes==16u)||
        (offset==MAIN_RGB_OFFSET+16u&&bytes==MAIN_RGB_BYTES))stock_flash_program(address,bytes,data);
 }
+/* +d3e8 returns no status. Verify both native header words and all
+ * 126 packed records before publishing a recovery proof. Check after
+ * writing the neighboring trailers so their writes are covered too. */
+_Static_assert(STOCK_KEYMAP_BYTES-8u==126u*STOCK_ADVANCED_COLUMN_STRIDE &&
+               STOCK_ADVANCED_BASE+STOCK_KEYMAP_BYTES-8u==PERFORMANCE_BASE &&
+               !(STOCK_KEYMAP_BYTES%4u), "native keymap readback bounds");
+static bool native_keymap_matches(uint8_t profile) {
+    const uintptr_t base=stock_keymap_address(profile);
+    if(load8(STOCK_ACTIVE_PROFILE)!=profile ||
+       load32(base)!=UINT32_C(0x20250508) || load32(base+4)!=UINT32_C(0x20260625))return false;
+    for(unsigned i=0;i<STOCK_KEYMAP_BYTES-8u;i+=4)
+        if(load32(base+8u+i)!=load32(STOCK_ADVANCED_BASE+i))return false;
+    return load8(STOCK_ACTIVE_PROFILE)==profile;
+}
 static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision,
                                  const uint8_t *new_rgb,uint32_t rgb_revision
 #ifdef AE64_QOL_CONTROLS
@@ -98,14 +115,14 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
     bool rgb_ok=!new_rgb||main_rgb_append(profile,new_rgb,rgb_revision,program_active_trailer,main_rgb_image(profile));
 #ifdef AE64_QOL_CONTROLS
     bool qol_ok=!controls||qol_append(profile,controls,program_active_trailer);
-    bool ok=fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok;
+    bool ok=fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok&&native_keymap_matches(profile);
 #ifdef AE64_RECOVERY_V2
     /* Publish authority last, after readback of all the adjacent records. */
     if(ok&&proof)ok=!profile&&recovery_append(proof,program_active_trailer);
 #endif
     return ok;
 #else
-    return fn_ok&&gp_ok&&usb_ok&&rgb_ok;
+    return fn_ok&&gp_ok&&usb_ok&&rgb_ok&&native_keymap_matches(profile);
 #endif
 }
 #if defined(AE64_RECOVERY_V2)

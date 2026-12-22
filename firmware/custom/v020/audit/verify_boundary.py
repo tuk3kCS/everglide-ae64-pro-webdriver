@@ -28,8 +28,8 @@ BANK = 0x40000
 LOW_SIZE = 0x20000
 SECTOR = 4096
 # Digest reviewed independently from the candidate's generated manifest.
-PIN_020 = '0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937'
-PIN_ELF = '66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15'
+PIN_020 = '69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748'
+PIN_ELF = '0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45'
 # 7bdea4a was byte-identical to v0.19.5 apart from the marker and CRC.
 PIN_IDENTITY = '584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a'
 PIN_TRANSCRIPT = 'ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4'
