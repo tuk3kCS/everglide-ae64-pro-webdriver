@@ -12,6 +12,9 @@
 #define GP_USB_STORAGE_BYTES 16u
 
 typedef void (*gp_storage_program_fn)(uintptr_t,uint32_t,const uint8_t *);
+extern const uint16_t gp_storage_ceiling[GP_KEY_COUNT];
+bool gp_storage_restore(const uint8_t *image,uint8_t profile,uint8_t wire[GP_WIRE_BYTES],
+                        struct gp_physical_config *mapping,uint8_t *transport);
 uintptr_t gp_storage_address(uint8_t profile);
 /* Missing, malformed or corrupt trailers return false without changing outputs.
  * Validation uses the protocol's 10000um ceiling, not live calibration. The board

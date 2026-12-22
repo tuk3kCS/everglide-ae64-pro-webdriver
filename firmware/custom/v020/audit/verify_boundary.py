@@ -1,4 +1,4 @@
-"""Offline audit for the identity-only XS117 0.20 port. No HID or network access.
+"""Offline XS117 v0.20 audit against the locked v0.19.5 and identity-only builds. No HID or network access.
 SPDX-License-Identifier: MIT
 """
 import argparse
@@ -19,11 +19,21 @@ HERE = Path(__file__).resolve().parent
 FIRMWARE = HERE.parents[2]
 sys.path.insert(0, str(FIRMWARE.parent / 'docs/firmware-research/tools'))
 import bench_v017_boot_validation as boot
+sys.path.insert(0, str(FIRMWARE / 'custom/ae64-xinput/source'))
+import audit_stack
+from build import elf_read, direct_stack_frames
 
 BASE = 0x80020000
 BANK = 0x40000
 LOW_SIZE = 0x20000
 SECTOR = 4096
+# Digest reviewed independently from the candidate's generated manifest.
+PIN_020 = '0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937'
+PIN_ELF = '66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15'
+# 7bdea4a was byte-identical to v0.19.5 apart from the marker and CRC.
+PIN_IDENTITY = '584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a'
+PIN_TRANSCRIPT = 'ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4'
+PIN_195_LAYOUT = 'bbc665ff3586c046869e75b9d41bded9157107972f9f9d702fe4697cff23ba9c'
 PIN_195 = '70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef'
 PIN_013 = 'f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81'
 PIN_010 = '3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d'
@@ -49,31 +59,133 @@ def header(app):
     assert start + length == len(app) and zlib.crc32(app[start:]) == crc
 
 
-def identity_only(previous, candidate):
+def identity_only(previous):
+    """Reconstruct the frozen 7bdea4a reference without reading a Git checkout."""
     header(previous)
-    header(candidate)
+    assert digest(previous) == PIN_195
     assert previous.count(OLD) == 1 and previous.index(OLD) == 0x311de
     expected = bytearray(previous.replace(OLD, NEW))
     struct.pack_into('<I', expected, 16, zlib.crc32(expected[SECTOR:]))
-    assert expected == candidate, ('unexpected binary difference', digest(expected), digest(candidate))
-    return [hex(i) for i, (a, b) in enumerate(zip(previous, candidate)) if a != b]
+    assert digest(expected) == PIN_IDENTITY
+    return bytes(expected)
 
 
-def negative_controls(reference, candidate):
+def exact_image(candidate, expected, pin):
+    header(candidate)
+    assert digest(candidate) == pin and candidate == expected
+
+
+def negative_controls(candidate, expected, pin):
     # Recalculate the CRC after payload mutations so a valid checksum alone cannot pass.
+    exact_image(candidate, expected, pin)
     checks = []
-    for offset in (0, 4, 8, 12, 16, 20, SECTOR, 0x104be, 0x1f000, 0x311e4, len(candidate)-1):
+    offsets = (0, 4, 8, 12, 16, 20, SECTOR, 0x104be, 0x1f000, 0x311e4, len(candidate)-1,
+               candidate.index(NEW)+6, 0x7e08, 0x1c6bc)
+    for offset in dict.fromkeys(offsets):
         changed = bytearray(candidate)
         changed[offset] ^= 1
         if offset >= SECTOR:
             struct.pack_into('<I', changed, 16, zlib.crc32(changed[SECTOR:]))
         try:
-            identity_only(reference, changed)
+            exact_image(changed, expected, pin)
         except AssertionError:
             checks.append(hex(offset))
         else:
             raise AssertionError(offset)
     return checks
+
+
+def target(offset, instruction, kind):
+    """Decode relocation targets independently of the patch generator."""
+    word, = struct.unpack_from('<I', instruction)
+    if kind == 'pointer':
+        return word
+    if kind == 'jal':
+        assert word & 0xfff in (0x6f, 0xef)
+        imm = ((word >> 31) << 20 | (word & 0xff000) |
+               (word >> 20 & 1) << 11 | (word >> 21 & 1023) << 1)
+        return BASE + offset + (imm - 0x200000 if imm & 0x100000 else imm)
+    assert kind in ('adc-tail', 'table')
+    second, = struct.unpack_from('<I', instruction, 4)
+    low = struct.unpack_from('<i', instruction, 4)[0] >> 20
+    if kind == 'adc-tail':
+        assert word & 0xfff == 0x317 and second & 0xfffff == 0x30067
+        return (offset - 0x104a + (word & 0xfffff000) + low) & 0xfffffffe
+    assert word & 0xfff == 0x7b7 and second & 0xfffff == 0x78793
+    return (word & 0xfffff000) + low
+
+
+def check_layout(stock, previous, candidate, old, new):
+    """Only address operands may move at existing native hook sites."""
+    profile = json.dumps([old[k] for k in ('abi','patches','symbols')],
+                         sort_keys=True, separators=(',',':')).encode()
+    assert digest(profile) == PIN_195_LAYOUT
+    assert new['abi'] == old['abi'] and new['base_sha256'] == old['base_sha256'] == PIN_013
+    assert new['heap_bytes'] == old['heap_bytes'] == 10240
+    assert new['budget'] == old['budget'] == 6144
+    assert old['static_bytes'] == 5776 and 0 < new['static_bytes'] <= 5888
+    assert len(new['patches']) == len(old['patches']) == 117
+    assert candidate.count(NEW) == 1 and not candidate.count(OLD)
+    assert new['approved'] is False and new['verified_on_hardware'] is False
+    assert digest(candidate) == PIN_020 == new['sha256']
+    lock = json.loads((HERE.parent/'review-lock.json').read_bytes())
+    assert lock['sha256'] == PIN_020 and lock['elf_sha256'] == PIN_ELF
+    data, sections, symbols = elf_read(HERE.parent/'AE64-Pro-v0.20.elf')
+    assert digest(data) == new['elf_sha256'] == PIN_ELF
+    assert {k:v['address'] for k,v in symbols.items()} == new['symbols']
+    assert all(new['symbols'][k] == addr for k,addr in new['abi'].items())
+    expected = bytearray(stock.ljust(len(candidate), b'\xff'))
+    moved = []
+    for index, (a, b) in enumerate(zip(old['patches'], new['patches'])):
+        off, original, replacement, label = b
+        assert [off, original, label] == [a[0], a[1], a[3]], label
+        i = int(off, 16)
+        before, after = bytes.fromhex(a[2]), bytes.fromhex(replacement)
+        j = i + len(after)
+        assert SECTOR <= i < j <= len(stock) and len(before) == len(after)
+        assert expected[i:j].hex() == original and previous[i:j] == before
+        if index < 90:
+            kind = 'jal'
+            assert before[0] == after[0]  # Preserve link register.
+        elif index < 97:
+            kind = 'pointer'
+        elif i in (0x116e,0x1230):
+            kind = 'adc-tail'
+        elif i == 0x7e08:
+            kind, label = 'table', 'sensor_offsets195'
+        else:
+            kind = None
+            assert before == after, label
+        if kind:
+            was = target(i, before, kind)
+            now = target(i, after, kind)
+            assert was == old['symbols'][label] and now == new['symbols'][label], label
+            if now != was:
+                moved.append(dict(offset=off, symbol=label, previous=hex(was), current=hex(now)))
+        expected[i:j] = after
+    alloc = [s for s in sections if s['flags'] & 2]
+    assert [s['name'] for s in alloc] == ['.text','.rodata','.bss']
+    end = 0x1f000
+    for section in alloc[:2]:
+        start = section['address'] - BASE
+        assert end <= start < start + section['bytes'] <= len(candidate)
+        end = start + section['bytes']
+        pos = section['offset']
+        expected[start:end] = data[pos:pos+section['bytes']]
+    assert (end+3) & ~3 == len(candidate)
+    state = alloc[2]
+    assert state['type'] == 8 and 0x8ac7c <= state['address']
+    assert state['address'] + state['bytes'] == 0x8ac7c + new['static_bytes']
+    struct.pack_into('<II', expected, 12, len(expected)-SECTOR, zlib.crc32(expected[SECTOR:]))
+    exact_image(candidate, expected, PIN_020)
+    frames = direct_stack_frames(data, sections, symbols)
+    stack = audit_stack.linked_stack(data, sections, symbols, frames)
+    expanded = stack['callback_expanded']
+    assert max(frames.values()) <= 1024 and not expanded['unmatched_expected_sites']
+    assert stack['largest_bytes'] <= 2000 and expanded['largest_bytes'] <= 2288
+    return expected, dict(moved=moved, flash_delta=len(candidate)-len(previous),
+                          static_delta=new['static_bytes']-old['static_bytes'],
+                          linked_stack=stack['largest_bytes'], expanded_stack=expanded['largest_bytes'])
 
 
 def stage(binary, symbols):
@@ -135,7 +247,7 @@ def recovery(low, apps, symbols):
     assert len(low) == LOW_SIZE and boot.ACTIVE == BASE and boot.BACKUP == BASE+BANK
     assert boot.FLASH == BASE-LOW_SIZE and boot.BANK == BANK
     report = {}
-    staged = {name: stage(image, None if name in ('0.1.0.0','0.1.3.0') else symbols)
+    staged = {name: stage(image, symbols.get(name))
               for name, image in apps.items()}
 
     def untouched(machine, before):
@@ -384,8 +496,8 @@ def custom_packets(request):
 
 def compare(apps, symbols):
     stock = Application(apps['0.1.3.0'])
-    old = Application(apps['0.19.5.0'], symbols)
-    new = Application(apps['0.20.0.0'], symbols)
+    old = Application(apps['0.19.5.0'], symbols['0.19.5.0'])
+    new = Application(apps['0.20.0.0'], symbols['0.20.0.0'])
     counts = Counter()
     transcript = hashlib.sha256()
     oem = True
@@ -428,8 +540,8 @@ def compare(apps, symbols):
             assert reply[4:4+len(expected)] == expected, packet.hex()
     count = sum(counts.values())
     oem = False
-    old = Application(apps['0.19.5.0'], symbols)
-    new = Application(apps['0.20.0.0'], symbols)
+    old = Application(apps['0.19.5.0'], symbols['0.19.5.0'])
+    new = Application(apps['0.20.0.0'], symbols['0.20.0.0'])
     custom_packets(request)
     return dict(oem_exchanges=count, custom_exchanges=sum(counts.values())-count,
                 exchanges_by_command=dict(sorted(counts.items())),
@@ -456,28 +568,23 @@ def main():
     for img in apps.values():
         header(img)
     previous, candidate = apps['0.19.5.0'], apps['0.20.0.0']
-    changed = identity_only(previous, candidate)
-    assert old['sha256'] == PIN_195 and new['sha256'] == digest(candidate)
-    assert new['version'] == '0.20.0.0' and new['bytes'] == len(candidate)
-    for field in ('base_sha256','patches','abi','static_bytes','budget','heap_bytes'):
-        assert old[field] == new[field], field
-    assert new['base_sha256'] == PIN_013 and len(new['patches']) == 117
-    for offset, original, edited, label in new['patches']:
-        i = int(offset, 16)
-        end = i+len(bytes.fromhex(edited))
-        assert SECTOR <= i < end <= len(apps['0.1.3.0']), label
-        assert apps['0.1.3.0'][i:end].hex() == original and candidate[i:end].hex() == edited
-    for key in ('ns_init','stock_add_interface','stock_add_endpoint','stock_usb_initialize',
-                'board_power_on_safe_usb_selected','board_usb_initialize'):
-        assert old['symbols'][key] == new['symbols'][key], key
+    identity = identity_only(previous)
+    assert old['sha256'] == PIN_195 and new['version'] == '0.20.0.0'
+    assert new['bytes'] == len(candidate)
+    expected, delta = check_layout(apps['0.1.3.0'], previous, candidate, old, new)
+    symbols = {'0.19.5.0':old['symbols'], '0.20.0.0':new['symbols']}
+    protocol = compare(apps, symbols)
+    assert protocol['oem_exchanges'] == 978 and protocol['custom_exchanges'] == 141
+    assert protocol['candidate_transcript_sha256'] == PIN_TRANSCRIPT
     report = dict(
         hardware=False, sha256=digest(candidate), loader_sha256=PIN_LOW,
         verifier_sha256=digest(Path(__file__).read_bytes().replace(b'\r\n',b'\n')),
         binaries={k:digest(img) for k,img in apps.items()},
-        size=len(candidate), changed_bytes=changed,
+        size=len(candidate), identity_reference_sha256=digest(identity), layout_delta=delta,
         matching_patches=len(new['patches']), matching_native_symbols=len(new['abi']),
-        rejected_mutations=negative_controls(previous, candidate),
-        protocol=compare(apps, old['symbols']), recovery=recovery(low, apps, old['symbols']))
+        identity_rejected_mutations=negative_controls(identity, identity, PIN_IDENTITY),
+        rejected_mutations=negative_controls(candidate, expected, PIN_020),
+        protocol=protocol, recovery=recovery(low, apps, symbols))
     (HERE/'boundary-results.json').write_bytes((json.dumps(report, indent=2)+'\n').encode())
     print('PASS', report['sha256'], report['protocol']['oem_exchanges'], 'OEM exchanges,',
           report['protocol']['custom_exchanges'], 'custom exchanges,',

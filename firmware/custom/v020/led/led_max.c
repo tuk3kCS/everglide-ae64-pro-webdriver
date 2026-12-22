@@ -77,7 +77,6 @@ static struct {
     u8 fractional;
     volatile u32 period[4];
     u8 live[N];
-    struct record carry;
 } s;
 
 static inline void fence(void) { __asm__ volatile("fence iorw,iorw" ::: "memory"); }
@@ -140,7 +139,7 @@ static u8 rate_request(const u8 *q,u8 *r) {
 static u8 handle(const u8 *q,u8 *r) {
     u8 op=q[1],p=q[2],chunk=q[3],enabled=q[4];
     if(le(q+5)!=0x324c534eu /* NSL2 */ || op>6)return BAD;
-    if(!s.initialized)return BUSY;
+    if(!s.initialized||s.writing)return BUSY; /* Never restage an in-flight record. */
     if(op>=5)return rate_request(q,r);
     if(enabled>1 || (op==1||op==2?chunk>=8:chunk!=0))return BAD;
     if(!op && p==255)p=ACTIVE;
@@ -227,7 +226,7 @@ static void initialize_motion(void) {
     volatile u8 *bytes=(volatile u8 *)&motion;
     for(unsigned i=0;i<sizeof(motion);i++)bytes[i]=0;
 }
-_Static_assert(sizeof(s)+sizeof(motion)<=1600,"LED state exceeds budget");
+_Static_assert(sizeof(s)+sizeof(motion)<=1024,"LED state exceeds budget");
 /* Little-endian 4-symbol table. Encode one byte with two aligned stores.
  * Use the same lookup table as the native strip and main encoder. */
 extern const u32 led_encode_lut[16];

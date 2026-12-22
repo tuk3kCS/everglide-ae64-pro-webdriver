@@ -87,20 +87,33 @@ static u8 append(u8 profile,struct catalog *c,struct record *r) {
     u32 addr=c->free[c->page];
     if(addr<LOG||addr>=LOG+2*SECTOR||PAGE(addr)!=LOG+c->page*SECTOR||
        (addr&(STEP-1)) || !erased(addr,STEP))return IO;
-    if(ACTIVE!=profile||switching())return CHANGED;
     r->serial=++c->latest;
     r->magic=TAG;r->version=3;r->reserved=0;
     r->crc=crc(r,offsetof(struct record,crc)); r->seal=SEAL;
+    if(ACTIVE!=profile||switching())return CHANGED;
+    /* The first program commits us to this slot, including carry records
+     * during rotation. Its profile is frozen in the CRC-covered body. A
+     * switch can stop the next append but must not strand this verified
+     * one with an erased seal, which would quarantine the entire log. */
     stock_program(addr,offsetof(struct record,seal),r);
     fence();
     for(u32 i=0;i<offsetof(struct record,seal);i++)
         if(U8(addr+i)!=((u8 *)r)[i])return IO;
-    if(ACTIVE!=profile||switching())return CHANGED;
+    if(!erased(addr+offsetof(struct record,seal),STEP-offsetof(struct record,seal)))return IO;
     stock_program(addr+offsetof(struct record,seal),4,&r->seal);
     fence();
     if(!valid((const volatile struct record *)addr,false))return IO;
     c->free[c->page]+=STEP;
-    return OK;
+    return ACTIVE!=profile||switching()?CHANGED:OK;
+}
+/* The factory staging loop also programs from a stack block (+d962).
+ * Keep this RAM copy alive through both synchronous calls and readbacks.
+ * A separate frame keeps regular saves small and never aliases live RGB. */
+static __attribute__((noinline)) u8 carry_record(u8 profile,struct catalog *c,
+                                                const volatile struct record *head) {
+    struct record carry;
+    copy((u8 *)&carry,(const volatile u8 *)head,sizeof(carry));
+    return append(profile,c,&carry);
 }
 static u8 persist(u8 profile,struct slot t) {
     struct record *r=&s.upload;
@@ -132,8 +145,7 @@ static u8 persist(u8 profile,struct slot t) {
     for(unsigned k=0;k<4;k++) {
         const volatile struct record *h=c.head[k];
         if(k==profile||!h||PAGE(h)==LOG+c.page*SECTOR)continue;
-        copy((u8 *)&s.carry,(const volatile u8 *)h,sizeof(s.carry));
-        u8 status=append(profile,&c,&s.carry);
+        u8 status=carry_record(profile,&c,h);
         if(status)return status;
     }
     return append(profile,&c,r);

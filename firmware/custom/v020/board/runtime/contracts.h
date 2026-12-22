@@ -21,3 +21,8 @@ _Static_assert(MAIN_RGB_OFFSET+16+MAIN_RGB_BYTES <= STOCK_KEYMAP_ERASE_BYTES, "p
 _Static_assert(STOCK_KEYMAP_BASE+(STOCK_PROFILE_COUNT-1)*STOCK_PROFILE_STRIDE+STOCK_KEYMAP_ERASE_BYTES == 0x800c0000u, "legacy palettes");
 _Static_assert(sizeof state.reply==64 && sizeof state.out==64, "USB packet buffers");
 _Static_assert(STOCK_ADVANCED_COLUMN_STRIDE==46 && STOCK_ADVANCED_ROW_STRIDE==21*46, "matrix geometry");
+
+_Static_assert(offsetof(struct board_state,out)==1984, "USB OUT offset");
+_Static_assert(sizeof state.started20==256, "per-key confirmation stamps");
+
+_Static_assert(MAIN_RGB_BYTES==6*15*4 && MAIN_RGB_MATRIX+MAIN_RGB_BYTES==STOCK_FN_PIXEL_BASE, "OEM main palette geometry");

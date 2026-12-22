@@ -1,25 +1,617 @@
 {
   "hardware": false,
-  "sha256": "584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a",
+  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
   "loader_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
-  "verifier_sha256": "dbe82faba1627a4f877dbdbaa8f48d5b07d8839285e0ff287c1afe67ce261914",
+  "verifier_sha256": "f9ed7119638978b3b8ce8a5b9442041d88ece1814cfba044ee44a48c52cd9c01",
   "binaries": {
     "0.1.0.0": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
     "0.1.3.0": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
     "0.19.5.0": "70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef",
-    "0.20.0.0": "584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a"
+    "0.20.0.0": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937"
   },
-  "size": 202648,
-  "changed_bytes": [
-    "0x10",
-    "0x11",
-    "0x12",
-    "0x13",
-    "0x311e4",
-    "0x311e5"
-  ],
+  "size": 203356,
+  "identity_reference_sha256": "584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a",
+  "layout_delta": {
+    "moved": [
+      {
+        "offset": "0x7ccc",
+        "symbol": "adc_save_event192",
+        "previous": "0x800415b8",
+        "current": "0x800415a2"
+      },
+      {
+        "offset": "0x7ce8",
+        "symbol": "adc_dispatch192",
+        "previous": "0x800415c2",
+        "current": "0x800415ac"
+      },
+      {
+        "offset": "0x8cbc",
+        "symbol": "board_scan_hook",
+        "previous": "0x80040658",
+        "current": "0x80040630"
+      },
+      {
+        "offset": "0x8d14",
+        "symbol": "board_schedule_hook",
+        "previous": "0x80040c8a",
+        "current": "0x80040c74"
+      },
+      {
+        "offset": "0x730e",
+        "symbol": "board_endgame_publish_now",
+        "previous": "0x80040bd8",
+        "current": "0x80040bc2"
+      },
+      {
+        "offset": "0x79bc",
+        "symbol": "board_endgame_publish_now",
+        "previous": "0x80040bd8",
+        "current": "0x80040bc2"
+      },
+      {
+        "offset": "0xe314",
+        "symbol": "board_endgame_link_reports",
+        "previous": "0x80040c52",
+        "current": "0x80040c3c"
+      },
+      {
+        "offset": "0x7cec",
+        "symbol": "board_dual_usb_consume",
+        "previous": "0x80042f08",
+        "current": "0x80042ef8"
+      },
+      {
+        "offset": "0xe4a8",
+        "symbol": "board_dual_usb_consume",
+        "previous": "0x80042f08",
+        "current": "0x80042ef8"
+      },
+      {
+        "offset": "0x6cb0",
+        "symbol": "board_dual_usb_push_boot",
+        "previous": "0x80042f30",
+        "current": "0x80042f20"
+      },
+      {
+        "offset": "0x6d0a",
+        "symbol": "board_dual_usb_push_nkro",
+        "previous": "0x80042f58",
+        "current": "0x80042f48"
+      },
+      {
+        "offset": "0x6d4e",
+        "symbol": "board_dual_usb_publish_aux",
+        "previous": "0x80042fa8",
+        "current": "0x80042f98"
+      },
+      {
+        "offset": "0x6d70",
+        "symbol": "board_dual_usb_publish_aux",
+        "previous": "0x80042fa8",
+        "current": "0x80042f98"
+      },
+      {
+        "offset": "0x1232e",
+        "symbol": "board_dual_usb_capture_completion",
+        "previous": "0x80042f80",
+        "current": "0x80042f70"
+      },
+      {
+        "offset": "0x11952",
+        "symbol": "board_keyboard_write",
+        "previous": "0x80040ad8",
+        "current": "0x80040aca"
+      },
+      {
+        "offset": "0x119ec",
+        "symbol": "board_keyboard_write",
+        "previous": "0x80040ad8",
+        "current": "0x80040aca"
+      },
+      {
+        "offset": "0xe234",
+        "symbol": "board_keyboard_boot_timeout",
+        "previous": "0x80040b6e",
+        "current": "0x80040b58"
+      },
+      {
+        "offset": "0xe26a",
+        "symbol": "board_keyboard_ep2_timeout",
+        "previous": "0x80040b7e",
+        "current": "0x80040b68"
+      },
+      {
+        "offset": "0x1182a",
+        "symbol": "board_usb_initialize",
+        "previous": "0x80040284",
+        "current": "0x8004025c"
+      },
+      {
+        "offset": "0x8190",
+        "symbol": "endgame_u17_to_binary32",
+        "previous": "0x80042c0c",
+        "current": "0x80042bfc"
+      },
+      {
+        "offset": "0x819e",
+        "symbol": "endgame_u17_to_binary32",
+        "previous": "0x80042c0c",
+        "current": "0x80042bfc"
+      },
+      {
+        "offset": "0x81da",
+        "symbol": "endgame_u17_to_binary32",
+        "previous": "0x80042c0c",
+        "current": "0x80042bfc"
+      },
+      {
+        "offset": "0x81f6",
+        "symbol": "endgame_u17_to_binary32",
+        "previous": "0x80042c0c",
+        "current": "0x80042bfc"
+      },
+      {
+        "offset": "0x821e",
+        "symbol": "endgame_i16_to_binary32",
+        "previous": "0x80042c20",
+        "current": "0x80042c10"
+      },
+      {
+        "offset": "0x81a6",
+        "symbol": "endgame_binary32_divide",
+        "previous": "0x80042c6c",
+        "current": "0x80042c5c"
+      },
+      {
+        "offset": "0x81fe",
+        "symbol": "endgame_binary32_divide",
+        "previous": "0x80042c6c",
+        "current": "0x80042c5c"
+      },
+      {
+        "offset": "0x8216",
+        "symbol": "endgame_binary32_divide",
+        "previous": "0x80042c6c",
+        "current": "0x80042c5c"
+      },
+      {
+        "offset": "0x81aa",
+        "symbol": "endgame_binary32_sqrt",
+        "previous": "0x80042e08",
+        "current": "0x80042df8"
+      },
+      {
+        "offset": "0x8202",
+        "symbol": "endgame_binary32_sqrt",
+        "previous": "0x80042e08",
+        "current": "0x80042df8"
+      },
+      {
+        "offset": "0x81b8",
+        "symbol": "endgame_one_minus",
+        "previous": "0x80042d14",
+        "current": "0x80042d04"
+      },
+      {
+        "offset": "0x8210",
+        "symbol": "endgame_one_minus",
+        "previous": "0x80042d14",
+        "current": "0x80042d04"
+      },
+      {
+        "offset": "0x8226",
+        "symbol": "endgame_binary32_multiply",
+        "previous": "0x80042d84",
+        "current": "0x80042d74"
+      },
+      {
+        "offset": "0x8268",
+        "symbol": "endgame_travel_clamp",
+        "previous": "0x80042eb8",
+        "current": "0x80042ea8"
+      },
+      {
+        "offset": "0x104be",
+        "symbol": "board_dispatch_hook",
+        "previous": "0x80041774",
+        "current": "0x8004175e"
+      },
+      {
+        "offset": "0x125f2",
+        "symbol": "board_ep0_hook",
+        "previous": "0x80040542",
+        "current": "0x8004051a"
+      },
+      {
+        "offset": "0x822a",
+        "symbol": "scanner_math_positive_guard",
+        "previous": "0x80043978",
+        "current": "0x80043968"
+      },
+      {
+        "offset": "0xe4c8",
+        "symbol": "protocol_131",
+        "previous": "0x8004f73c",
+        "current": "0x8004f954"
+      },
+      {
+        "offset": "0x79b8",
+        "symbol": "v194_adc_down",
+        "previous": "0x80044c6c",
+        "current": "0x80044c5c"
+      },
+      {
+        "offset": "0x79e2",
+        "symbol": "v194_adc_up",
+        "previous": "0x80044c74",
+        "current": "0x80044c64"
+      },
+      {
+        "offset": "0x75c8",
+        "symbol": "v194_fallback_up",
+        "previous": "0x80044c64",
+        "current": "0x80044c54"
+      },
+      {
+        "offset": "0x7d6a",
+        "symbol": "input_rebuild",
+        "previous": "0x800442f2",
+        "current": "0x800442e2"
+      },
+      {
+        "offset": "0x6e04",
+        "symbol": "input_layer_row",
+        "previous": "0x800447e6",
+        "current": "0x800447d6"
+      },
+      {
+        "offset": "0x6e92",
+        "symbol": "input_dirty_row",
+        "previous": "0x80044bb8",
+        "current": "0x80044ba8"
+      },
+      {
+        "offset": "0x6f28",
+        "symbol": "input_event_row",
+        "previous": "0x80044878",
+        "current": "0x80044868"
+      },
+      {
+        "offset": "0x8cd4",
+        "symbol": "board_key_process_hook",
+        "previous": "0x8003ffcc",
+        "current": "0x8003ffa4"
+      },
+      {
+        "offset": "0x58f4",
+        "symbol": "board_keyboard_press_hook",
+        "previous": "0x8003f7f0",
+        "current": "0x8003f7c8"
+      },
+      {
+        "offset": "0x5a5a",
+        "symbol": "board_keyboard_release_hook",
+        "previous": "0x8003f89c",
+        "current": "0x8003f874"
+      },
+      {
+        "offset": "0x7968",
+        "symbol": "board_advanced_key_hook",
+        "previous": "0x8003f8fa",
+        "current": "0x8003f8d2"
+      },
+      {
+        "offset": "0x6374",
+        "symbol": "board_keyboard_reset_hook",
+        "previous": "0x8003ff4a",
+        "current": "0x8003ff22"
+      },
+      {
+        "offset": "0x7206",
+        "symbol": "v19_dispatch",
+        "previous": "0x8004490c",
+        "current": "0x800448fc"
+      },
+      {
+        "offset": "0x729a",
+        "symbol": "v19_timed",
+        "previous": "0x800449b4",
+        "current": "0x800449a4"
+      },
+      {
+        "offset": "0x734c",
+        "symbol": "v19_action",
+        "previous": "0x80044a04",
+        "current": "0x800449f4"
+      },
+      {
+        "offset": "0x744c",
+        "symbol": "board_key_press_action",
+        "previous": "0x80044c5c",
+        "current": "0x80044c4c"
+      },
+      {
+        "offset": "0x753a",
+        "symbol": "v19_release",
+        "previous": "0x80044a58",
+        "current": "0x80044a48"
+      },
+      {
+        "offset": "0x7628",
+        "symbol": "board_fn_release_trampoline",
+        "previous": "0x8004f6f0",
+        "current": "0x8004f908"
+      },
+      {
+        "offset": "0x66fc",
+        "symbol": "board_native_socd_release",
+        "previous": "0x8003f9d2",
+        "current": "0x8003f9aa"
+      },
+      {
+        "offset": "0xf834",
+        "symbol": "board_advanced_config_copy",
+        "previous": "0x8003fa4a",
+        "current": "0x8003fa22"
+      },
+      {
+        "offset": "0xf8ce",
+        "symbol": "board_advanced_config_copy",
+        "previous": "0x8003fa4a",
+        "current": "0x8003fa22"
+      },
+      {
+        "offset": "0x7956",
+        "symbol": "board_socd_hook",
+        "previous": "0x8003fbd4",
+        "current": "0x8003fbac"
+      },
+      {
+        "offset": "0x6e0a",
+        "symbol": "v19_group_transition",
+        "previous": "0x80044b38",
+        "current": "0x80044b28"
+      },
+      {
+        "offset": "0x6f8e",
+        "symbol": "v19_eligible",
+        "previous": "0x80044ad4",
+        "current": "0x80044ac4"
+      },
+      {
+        "offset": "0x70b6",
+        "symbol": "v19_group_press",
+        "previous": "0x80044b24",
+        "current": "0x80044b14"
+      },
+      {
+        "offset": "0x5b52",
+        "symbol": "v19_group_release",
+        "previous": "0x80042b3a",
+        "current": "0x80042b2a"
+      },
+      {
+        "offset": "0x6eb4",
+        "symbol": "v19_layer_release",
+        "previous": "0x80044b30",
+        "current": "0x80044b20"
+      },
+      {
+        "offset": "0x1072c",
+        "symbol": "ns_task",
+        "previous": "0x80043ada",
+        "current": "0x80043aca"
+      },
+      {
+        "offset": "0x15a6e",
+        "symbol": "ns_select",
+        "previous": "0x80043aa4",
+        "current": "0x80043a94"
+      },
+      {
+        "offset": "0xbdec",
+        "symbol": "endgame_rgb_ripple",
+        "previous": "0x80043f66",
+        "current": "0x80043f56"
+      },
+      {
+        "offset": "0xc0ce",
+        "symbol": "endgame_rgb_ripple",
+        "previous": "0x80043f66",
+        "current": "0x80043f56"
+      },
+      {
+        "offset": "0xc83a",
+        "symbol": "board_led_encode",
+        "previous": "0x80043994",
+        "current": "0x80043984"
+      },
+      {
+        "offset": "0xc948",
+        "symbol": "board_fn_render_hook",
+        "previous": "0x8003f3fc",
+        "current": "0x8003f3d4"
+      },
+      {
+        "offset": "0xd2ac",
+        "symbol": "board_fn_load_hook",
+        "previous": "0x8003f28c",
+        "current": "0x8003f1d0"
+      },
+      {
+        "offset": "0xd3e8",
+        "symbol": "board_fn_save_hook",
+        "previous": "0x8003f384",
+        "current": "0x8003f2c8"
+      },
+      {
+        "offset": "0xda8c",
+        "symbol": "board_rgb_save_shared",
+        "previous": "0x8003f1d0",
+        "current": "0x8003f340"
+      },
+      {
+        "offset": "0x6d90",
+        "symbol": "board_dual_usb_publish_mouse",
+        "previous": "0x80042fd8",
+        "current": "0x80042fc8"
+      },
+      {
+        "offset": "0x8aa0",
+        "symbol": "board_profile_scan_release",
+        "previous": "0x8004392c",
+        "current": "0x8004391c"
+      },
+      {
+        "offset": "0xd5e0",
+        "symbol": "board_calibration_stamp",
+        "previous": "0x80043900",
+        "current": "0x800438f0"
+      },
+      {
+        "offset": "0x10610",
+        "symbol": "board_profile_deferred",
+        "previous": "0x8003f73e",
+        "current": "0x8003f716"
+      },
+      {
+        "offset": "0x106be",
+        "symbol": "board_power_on_startup",
+        "previous": "0x800438b0",
+        "current": "0x800438a0"
+      },
+      {
+        "offset": "0x1107e",
+        "symbol": "usb_wait_early_clock",
+        "previous": "0x80044ec2",
+        "current": "0x80044eb2"
+      },
+      {
+        "offset": "0x1186c",
+        "symbol": "usb_wait_clock",
+        "previous": "0x80044f0a",
+        "current": "0x80044efa"
+      },
+      {
+        "offset": "0x11c16",
+        "symbol": "usb_wait_init",
+        "previous": "0x80044f6a",
+        "current": "0x80044f5a"
+      },
+      {
+        "offset": "0x11d2a",
+        "symbol": "usb_wait_setup",
+        "previous": "0x80044e80",
+        "current": "0x80044e70"
+      },
+      {
+        "offset": "0x11fce",
+        "symbol": "usb_wait_resume",
+        "previous": "0x80044fe0",
+        "current": "0x80044fd0"
+      },
+      {
+        "offset": "0x16b50",
+        "symbol": "usb_wait_phy",
+        "previous": "0x80044db6",
+        "current": "0x80044da6"
+      },
+      {
+        "offset": "0x16bc6",
+        "symbol": "usb_wait_ready",
+        "previous": "0x80044dfc",
+        "current": "0x80044dec"
+      },
+      {
+        "offset": "0x16c3e",
+        "symbol": "usb_wait_reset",
+        "previous": "0x80044c7a",
+        "current": "0x80044c6a"
+      },
+      {
+        "offset": "0x16c70",
+        "symbol": "usb_wait_command",
+        "previous": "0x80044e3e",
+        "current": "0x80044e2e"
+      },
+      {
+        "offset": "0x16da8",
+        "symbol": "usb_wait_close",
+        "previous": "0x80044d10",
+        "current": "0x80044d00"
+      },
+      {
+        "offset": "0x1a8e8",
+        "symbol": "board_profile_cycle",
+        "previous": "0x8003f604",
+        "current": "0x8003f5dc"
+      },
+      {
+        "offset": "0x1c6bc",
+        "symbol": "board_device_info",
+        "previous": "0x80042b00",
+        "current": "0x80042af0"
+      },
+      {
+        "offset": "0x1eb8c",
+        "symbol": "board_keyboard_complete",
+        "previous": "0x80040b8e",
+        "current": "0x80040b78"
+      },
+      {
+        "offset": "0x1eb94",
+        "symbol": "board_keyboard_complete",
+        "previous": "0x80040b8e",
+        "current": "0x80040b78"
+      },
+      {
+        "offset": "0x1ceec",
+        "symbol": "board_device_descriptor",
+        "previous": "0x80040232",
+        "current": "0x8004020a"
+      },
+      {
+        "offset": "0x1cef0",
+        "symbol": "board_configuration",
+        "previous": "0x8004023c",
+        "current": "0x80040214"
+      },
+      {
+        "offset": "0x1cef8",
+        "symbol": "board_other_speed",
+        "previous": "0x80040260",
+        "current": "0x80040238"
+      },
+      {
+        "offset": "0x7e08",
+        "symbol": "sensor_offsets195",
+        "previous": "0x80050f7c",
+        "current": "0x800511c0"
+      }
+    ],
+    "flash_delta": 708,
+    "static_delta": -240,
+    "linked_stack": 1792,
+    "expanded_stack": 2144
+  },
   "matching_patches": 117,
   "matching_native_symbols": 90,
+  "identity_rejected_mutations": [
+    "0x0",
+    "0x4",
+    "0x8",
+    "0xc",
+    "0x10",
+    "0x14",
+    "0x1000",
+    "0x104be",
+    "0x1f000",
+    "0x311e4",
+    "0x31797",
+    "0x7e08",
+    "0x1c6bc"
+  ],
   "rejected_mutations": [
     "0x0",
     "0x4",
@@ -31,7 +623,10 @@
     "0x104be",
     "0x1f000",
     "0x311e4",
-    "0x31797"
+    "0x31a5b",
+    "0x31428",
+    "0x7e08",
+    "0x1c6bc"
   ],
   "protocol": {
     "oem_exchanges": 978,
@@ -98,9 +693,9 @@
   "recovery": {
     "transfers": {
       "0.1.0.0 -> 0.20.0.0": {
-        "packets": 3619,
+        "packets": 3632,
         "sectors": 50,
-        "programmed_blocks": 792,
+        "programmed_blocks": 795,
         "last_erase_byte": "0x80051fff",
         "handoff": "0x80021000"
       },
@@ -112,9 +707,9 @@
         "handoff": "0x80021000"
       },
       "0.1.3.0 -> 0.20.0.0": {
-        "packets": 3619,
+        "packets": 3632,
         "sectors": 50,
-        "programmed_blocks": 792,
+        "programmed_blocks": 795,
         "last_erase_byte": "0x80051fff",
         "handoff": "0x80021000"
       },
@@ -126,9 +721,9 @@
         "handoff": "0x80021000"
       },
       "0.19.5.0 -> 0.20.0.0": {
-        "packets": 3619,
+        "packets": 3632,
         "sectors": 50,
-        "programmed_blocks": 792,
+        "programmed_blocks": 795,
         "last_erase_byte": "0x80051fff",
         "handoff": "0x80021000"
       },
@@ -154,8 +749,8 @@
     "interrupted_after_packets_restored": {
       "0.1.3.0 -> 0.20.0.0": [
         1,
-        1809,
-        3619
+        1816,
+        3632
       ],
       "0.20.0.0 -> 0.1.3.0": [
         1,

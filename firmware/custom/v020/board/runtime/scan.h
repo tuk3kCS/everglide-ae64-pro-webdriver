@@ -16,6 +16,6 @@ void board_scan_hook(void) {
     observe_task_stack();
     if(state.profile!=load8(STOCK_ACTIVE_PROFILE))gp_load_current();
     START_STAGE(policy192);keyboard_policy_update();FINISH_STAGE(POLICY192,policy192);
-    if(adc_scanner_traversals!=before && state.provisional194)expire_early194();
+    if(state.provisional194)expire_early194();
     if(state.usb_enabled && state.mapping.mode!=GP_OFF && state.bound_keys){ START_STAGE(x192);board_scan_evaluate(adc_scanner_traversals!=before);FINISH_STAGE(XINPUT192,x192); }
 }

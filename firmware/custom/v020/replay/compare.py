@@ -3,7 +3,7 @@
 Both historical traces are immutable and digest pinned.
 Use python -B compare.py to check the rebuilt production candidate.
 """
-import argparse, hashlib, json, random, struct, sys
+import hashlib, json, random, struct, sys
 from collections import Counter
 from pathlib import Path
 
@@ -59,6 +59,7 @@ class Trace:
         self.writes = []
         self.chunks = {}
         self.totals = Counter()
+        self.comparison = {}
         def submit(u, pc, *_):
             ep = u.reg_read(reg.UC_RISCV_REG_A1)
             desc = 0x881f4 + (ep & 127)*20
@@ -73,6 +74,14 @@ class Trace:
         self.name = name
         self.count = Counter()
         self.stream = hashlib.sha256()
+        # The historic digest remains byte-exact. Also hash every invariant
+        # independently, including native records, latch, owner configuration,
+        # sensor state and the complete/partial traversal sequence. Single-key
+        # ADC cases check their changed ledger and packet bytes explicitly.
+        self.stable = hashlib.sha256()
+        self.timed = name.startswith(("timing_", "adc_shortcuts", "sensitivity"))
+        self.edges = []
+        self.prior_down = False
         self.lines = []
         self.last = b''
         self.pressed = 0
@@ -97,11 +106,14 @@ class Trace:
         b.set(0x81bac,1)
         self.start = {sym:b.get(b.syms[sym],4) for sym in ('adc_helper_invocations','adc_filter_publications')}
 
-    def put(self, data):
+    def put(self, data, *, invariant=False):
         if isinstance(data,int):data = data.to_bytes(8,'little')
         if isinstance(data,list):data = bytes(c for row in data for c in row)
         self.stream.update(struct.pack('<I',len(data)))
         self.stream.update(data)
+        if invariant and self.timed:
+            self.stable.update(struct.pack("<I",len(data)))
+            self.stable.update(data)
 
     def step(self, sensors=None, *, helper=False, now=None):
         b = self.b
@@ -120,23 +132,25 @@ class Trace:
         last=b.get(tr,4)
         schedule_step(b)
         complete=b.get(tr,4)!=last
-        self.put(complete)
+        self.put(complete, invariant=True)
         self.count['complete' if complete else 'partial']+=1
         # Native configuration, group cache, owner ledger, every 72-byte
         # record including travel/latch/event, plus custom lock and mode state.
         snapshot = state(b)
-        for piece in snapshot:self.put(piece)
+        for j,piece in enumerate(snapshot):self.put(piece, invariant=j != 0)
         for field,n in [('provisional194',8),('provisional_action194',128),('grace194',64),
                         ('travel',128),('maximum',128),('native_scan_invocations',4)]:
-            self.put(b.read(b.fields[field],n))
+            self.put(b.read(b.fields[field],n), invariant=field not in ('provisional194','grace194'))
         pressed = int.from_bytes(bytes(x&1 for x in snapshot[2][8::72]),'little')
         self.count['presses'] += (pressed & ~self.pressed).bit_count()
         self.count['releases'] += (~pressed & self.pressed).bit_count()
         self.pressed = pressed
         self.put(b.get(DIRTY))
         b.call('board_endgame_publish_now')
-        self.put(b.read(REPORT,26))
+        self.put(b.read(REPORT,26), invariant=True)
         b.call(0xe138)
+        if self.timed:
+            self.check_reports(i, t, snapshot[0])
         self.put(len(self.writes))
         for ep, packet in self.writes:
             self.put(ep)
@@ -149,6 +163,22 @@ class Trace:
         if i%128==127:self.lines.append(self.stream.hexdigest())
         return complete
 
+    def check_reports(self, i, now, owners):
+        # All timed fixtures drive one physical key at a time in NKRO mode.
+        # No unrelated owner, extra submission or changed packet is permitted.
+        k = KEYS[i//88] if self.name.startswith("adc_shortcuts") else O
+        down = bool(owners)
+        assert owners == ([ledger(k,CODES[k])] if down else []), (self.name, i, owners)
+        pending = self.b.get(self.b.fields["provisional194"],8)
+        assert pending == 0 or (pending == bit(k) and down), (self.name,i,pending)
+        expected = [(0x81,bytes(8))] if i == 0 else []
+        if down != self.prior_down:
+            bitmap = (1 << (CODES[k]-4)) if down else 0
+            expected.append((0x82, bytes([1])+bitmap.to_bytes(16,'little')))
+            self.edges.append((now, k, down))
+        assert self.writes == expected, (self.name,i,self.writes,expected)
+        self.prior_down = down
+
     def end(self):
         b=self.b
         for sym,base in self.start.items():
@@ -158,6 +188,8 @@ class Trace:
         assert not b.ledger() and not b.get(b.fields['held_keys'],8) and not b.get(b.fields['provisional194'],8),(self.name,b.ledger(),self.count)
         self.totals.update(self.count)
         self.chunks[self.name]=dict(counts=dict(self.count),sha256=self.stream.hexdigest(),blocks_128=self.lines)
+        if self.timed:
+            self.comparison[self.name]=(self.stable.hexdigest(), self.edges)
         print(self.name,self.count['scans'],self.count['presses'],self.count['boot'],self.count['nkro'],flush=True)
 
 
@@ -222,7 +254,7 @@ def waves(t):
                 if i in (29,87): assert not b.ledger(),(mode,k,i,b.ledger())
         t.end()
 
-def grace(t):
+def grace(t,version):
     b=t.b
     cases=[]
     # Start with an outlier, quantify lifetime in completed scans, then vary
@@ -250,7 +282,9 @@ def grace(t):
                     if held!=last:
                         transitions.append(dict(us=now,scan=i+1,completed=t.count['complete'],active=held))
                         last=held
-                if delay is None:assert transitions[-1]['completed']==16,transitions
+                if delay is None:
+                    if version == 4:assert transitions[-1]['completed']==16,transitions
+                    else:assert transitions[-1]['us']==2000,transitions
                 t.end()
                 cases.append(dict(scan_hz=rate,adc_hz=adc,second_push_us=delay,transitions=transitions))
     return cases
@@ -259,19 +293,91 @@ def run(version):
     b,path,m=load(version)
     t=Trace(b)
     waves(t)
-    timing=grace(t)
+    timing=grace(t,version)
     assert digest(path)==m['sha256'] and digest(path.with_suffix('.elf'))==m['elf_sha256']
     return dict(image=m['sha256'],elf=m['elf_sha256'],hardware=False,emulator=uc.__version__,
-                script_sha256=digest(Path(__file__)),totals=dict(t.totals),runs=t.chunks,grace=timing)
+                script_sha256=digest(Path(__file__)),totals=dict(t.totals),runs=t.chunks,grace=timing),t.comparison
 
-if __name__=='__main__':
-    results=run(20)
+
+def expected_edges(case, legacy):
+    hz = case["scan_hz"]
+    adc = case["adc_hz"]
+    delay = case["second_push_us"]
+    expiry = 15 * 1_000_000 // hz if legacy else 2000
+    if delay is None:
+        times = [0, expiry]
+    elif delay > expiry or (not legacy and delay == expiry):
+        # A new low ADC observation coincident with the 2 ms deadline
+        # cannot renew a provisional press. The following ADC publication
+        # is observed by the first scanner visit at or after that sample.
+        sample_index = (delay * adc + 999999) // 1_000_000
+        if not legacy and delay == expiry:
+            sample_index += 1
+        resume = ((sample_index * hz + adc - 1) // adc) * 1_000_000 // hz
+        times = [0, expiry, resume, 4000]
+    else:
+        times = [0, 4000]
+    return [(us, O, i % 2 == 0) for i, us in enumerate(times)]
+
+
+def compare_runs(previous, old_stream, candidate, current_stream):
+    assert previous['runs'].keys() == candidate['runs'].keys()
+    assert old_stream.keys() == current_stream.keys()
+    fixed = []
+    checked = {}
+    for name, before in previous['runs'].items():
+        after = candidate['runs'][name]
+        if name not in old_stream:
+            assert before == after, name
+            fixed.append(name)
+            continue
+        old_hash, legacy_edges = old_stream[name]
+        new_hash, edges = current_stream[name]
+        assert old_hash == new_hash, ('untimed state changed', name)
+        counts = before['counts'].copy()
+        if name.startswith('adc_shortcuts'):
+            # One isolated ADC shortcut then a separate confirmed press on
+            # each of the 64 keys. Only the outlier's expiry moves one scan.
+            def shortcut(expiry):
+                return [((88 * pos + visit) * 125, k, down)
+                        for pos, k in enumerate(KEYS)
+                        for visit, down in [(0,True),(expiry,False),(30,True),(37,False)]]
+            assert legacy_edges == shortcut(15) and edges == shortcut(16), name
+        else:
+            assert name.startswith('timing_'), name
+            def find(result):
+                return next(r for r in result['grace']
+                            if name == 'timing_{scan_hz}_{adc_hz}_{second_push_us}'.format(**r))
+            for result, actual, legacy in [(previous,legacy_edges,True),(candidate,edges,False)]:
+                case = find(result)
+                assert actual == expected_edges(case, legacy), (name, actual)
+                assert actual == [(x['us'], O, x['active']) for x in case['transitions']], name
+            counts['nkro'] += len(edges) - len(legacy_edges)
+        assert after['counts'] == counts, (name, counts, after['counts'])
+        checked[name] = dict(invariant_sha256=new_hash, reference_edges=len(legacy_edges),
+                             candidate_edges=len(edges), report_timing_changed=legacy_edges != edges)
+    assert len(fixed) == 12 and len(checked) == 27
+    expected = previous['totals'].copy()
+    expected['nkro'] -= 8  # Four extra release/repress pairs eliminated at 13 kHz.
+    assert candidate['totals'] == expected, candidate['totals']
+    return dict(exact_traces=fixed, timed_traces=checked,
+                reference_totals=previous['totals'], nkro_delta=-8)
+
+
+if __name__ == '__main__':
+    # First reproduce both immutable historic streams using the original ELF.
+    # Neither reference is generated or overwritten by this script.
+    previous, old_stream = run(4)
+    references = []
     for version,pin in [('v0194','9afe65182b45fc86bc4425bd204368c4fd41a716c994ff9780ae7e5ec85cc07e'),('v0195','b31ce885728e5361f6880967cdd483febd01df5b74faacdefdd1c70a6e0c9b77')]:
-        ref=HERE/(version+'.json')
-        assert digest(ref)==pin
-        old=json.loads(ref.read_bytes())
+        ref = HERE/(version+'.json')
+        assert digest(ref) == pin
+        old = json.loads(ref.read_bytes())
         for field in ('runs','totals','grace'):
-            assert old[field]==results[field],(version,field)
-    results['matched_reference']=[BASE,old['image']]
+            assert old[field] == previous[field], (version, field)
+        references.append(old['image'])
+    results, stream = run(20)
+    results['comparison'] = compare_runs(previous, old_stream, results, stream)
+    results['verified_historical_references'] = references
     (HERE/'v020.json').write_bytes((json.dumps(results,indent=2)+'\n').encode())
-    print(results['image'],results['totals'])
+    print(results['image'], results['totals'])

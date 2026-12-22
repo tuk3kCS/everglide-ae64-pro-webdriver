@@ -127,7 +127,7 @@ def main(out):
         commands=[dict(cwd=portable(commands[obj.name]['cwd']),argv=[portable(x) for x in commands[obj.name]['argv']]) for obj in [adc,*objects]],link=[portable(x) for x in link],
         rendered={f.relative_to(out).as_posix():sha(f.read_bytes()) for f in sorted(out.rglob('*')) if f.suffix in ('.S','.h','.c','.inc','.ld')})
     # No application output on an unexpected change to the code or embedded data.
-    if sha(image) != '584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a':
+    if sha(image) != '0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937':
         raise RuntimeError(f'Unexpected execution image: {sha(image)}. Compare with frozen v0.19.5 before proceeding.')
     (D/(name+'.elf')).write_bytes(data)
     (D/(name+'.candidate')).write_bytes(image)

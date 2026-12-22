@@ -1,0 +1,26 @@
+{
+  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
+  "elf_sha256": "66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15",
+  "hardware": false,
+  "script_sha256": "270c68a610bd57aaf10a0bb542ac0998edb06b772d729c9e3bd4f7c58be252d6",
+  "reference": "70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef",
+  "linked_restore_cases": 132,
+  "categories": {
+    "valid": 88,
+    "header": 21,
+    "semantic": 23,
+    "unsupported_transport": 8
+  },
+  "profile_transitions": 8,
+  "null_arguments": 4,
+  "one_bit_corruptions": 1920,
+  "flash_writes": 0,
+  "supported_restore_decodes": {
+    "v0195": 2,
+    "v020": 1
+  },
+  "total_decodes_cold_fixtures": {
+    "v0195": 251,
+    "v020": 163
+  }
+}

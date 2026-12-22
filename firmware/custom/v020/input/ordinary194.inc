@@ -9,7 +9,7 @@ static inline void close_early194(unsigned k,uint32_t replacing) {
     if(old!=replacing)stock_key_release_action(old,PHYSICAL_TAG194+k);
 }
 static void expire_early194(void) {
-    /* Count completed traversals until the press is claimed. A live edit
+    /* Age each pending edge independently on every scanner return. A live edit
      * to disabled/Fn can set a latch without any keyboard dispatch.
      * A torn snapshot can only defer a newly arrived bit to the next pass.
      * Recheck membership under the per-key lock before acting on it. */
@@ -19,7 +19,8 @@ static void expire_early194(void) {
         const uint64_t bit=UINT64_C(1)<<k;
         const uint32_t saved=irq_lock();
         if((state.provisional194&bit) &&
-           !--state.grace194[k])close_early194(k,0);
+           (tentative_elapsed(timer192(),state.started20[k]) || !--state.grace194[k]))
+            close_early194(k,0);
         irq_unlock(saved);
     }
 }
@@ -77,10 +78,16 @@ void adc_press194(uint32_t action,uint32_t owner,uintptr_t settings) {
                 if(state.held_action[key]!=action)return;
             } else {
                 const uint32_t saved=irq_lock();
-                close_early194(key,action);
-                state.provisional_action194[key]=(uint16_t)action;
-                state.grace194[key]=EARLY_TRAVERSALS;
-                state.provisional194|=bit;
+                if((state.provisional194&bit) && state.provisional_action194[key]!=action)
+                    close_early194(key,action);
+                /* The ADC may repeat the same edge before confirmation.
+                 * A repeat does not grant a fresh lifetime. */
+                if(!(state.provisional194&bit)) {
+                    state.provisional_action194[key]=(uint16_t)action;
+                    state.started20[key]=timer192();
+                    state.grace194[key]=EARLY_SCAN_CAP;
+                    state.provisional194|=bit;
+                }
                 irq_unlock(saved);
             }
         }

@@ -26,17 +26,34 @@ static uint32_t checksum(const uint8_t *header,const uint8_t *wire) {
     }
     return ~crc;
 }
+/* One immutable ceiling for both restore and validation. Sensor
+ * calibration is still applied separately at runtime. */
+_Static_assert(GP_KEY_COUNT==64 && GP_PHYSICAL_MAX_STROKE_UM==10000,"AGC2 bounds");
+#define MAX_PAIR GP_PHYSICAL_MAX_STROKE_UM, GP_PHYSICAL_MAX_STROKE_UM
+#define MAX_ROW MAX_PAIR, MAX_PAIR, MAX_PAIR, MAX_PAIR
+const uint16_t gp_storage_ceiling[GP_KEY_COUNT]={
+    MAX_ROW, MAX_ROW, MAX_ROW, MAX_ROW, MAX_ROW, MAX_ROW, MAX_ROW, MAX_ROW
+};
+#undef MAX_ROW
+#undef MAX_PAIR
 static bool wire_valid(const uint8_t *wire,uint32_t revision) {
-    uint16_t maximum[GP_KEY_COUNT];
-    for(unsigned i=0;i<GP_KEY_COUNT;i++)maximum[i]=GP_PHYSICAL_MAX_STROKE_UM;
     struct gp_physical_config mapping;uint8_t transport;
-    return wire&&gp_wire_decode(wire,revision,maximum,&mapping,&transport);
+    return wire&&gp_wire_decode(wire,revision,gp_storage_ceiling,&mapping,&transport);
 }
 static bool record_integrity(const uint8_t *image,uint8_t profile) {
     if(!image||profile>=GP_STORAGE_PROFILES||!same(image,(const uint8_t *)"GPR2",4))return false;
     if(image[4]!=2||image[5]!=profile||(image[6]&~1u)||image[7]||u16(image+8)!=GP_WIRE_BYTES||u16(image+10))return false;
     for(unsigned i=20;i<GP_STORAGE_HEADER;i++)if(image[i])return false;
     return u32(image+16)==checksum(image,image+GP_STORAGE_HEADER);
+}
+/* Decode directly into the caller's private, unpublished mapping.
+ * Reject corruption before changing any output. */
+bool gp_storage_restore(const uint8_t *image,uint8_t profile,uint8_t wire[GP_WIRE_BYTES],
+                        struct gp_physical_config *mapping,uint8_t *transport) {
+    if(!wire || !record_integrity(image,profile) ||
+       !gp_wire_decode(image+GP_STORAGE_HEADER,u32(image+12),gp_storage_ceiling,mapping,transport))return false;
+    copy(wire,image+GP_STORAGE_HEADER,GP_WIRE_BYTES);
+    return true;
 }
 static bool valid(const uint8_t *image,uint8_t profile) {
     return record_integrity(image,profile)&&wire_valid(image+GP_STORAGE_HEADER,u32(image+12));

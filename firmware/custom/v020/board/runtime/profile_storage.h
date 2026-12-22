@@ -13,14 +13,23 @@ static void main_rgb_legacy(uint8_t *colors) {
         copy(colors,RAM(SHARED_RGB_FLASH+0x200u),MAIN_RGB_BYTES);
     else clear(colors,MAIN_RGB_BYTES);
 }
+/* Only the factory foreground dispatcher and deferred save task use
+ * these fields. A new load or an accepted FNR1 write retires the old
+ * owner even when the new profile number happens to be identical. */
+static uint8_t oem_main_owner; /* zero idle, 1..4 active, 255 cancelled */
+static bool oem_strip_pending;
+static void retire_oem_main(void) {
+    if(oem_main_owner)oem_main_owner=255;
+}
 static void main_rgb_load_current(void) {
+    retire_oem_main();
     uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
     main_rgb_loaded_profile=profile;
     if(profile>=FN_RGB_PROFILES)return;
     uint8_t *matrix=RAM(MAIN_RGB_MATRIX);uint32_t revision;
     if(!main_rgb_read(main_rgb_image(profile),profile,matrix,&revision))main_rgb_legacy(matrix);
 }
-void board_rgb_save_shared(void) {
+static __attribute__((noinline)) void save_strip_with_legacy_main(void) {
     /* The native strip save erases and rewrites both areas. Save the original
      * shared Main colors there so unconfigured slots keep the same baseline. */
     uint8_t active[MAIN_RGB_BYTES],*matrix=RAM(MAIN_RGB_MATRIX);

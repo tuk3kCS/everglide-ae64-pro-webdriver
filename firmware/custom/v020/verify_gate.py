@@ -2,6 +2,7 @@
 import hashlib, json, sys, subprocess
 from pathlib import Path
 from verify_layout import inputs, verify
+from verify_suite import verification_sources
 D = Path(__file__).resolve().parent
 ROOT = D.parents[2]
 def load(name): return json.loads((D/name).read_bytes())
@@ -20,12 +21,12 @@ def check():
     verify(**data)
     m=data["m"]
     assert not m["approved"] and not m["verified_on_hardware"]
-    assert m["sha256"]=="584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a"
-    assert m["static_bytes"]<=5776 and len(m["patches"])==117
+    assert m["sha256"]=="0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937"
+    assert m["static_bytes"]<=5536 and len(m["patches"])==117
     stack=load("stack-audit.json")
-    assert stack["largest_bytes"]<=2000 and stack["callback_expanded"]["largest_bytes"]<=2288
+    assert stack["direct"]<=512 and stack["largest_bytes"]<=1792 and stack["callback_expanded"]["largest_bytes"]<=2144
     totals={}
-    for name,base,minimum in [('test-results.json',D,26),('web-verification.json',ROOT,42)]:
+    for name,base,minimum in [('test-results.json',D,29),('web-verification.json',ROOT,42)]:
         r=load(name)
         assert r["sha256"]==m["sha256"] and r["elf_sha256"]==m["elf_sha256"] and r["hardware"] is False
         runs=r["runs"] if base==ROOT else r["runs"].values()
@@ -34,9 +35,12 @@ def check():
             f=run["file"]
             assert run["source_sha256"]==digest(base/f), f
             names.add(f)
-        assert len(names)>=minimum
+        assert len(names)==len(runs) and len(names)>=minimum
         if base==ROOT:assert "tests/firmware/v020-compatibility-tests.cjs" in names
-        else:assert {"verify_contracts.py","audit/verify_boundary.py","replay/compare.py","verify_negative.py"}<=names
+        else:
+            assert {"verify_contracts.py","audit/verify_boundary.py","replay/compare.py","verify_negative.py",
+                    "replay/verify_time.py","audit/verify_restore.py","audit/verify_lighting.py"}<=names
+            assert r['verification_sources']==verification_sources()
         totals[name]=len(names)
     rebuild=load('rebuild-verification.json')
     assert rebuild['sha256']==m['sha256'] and rebuild['inputs']==len(m['sources'])+1==97
@@ -53,13 +57,52 @@ def check():
     assert sum(map(len,rc['interrupted_after_packets_restored'].values()))==6
     p=boundary['protocol']
     assert p['oem_exchanges']>=978 and p['custom_exchanges']>=141
-    assert load("negative-verification.json")["sha256"]==m["sha256"]
-    assert len(boundary["rejected_mutations"])>=11 and load("negative-verification.json")["rejected"]>=30
+    assert p["candidate_transcript_sha256"]=="ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4"
+    assert boundary["matching_patches"]==117 and boundary["matching_native_symbols"]==90
+    for report in ("negative-verification","image-verification","driver-verification","led/verification",
+                   "input/input-verification","input/socd-verification","usb-verification","recovery-verification",
+                   "ordinary-verification","performance-verification","signal-verification","diagnostic-verification",
+                   "peripherals-verification","audit/lighting-results","audit/restore-results","replay/time-verification"):
+        data=load(report+".json")
+        assert data["sha256"]==m["sha256"] and data.get("hardware",False) is False, report
+        if "elf_sha256" in data:assert data["elf_sha256"]==m["elf_sha256"],report
+    rgb=load("audit/lighting-results.json")
+    assert rgb["request_reply_sha256"]=="ef4aad3bd67cb06653846e7228e7875bbaa7893aba3235273c0fe7c9711cc1d4"
+    assert rgb["v0195_main_packets_rejected"]==9 and sum(rgb["oem_packets_equal_to_stock"].values())==47
+    assert rgb["mrg1"]["fresh_loads"]==32 and rgb["mrg1"]["untouched_outside_record"] is True
+    assert rgb["deferred_ticks"]==dict(no_save_through=500,saved_at=501)
+    assert len(rgb["deferred_scenarios"])==8 and rgb["rejected_main_flags"]==[1,127,254]
+    restore=load("audit/restore-results.json")
+    assert restore["supported_restore_decodes"]==dict(v0195=2,v020=1) and not restore["flash_writes"]
+    assert restore["linked_restore_cases"]==132 and restore["one_bit_corruptions"]==1920
+    assert restore["profile_transitions"]==8 and restore["null_arguments"]==4
+    led=load("led/verification.json")
+    assert led["profile_switches"]==dict(switches=112,resumed_writes=112,contaminated_slots=4)
+    assert led["allocator"]["led_static_bytes"]<=992 and led["rotation_memory"]["carry_programs"]==6
+    assert load("driver-verification.json")["requests"]>=166
+    edits=load("ordinary-verification.json")["edits"]
+    assert edits["positions"]==64 and edits["tests"]==704 and edits["failed_checks"]==0
+    timing=load("replay/time-verification.json")
+    assert timing["position_boundary_cases"]==128 and timing["paired_waves"]==60
+    assert timing["partial_expiries"]==2 and timing["replacement_and_confirmation"] is True
+    assert timing["expiry_ticks"]==48000 and timing["stalled_fallback_returns"]==128
+    assert len(timing["pulses"])==12 and all(48000<=p["release_ticks"]<51000 for p in timing["pulses"])
+    cursor=load("replay/cursor.json")
+    assert cursor["candidate"]==m["sha256"] and cursor["mismatch_count"]==0 and cursor["selector_cases"]==1008
+    sensitivity=load("replay/sensitivity.json")
+    assert sensitivity["candidate"]==m["sha256"] and sensitivity["scenarios_per_image"]==120
+    assert sensitivity["reference_ledger_transition_count_changed"]==len(sensitivity["report_changes"])==12
+    assert sensitivity["ledger_transition_count_changed"]==sensitivity["latch_transition_count_changed"]==0
+    assert len(boundary["rejected_mutations"])>=14 and len(boundary["identity_rejected_mutations"])>=13 and load("negative-verification.json")["rejected"]>=30
     scans=load("replay/census.json")["images"]["v020"]
     assert scans["sha256"]==m["sha256"] and scans["idle"]["instructions"]==11103
     trace=load("replay/v020.json")
     assert trace["image"]==m["sha256"] and trace["elf"]==m["elf_sha256"]
     assert trace["totals"]["scans"]==48252 and len(trace["runs"])==39
+    assert trace["totals"]["presses"]==trace["totals"]["releases"]==4031
+    assert trace["totals"]["boot"]==2355 and trace["totals"]["nkro"]==5101
+    assert trace["verified_historical_references"]==[load("replay/"+n+".json")["image"] for n in ("v0194","v0195")]
+    assert len(trace["comparison"]["exact_traces"])==12 and len(trace["comparison"]["timed_traces"])==27
     print("PASS offline gates",m['sha256'],totals)
     print("Hardware unverified. No flash approval.")
 if __name__=="__main__":

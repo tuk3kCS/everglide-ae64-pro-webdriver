@@ -339,6 +339,118 @@ def damaged():
         assert not t.mod and t.flash()==flash
     return dict(torn=2,foreign=7)
 
+def rotation_memory():
+    """Sample stack and source ownership at every modeled program service."""
+    from unicorn.riscv_const import UC_RISCV_REG_SP, UC_RISCV_REG_A3
+    assert sz["s"]+sz["motion"]<=1024
+    seed=Board()
+    for i in range(13):
+        seed.put(base.ACTIVE,i%4,1)
+        seed.save(base.colors(i),i%4)
+
+    class RotationBoard(BrowserBoard):
+        def stub(self,m,pc,size,data):
+            if pc==base.PROGRAM:
+                assert not m.reg_read(base.UC_RISCV_REG_MSTATUS)&8
+                src,off,n=(m.reg_read(UC_RISCV_REG_A3+i) for i in range(3))
+                sp=m.reg_read(UC_RISCV_REG_SP)
+                assert 0x98c00-2048 <= sp < 0x98c00 and not sp%16
+                assert n in (base.BODY,4) and src%4==0
+                assert 0xd0000<=off<off+n<=0xd2000
+                if len(self.samples)<6:
+                    assert sp<=src<src+n<=0x98c00  # lifetime spans both programs
+                else:
+                    assert sym['s']<=src<src+n<=sym['s']+432  # upload
+                if n==4:
+                    assert src==self.samples[-1][0]+base.BODY
+                self.samples.append((src,off,n,0x98c00-sp))
+            super().stub(m,pc,size,data)
+    t=RotationBoard(seed.flash())
+    t.samples=[]
+    t.save(base.colors(70))
+    assert len(t.samples)==8
+    assert [n for _,_,n,_ in t.samples]==[428,4]*4
+    assert [(off+0x80000000,n) for _,off,n,_ in t.samples]==t.mod[1:]
+    return dict(program_sources_verified=len(t.samples),carry_programs=6,
+                sampled_program_stack_bytes=max(row[3] for row in t.samples),
+                note="Vendor queue replay at ROM program entry only. No physical high-water measurement.")
+
+def profile_switches():
+    """Switch at every modeled erase/program boundary, without cutting power."""
+    changes = [(base.ACTIVE,1),(0x8de20,0x80),(0x8de1c,0x04),(0x8de1c,0x80)]
+    body = base.BODY
+    assert body == 428
+    cases = retries = 0
+    initial = Board()
+    latest = {}
+    # Direct append, rotation into a blank page, then rotations in both
+    # directions with an obsolete page that must be erased.
+    for seed in range(18):
+        key = seed%4
+        initial.put(base.ACTIVE,key,1)
+        initial.save(base.colors(seed),key)
+        latest[key] = seed
+        if seed+1 not in (4,8,13,18):
+            continue
+        image = initial.flash()
+        control = Board(image)
+        control.save(base.colors(61))
+        ops = [n for _,n in control.mod]
+        assert ops == ([body,4] if seed==3 else ([] if seed==7 else [4096])+[body,4]*4)
+        for cut, size in enumerate(ops,1):
+            for addr,flag in changes:
+                t = Board(image)
+                def inject(_):
+                    if len(t.mod)==cut:
+                        t.put(addr,flag,1 if addr==base.ACTIVE else 4)
+                t.after_mod = inject
+                t.save(base.colors(61),expected=2)
+                # Finish a verified body only. No subsequent append may start.
+                stop = cut + (size==body)
+                assert t.mod == control.mod[:stop], (seed,cut,addr,t.mod)
+                snapshot = t.flash()
+                assert snapshot[:65536] == image[:65536]
+                expected = latest.copy()
+                if stop == len(ops):
+                    expected[0] = 61
+                reboot = Board(snapshot)
+                for p in range(4):
+                    reboot.put(base.ACTIVE,p,1)
+                    meta = reboot.op(0,p)
+                    assert meta[9]==1 and meta[4] and not meta[14]
+                    assert reboot.read(p) == base.colors(expected[p]), (seed,cut,addr,p)
+                # Resume even when the user saves a different profile first.
+                # Every still-live head has to survive a partial rotation.
+                p = cases%4
+                reboot.put(base.ACTIVE,p,1)
+                reboot.save(base.colors(80+p),p)
+                expected[p] = 80+p
+                again = Board(reboot.flash())
+                for p in range(4):
+                    again.put(base.ACTIVE,p,1)
+                    assert again.op(0,p)[9] == 1
+                    assert again.read(p) == base.colors(expected[p])
+                cases += 1
+                retries += 1
+
+    # A damaged write still fails closed, even during a switch. Unrecognized
+    # contents in the seal/padding must never be overwritten.
+    for offset in (0,body-1,body,511):
+        t = Board()
+        def contaminate(_):
+            if len(t.mod)==1:
+                slot=t.mod[0][0]
+                t.put(slot+offset,t.get(slot+offset,1)^1,1)
+                t.put(base.ACTIVE,1,1)
+        t.after_mod=contaminate
+        t.save(base.colors(),expected=6)
+        assert len(t.mod)==1 and t.mod[0][1]==body
+        cold=Board(t.flash())
+        cold.save(base.colors(1),expected=5)
+        assert not cold.mod
+    assert cases==112
+    return dict(switches=cases,resumed_writes=retries,contaminated_slots=4)
+
 class BrowserBoard(Board):
     def request(self,data):
         if not getattr(self,'full',False):self.start_usb()
@@ -348,9 +460,9 @@ def run(elf):
     result=dict(sha256=bind(elf),hardware=False)
     result.update(encoder=encoder(),overlap=overlap(),layers=layers())
     result.update(amber=amber(),full_dispatch=dispatch(),trailers=trailers(),cadence=cadence())
-    result.update(allocator=allocator(),damage=damaged(),rates=rates())
+    result.update(allocator=allocator(),damage=damaged(),rates=rates(),rotation_memory=rotation_memory())
     base.legacy()
-    result.update(legacy_profiles=8,rotation_boundaries=base.rotation_cuts())
+    result.update(legacy_profiles=8,rotation_boundaries=base.rotation_cuts(),profile_switches=profile_switches())
     base.Test=BrowserBoard
     result.update(animations=base.animate())
     assert result["sha256"]==sha256(elf.with_suffix(".candidate").read_bytes()).hexdigest()

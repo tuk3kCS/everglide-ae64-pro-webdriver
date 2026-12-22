@@ -4,11 +4,16 @@
  * Called only while the interrupt lock is held. Native pair reconciliation
  * and external ledger writes are separate: they may invoke callbacks.
  */
-enum { PHYSICAL_KEYS = 64, EARLY_TRAVERSALS = 16 };
+/* 24 MHz machine timer. A separate per-key limit bounds stale
+ * ownership if the clock stops but the scanner still returns. */
+enum { PHYSICAL_KEYS = 64, EARLY_TICKS = 48000, EARLY_SCAN_CAP = 128 };
+static inline bool tentative_elapsed(uint32_t now, uint32_t start) {
+    return (uint32_t)(now-start) >= EARLY_TICKS;
+}
 _Static_assert(sizeof state.held_keys * 8 == PHYSICAL_KEYS, "physical ownership mask");
 _Static_assert(sizeof state.held_action / sizeof state.held_action[0] == PHYSICAL_KEYS, "action slots");
 _Static_assert(sizeof state.grace194 == PHYSICAL_KEYS, "ADC confirmation slots");
-_Static_assert(EARLY_TRAVERSALS > 0 && EARLY_TRAVERSALS <= UINT8_MAX, "scan lifetime");
+_Static_assert(EARLY_SCAN_CAP > 0 && EARLY_SCAN_CAP <= UINT8_MAX, "scan lifetime");
 static inline uint64_t confirmed_owners_locked(void) {
     return state.held_keys | state.socd_pressed | state.native_socd | state.triple_output;
 }

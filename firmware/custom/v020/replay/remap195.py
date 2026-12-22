@@ -37,6 +37,7 @@ def edit(action):
 def run(raw, count=1):
     global seq, frames
     for _ in range(count):
+        b.set(0xe6000000, seq*3000, 4)  # 24 MHz clock, 8 kHz scans
         adc_sample(b, k, raw)
         b.call(0x124 - APP)
         b.set(CLOCK, 30500 + seq * 7, 4)

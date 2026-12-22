@@ -81,7 +81,7 @@ def contract():
     rows[0x79e2]=('efe08f8a','','v194_adc_up','call')
     # Reviewed inline scanner edits. Every original byte is tied to XS117 013.
     for pc,old,new,role,mode in (
-        (0x7e08, 'b7d703809387075a', 'b71705809387c7f7', 'scanner byte table', 'literal'),
+        (0x7e08, 'b7d703809387075a', None, 'scanner byte table', 'literal'),
         (0x7e5e, 'c2573e976e971843058be3000746e247054683d6070083572c0013d7c6003ec6e365e64413d68600937a8600e39f0a4293f6f60f8d45e3ead5423d8a0e073297e2570a07369706073e9783560700', 'e3050746e247ca970387070083572c003ec6e34c0744814ae2573e97835607006f00e002010001000100010001000100010001000100010001000100010001000100010001000100010001000100', 'scanner select', 'literal'),
         (0x8ac8, 'e2470509554789073ecc290c130d8d04130aea02631de9b6', '05095547290c130d8d04130aea026310e9b8010001000100', 'scanner next column', 'literal'),
         (0x8ae4, '9387a702', '93875701', 'scanner next row', 'literal'),
@@ -193,12 +193,17 @@ def verify(m,stock,img,elf,link,ld,*,locked=True):
     # all signed offsets, including the sentinel for unpopulated slots.
     hi,lo=struct.unpack_from('<II',img,0x7e08)
     addr=(hi&0xfffff000)+signed(lo>>20,12)
-    require(addr==symbols['sensor_offsets195'],'scanner table address')
+    require(hi&0xfff==0x7b7 and lo&0xfffff==0x78793,'scanner table registers')
+    require(addr==symbols['sensor_offsets195'] and EXT<=addr<=BASE+len(img)-126,'scanner table address')
     sel=struct.unpack_from('<126H',stock,0x1d5a0)
     actual=struct.unpack_from('<126b',img,addr-BASE)
     expected=tuple(-1 if v==65535 else ((v>>6)&0x40)+((v>>5)&0x38)+2*(v&3) for v in sel)
     require(expected==actual and sorted(x for x in actual if x>=0)==list(range(0,128,2)),'sensor permutation')
     approved=contract()
+    # The LUI/ADDI address is linked anew. Both opcodes and registers, the
+    # reconstructed address and every signed entry were checked above.
+    old,_,label,kind=approved[0x7e08]
+    approved[0x7e08]=(old,img[0x7e08:0x7e10].hex(),label,kind)
     used=set(); ledger=[]
     for offset,old,new,label in m['patches']:
         i=int(offset,16); before=bytes.fromhex(old);after=bytes.fromhex(new);j=i+len(after)

@@ -256,6 +256,7 @@ def provisional(b):
         b.set(cfg(k),18,2)
         b.set(cfg(other),18,2)
         for i in range(60):
+            b.set(0xe6000000, i*3000, 4)  # 125 us per scan
             adc_sample(b,other,22500 if i<40 else 26000)
             adc_sample(b,k,22500 if i==10 else 26000)
             b.call(0x124-APP)
@@ -396,6 +397,7 @@ def adc_cases(b, fixed):
         # drop has no qualifying scanner down edge or opposite ADC exception.
         adc_init(b)
         for i in range(96):
+            b.set(0xe6000000, i*3000, 4)  # 125 us per scan
             adc_sample(b, k, 22500 if i == 0 else 26000)
             b.call(0x124-APP)
             b.set(CLOCK, 30500+i*7, 4)

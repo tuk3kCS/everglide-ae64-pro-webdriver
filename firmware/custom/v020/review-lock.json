@@ -1,7 +1,7 @@
 {
-  "sha256": "584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a",
-  "elf_sha256": "253cd15306f446bf947c6cefd704b304fdff9593eefc8ae9f035ec41ac520b3c",
-  "map_sha256": "26c2945316d9b5c20b1ee916f94b151897c0b0004c471d94fa7fed357fac390f",
+  "sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
+  "elf_sha256": "66f121c13433bca34d9b7cfd37f4da3555ee9c36ff0e220dbacdc8801ba82b15",
+  "map_sha256": "9c52c083289aaac80488a19578ced39d169eb6f93b31524fcdbd37655350c7dc",
   "sources": {
     "firmware/custom/ae64-xinput/source/build.py": "4abeb25ce78328c721d6358fc9b86c9dabe8b84249b3fdc6bf128920331e5030",
     "firmware/custom/ae64-xinput/source/include/ae64_config_workspace.h": "271cf0b8ffb2e00996d7d245977f47e575b8ac794a41ef6a8bb6385404aa1a81",
@@ -29,8 +29,8 @@
     "firmware/custom/v020/board/endgame_travel_math.S": "d228c607bba373ccd53ee0b79c6e4c040073367030c9168c544f257350efd3f8",
     "firmware/custom/v020/board/fn_storage.c": "fc00814d346f57c116660fdfdd4f7f13c74f64a8af08ef18307f6627ef8308ec",
     "firmware/custom/v020/board/fn_storage.h": "58a984233c71fd586727149900bc764582f590a95b68a12e866eea14af30f3c6",
-    "firmware/custom/v020/board/gp_storage.c": "fd21ae85c0d471b8877ad150b763b3577056539a380374193c504265834a1bf7",
-    "firmware/custom/v020/board/gp_storage.h": "beec558f5568fc037eff4deb38fb675ada67c5db199e57f5145daa03dfb102ee",
+    "firmware/custom/v020/board/gp_storage.c": "e409187b5e40c5f20a655172b55955bbf7fd40b8e1fe6e4a168f402205dc1cb2",
+    "firmware/custom/v020/board/gp_storage.h": "0974dc085c02bfa63e71ba35a6febe7870bba38b301dba987719c958aa87bfee",
     "firmware/custom/v020/board/keyboard_policy.h": "a391d670ba58210b4e85122c74dc00167e818dcdebcc59ff7e9e0ff0cf0e74e9",
     "firmware/custom/v020/board/led_encode_lut.h": "a931f25548639a6ced5c03e6fd7ce2dd6d06e78bc6ed6cf9448b0c8622280d39",
     "firmware/custom/v020/board/native_usb_aux.h": "c14a41c0d01a66a7af72e3cc77697616ce3d066b99bc9699cf99525fb4a287e9",
@@ -51,21 +51,21 @@
     "firmware/custom/v020/board/recovery.c": "82276c42a0029208d6990b4e35fd2b239ae729922c6bc89ac6905412ec8b9da0",
     "firmware/custom/v020/board/recovery.h": "eee78653b9e5b56b15df93edbebaa19b418b6eacb6f806d3af6b6400c0579b78",
     "firmware/custom/v020/board/runtime/analog_input.h": "f5ccb21072bdc964e6a3abd7ab32cd908548115f3ec2cdb3f573552a8995938b",
-    "firmware/custom/v020/board/runtime/contracts.h": "1546618d432b7f558b44a8945655b7702bc74a38aa16781c4b3a054201d69b57",
+    "firmware/custom/v020/board/runtime/contracts.h": "f11b4cdb13477278a5de81c60d68b25f2b3e622f85549bd9d7b337b1e2536e94",
     "firmware/custom/v020/board/runtime/controller_policy.h": "f04025d1504cfaac78a535cdf4a2354f40c9ef8262a4a15f8f296abf21a91eec",
     "firmware/custom/v020/board/runtime/diagnostics.h": "43c6a80f3ec98826230eb6ebbe3ca09e457af23c27eb8f56654fc744478c27ef",
     "firmware/custom/v020/board/runtime/fn_lighting.h": "bfd5abd739fcb4f09ce8cf626c90300cdd1d2a4dd1f6b7a33d677bc0629ade36",
     "firmware/custom/v020/board/runtime/layer_lifecycle.h": "955a8423f066e6e88f0edbf9396300ea8b7b6c18405b2a20ba0a52419d15050a",
-    "firmware/custom/v020/board/runtime/ownership.h": "85423c3b9499b3631716ed098fd9173e5f90f01fadc8b11f3337daf585a2aef7",
-    "firmware/custom/v020/board/runtime/palette_journal.h": "68b1bbe2dbc4450a78692156180e323cb11b02643ac4e6684a37c540d8285763",
+    "firmware/custom/v020/board/runtime/ownership.h": "be9a9657c00329a9e9782e59c5b8f1fb8b588e22032aa95194b8c4a44314fd89",
+    "firmware/custom/v020/board/runtime/palette_journal.h": "dcb3183286a7571adef736e05742b4f612c7e71e740c1aa9d0327365b18427f0",
     "firmware/custom/v020/board/runtime/physical_input.h": "eb7ba266f5b57c5c876c6b293ba804d8da7613f9d07c6b51c4ae587e9ade9c59",
-    "firmware/custom/v020/board/runtime/platform.h": "328ef283b49a9192be4328d3f4383700eb83c619ff0c89671f02cb333a1f67e9",
+    "firmware/custom/v020/board/runtime/platform.h": "fcf08fd71591a920aa1b9841c20b9fe3a430ce7f9f0b6c68feb88645b685b674",
     "firmware/custom/v020/board/runtime/profile_cycle.h": "13b99ffd94795c6f386337553dcc3ea0beea264634c4b9283948febf7b873704",
-    "firmware/custom/v020/board/runtime/profile_install.h": "0483e8a269cdac2977509f87b4bab0348bb7c28d1c4b91e55680883d951db84f",
-    "firmware/custom/v020/board/runtime/profile_storage.h": "f22fc0732101734047c8a14098d2836b6699066ee53d232c2d8ba6001310d668",
-    "firmware/custom/v020/board/runtime/protocol.h": "4917f8e04143a02c85aa5732ce612c1dbe6963337e999775432c1c998ca75769",
+    "firmware/custom/v020/board/runtime/profile_install.h": "f6c0fce4bfa12176a540d7d823ef3aad312b07b7c30c55a83dabb837f53155ab",
+    "firmware/custom/v020/board/runtime/profile_storage.h": "aeeb3d4e241aa1bde1bf920b8ce1b4bfba672da46bddfb02c88a74496276545d",
+    "firmware/custom/v020/board/runtime/protocol.h": "bece4de10260a327e863886a97fe4e54873e684c452f91251dba94de642ab934",
     "firmware/custom/v020/board/runtime/report_transport.h": "5cfeb797bf0ece792fecafd5e4e8fbf1e9710fe45285974064f0a446d3570dac",
-    "firmware/custom/v020/board/runtime/scan.h": "4f58e1ca3e24a5a87edb37dc0ac22bf79ce7beb6b88aad5fba7bafe645bf56ba",
+    "firmware/custom/v020/board/runtime/scan.h": "3e820aef9e937ec57ba18b355a9fd87876378403dae2d283b2c1bb0683831b94",
     "firmware/custom/v020/board/runtime/scheduler.h": "28c802d7dc78f2ea77fee54093401fe6f88146a0cab044b65f23b2aa95eb2474",
     "firmware/custom/v020/board/runtime/settings_commands.h": "379ce9398887ec4023d75629f5b186adee941ebba6d79a500512b7661963737d",
     "firmware/custom/v020/board/runtime/socd_pairs.h": "63dd70821126f49ed84ad3beb7f5e9d4d9a794a2390a90859ca2860da7e7e777",
@@ -76,7 +76,7 @@
     "firmware/custom/v020/board/stock_profile_abi.h": "339f4f8c2d7413cdd3d8d60f6e260ac05bc4f4d00ab95b50c9594a8ed14fbe5d",
     "firmware/custom/v020/board/stock_runtime_abi.h": "2d95a6cc362d3a5d687892676789f6a402e7b6c1db54e6d9f18411217dff0ba6",
     "firmware/custom/v020/board/trampolines.S": "d8b916c2c49f6b0a964005f2c43ecbaa225dad1b812bd608b29376de7c7792bd",
-    "firmware/custom/v020/build20.py": "1c2cfb9b645732aabed515354678fcc33e71efb450028573d4b9de580fbb8387",
+    "firmware/custom/v020/build20.py": "b9c7b6d91054119db797281edd095a14dc3b21118d22d3c550b1d976772713dc",
     "firmware/custom/v020/input/adc_event192.inc": "a3528ee2474ab53a47eb88b23563e8b125a5bf617824749cbbce324e6c783f34",
     "firmware/custom/v020/input/adc_timing192.inc": "b2e1221d9690247c82e46d3c173d2f3c3e729259cccdad443aba8354c3f255d2",
     "firmware/custom/v020/input/diagnostics192.inc": "e045097ad20f4fcf0a02016dbdad50a17ebd39bba482fa072a71efc904ebc618",
@@ -84,7 +84,7 @@
     "firmware/custom/v020/input/input.py": "b990ec6bcabd326353e07be3e68c18e60a93dcfaeef5905a12e1633c6f0bb981",
     "firmware/custom/v020/input/input_asm.S": "e08117f7d97e83a91a2432ea19072d4a38531ef840202262bfeb857ae43ec029",
     "firmware/custom/v020/input/input_runtime.inc": "8878c8ddbc6183640820790166d68e1f235d795f300978ed2e18b9b0533e6f48",
-    "firmware/custom/v020/input/ordinary194.inc": "978d36899b64cfcd9ddc9a10b643e8269dd421fdf765c96166dd677ecb505c30",
+    "firmware/custom/v020/input/ordinary194.inc": "f868bf1052d642ebd1fdb76f4d9cd745ffe16d3208f90f78fedee2a3d0cdcd75",
     "firmware/custom/v020/input/owners194.inc": "f07679f1ed1be1e7f786d81ff3afc1924d2d8f565231f39b07c3854c44a31d99",
     "firmware/custom/v020/input/profile192.h": "20ed47b74f3798f696d8c99ea195d6246b688df4f6a8f86a1fc3ecd74ed01ba3",
     "firmware/custom/v020/input/scan195.py": "178477203d1a78f6985c21500006e1f60d3a551bdfa08c398b16643fa002a5c7",
@@ -92,7 +92,7 @@
     "firmware/custom/v020/led/effects.h": "e64163c69ad59780dd0fc219979c93833bf01119aa26586d9d4bbdc4d8c29244",
     "firmware/custom/v020/led/led.py": "1aac30ea0df189f0328b735336ffffd420aa0150594db22af1f57c0459899ce2",
     "firmware/custom/v020/led/led_encode.S": "8fdafc0ca13dc66a304015acd9ecdb7dd9948d4f594d2328a0b002e6b36f983c",
-    "firmware/custom/v020/led/led_max.c": "867aa080570db33e34e035a04a7e2ac0e5a1633ed498027a011556f17ab0e233",
+    "firmware/custom/v020/led/led_max.c": "0845436028b6c4faa3544115764c72d112063a049cf26bd105141f186436a9e9",
     "firmware/custom/v020/led/rgb_overlap.c": "05c40da55cd9efabd3367575e622c63a5405f33243e520e4070e4960b532327d",
     "firmware/custom/v020/memory.ld": "48cf116df6d3e16594624a4ab519e6796cb8caacd639fa8e649e4b27d847258b",
     "firmware/custom/v020/port.py": "b341ba8775d6ada784b7e1184e60afd12ed26805c5f70e3e43794ebc13b7c463",
@@ -1456,211 +1456,211 @@
     [
       "0x7ccc",
       "a304e500",
-      "ef90d10e",
+      "ef90710d",
       "adc_save_event192"
     ],
     [
       "0x7ce8",
       "eff01fc8",
-      "ef90b10d",
+      "ef90510c",
       "adc_dispatch192"
     ],
     [
       "0x8cbc",
       "eff06f8a",
-      "ef70d119",
+      "ef705117",
       "board_scan_hook"
     ],
     [
       "0x8d14",
       "efd07ff6",
-      "ef707177",
+      "ef701176",
       "board_schedule_hook"
     ],
     [
       "0x730e",
       "efe03f91",
-      "ef90b10c",
+      "ef90510b",
       "board_endgame_publish_now"
     ],
     [
       "0x79bc",
       "efe04fa6",
-      "ef90c121",
+      "ef906120",
       "board_endgame_publish_now"
     ],
     [
       "0xe314",
       "eff09fd9",
-      "ef20f113",
+      "ef209112",
       "board_endgame_link_reports"
     ],
     [
       "0x7cec",
       "ef60c044",
-      "efb0c121",
+      "efb0c120",
       "board_dual_usb_consume"
     ],
     [
       "0xe4a8",
       "eff01fc9",
-      "ef401126",
+      "ef401125",
       "board_dual_usb_consume"
     ],
     [
       "0x6cb0",
       "efe03035",
-      "efc00128",
+      "efc00127",
       "board_dual_usb_push_boot"
     ],
     [
       "0x6d0a",
       "efe0902f",
-      "efc0e124",
+      "efc0e123",
       "board_dual_usb_push_nkro"
     ],
     [
       "0x6d4e",
       "efe0502b",
-      "efc0a125",
+      "efc0a124",
       "board_dual_usb_publish_aux"
     ],
     [
       "0x6d70",
       "efe03029",
-      "efc08123",
+      "efc08122",
       "board_dual_usb_publish_aux"
     ],
     [
       "0x1232e",
       "eff03f95",
-      "ef003145",
+      "ef003144",
       "board_dual_usb_capture_completion"
     ],
     [
       "0x11952",
       "ef003003",
-      "eff06018",
+      "eff08017",
       "board_keyboard_write"
     ],
     [
       "0x119ec",
       "ef008079",
-      "eff0c00e",
+      "eff0e00d",
       "board_keyboard_write"
     ],
     [
       "0xe234",
       "ef70100d",
-      "ef20b113",
+      "ef205112",
       "board_keyboard_boot_timeout"
     ],
     [
       "0xe26a",
       "ef70b009",
-      "ef205111",
+      "ef20f10f",
       "board_keyboard_ep2_timeout"
     ],
     [
       "0x1182a",
       "ef105045",
-      "efe0b025",
+      "efe03023",
       "board_usb_initialize"
     ],
     [
       "0x8190",
       "efc09f80",
-      "efa0d127",
+      "efa0d126",
       "endgame_u17_to_binary32"
     ],
     [
       "0x819e",
       "efc0afff",
-      "efa0f126",
+      "efa0f125",
       "endgame_u17_to_binary32"
     ],
     [
       "0x81da",
       "efc0effb",
-      "efa03123",
+      "efa03122",
       "endgame_u17_to_binary32"
     ],
     [
       "0x81f6",
       "efc02ffa",
-      "efa07121",
+      "efa07120",
       "endgame_u17_to_binary32"
     ],
     [
       "0x821e",
       "efc04fec",
-      "efa03120",
+      "efa0311f",
       "endgame_i16_to_binary32"
     ],
     [
       "0x81a6",
       "efb0bfd6",
-      "efa0712c",
+      "efa0712b",
       "endgame_binary32_divide"
     ],
     [
       "0x81fe",
       "efb03fd1",
-      "efa0f126",
+      "efa0f125",
       "endgame_binary32_divide"
     ],
     [
       "0x8216",
       "efb0bfcf",
-      "efa07125",
+      "efa07124",
       "endgame_binary32_divide"
     ],
     [
       "0x81aa",
       "eff0300c",
-      "efa0f145",
+      "efa0f144",
       "endgame_binary32_sqrt"
     ],
     [
       "0x8202",
       "eff0b006",
-      "efa07140",
+      "efa0713f",
       "endgame_binary32_sqrt"
     ],
     [
       "0x81b8",
       "efc0efb1",
-      "efa0d135",
+      "efa0d134",
       "endgame_one_minus"
     ],
     [
       "0x8210",
       "efc06fac",
-      "efa05130",
+      "efa0512f",
       "endgame_one_minus"
     ],
     [
       "0x8226",
       "efc06f87",
-      "efa0f135",
+      "efa0f134",
       "endgame_binary32_multiply"
     ],
     [
       "0x8268",
       "efc00ff3",
-      "efa01145",
+      "efa01144",
       "endgame_travel_clamp"
     ],
     [
       "0x104be",
       "ef420ff5",
-      "6f10612b",
+      "6f10012a",
       "board_dispatch_hook"
     ],
     [
       "0x125f2",
       "ef22cfde",
-      "6fd01075",
+      "6fd09072",
       "board_ep0_hook"
     ],
     [
@@ -1678,361 +1678,361 @@
     [
       "0x822a",
       "37e70380",
-      "6fb0e174",
+      "6fb0e173",
       "scanner_math_positive_guard"
     ],
     [
       "0xe4c8",
       "23920700",
-      "6f104227",
+      "6f10c248",
       "protocol_131"
     ],
     [
       "0x79b8",
       "efd07ffc",
-      "efd0412b",
+      "efd0412a",
       "v194_adc_down"
     ],
     [
       "0x79e2",
       "efe08f8a",
-      "efd02129",
+      "efd02128",
       "v194_adc_up"
     ],
     [
       "0x75c8",
       "efe02fcc",
-      "efd0c169",
+      "efd0c168",
       "v194_fallback_up"
     ],
     [
       "0x7d6a",
       "efe02feb",
-      "efc08158",
+      "efc08157",
       "input_rebuild"
     ],
     [
       "0x6e04",
       "8347db00",
-      "efd0311e",
+      "efd0311d",
       "input_layer_row"
     ],
     [
       "0x6e92",
       "83c70b00",
-      "efd07152",
+      "efd07151",
       "input_dirty_row"
     ],
     [
       "0x6f28",
       "8347db00",
-      "efd01115",
+      "efd01114",
       "input_event_row"
     ],
     [
       "0x8cd4",
       "efe08f8c",
-      "ef70812f",
+      "ef70012d",
       "board_key_process_hook"
     ],
     [
       "0x58f4",
       "9307c5ff",
-      "6f90d16f",
+      "6f90516d",
       "board_keyboard_press_hook"
     ],
     [
       "0x5a5a",
       "eff24f9b",
-      "6f903164",
+      "6f90b161",
       "board_keyboard_release_hook"
     ],
     [
       "0x7968",
       "efd26faa",
-      "6f703179",
+      "6f70b176",
       "board_advanced_key_hook"
     ],
     [
       "0x6374",
       "efe2bf89",
-      "6f90713d",
+      "6f90f13a",
       "board_keyboard_reset_hook"
     ],
     [
       "0x7206",
       "63960612",
-      "efd06170",
+      "efd0616f",
       "v19_dispatch"
     ],
     [
       "0x729a",
       "8347cd03",
-      "efd0a171",
+      "efd0a170",
       "v19_timed"
     ],
     [
       "0x734c",
       "035b0700",
-      "efd0816b",
+      "efd0816a",
       "v19_action"
     ],
     [
       "0x744c",
       "efe02fd3",
-      "efd01101",
+      "efd01100",
       "board_key_press_action"
     ],
     [
       "0x753a",
       "130c8004",
-      "efd0e151",
+      "efd0e150",
       "v19_release"
     ],
     [
       "0x7628",
       "83c71700",
-      "ef80820c",
+      "ef80022e",
       "board_fn_release_trampoline"
     ],
     [
       "0x66fc",
       "eff0efb8",
-      "ef90612d",
+      "ef90e12a",
       "board_native_socd_release"
     ],
     [
       "0xf834",
       "ef506fc4",
-      "ef006121",
+      "ef00e11e",
       "board_advanced_config_copy"
     ],
     [
       "0xf8ce",
       "ef50cfba",
-      "ef00c117",
+      "ef004115",
       "board_advanced_config_copy"
     ],
     [
       "0x7956",
       "efe07fd4",
-      "ef80e127",
+      "ef806125",
       "board_socd_hook"
     ],
     [
       "0x6e0a",
       "8347eb00",
-      "efd0f152",
+      "efd0f151",
       "v19_group_transition"
     ],
     [
       "0x6f8e",
       "03c88600",
-      "efd07134",
+      "efd07133",
       "v19_eligible"
     ],
     [
       "0x70b6",
       "efe09f8c",
-      "efd0f126",
+      "efd0f125",
       "v19_group_press"
     ],
     [
       "0x5b52",
       "eff2cf8b",
-      "6fc0917e",
+      "6fc0917d",
       "v19_group_release"
     ],
     [
       "0x6eb4",
       "efe07fbd",
-      "efd0d147",
+      "efd0d146",
       "v19_layer_release"
     ],
     [
       "0x1072c",
       "efc08fe5",
-      "ef30e13a",
+      "ef30e139",
       "ns_task"
     ],
     [
       "0x15a6e",
       "efb04fa7",
-      "efe06003",
+      "efe06002",
       "ns_select"
     ],
     [
       "0xbdec",
       "ef823fdf",
-      "6f80a117",
+      "6f80a116",
       "endgame_rgb_ripple"
     ],
     [
       "0xc0ce",
       "ef821fb1",
-      "6f709169",
+      "6f709168",
       "endgame_rgb_ripple"
     ],
     [
       "0xc83a",
       "b316e800",
-      "6f70a115",
+      "6f70a114",
       "board_led_encode"
     ],
     [
       "0xc948",
       "efa0f030",
-      "ef20512b",
+      "ef20d128",
       "board_fn_render_hook"
     ],
     [
       "0xd2ac",
       "ef729f94",
-      "6f10117e",
+      "6f105172",
       "board_fn_load_hook"
     ],
     [
       "0xd3e8",
       "ef727f82",
-      "6f10d179",
+      "6f10116e",
       "board_fn_save_hook"
     ],
     [
       "0xda8c",
       "eff01fd4",
-      "ef104174",
+      "ef10510b",
       "board_rgb_save_shared"
     ],
     [
       "0x6d90",
       "efe03027",
-      "efc08124",
+      "efc08123",
       "board_dual_usb_publish_mouse"
     ],
     [
       "0x8aa0",
       "efe09ff4",
-      "efa0d168",
+      "efa0d167",
       "board_profile_scan_release"
     ],
     [
       "0xd5e0",
       "e314f7f4",
-      "6f600132",
+      "6f600131",
       "board_calibration_stamp"
     ],
     [
       "0x10610",
       "efd02fbe",
-      "eff0e012",
+      "eff06010",
       "board_profile_deferred"
     ],
     [
       "0x106be",
       "ef504036",
-      "ef30211f",
+      "ef30211e",
       "board_power_on_startup"
     ],
     [
       "0x1107e",
       "ef600002",
-      "ef305164",
+      "ef305163",
       "usb_wait_early_clock"
     ],
     [
       "0x1186c",
       "ef503003",
-      "ef30e169",
+      "ef30e168",
       "usb_wait_clock"
     ],
     [
       "0x11c16",
       "ef30af87",
-      "6f304135",
+      "6f304134",
       "usb_wait_init"
     ],
     [
       "0x11d2a",
       "8327c71a",
-      "6f306115",
+      "6f306114",
       "usb_wait_setup"
     ],
     [
       "0x11fce",
       "83274718",
-      "6f302101",
+      "6f302100",
       "usb_wait_resume"
     ],
     [
       "0x16b50",
       "83270520",
-      "6fe06026",
+      "6fe06025",
       "usb_wait_phy"
     ],
     [
       "0x16bc6",
       "83274422",
-      "6fe06023",
+      "6fe06022",
       "usb_wait_ready"
     ],
     [
       "0x16c3e",
       "8327051b",
-      "6fe0c003",
+      "6fe0c002",
       "usb_wait_reset"
     ],
     [
       "0x16c70",
       "83270414",
-      "6fe0e01c",
+      "6fe0e01b",
       "usb_wait_command"
     ],
     [
       "0x16da8",
       "8326451b",
-      "6fd09076",
+      "6fd09075",
       "usb_wait_close"
     ],
     [
       "0x1a8e8",
       "6c4f0280",
-      "04f60380",
+      "dcf50380",
       "board_profile_cycle"
     ],
     [
       "0x1c6bc",
       "b8f20280",
-      "002b0480",
+      "f02a0480",
       "board_device_info"
     ],
     [
       "0x1eb8c",
       "4e170380",
-      "8e0b0480",
+      "780b0480",
       "board_keyboard_complete"
     ],
     [
       "0x1eb94",
       "4e170380",
-      "8e0b0480",
+      "780b0480",
       "board_keyboard_complete"
     ],
     [
       "0x1ceec",
       "321a0380",
-      "32020480",
+      "0a020480",
       "board_device_descriptor"
     ],
     [
       "0x1cef0",
       "381a0380",
-      "3c020480",
+      "14020480",
       "board_configuration"
     ],
     [
       "0x1cef8",
       "4c1a0380",
-      "60020480",
+      "38020480",
       "board_other_speed"
     ],
     [
@@ -2062,7 +2062,7 @@
     [
       "0x7e08",
       "b7d703809387075a",
-      "b71705809387c7f7",
+      "b71705809387071c",
       "scanner byte table"
     ],
     [

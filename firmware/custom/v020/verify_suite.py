@@ -11,6 +11,10 @@ def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def write(name,**kw):
     assert digest(BIN)==M['sha256']
     (D/name).write_bytes((json.dumps(dict(sha256=M['sha256'],elf_sha256=M['elf_sha256'],hardware=False,**kw),indent=2)+'\n').encode())
+def verification_sources():
+    # Include C fixtures and imported helpers, beyond the directly executed jobs.
+    return {p.relative_to(D).as_posix():digest(p) for p in sorted(D.rglob('*'))
+            if 'graphify-out' not in p.parts and p.suffix in {'.py','.c','.cjs','.h','.inc','.S'}}
 def execute(file):
     node=file.endswith('.cjs')
     options=['--all'] if file.endswith('remap195.py') else []
@@ -40,12 +44,15 @@ def run():
           'input/verify_input.py','led/verify_led.py','input/verify_socd.py','input/verify_ordinary.py',
           'verify_signal.py','verify_perf.py','verify_peripherals.py','verify_diagnostics.py','supervised/verify_recovery.py',
           'supervised/verify_emergency.py','supervised/verify_waits.py','supervised/verify_platform.py',
-          'replay/compare.py',
+          'replay/compare.py','replay/verify_time.py',
           'replay/cursor.py',
           'replay/sensitivity.py',
-          'replay/census.py','verify_contracts.py','audit/verify_boundary.py']
+          'replay/census.py','verify_contracts.py','audit/verify_boundary.py','audit/verify_restore.py','audit/verify_lighting.py']
     with ThreadPoolExecutor(4) as pool:results=dict(zip(jobs,pool.map(execute,jobs)))
     load('audit/boundary-results.json')
+    load('replay/time-verification.json')
+    load('audit/restore-results.json')
+    load('audit/lighting-results.json')
     for f in ['cursor','sensitivity','v020','census']:
         run=json.loads((D/'replay'/(f+'.json')).read_bytes())
         assert (run['images']['v020']['sha256'] if f=='census' else run.get('candidate',run.get('image')))==M['sha256']
@@ -67,7 +74,7 @@ def run():
                  'led/verification.json','driver-verification.json','stack-audit.json',
                  'input/socd-verification.json','peripherals-verification.json','performance-verification.json',
                  'diagnostic-verification.json','ordinary-verification.json','signal-verification.json'):load(item)
-    write('test-results.json',python=platform.python_version(),environment=platform.system()+' '+platform.machine(),
+    write('test-results.json',verification_sources=verification_sources(),python=platform.python_version(),environment=platform.system()+' '+platform.machine(),
           packages={name:md.version(name) for name in ('unicorn','pyelftools','capstone')},
           node=subprocess.check_output(['node','-v'],text=True).strip(),runs=results)
     if '--web' in sys.argv:web()

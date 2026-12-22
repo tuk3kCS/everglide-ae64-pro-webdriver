@@ -20,9 +20,7 @@ void board_dispatch_hook(void) {
            controller_sensor_diagnostics(request,state.reply)) {
             stock_vendor_reply(state.reply);return;
         }
-        /* Reject legacy Main writes on this build. Strip writes and all
-         * native lighting reads remain available. */
-        if(request[0]==0x05&&request[1]==0x04&&request[2]==0) {
+        if(request[0]==0x05&&request[1]==0x04&&!stage_oem_colors(request)) {
             clear(state.reply,64);state.reply[0]=0x05;state.reply[1]=0x04;state.reply[2]=0xff;
             stock_vendor_reply(state.reply);return;
         }

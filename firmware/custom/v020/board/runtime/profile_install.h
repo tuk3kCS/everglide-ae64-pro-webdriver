@@ -10,16 +10,14 @@ static bool save_profile(const uint8_t *wire,uint32_t revision,bool enabled,uint
 static void gp_load_current(void) {
     const uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
     _Alignas(4) uint8_t wire[GP_WIRE_BYTES];
-    uint32_t disk_revision=1;bool reserved_usb_default;
-    bool restored=profile<4 && gp_storage_read(RAM(gp_storage_address(profile)),profile,wire,&reserved_usb_default,&disk_revision);
-    if(!restored)copy(wire,default_profile,GP_WIRE_BYTES);
-    uint16_t ceiling[GP_KEY_COUNT];for(unsigned i=0;i<GP_KEY_COUNT;i++)ceiling[i]=10000;
-    uint32_t revision=state.vendor.initialized?state.vendor.revision+1u:disk_revision;
     struct gp_physical_config mapping;uint8_t transport;
-    if(!gp_wire_decode(wire,revision,ceiling,&mapping,&transport) || (transport!=GP_CAP_XINPUT&&mapping.mode!=GP_OFF)) {
+    bool restored=profile<4 && gp_storage_restore(RAM(gp_storage_address(profile)),profile,wire,&mapping,&transport);
+    uint32_t revision=state.vendor.initialized?state.vendor.revision+1u:(restored?mapping.revision:1u);
+    if(!restored || (transport!=GP_CAP_XINPUT&&mapping.mode!=GP_OFF)) {
         copy(wire,default_profile,GP_WIRE_BYTES);
-        gp_wire_decode(wire,revision,ceiling,&mapping,&transport);
+        if(!gp_wire_decode(wire,revision,gp_storage_ceiling,&mapping,&transport))return;
     }
+    mapping.revision=revision;
     uint32_t saved=irq_lock();
 #ifndef AE64_EP2_DIAGNOSTIC
     config_upload.owner=CONFIG_NONE;
@@ -35,7 +33,7 @@ static void gp_load_current(void) {
         reset_owners_locked();
     }
     state.mapping=mapping;mapping_changed();state.profile=profile;state.profile_valid=profile<4;
-    gp_vendor_publish(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,ceiling,install,0);
+    gp_vendor_publish(&state.vendor,wire,revision,GP_CAP_XINPUT|GP_CAP_USB_SWITCH|GP_CAP_USB_PERSISTENT|GP_CAP_PERSISTENT|GP_CAP_CURVE_POINTS|GP_CAP_DIAGNOSTICS|GP_CAP_REPORT_TUNING,gp_storage_ceiling,install,0);
     reset_physical();
     irq_unlock(saved);
 }
@@ -63,10 +61,14 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
         if(main_rgb_metadata(main_rgb_image(profile),profile,&stored)&&stored.revision==revision) {
             unsigned i=0;
             while(i<MAIN_RGB_BYTES&&stored.source[i]==colors[i])i++;
-            if(i==MAIN_RGB_BYTES)return true;
+            if(i==MAIN_RGB_BYTES) {
+                if(oem_main_owner)main_rgb_load_current();
+                return true;
+            }
         }
         if(!save_active_trailers(state.vendor.active,state.vendor.revision,state.usb_preference_enabled,state.usb_saved_revision,colors,revision+1u))return false;
-        copy(RAM(MAIN_RGB_MATRIX),colors,MAIN_RGB_BYTES);
+        retire_oem_main();
+        if(colors!=RAM(MAIN_RGB_MATRIX))copy(RAM(MAIN_RGB_MATRIX),colors,MAIN_RGB_BYTES);
         store32(STOCK_RGB_REFRESH_AT,0);
         return true;
     }
@@ -88,4 +90,49 @@ static bool fn_install(void *user,uint8_t profile,uint8_t layer,const uint8_t *c
     if(!fn_save_ok)fn_load_current();
     store32(STOCK_RGB_REFRESH_AT,0);
     return fn_save_ok;
+}
+
+/* XS117 +FE5A natively maps nine packets of 15 BGRA slots, pitched at
+ * 21 columns, to the 15x6 matrix. The live readout is a separate buffer.
+ * Keep the native echo, timer and padding semantics. Only defined flags
+ * may enter a CRC-protected MRG1 trailer. */
+static bool oem_main_ready(uint8_t p) {
+    return p<STOCK_PROFILE_COUNT && state.profile_valid && p==state.profile &&
+        p==main_rgb_loaded_profile && !(load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING) &&
+        !(load32(STOCK_FLAGS)&STOCK_PROFILE_ACTION_BLOCK);
+}
+static bool stage_oem_colors(const uint8_t *q) {
+    if(q[2]==1) {if(q[3]<=2)oem_strip_pending=true;return true;}
+    if(q[2]||q[3]>8)return true; /* original factory error reply */
+    /* Page eight contains padding only. Echo without creating a
+     * profile override or erasing the shared sector. */
+    if(q[3]==8) {if(!oem_main_owner)oem_main_owner=255;return true;}
+    uint8_t p=load8(STOCK_ACTIVE_PROFILE);
+    if(!oem_main_ready(p))return false;
+    for(unsigned i=0;i<15;i++) {
+        unsigned n=q[3]*15u+i;
+        if(n<126 && n%21<15 && q[7+4*i] && q[7+4*i]!=255)return false;
+    }
+    oem_main_owner=p+1;
+    return true;
+}
+
+/* The stock scheduler calls here once after its 500-tick quiet period.
+ * No erase per packet. Preserve a concurrently staged strip change even
+ * if an intervening profile reload retired the Main write. */
+void board_rgb_save_shared(void) {
+    uint8_t owner=oem_main_owner;
+    bool strip=oem_strip_pending;
+    oem_main_owner=0;
+    oem_strip_pending=false;
+    if(owner && owner<=STOCK_PROFILE_COUNT) {
+        uint8_t p=load8(STOCK_ACTIVE_PROFILE);
+        if(owner==p+1 && oem_main_ready(p)) {
+            struct rgb_metadata meta;
+            fn_read_metadata(0,p,0,&meta);
+            if(!fn_install(0,p,0,RAM(MAIN_RGB_MATRIX),true,meta.revision))
+                main_rgb_load_current();
+        } else main_rgb_load_current();
+    }
+    if(strip || !owner)save_strip_with_legacy_main();
 }

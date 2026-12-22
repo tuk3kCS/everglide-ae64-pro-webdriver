@@ -122,6 +122,9 @@ struct board_state {
     uint8_t os_string[18],compatible[40];
     uint8_t device_descriptor[18];
     uint8_t reply[64];
+    /* Use the existing alignment gap before OUT. Each endpoint counter is
+     * CPU owned, and the descriptor buffer stays at the same address. */
+    uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2],native_keyboard_timeouts[2];
     /* HPM endpoint storage remains live through asynchronous completion. */
     _Alignas(64) uint8_t out[64];
     uint32_t last_submit,last_keyboard_refresh,physical_generation,physical_frame_tick;
@@ -134,7 +137,6 @@ struct board_state {
 #ifdef AE64_ADC_OBSERVATION
     uint32_t adc_scan_overlaps;
 #endif
-    uint32_t keyboard_writes[2],keyboard_write_rejections[2],keyboard_completions[2],native_keyboard_timeouts[2];
     uint16_t max_scan_ms,max_schedule_ms;
     uint8_t keyboard_queue[2],keyboard_queue_peak[2];
     uintptr_t usb_base;
@@ -174,6 +176,7 @@ struct board_state {
     volatile uint64_t provisional194;
     uint16_t provisional_action194[64];
     uint8_t grace194[64];
+    uint32_t started20[64];
 };
 static struct board_state state;
 static struct fn_rgb_context fn_protocol;
