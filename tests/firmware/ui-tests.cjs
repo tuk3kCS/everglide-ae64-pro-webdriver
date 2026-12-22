@@ -19,6 +19,7 @@ function deviceInfoReply() {
 }
 const fakeTransport = { raw: async () => deviceInfoReply(), connected: true, device: {}, getDeviceInfo: async () => ({ boardId:F.BOARD, runMode: 0, customFirmware: context.state.hardware.info.customFirmware }), close: async () => {} };
 const context = {
+  AE64Protocol: require("../../protocol.js"),
   window: null, document: { baseURI: "https://example.test/keyboard-driver/", querySelector: node, querySelectorAll: () => [], addEventListener() {} },
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
   state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" }, logs: [] } },

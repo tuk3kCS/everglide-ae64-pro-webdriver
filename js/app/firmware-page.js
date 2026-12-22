@@ -71,7 +71,7 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${["0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+          ${AE64Protocol.ENDGAME_013.perLedRates.includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
               ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
@@ -214,7 +214,7 @@ function firmwarePage() {
     ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
       <h2>Profile backup and conversion</h2>
       <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
-      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 through v0.19.4 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
+      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including supported Endgame builds, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
       <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
         <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
         <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>

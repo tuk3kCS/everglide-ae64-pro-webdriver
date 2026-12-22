@@ -120,12 +120,16 @@ for (const file of [
   run("state.hardware.info={nsLed:true,nsLedMax:true}");
   run(`
     const v194 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.0"}});
+    const v020 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.20.0.0"}});
     const withoutTriples = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.1"}});
     const withTriple = {...v194,native:{...v194.native,advanced:[{mode:10}]}};
     const v193 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.3.0"}});
     const v192 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.2.0"}});
     const portable192 = profileImportPolicy(previous,v192,{migration:true});
   `);
+  assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
+  assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(withTriple,v020).native.advanced[0].mode"),10);
   assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples)"), /three-key SOCD/);
   assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples,{swap:true})"), /three-key SOCD/);
   assert.equal(run("profileImportPolicy(v194,withoutTriples,{swap:true}).custom.perLedRgb.fps"),90);

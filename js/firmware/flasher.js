@@ -1,7 +1,7 @@
 /* Original AE64 updater reconstructed from the factory driver. SPDX-License-Identifier: MIT */
 (function (root) {
   "use strict";
-  const { decodeCustomFirmware, decodeBasePerformanceFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
+  const { ENDGAME_013, decodeCustomFirmware, decodeBasePerformanceFirmware } = typeof module !== "undefined" && module.exports ? require("../../protocol.js") : root.AE64Protocol;
   const BOARD = 0x0030000a, HEADER = 4096, CHUNK = 56, MAX_IMAGE = 256 * 1024;
   const BASE_PERFORMANCE = "v0.1.0.0-base-performance";
   const BASE_PERFORMANCE_MARKER = [65, 69, 80, 66, 1, 0, 1, 0, 0];
@@ -148,11 +148,11 @@
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
     const customFirmware=decodeCustomFirmware(reply,boardId);
-    const endgame19=["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
+    const endgame013=ENDGAME_013.all.includes(customFirmware) && [0,1,3,0].every((v,i)=>reply[8+i]===v);
     return {
       boardId, native18, customFirmware,
-      nsLed: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
-      nsLedMax: endgame19 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68,2].every((v,i) => reply[48+i] === v),
+      nsLed: endgame013 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68].every((v,i) => reply[48+i] === v) && [1,2].includes(reply[53]),
+      nsLedMax: endgame013 || native18 || boardId === BOARD && reply[16] === 0 && [78,83,76,69,68,2].every((v,i) => reply[48+i] === v),
       basePerformanceFirmware: decodeBasePerformanceFirmware(reply, boardId),
       runMode: reply[16], firmware: Array.from(reply.slice(8, 12)).join("."),
       serial: reply.slice(17, 29).some((x) => x !== 0 && x !== 255) ? Array.from(reply.slice(17, 29), (x) => x.toString(16).padStart(2, "0")).join("") : "",
