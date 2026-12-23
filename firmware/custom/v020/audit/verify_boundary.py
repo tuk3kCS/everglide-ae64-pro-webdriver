@@ -34,8 +34,8 @@ BASELINE_IMAGE = '69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c8507
 BASELINE_MANIFEST = '54bcbf35fb8d52e0832a05ca7759ebbbf99053f30721413ed7cb8b0418caffdc'
 BASELINE_GROUPS = '8ed91691daadaef2ff86c6374814db729cd73e77c5ce2464cf3b3cf0a8d4ce66'
 # Digest reviewed independently from the candidate's generated manifest.
-PIN_020 = '63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf'
-PIN_ELF = 'a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441'
+PIN_020 = '9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6'
+PIN_ELF = 'cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7'
 # 7bdea4a was byte-identical to v0.19.5 apart from the marker and CRC.
 PIN_IDENTITY = '584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a'
 PIN_TRANSCRIPT = 'ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4'
@@ -140,10 +140,25 @@ def target(offset, instruction, kind):
     return (word & 0xfffff000) + low
 
 
+def check_timer_delta(expected, stock, candidate, new):
+    # Independently pin all 25 extra JALs and the two inline time corrections.
+    extra=new['patches'][117:]
+    assert digest(json.dumps(extra,separators=(',',':')).encode())=='700b0f4dde85848ce741d32d58f4922fafa1a8f3589f0ed5ee50917cc132d257'
+    for off,before,after,name in extra:
+        i=int(off,16)
+        patch=bytes.fromhex(after)
+        j=i+len(patch)
+        assert expected[i:j]==stock[i:j]==bytes.fromhex(before)
+        assert candidate[i:j]==patch
+        if name.startswith('timer_'):
+            assert patch[0]==0xef and target(i,patch,'jal')==new['symbols'][name]
+        expected[i:j]=patch
+
+
 def check_native_delta(stock, prior, candidate, old, new):
-    """From 49038f3 to this image, only relocations may move in native text/data."""
+    """From 49038f3 to this image, only relocations and reviewed timer changes are allowed."""
     assert old['abi'] == new['abi'] and old['budget'] == new['budget']
-    assert old['heap_bytes'] == new['heap_bytes'] and len(old['patches']) == len(new['patches']) == 117
+    assert old['heap_bytes'] == new['heap_bytes'] and len(old['patches']) == 117 and len(new['patches']) == 144
     assert new['static_bytes'] == old['static_bytes']
     assert new['symbols']['state'] == old['symbols']['state']
     assert prior[:12] == candidate[:12] and prior[20:SECTOR] == candidate[20:SECTOR]
@@ -158,6 +173,7 @@ def check_native_delta(stock, prior, candidate, old, new):
         assert previous[i:end] == before and candidate[i:end] == after and stock[i:end].hex() == raw
         previous[i:end] = after
         relocated += before != after
+    check_timer_delta(previous,stock,candidate,new)
     assert previous == candidate[:0x1f000]
     # Original lbu a5,13(s6). Both linked images must call through ra and
     # return to the same branch. Its zero path advances the native row cursors.
@@ -183,7 +199,7 @@ def check_layout(stock, previous, candidate, old, new):
     assert new['heap_bytes'] == old['heap_bytes'] == 10240
     assert new['budget'] == old['budget'] == 6144
     assert old['static_bytes'] == 5776 and 0 < new['static_bytes'] <= 5888
-    assert len(new['patches']) == len(old['patches']) == 117
+    assert len(old['patches']) == 117 and len(new['patches']) == 144
     assert candidate.count(NEW) == 1 and not candidate.count(OLD)
     assert new['approved'] is False and new['verified_on_hardware'] is False
     assert digest(candidate) == PIN_020 == new['sha256']
@@ -222,6 +238,7 @@ def check_layout(stock, previous, candidate, old, new):
             if now != was:
                 moved.append(dict(offset=off, symbol=label, previous=hex(was), current=hex(now)))
         expected[i:j] = after
+    check_timer_delta(expected,stock,candidate,new)
     alloc = [s for s in sections if s['flags'] & 2]
     assert [s['name'] for s in alloc] == ['.text','.rodata','.bss']
     end = 0x1f000

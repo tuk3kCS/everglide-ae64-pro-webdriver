@@ -41,6 +41,9 @@ void board_schedule_hook(void) {
     keyboard_sample_queue(0,KEYBOARD_BOOT_RING);
     keyboard_sample_queue(1,KEYBOARD_NKRO_RING);
     uint32_t saved=irq_lock();
+    /* A USB reset or resume IRQ can restart the grace period during queue
+     * sampling. Compare against a timestamp taken after that IRQ. */
+    now=stock_tick();
     usb_switch_tick(now);
     if(state.physical_frame_published && (uint32_t)(now-state.physical_frame_tick)>50u) {
         reset_physical();

@@ -1,10 +1,10 @@
 {
-  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
-  "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
+  "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
   "hardware": false,
   "waits": {
-    "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
-    "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+    "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
+    "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
     "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
     "sites": 10,
     "timeout_ticks": 480000,
@@ -110,7 +110,7 @@
   "linked": {
     "file": "verify_usb.py",
     "source_sha256": "54dc888d4d1d003e9eb6bf9dbf12678f77807a22312d01233f59268173e9303c",
-    "output": "boot: 330 RV32 instructions, 40 tracked stores\nNKRO: 330 RV32 instructions, 40 tracked stores\nsystem: 330 RV32 instructions, 40 tracked stores\nconsumer: 330 RV32 instructions, 40 tracked stores\nmouse: 330 RV32 instructions, 40 tracked stores\npage-crossing test fixture: 330 RV32 instructions, 40 tracked stores\nnative write: null and disabled errors, masked builder failure, PRIME without acceptance\nnative ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup\nlinked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME\neach committed boot once and forwarded vendor with retained or cleared dQH.current\nVerified USB replay 63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf"
+    "output": "boot: 330 RV32 instructions, 40 tracked stores\nNKRO: 330 RV32 instructions, 40 tracked stores\nsystem: 330 RV32 instructions, 40 tracked stores\nconsumer: 330 RV32 instructions, 40 tracked stores\nmouse: 330 RV32 instructions, 40 tracked stores\npage-crossing test fixture: 330 RV32 instructions, 40 tracked stores\nnative write: null and disabled errors, masked builder failure, PRIME without acceptance\nnative ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup\nlinked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME\neach committed boot once and forwarded vendor with retained or cleared dQH.current\nVerified USB replay 9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6"
   },
   "host": {
     "file": "verify_host.py",

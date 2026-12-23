@@ -12,9 +12,11 @@
 
 uint32_t stock_tick(void);
 
-/* Written once by the cold-start wrapper. USB resets only clear board state. */
+/* Cold-start state survives USB resets. Only the LED completion flag changes
+ * after startup. */
 static struct {
     struct power_on_sensor_capture capture;
+    bool amber_complete;
     uint32_t started;
     uint8_t profile, bank, key, reason;
     enum power_on_boot_mode mode;
@@ -160,6 +162,7 @@ void board_power_on_detect(void)
     board_power_on_safe_usb_selected = boot.mode == BOOT_MODE_SAFE_USB ? 1u : 2u;
 #endif
 #endif
+    boot.amber_complete = false;
     boot.started = stock_tick();
 }
 
@@ -205,10 +208,15 @@ void board_power_on_capture(uint8_t *payload)
 
 bool board_power_on_amber(uint32_t now)
 {
-    if (!board_power_on_safe_usb())
+    if (!board_power_on_safe_usb() || boot.amber_complete)
         return false;
     const uint32_t elapsed = now - boot.started;
-    return elapsed < 180u || (elapsed >= 320u && elapsed < 500u) || (elapsed >= 640u && elapsed < 820u);
+    /* Do not repeat the startup signal when the millisecond counter wraps. */
+    if (elapsed >= 820u) {
+        boot.amber_complete = true;
+        return false;
+    }
+    return elapsed < 180u || (elapsed >= 320u && elapsed < 500u) || elapsed >= 640u;
 }
 
 #ifdef AE64_RECOVERY_V2

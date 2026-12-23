@@ -14,7 +14,7 @@ images={
  'v018':('AE64-Pro-v0.18.bin','13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11'),
  'v0191':('custom/v0191/AE64-Pro-v0.19.1.candidate','9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d'),
  'v0194':('custom/v0194/AE64-Pro-v0.19.4.candidate','ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b'),
- 'v020':('custom/v020/AE64-Pro-v0.20.candidate','63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf')}
+ 'v020':('custom/v020/AE64-Pro-v0.20.candidate','9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6')}
 def read(name):
     filename,h=images[name]
     data=next(FW.glob(filename)).read_bytes()

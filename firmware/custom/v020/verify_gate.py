@@ -22,12 +22,12 @@ def check():
     verify(**data)
     m=data["m"]
     assert not m["approved"] and not m["verified_on_hardware"]
-    assert m["sha256"]=="63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf"
-    assert m["static_bytes"]<=5536 and len(m["patches"])==117
+    assert m["sha256"]=="9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6"
+    assert m["static_bytes"]<=5536 and len(m["patches"])==144
     stack=load("stack-audit.json")
     assert stack["direct"]<=512 and stack["largest_bytes"]<=1792 and stack["callback_expanded"]["largest_bytes"]<=2144
     totals={}
-    for name,base,minimum in [('test-results.json',D,34),('web-verification.json',ROOT,43)]:
+    for name,base,minimum in [('test-results.json',D,37),('web-verification.json',ROOT,43)]:
         r=load(name)
         assert r["sha256"]==m["sha256"] and r["elf_sha256"]==m["elf_sha256"] and r["hardware"] is False
         runs=r["runs"] if base==ROOT else r["runs"].values()
@@ -45,6 +45,16 @@ def check():
                     "replay/verify_time.py","audit/verify_restore.py","audit/verify_lighting.py",
                     "audit/verify_coalescing.py","audit/verify_native_save.py","audit/verify_dense_profiles.py"}<=names
             assert r['verification_sources']==verification_sources()
+            for script,expected in (
+                ('input/verify_timers.py',dict(traces=508,frames=3423,owners=64,zero_and_midpoint_pulses=4)),
+                ('audit/verify_macro_timers.py',dict(macro_cases=952,long_press_cases=7,long_press_cancel_cases=35,elapsed_cases=112,wait_cases=70))):
+                result=json.loads(r['runs'][script]['output'])
+                assert result['sha256']==m['sha256'] and result['hardware'] is False
+                assert expected.items()<=result.items()
+            assert 'audit/verify_custom_timers.py' in names
+            custom=load('audit/custom-timer-results.json')
+            assert custom['sha256']==m['sha256'] and custom['elf_sha256']==m['elf_sha256']
+            assert custom['usb_preemptions']==12 and custom['amber_samples']==72 and not custom['amber_repeated']
             events=json.loads(r['runs']['input/verify_events.py']['output'])
             clocks=json.loads(r['runs']['supervised/verify_socd_timing.py']['output'])
             for result in (events,clocks):
@@ -85,7 +95,7 @@ def check():
     p=boundary['protocol']
     assert p['oem_exchanges']>=978 and p['custom_exchanges']>=141
     assert p["candidate_transcript_sha256"]=="ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4"
-    assert boundary["matching_patches"]==117 and boundary["matching_native_symbols"]==90
+    assert boundary["matching_patches"]==144 and boundary["matching_native_symbols"]==90
     for report in ("negative-verification","image-verification","driver-verification","led/verification",
                    "input/input-verification","input/socd-verification","usb-verification","recovery-verification",
                    "ordinary-verification","performance-verification","signal-verification","diagnostic-verification",
@@ -102,6 +112,7 @@ def check():
     assert native["all_neighbors_preserved"] is True and native["profiles"]==4
     saves=load("audit/coalescing-results.json")
     assert saves["profiles"]==4 and saves["result"]=="PASS"
+    assert saves["rollover_cases"]==16
     combined=saves["coincident_main_and_keymap"]
     assert combined["prior_8192_byte_erases"]==[2]*8 and combined["candidate_8192_byte_erases"]==[1]*8
     assert combined["early_saves_through_500_ticks"]==0 and combined["elapsed_ticks_at_save"]==501

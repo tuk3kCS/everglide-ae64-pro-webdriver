@@ -1,10 +1,11 @@
 {
-  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
   "baseline_sha256": "0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937",
   "baseline_commit": "8c74014ed4d37e8c2b351cbeb7c630380d0ea00c",
   "hardware": false,
   "evidence": "Linked RV32 board wrapper and native deferred scheduler. Synthetic RAM, time, flash, UID and USB. Macro writer stubbed in the macro timing check.",
   "profiles": 4,
+  "rollover_cases": 16,
   "coincident_main_and_keymap": {
     "order": "Profiles 0-3, each without strip then with strip",
     "prior_8192_byte_erases": [

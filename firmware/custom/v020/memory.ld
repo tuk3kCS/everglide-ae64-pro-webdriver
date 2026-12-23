@@ -34,6 +34,7 @@ SECTIONS {
                .text.board_native_ep2_factory_prime
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release
                .text.board_power_on_startup .text.board_dual_usb_* .text.board_qol_native_mouse))
+        KEEP(*(.text.timer_*))
         *(.text .text.*)
     } > PATCH :code
     .rodata : { KEEP(*(.rodata.scan195)) KEEP(*(.rodata.qol_defaults)) *(.rodata .rodata.* .srodata .srodata.*) } > PATCH :const

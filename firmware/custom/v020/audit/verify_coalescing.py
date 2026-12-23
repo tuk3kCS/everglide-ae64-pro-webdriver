@@ -272,6 +272,33 @@ def first_save(app, seed, p):
     fresh(app,t,p)
 
 
+def rollover(app,seed):
+    total=0
+    for due in (0xfffffffe,0xffffffff,0,1,499,0x7fffffff,0x80000000,0x80000001):
+        for with_macro in (False,True):
+            p=total%4
+            t=Device(app,seed,p)
+            t.stub(v.BASE+0xd232)
+            t.stub(v.BASE+0xd688)
+            keys(t,p)
+            colors(t,p)
+            t.write(l.FLAGS,0x34 | (2 if with_macro else 0))
+            t.tick=(due-500)&0xffffffff
+            encoded=due or 0x80000000
+            for elapsed in (0,1,499,500,501):
+                t.tick=(due-500+elapsed)&0xffffffff
+                t.advance(0)
+                want=encoded if elapsed<=500 else 0
+                assert timers(t)==(want,want)
+                assert t.mem(0x8dd98,4)==struct.pack('<I',want)
+                assert t.mem(0x8dda0,4)==struct.pack('<I',want if with_macro else 0)
+                if elapsed<=500:assert not t.ops
+            check(t,seed,p,2 if with_macro else 1)
+            fresh(app,t,p)
+            total+=1
+    return total
+
+
 def main():
     app = l.images()['candidate']
     old = original()
@@ -298,6 +325,7 @@ def main():
         'hardware': False,
         'evidence': 'Linked RV32 board wrapper and native deferred scheduler. Synthetic RAM, time, flash, UID and USB. Macro writer stubbed in the macro timing check.',
         'profiles': 4,
+        'rollover_cases':rollover(app,seed),
         'coincident_main_and_keymap': {
             'order': 'Profiles 0-3, each without strip then with strip',
             'prior_8192_byte_erases': before,

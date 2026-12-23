@@ -1,11 +1,11 @@
 {
-  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
   "boot_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
   "scope": "Offline pinned RV32 execution with modeled ROM, NOR, ADC, DMA and USB I/O",
   "recovery": {
-    "chunks": 3656,
-    "erased_sectors": 50,
-    "programmed_pages": 800,
+    "chunks": 3664,
+    "erased_sectors": 51,
+    "programmed_pages": 802,
     "modeled_backup": "factory XS117 0.1.3.0",
     "bank_cases": {
       "active_valid_backup_valid": {
@@ -41,8 +41,8 @@
         "final_pc": "0x80021000"
       },
       "valid_crc_unresponsive_application": {
-        "synthetic_fixture_sha256": "b0dcfd82142ea23d25f3f21dd98d8c924ed07c9037abeb4d6c4dab0cc7b9d0ac",
-        "source_candidate_sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+        "synthetic_fixture_sha256": "d7c42039e8856c2397a70f4bb6e0f711a2bd05c755179614f98547c146ad7393",
+        "source_candidate_sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
         "fixture_change": "First application instruction replaced by a self-loop and stored CRC recomputed.",
         "reset_trials": [
           {
@@ -63,8 +63,8 @@
     }
   },
   "native_waits": {
-    "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
-    "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+    "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
+    "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
     "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
     "sites": 10,
     "timeout_ticks": 480000,

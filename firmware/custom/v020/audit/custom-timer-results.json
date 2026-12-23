@@ -1,0 +1,20 @@
+{
+  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
+  "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
+  "hardware": false,
+  "script_sha256": "cc2ccc218e8619ee20886f66655c7596b4e2be5ad7e6ce7355682eef4f895bf9",
+  "usb_preemptions": 12,
+  "events": [
+    "reset",
+    "resume"
+  ],
+  "personas": [
+    "native",
+    "managed"
+  ],
+  "grace_ms": 5000,
+  "amber_samples": 72,
+  "boot_bytes": 40,
+  "amber_repeated": false,
+  "scope": "Linked scheduler, USB callback and safe-mode indicator. Synthetic tick and IRQ timing."
+}

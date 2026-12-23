@@ -48,3 +48,32 @@ def symbols():
                  stock_fn_release_continue=0x7812,stock_key_dispatch_generic=0x7332,
                  stock_key_release_done=0x73ec,v19_release_state=0x7566)
     return {name:0x80020000+x for name,x in offsets.items()}
+
+# Appended after the original 117 sites to retain their exact ordering.
+TIMER_CALLS = (
+    (0x4fb4, '5cd88547', 'timer_long_arm'),
+    (0x4fca, '6367d700', 'timer_long_wait'),
+    (0x5f76, '232c3403', 'timer_mt_arm'),
+    (0x5f7e, '63eef400', 'timer_mt_wait'),
+    (0x5fc6, '63f9e402', 'timer_mt_release'),
+    (0x5fd8, '9387a400', 'timer_mt_tail'),
+    (0x5fe2, '63eef400', 'timer_mt_wait'),
+    (0x6030, 'ca971cdc', 'timer_toggle_arm'),
+    (0x605a, '636bf900', 'timer_toggle'),
+    (0x60e0, '63ebf400', 'timer_end_wait'),
+    (0x6120, 'e3ebf4fc', 'timer_end_tail'),
+    (0x6ad2, '2320fd00', 'timer_macro_arm'),
+    (0x6aec, 'e3e5e9fe', 'timer_macro_wait'),
+    (0x6bf6, '23a03401', 'timer_repeat_arm'),
+    (0x6c1e, 'e36eeafc', 'timer_repeat_wait'),
+    (0x7254, 'c2470947', 'timer_mt_forced_tail'),
+    (0x72aa, 'e361f7fa', 'timer_mt_force'),
+    (0xda32, '1307471f', 'timer_save_arm'),
+    (0xda48, '63f6e600', 'timer_save_wait'),
+    (0xda6e, '1307471f', 'timer_save_arm'),
+    (0xda84, '63f6e600', 'timer_save_wait'),
+    (0xdad2, '1307471f', 'timer_save_arm'),
+    (0xdae8, '63f6e600', 'timer_save_wait'),
+    (0xdb0c, '1307471f', 'timer_save_arm'),
+    (0xdb22, '63f6e600', 'timer_save_wait'),
+)

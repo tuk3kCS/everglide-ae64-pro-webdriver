@@ -41,7 +41,7 @@ def run():
     assert not M['approved'] and not M['verified_on_hardware'] and M['sha256'] not in (ROOT/'js/firmware/flasher.js').read_text('utf8')
     print('Application',M['sha256'],flush=True)
     jobs=['replay/review195.py','replay/remap195.py','verify_setup.py','verify_image.py','verify_negative.py','verify_usb.py','verify_host.py','verify_driver.py',
-          'input/verify_input.py','input/verify_events.py','supervised/verify_socd_timing.py','led/verify_led.py','input/verify_socd.py','input/verify_ordinary.py',
+          'input/verify_input.py','input/verify_events.py','input/verify_timers.py','audit/verify_macro_timers.py','audit/verify_custom_timers.py','supervised/verify_socd_timing.py','led/verify_led.py','input/verify_socd.py','input/verify_ordinary.py',
           'verify_signal.py','verify_perf.py','verify_peripherals.py','verify_diagnostics.py','supervised/verify_recovery.py',
           'supervised/verify_emergency.py','supervised/verify_waits.py','supervised/verify_platform.py',
           'replay/compare.py','replay/verify_time.py',

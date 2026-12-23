@@ -112,6 +112,12 @@ def main(out):
     for i,b in [(0x1350c,heap[:4]),(0x13514,heap[4:])]:patch(i,stock[i:i+4],b,'heap end')
     patch(0x1ec08,b'\x02\0',b'\x0d\x01','bcdDevice')
     for i,l in [(0x7312,12),(0x79c0,4),(0x8d0c,8)]:patch(i,stock[i:i+l],bytes.fromhex('13000000')*(l//4),'owned compose')
+    for off,raw,fn in inp.TIMER_CALLS:
+        patch(off,bytes.fromhex(raw),eg.jal(BASE+off,addr(fn),1),fn)
+    # Deadline stays live in a5. Poll signed (now - deadline) instead of
+    # comparing absolute times. No change to delay loop or clock source.
+    patch(0x15ab0,bytes.fromhex('b247e3edf6fe'),bytes.fromhex('9d8ee3cd06fe'),'busy wait rollover')
+    patch(0x15a8e,bytes.fromhex('7d15'),bytes.fromhex('0100'),'elapsed rollover')
     image.extend(b'\xff'*(-len(image)%4))
     struct.pack_into('<II',image,12,len(image)-4096,zlib.crc32(image[4096:]))
     assert len(image)<=0x40000
@@ -127,7 +133,7 @@ def main(out):
         commands=[dict(cwd=portable(commands[obj.name]['cwd']),argv=[portable(x) for x in commands[obj.name]['argv']]) for obj in [adc,*objects]],link=[portable(x) for x in link],
         rendered={f.relative_to(out).as_posix():sha(f.read_bytes()) for f in sorted(out.rglob('*')) if f.suffix in ('.S','.h','.c','.inc','.ld')})
     # No application output on an unexpected change to the code or embedded data.
-    if sha(image) != '63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf':
+    if sha(image) != '9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6':
         raise RuntimeError(f'Unexpected execution image: {sha(image)}. Compare with frozen v0.19.5 before proceeding.')
     (D/(name+'.elf')).write_bytes(data)
     (D/(name+'.candidate')).write_bytes(image)

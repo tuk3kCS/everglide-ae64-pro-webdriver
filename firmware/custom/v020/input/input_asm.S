@@ -164,3 +164,118 @@ ENTRY v194_adc_down
 ENTRY v194_adc_up
     mv a2,a6
     j adc_release194
+
+/* XS117 timed actions. All callers have already saved ra and t0/t1 are
+ * dead at these sites. No stack, locks, callbacks or additional clock reads.
+ * A zero deadline denotes idle in native RAM. Represent a real deadline
+ * of zero by 0x80000000. For this one ambiguous value shift the modular
+ * difference left once: both possible epochs give the same signed order
+ * within +/- 2^30 ticks. These waits are <= 65535 ticks. Branch deltas
+ * below are relative to the original 4-byte instruction, not its link. */
+.macro nonzero reg
+    bnez \reg, 1f
+    lui \reg, 0x80000
+1:
+.endm
+.macro delta now,due
+    sub t0,\now,\due
+    slli t1,\due,1
+    bnez t1,1f
+    slli t0,t0,1
+1:
+.endm
+.macro skip distance
+    addi ra,ra,(\distance-4)
+    ret
+.endm
+.macro pending now,due,distance
+    delta \now,\due
+    bgez t0,2f
+    skip \distance
+2:  ret
+.endm
+
+ENTRY timer_mt_arm
+    nonzero s3
+    sw s3,56(s0)
+    ret
+ENTRY timer_mt_tail
+    addi a5,s1,10
+    nonzero a5
+    ret
+ENTRY timer_mt_forced_tail
+    lw a5,16(sp)
+    nonzero a5
+    li a4,2
+    ret
+ENTRY timer_mt_wait
+    pending s1,a5,28
+ENTRY timer_mt_release
+    beqz a4,2f
+    delta s1,a4
+    bltz t0,3f
+2:  skip 50
+3:  ret
+ENTRY timer_mt_force
+    pending a4,a5,-94
+
+ENTRY timer_toggle_arm
+    add a5,a5,s2
+    nonzero a5
+    sw a5,56(s0)
+    ret
+ENTRY timer_toggle
+    pending s2,a5,22
+
+/* END uses a separate phase byte. Zero is an ordinary timestamp. */
+ENTRY timer_end_wait
+    sub t0,s1,a5
+    bgez t0,1f
+    skip 22
+1:  ret
+ENTRY timer_end_tail
+    sub t0,s1,a5
+    bgez t0,1f
+    skip -42
+1:  ret
+
+ENTRY timer_long_arm
+    nonzero a5
+    sw a5,52(s0)
+    li a5,1
+    ret
+ENTRY timer_long_wait
+    /* A released special key must never fire a stale factory reset. */
+    lbu t0,9(s0)
+    beqz t0,3f
+    li t1,11
+    bne t0,t1,4f
+3:  sw zero,52(s0)
+    andi a5,a5,-3
+    sw a5,0(s0)
+    skip 14
+4:  pending a4,a3,14
+ENTRY timer_macro_arm
+    nonzero a5
+    sw a5,0(s10)
+    ret
+ENTRY timer_macro_wait
+    pending s3,a4,-22
+ENTRY timer_repeat_arm
+    nonzero s3
+    sw s3,0(s1)
+    ret
+ENTRY timer_repeat_wait
+    pending s4,a4,-36
+
+/* Deferred RGB, advanced, macro and keymap writers wait strictly past
+ * equality. Match keymap_due_next() in board/runtime/profile_install.h. */
+ENTRY timer_save_arm
+    addi a4,a4,500
+    nonzero a4
+    ret
+ENTRY timer_save_wait
+    delta a4,a3
+    bgtz t0,1f
+    skip 12
+1:  ret

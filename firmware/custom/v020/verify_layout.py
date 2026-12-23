@@ -76,6 +76,36 @@ def contract():
     for off,(hook,old,role,cont) in USB.items(): rows[off]=(old,'','usb_wait_'+hook,'call' if hook in ('clock','early_clock') else 'jump')
     rows[0x7ccc]=('a304e500','','adc_save_event192','call')
     rows[0x7ce8]=('eff01fc8','','adc_dispatch192','call')
+    for pc,raw,name in (
+        (0x4fb4, '5cd88547', 'timer_long_arm'),
+        (0x4fca, '6367d700', 'timer_long_wait'),
+        (0x5f76, '232c3403', 'timer_mt_arm'),
+        (0x5f7e, '63eef400', 'timer_mt_wait'),
+        (0x5fc6, '63f9e402', 'timer_mt_release'),
+        (0x5fd8, '9387a400', 'timer_mt_tail'),
+        (0x5fe2, '63eef400', 'timer_mt_wait'),
+        (0x6030, 'ca971cdc', 'timer_toggle_arm'),
+        (0x605a, '636bf900', 'timer_toggle'),
+        (0x60e0, '63ebf400', 'timer_end_wait'),
+        (0x6120, 'e3ebf4fc', 'timer_end_tail'),
+        (0x6ad2, '2320fd00', 'timer_macro_arm'),
+        (0x6aec, 'e3e5e9fe', 'timer_macro_wait'),
+        (0x6bf6, '23a03401', 'timer_repeat_arm'),
+        (0x6c1e, 'e36eeafc', 'timer_repeat_wait'),
+        (0x7254, 'c2470947', 'timer_mt_forced_tail'),
+        (0x72aa, 'e361f7fa', 'timer_mt_force'),
+        (0xda32, '1307471f', 'timer_save_arm'),
+        (0xda48, '63f6e600', 'timer_save_wait'),
+        (0xda6e, '1307471f', 'timer_save_arm'),
+        (0xda84, '63f6e600', 'timer_save_wait'),
+        (0xdad2, '1307471f', 'timer_save_arm'),
+        (0xdae8, '63f6e600', 'timer_save_wait'),
+        (0xdb0c, '1307471f', 'timer_save_arm'),
+        (0xdb22, '63f6e600', 'timer_save_wait'),
+    ):
+        rows[pc]=(raw,'',name,'call')
+    rows[0x15ab0]=('b247e3edf6fe','9d8ee3cd06fe','busy wait rollover','literal')
+    rows[0x15a8e]=('7d15','0100','elapsed rollover','literal')
     rows[0x6f28]=('8347db00','','input_event_row','call')
     rows[0x6e92]=('83c70b00','','input_dirty_row','call')
     rows[0x75c8]=('efe02fcc','','v194_fallback_up','call')

@@ -153,15 +153,21 @@ static void flush_due_main(void) {
     main_rgb_load_current();
 }
 
-/* Mirror the native unsigned comparisons, including equality and wrap.
+/* Keep strict expiry and zero-idle in sync with timer_save_wait. */
+static bool save_expired(uint32_t now,uint32_t due) {
+    uint32_t elapsed=now-due;
+    if(due==UINT32_C(0x80000000))elapsed<<=1;
+    return due && elapsed && elapsed<UINT32_C(0x80000000);
+}
+/* Mirror the deferred comparisons, including equality and wrap.
  * The factory still owns every dirty bit and deadline. Only hand off if
  * the next native writer will be the keymap in this scheduler pass. */
 static bool keymap_due_next(void) {
     const uint32_t now=load32(STOCK_DEFERRED_TICK);
     const uint32_t keymap=load32(STOCK_KEYMAP_DEADLINE);
     const uint32_t macro=load32(STOCK_MACRO_DEADLINE);
-    return !(load32(STOCK_DEFERRED_FLAGS)&0xffu) && keymap && keymap<now &&
-           (!macro || macro>=now);
+    return !(load32(STOCK_DEFERRED_FLAGS)&0xffu) && save_expired(now,keymap) &&
+           !save_expired(now,macro);
 }
 void board_rgb_save_shared(void) {
     uint8_t owner=oem_main_owner;
