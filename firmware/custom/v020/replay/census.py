@@ -14,7 +14,7 @@ images={
  'v018':('AE64-Pro-v0.18.bin','13c9716519ddfbd7d7a614c4a00e6ddd3f42bce888256015738ca3db911a6f11'),
  'v0191':('custom/v0191/AE64-Pro-v0.19.1.candidate','9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d'),
  'v0194':('custom/v0194/AE64-Pro-v0.19.4.candidate','ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b'),
- 'v020':('custom/v020/AE64-Pro-v0.20.candidate','9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6')}
+ 'v020':('custom/v020/AE64-Pro-v0.20.candidate','e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e')}
 def read(name):
     filename,h=images[name]
     data=next(FW.glob(filename)).read_bytes()
@@ -72,12 +72,27 @@ if __name__=='__main__':
     before=read('v0194')
     after=read('v020')
     trials={}
+    edits=json.loads((R.parent/'build-manifest.json').read_bytes())['patches'][117:]
+    # Isolate cursor/selector effects by restoring all sixteen newer scanner edits.
+    sites={int(o,16):len(bytes.fromhex(old)) for o,old,_,_ in edits if 0x7d62<=int(o,16)<0x8b10}
+    assert set(sites)=={0x7fb6,0x7fd0,0x874c,0x8810,0x8962,0x83fc,0x8400,0x8348,0x8890,0x88be,0x7db4,0x7dd2,0x7f62,0x7eac,0x7f18,0x8326}
+    for i,n in sites.items():assert before[i:i+n]==read('factory013')[i:i+n]
     for selector,cursor in [(False,False),(True,False),(False,True),(True,True)]:
         raw=bytearray(after)
+        for i,n in sites.items():raw[i:i+n]=before[i:i+n]
         if not selector:
             for i,j in ((0x7e08,0x7e10),(0x7e5e,0x7eac),(0x8ac8,0x8ae0),(0x8ae4,0x8ae8)):
                 raw[i:j]=before[i:j]
         if not cursor:raw[0x8a58:0x8a74]=before[0x8a58:0x8a74]
         trials[f'selector_{int(selector)}_cursor_{int(cursor)}']=bench(bytes(raw),False)
-    assert trials['selector_0_cursor_0']['frameFixture']==result['v0194']['frameFixture']
+    # The 42-entry unroll saves 18 instructions per call in the extension only.
+    expected=json.loads(json.dumps(result['v0194']['frameFixture']))
+    for row in [expected['idle'],expected['moving'],*expected['edges']]:row[0]-=18
+    expected['scan']-=18*expected['frames']
+    expected['exclusive_pc_bands']['extension']-=18*expected['frames']
+    assert trials['selector_0_cursor_0']['frameFixture']==expected
+    disabled=R.parent/'AE64-Pro-v0.20-non-SOCDv2.candidate'
+    data=disabled.read_bytes()
+    assert hashlib.sha256(data).hexdigest()==json.loads((R.parent/'non-socdv2-manifest.json').read_bytes())['sha256']
+    result['v020_non_socdv2']=dict(bench(data,False),sha256=hashlib.sha256(data).hexdigest())
     (R/'census.json').write_text(json.dumps(dict(hardware=False,images=result,ablations=trials),indent=2)+'\n',encoding='utf8')

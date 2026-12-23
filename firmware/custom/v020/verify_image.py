@@ -43,6 +43,13 @@ def check():
                     v.require(dest in allowed,'direct control target '+hex(pc))
                     line+='  -> '+hex(dest)
                     jumps[pc]=dest
+                elif pc==m['symbols']['timer_ap_gate']+0x16:
+                    # XS117 caller +8348 links ra to +834c. Only this exact
+                    # return may take the second, native +8586 continuation.
+                    v.require(op.hex()=='6780a023' and ins.mnemonic=='jalr','AP return encoding')
+                    v.require(app[0x8586:0x858e].hex()=='2947e36bd7dc0143','AP continuation')
+                    jumps[pc]=v.BASE+0x8586
+                    line+='  -> native +8586 via ra+570'
                 elif ins.mnemonic=='jalr':
                     prev=int.from_bytes(previous,'little')
                     inst=int.from_bytes(op,'little')

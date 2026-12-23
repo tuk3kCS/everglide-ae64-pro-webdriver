@@ -121,6 +121,7 @@ for (const file of [
   run(`
     const v194 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.0"}});
     const v020 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.20.0.0"}});
+    const v020Non = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.20.0.1"}});
     const withoutTriples = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.1"}});
     const withTriple = {...v194,native:{...v194.native,advanced:[{mode:10}]}};
     const v193 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.3.0"}});
@@ -144,6 +145,20 @@ for (const file of [
   assert.equal(run("parseMigration(denseBackup,session020).every(p=>p.bundle.native.advanced.length===63)"),true);
   assert.throws(()=>run("parseMigration(dense,session191)"),/three-key SOCD/);
   assert.throws(()=>run("parseMigration({...dense,native:{...dense.native,advanced:denseRecords.slice(1)}},session020)"),/incomplete three-key/);
+  run(`
+    const session020Non = {...session020,firmware:v020Non.firmware};
+    const oneTriple = {...dense,native:{...dense.native,advanced:denseRecords.slice(0,3)}};
+    const dormantBackup = {...dense,firmware:v020Non.firmware};
+  `);
+  assert.equal(run("parseMigration(dormantBackup,session020)[0].bundle.native.advanced.length"),63);
+  run("Object.assign(state.hardware.info,{customFirmware:v020Non.firmware.version,nsLed:true,nsLedMax:true});");
+  assert.throws(()=>run("parseMigration(oneTriple,session020Non)"),/three-key SOCD/);
+  assert.throws(()=>run("parseMigration(denseBackup,session020Non)"),/three-key SOCD/);
+  assert.equal(run("parseMigration(v020,session020Non)[0].bundle.custom.perLedRgb.fps"),90);
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non)"),/three-key SOCD/);
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non,{swap:true})"),/three-key SOCD/);
+  assert.equal(run("profileImportPolicy(v020,v020Non,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(dormantBackup,v020).native.advanced.length"),63);
   run("state.transport=priorTransport;state.hardware.info=priorInfo;");
   assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
   assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);

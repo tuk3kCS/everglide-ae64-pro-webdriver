@@ -14,6 +14,14 @@ def run():
     events='input/verify_events.py'
     timing='supervised/verify_socd_timing.py'
     cases = [
+        ('non-socdv2-manifest.json',lambda j:j.update(approved=True)),
+        ('non-socdv2-manifest.json',lambda j:j.update(base_sha256='0'*64)),
+        ('non-socdv2-manifest.json',lambda j:j['patches'].pop()),
+        ('test-results.json',lambda j:alter(j,'audit/paired/verify_timing.py',lambda r:r.update(premature_reports=1))),
+        ('test-results.json',lambda j:alter(j,'audit/paired/verify_rollback.py',lambda r:r.update(low_unchanged=False))),
+        ('test-results.json',lambda j:alter(j,'audit/verify_preflight.py',lambda r:r.update(erases_on_rejection=1))),
+        ('test-results.json',lambda j:alter(j,'audit/verify_clock20.py',lambda r:r['delays'].update(both_frozen=0))),
+        ('test-results.json',lambda j:alter(j,'input/verify_timers.py',lambda r:r['threshold'].update(frames=0))),
         ('test-results.json', lambda j: alter(j,events,lambda r:r.update(oem_packets=1515))),
         ('test-results.json', lambda j: alter(j,events,lambda r:r['instructions'][-2]['candidate'].update(arbitrations=21))),
         ('test-results.json', lambda j: alter(j,events,lambda r:r['instructions'][0]['candidate'].update(instructions=1000000))),

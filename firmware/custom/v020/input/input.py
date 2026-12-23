@@ -51,6 +51,24 @@ def symbols():
 
 # Appended after the original 117 sites to retain their exact ordering.
 TIMER_CALLS = (
+    (0x7fb6, '2322ed04', 'timer_override_arm'),
+    (0x7fd0, '2322ed04', 'timer_override_arm'),
+    (0x874c, '2328dd02', 'timer_rt_arm'),
+    (0x8810, '2328dd02', 'timer_rt_arm'),
+    (0x8962, '2328dd02', 'timer_rt_arm'),
+    (0x8348, '637fe422', 'timer_ap_gate'),
+    (0x8400, '13671700', 'timer_scan_override'),
+    (0x8890, '63f98612', 'timer_rt_down'),
+    (0x88be, '63fa8612', 'timer_rt_up'),
+    (0x7db4, '63f68700', 'timer_scan_warm'),
+    (0x7dd2, '63f78700', 'timer_scan_second'),
+    (0x7f62, 'e3ff87e4', 'timer_scan_steady'),
+    (0x5f96, '232c0402', 'timer_mt_hold_commit'),
+    (0x72b6, '62878147', 'timer_mt_forced_commit'),
+    (0x5fa4, '639ae604', 'timer_mt_finish'),
+    (0xcdb2, '636ef400', 'timer_led_effect'),
+    (0xcdd0, '636ef400', 'timer_led_effect'),
+    (0xcdf4, '6369f400', 'timer_led_frame'),
     (0x4fb4, '5cd88547', 'timer_long_arm'),
     (0x4fca, '6367d700', 'timer_long_wait'),
     (0x5f76, '232c3403', 'timer_mt_arm'),
@@ -76,4 +94,13 @@ TIMER_CALLS = (
     (0xdae8, '63f6e600', 'timer_save_wait'),
     (0xdb0c, '1307471f', 'timer_save_arm'),
     (0xdb22, '63f6e600', 'timer_save_wait'),
+)
+
+# XS117. Both ADC and threshold samples come from LHU. The live flag
+# reads retain their order and widths, with a5 shared across both loads.
+SCAN_FAST = (
+    (0x83fc, '6374d400', '6304d400', 'scan current timestamp fast path'),
+    (0x7eac, 'b7e7080003a8c7e1c206c1822315dd001317480103568d0103550d026352070a', 'b7e7080003a8c7e12315dd001317480103568d0103550d026354070a13000000', 'scan unsigned sample'),
+    (0x7f18, 'b7e7080003c797d5b7e7080083c687d583598d01558f631b071a637935013d473307e5024e9711832310ed0237e70800034707d56300071a', 'b7e7080003c797d583c687d583598d01558f631d071a637935013d473307e5024e9711832310ed0203c707d56304071a6f00800013000000', 'scan shared flag base'),
+    (0x8326, 'ae8663f3e500ba86b247c206c182', 'ae8663f5e500ba866f004000b247', 'scan unsigned thresholds'),
 )

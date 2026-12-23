@@ -166,7 +166,7 @@ ENTRY v194_adc_up
     j adc_release194
 
 /* XS117 timed actions. All callers have already saved ra and t0/t1 are
- * dead at these sites. No stack, locks, callbacks or additional clock reads.
+ * dead at these sites. No extra stack, locks or clock reads.
  * A zero deadline denotes idle in native RAM. Represent a real deadline
  * of zero by 0x80000000. For this one ambiguous value shift the modular
  * difference left once: both possible epochs give the same signed order
@@ -198,7 +198,67 @@ ENTRY v194_adc_up
 ENTRY timer_mt_arm
     nonzero s3
     sw s3,56(s0)
+    /* A second physical press inside a release pulse ends the first
+     * Tap or Hold once, before native code considers the new deadline.
+     * Tail dispatch reuses the native +5f7a return and its saved frame. */
+    lbu t0,60(s0)
+    li t1,2
+    mv a0,s4
+    beq t0,t1,.Lmt_rearm
+    li t1,3
+    bne t0,t1,.Lmt_armed
+    mv a0,s5
+.Lmt_rearm:
+    sb zero,60(s0)
+    mv a1,s2
+    j stock_key_release_action
+.Lmt_armed:
     ret
+
+/* Native phase 1 holds while down. If the first due scan is already a
+ * release, immediate Hold up would erase Hold down before composition.
+ * Phase 3 borrows the native 10-tick tap pulse and existing per-key timer.
+ * Both the normal handler and the sibling prepass can commit a Hold. */
+ENTRY timer_mt_hold_commit
+    lbu t0,9(s0)
+    li t1,11
+    bne t0,t1,.Lmt_still_down
+    addi a5,s1,10
+    nonzero a5
+    sw a5,56(s0)
+    li a5,3
+    sb a5,60(s0)
+    ret
+.Lmt_still_down:
+    sw zero,56(s0)
+    ret
+ENTRY timer_mt_forced_commit
+    lbu t0,9(s10)
+    li t1,11
+    bne t0,t1,.Lmt_forced_down
+    lw a5,16(sp)
+    nonzero a5
+    li a4,3
+    ret
+.Lmt_forced_down:
+    mv a4,s8
+    li a5,0
+    ret
+ENTRY timer_mt_finish
+    li t0,3
+    beq a5,t0,.Lmt_pulse
+    beq a3,a4,.Lmt_normal_up
+    skip 84
+.Lmt_normal_up:
+    ret
+.Lmt_pulse:
+    lw t2,56(s0)
+    delta s1,t2
+    bgez t0,.Lmt_pulse_up
+    skip 90
+.Lmt_pulse_up:
+    sw zero,56(s0)
+    skip 10
 ENTRY timer_mt_tail
     addi a5,s1,10
     nonzero a5
@@ -279,3 +339,5 @@ ENTRY timer_save_wait
     bgtz t0,1f
     skip 12
 1:  ret
+
+#include "timers20.inc"

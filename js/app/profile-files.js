@@ -371,12 +371,13 @@ async function withOnboardProfileRead(title, slot, operation, { switchSlot = fal
 }
 
 function incompatibleTripleProfile(source, firmware) {
-  return firmware.version === "0.19.4.1" && source.native?.advanced?.some(record => record.mode === 10);
+  return AE64Protocol.ENDGAME_013.withoutTriples.includes(firmware.version) &&
+    source.native?.advanced?.some(record => record.mode === 10);
 }
 
 function profileImportPolicy(source, destination, { swap = false, migration = false } = {}) {
   if (incompatibleTripleProfile(source, destination.firmware))
-    throw new Error("This profile uses three-key SOCD. Remove the group before exporting or use v0.19.4 - SOCDv2.");
+    throw new Error("This profile uses three-key SOCD. Remove the group before exporting or use firmware with SOCDv2.");
   const sameFamily = source.firmware.family !== "unknown" && source.firmware.family === destination.firmware.family;
   if (swap && (!sameFamily || source.firmware.family === "unknown"))
     throw new Error("Inactive profiles can only swap onto the same firmware family. Use JSON Import for compatible settings.");

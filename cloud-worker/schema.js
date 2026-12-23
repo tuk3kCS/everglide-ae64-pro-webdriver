@@ -15,9 +15,10 @@ export function validate(data) {
   if (firmware.family === "custom" && firmware.version !== "0.18.0.0") {
     requireField(custom.fnLighting && (!profileHasCurves(firmware.version) || custom.gamepad));
   }
-  const v020 = firmware.family === "custom" && firmware.version === "0.20.0.0";
+  const v020 = firmware.family === "custom" && ["0.20.0.0", "0.20.0.1"].includes(firmware.version);
   // The shared parser has already verified unique keys and reciprocal rows.
-  // v0.20 supports 21 disjoint groups of three on the 64-key matrix.
+  // Both v0.20 variants can back up 21 groups. On the non-SOCDv2 build
+  // inherited groups remain readable but the driver forbids restoring them.
   const triples = native.advanced.filter(r => r.mode === 10);
   requireField(!triples.length || (triples.length <= (v020 ? 63 : 12) && firmware.baseVersion === "0.1.3.0"));
   requireField(native.macros.every(m => m.actions.length));

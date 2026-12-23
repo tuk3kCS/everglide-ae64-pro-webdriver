@@ -277,10 +277,13 @@ static void encode(void) {
 }
 static void strip(void) {
     u32 now=MS;
-    if(!due(now,s.strip_due)||!idle(1))return;
+    /* Only 1..14 ms can remain on our gate. A very long pause can make
+     * a stale timestamp appear to be far in the future after subtraction. */
+    if(s.strip_due-now-1u<14u||!idle(1))return;
     /* Dispatch the independent perimeter effect on its stock deadline.
-     * Reproduce the one-row bar's override and status precedence. */
-    if(due(now,U32(0x8dd90u)))
+     * XS117 +c3e8 returns 100 ms or 1000/rate, at most 1000 ms ahead.
+     * Match timer_led_effect, including a real deadline at tick zero. */
+    if(U32(0x8dd90u)-now-1u>=1000u)
         U32(0x8dd90u)=now+led_effect_native(S_CFG,(void *)0x81910u);
     s.strip_due=now+14;
     if(!S_CFG[5]){CLEAR=RIM;return;}

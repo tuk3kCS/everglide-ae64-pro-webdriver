@@ -28,11 +28,12 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          if(p[0]===1 && p[1]===2) {
            r.set([1,2,0,0,0,0x30,0,0x0a,0,1,3,0]); r[17]=42;
            if(this.marker==="non-socdv2") r.set([65,69,54,52,1,0,19,4,1],48);
+           else if(this.marker==="v020" || this.marker==="v020-non") r.set([65,69,54,52,1,0,20,0,Number(this.marker==="v020-non")],48);
            else if(this.marker===19) r.set([65,69,54,52,1,0,19,0,0],48);
            else if(this.marker) r.set([78,83,76,69,68,Number(this.marker)],48);
            return this.reply(r);
          }
-         if(p[0]===16 && p[1]===0x3d && this.marker==="non-socdv2") {r.set(p.slice(0,8));return this.reply(r);}
+         if(p[0]===16 && p[1]===0x3d && ["non-socdv2","v020-non","v020"].includes(this.marker)) {r.set(p.slice(0,8));return this.reply(r);}
          if(p[0]!==17) return super.sendReport(id,p);
          this.calls.push(p[1]);
          const [,op,slot,n,mode]=p;
@@ -149,6 +150,26 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      try { await t.setSocdTriple({});return false; }
      catch(e){return /unavailable/.test(e.message) && keyboard.sent.length===start;}
    },records),true);
+   await p.click(group+" [data-remove-advanced]");
+   await apply();
+   assert.equal(await p.locator(group).count(),0);
+   assert.equal(await p.evaluate(()=>[...keyboard.advanced.values()].filter(a=>a[4]===10).length),0);
+   for(const [marker,version,active] of [["v020","0.20.0.0",true],["v020-non","0.20.0.1",false]]){
+     assert.deepEqual(await p.evaluate(async marker=>{
+       keyboard.marker=marker;
+       state.hardware.info=await state.transport.getDeviceInfo();
+       render();
+       return [state.hardware.info.customFirmware,supportsTriple(),canReadTriple(),profileCycleAvailable()];
+     },marker),[version,active,true,true]);
+     if(active) await p.evaluate(async records=>{
+       await writeTransferredAdvanced(state.transport,state.profile.profileIndex,records);
+       render();
+     },records);
+     assert.equal(await p.locator('[data-advanced-config="SOCD3"]').count(),Number(active));
+     assert.equal(await p.locator('[data-edit-triple]').count(),Number(active));
+     assert.equal(await p.locator('[data-advanced-config="SOCD"]').count(),1);
+   }
+   assert.match(await p.locator(group).innerText(),/Inactive on this firmware/);
    await p.click(group+" [data-remove-advanced]");
    await apply();
    assert.equal(await p.locator(group).count(),0);

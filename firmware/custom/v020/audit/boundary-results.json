@@ -1,11 +1,11 @@
 {
   "hardware": false,
-  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
+  "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
   "loader_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
   "previous_v020": {
     "commit": "49038f365eb5ad8344ac3bd74bc38d07b3561f77",
     "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
-    "flash_delta": 1296,
+    "flash_delta": 3056,
     "static_delta": 0,
     "relocated_sites": 93,
     "event_hook": "0x80026f28",
@@ -33,14 +33,14 @@
     "ledger_and_group_sha256": "8ed91691daadaef2ff86c6374814db729cd73e77c5ce2464cf3b3cf0a8d4ce66",
     "note": "Synthetic latch, rearm, suppression and member flags. No hardware timing claims."
   },
-  "verifier_sha256": "d1cdd1ab8720f48adbbdee42f60cd96e1ccef233fea82eea815bb7ec4da4142c",
+  "verifier_sha256": "1fd992392e40a8d7207b01db169d1ff310f2a0750ada07ae0189c8f2310003cb",
   "binaries": {
     "0.1.0.0": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
     "0.1.3.0": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
     "0.19.5.0": "70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef",
-    "0.20.0.0": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6"
+    "0.20.0.0": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e"
   },
-  "size": 205140,
+  "size": 206900,
   "identity_reference_sha256": "584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a",
   "layout_delta": {
     "moved": [
@@ -48,265 +48,127 @@
         "offset": "0x7ccc",
         "symbol": "adc_save_event192",
         "previous": "0x800415b8",
-        "current": "0x800416ac"
+        "current": "0x800415b4"
       },
       {
         "offset": "0x7ce8",
         "symbol": "adc_dispatch192",
         "previous": "0x800415c2",
-        "current": "0x800416b6"
+        "current": "0x800415be"
       },
       {
         "offset": "0x8cbc",
         "symbol": "board_scan_hook",
         "previous": "0x80040658",
-        "current": "0x8004072e"
+        "current": "0x8004074a"
       },
       {
         "offset": "0x8d14",
         "symbol": "board_schedule_hook",
         "previous": "0x80040c8a",
-        "current": "0x80040d72"
+        "current": "0x80040c7a"
       },
       {
         "offset": "0x730e",
         "symbol": "board_endgame_publish_now",
         "previous": "0x80040bd8",
-        "current": "0x80040cc0"
+        "current": "0x80040bc8"
       },
       {
         "offset": "0x79bc",
         "symbol": "board_endgame_publish_now",
         "previous": "0x80040bd8",
-        "current": "0x80040cc0"
+        "current": "0x80040bc8"
       },
       {
         "offset": "0xe314",
         "symbol": "board_endgame_link_reports",
         "previous": "0x80040c52",
-        "current": "0x80040d3a"
-      },
-      {
-        "offset": "0x7cec",
-        "symbol": "board_dual_usb_consume",
-        "previous": "0x80042f08",
-        "current": "0x80043000"
-      },
-      {
-        "offset": "0xe4a8",
-        "symbol": "board_dual_usb_consume",
-        "previous": "0x80042f08",
-        "current": "0x80043000"
-      },
-      {
-        "offset": "0x6cb0",
-        "symbol": "board_dual_usb_push_boot",
-        "previous": "0x80042f30",
-        "current": "0x80043028"
-      },
-      {
-        "offset": "0x6d0a",
-        "symbol": "board_dual_usb_push_nkro",
-        "previous": "0x80042f58",
-        "current": "0x80043050"
-      },
-      {
-        "offset": "0x6d4e",
-        "symbol": "board_dual_usb_publish_aux",
-        "previous": "0x80042fa8",
-        "current": "0x800430a0"
-      },
-      {
-        "offset": "0x6d70",
-        "symbol": "board_dual_usb_publish_aux",
-        "previous": "0x80042fa8",
-        "current": "0x800430a0"
-      },
-      {
-        "offset": "0x1232e",
-        "symbol": "board_dual_usb_capture_completion",
-        "previous": "0x80042f80",
-        "current": "0x80043078"
+        "current": "0x80040c42"
       },
       {
         "offset": "0x11952",
         "symbol": "board_keyboard_write",
         "previous": "0x80040ad8",
-        "current": "0x80040bc8"
+        "current": "0x80040ad0"
       },
       {
         "offset": "0x119ec",
         "symbol": "board_keyboard_write",
         "previous": "0x80040ad8",
-        "current": "0x80040bc8"
+        "current": "0x80040ad0"
       },
       {
         "offset": "0xe234",
         "symbol": "board_keyboard_boot_timeout",
         "previous": "0x80040b6e",
-        "current": "0x80040c56"
+        "current": "0x80040b5e"
       },
       {
         "offset": "0xe26a",
         "symbol": "board_keyboard_ep2_timeout",
         "previous": "0x80040b7e",
-        "current": "0x80040c66"
+        "current": "0x80040b6e"
       },
       {
         "offset": "0x1182a",
         "symbol": "board_usb_initialize",
         "previous": "0x80040284",
-        "current": "0x8004035a"
-      },
-      {
-        "offset": "0x8190",
-        "symbol": "endgame_u17_to_binary32",
-        "previous": "0x80042c0c",
-        "current": "0x80042d04"
-      },
-      {
-        "offset": "0x819e",
-        "symbol": "endgame_u17_to_binary32",
-        "previous": "0x80042c0c",
-        "current": "0x80042d04"
-      },
-      {
-        "offset": "0x81da",
-        "symbol": "endgame_u17_to_binary32",
-        "previous": "0x80042c0c",
-        "current": "0x80042d04"
-      },
-      {
-        "offset": "0x81f6",
-        "symbol": "endgame_u17_to_binary32",
-        "previous": "0x80042c0c",
-        "current": "0x80042d04"
-      },
-      {
-        "offset": "0x821e",
-        "symbol": "endgame_i16_to_binary32",
-        "previous": "0x80042c20",
-        "current": "0x80042d18"
-      },
-      {
-        "offset": "0x81a6",
-        "symbol": "endgame_binary32_divide",
-        "previous": "0x80042c6c",
-        "current": "0x80042d64"
-      },
-      {
-        "offset": "0x81fe",
-        "symbol": "endgame_binary32_divide",
-        "previous": "0x80042c6c",
-        "current": "0x80042d64"
-      },
-      {
-        "offset": "0x8216",
-        "symbol": "endgame_binary32_divide",
-        "previous": "0x80042c6c",
-        "current": "0x80042d64"
-      },
-      {
-        "offset": "0x81aa",
-        "symbol": "endgame_binary32_sqrt",
-        "previous": "0x80042e08",
-        "current": "0x80042f00"
-      },
-      {
-        "offset": "0x8202",
-        "symbol": "endgame_binary32_sqrt",
-        "previous": "0x80042e08",
-        "current": "0x80042f00"
-      },
-      {
-        "offset": "0x81b8",
-        "symbol": "endgame_one_minus",
-        "previous": "0x80042d14",
-        "current": "0x80042e0c"
-      },
-      {
-        "offset": "0x8210",
-        "symbol": "endgame_one_minus",
-        "previous": "0x80042d14",
-        "current": "0x80042e0c"
-      },
-      {
-        "offset": "0x8226",
-        "symbol": "endgame_binary32_multiply",
-        "previous": "0x80042d84",
-        "current": "0x80042e7c"
-      },
-      {
-        "offset": "0x8268",
-        "symbol": "endgame_travel_clamp",
-        "previous": "0x80042eb8",
-        "current": "0x80042fb0"
+        "current": "0x80040376"
       },
       {
         "offset": "0x104be",
         "symbol": "board_dispatch_hook",
         "previous": "0x80041774",
-        "current": "0x80041868"
+        "current": "0x80041770"
       },
       {
         "offset": "0x125f2",
         "symbol": "board_ep0_hook",
         "previous": "0x80040542",
-        "current": "0x80040618"
-      },
-      {
-        "offset": "0x822a",
-        "symbol": "scanner_math_positive_guard",
-        "previous": "0x80043978",
-        "current": "0x80043a70"
+        "current": "0x80040634"
       },
       {
         "offset": "0xe4c8",
         "symbol": "protocol_131",
         "previous": "0x8004f73c",
-        "current": "0x8005000c"
+        "current": "0x800506e8"
       },
       {
         "offset": "0x79b8",
         "symbol": "v194_adc_down",
         "previous": "0x80044c6c",
-        "current": "0x80044dc0"
+        "current": "0x80045068"
       },
       {
         "offset": "0x79e2",
         "symbol": "v194_adc_up",
         "previous": "0x80044c74",
-        "current": "0x80044dc8"
+        "current": "0x80045070"
       },
       {
         "offset": "0x75c8",
         "symbol": "v194_fallback_up",
         "previous": "0x80044c64",
-        "current": "0x80044db8"
-      },
-      {
-        "offset": "0x7d6a",
-        "symbol": "input_rebuild",
-        "previous": "0x800442f2",
-        "current": "0x800443ea"
+        "current": "0x80045060"
       },
       {
         "offset": "0x6e04",
         "symbol": "input_layer_row",
         "previous": "0x800447e6",
-        "current": "0x800448de"
+        "current": "0x80044b86"
       },
       {
         "offset": "0x6e92",
         "symbol": "input_dirty_row",
         "previous": "0x80044bb8",
-        "current": "0x80044d0c"
+        "current": "0x80044fb4"
       },
       {
         "offset": "0x6f28",
         "symbol": "input_event_row",
         "previous": "0x80044878",
-        "current": "0x80044970"
+        "current": "0x80044c18"
       },
       {
         "offset": "0x8cd4",
@@ -342,37 +204,37 @@
         "offset": "0x7206",
         "symbol": "v19_dispatch",
         "previous": "0x8004490c",
-        "current": "0x80044a60"
+        "current": "0x80044d08"
       },
       {
         "offset": "0x729a",
         "symbol": "v19_timed",
         "previous": "0x800449b4",
-        "current": "0x80044b08"
+        "current": "0x80044db0"
       },
       {
         "offset": "0x734c",
         "symbol": "v19_action",
         "previous": "0x80044a04",
-        "current": "0x80044b58"
+        "current": "0x80044e00"
       },
       {
         "offset": "0x744c",
         "symbol": "board_key_press_action",
         "previous": "0x80044c5c",
-        "current": "0x80044db0"
+        "current": "0x80045058"
       },
       {
         "offset": "0x753a",
         "symbol": "v19_release",
         "previous": "0x80044a58",
-        "current": "0x80044bac"
+        "current": "0x80044e54"
       },
       {
         "offset": "0x7628",
         "symbol": "board_fn_release_trampoline",
         "previous": "0x8004f6f0",
-        "current": "0x8004ffc0"
+        "current": "0x8005069c"
       },
       {
         "offset": "0x66fc",
@@ -402,61 +264,31 @@
         "offset": "0x6e0a",
         "symbol": "v19_group_transition",
         "previous": "0x80044b38",
-        "current": "0x80044c8c"
+        "current": "0x80044f34"
       },
       {
         "offset": "0x6f8e",
         "symbol": "v19_eligible",
         "previous": "0x80044ad4",
-        "current": "0x80044c28"
+        "current": "0x80044ed0"
       },
       {
         "offset": "0x70b6",
         "symbol": "v19_group_press",
         "previous": "0x80044b24",
-        "current": "0x80044c78"
+        "current": "0x80044f20"
       },
       {
         "offset": "0x5b52",
         "symbol": "v19_group_release",
         "previous": "0x80042b3a",
-        "current": "0x80042c34"
+        "current": "0x80042b3c"
       },
       {
         "offset": "0x6eb4",
         "symbol": "v19_layer_release",
         "previous": "0x80044b30",
-        "current": "0x80044c84"
-      },
-      {
-        "offset": "0x1072c",
-        "symbol": "ns_task",
-        "previous": "0x80043ada",
-        "current": "0x80043bd2"
-      },
-      {
-        "offset": "0x15a6e",
-        "symbol": "ns_select",
-        "previous": "0x80043aa4",
-        "current": "0x80043b9c"
-      },
-      {
-        "offset": "0xbdec",
-        "symbol": "endgame_rgb_ripple",
-        "previous": "0x80043f66",
-        "current": "0x8004405e"
-      },
-      {
-        "offset": "0xc0ce",
-        "symbol": "endgame_rgb_ripple",
-        "previous": "0x80043f66",
-        "current": "0x8004405e"
-      },
-      {
-        "offset": "0xc83a",
-        "symbol": "board_led_encode",
-        "previous": "0x80043994",
-        "current": "0x80043a8c"
+        "current": "0x80044f2c"
       },
       {
         "offset": "0xc948",
@@ -483,94 +315,70 @@
         "current": "0x8003f432"
       },
       {
-        "offset": "0x6d90",
-        "symbol": "board_dual_usb_publish_mouse",
-        "previous": "0x80042fd8",
-        "current": "0x800430d0"
-      },
-      {
-        "offset": "0x8aa0",
-        "symbol": "board_profile_scan_release",
-        "previous": "0x8004392c",
-        "current": "0x80043a24"
-      },
-      {
-        "offset": "0xd5e0",
-        "symbol": "board_calibration_stamp",
-        "previous": "0x80043900",
-        "current": "0x800439f8"
-      },
-      {
         "offset": "0x10610",
         "symbol": "board_profile_deferred",
         "previous": "0x8003f73e",
         "current": "0x8003f802"
       },
       {
-        "offset": "0x106be",
-        "symbol": "board_power_on_startup",
-        "previous": "0x800438b0",
-        "current": "0x800439a8"
-      },
-      {
         "offset": "0x1107e",
         "symbol": "usb_wait_early_clock",
         "previous": "0x80044ec2",
-        "current": "0x80045016"
+        "current": "0x800452be"
       },
       {
         "offset": "0x1186c",
         "symbol": "usb_wait_clock",
         "previous": "0x80044f0a",
-        "current": "0x8004505e"
+        "current": "0x80045306"
       },
       {
         "offset": "0x11c16",
         "symbol": "usb_wait_init",
         "previous": "0x80044f6a",
-        "current": "0x800450be"
+        "current": "0x80045366"
       },
       {
         "offset": "0x11d2a",
         "symbol": "usb_wait_setup",
         "previous": "0x80044e80",
-        "current": "0x80044fd4"
+        "current": "0x8004527c"
       },
       {
         "offset": "0x11fce",
         "symbol": "usb_wait_resume",
         "previous": "0x80044fe0",
-        "current": "0x80045134"
+        "current": "0x800453dc"
       },
       {
         "offset": "0x16b50",
         "symbol": "usb_wait_phy",
         "previous": "0x80044db6",
-        "current": "0x80044f0a"
+        "current": "0x800451b2"
       },
       {
         "offset": "0x16bc6",
         "symbol": "usb_wait_ready",
         "previous": "0x80044dfc",
-        "current": "0x80044f50"
+        "current": "0x800451f8"
       },
       {
         "offset": "0x16c3e",
         "symbol": "usb_wait_reset",
         "previous": "0x80044c7a",
-        "current": "0x80044dce"
+        "current": "0x80045076"
       },
       {
         "offset": "0x16c70",
         "symbol": "usb_wait_command",
         "previous": "0x80044e3e",
-        "current": "0x80044f92"
+        "current": "0x8004523a"
       },
       {
         "offset": "0x16da8",
         "symbol": "usb_wait_close",
         "previous": "0x80044d10",
-        "current": "0x80044e64"
+        "current": "0x8004510c"
       },
       {
         "offset": "0x1a8e8",
@@ -582,51 +390,51 @@
         "offset": "0x1c6bc",
         "symbol": "board_device_info",
         "previous": "0x80042b00",
-        "current": "0x80042bfa"
+        "current": "0x80042b02"
       },
       {
         "offset": "0x1eb8c",
         "symbol": "board_keyboard_complete",
         "previous": "0x80040b8e",
-        "current": "0x80040c76"
+        "current": "0x80040b7e"
       },
       {
         "offset": "0x1eb94",
         "symbol": "board_keyboard_complete",
         "previous": "0x80040b8e",
-        "current": "0x80040c76"
+        "current": "0x80040b7e"
       },
       {
         "offset": "0x1ceec",
         "symbol": "board_device_descriptor",
         "previous": "0x80040232",
-        "current": "0x80040308"
+        "current": "0x80040324"
       },
       {
         "offset": "0x1cef0",
         "symbol": "board_configuration",
         "previous": "0x8004023c",
-        "current": "0x80040312"
+        "current": "0x8004032e"
       },
       {
         "offset": "0x1cef8",
         "symbol": "board_other_speed",
         "previous": "0x80040260",
-        "current": "0x80040336"
+        "current": "0x80040352"
       },
       {
         "offset": "0x7e08",
         "symbol": "sensor_offsets195",
         "previous": "0x80050f7c",
-        "current": "0x80051878"
+        "current": "0x80051f58"
       }
     ],
-    "flash_delta": 2492,
+    "flash_delta": 4252,
     "static_delta": -240,
-    "linked_stack": 1792,
-    "expanded_stack": 2144
+    "linked_stack": 1552,
+    "expanded_stack": 1904
   },
-  "matching_patches": 144,
+  "matching_patches": 166,
   "matching_native_symbols": 90,
   "identity_rejected_mutations": [
     "0x0",
@@ -654,8 +462,8 @@
     "0x104be",
     "0x1f000",
     "0x311e4",
-    "0x32153",
-    "0x31ae0",
+    "0x32833",
+    "0x321c0",
     "0x7e08",
     "0x1c6bc"
   ],
@@ -725,9 +533,9 @@
   "recovery": {
     "transfers": {
       "0.1.0.0 -> 0.20.0.0": {
-        "packets": 3664,
+        "packets": 3695,
         "sectors": 51,
-        "programmed_blocks": 802,
+        "programmed_blocks": 809,
         "last_erase_byte": "0x80052fff",
         "handoff": "0x80021000"
       },
@@ -739,9 +547,9 @@
         "handoff": "0x80021000"
       },
       "0.1.3.0 -> 0.20.0.0": {
-        "packets": 3664,
+        "packets": 3695,
         "sectors": 51,
-        "programmed_blocks": 802,
+        "programmed_blocks": 809,
         "last_erase_byte": "0x80052fff",
         "handoff": "0x80021000"
       },
@@ -753,9 +561,9 @@
         "handoff": "0x80021000"
       },
       "0.19.5.0 -> 0.20.0.0": {
-        "packets": 3664,
+        "packets": 3695,
         "sectors": 51,
-        "programmed_blocks": 802,
+        "programmed_blocks": 809,
         "last_erase_byte": "0x80052fff",
         "handoff": "0x80021000"
       },
@@ -781,8 +589,8 @@
     "interrupted_after_packets_restored": {
       "0.1.3.0 -> 0.20.0.0": [
         1,
-        1832,
-        3664
+        1847,
+        3695
       ],
       "0.20.0.0 -> 0.1.3.0": [
         1,

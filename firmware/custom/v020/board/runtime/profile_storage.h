@@ -84,7 +84,7 @@ static bool native_keymap_matches(uint8_t profile) {
         if(load32(base+8u+i)!=load32(STOCK_ADVANCED_BASE+i))return false;
     return load8(STOCK_ACTIVE_PROFILE)==profile;
 }
-static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision,
+static __attribute__((noinline)) bool commit_active_trailers(uint8_t profile,const struct gp_checked_wire *wire,bool enabled,uint32_t usb_revision,
                                  const uint8_t *new_rgb,uint32_t rgb_revision
 #ifdef AE64_QOL_CONTROLS
                                  ,const struct qol_settings *controls
@@ -93,8 +93,8 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
 #endif
 #endif
                                  ) {
+    if(profile!=load8(STOCK_ACTIVE_PROFILE))return false;
     fn_ensure_current();
-    const uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
     if(!fn_colors.loaded||fn_colors.profile!=profile)return false;
     _Alignas(4) uint8_t previous_rgb[MAIN_RGB_BYTES];
     if(!new_rgb&&main_rgb_read(main_rgb_image(profile),profile,previous_rgb,&rgb_revision))new_rgb=previous_rgb;
@@ -106,11 +106,12 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
     if(!profile&&!proof&&controls&&recovery_read(&previous_proof,controls))proof=&previous_proof;
 #endif
 #endif
+    if(profile>=STOCK_PROFILE_COUNT || profile!=load8(STOCK_ACTIVE_PROFILE))return false;
     stock_fn_save_original();
     /* Verify each trailer independently. An earlier failure must not skip
      * the other records after the native erase. */
     bool fn_ok=fn_storage_append(&fn_colors,program_active_trailer,fn_image(profile));
-    bool gp_ok=!wire||gp_storage_append(profile,wire,enabled,revision,program_active_trailer,RAM(gp_storage_address(profile)));
+    bool gp_ok=!wire||gp_append_checked(profile,wire,enabled,program_active_trailer,RAM(gp_storage_address(profile)));
     bool usb_ok=!wire||gp_usb_storage_append(profile,enabled,usb_revision,program_active_trailer,RAM(gp_usb_storage_address(profile)));
     bool rgb_ok=!new_rgb||main_rgb_append(profile,new_rgb,rgb_revision,program_active_trailer,main_rgb_image(profile));
 #ifdef AE64_QOL_CONTROLS
@@ -124,6 +125,18 @@ static bool save_active_trailers_impl(const uint8_t *wire,uint32_t revision,bool
 #else
     return fn_ok&&gp_ok&&usb_ok&&rgb_ok&&native_keymap_matches(profile);
 #endif
+}
+/* Keep the semantic decoder out of the RGB backup/program stack.
+ * Recheck the profile after decoding, before the destructive operation. */
+static __attribute__((noinline)) bool save_active_trailers_impl(
+        const uint8_t *wire,uint32_t revision,bool enabled,uint32_t usb_revision,
+        const uint8_t *rgb,uint32_t rgb_revision,const struct qol_settings *controls,
+        const struct recovery_record *proof) {
+    struct gp_checked_wire snapshot;
+    const uint8_t slot=load8(STOCK_ACTIVE_PROFILE);
+    if(slot>=STOCK_PROFILE_COUNT || (wire && !gp_prepare_wire(&snapshot,wire,revision))
+       || slot!=load8(STOCK_ACTIVE_PROFILE))return false;
+    return commit_active_trailers(slot,wire?&snapshot:0,enabled,usb_revision,rgb,rgb_revision,controls,proof);
 }
 #if defined(AE64_RECOVERY_V2)
 #define save_active_trailers(...) save_active_trailers_impl(__VA_ARGS__,0,0)

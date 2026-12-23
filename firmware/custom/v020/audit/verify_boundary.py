@@ -34,8 +34,8 @@ BASELINE_IMAGE = '69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c8507
 BASELINE_MANIFEST = '54bcbf35fb8d52e0832a05ca7759ebbbf99053f30721413ed7cb8b0418caffdc'
 BASELINE_GROUPS = '8ed91691daadaef2ff86c6374814db729cd73e77c5ce2464cf3b3cf0a8d4ce66'
 # Digest reviewed independently from the candidate's generated manifest.
-PIN_020 = '9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6'
-PIN_ELF = 'cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7'
+PIN_020 = 'e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e'
+PIN_ELF = '74d7af40271f49d5620f4e7b091385aaba5384861efe640cbb863b33e3c36444'
 # 7bdea4a was byte-identical to v0.19.5 apart from the marker and CRC.
 PIN_IDENTITY = '584be43401c1a1ae6615c686a8c876311db9ac28079218fc9a1920a8abcad79a'
 PIN_TRANSCRIPT = 'ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4'
@@ -141,9 +141,9 @@ def target(offset, instruction, kind):
 
 
 def check_timer_delta(expected, stock, candidate, new):
-    # Independently pin all 25 extra JALs and the two inline time corrections.
+    # Independently pin all 49 additional timer, input and scanner edits.
     extra=new['patches'][117:]
-    assert digest(json.dumps(extra,separators=(',',':')).encode())=='700b0f4dde85848ce741d32d58f4922fafa1a8f3589f0ed5ee50917cc132d257'
+    assert digest(json.dumps(extra,separators=(',',':')).encode())=='9ee4e43c287255d9e98bf114809a19b495853fa8f7bbbf543d27fee55cd70fae'
     for off,before,after,name in extra:
         i=int(off,16)
         patch=bytes.fromhex(after)
@@ -151,14 +151,14 @@ def check_timer_delta(expected, stock, candidate, new):
         assert expected[i:j]==stock[i:j]==bytes.fromhex(before)
         assert candidate[i:j]==patch
         if name.startswith('timer_'):
-            assert patch[0]==0xef and target(i,patch,'jal')==new['symbols'][name]
+            assert patch[0]==(0x6f if name=="timer_delay_guard" else 0xef) and target(i,patch,'jal')==new['symbols'][name]
         expected[i:j]=patch
 
 
 def check_native_delta(stock, prior, candidate, old, new):
-    """From 49038f3 to this image, only relocations and reviewed timer changes are allowed."""
+    """From 49038f3 to this image, only relocations and reviewed timer and scanner changes are allowed."""
     assert old['abi'] == new['abi'] and old['budget'] == new['budget']
-    assert old['heap_bytes'] == new['heap_bytes'] and len(old['patches']) == 117 and len(new['patches']) == 144
+    assert old['heap_bytes'] == new['heap_bytes'] and len(old['patches']) == 117 and len(new['patches']) == 166
     assert new['static_bytes'] == old['static_bytes']
     assert new['symbols']['state'] == old['symbols']['state']
     assert prior[:12] == candidate[:12] and prior[20:SECTOR] == candidate[20:SECTOR]
@@ -199,7 +199,7 @@ def check_layout(stock, previous, candidate, old, new):
     assert new['heap_bytes'] == old['heap_bytes'] == 10240
     assert new['budget'] == old['budget'] == 6144
     assert old['static_bytes'] == 5776 and 0 < new['static_bytes'] <= 5888
-    assert len(old['patches']) == 117 and len(new['patches']) == 144
+    assert len(old['patches']) == 117 and len(new['patches']) == 166
     assert candidate.count(NEW) == 1 and not candidate.count(OLD)
     assert new['approved'] is False and new['verified_on_hardware'] is False
     assert digest(candidate) == PIN_020 == new['sha256']

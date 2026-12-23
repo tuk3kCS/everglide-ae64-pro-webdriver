@@ -1,6 +1,6 @@
 {
-  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
-  "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
+  "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
+  "elf_sha256": "74d7af40271f49d5620f4e7b091385aaba5384861efe640cbb863b33e3c36444",
   "baseline": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
   "baseline_elf": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
   "hardware": false,
@@ -76,49 +76,49 @@
   "v020": {
     "native_off": {
       "polls": 1000,
-      "total": 347423,
-      "minimum": 132,
-      "maximum": 23199,
+      "total": 365411,
+      "minimum": 150,
+      "maximum": 23214,
       "main": 10,
       "strip": 10
     },
     "native_on": {
       "polls": 1000,
-      "total": 423980,
-      "minimum": 132,
-      "maximum": 31687,
+      "total": 441958,
+      "minimum": 150,
+      "maximum": 31702,
       "main": 10,
       "strip": 10
     },
     "split_60": {
       "polls": 1000,
-      "total": 210084,
+      "total": 210658,
       "minimum": 92,
-      "maximum": 8665,
+      "maximum": 8667,
       "main": 12,
       "strip": 6
     },
     "split_75": {
       "polls": 1000,
-      "total": 215463,
+      "total": 215930,
       "minimum": 92,
-      "maximum": 9839,
+      "maximum": 9841,
       "main": 15,
       "strip": 7
     },
     "split_90": {
       "polls": 1000,
-      "total": 220212,
+      "total": 220570,
       "minimum": 92,
-      "maximum": 8665,
+      "maximum": 8667,
       "main": 18,
       "strip": 6
     },
     "split_120": {
       "polls": 1000,
-      "total": 230088,
+      "total": 230230,
       "minimum": 92,
-      "maximum": 8665,
+      "maximum": 8667,
       "main": 24,
       "strip": 6
     },

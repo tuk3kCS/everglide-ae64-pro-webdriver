@@ -1,6 +1,6 @@
 # v0.20 timer audit
 
-Applies to XS117 candidate `9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6`. All offsets include the 4 KiB application header. This audit covers the linked application and the common code it builds. The separate recovery loader, proprietary ROM and browser timers are outside this change.
+Applies to XS117 candidate `e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e`. The same timing changes apply to the [non-SOCDv2 variant](non-socdv2-manifest.json). All offsets include the 4 KiB application header. This audit covers the linked application and the common code it builds. The separate recovery loader, proprietary ROM and browser timers are outside this change.
 
 ## Mod-Tap
 
@@ -8,17 +8,17 @@ The millisecond counter at 0x8de40 increments through zero after about 49.71 day
 
 The [timer hooks](input/input_asm.S) compare the modular difference with zero. A due time of zero is stored as 0x80000000 in private timer words that reserve zero for idle. When that value appears, doubling the difference modulo 2³² gives the same signed order around either possible epoch. This requires a sample within 2³⁰ ms of expiry, about 12.43 days. Other deadlines require a sample within 2³¹ ms. The programmed delays are at most 65,535 ms. Long suspends and stale records can violate those assumptions. Phase-based END timers can store zero directly.
 
-The 25 replacement calls and two inline changes are enumerated in [PATCHES.md](PATCHES.md). Each replacement is checked against the pinned factory bytes and the linked destination. No new commands, persisted fields or USB descriptor changes are needed.
+The timer and scanner edits are enumerated in [PATCHES.md](PATCHES.md). Each replacement is checked against the pinned factory bytes and the linked destination. No new commands, persisted fields or USB descriptor changes are needed.
 
 | Timing path | Sites | Result |
 |---|---|---|
-| Hold and early release | 5f76, 5f7e, 5fc6 | Hold at equality, Tap on earlier release. A release exactly at equality can finish Hold in one dispatch before the host sees it. Idle zero stays idle. |
+| Hold and early release | 5f76, 5f7e, 5f96, 5fa4, 5fc6, 72b6 | Hold at equality, Tap on earlier release. If release and the first Hold dispatch coincide, phase 3 retains Hold for a 10 ms pulse. Both normal and forced paths are tested. This preserves a report opportunity without guaranteeing USB delivery. Idle zero stays idle. |
 | Tap pulse and sibling prepass | 5fd8, 5fe2, 7134, 7254, 72a4, 72aa | Both 10 ms pulses handle zero. The original jump from 5ffa still enters the reload at 5fde. The prepass still skips idle timers. |
 | Toggle and END | 6030, 605a, 60e0, 6120 | Preserved the 65,535-tick threshold and both END stages. |
 | Long-press special action | 4fb4, 4fca | Cancel on idle or release before checking expiry. Tests exercise the decision routine without executing the reset operation. |
 | Macro channels and repeat | 6ad2, 6aec, 6bf6, 6c1e | Inclusive due times, including the exact zero crossing. |
 | Deferred writes | da32/da48, da6e/da84, dad2/dae8, db0c/db22 | Advanced, RGB, macro and keymap remain strictly after 500 ticks. [Coalescing](board/runtime/profile_install.h) uses the same test. |
-| Elapsed and busy wait | 15a84, 15a92, 15a9e | Removed an extra decrement on wrap. The wait loop uses the signed difference and still depends on a running clock. |
+| Elapsed and busy wait | 15a84, 15a92, 15a9e | Removed an extra decrement on wrap. The wait uses elapsed milliseconds with a secondary nominal 24 MHz timer and a bounded poll count if both clocks stop. Five known callers request 4, 10 or 50 ms. The guard caps its backup budget at 51 ms and assumes readable timer registers. |
 | USB and safe boot | [Scheduler](board/runtime/scheduler.h), [amber indicator](board/power_on_safe_mode.c) | Resample time under the interrupt lock after a possible bus event. Latch startup indication complete so it cannot recur every wrap. |
 
 ## Additional comparisons reviewed
@@ -34,11 +34,19 @@ The application was inspected with RV32IMC disassembly, source searches and link
 
 The USB transfer and flush timeouts, XInput retries, report age, keyboard reconciliation, profile-cycle leases, mouse motion, sensor startup and ADC provisional key lifetimes use bounded elapsed differences. USB wait assembly also has a finite polling limit. Scan instrumentation can skip one sample when its start stamp equals UINT32_MAX. The native calibration and report service paths that call the common elapsed helper receive its correction. Stored start timestamps that double as inactive flags still warrant testing at exactly zero.
 
-### Open findings
+### Scanner and lighting
 
-- **Scanner** at 7db4, 7dd2 and 7f62 uses absolute thresholds and a startup interval. Per-key comparisons at 8348, 83fc, 8890 and 88be read fields that can hold deadlines, old timestamps or zero. A wrap could affect startup cadence or filtering. These comparisons remain unchanged pending a sensor trace that distinguishes each field lifetime.
-- **Factory RGB** at cdb2, cdd0 and cdf4 uses unsigned scheduling. In an isolated replay a last frame at 0xfffffff0 scheduled 0xfffffffa. Resuming at 0x9 skipped transmission through 0x5d. A stale deadline can keep blocking frames until the counter catches up. The separate status indicators at 17570, 175ac, 175e2, 17612, 1764e, 1768c and 176ca also use absolute deadlines with zero sentinels. This build leaves visual scheduling unchanged.
-- **Split strip** can stay dormant after a pause longer than half the clock range if milliseconds continue advancing. The main split lighting engine reanchors after missed slots. This is a separate issue from Mod-Tap.
+The [linked timer hooks](input/timers20.inc) use the maximum remaining interval for each comparison. The [clock checks](audit/verify_clock20.py) run the same boundaries on both variants.
+
+| Path | Application offsets | Timing rule |
+|---|---|---|
+| Scanner cadence | 7db4, 7dd2, 7f62 | Keep the original strict expiry for the 5 and 1,000 ms periods. |
+| Actuation and RT | 8348, 874c, 8810, 8890, 88be, 8962 | Distinguish a past timestamp from a future window of up to 40 ms. Actuation expires at equality. The RT phase survives equality. |
+| Per-key override | 7fb6, 7fd0, 83fc, 8400 | Limit future time to 1,000 ms. Expire at equality. A historical timestamp left over after release could produce a phantom press at zero travel when the clock rolled over. The regression writes and reads a 10 µm configuration with OEM packets and compares 90 frames against the native reference. |
+| Factory lighting | cdb2, cdd0, cdf4 | Treat a missed deadline as due even after wrap. Effects can wait up to 1,000 ms and frames up to 10 ms. |
+| Split lightbar | [LED runtime](led/led_max.c) | Reanchor when the apparent remaining time exceeds the allowed interval. |
+
+The five scanner deadline writers encode a genuine zero as 0x80000000. A zero-initialized field stays inactive. An untouched timestamp can alias after an entire counter cycle, or half a cycle for the marker. The replay covers active windows crossing the clock boundary. It does not establish correctness after every possible length of suspension. Separate status indicators at 17570, 175ac, 175e2, 17612, 1764e, 1768c and 176ca still use absolute deadlines with zero sentinels.
 
 ## Evidence
 

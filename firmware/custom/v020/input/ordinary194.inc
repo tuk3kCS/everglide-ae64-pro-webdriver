@@ -8,19 +8,33 @@ static inline void close_early194(unsigned k,uint32_t replacing) {
     state.provisional194&=~bit;
     if(old!=replacing)stock_key_release_action(old,PHYSICAL_TAG194+k);
 }
-static void expire_early194(void) {
-    /* Age each pending edge independently on every scanner return. A live edit
-     * to disabled/Fn can set a latch without any keyboard dispatch.
-     * A torn snapshot can only defer a newly arrived bit to the next pass.
-     * Recheck membership under the per-key lock before acting on it. */
+/* The scanner returns at +8cc0 before +8cd4 runs the native key handler.
+ * A fresh down edge on the deadline must reach record_press194 without
+ * removing its ledger entry first. A latch alone is insufficient: an edit
+ * to disabled/Fn can latch without ever issuing a keyboard action. */
+static inline bool confirmation_pending(unsigned key) {
+    const uintptr_t record=key_record(key);
+    return (load8(record+STOCK_RECORD_LATCH)&1u) && load8(record+9)==1u &&
+           (load8(record)&0x82u) && (load32(STOCK_FLAGS)&0x101u);
+}
+static void expire_early194(bool after_dispatch) {
+    /* Only scanner returns age the cap. A zero count on a live bit means
+     * expiry is owed at dispatch exit, or unconditionally on the next scan
+     * if dispatch was skipped. An unchanged ADC edge cannot renew it.
+     * Recheck membership under the per-key lock after the mask snapshot. */
     uint64_t keys=state.provisional194;
     while(keys) {
         const unsigned k=pop_lowest_key(&keys);
         const uint64_t bit=UINT64_C(1)<<k;
         const uint32_t saved=irq_lock();
-        if((state.provisional194&bit) &&
-           (tentative_elapsed(timer192(),state.started20[k]) || !--state.grace194[k]))
-            close_early194(k,0);
+        if(state.provisional194&bit) {
+            if(!state.grace194[k])close_early194(k,0);
+            else if(!after_dispatch &&
+                    (tentative_elapsed(timer192(),state.started20[k]) || !--state.grace194[k])) {
+                if(confirmation_pending(k))state.grace194[k]=0;
+                else close_early194(k,0);
+            }
+        }
         irq_unlock(saved);
     }
 }

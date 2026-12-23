@@ -1,0 +1,88 @@
+{
+  "version": "0.20.0.1",
+  "name": "AE64-Pro-v0.20-non-SOCDv2.candidate",
+  "sha256": "96e33e6099c84a1a749572e511e047e85c6b9dc52c0465f6b36635e53a4703da",
+  "bytes": 206900,
+  "base": "AE64-Pro-v0.20.candidate",
+  "base_sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
+  "approved": false,
+  "verified_on_hardware": false,
+  "builder_sha256": "5d07d0ea0f35edf291b7b55eee52f158da0674608361b86bf1a9f6e74d4c8fe8",
+  "patches": [
+    {
+      "offset": "0x242f2",
+      "before": "797106d6",
+      "after": "01458280",
+      "purpose": "Return inactive at the Endgame scan-time group builder"
+    },
+    {
+      "offset": "0x641c",
+      "before": "efe22ffc",
+      "after": "01458280",
+      "purpose": "Return inactive at the native builder, including profile writes"
+    },
+    {
+      "offset": "0x63d2",
+      "before": "b7e70800",
+      "after": "01458280",
+      "purpose": "No key is claimed by a three-key group"
+    },
+    {
+      "offset": "0x6dd2",
+      "before": "814a09c783ca060093ba1a00",
+      "after": "b73408009384046d6f004030",
+      "purpose": "Initialize s1=0x836d0 and bypass the three group passes"
+    },
+    {
+      "offset": "0x6dde",
+      "before": "370a080093090a6f93fafa0f",
+      "after": "29476389e7546f0080600100",
+      "purpose": "Route dormant type 10 records to their ordinary layer bindings"
+    },
+    {
+      "offset": "0x7216",
+      "before": "636bf71c",
+      "after": "e364f7bc",
+      "purpose": "Check out-of-table actions without changing types 0 through 7"
+    },
+    {
+      "offset": "0xf716",
+      "before": "6386e700",
+      "after": "e38ae7fe",
+      "purpose": "Reject 06/02 type 10 before any configuration write using native error reply"
+    },
+    {
+      "offset": "0x24302",
+      "before": "5ac85ec662c466c237c508000345c58011c5370500e68329050011a0fd59014a814c014537e90800b70508000546b7660800294b930a30052304c9d0",
+      "after": "83451401938565ff638405009385a5006fd08fb383c71501938767ff638407009387a7006f30aee403c51401130565ff630405001305a5006f50f01e",
+      "purpose": "Normalize the three advanced-type loads for retired type 10 in the ADC shortcut"
+    },
+    {
+      "offset": "0x21646",
+      "before": "83451401",
+      "after": "6f20d04b",
+      "purpose": "Load ADC type, treating 10 as ordinary"
+    },
+    {
+      "offset": "0x796c",
+      "before": "83c71501",
+      "after": "6fc0b11a",
+      "purpose": "Load ADC type, treating 10 as ordinary"
+    },
+    {
+      "offset": "0x29d24",
+      "before": "03c51401",
+      "after": "6fa06fe0",
+      "purpose": "Load ADC type, treating 10 as ordinary"
+    },
+    {
+      "offset": "0x321c2",
+      "before": "00",
+      "after": "01",
+      "purpose": "Advertise 0.20.0.1"
+    }
+  ],
+  "static_bytes": 5536,
+  "budget": 6144,
+  "crc32": "0xb611b304"
+}

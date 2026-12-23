@@ -11,3 +11,4 @@ reference19.json text eol=lf
 *.cjs text eol=lf
 *.candidate binary
 setup.cjs text eol=crlf
+non-socdv2-manifest.json text eol=lf

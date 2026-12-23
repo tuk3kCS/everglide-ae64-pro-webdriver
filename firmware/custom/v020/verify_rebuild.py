@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='ae64-rebuild-') as tmp:
     dest=root/D.relative_to(ROOT)
     subprocess.run([sys.executable,'-B','build20.py'],cwd=dest,check=True)
     artifacts={}
-    for name in ('AE64-Pro-v0.20.candidate','AE64-Pro-v0.20.elf','AE64-Pro-v0.20.map','build-manifest.json','memory.ld'):
+    for name in ('AE64-Pro-v0.20.candidate','AE64-Pro-v0.20.elf','AE64-Pro-v0.20.map','build-manifest.json','memory.ld','AE64-Pro-v0.20-non-SOCDv2.candidate','non-socdv2-manifest.json'):
         assert (dest/name).read_bytes()==(D/name).read_bytes(), name
         artifacts[name]=sha((dest/name).read_bytes())
     print('Verified isolated rebuild',len(files),'inputs')

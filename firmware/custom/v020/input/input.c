@@ -62,9 +62,10 @@ static inline u32 input_validate(void) {
     /* Use constant displacements for one row at a time. Read exactly
      * the same live flags, in order, including all nonphysical slots.
      * No inter-scan validity bits or assumptions about profile writers. */
-    for(unsigned row=0;row<126;row+=21) {
+    /* Two rows keep both field offsets within the signed 12-bit displacement. */
+    for(unsigned row=0;row<126;row+=42) {
         #pragma clang loop unroll(full)
-        for(unsigned col=0;col<21;col++) {
+        for(unsigned col=0;col<42;col++) {
             unsigned k=row+col;
             if(B(RUNTIME(k)+13) || (B(CFG(k)+17)==10 && !OWNER(k))) {
                 if(!unchanged(k))return UINT32_MAX;

@@ -84,11 +84,17 @@ static __attribute__((noinline)) bool program_record(uintptr_t address,uint8_t p
      * its header fields and CRC without decoding the mapping again. */
     return same(mapped,header,GP_STORAGE_HEADER)&&same(mapped+GP_STORAGE_HEADER,payload,GP_WIRE_BYTES);
 }
-bool gp_storage_append(uint8_t profile,const uint8_t wire[GP_WIRE_BYTES],bool usb_enabled,uint32_t revision,
+bool gp_prepare_wire(struct gp_checked_wire *out,const uint8_t *wire,uint32_t revision) {
+    if(!out||!wire)return false;
+    copy(out->data,wire,GP_WIRE_BYTES);
+    out->revision=revision;
+    return wire_valid(out->data,revision);
+}
+bool gp_append_checked(uint8_t profile,const struct gp_checked_wire *checked,bool usb_enabled,
                        gp_storage_program_fn program,const uint8_t *mapped) {
     uintptr_t address=gp_storage_address(profile);
-    if(!address||!program||!mapped||!wire_valid(wire,revision))return false;
-    return program_record(address,profile,wire,usb_enabled,revision,program,mapped);
+    if(!address||!program||!mapped||!checked)return false;
+    return program_record(address,profile,checked->data,usb_enabled,checked->revision,program,mapped);
 }
 uintptr_t gp_usb_storage_address(uint8_t profile) {
     return profile<GP_STORAGE_PROFILES?stock_keymap_address(profile)+GP_USB_STORAGE_OFFSET:0;

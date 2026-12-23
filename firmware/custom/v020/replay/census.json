@@ -678,60 +678,62 @@
       "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b"
     },
     "v020": {
-      "bytes": 205140,
+      "bytes": 206900,
       "idle": {
-        "instructions": 11103,
-        "uniquePCs": 451,
-        "addressBlocks32": 87,
-        "branches": 2125,
+        "instructions": 10903,
+        "uniquePCs": 542,
+        "addressBlocks32": 120,
+        "branches": 2122,
         "memory": {
           "sram_write": 1259,
           "sram_read": 2443,
           "flash_read": 64
         },
         "mnemonics": {
-          "jal": 3,
+          "jal": 69,
           "c.addi16sp": 5,
           "c.li": 534,
           "c.swsp": 195,
-          "c.j": 199,
-          "sub": 129,
-          "c.jr": 4,
-          "lui": 274,
+          "c.j": 196,
+          "sub": 131,
+          "c.jr": 6,
+          "lui": 146,
           "lbu": 831,
-          "c.beqz": 195,
-          "addi": 624,
+          "c.beqz": 259,
+          "addi": 621,
           "sb": 262,
           "sw": 351,
-          "add": 6,
+          "add": 3,
           "bne": 386,
-          "bltu": 71,
-          "c.addi": 268,
-          "beq": 65,
+          "bltu": 68,
+          "beq": 129,
           "c.mv": 194,
           "c.lwsp": 328,
           "sh": 450,
           "lw": 578,
           "c.lui": 1,
-          "bgeu": 578,
+          "sltiu": 2,
+          "beqz": 448,
+          "c.addi": 264,
           "andi": 575,
           "mul": 70,
-          "beqz": 446,
           "c.nop": 18,
           "c.add": 448,
           "lb": 64,
           "lhu": 705,
           "bltz": 64,
-          "j": 131,
-          "c.slli": 256,
-          "c.srli": 512,
+          "j": 195,
           "slli": 192,
           "bgez": 64,
+          "bgeu": 448,
           "srli": 384,
           "c.sub": 192,
+          "c.srli": 384,
           "c.or": 64,
           "bnez": 128,
+          "c.slli": 128,
           "blt": 64,
+          "jalr": 64,
           "bge": 64,
           "or": 64,
           "c.andi": 64,
@@ -739,27 +741,27 @@
           "c.lw": 1,
           "c.sw": 1
         },
-        "nonsequential": 1873
+        "nonsequential": 2000
       },
       "frameFixture": {
         "exclusive_pc_bands": {
-          "acquisition_and_filter": 98269,
+          "acquisition_and_filter": 93874,
           "other": 1948,
-          "extension": 24060,
-          "actuation_and_event": 127978,
+          "extension": 26882,
+          "actuation_and_event": 126542,
           "travel": 559,
           "group_and_layer": 1500,
           "dispatch": 19791
         },
         "idle": [
-          11103,
+          10903,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          4966,
+          4901,
           7283,
           51,
           0,
@@ -767,21 +769,21 @@
         ],
         "edges": [
           [
-            4819,
+            4771,
             6285,
             51,
             0,
             1
           ],
           [
-            4842,
+            4794,
             6531,
             51,
             0,
             1
           ],
           [
-            4400,
+            4352,
             6301,
             51,
             0,
@@ -791,20 +793,140 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 247705,
+        "scan": 244696,
         "dispatch": 26400
       },
-      "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6"
+      "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e"
+    },
+    "v020_non_socdv2": {
+      "bytes": 206900,
+      "idle": {
+        "instructions": 10306,
+        "uniquePCs": 289,
+        "addressBlocks32": 51,
+        "branches": 1864,
+        "memory": {
+          "sram_write": 1213,
+          "sram_read": 2179,
+          "flash_read": 64
+        },
+        "mnemonics": {
+          "jal": 69,
+          "c.addi16sp": 3,
+          "c.li": 527,
+          "c.swsp": 184,
+          "c.j": 194,
+          "sub": 131,
+          "c.jr": 6,
+          "sh": 450,
+          "lui": 142,
+          "lw": 578,
+          "lbu": 578,
+          "c.mv": 193,
+          "c.beqz": 131,
+          "c.lui": 1,
+          "addi": 611,
+          "bltu": 65,
+          "sltiu": 2,
+          "beqz": 448,
+          "sb": 258,
+          "c.addi": 264,
+          "andi": 575,
+          "c.lwsp": 317,
+          "mul": 70,
+          "bne": 260,
+          "c.nop": 18,
+          "c.add": 448,
+          "lb": 64,
+          "lhu": 705,
+          "bltz": 64,
+          "j": 195,
+          "slli": 192,
+          "bgez": 64,
+          "bgeu": 448,
+          "srli": 384,
+          "c.sub": 192,
+          "sw": 320,
+          "c.srli": 384,
+          "c.or": 64,
+          "bnez": 128,
+          "c.slli": 128,
+          "blt": 64,
+          "jalr": 64,
+          "bge": 64,
+          "or": 64,
+          "c.andi": 64,
+          "beq": 128,
+          "auipc": 1,
+          "c.lw": 1,
+          "c.sw": 1
+        },
+        "nonsequential": 1742
+      },
+      "frameFixture": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 93874,
+          "other": 1948,
+          "extension": 8453,
+          "actuation_and_event": 126542,
+          "travel": 559,
+          "group_and_layer": 96,
+          "dispatch": 19791
+        },
+        "idle": [
+          10306,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          4304,
+          6056,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            4174,
+            5058,
+            51,
+            0,
+            1
+          ],
+          [
+            4197,
+            5304,
+            51,
+            0,
+            1
+          ],
+          [
+            3755,
+            5074,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 229771,
+        "dispatch": 21492
+      },
+      "sha256": "96e33e6099c84a1a749572e511e047e85c6b9dc52c0465f6b36635e53a4703da"
     }
   },
   "ablations": {
     "selector_0_cursor_0": {
-      "bytes": 205140,
+      "bytes": 206900,
       "idle": {
-        "instructions": 12677,
-        "uniquePCs": 469,
-        "addressBlocks32": 88,
-        "branches": 2253,
+        "instructions": 12659,
+        "uniquePCs": 553,
+        "addressBlocks32": 118,
+        "branches": 2250,
         "memory": {
           "sram_write": 1385,
           "sram_read": 2569,
@@ -815,19 +937,18 @@
           "c.addi16sp": 5,
           "c.li": 598,
           "c.swsp": 321,
-          "c.j": 263,
+          "c.j": 260,
           "sub": 129,
           "c.jr": 4,
           "lui": 274,
           "lbu": 831,
           "c.beqz": 195,
-          "addi": 752,
+          "addi": 748,
           "sb": 262,
           "sw": 287,
-          "add": 6,
+          "add": 3,
           "bne": 386,
-          "bltu": 199,
-          "c.addi": 394,
+          "bltu": 196,
           "beq": 65,
           "c.mv": 194,
           "c.lwsp": 454,
@@ -839,6 +960,7 @@
           "mul": 198,
           "j": 129,
           "beqz": 446,
+          "c.addi": 389,
           "lhu": 769,
           "srli": 512,
           "bnez": 192,
@@ -857,27 +979,27 @@
           "c.sw": 65,
           "auipc": 1
         },
-        "nonsequential": 1935
+        "nonsequential": 1932
       },
       "frameFixture": {
         "exclusive_pc_bands": {
           "acquisition_and_filter": 116915,
           "other": 1948,
-          "extension": 24060,
+          "extension": 23610,
           "actuation_and_event": 144586,
           "travel": 559,
           "group_and_layer": 1500,
           "dispatch": 19791
         },
         "idle": [
-          12677,
+          12659,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5546,
+          5528,
           7283,
           51,
           0,
@@ -885,21 +1007,21 @@
         ],
         "edges": [
           [
-            5399,
+            5381,
             6285,
             51,
             0,
             1
           ],
           [
-            5422,
+            5404,
             6531,
             51,
             0,
             1
           ],
           [
-            4980,
+            4962,
             6301,
             51,
             0,
@@ -909,17 +1031,17 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 282959,
+        "scan": 282509,
         "dispatch": 26400
       }
     },
     "selector_1_cursor_0": {
-      "bytes": 205140,
+      "bytes": 206900,
       "idle": {
-        "instructions": 11487,
-        "uniquePCs": 457,
-        "addressBlocks32": 87,
-        "branches": 2125,
+        "instructions": 11469,
+        "uniquePCs": 541,
+        "addressBlocks32": 117,
+        "branches": 2122,
         "memory": {
           "sram_write": 1259,
           "sram_read": 2443,
@@ -930,19 +1052,18 @@
           "c.addi16sp": 5,
           "c.li": 534,
           "c.swsp": 195,
-          "c.j": 263,
+          "c.j": 260,
           "sub": 129,
           "c.jr": 4,
           "lui": 274,
           "lbu": 831,
           "c.beqz": 195,
-          "addi": 752,
+          "addi": 748,
           "sb": 262,
           "sw": 287,
-          "add": 6,
+          "add": 3,
           "bne": 386,
-          "bltu": 71,
-          "c.addi": 268,
+          "bltu": 68,
           "beq": 65,
           "c.mv": 194,
           "c.lwsp": 328,
@@ -953,6 +1074,7 @@
           "andi": 575,
           "mul": 198,
           "beqz": 446,
+          "c.addi": 263,
           "c.nop": 18,
           "c.add": 576,
           "lb": 64,
@@ -975,27 +1097,27 @@
           "c.sw": 65,
           "auipc": 1
         },
-        "nonsequential": 1873
+        "nonsequential": 1870
       },
       "frameFixture": {
         "exclusive_pc_bands": {
           "acquisition_and_filter": 98269,
           "other": 1948,
-          "extension": 24060,
+          "extension": 23610,
           "actuation_and_event": 136450,
           "travel": 559,
           "group_and_layer": 1500,
           "dispatch": 19791
         },
         "idle": [
-          11487,
+          11469,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5098,
+          5080,
           7283,
           51,
           0,
@@ -1003,21 +1125,21 @@
         ],
         "edges": [
           [
-            4951,
+            4933,
             6285,
             51,
             0,
             1
           ],
           [
-            4974,
+            4956,
             6531,
             51,
             0,
             1
           ],
           [
-            4532,
+            4514,
             6301,
             51,
             0,
@@ -1027,17 +1149,17 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 256177,
+        "scan": 255727,
         "dispatch": 26400
       }
     },
     "selector_0_cursor_1": {
-      "bytes": 205140,
+      "bytes": 206900,
       "idle": {
-        "instructions": 12293,
-        "uniquePCs": 463,
-        "addressBlocks32": 88,
-        "branches": 2253,
+        "instructions": 12275,
+        "uniquePCs": 547,
+        "addressBlocks32": 118,
+        "branches": 2250,
         "memory": {
           "sram_write": 1385,
           "sram_read": 2569,
@@ -1048,19 +1170,18 @@
           "c.addi16sp": 5,
           "c.li": 598,
           "c.swsp": 321,
-          "c.j": 199,
+          "c.j": 196,
           "sub": 129,
           "c.jr": 4,
           "lui": 274,
           "lbu": 831,
           "c.beqz": 195,
-          "addi": 624,
+          "addi": 620,
           "sb": 262,
           "sw": 351,
-          "add": 6,
+          "add": 3,
           "bne": 386,
-          "bltu": 199,
-          "c.addi": 394,
+          "bltu": 196,
           "beq": 65,
           "c.mv": 194,
           "c.lwsp": 454,
@@ -1072,6 +1193,7 @@
           "mul": 70,
           "j": 193,
           "beqz": 446,
+          "c.addi": 389,
           "lhu": 769,
           "srli": 512,
           "bnez": 192,
@@ -1090,27 +1212,27 @@
           "c.lw": 1,
           "c.sw": 1
         },
-        "nonsequential": 1935
+        "nonsequential": 1932
       },
       "frameFixture": {
         "exclusive_pc_bands": {
           "acquisition_and_filter": 116915,
           "other": 1948,
-          "extension": 24060,
+          "extension": 23610,
           "actuation_and_event": 136114,
           "travel": 559,
           "group_and_layer": 1500,
           "dispatch": 19791
         },
         "idle": [
-          12293,
+          12275,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5414,
+          5396,
           7283,
           51,
           0,
@@ -1118,21 +1240,21 @@
         ],
         "edges": [
           [
-            5267,
+            5249,
             6285,
             51,
             0,
             1
           ],
           [
-            5290,
+            5272,
             6531,
             51,
             0,
             1
           ],
           [
-            4848,
+            4830,
             6301,
             51,
             0,
@@ -1142,17 +1264,17 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 274487,
+        "scan": 274037,
         "dispatch": 26400
       }
     },
     "selector_1_cursor_1": {
-      "bytes": 205140,
+      "bytes": 206900,
       "idle": {
-        "instructions": 11103,
-        "uniquePCs": 451,
-        "addressBlocks32": 87,
-        "branches": 2125,
+        "instructions": 11085,
+        "uniquePCs": 535,
+        "addressBlocks32": 117,
+        "branches": 2122,
         "memory": {
           "sram_write": 1259,
           "sram_read": 2443,
@@ -1163,19 +1285,18 @@
           "c.addi16sp": 5,
           "c.li": 534,
           "c.swsp": 195,
-          "c.j": 199,
+          "c.j": 196,
           "sub": 129,
           "c.jr": 4,
           "lui": 274,
           "lbu": 831,
           "c.beqz": 195,
-          "addi": 624,
+          "addi": 620,
           "sb": 262,
           "sw": 351,
-          "add": 6,
+          "add": 3,
           "bne": 386,
-          "bltu": 71,
-          "c.addi": 268,
+          "bltu": 68,
           "beq": 65,
           "c.mv": 194,
           "c.lwsp": 328,
@@ -1186,6 +1307,7 @@
           "andi": 575,
           "mul": 70,
           "beqz": 446,
+          "c.addi": 263,
           "c.nop": 18,
           "c.add": 448,
           "lb": 64,
@@ -1208,27 +1330,27 @@
           "c.lw": 1,
           "c.sw": 1
         },
-        "nonsequential": 1873
+        "nonsequential": 1870
       },
       "frameFixture": {
         "exclusive_pc_bands": {
           "acquisition_and_filter": 98269,
           "other": 1948,
-          "extension": 24060,
+          "extension": 23610,
           "actuation_and_event": 127978,
           "travel": 559,
           "group_and_layer": 1500,
           "dispatch": 19791
         },
         "idle": [
-          11103,
+          11085,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          4966,
+          4948,
           7283,
           51,
           0,
@@ -1236,21 +1358,21 @@
         ],
         "edges": [
           [
-            4819,
+            4801,
             6285,
             51,
             0,
             1
           ],
           [
-            4842,
+            4824,
             6531,
             51,
             0,
             1
           ],
           [
-            4400,
+            4382,
             6301,
             51,
             0,
@@ -1260,7 +1382,7 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 247705,
+        "scan": 247255,
         "dispatch": 26400
       }
     }

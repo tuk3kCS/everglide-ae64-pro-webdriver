@@ -1,6 +1,6 @@
 {
-  "sha256": "9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6",
-  "elf_sha256": "cea6f73be3f9d822f20ecb43102858d57044ed963530f95b2ff5b5aa9cde52a7",
+  "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
+  "elf_sha256": "74d7af40271f49d5620f4e7b091385aaba5384861efe640cbb863b33e3c36444",
   "hardware": false,
   "node": "v26.7.0",
   "playwright": "1.66.0",
@@ -68,7 +68,7 @@
     },
     {
       "file": "tests/firmware/v018-browser-tests.cjs",
-      "source_sha256": "ff0618306a71518e2cdcddb2c74ca91f125919f36b570d1dd9e3e198914aad93",
+      "source_sha256": "063620fe6acfd61f9772cfdbc599e603b1bfc6ecf06034161fd1c14193e7073f",
       "output": "PASS v0.18 browser \u00b7 continuous RT, three-key SOCD, profile round trip and local image"
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "file": "tests/firmware/v020-compatibility-tests.cjs",
-      "source_sha256": "a4f37239ecd700ef8c7fd4bd52c8062388ba1343ce1b8be9c12cb304761331d3",
+      "source_sha256": "3680c8e3d1b45d5a5fb92712cc0a2369bd7c8455b38d1822fe0b301d9c635666",
       "output": "PASS v0.20 identity, exact capability gates, reconnect and OEM settings wire parity"
     },
     {
@@ -163,7 +163,7 @@
     },
     {
       "file": "tests/lighting/ns-led-browser-tests.cjs",
-      "source_sha256": "d5017c3d7ddcee39b9be0ea885cdaabdb8ac563c111a7641664130ab1d0f6055",
+      "source_sha256": "5595fc49db7817dfb83dc9cb584132a188acefe9d43606dbd5ea2930def0d562",
       "output": "PASS: NS-LED browser connection, split keyboard, Ctrl, rectangle, colors, Apply, profile reload and disable."
     },
     {
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (39.8535ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (6.5855ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (160.3435ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (233.8232ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (120.7489ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 573.0876"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (43.6915ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (16.305ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (101.6912ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (140.0228ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (59.3433ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 378.7065"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",
@@ -188,7 +188,7 @@
     },
     {
       "file": "tests/profiles/profile-bundle-tests.cjs",
-      "source_sha256": "20809bc955b7b04dda1c453a705125380b5ed984a6116e2c886633ef32fed112",
+      "source_sha256": "07e7f504544523b2ef92d5a57910fdc9bd635f605ae487014f0f5ba077c32746",
       "output": "PASS: profile export format, compatibility, inactive swaps, Typing restore scopes, slot recovery, and partial failure isolation."
     },
     {
@@ -203,7 +203,7 @@
     },
     {
       "file": "tests/profiles/v020-cloud-tests.cjs",
-      "source_sha256": "f04a4729c5ba2fc030b2d8188d4a79ea956869f3bc0949391225b7b1485ad8b9",
+      "source_sha256": "7b9af5de025a66b467d461c86e74c5f0d2abb62d24e6cf57a16407e90f938078",
       "output": "PASS cloud profile validation for v0.20, older custom builds and both factory versions"
     },
     {

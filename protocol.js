@@ -13,11 +13,13 @@
   // Exact custom protocol capabilities on the 0.1.3.0 base. These lists
   // identify connected devices only and never approve firmware for flashing.
   const ENDGAME_013 = (() => {
-    const onboardSetup = Object.freeze(["0.19.3.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", "0.20.0.0"]);
+    const onboardSetup = Object.freeze(["0.19.3.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", "0.20.0.0", "0.20.0.1"]);
     const timing = Object.freeze(["0.19.2.0", ...onboardSetup]);
     const perLedRates = Object.freeze(["0.19.1.0", ...timing]);
     const all = Object.freeze(["0.19.0.0", ...perLedRates]);
-    return Object.freeze({ all, perLedRates, timing, onboardSetup });
+    // These builds retain existing triple records for backup or removal only.
+    const withoutTriples = Object.freeze(["0.19.4.1", "0.20.0.1"]);
+    return Object.freeze({ all, perLedRates, timing, onboardSetup, withoutTriples });
   })();
   function decodeCustomFirmware(data, boardId) {
     if (boardId !== 0x0030000a || data[16] !== 0 || data.length !== REPORT_LENGTH ||
@@ -284,12 +286,13 @@
         [78,83,76,69,68].every((byte,i) => data[48+i] === byte);
       const native18 = splitMarker && firmware === "0.1.3.0" && data[53] === 3;
       const customFirmware = decodeCustomFirmware(data, boardId);
-      this.socdV2Disabled = customFirmware === "0.19.4.1";
+      this.socdV2Disabled = ENDGAME_013.withoutTriples.includes(customFirmware);
       const endgame013 = firmware==="0.1.3.0" && ENDGAME_013.all.includes(customFirmware);
       const nsLed = endgame013 || native18 || (splitMarker && firmware === "0.1.0.0" && [1,2].includes(data[53]));
       const nsLedMax = endgame013 || native18 || (nsLed && data[53] === 2);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
+        "0.20.0.1": "v0.20-non-SOCDv2 · Development candidate",
         "0.20.0.0": "v0.20 · Development candidate",
         "0.19.5.0": "v0.19.5 Endgame · Scan candidate",
         "0.19.4.1": "v0.19.4-non-SOCDv2",
@@ -609,7 +612,7 @@
 
     // Factory SOCDV2 requires three reciprocal records, including a special C order for B priority.
     async setSocdTriple({ positions, keycodes, extra = 0, socdMode = 0 }, verifySlot) {
-      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on v0.19.4-non-SOCDv2.");
+      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on this firmware.");
       if (!Array.isArray(positions) || positions.length !== 3 ||
           !positions.every(p => Number.isInteger(p?.row) && p.row >= 0 && p.row < 6 &&
            Number.isInteger(p.col) && p.col >= 0 && p.col < 21) ||

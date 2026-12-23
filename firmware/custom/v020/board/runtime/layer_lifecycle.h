@@ -165,6 +165,7 @@ void board_key_process_hook(void) {
     if(state.cycle.held)profile_cycle_mask_events();
 #endif
     state.key_context=GP_NONE;START_STAGE(dispatch192);stock_key_process();FINISH_STAGE(DISPATCH192,dispatch192);state.key_context=GP_NONE;
+    if(state.provisional194)expire_early194(true);
 #ifdef AE64_PROFILE_CYCLE
     profile_cycle_rearm();
 #endif

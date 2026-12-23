@@ -38,27 +38,29 @@ async function fixture(reply) {
   return { info, reconnect, features, device, packets };
 }
 
-async function oemSettings(version) {
+async function oemSettings(version, triples = true) {
   const { info, reconnect, features, device, packets } = await fixture(deviceInfo(version));
   assert.equal(info.customFirmware, version);
   assert.equal(info.firmware, "0.1.3.0");
   assert.equal(reconnect.serial, "0102030405060708090a0b0c");
   assert.equal(device.nativeAutosave, true);
   assert.equal(gp.supportsNativeDiagnostics(info), !!version);
-  assert.deepEqual(features, [...Array(7).fill(!!version), true]);
+  assert.deepEqual(features, [...Array(7).fill(!!version), triples]);
   if (version) {
     assert.equal(info.uidHex, reconnect.serial);
     assert.equal(info.nsLedMax, true);
     assert.equal(info.nsLed, true);
     assert.equal(updater.requiresRecovery(reconnect), true);
-    assert.ok(info.firmwareDisplay.startsWith("v" + version.replace(/(\.0)+$/, "")));
+    if (triples) assert.ok(info.firmwareDisplay.startsWith("v" + version.replace(/(\.0)+$/, "")));
+    else assert.ok(info.firmwareDisplay.startsWith("v" + version.slice(0,-2).replace(/\.0$/, "") + "-non-SOCDv2"));
   }
   await device.setSystemMode(0);
   await device.setKeyCode(positions[0], 0, 2);
   await device.setPerformance(positions[0], {mode:2, normalPress:1, normalRelease:1, rtFirstTouch:1,
     rtPress:0.1, rtRelease:0.2, pressDeadStroke:0.1, releaseDeadStroke:0.3});
   await device.setLightingBase({open:true, openMode:3, mode:1, brightness:2, speed:3});
-  await device.setSocdTriple(triple);
+  if (triples) await device.setSocdTriple(triple);
+  else await assert.rejects(device.setSocdTriple(triple), /unavailable/);
   const macro = { macroId:2, valid:true, actionCount:3, repeatCount:4, mode:1 };
   assert.deepEqual(await device.setMacroMode(macro), macro);
   await device.saveParameters(protocol.SAVE_GROUP.LAYOUT); // Native autosave sends no global save.
@@ -74,7 +76,9 @@ async function oemSettings(version) {
   ]);
   for (const version of ["0.19.4.0","0.19.5.0","0.20.0.0"])
     assert.deepEqual(await oemSettings(version), stock);
-  for (const version of ["0.19.5.0","0.20.0.0"]) {
+  for (const version of ["0.19.4.1","0.20.0.1"])
+    assert.deepEqual(await oemSettings(version, false), stock.filter(p => !p.startsWith("0602")));
+  for (const version of ["0.19.5.0","0.20.0.0","0.20.0.1"]) {
     const wrongBase = await fixture(deviceInfo(version, 0));
     assert.equal(wrongBase.info.customFirmware, null);
     assert.ok(!wrongBase.features.some(Boolean));
@@ -87,11 +91,20 @@ async function oemSettings(version) {
     assert.ok(![...updater.localTestFirmwares(), ...updater.experimentalBuilds, updater.endgame194]
       .some(e => e.customFirmware === version));
   }
-  const unknown = await fixture(deviceInfo("0.20.0.1"));
-  assert.ok(!unknown.features.slice(0,7).some(Boolean));
-  assert.equal(unknown.info.nsLedMax, undefined);
-  const nonTriple = await fixture(deviceInfo("0.19.4.1"));
-  assert.deepEqual(nonTriple.features, [...Array(7).fill(true), false]);
-  await assert.rejects(nonTriple.device.setSocdTriple(triple), /unavailable/);
+  for (const version of ["0.20.0.2", "0.20.1.0", "0.20.1.1"]) {
+    const unknown = await fixture(deviceInfo(version));
+    assert.ok(!unknown.features.slice(0,7).some(Boolean));
+    assert.equal(unknown.info.nsLedMax, undefined);
+    assert.equal(unknown.info.uidHex, undefined);
+  }
+  // Re-reading identity on the same transport must reset the write gate.
+  const reply = deviceInfo("0.20.0.1");
+  const {device, packets} = await fixture(reply);
+  await assert.rejects(device.setSocdTriple(triple), /unavailable/);
+  assert.deepEqual(packets, ["0102"]);
+  reply.set(deviceInfo("0.20.0.0"));
+  await device.getDeviceInfo();
+  await device.setSocdTriple(triple);
+  assert.deepEqual(packets.slice(2), stock.filter(p => p.startsWith("0602")));
   console.log("PASS v0.20 identity, exact capability gates, reconnect and OEM settings wire parity");
 })().catch(e => { console.error(e); process.exitCode = 1; });
