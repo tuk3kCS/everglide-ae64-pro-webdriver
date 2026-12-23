@@ -1,6 +1,6 @@
 {
-  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
-  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
+  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+  "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
   "hardware": false,
   "node": "v26.7.0",
   "playwright": "1.66.0",
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (47.0587ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (31.7469ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (86.1485ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (152.4664ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (97.7267ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 436.6511"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (44.805ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (6.6194ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (56.8775ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (166.7767ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (89.2635ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 375.7777"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",

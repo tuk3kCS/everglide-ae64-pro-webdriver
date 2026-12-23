@@ -1,6 +1,6 @@
 # Native patch ledger
 
-69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748
+63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf
 
 All offsets include the factory container header. The pointer table uses little-endian words. ADC tail destinations use RAM execution addresses. The register notes are review contracts. Dynamic replay covers selected paths only.
 
@@ -44,34 +44,34 @@ All offsets include the factory container header. The pointer table uses little-
 | 0x7c0c | 4 | board_adc_lookup | 0x8003f000 | board adc lookup JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x8b08 | 4 | board_adc_observe_traversal | 0x8003f16e | board adc observe traversal JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x822a | 4 | scanner_math_positive_guard | 0x80043a48 | scanner math positive guard JAL x0. Keep original ra, stack and live native context to continuation. |
-| 0xe4c8 | 4 | protocol_131 | 0x8004fb3c | Retain the native protocol response shim. JAL x0. Keep original ra, stack and live native context to continuation. |
-| 0x79b8 | 4 | v194_adc_down | 0x80044d3c | Forward a6 configuration identity through the early keyboard press. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x79e2 | 4 | v194_adc_up | 0x80044d44 | Forward a6 configuration identity through the early keyboard release. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x75c8 | 4 | v194_fallback_up | 0x80044d34 | Release a non-owned keyboard usage using the s8 physical record. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0xe4c8 | 4 | protocol_131 | 0x8004fe54 | Retain the native protocol response shim. JAL x0. Keep original ra, stack and live native context to continuation. |
+| 0x79b8 | 4 | v194_adc_down | 0x80044d98 | Forward a6 configuration identity through the early keyboard press. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x79e2 | 4 | v194_adc_up | 0x80044da0 | Forward a6 configuration identity through the early keyboard release. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x75c8 | 4 | v194_fallback_up | 0x80044d90 | Release a non-owned keyboard usage using the s8 physical record. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x7d6a | 4 | input_rebuild | 0x800443c2 | input rebuild JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x6e04 | 4 | input_layer_row | 0x800448b6 | input layer row JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x6e92 | 4 | input_dirty_row | 0x80044c88 | At col zero only, inspect all 21 dirty bytes and advance s6/s7/s8/s11 and owner a1 to col 20 if empty. Return a5 to +6e96. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x6f28 | 4 | input_event_row | 0x80044948 | input event row JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x6e92 | 4 | input_dirty_row | 0x80044ce4 | At col zero only, inspect all 21 dirty bytes and advance s6/s7/s8/s11 and owner a1 to col 20 if empty. Return a5 to +6e96. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x6f28 | 4 | input_event_row | 0x80044948 | Return a5 at +6f2c for skips and fallback. For edges restore sp, set rows/columns at sp+100/104, a2=3 and a5=mask at +6fca. Preserve s6/s7/s8/s9. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x8cd4 | 4 | board_key_process_hook | 0x80040084 | board key process hook JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x58f4 | 4 | board_keyboard_press_hook | 0x8003f8a8 | board keyboard press hook JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x5a5a | 4 | board_keyboard_release_hook | 0x8003f954 | board keyboard release hook JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x7968 | 4 | board_advanced_key_hook | 0x8003f9b2 | board advanced key hook JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x6374 | 4 | board_keyboard_reset_hook | 0x80040002 | board keyboard reset hook JAL x0. Keep original ra, stack and live native context to continuation. |
-| 0x7206 | 4 | v19_dispatch | 0x800449dc | Resolve physical owner from s11 before ordinary dispatch. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x729a | 4 | v19_timed | 0x80044a84 | Resolve timed physical owner from s10. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x734c | 4 | v19_action | 0x80044ad4 | Resolve the original binding instead of a new layer lookup. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x744c | 4 | board_key_press_action | 0x80044d2c | board key press action JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x753a | 4 | v19_release | 0x80044b28 | Release the saved action and resume native release bookkeeping. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x7628 | 4 | board_fn_release_trampoline | 0x8004faf0 | board fn release trampoline JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x7206 | 4 | v19_dispatch | 0x80044a38 | Resolve physical owner from s11 before ordinary dispatch. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x729a | 4 | v19_timed | 0x80044ae0 | Resolve timed physical owner from s10. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x734c | 4 | v19_action | 0x80044b30 | Resolve the original binding instead of a new layer lookup. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x744c | 4 | board_key_press_action | 0x80044d88 | board key press action JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x753a | 4 | v19_release | 0x80044b84 | Release the saved action and resume native release bookkeeping. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x7628 | 4 | board_fn_release_trampoline | 0x8004fe08 | board fn release trampoline JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x66fc | 4 | board_native_socd_release | 0x8003fa8a | board native socd release JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0xf834 | 4 | board_advanced_config_copy | 0x8003fb02 | board advanced config copy JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0xf8ce | 4 | board_advanced_config_copy | 0x8003fb02 | board advanced config copy JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x7956 | 4 | board_socd_hook | 0x8003fc8c | board socd hook JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x6e0a | 4 | v19_group_transition | 0x80044c08 | Retain the logical layer until held owners end. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x6f8e | 4 | v19_eligible | 0x80044ba4 | Exclude suppressed and unarmed triple members. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x70b6 | 4 | v19_group_press | 0x80044bf4 | Record the exact physical triple winner. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x6e0a | 4 | v19_group_transition | 0x80044c64 | Retain the logical layer until held owners end. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x6f8e | 4 | v19_eligible | 0x80044c00 | Exclude suppressed and unarmed triple members. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x70b6 | 4 | v19_group_press | 0x80044c50 | Record the exact physical triple winner. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x5b52 | 4 | v19_group_release | 0x80042c0a | Release the cached winner through the original ledger. JAL x0. Keep original ra, stack and live native context to continuation. |
-| 0x6eb4 | 4 | v19_layer_release | 0x80044c00 | Preserve physical identity across a layer change. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
+| 0x6eb4 | 4 | v19_layer_release | 0x80044c5c | Preserve physical identity across a layer change. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x1072c | 4 | ns_task | 0x80043baa | ns task JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x15a6e | 4 | ns_select | 0x80043b74 | ns select JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0xbdec | 4 | endgame_rgb_ripple | 0x80044036 | endgame rgb ripple JAL x0. Keep original ra, stack and live native context to continuation. |
@@ -86,16 +86,16 @@ All offsets include the factory container header. The pointer table uses little-
 | 0xd5e0 | 4 | board_calibration_stamp | 0x800439d0 | board calibration stamp JAL x0. Keep original ra, stack and live native context to continuation. |
 | 0x10610 | 4 | board_profile_deferred | 0x8003f7e4 | board profile deferred JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
 | 0x106be | 4 | board_power_on_startup | 0x80043980 | board power on startup JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. |
-| 0x1107e | 4 | usb_wait_early_clock | 0x80044f92 | Bound pre-timer USB clock, finite polls only, fault in t5. Resume at 0x80031082. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x1186c | 4 | usb_wait_clock | 0x80044fda | Bound SYSCTL clock ready bit 30 at 0xf40004d0, a0=0. Resume at 0x80031870. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x11c16 | 4 | usb_wait_init | 0x8004503a | Defer clearing DMA memory until reset and quiescence. Resume at 0x80031c20. s0 = controller context, s1 = IRQ mask, saved s2 retains MIE. Native frame restored at +4c32. |
-| 0x11d2a | 4 | usb_wait_setup | 0x80044f50 | Bound SETUPSTAT bit 0 at a4+0x1ac, a5 result. Resume at 0x80031d32. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x11fce | 4 | usb_wait_resume | 0x800450b0 | Bound PORTSC force resume at a4+0x184, a5 result or quarantine. Resume at 0x80031fd8. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x16b50 | 4 | usb_wait_phy | 0x80044e86 | Bound PHY control at a0+0x200, a4/a5 live result. Resume at 0x80036b5c. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x16bc6 | 4 | usb_wait_ready | 0x80044ecc | Bound PHY status at s0+0x224, a5 result. Resume at 0x80036bce. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x16c3e | 4 | usb_wait_reset | 0x80044d4a | Bound PRIME / FLUSH / STAT at a0, a5 result. Resume at 0x80036c50. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x16c70 | 4 | usb_wait_command | 0x80044f0e | Bound controller reset bit at s0+0x140, a5 result. Resume at 0x80036c78. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
-| 0x16da8 | 4 | usb_wait_close | 0x80044de0 | Bound target a5 mask at a0, a3 result. Resume at 0x80036dc2. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x1107e | 4 | usb_wait_early_clock | 0x80044fee | Bound pre-timer USB clock, finite polls only, fault in t5. Resume at 0x80031082. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x1186c | 4 | usb_wait_clock | 0x80045036 | Bound SYSCTL clock ready bit 30 at 0xf40004d0, a0=0. Resume at 0x80031870. JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x11c16 | 4 | usb_wait_init | 0x80045096 | Defer clearing DMA memory until reset and quiescence. Resume at 0x80031c20. s0 = controller context, s1 = IRQ mask, saved s2 retains MIE. Native frame restored at +4c32. |
+| 0x11d2a | 4 | usb_wait_setup | 0x80044fac | Bound SETUPSTAT bit 0 at a4+0x1ac, a5 result. Resume at 0x80031d32. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x11fce | 4 | usb_wait_resume | 0x8004510c | Bound PORTSC force resume at a4+0x184, a5 result or quarantine. Resume at 0x80031fd8. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x16b50 | 4 | usb_wait_phy | 0x80044ee2 | Bound PHY control at a0+0x200, a4/a5 live result. Resume at 0x80036b5c. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x16bc6 | 4 | usb_wait_ready | 0x80044f28 | Bound PHY status at s0+0x224, a5 result. Resume at 0x80036bce. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x16c3e | 4 | usb_wait_reset | 0x80044da6 | Bound PRIME / FLUSH / STAT at a0, a5 result. Resume at 0x80036c50. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x16c70 | 4 | usb_wait_command | 0x80044f6a | Bound controller reset bit at s0+0x140, a5 result. Resume at 0x80036c78. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
+| 0x16da8 | 4 | usb_wait_close | 0x80044e3c | Bound target a5 mask at a0, a3 result. Resume at 0x80036dc2. JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE. |
 | 0x1a8e8 | 4 | board_profile_cycle | 0x8003f6aa | board profile cycle Native function pointer to RV32 ILP32 callback, preserve sp and s0-s11. |
 | 0x1c6bc | 4 | board_device_info | 0x80042bd0 | board device info Native function pointer to RV32 ILP32 callback, preserve sp and s0-s11. |
 | 0x1eb8c | 4 | board_keyboard_complete | 0x80040c58 | board keyboard complete Native function pointer to RV32 ILP32 callback, preserve sp and s0-s11. |

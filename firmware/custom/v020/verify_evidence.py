@@ -1,11 +1,25 @@
 """Exercise stale evidence rejection. Mutations exist only in memory."""
 from unittest.mock import patch
+import json
 import verify_gate as gate
 assert __debug__
 
 def run():
     load = gate.load
+    def alter(report,script,mutate):
+        run=report['runs'][script]
+        data=json.loads(run['output'])
+        mutate(data)
+        run['output']=json.dumps(data)
+    events='input/verify_events.py'
+    timing='supervised/verify_socd_timing.py'
     cases = [
+        ('test-results.json', lambda j: alter(j,events,lambda r:r.update(oem_packets=1515))),
+        ('test-results.json', lambda j: alter(j,events,lambda r:r['instructions'][-2]['candidate'].update(arbitrations=21))),
+        ('test-results.json', lambda j: alter(j,events,lambda r:r['instructions'][0]['candidate'].update(instructions=1000000))),
+        ('test-results.json', lambda j: alter(j,timing,lambda r:r.update(delay_reads=1))),
+        ('audit/boundary-results.json',lambda j:j['event_replay']['history_guard'].update(skips=65)),
+        ('audit/boundary-results.json',lambda j:j['event_replay']['continuation_checks'].update(edges=447)),
         ('driver-lock.json', lambda j: j.pop('app.js')),
         ('test-results.json', lambda j: j.update(sha256='0'*64)),
         ('web-verification.json', lambda j: j.update(elf_sha256='0'*64)),

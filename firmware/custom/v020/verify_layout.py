@@ -46,6 +46,7 @@ labels={
  'scan presence branch':'Bypass redundant address math after the presence test.',
  'adc_save_event192':'Save old +9 in dead a3, replay sb a4,9(a0), keep native operands through +7ce8.',
  'adc_dispatch192':'Preserve original advanced handler and restore ordinary scanner event before +7cec.',
+ 'input_event_row':'Return a5 at +6f2c for skips and fallback. For edges restore sp, set rows/columns at sp+100/104, a2=3 and a5=mask at +6fca. Preserve s6/s7/s8/s9.',
  'input_dirty_row':'At col zero only, inspect all 21 dirty bytes and advance s6/s7/s8/s11 and owner a1 to col 20 if empty. Return a5 to +6e96.',
  'v194_fallback_up':'Release a non-owned keyboard usage using the s8 physical record.',
  'v194_adc_down':'Forward a6 configuration identity through the early keyboard press.',
@@ -75,6 +76,7 @@ def contract():
     for off,(hook,old,role,cont) in USB.items(): rows[off]=(old,'','usb_wait_'+hook,'call' if hook in ('clock','early_clock') else 'jump')
     rows[0x7ccc]=('a304e500','','adc_save_event192','call')
     rows[0x7ce8]=('eff01fc8','','adc_dispatch192','call')
+    rows[0x6f28]=('8347db00','','input_event_row','call')
     rows[0x6e92]=('83c70b00','','input_dirty_row','call')
     rows[0x75c8]=('efe02fcc','','v194_fallback_up','call')
     rows[0x79b8]=('efd07ffc','','v194_adc_down','call')

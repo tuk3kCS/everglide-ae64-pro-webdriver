@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  * XS117 0.1.3.0 only. Hot paths for a stable 3-key SOCD configuration.
- * No extra state. Cache, dirty flags, release/press and edits remain native.
+ * Reuse native membership and history. Edits and arbitration remain native.
  */
 #include <stdint.h>
 __attribute__((used,section(".rodata.scan195")))
@@ -89,10 +89,9 @@ u32 input_rebuild(void) {
 
 /* These are interior assembly hooks, not C call targets. The host function
  * saved ra at 0x80026d9c. At each first slot, inspect exactly 21 validity
- * bytes without entering 21 loop bodies. A nonempty row always follows
- * native control flow. For an empty row, return the last zero at col 20,
+ * bytes without entering 21 loop bodies. For an empty row, return the last zero at col 20,
  * with row cursors advanced by 20 records. The original end-of-row paths
- * reload these cursors. Never modify a key's latch, history, or flags here. */
+ * reload these cursors. The event hook also filters stable groups. */
 #define EMPTY_ROW(column,other) \
     "bnez " column ", 2f\n" \
     ".set offset,13\n" \
@@ -105,12 +104,44 @@ u32 input_rebuild(void) {
     "addi s6,s6,400\n" \
     "addi " other "," other ",400\n" \
     "ret\n" \
-    "2: lbu a5,13(s6)\n" \
-    "ret\n"
+    "2: lbu a5,13(s6)\n"
 
 __attribute__((naked)) void input_layer_row(void) {
-    __asm__ volatile(EMPTY_ROW("s1","s0"));
+    __asm__ volatile(EMPTY_ROW("s1","s0") "ret\n");
 }
 __attribute__((naked)) void input_event_row(void) {
-    __asm__ volatile(EMPTY_ROW("s7","s8"));
+    /* +6f2c consumes a5 only. The native frame owns the saved registers.
+     * Keep inactive anchors on +6f30 so the native flags still get set. */
+    __asm__ volatile(EMPTY_ROW("s7","s8")
+        "beqz a5,3f\n"
+        "lbu a4,14(s6)\n"
+        "beqz a4,3f\n"
+        "mv a0,s6\n"
+        "mv a1,s9\n"
+        "mv a2,s7\n"
+        "addi sp,sp,-16\n"
+        "sw ra,12(sp)\n"
+        "call v20_group_event\n"
+        "lw ra,12(sp)\n"
+        "addi sp,sp,16\n"
+        "mv a5,a0\n"
+        "andi a4,a5,8\n"
+        "beqz a4,3f\n"
+        /* Edge. Reproduce +6f44..6f6c in the restored native frame.
+         * +6fca consumes only a5 mask, a2=3 and the two triples. */
+        "andi a5,a5,7\n"
+        "sb s9,100(sp)\n"
+        "sb s7,104(sp)\n"
+        "lbu a4,0(s6)\n"
+        "sb a4,101(sp)\n"
+        "lbu a4,1(s6)\n"
+        "sb a4,105(sp)\n"
+        "lbu a4,2(s6)\n"
+        "sb a4,102(sp)\n"
+        "lbu a4,3(s6)\n"
+        "sb a4,106(sp)\n"
+        "li a2,3\n"
+        "li t0,0x80026fca\n"
+        "jr t0\n"
+        "3: ret\n");
 }

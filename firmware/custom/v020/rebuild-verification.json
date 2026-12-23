@@ -1,12 +1,12 @@
 {
-  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
   "hardware": false,
   "inputs": 97,
   "artifacts": {
-    "AE64-Pro-v0.20.candidate": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
-    "AE64-Pro-v0.20.elf": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
-    "AE64-Pro-v0.20.map": "54626ec1857195065fc4aa9b254f931c21989a0b3a66439a27839d2da45a8daa",
-    "build-manifest.json": "d694d7d6d614d40fea85d5decd516a8c1acb271be1ec0a8cdfef87183b362a8c",
+    "AE64-Pro-v0.20.candidate": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+    "AE64-Pro-v0.20.elf": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+    "AE64-Pro-v0.20.map": "876dad06c8dc2d3cbb3d4a0b001cdc9b7202351ba271b118670b6d06dd74221b",
+    "build-manifest.json": "c0cd518a04df320e9cadebd25ad20b76c43d6880e84ecc1c57fd61624d597e49",
     "memory.ld": "48cf116df6d3e16594624a4ab519e6796cb8caacd639fa8e649e4b27d847258b"
   }
 }

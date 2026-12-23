@@ -22,12 +22,12 @@ def check():
     verify(**data)
     m=data["m"]
     assert not m["approved"] and not m["verified_on_hardware"]
-    assert m["sha256"]=="69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748"
+    assert m["sha256"]=="63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf"
     assert m["static_bytes"]<=5536 and len(m["patches"])==117
     stack=load("stack-audit.json")
     assert stack["direct"]<=512 and stack["largest_bytes"]<=1792 and stack["callback_expanded"]["largest_bytes"]<=2144
     totals={}
-    for name,base,minimum in [('test-results.json',D,32),('web-verification.json',ROOT,43)]:
+    for name,base,minimum in [('test-results.json',D,34),('web-verification.json',ROOT,43)]:
         r=load(name)
         assert r["sha256"]==m["sha256"] and r["elf_sha256"]==m["elf_sha256"] and r["hardware"] is False
         runs=r["runs"] if base==ROOT else r["runs"].values()
@@ -41,10 +41,28 @@ def check():
             assert {"tests/firmware/v020-compatibility-tests.cjs","tests/profiles/v020-cloud-tests.cjs",
                     "tests/profiles/profile-bundle-tests.cjs"}<=names
         else:
-            assert {"verify_contracts.py","audit/verify_boundary.py","replay/compare.py","verify_negative.py",
+            assert {"input/verify_events.py","supervised/verify_socd_timing.py","verify_contracts.py","audit/verify_boundary.py","replay/compare.py","verify_negative.py",
                     "replay/verify_time.py","audit/verify_restore.py","audit/verify_lighting.py",
                     "audit/verify_coalescing.py","audit/verify_native_save.py","audit/verify_dense_profiles.py"}<=names
             assert r['verification_sources']==verification_sources()
+            events=json.loads(r['runs']['input/verify_events.py']['output'])
+            clocks=json.loads(r['runs']['supervised/verify_socd_timing.py']['output'])
+            for result in (events,clocks):
+                assert result['sha256']==m['sha256'] and result['elf_sha256']==m['elf_sha256']
+                assert result['hardware'] is False
+            assert events['compared_states']==3506 and events['oem_packets']==1516
+            assert events['transcript_sha256']=='54bdc4ee219f56cfe4a25f2efd5709c39502c9e8c7a0edd6701e8770649a38c7'
+            costs={(x['groups'],x['scenario']):x for x in events['instructions']}
+            assert set(costs)=={(0,'idle')} | {(n,k) for n in (1,4,21)
+                for k in ('idle','held','one_edge','press','release')}
+            for (n,scenario),row in costs.items():
+                old,new=row['baseline'],row['candidate']
+                assert old['arbitrations']==n
+                assert new['arbitrations']==(0 if scenario in ('idle','held') else 1 if scenario=='one_edge' else n)
+                assert new['instructions']<=old['instructions']-int(n>0)
+            assert clocks['history_corruption_cases']==640
+            assert clocks['factory_sha256']==m['base_sha256'] and clocks['strategies']==4
+            assert clocks['dispatches']==24608 and clocks['delay_reads']==0 and clocks['extra_values']==[0,50]
         totals[name]=len(names)
     rebuild=load('rebuild-verification.json')
     assert rebuild['sha256']==m['sha256'] and rebuild['inputs']==len(m['sources'])+1==97
@@ -53,6 +71,11 @@ def check():
         assert digest(D/artifact)==h,artifact
     boundary=load('audit/boundary-results.json')
     assert boundary['sha256']==stack['sha256']==m['sha256']
+    replay=boundary['event_replay']
+    assert replay['history_guard']==dict(histories=20000,skips=64)
+    assert replay['frames']==3840 and replay['direct_dispatches']==3456
+    assert replay['continuation_checks']==dict(edges=448,stable=64,inactive=64)
+    assert replay['ledger_and_group_sha256']=='8ed91691daadaef2ff86c6374814db729cd73e77c5ce2464cf3b3cf0a8d4ce66'
     rc=boundary["recovery"]
     assert rc["low_128_kib_unchanged"] and rc["backup_unchanged"]
     assert rc["bad_crc_restored_valid_backup"] and rc["both_invalid_stayed_in_recovery"]

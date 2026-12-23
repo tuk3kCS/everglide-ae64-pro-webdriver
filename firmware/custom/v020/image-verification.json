@@ -1,8 +1,8 @@
 {
-  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
-  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
-  "bytes": 203844,
-  "payload_crc32": "0x504dbf8",
+  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+  "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+  "bytes": 204700,
+  "payload_crc32": "0x5782b96b",
   "sectors": 50,
   "physical": false,
   "static": 5536,
@@ -11,15 +11,15 @@
   "sections": {
     ".text": {
       "address": "0x8003f000",
-      "length": 74662,
+      "length": 75454,
       "alignment": 4,
-      "sha256": "f9439b11afb3ee4a1f1c03fa58849b5e7745ef2367307937b25d96fbaf60e0f0"
+      "sha256": "9310e4b9c398f688d4cd2f775d5ca37073ef9eec4c152d17617dc12c6776e91d"
     },
     ".rodata": {
-      "address": "0x800513a8",
-      "length": 2201,
+      "address": "0x800516c0",
+      "length": 2265,
       "alignment": 4,
-      "sha256": "1bd60d577bc972e35a8509297e8a76ad537c95b614721b66ca49d45773ab62b4"
+      "sha256": "a72d205380c5500facbfc67dd49e2b8d4f3952c752c4260fab330dccbc1ec154"
     },
     ".bss": {
       "address": "0x8ac80",
@@ -719,72 +719,72 @@
       "offset": "0xe4c8",
       "address": "0x8002e4c8",
       "original": "23920700",
-      "replacement": "6f104267",
+      "replacement": "6f10d218",
       "length": 4,
       "hook": "protocol_131",
       "role": "Retain the native protocol response shim.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation.",
       "kind": "jump",
-      "target": "0x8004fb3c",
+      "target": "0x8004fe54",
       "original_assembly": [
         "sh zero, 4(a5)"
       ],
       "replacement_assembly": [
-        "j 0x21674"
+        "j 0x2198c"
       ]
     },
     {
       "offset": "0x79b8",
       "address": "0x800279b8",
       "original": "efd07ffc",
-      "replacement": "efd04138",
+      "replacement": "efd0013e",
       "length": 4,
       "hook": "v194_adc_down",
       "role": "Forward a6 configuration identity through the early keyboard press.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044d3c",
+      "target": "0x80044d98",
       "original_assembly": [
         "jal -0x203a"
       ],
       "replacement_assembly": [
-        "jal 0x1d384"
+        "jal 0x1d3e0"
       ]
     },
     {
       "offset": "0x79e2",
       "address": "0x800279e2",
       "original": "efe08f8a",
-      "replacement": "efd02136",
+      "replacement": "efd0e13b",
       "length": 4,
       "hook": "v194_adc_up",
       "role": "Forward a6 configuration identity through the early keyboard release.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044d44",
+      "target": "0x80044da0",
       "original_assembly": [
         "jal -0x1f58"
       ],
       "replacement_assembly": [
-        "jal 0x1d362"
+        "jal 0x1d3be"
       ]
     },
     {
       "offset": "0x75c8",
       "address": "0x800275c8",
       "original": "efe02fcc",
-      "replacement": "efd0c176",
+      "replacement": "efd0817c",
       "length": 4,
       "hook": "v194_fallback_up",
       "role": "Release a non-owned keyboard usage using the s8 physical record.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044d34",
+      "target": "0x80044d90",
       "original_assembly": [
         "jal -0x1b3e"
       ],
       "replacement_assembly": [
-        "jal 0x1d76c"
+        "jal 0x1d7c8"
       ]
     },
     {
@@ -827,18 +827,18 @@
       "offset": "0x6e92",
       "address": "0x80026e92",
       "original": "83c70b00",
-      "replacement": "efd0715f",
+      "replacement": "efd03165",
       "length": 4,
       "hook": "input_dirty_row",
       "role": "At col zero only, inspect all 21 dirty bytes and advance s6/s7/s8/s11 and owner a1 to col 20 if empty. Return a5 to +6e96.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044c88",
+      "target": "0x80044ce4",
       "original_assembly": [
         "lbu a5, 0(s7)"
       ],
       "replacement_assembly": [
-        "jal 0x1ddf6"
+        "jal 0x1de52"
       ]
     },
     {
@@ -848,7 +848,7 @@
       "replacement": "efd01122",
       "length": 4,
       "hook": "input_event_row",
-      "role": "input event row",
+      "role": "Return a5 at +6f2c for skips and fallback. For edges restore sp, set rows/columns at sp+100/104, a2=3 and a5=mask at +6fca. Preserve s6/s7/s8/s9.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
       "target": "0x80044948",
@@ -953,108 +953,108 @@
       "offset": "0x7206",
       "address": "0x80027206",
       "original": "63960612",
-      "replacement": "efd0617d",
+      "replacement": "efd03103",
       "length": 4,
       "hook": "v19_dispatch",
       "role": "Resolve physical owner from s11 before ordinary dispatch.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x800449dc",
+      "target": "0x80044a38",
       "original_assembly": [
         "bnez a3, 0x12c"
       ],
       "replacement_assembly": [
-        "jal 0x1d7d6"
+        "jal 0x1d832"
       ]
     },
     {
       "offset": "0x729a",
       "address": "0x8002729a",
       "original": "8347cd03",
-      "replacement": "efd0a17e",
+      "replacement": "efd07104",
       "length": 4,
       "hook": "v19_timed",
       "role": "Resolve timed physical owner from s10.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044a84",
+      "target": "0x80044ae0",
       "original_assembly": [
         "lbu a5, 0x3c(s10)"
       ],
       "replacement_assembly": [
-        "jal 0x1d7ea"
+        "jal 0x1d846"
       ]
     },
     {
       "offset": "0x734c",
       "address": "0x8002734c",
       "original": "035b0700",
-      "replacement": "efd08178",
+      "replacement": "efd0417e",
       "length": 4,
       "hook": "v19_action",
       "role": "Resolve the original binding instead of a new layer lookup.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044ad4",
+      "target": "0x80044b30",
       "original_assembly": [
         "lhu s6, 0(a4)"
       ],
       "replacement_assembly": [
-        "jal 0x1d788"
+        "jal 0x1d7e4"
       ]
     },
     {
       "offset": "0x744c",
       "address": "0x8002744c",
       "original": "efe02fd3",
-      "replacement": "efd0110e",
+      "replacement": "efd0d113",
       "length": 4,
       "hook": "board_key_press_action",
       "role": "board key press action",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044d2c",
+      "target": "0x80044d88",
       "original_assembly": [
         "jal -0x1ace"
       ],
       "replacement_assembly": [
-        "jal 0x1d8e0"
+        "jal 0x1d93c"
       ]
     },
     {
       "offset": "0x753a",
       "address": "0x8002753a",
       "original": "130c8004",
-      "replacement": "efd0e15e",
+      "replacement": "efd0a164",
       "length": 4,
       "hook": "v19_release",
       "role": "Release the saved action and resume native release bookkeeping.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044b28",
+      "target": "0x80044b84",
       "original_assembly": [
         "addi s8, zero, 0x48"
       ],
       "replacement_assembly": [
-        "jal 0x1d5ee"
+        "jal 0x1d64a"
       ]
     },
     {
       "offset": "0x7628",
       "address": "0x80027628",
       "original": "83c71700",
-      "replacement": "ef80824c",
+      "replacement": "ef80027e",
       "length": 4,
       "hook": "board_fn_release_trampoline",
       "role": "board fn release trampoline",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x8004faf0",
+      "target": "0x8004fe08",
       "original_assembly": [
         "lbu a5, 1(a5)"
       ],
       "replacement_assembly": [
-        "jal 0x284c8"
+        "jal 0x287e0"
       ]
     },
     {
@@ -1133,54 +1133,54 @@
       "offset": "0x6e0a",
       "address": "0x80026e0a",
       "original": "8347eb00",
-      "replacement": "efd0f15f",
+      "replacement": "efd0b165",
       "length": 4,
       "hook": "v19_group_transition",
       "role": "Retain the logical layer until held owners end.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044c08",
+      "target": "0x80044c64",
       "original_assembly": [
         "lbu a5, 0xe(s6)"
       ],
       "replacement_assembly": [
-        "jal 0x1ddfe"
+        "jal 0x1de5a"
       ]
     },
     {
       "offset": "0x6f8e",
       "address": "0x80026f8e",
       "original": "03c88600",
-      "replacement": "efd07141",
+      "replacement": "efd03147",
       "length": 4,
       "hook": "v19_eligible",
       "role": "Exclude suppressed and unarmed triple members.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044ba4",
+      "target": "0x80044c00",
       "original_assembly": [
         "lbu a6, 8(a3)"
       ],
       "replacement_assembly": [
-        "jal 0x1dc16"
+        "jal 0x1dc72"
       ]
     },
     {
       "offset": "0x70b6",
       "address": "0x800270b6",
       "original": "efe09f8c",
-      "replacement": "efd0f133",
+      "replacement": "efd0b139",
       "length": 4,
       "hook": "v19_group_press",
       "role": "Record the exact physical triple winner.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044bf4",
+      "target": "0x80044c50",
       "original_assembly": [
         "jal -0x1738"
       ],
       "replacement_assembly": [
-        "jal 0x1db3e"
+        "jal 0x1db9a"
       ]
     },
     {
@@ -1205,18 +1205,18 @@
       "offset": "0x6eb4",
       "address": "0x80026eb4",
       "original": "efe07fbd",
-      "replacement": "efd0d154",
+      "replacement": "efd0915a",
       "length": 4,
       "hook": "v19_layer_release",
       "role": "Preserve physical identity across a layer change.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands.",
       "kind": "call",
-      "target": "0x80044c00",
+      "target": "0x80044c5c",
       "original_assembly": [
         "jal -0x142a"
       ],
       "replacement_assembly": [
-        "jal 0x1dd4c"
+        "jal 0x1dda8"
       ]
     },
     {
@@ -1475,180 +1475,180 @@
       "offset": "0x1107e",
       "address": "0x8003107e",
       "original": "ef600002",
-      "replacement": "ef305171",
+      "replacement": "ef301177",
       "length": 4,
       "hook": "usb_wait_early_clock",
       "role": "Bound pre-timer USB clock, finite polls only, fault in t5. Resume at 0x80031082.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "call",
-      "target": "0x80044f92",
+      "target": "0x80044fee",
       "original_assembly": [
         "jal 0x6020"
       ],
       "replacement_assembly": [
-        "jal 0x13f14"
+        "jal 0x13f70"
       ]
     },
     {
       "offset": "0x1186c",
       "address": "0x8003186c",
       "original": "ef503003",
-      "replacement": "ef30e176",
+      "replacement": "ef30a17c",
       "length": 4,
       "hook": "usb_wait_clock",
       "role": "Bound SYSCTL clock ready bit 30 at 0xf40004d0, a0=0. Resume at 0x80031870.",
       "abi": "JAL ra, RV32 ILP32 or interior trampoline. Preserve sp, s0-s11 and live native operands. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "call",
-      "target": "0x80044fda",
+      "target": "0x80045036",
       "original_assembly": [
         "jal 0x5832"
       ],
       "replacement_assembly": [
-        "jal 0x1376e"
+        "jal 0x137ca"
       ]
     },
     {
       "offset": "0x11c16",
       "address": "0x80031c16",
       "original": "ef30af87",
-      "replacement": "6f304142",
+      "replacement": "6f300148",
       "length": 4,
       "hook": "usb_wait_init",
       "role": "Defer clearing DMA memory until reset and quiescence. Resume at 0x80031c20.",
       "abi": "s0 = controller context, s1 = IRQ mask, saved s2 retains MIE. Native frame restored at +4c32.",
       "kind": "jump",
-      "target": "0x8004503a",
+      "target": "0x80045096",
       "original_assembly": [
         "jal -0xcf86"
       ],
       "replacement_assembly": [
-        "j 0x13424"
+        "j 0x13480"
       ]
     },
     {
       "offset": "0x11d2a",
       "address": "0x80031d2a",
       "original": "8327c71a",
-      "replacement": "6f306122",
+      "replacement": "6f302128",
       "length": 4,
       "hook": "usb_wait_setup",
       "role": "Bound SETUPSTAT bit 0 at a4+0x1ac, a5 result. Resume at 0x80031d32.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044f50",
+      "target": "0x80044fac",
       "original_assembly": [
         "lw a5, 0x1ac(a4)"
       ],
       "replacement_assembly": [
-        "j 0x13226"
+        "j 0x13282"
       ]
     },
     {
       "offset": "0x11fce",
       "address": "0x80031fce",
       "original": "83274718",
-      "replacement": "6f30210e",
+      "replacement": "6f30e113",
       "length": 4,
       "hook": "usb_wait_resume",
       "role": "Bound PORTSC force resume at a4+0x184, a5 result or quarantine. Resume at 0x80031fd8.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x800450b0",
+      "target": "0x8004510c",
       "original_assembly": [
         "lw a5, 0x184(a4)"
       ],
       "replacement_assembly": [
-        "j 0x130e2"
+        "j 0x1313e"
       ]
     },
     {
       "offset": "0x16b50",
       "address": "0x80036b50",
       "original": "83270520",
-      "replacement": "6fe06033",
+      "replacement": "6fe02039",
       "length": 4,
       "hook": "usb_wait_phy",
       "role": "Bound PHY control at a0+0x200, a4/a5 live result. Resume at 0x80036b5c.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044e86",
+      "target": "0x80044ee2",
       "original_assembly": [
         "lw a5, 0x200(a0)"
       ],
       "replacement_assembly": [
-        "j 0xe336"
+        "j 0xe392"
       ]
     },
     {
       "offset": "0x16bc6",
       "address": "0x80036bc6",
       "original": "83274422",
-      "replacement": "6fe06030",
+      "replacement": "6fe02036",
       "length": 4,
       "hook": "usb_wait_ready",
       "role": "Bound PHY status at s0+0x224, a5 result. Resume at 0x80036bce.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044ecc",
+      "target": "0x80044f28",
       "original_assembly": [
         "lw a5, 0x224(s0)"
       ],
       "replacement_assembly": [
-        "j 0xe306"
+        "j 0xe362"
       ]
     },
     {
       "offset": "0x16c3e",
       "address": "0x80036c3e",
       "original": "8327051b",
-      "replacement": "6fe0c010",
+      "replacement": "6fe08016",
       "length": 4,
       "hook": "usb_wait_reset",
       "role": "Bound PRIME / FLUSH / STAT at a0, a5 result. Resume at 0x80036c50.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044d4a",
+      "target": "0x80044da6",
       "original_assembly": [
         "lw a5, 0x1b0(a0)"
       ],
       "replacement_assembly": [
-        "j 0xe10c"
+        "j 0xe168"
       ]
     },
     {
       "offset": "0x16c70",
       "address": "0x80036c70",
       "original": "83270414",
-      "replacement": "6fe0e029",
+      "replacement": "6fe0a02f",
       "length": 4,
       "hook": "usb_wait_command",
       "role": "Bound controller reset bit at s0+0x140, a5 result. Resume at 0x80036c78.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044f0e",
+      "target": "0x80044f6a",
       "original_assembly": [
         "lw a5, 0x140(s0)"
       ],
       "replacement_assembly": [
-        "j 0xe29e"
+        "j 0xe2fa"
       ]
     },
     {
       "offset": "0x16da8",
       "address": "0x80036da8",
       "original": "8326451b",
-      "replacement": "6fe08003",
+      "replacement": "6fe04009",
       "length": 4,
       "hook": "usb_wait_close",
       "role": "Bound target a5 mask at a0, a3 result. Resume at 0x80036dc2.",
       "abi": "JAL x0. Keep original ra, stack and live native context to continuation. Wait shim uses t0-t6 and dead a6 for saved MIE.",
       "kind": "jump",
-      "target": "0x80044de0",
+      "target": "0x80044e3c",
       "original_assembly": [
         "lw a3, 0x1b4(a0)"
       ],
       "replacement_assembly": [
-        "j 0xe038"
+        "j 0xe094"
       ]
     },
     {
@@ -1817,7 +1817,7 @@
       "offset": "0x7e08",
       "address": "0x80027e08",
       "original": "b7d703809387075a",
-      "replacement": "b71705809387873a",
+      "replacement": "b71705809387076c",
       "length": 8,
       "hook": "scanner byte table",
       "role": "scanner byte table",
@@ -1830,7 +1830,7 @@
       ],
       "replacement_assembly": [
         "lui a5, 0x80051",
-        "addi a5, a5, 0x3a8"
+        "addi a5, a5, 0x6c0"
       ]
     },
     {
@@ -2348,11 +2348,11 @@
       ]
     }
   ],
-  "disassembly_sha256": "6e9685b8668b1068beaedb98581ee902898466e0e98313e3b3f2ed82fb90c058",
+  "disassembly_sha256": "dab5cbcd8969ba28d16f2f79b71f31e9cd618a10e87ea0c7ddd53a77082de76b",
   "native_unknown_words": 30,
-  "linked_instructions": 24000,
-  "linked_direct_targets": 3992,
-  "auipc_jalr_pairs": 532,
+  "linked_instructions": 24249,
+  "linked_direct_targets": 4031,
+  "auipc_jalr_pairs": 533,
   "indirect_sites": [
     [
       "0x80040f9e",
@@ -2370,127 +2370,132 @@
       "a0"
     ],
     [
-      "0x80045330",
+      "0x80044a34",
+      "c.jr",
+      "t0"
+    ],
+    [
+      "0x8004538c",
       "c.jalr",
       "a5"
     ],
     [
-      "0x80045414",
+      "0x80045470",
       "c.jalr",
       "a5"
     ],
     [
-      "0x800455d2",
+      "0x8004562e",
       "c.jalr",
       "a5"
     ],
     [
-      "0x8004563a",
+      "0x80045696",
       "c.jalr",
       "a4"
     ],
     [
-      "0x8004573e",
+      "0x8004579a",
       "c.jalr",
       "a4"
     ],
     [
-      "0x8004578c",
+      "0x800457e8",
       "c.jalr",
       "s1"
     ],
     [
-      "0x800457aa",
+      "0x80045806",
       "c.jalr",
       "a4"
     ],
     [
-      "0x800458f0",
+      "0x8004594c",
       "c.jalr",
       "a4"
     ],
     [
-      "0x80048190",
+      "0x800481ec",
       "c.jalr",
       "a4"
     ],
     [
-      "0x8004855e",
+      "0x800485ba",
       "c.jalr",
       "a4"
     ],
     [
-      "0x800485f4",
+      "0x80048650",
       "c.jalr",
       "a3"
     ],
     [
-      "0x80048608",
+      "0x80048664",
       "c.jalr",
       "a3"
     ],
     [
-      "0x8004a7c4",
+      "0x8004a820",
       "c.jr",
       "a0"
     ],
     [
-      "0x8004a8fa",
+      "0x8004a956",
       "c.jr",
       "a5"
     ],
     [
-      "0x8004ca7e",
+      "0x8004cd96",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004caae",
+      "0x8004cdc6",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004cdb0",
+      "0x8004d0c8",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004cdf2",
+      "0x8004d10a",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004d0f8",
+      "0x8004d410",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004d12a",
+      "0x8004d442",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004d2fa",
+      "0x8004d612",
       "c.jalr",
       "s3"
     ],
     [
-      "0x8004f054",
+      "0x8004f36c",
       "c.jalr",
       "s2"
     ],
     [
-      "0x8004f630",
+      "0x8004f948",
       "c.jalr",
       "s2"
     ],
     [
-      "0x800506be",
+      "0x800509d6",
       "c.jr",
       "a5"
     ],
     [
-      "0x800509a4",
+      "0x80050cbc",
       "c.jr",
       "a1"
     ]
@@ -2500,6 +2505,6 @@
     "linked": 1792,
     "expanded": 2144
   },
-  "map_sha256": "54626ec1857195065fc4aa9b254f931c21989a0b3a66439a27839d2da45a8daa",
+  "map_sha256": "876dad06c8dc2d3cbb3d4a0b001cdc9b7202351ba271b118670b6d06dd74221b",
   "heap_bytes": 10240
 }

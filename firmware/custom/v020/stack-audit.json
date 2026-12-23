@@ -920,7 +920,7 @@
       {
         "caller": "ae64_xusb_submit",
         "offset": "0x5e",
-        "address": "0x8004855e",
+        "address": "0x800485ba",
         "register": "a4",
         "kind": "call",
         "target": "usb_start"
@@ -928,7 +928,7 @@
       {
         "caller": "fn_storage_append",
         "offset": "0xe6",
-        "address": "0x8004ca7e",
+        "address": "0x8004cd96",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -936,7 +936,7 @@
       {
         "caller": "fn_storage_append",
         "offset": "0x116",
-        "address": "0x8004caae",
+        "address": "0x8004cdc6",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -944,7 +944,7 @@
       {
         "caller": "gp_usb_storage_append",
         "offset": "0x7a",
-        "address": "0x8004d2fa",
+        "address": "0x8004d612",
         "register": "s3",
         "kind": "call",
         "target": "program_active_trailer"
@@ -952,7 +952,7 @@
       {
         "caller": "gp_vendor_handle",
         "offset": "0x648",
-        "address": "0x80048190",
+        "address": "0x800481ec",
         "register": "a4",
         "kind": "call",
         "target": "install"
@@ -960,7 +960,7 @@
       {
         "caller": "main_rgb_append",
         "offset": "0xf2",
-        "address": "0x8004cdb0",
+        "address": "0x8004d0c8",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -968,7 +968,7 @@
       {
         "caller": "main_rgb_append",
         "offset": "0x134",
-        "address": "0x8004cdf2",
+        "address": "0x8004d10a",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -976,7 +976,7 @@
       {
         "caller": "payload_crc",
         "offset": "0x48",
-        "address": "0x800458f0",
+        "address": "0x8004594c",
         "register": "a4",
         "kind": "call",
         "target": "rgb_storage_read_range"
@@ -984,7 +984,7 @@
       {
         "caller": "process",
         "offset": "0xa6",
-        "address": "0x80045330",
+        "address": "0x8004538c",
         "register": "a5",
         "kind": "call",
         "target": "fn_read_metadata"
@@ -992,7 +992,7 @@
       {
         "caller": "process",
         "offset": "0x18a",
-        "address": "0x80045414",
+        "address": "0x80045470",
         "register": "a5",
         "kind": "call",
         "target": "fn_read_metadata"
@@ -1000,7 +1000,7 @@
       {
         "caller": "process",
         "offset": "0x348",
-        "address": "0x800455d2",
+        "address": "0x8004562e",
         "register": "a5",
         "kind": "call",
         "target": "fn_read_metadata"
@@ -1008,7 +1008,7 @@
       {
         "caller": "process",
         "offset": "0x3b0",
-        "address": "0x8004563a",
+        "address": "0x80045696",
         "register": "a4",
         "kind": "call",
         "target": "rgb_storage_read_range"
@@ -1016,7 +1016,7 @@
       {
         "caller": "process",
         "offset": "0x4b4",
-        "address": "0x8004573e",
+        "address": "0x8004579a",
         "register": "a4",
         "kind": "call",
         "target": "fn_read_metadata"
@@ -1024,7 +1024,7 @@
       {
         "caller": "process",
         "offset": "0x502",
-        "address": "0x8004578c",
+        "address": "0x800457e8",
         "register": "s1",
         "kind": "call",
         "target": "fn_install"
@@ -1032,7 +1032,7 @@
       {
         "caller": "process",
         "offset": "0x520",
-        "address": "0x800457aa",
+        "address": "0x80045806",
         "register": "a4",
         "kind": "call",
         "target": "fn_read_metadata"
@@ -1040,7 +1040,7 @@
       {
         "caller": "program_record",
         "offset": "0x94",
-        "address": "0x8004d0f8",
+        "address": "0x8004d410",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -1048,7 +1048,7 @@
       {
         "caller": "program_record",
         "offset": "0xc6",
-        "address": "0x8004d12a",
+        "address": "0x8004d442",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -1056,7 +1056,7 @@
       {
         "caller": "qol_append",
         "offset": "0xbc",
-        "address": "0x8004f054",
+        "address": "0x8004f36c",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -1064,7 +1064,7 @@
       {
         "caller": "recovery_append",
         "offset": "0x40",
-        "address": "0x8004f630",
+        "address": "0x8004f948",
         "register": "s2",
         "kind": "call",
         "target": "program_active_trailer"
@@ -1074,14 +1074,14 @@
       {
         "caller": "ae64_xusb_out",
         "offset": "0x6a",
-        "address": "0x800485f4",
+        "address": "0x80048650",
         "register": "a3",
         "kind": "call"
       },
       {
         "caller": "ae64_xusb_out",
         "offset": "0x7e",
-        "address": "0x80048608",
+        "address": "0x80048664",
         "register": "a3",
         "kind": "call"
       },
@@ -1102,28 +1102,28 @@
       {
         "caller": "encode",
         "offset": "0x234",
-        "address": "0x800506be",
+        "address": "0x800509d6",
         "register": "a5",
         "kind": "jump"
       },
       {
         "caller": "encode",
         "offset": "0x51a",
-        "address": "0x800509a4",
+        "address": "0x80050cbc",
         "register": "a1",
         "kind": "jump"
       },
       {
         "caller": "event",
         "offset": "0x7c",
-        "address": "0x8004a7c4",
+        "address": "0x8004a820",
         "register": "a0",
         "kind": "jump"
       },
       {
         "caller": "event",
         "offset": "0x1b2",
-        "address": "0x8004a8fa",
+        "address": "0x8004a956",
         "register": "a5",
         "kind": "jump"
       },
@@ -1144,7 +1144,7 @@
   },
   "native_partial": null,
   "adc_interrupt_partial": null,
-  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
+  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
   "direct": 512,
   "direct_frames": {
     "gp_load_current": 512,
@@ -1290,6 +1290,7 @@
     "gp_reset": 16,
     "gp_storage_matches": 16,
     "in_complete": 16,
+    "input_event_row": 16,
     "install": 16,
     "invalidate_owners": 16,
     "load_palette": 16,
@@ -1311,6 +1312,7 @@
     "v19_defer_transition": 16,
     "v19_dispatch_kind": 16,
     "v19_release_member": 16,
+    "v20_group_event": 16,
     "valid_format": 16
   }
 }

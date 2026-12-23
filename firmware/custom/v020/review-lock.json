@@ -1,7 +1,7 @@
 {
-  "sha256": "69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748",
-  "elf_sha256": "0bd937a42b385bc754b5ef0cc5c7180264ee0c16bf3c2e6e3c18f90acfc15e45",
-  "map_sha256": "54626ec1857195065fc4aa9b254f931c21989a0b3a66439a27839d2da45a8daa",
+  "sha256": "63b255991e57018f4c82db1e8150b0e5a00eefe206672670368b4a2566fe0baf",
+  "elf_sha256": "a885a93a3fded9662a208c57025f0e25adfffada5b05bd112b6100d1ebfed441",
+  "map_sha256": "876dad06c8dc2d3cbb3d4a0b001cdc9b7202351ba271b118670b6d06dd74221b",
   "sources": {
     "firmware/custom/ae64-xinput/source/build.py": "4abeb25ce78328c721d6358fc9b86c9dabe8b84249b3fdc6bf128920331e5030",
     "firmware/custom/ae64-xinput/source/include/ae64_config_workspace.h": "271cf0b8ffb2e00996d7d245977f47e575b8ac794a41ef6a8bb6385404aa1a81",
@@ -76,14 +76,14 @@
     "firmware/custom/v020/board/stock_profile_abi.h": "1649a0e30e9ea51bd63d6d90ff2369221f4d2da8625843c5716cdec950e2362e",
     "firmware/custom/v020/board/stock_runtime_abi.h": "2d95a6cc362d3a5d687892676789f6a402e7b6c1db54e6d9f18411217dff0ba6",
     "firmware/custom/v020/board/trampolines.S": "d8b916c2c49f6b0a964005f2c43ecbaa225dad1b812bd608b29376de7c7792bd",
-    "firmware/custom/v020/build20.py": "4be4424ead51aee7d59a8b93ef1fd2e6049855d1efbbb957a3de065d3d4b15e7",
+    "firmware/custom/v020/build20.py": "d7cd8f3d42bcd5d02fe88efb7385c8d17dc28e8c436331c07663419525c62ccc",
     "firmware/custom/v020/input/adc_event192.inc": "a3528ee2474ab53a47eb88b23563e8b125a5bf617824749cbbce324e6c783f34",
     "firmware/custom/v020/input/adc_timing192.inc": "b2e1221d9690247c82e46d3c173d2f3c3e729259cccdad443aba8354c3f255d2",
     "firmware/custom/v020/input/diagnostics192.inc": "e045097ad20f4fcf0a02016dbdad50a17ebd39bba482fa072a71efc904ebc618",
-    "firmware/custom/v020/input/input.c": "f5b27e9b6c7cfb76786c20ce744bc3529c7c21b09df4c9f166420782b2eae207",
+    "firmware/custom/v020/input/input.c": "2a9c5cd9787603c4d786767e65f162345992ce6d8549698b1c7e05939762eb5b",
     "firmware/custom/v020/input/input.py": "b990ec6bcabd326353e07be3e68c18e60a93dcfaeef5905a12e1633c6f0bb981",
     "firmware/custom/v020/input/input_asm.S": "e08117f7d97e83a91a2432ea19072d4a38531ef840202262bfeb857ae43ec029",
-    "firmware/custom/v020/input/input_runtime.inc": "8878c8ddbc6183640820790166d68e1f235d795f300978ed2e18b9b0533e6f48",
+    "firmware/custom/v020/input/input_runtime.inc": "9fcf3e41242d18369a7c95e7010f89add1d9a9073eedbc13e8ee92f4d3358a99",
     "firmware/custom/v020/input/ordinary194.inc": "f868bf1052d642ebd1fdb76f4d9cd745ffe16d3208f90f78fedee2a3d0cdcd75",
     "firmware/custom/v020/input/owners194.inc": "f07679f1ed1be1e7f786d81ff3afc1924d2d8f565231f39b07c3854c44a31d99",
     "firmware/custom/v020/input/profile192.h": "20ed47b74f3798f696d8c99ea195d6246b688df4f6a8f86a1fc3ecd74ed01ba3",
@@ -1684,25 +1684,25 @@
     [
       "0xe4c8",
       "23920700",
-      "6f104267",
+      "6f10d218",
       "protocol_131"
     ],
     [
       "0x79b8",
       "efd07ffc",
-      "efd04138",
+      "efd0013e",
       "v194_adc_down"
     ],
     [
       "0x79e2",
       "efe08f8a",
-      "efd02136",
+      "efd0e13b",
       "v194_adc_up"
     ],
     [
       "0x75c8",
       "efe02fcc",
-      "efd0c176",
+      "efd0817c",
       "v194_fallback_up"
     ],
     [
@@ -1720,7 +1720,7 @@
     [
       "0x6e92",
       "83c70b00",
-      "efd0715f",
+      "efd03165",
       "input_dirty_row"
     ],
     [
@@ -1762,37 +1762,37 @@
     [
       "0x7206",
       "63960612",
-      "efd0617d",
+      "efd03103",
       "v19_dispatch"
     ],
     [
       "0x729a",
       "8347cd03",
-      "efd0a17e",
+      "efd07104",
       "v19_timed"
     ],
     [
       "0x734c",
       "035b0700",
-      "efd08178",
+      "efd0417e",
       "v19_action"
     ],
     [
       "0x744c",
       "efe02fd3",
-      "efd0110e",
+      "efd0d113",
       "board_key_press_action"
     ],
     [
       "0x753a",
       "130c8004",
-      "efd0e15e",
+      "efd0a164",
       "v19_release"
     ],
     [
       "0x7628",
       "83c71700",
-      "ef80824c",
+      "ef80027e",
       "board_fn_release_trampoline"
     ],
     [
@@ -1822,19 +1822,19 @@
     [
       "0x6e0a",
       "8347eb00",
-      "efd0f15f",
+      "efd0b165",
       "v19_group_transition"
     ],
     [
       "0x6f8e",
       "03c88600",
-      "efd07141",
+      "efd03147",
       "v19_eligible"
     ],
     [
       "0x70b6",
       "efe09f8c",
-      "efd0f133",
+      "efd0b139",
       "v19_group_press"
     ],
     [
@@ -1846,7 +1846,7 @@
     [
       "0x6eb4",
       "efe07fbd",
-      "efd0d154",
+      "efd0915a",
       "v19_layer_release"
     ],
     [
@@ -1936,61 +1936,61 @@
     [
       "0x1107e",
       "ef600002",
-      "ef305171",
+      "ef301177",
       "usb_wait_early_clock"
     ],
     [
       "0x1186c",
       "ef503003",
-      "ef30e176",
+      "ef30a17c",
       "usb_wait_clock"
     ],
     [
       "0x11c16",
       "ef30af87",
-      "6f304142",
+      "6f300148",
       "usb_wait_init"
     ],
     [
       "0x11d2a",
       "8327c71a",
-      "6f306122",
+      "6f302128",
       "usb_wait_setup"
     ],
     [
       "0x11fce",
       "83274718",
-      "6f30210e",
+      "6f30e113",
       "usb_wait_resume"
     ],
     [
       "0x16b50",
       "83270520",
-      "6fe06033",
+      "6fe02039",
       "usb_wait_phy"
     ],
     [
       "0x16bc6",
       "83274422",
-      "6fe06030",
+      "6fe02036",
       "usb_wait_ready"
     ],
     [
       "0x16c3e",
       "8327051b",
-      "6fe0c010",
+      "6fe08016",
       "usb_wait_reset"
     ],
     [
       "0x16c70",
       "83270414",
-      "6fe0e029",
+      "6fe0a02f",
       "usb_wait_command"
     ],
     [
       "0x16da8",
       "8326451b",
-      "6fe08003",
+      "6fe04009",
       "usb_wait_close"
     ],
     [
@@ -2062,7 +2062,7 @@
     [
       "0x7e08",
       "b7d703809387075a",
-      "b71705809387873a",
+      "b71705809387076c",
       "scanner byte table"
     ],
     [
