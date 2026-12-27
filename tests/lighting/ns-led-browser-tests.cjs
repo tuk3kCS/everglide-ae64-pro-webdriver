@@ -196,6 +196,26 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      await loadRates(version,uid);
      await flag(1).check({force:true});await flag(2).check({force:true});
      assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     // The saved split layout starts in Per-key RGB. Turning it off
+     // temporarily reveals all three main power switches.
+     const checkPanel=async count=>{
+       const viewport=p.viewportSize();
+       for (const width of [390, 1280, 1920]) {
+         await p.setViewportSize({width,height:viewport.height});
+         assert(await p.locator(".lighting-command").evaluate((panel,expected)=>{
+           const switches=[...panel.querySelectorAll(".lighting-power")];
+           const note=panel.querySelector(".lamp-note").getBoundingClientRect();
+           return switches.length===expected && switches.every(el=>
+             el.clientWidth>=el.scrollWidth && el.getBoundingClientRect().bottom<=note.top
+           ) && panel.scrollWidth===panel.clientWidth;
+         }, count), "Lighting switches and lamp note fit at "+width);
+       }
+       await p.setViewportSize(viewport);
+     };
+     await checkPanel(4);
+     await p.locator("#nsLedEnabled").uncheck({force:true});
+     await checkPanel(7);
+     await p.locator("#nsLedEnabled").check({force:true});
      assert.equal(await p.locator(".lamp-note").count(),1);
      assert.equal(await p.evaluate(()=>pendingChangeCount({writable:true,automatic:true})),0);
      await apply();

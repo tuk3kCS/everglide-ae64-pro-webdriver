@@ -268,14 +268,35 @@ async function run() {
     await nav("gamepad");
     await nav("overview");
     await nav("lighting");
-    for (const [tab,count] of [["main",20],["strip",5]]) {
+    for (const [tab,count] of [["main",23],["strip",5]]) {
       await page.click('[data-lighting-tab="' + tab + '"]');
       for (let index=0; index<count; index++) {
-        await page.selectOption('[aria-label="Effect preset"]', String(index));
+        const grid = page.locator('.lighting-mode-grid[aria-label="Effect preset"]');
+        const preset = grid.locator('[data-lighting-target="' + tab + '"][data-lighting-mode="' + index + '"]');
+        if (!index) {
+          assert.equal(await grid.locator("button").count(), count);
+          assert.deepEqual(await grid.evaluate(el => {
+            const style = getComputedStyle(el);
+            return [style.gridTemplateColumns.split(" ").length, style.gridTemplateRows.split(" ").length,
+              el.scrollHeight <= el.clientHeight, el.scrollWidth <= el.clientWidth];
+          }), [5, Math.ceil(count / 5), true, true]);
+        }
+        await preset.click();
+        assert.equal(await preset.getAttribute("aria-pressed"), "true");
+        assert.equal(await grid.locator('[aria-pressed="true"]').count(), 1);
+        assert.equal(await page.evaluate(target => {
+          const lighting = state.profile.lighting;
+          return (target === "main" ? lighting : lighting.decorative).base.mode;
+        }, tab), index);
+        assert.equal(await page.locator(".lighting-mode-warning").count(), index >= 20 ? 1 : 0);
         assert.match(await page.locator(".effect-description").innerText(), /\w+/);
         assert.equal(await page.locator(".reloaded-lighting-board").evaluate(el => el.getAnimations({subtree:true}).filter(a => a.animationName).length),0);
       }
     }
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator(".lighting-mode-grid button:focus").getAttribute("data-lighting-mode"), "3");
+    assert.equal(await page.locator(".lighting-mode-grid .active").getAttribute("data-lighting-mode"), "3");
     assert.deepEqual(await page.evaluate(() => keyboard.custom), []);
     await connect([0,19,2,0]);
     await nav("diagnostics");
@@ -361,7 +382,7 @@ async function run() {
     assert.doesNotMatch(await page.innerText(".recovery-step"),/v0\.19\.3/);
     assert.doesNotMatch(await page.innerText("#recoverySetup"),/v0\.16\.2/);
     assert.deepEqual(errors, []);
-    console.log("PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 25 presets.");
+    console.log("PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 23 keyboard and 5 strip presets.");
   } finally { await browser.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode=1; });
