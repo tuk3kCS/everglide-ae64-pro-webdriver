@@ -23,12 +23,12 @@
     },
     {
       "file": "tests/firmware/flasher-tests.cjs",
-      "source_sha256": "616a43c21bf49e63df84316bfa11fae04e689ad2862d17958c44ac92b5adb79b",
-      "output": "Firmware catalog: 3 custom, 2 specialized and 6 factory images.\nPASS: 53603 firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed."
+      "source_sha256": "f52834bb881e4787835aebfee0c4bae78a59d4455ed2d011ed1036912bdfa481",
+      "output": "Firmware picker: 4 custom, 2 specialized, 6 factory and 2 experimental images.\nPASS: 53677 firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed."
     },
     {
       "file": "tests/firmware/handoff-tests.cjs",
-      "source_sha256": "4560c04c8e939fa8f4ad5104a584320e224272a905c8a731283d13ad61617f93",
+      "source_sha256": "ab2562917103bbfcbfc14b010cced11fd51b2525e1b88be043e56c0c368c20b9",
       "output": "PASS: real updater handoff without refresh/reselection; automatic boot/app reconnect, lost entry ACK, browser authorization, transient opens, rejected choices, cancel/denial, and retained image after errors. Simulated USB only."
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "file": "tests/firmware/recovery-browser-tests.cjs",
-      "source_sha256": "24d94b8990c94405f09406e3a22643ec1440e04e97fd15fad8f3e335b1eb7367",
+      "source_sha256": "e549cdbb85b7070a7dfc4c1ab59a1e727c6d7e70fcce4b648d6ecee02c236cf4",
       "output": "PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 23 keyboard and 5 strip presets."
     },
     {
@@ -63,12 +63,12 @@
     },
     {
       "file": "tests/firmware/ui-tests.cjs",
-      "source_sha256": "e53d151f22549e845b574ead2ac5636e00f0a60f77944ce347d794aac467958d",
+      "source_sha256": "a9a15db86e3adbea9805d2d41b58e5bf3f3003804da840ca8181dc9668379cf5",
       "output": "PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed."
     },
     {
       "file": "tests/firmware/v018-browser-tests.cjs",
-      "source_sha256": "063620fe6acfd61f9772cfdbc599e603b1bfc6ecf06034161fd1c14193e7073f",
+      "source_sha256": "3de91f4c853a43df659aae26c34f029e800d05c36905e524cf8f047fae9a3f27",
       "output": "PASS v0.18 browser \u00b7 continuous RT, three-key SOCD, profile round trip and local image"
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "file": "tests/firmware/v020-compatibility-tests.cjs",
-      "source_sha256": "3680c8e3d1b45d5a5fb92712cc0a2369bd7c8455b38d1822fe0b301d9c635666",
+      "source_sha256": "3dd6b63f7c701b3008ddafdea1f5bc02e4d38730faf365d6669347e4525faac4",
       "output": "PASS v0.20 identity, exact capability gates, reconnect and OEM settings wire parity"
     },
     {
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (78.4223ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (12.0826ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (113.4431ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (155.2728ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (54.3603ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 432.2408"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (33.4664ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (16.6763ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (134.1094ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (205.1092ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (85.9852ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 489.1441"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",

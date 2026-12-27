@@ -88,8 +88,14 @@ async function oemSettings(version, triples = true) {
       assert.equal(info.customFirmware, null);
       assert.equal(gp.supportsRecovery(info), false);
     }
-    assert.ok(![...updater.localTestFirmwares(), ...updater.experimentalBuilds, updater.endgame194]
-      .some(e => e.customFirmware === version));
+    const entries = updater.experimentalBuilds.filter(e => e.customFirmware === version);
+    assert.equal(entries.length, version === "0.19.5.0" ? 0 : 1);
+    for (const e of entries) {
+      assert.equal(e.kind, "development");
+      assert.equal(e.listingGroup, version === "0.20.0.0" ? "custom" : "experimental");
+      assert.ok(updater.requiresRecovery(e));
+    }
+    assert.notEqual(updater.endgame194.customFirmware, version);
   }
   for (const version of ["0.20.0.2", "0.20.1.0", "0.20.1.1"]) {
     const unknown = await fixture(deviceInfo(version));

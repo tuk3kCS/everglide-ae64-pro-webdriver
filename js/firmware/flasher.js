@@ -37,7 +37,34 @@
     sha256:"25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e",
     description:"Endgame without three-key SOCD. Two-key SOCD, Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB remain available. Back up profiles and remove three-key groups before switching. Offline testing only."
   });
-  const experimentalBuilds = Object.freeze([nonSocdV2]);
+  // Both listings use the manual, exact-digest development path. The display
+  // group is independent of image approval and never authorizes a transfer.
+  function endgame20(nonSocd, sha256) {
+    const suffix = nonSocd ? "-non-SOCDv2" : "";
+    const label = nonSocd ? "non-SOCDv2" : "SOCDv2";
+    return Object.freeze({
+      id: "v0.20" + suffix, releaseName: "v0.20" + suffix, name: "v0.20 - " + label,
+      kind: "development", listingGroup: nonSocd ? "experimental" : "custom",
+      appVersion: "0.1.3.0", customFirmware: nonSocd ? "0.20.0.1" : "0.20.0.0",
+      nsLed: true, nsLedMax: true, bytes: 208880, sha256,
+      file: "custom/v020/AE64-Pro-v0.20" + suffix + ".candidate",
+      description: (nonSocd ? "Two-key SOCD only. Remove three-key groups before switching. " :
+        "Two-key SOCD and up to 21 three-key groups. ") +
+        "Includes Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB. Back up all profiles and verify Esc + Space in Diagnostics. Tested offline only.",
+      changelog: Object.freeze([
+        nonSocd ? "Skips three-key processing. Use the SOCDv2 build to edit or restore three-key groups." :
+          "Updates three-key groups on input or configuration changes and when a pending action is due.",
+        "Fixes press confirmation at the 2 ms boundary, Mod-Tap releases at the hold threshold and timer rollover.",
+        "RGB Settings → More settings adds Keep effect on Fn and Keep lights on when PC is off. The USB port must stay powered after shutdown.",
+        "Checks profiles before erasing and verifies keymap writes. Keep power connected throughout the save.",
+      ]),
+    });
+  }
+  const experimentalBuilds = Object.freeze([
+    nonSocdV2,
+    endgame20(false, "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"),
+    endgame20(true, "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a"),
+  ]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);
   }
@@ -189,7 +216,7 @@
         .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
     return b;
   }
-  // Each hash-pinned Endgame build accepts a running version in place of recovery proof.
+  // Only the two v0.19.4 targets accept a running version in place of recovery proof.
   // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
   async function verifyUpgrade(transport, info, entry) {
     if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)

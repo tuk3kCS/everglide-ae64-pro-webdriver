@@ -4,28 +4,34 @@ These are development candidates. No physical keyboard is qualified by the Web D
 
 ## Upgrade availability
 
-The driver lists [three experimental builds](../../../firmware/custom/ae64-xinput/candidates/README.md) under **Custom firmware** in both Firmware and Recovery. Endgame always requires a running, qualified keyboard before entering the updater. An acknowledged warning or an existing v0.17 installation cannot substitute for proof. The [captured bootloader V1.0.4.0](../protocol/BOOTLOADER_READBACK.md) reports an empty serial. The driver accepts it after the application passes recovery verification. Keep only your intended AE64 Pro connected. If the browser shows a new recovery device, click **Allow recovery keyboard** and select it. The driver continues with the same image and checks the original application serial and new version when the keyboard restarts. A different readable bootloader serial blocks writing. Factory images and v0.16.2 are available for recovery without proof.
+The [firmware list](../../../firmware/README.md#integrated-firmware-selector) includes v0.19.4 and v0.20 in two variants each. Select **Custom firmware** for SOCDv2 or **Experimental builds** for two-key SOCD only. Back up all profiles before changing firmware.
+
+- **Both v0.20 targets** require a running keyboard, a readable device ID, saved thresholds, a USB preference and both confirmed power-on tests. The driver reads the recovery settings twice before entering the updater. Missing or inconsistent results block the update. If your current firmware lacks setup controls, install v0.16.2 first.
+- **Both v0.19.4 targets** allow direct upgrades from a recognized custom version at or above v0.16.2. That version check alone cannot verify your recovery keys. Complete the setup before enabling Managed USB.
+
+The [captured bootloader V1.0.4.0](../protocol/BOOTLOADER_READBACK.md) reports an empty serial. The driver accepts it after the application passes recovery verification. Keep only your intended AE64 Pro connected. If the browser shows a new recovery device, click **Allow recovery keyboard** and select it. The driver continues with the same image and checks the original application serial and new version when the keyboard restarts. A different readable bootloader serial blocks writing. Factory images and v0.16.2 are available for recovery without proof.
 
 Every completed v0.16.2 Web Driver install, including a same-version reinstall, resets both stored thresholds to 65,535 and clears both recovery proofs. Leave USB connected and the page open until verification finishes. Diagnostics shows **Unconfigured**. You must enter your limits and repeat the two power-on tests. The driver temporarily selects profile 1 when necessary, restores the previous profile and checks the result. Mouse speed and a valid USB preference carry over.
 
 The factory bootloader provides no reliable same-image installation flag. After the application returns, the driver sends the v0.16.2 installation command under the update lock. Closing the page or disconnecting before this step can leave earlier settings intact. Repeat the installation if the driver cannot confirm the reset. Third-party flashers that omit this command cannot guarantee the reset. Ordinary reconnects never issue it.
 
-Use **?** beside **Choose firmware** to compare v0.16, v0.16.2, v0.17.5.2 and v0.17.6-beta. Both pages show the same tables. The beta changes L19 and L20. Its instruction counts for the sampled sensor routines match v0.17.5.2 in the [offline comparison](../../../firmware/performance-comparison.json). These counts do not measure USB latency or lighting speed.
+Use **?** beside **Choose firmware** to compare features and offline scanner results. The 32-frame and 25-frame replays use different inputs. Compare builds within one table. Both pages show the same results.
 
 ## Compatibility
 
 | Keyboard identity | Recovery settings | USB transport |
 |---|---|---|
-| Factory v0.0.5.0 through v0.1.0.0 and stock-style NozySlay | No custom setup commands | Factory USB |
+| Factory v0.0.5.0 through v0.1.3.0 and stock-style NozySlay | No custom setup commands | Factory USB |
 | Prior custom builds | Existing feature gates. v0.16.1.1 and v0.17.5.1 keep their original shared threshold and mouse editor. | Existing startup behavior |
 | v0.16.2 | Set thresholds, save a preference, confirm both cold boots | Factory USB only. Managed USB can be selected for a later upgrade. |
-| v0.17.5.2 Endgame and v0.17.6-beta | Read verification, edit settings, clear verification. Return to v0.16.2 if requalification is needed. | Factory USB or Managed USB after verification and a normal startup |
+| v0.19.4 and v0.20, both variants | Set thresholds and verify both startup tests on profile 1 | Factory USB or Managed USB. Esc + Space selects Factory USB for that boot. |
+| Archived v0.17.5.2 Endgame and v0.17.6-beta | Read verification, edit settings, clear verification. Return to v0.16.2 if requalification is needed. | Factory USB or Managed USB after verification and a normal startup |
 
 The new controls require an AE64 application identity, the custom marker and a supported version, then a valid version 2 settings reply. Recovery status comes from the device. The browser saves no qualification flag. Reconnecting to factory firmware removes the custom controls. Standard settings, performance, lighting, profile and travel reads use the original protocol.
 
 ## Set up recovery
 
-1. Use v0.16.2 and select profile 1. The settings apply to every slot. Editing recovery or transport settings uses the first slot to protect neighboring data.
+1. Select profile 1 on a supported setup build such as v0.16.2, v0.19.4 or v0.20. The settings apply to every slot. Editing recovery or transport settings uses the first slot to protect neighboring data.
 2. Follow **Recovery setup required** at the top of the workspace or open **Diagnostics → Esc + Space recovery**. A missing configuration displays empty fields. Stored settings from previous versions require physical verification.
 3. Leave both keys untouched for several seconds. Watch the live raw values and their observed ranges. Reset the observed ranges and hold both keys fully down. Sensor or calibration faults show unavailable readings.
 4. Enter one shared pair of thresholds. Values at or below the pressed maximum count as pressed. Values at or above the released minimum count as released. Readings between are indeterminate. Enter values from 1 to 65,534, at least 1,024 apart. The driver does not calculate thresholds.

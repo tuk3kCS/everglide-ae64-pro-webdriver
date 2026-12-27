@@ -35,10 +35,37 @@ def web():
     write('web-verification.json',node=subprocess.check_output(['node','-v'],text=True).strip(),
         playwright=subprocess.check_output(['node','-p',"require('playwright/package.json').version"],cwd=ROOT,text=True).strip(),
         suites=len(jobs),runs=results)
+def check_manual_candidates():
+    # Development selection is allowed only for the two exact reviewed images.
+    # Exercise the real JS allowlists, including rejection as a normal release.
+    subprocess.run(['node','-e',"""
+      const assert=require('node:assert/strict'), fs=require('node:fs');
+      const f=require('../../../js/firmware/flasher.js');
+      (async()=>{
+        for (const path of ['build-manifest.json','non-socdv2-manifest.json']) {
+          const m=require('./'+path);
+          const file=m.version==='0.20.0.0'?'AE64-Pro-v0.20.candidate':m.name;
+          const bytes=fs.readFileSync(file);
+          assert.equal(m.approved,false);
+          assert.equal(m.verified_on_hardware,false);
+          globalThis.location=new URL('https://example.invalid/');
+          await assert.rejects(f.prepareTest(bytes,file),/not approved/);
+          globalThis.location=new URL('http://localhost/');
+          const p=await f.prepareTest(bytes,file);
+          assert.equal(p.entry.kind,'development');
+          assert.equal(p.entry.customFirmware,m.version);
+          assert.equal(p.sha256,m.sha256);
+          assert.ok(f.requiresRecovery(p.entry));
+          await assert.rejects(f.prepare(bytes),/not approved/);
+        }
+      })().catch(e=>{console.error(e);process.exitCode=1});
+    """],cwd=D,check=True)
+
 def run():
     if not __debug__:raise SystemExit('Use assertions')
     assert digest(BIN)==M['sha256'] and digest(BIN.with_suffix('.elf'))==M['elf_sha256']
-    assert not M['approved'] and not M['verified_on_hardware'] and M['sha256'] not in (ROOT/'js/firmware/flasher.js').read_text('utf8')
+    assert not M['approved'] and not M['verified_on_hardware']
+    check_manual_candidates()
     print('Application',M['sha256'],flush=True)
     jobs=['replay/review195.py','replay/remap195.py','verify_setup.py','verify_image.py','verify_negative.py','verify_usb.py','verify_host.py','verify_driver.py',
           'input/verify_input.py','input/verify_events.py','input/verify_timers.py','audit/verify_macro_timers.py','audit/verify_custom_timers.py','supervised/verify_socd_timing.py','led/verify_led.py','input/verify_socd.py','input/verify_ordinary.py',

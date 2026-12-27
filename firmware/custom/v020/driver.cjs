@@ -18,11 +18,21 @@ const send=async data=>{
   assert.equal(manifest.approved,false);
   assert.equal(manifest.bytes,bytes.length);
   assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"),manifest.sha256);
-  for(const e of [...updater.localTestFirmwares(),...updater.experimentalBuilds,updater.endgame194]) {
-    assert.notEqual(e.sha256,manifest.sha256);
-    assert.notEqual(e.customFirmware,manifest.version);
+  for(const m of [manifest,require('./non-socdv2-manifest.json')]) {
+    const file=m===manifest?'AE64-Pro-v0.20.candidate':m.name;
+    const image=require('node:fs').readFileSync(require('node:path').join(__dirname,file));
+    const listed=updater.testFirmwares().filter(e=>e.customFirmware===m.version || e.sha256===m.sha256);
+    assert.equal(listed.length,1);
+    const [entry]=listed;
+    assert.equal(entry.kind,"development");
+    assert.equal(entry.file,"custom/v020/"+file);
+    assert.equal(entry.customFirmware,m.version);
+    assert.equal(entry.sha256,m.sha256);
+    assert.equal(entry.bytes,image.length);
+    assert.ok(updater.requiresRecovery(entry));
+    assert.throws(()=>updater.inspect(image,m.sha256),/not approved/);
+    assert.equal((await updater.prepareTest(image,entry.file)).sha256,m.sha256);
   }
-  assert.throws(()=>updater.inspect(bytes,manifest.sha256),/not approved/);
   const t=Object.create(AE64HidTransport.prototype);
   Object.defineProperty(t,"connected",{value:true}); t.transact=t.raw=send;
   const info=await t.getDeviceInfo();

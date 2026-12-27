@@ -2,7 +2,7 @@
 import hashlib, json, sys, subprocess
 from pathlib import Path
 from verify_layout import inputs, verify
-from verify_suite import verification_sources
+from verify_suite import verification_sources, check_manual_candidates
 D = Path(__file__).resolve().parent
 ROOT = D.parents[2]
 def load(name): return json.loads((D/name).read_bytes())
@@ -23,7 +23,7 @@ def check_pair(m):
     assert variant['name']=='AE64-Pro-v0.20-non-SOCDv2.candidate'
     assert variant['bytes']==m['bytes'] and len(variant['patches'])==12
     assert variant['sha256']==digest(D/variant['name'])!=m['sha256']
-    assert variant['sha256'] not in (ROOT/'js/firmware/flasher.js').read_text('utf8')
+    check_manual_candidates()
     image=bytearray((D/'AE64-Pro-v0.20.candidate').read_bytes())
     for edit in variant['patches']:
         i=int(edit['offset'],16)

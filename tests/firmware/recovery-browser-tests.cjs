@@ -118,21 +118,21 @@ async function run() {
         gs.map(g => [g.label, Array.from(g.children, o => o.value)]));
       assert.deepEqual(groups.map(([label]) => label),
         ["Custom firmware", "Specialized firmware", "Factory firmware", "Experimental builds"]);
-      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode", "v0.19.4"]);
+      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode", "v0.19.4", "v0.20"]);
       assert.deepEqual(groups[1][1], ["v0.1.0.0-NozySlay", "v0.1.0.0-NzySL-Max"]);
       assert.equal(groups[2][1].length, 6);
-      assert.deepEqual(groups[3][1], [id]);
+      assert.deepEqual(groups[3][1], [id, "v0.20-non-SOCDv2"]);
       assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Experimental builds");
       assert.equal(await page.locator("[data-factory-013-caution]").count(), 0);
       await page.click("#openFirmwareHelp");
       const tables = page.locator("#firmwareHelpDialog[open] table");
-      assert.equal(await tables.count(), 6);
+      assert.equal(await tables.count(), 7);
       assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"]);
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"]);
       assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
         ["Item", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"]);
-      assert.deepEqual(await tables.nth(3).locator("thead th").allTextContents(), ["Item", "v0.16", "v0.16.2"]);
-      assert.deepEqual(await tables.nth(5).locator("thead th").allTextContents(),
+      assert.deepEqual(await tables.nth(4).locator("thead th").allTextContents(), ["Item", "v0.16", "v0.16.2"]);
+      assert.deepEqual(await tables.nth(6).locator("thead th").allTextContents(),
         ["Item", "Factory v0.1.0.0", "v0.16", "v0.16.2"]);
       assert.ok(await tables.evaluateAll(ts => ts.every(t =>
         Array.from(t.tBodies[0].rows).every(row => row.cells.length === t.tHead.rows[0].cells.length))));

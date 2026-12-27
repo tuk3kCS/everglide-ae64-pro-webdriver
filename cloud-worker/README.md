@@ -12,6 +12,12 @@ The first save inserts a `cloud_profiles` document keyed by serial and slot. Emp
 
 Use a dedicated Atlas project and a generated database user scoped to readWrite on `ae64` and only the intended cluster. The current project allows IPv4 access from any network for changing Worker egress IPs. Keep unrelated data out of that project. Use a restricted egress arrangement if network isolation is required.
 
+## v0.20 backup compatibility
+
+The Worker uses the same profile parser as the Web Driver. Both v0.20 identities can back up 21 reciprocal three-key groups and optional per-profile lighting flags (0–3). A two-key destination cannot restore three-key groups. Earlier formats retain their validation rules. No database migration or change to serial keys, slot numbering, permissions or CORS is required.
+
+Run `node ../tests/profiles/v020-cloud-tests.cjs` alongside `npm test` before deploying a parser update. Publish the Worker to the existing service with its existing secrets and origin settings before publishing the driver.
+
 ## API
 
 Under `/v1/keyboards/{serial}`, all responses are no-store. Slot numbers run from 1 through 8.

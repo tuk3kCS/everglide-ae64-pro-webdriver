@@ -1,6 +1,6 @@
 # AE64 Pro v0.20 · SOCDv2 and non-SOCDv2 builds
 
-**XS117 only. No hardware qualification or flash approval.** This branch does not add an update entry. No keyboard was connected by the test harness. The unmodified factory application is XS117 C048P010 0.1.3.0 with SHA-256 `f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81`.
+**XS117 only. Offline verification only.** Select **v0.20 - SOCDv2** under **Custom firmware** or **v0.20 - non-SOCDv2** under **Experimental builds**. Both require development image review, an exact SHA-256 match and recovery checks. Neither has general release approval. No keyboard was connected by the test harness. The unmodified factory application is XS117 C048P010 0.1.3.0 with SHA-256 `f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81`.
 
 [Build manifest](build-manifest.json) · [Patch ledger](PATCHES.md) · [Runtime](board/board_port.c) · [Boundary audit](audit/boundary-results.json) · [Verification](verify_gate.py)
 
@@ -29,11 +29,11 @@ The [non-SOCDv2 manifest](non-socdv2-manifest.json) pins SHA-256 `9f6a25206fb7b6
 
 ### Lighting without Fn overrides or a USB host
 
-Both controls appear in **RGB Settings** on the Main effects and Per-key RGB tabs. They are off by default and stored per onboard profile. Choose the options and select **Apply changes**. An earlier v0.20 with the same version marker keeps its original UI until it answers the tagged capability check.
+Open **RGB Settings → More settings** on Main effects, Per-key RGB or Light strip. Hover over a switch or focus it to see its description. They are off by default and stored per onboard profile. Choose the options and select **Apply changes**. An earlier v0.20 with the same version marker keeps its original UI until it answers the tagged capability check.
 
 - **Keep effect on Fn** continues the current Main effect, static colors or split animation across Fn 1–3. Factory and custom Fn overlays are skipped. Saved Fn colors, key actions, lock indicators and safe-mode amber are retained. Turn it off to use the saved Fn layers again.
-- **5V lamp mode** starts the profile lighting after 1.5 seconds with power and no USB host activity, or after a recognized disconnect. It preserves the selected effects, brightness and enabled lighting areas. In **Settings → RGB sleep timer**, set the idle time in minutes or use zero to stay on. After timeout, release any held keys and make a deliberate full press to wake the lights. The offline probe uses the factory movement threshold and 12 ms qualification. It does not send the wake press to a host.
-- The USB port has to keep supplying power. A computer can leave USB suspended when it shuts down. A suspended connection stays dark. Attaching a host immediately returns control to normal USB handling. A port or charger that signals a host can block standalone entry. Lamp mode does not repair USB enumeration, retry initialization or enter recovery.
+- **Keep lights on when PC is off** starts the profile lighting after 1.5 seconds with power and no USB host activity, or after a recognized disconnect. It preserves the selected effects, brightness and enabled lighting areas. In **Settings → RGB sleep timer**, set the idle time in minutes or use zero to stay on. After timeout, release any held keys and make a deliberate full press to wake the lights. The offline probe uses the factory movement threshold and 12 ms qualification. It does not send the wake press to a host.
+- The USB port has to keep supplying power. A computer can leave USB suspended when it shuts down. A suspended connection stays dark. Attaching a host immediately returns control to normal USB handling. A port or charger that signals a host can block standalone entry. Standalone lighting does not repair USB enumeration, retry initialization or enter recovery.
 
 [Standalone runtime](board/runtime/standalone.h) leaves startup order intact. It observes the USB events and allows a lighting-only alternative at +ccf2, +cd2e and +cd9c. The offline call at +8d1c retains the original +7b16 key probe. The original +cc9e service owns inactivity and rail shutdown. The Fn hook at +17468 affects only rendering. No USB status, DMA ownership, input latch or Fn flag is forged.
 
@@ -114,7 +114,7 @@ With no groups, this test fell from 6,662 to 6,647 instructions. Both variants o
 
 ## Driver compatibility
 
-The [Web Driver](../../../protocol.js) recognizes both v0.20 variants and the v0.19.5 reference explicitly. Stock devices use their existing paths. The previously published driver has exact-version gates and needs these local changes to expose every custom control. Neither candidate is added to the flashing catalog.
+The [Web Driver](../../../protocol.js) recognizes both v0.20 variants and the v0.19.5 reference explicitly. Stock devices use their existing paths. The current driver offers both candidates on supported origins. It checks each candidate against the manual development allowlist. Ordinary release preparation still rejects both images. Back up all profiles. Save a USB preference and verify both Esc + Space tests in Diagnostics on profile 1 before flashing either variant. The driver reads the recovery proof twice and requires the results to agree.
 
 [Protocol and recovery evidence](audit/boundary-results.json) covers 978 OEM and 141 custom exchanges, 53 command pairs in total. The comparator permits a custom identity tail at bytes 48–56 of 01 02 relative to stock and two version bytes at 54–55 relative to v0.19.5. It compares linked firmware replies using synthetic RAM, a synthetic UID and modeled USB. [Web packet tests](../../../tests/firmware/v020-compatibility-tests.cjs) compare request encoding. This does not verify the manufacturer website on real hardware or every possible device state.
 

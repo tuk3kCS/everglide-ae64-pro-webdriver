@@ -185,7 +185,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.evaluate(()=>{keyboard.reviewStart=keyboard.sent.length;});
    await p.goto("http://localhost/index.html#recovery");
    assert.deepEqual(await p.locator('#firmwareSelect optgroup[label="Experimental builds"] option').evaluateAll(
-     options=>options.map(option=>option.value)),["v0.19.4-non-SOCDv2"]);
+     options=>options.map(option=>option.value)),["v0.19.4-non-SOCDv2","v0.20-non-SOCDv2"]);
    assert.equal(await p.locator('#firmwareSelect optgroup[label="Custom firmware"] option[value="v0.19.4"]').innerText(),"v0.19.4 - SOCDv2");
    await p.selectOption("#firmwareSelect","v0.19.4");
    await p.waitForFunction(()=>firmwareView.prepared?.entry.id==="v0.19.4");

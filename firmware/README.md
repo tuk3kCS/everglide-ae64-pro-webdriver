@@ -50,7 +50,18 @@ The previous v0.16.1.1 and v0.17.5.1 builds are archived. Existing keyboards ret
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-Firmware and Recovery offer six factory releases, three custom builds (v0.16, v0.16.2 and v0.19.4 - SOCDv2), two specialized lighting builds and one experimental build ([v0.19.4-non-SOCDv2](custom/v0194-non-socdv2/README.md)). The picker and manual uploads accept only the listed images. Older builds remain available in Git history. Historical source, test reports and build instructions may reference retired binaries.
+Firmware and Recovery offer 14 images on the official sites.
+
+| Group | Builds |
+| --- | --- |
+| Custom firmware | v0.16, v0.16.2, v0.19.4 - SOCDv2, v0.20 - SOCDv2 |
+| Specialized firmware | NozySlay, NzySL-Max |
+| Factory firmware | The six releases above |
+| Experimental builds | [v0.19.4-non-SOCDv2](custom/v0194-non-socdv2/README.md), v0.20 - non-SOCDv2 |
+
+[Both v0.20 builds](custom/v020/README.md) use XS117 factory v0.1.3.0 and occupy 208,880 bytes each. They add per-profile Fn lighting continuity and standalone lighting with USB power. Choose SOCDv2 for three-key groups. Both are manual development images with exact digest checks, backup guidance and recovery checks. Their menu positions do not imply hardware qualification. The [25-frame replay](custom/v020/replay/census.json) uses different inputs from the older comparison below.
+
+The picker and manual uploads accept only the listed images. Older builds remain available in Git history. Historical source, test reports and build instructions may reference retired binaries.
 
 The **?** button compares factory v0.1.0.0 and v0.1.3.0 with both v0.19.4 builds. The [scanner replay](../docs/firmware-research/tools/bench_picker_013.py) uses 32 matching sensor frames and checks the full key state after each frame. It counts instructions on frames 16 and 17. Run with Unicorn 2.1.4 and compare the output with [scanner-comparison.json](scanner-comparison.json). The [older sensor benchmarks](performance-comparison.json) retain their [v0.1.0.0 baseline](../docs/firmware-research/tools/bench_firmware_picker_rv32.py).
 
