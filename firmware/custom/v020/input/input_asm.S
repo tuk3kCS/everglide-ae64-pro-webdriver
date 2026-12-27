@@ -341,3 +341,4 @@ ENTRY timer_save_wait
 1:  ret
 
 #include "timers20.inc"
+#include "standalone.inc"

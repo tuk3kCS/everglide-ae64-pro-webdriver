@@ -1,11 +1,33 @@
+/* Tagged NSL2 extension. Keep untagged requests and their replies identical.
+ * The caller checks NSL2 magic, CRC, upload ownership and the active profile.
+ * Readback covers the selected slot and protects against a stale editor. */
+uint8_t board_light_set(uint8_t p,uint8_t before,uint8_t flags) {
+    if(p>=STOCK_PROFILE_COUNT || flags>LIGHT_MASK || before>LIGHT_MASK)return 1;
+    if(!state.initialized || !state.profile_valid || state.profile!=p ||
+       load8(STOCK_ACTIVE_PROFILE)!=p || light_edit || state.cycle.pending ||
+       state.usb_phase || state.suspended || state.usb_reset_pending ||
+       UPLOAD_ACTIVE || (load32(STOCK_FLAGS)&STOCK_PROFILE_ACTION_BLOCK) ||
+       (load32(STOCK_DEFERRED_FLAGS)&STOCK_PROFILE_SWITCH_PENDING))return 7;
+    fn_ensure_current();
+    if(!fn_colors.loaded || fn_colors.profile!=p || board_lighting_options!=before ||
+       light_read(p)!=before)return 2;
+    if(flags==before)return 0;
+    light_edit=(uint8_t)(((p+1u)<<2)|flags);
+    const bool ok=save_active_trailers(state.vendor.active,state.vendor.revision,
+        state.usb_preference_enabled,state.usb_saved_revision,0,0);
+    light_edit=0;
+    const uint8_t active=load8(STOCK_ACTIVE_PROFILE);
+    board_lighting_options=light_read(active);
+    store32(STOCK_RGB_REFRESH_AT,0);
+    if(p!=active)return 2;
+    return ok && board_lighting_options==flags ? 0 : 6;
+}
 #include "adc_event192.inc"
 #include "diagnostics192.inc"
-void board_dispatch_hook(void) {
+static __attribute__((noinline)) void dispatch_standard(void) {
     if(state.initialized) {
         const uint8_t *request=RAM(STOCK_VENDOR_REQUEST);
         if(diagnostic192(request,state.reply)) {stock_vendor_reply(state.reply);return;}
-        extern int ns_command(const unsigned char *,unsigned char *);
-        if(request[0]==17 && ns_command(request,state.reply)) {stock_vendor_reply(state.reply);return;}
 #ifdef AE64_QOL_CONTROLS
         if(qol_request(request,state.reply)) { stock_vendor_reply(state.reply);return; }
 #endif
@@ -45,6 +67,17 @@ void board_dispatch_hook(void) {
         }
     }
     stock_dispatch_original();
+}
+/* Keep the NSL2 save and the recovery proof locals on separate stacks.
+ * 0x11 belongs exclusively to NSL2, including malformed NSL2 requests. */
+static __attribute__((noinline)) void dispatch_lighting(void) {
+    extern int ns_command(const unsigned char *,unsigned char *);
+    if(ns_command(RAM(STOCK_VENDOR_REQUEST),state.reply))stock_vendor_reply(state.reply);
+    else stock_dispatch_original();
+}
+void board_dispatch_hook(void) {
+    if(state.initialized && load8(STOCK_VENDOR_REQUEST)==17)dispatch_lighting();
+    else dispatch_standard();
 }
 void board_device_info(void) {
     /* Native 01:02 uses bytes 0â€“44 of its cleared 64-byte reply.

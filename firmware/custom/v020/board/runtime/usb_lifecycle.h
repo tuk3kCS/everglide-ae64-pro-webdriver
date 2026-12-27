@@ -1,3 +1,5 @@
+#include "standalone.h"
+
 static bool usb_start(void *user,uint8_t endpoint,const uint8_t *data,size_t length) {
     (void)user;return stock_write(0,endpoint,data,(uint32_t)length)==0;
 }
@@ -114,6 +116,7 @@ static void usb_in_watchdog(uint32_t now) {
     }
 }
 static void event(uint8_t bus,uint8_t value) {
+    if(bus==0)lamp_usb_event(value);
 #ifdef AE64_NATIVE_USB
     if(bus==0&&managed_keyboard_usb())board_native_usb_bus_event(value);
 #endif
@@ -184,6 +187,7 @@ const uint8_t *board_other_speed(uint8_t speed) {
 int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8_t,uint8_t)) {
     const uint32_t init_irq=irq_lock();
     state.initialized=false;
+    lamp_init();
     irq_unlock(init_irq);
     clear(&state,sizeof(state));state.original_event=original_event;state.usb_base=base;
     state.keyboard_queue[0]=state.keyboard_queue[1]=0xffu;
@@ -225,6 +229,7 @@ int board_usb_initialize(uint8_t bus,uintptr_t base,void (*original_event)(uint8
     int status=stock_usb_initialize(bus,base,event);
     if(status)state.usb_startup=USB_STARTUP_OFF;
     else if(defer_profiles){gp_load_current();fn_load_current();main_rgb_load_current();}
+    lamp_initialized(!status && bus==0);
     return status;
 }
 bool board_ep0_hook(uint8_t bus,const struct ae64_usb_setup *setup,uint8_t **data,uint32_t *length) {

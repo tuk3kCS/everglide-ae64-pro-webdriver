@@ -77,6 +77,11 @@ def contract():
     rows[0x7ccc]=('a304e500','','adc_save_event192','call')
     rows[0x7ce8]=('eff01fc8','','adc_dispatch192','call')
     for pc,raw,name in (
+        (0x17468, '93f70702', 'led_fn_gate'),
+        (0xccf2, '032707e1', 'lamp_online_a4'),
+        (0xcd2e, '83a707e1', 'lamp_online_a5'),
+        (0xcd9c, '83a707e1', 'lamp_render_a5'),
+        (0x8d1c, 'efe0bfdf', 'lamp_key_activity'),
         (0x7fb6, '2322ed04', 'timer_override_arm'),
         (0x7fd0, '2322ed04', 'timer_override_arm'),
         (0x874c, '2328dd02', 'timer_rt_arm'),
@@ -242,7 +247,7 @@ def verify(m,stock,img,elf,link,ld,*,locked=True):
     require((end+3)&~3==len(img),'extension alignment')
     native=boundaries(stock,4096,0x1a7ac)
     patched=boundaries(img,4096,0x1a7ac)
-    abi=dict(REF['abi'],stock_init_resume=0x80031c20,stock_controller_init=0x80036c52,stock_descriptor_fill=0x80024c90)
+    abi=dict(REF['abi'],stock_lamp_probe=0x80027b16,stock_init_resume=0x80031c20,stock_controller_init=0x80036c52,stock_descriptor_fill=0x80024c90)
     for i,(key,_,_,cont) in USB.items():
         if key not in ('init','clock','early_clock'):abi['stock_'+key+'_done']=BASE+cont
     require(abi==m['abi'] and all(symbols[k]==a and a-BASE in native and a-BASE in patched for k,a in abi.items()),'native continuation')

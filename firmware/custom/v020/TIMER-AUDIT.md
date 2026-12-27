@@ -1,6 +1,6 @@
 # v0.20 timer audit
 
-Applies to XS117 candidate `e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e`. The same timing changes apply to the [non-SOCDv2 variant](non-socdv2-manifest.json). All offsets include the 4 KiB application header. This audit covers the linked application and the common code it builds. The separate recovery loader, proprietary ROM and browser timers are outside this change.
+Applies to XS117 candidate `e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9`. The same timing changes apply to the [non-SOCDv2 variant](non-socdv2-manifest.json). All offsets include the 4 KiB application header. This audit covers the linked application and the common code it builds. The separate recovery loader, proprietary ROM and browser timers are outside this change.
 
 ## Mod-Tap
 
@@ -47,6 +47,10 @@ The [linked timer hooks](input/timers20.inc) use the maximum remaining interval 
 | Split lightbar | [LED runtime](led/led_max.c) | Reanchor when the apparent remaining time exceeds the allowed interval. |
 
 The five scanner deadline writers encode a genuine zero as 0x80000000. A zero-initialized field stays inactive. An untouched timestamp can alias after an entire counter cycle, or half a cycle for the marker. The replay covers active windows crossing the clock boundary. It does not establish correctness after every possible length of suspension. Separate status indicators at 17570, 175ac, 175e2, 17612, 1764e, 1768c and 176ca still use absolute deadlines with zero sentinels.
+
+### Standalone lighting
+
+The [lamp gate](board/runtime/standalone.h) uses unsigned elapsed milliseconds for its 1,500 ms startup grace period and 12 ms key qualification. A gap over 32 ms restarts qualification. It sets the factory wake bit once at entry and once per qualifying press. The native clock continues to own the sleep timer. [Clock tests](audit/verify_standalone.py) include disabled sleep, one minute across two wrap positions and the maximum 65,535 minutes on both variants.
 
 ## Evidence
 

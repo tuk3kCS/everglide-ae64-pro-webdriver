@@ -34,7 +34,7 @@ SECTIONS {
                .text.board_native_ep2_factory_prime
                .text.board_profile_cycle .text.board_profile_deferred .text.board_profile_scan_release
                .text.board_power_on_startup .text.board_dual_usb_* .text.board_qol_native_mouse))
-        KEEP(*(.text.timer_*))
+        KEEP(*(.text.timer_* .text.led_fn_gate .text.lamp_*))
         *(.text .text.*)
     } > PATCH :code
     .rodata : { KEEP(*(.rodata.scan195)) KEEP(*(.rodata.qol_defaults)) *(.rodata .rodata.* .srodata .srodata.*) } > PATCH :const
@@ -82,6 +82,7 @@ stock_fn_save_continue = 0x8002d3ec;
 stock_init_resume = 0x80031c20;
 stock_key_dispatch_generic = 0x80027332;
 stock_key_press_action = 0x8002597e;
+stock_lamp_probe = 0x80027b16;
 stock_key_process = 0x80026d9c;
 stock_key_release_action = 0x80025a8a;
 stock_key_release_done = 0x800273ec;

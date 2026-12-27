@@ -184,7 +184,7 @@ function summarizeChanges() {
     if (field === "shake")
       changes.push(`Shake optimization: ${value ? "on" : "off"}`);
   }
-  if (typeof nsLedPending === "function" && nsLedPending()) changes.push("Per LED RGB · north and south colors");
+  if (typeof nsLedPending === "function" && nsLedPending()) describeLedChanges(changes);
   if (typeof pendingFnLighting === "function")
     for (const layer of pendingFnLighting()) changes.push(`Fn ${layer} per-key RGB`);
   if (typeof canApplyGamepadChange === "function" && canApplyGamepadChange()) changes.push("Gamepad assignments and tuning");

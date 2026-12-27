@@ -41,6 +41,16 @@ def check_timing_and_variants(m, variant, runs):
         expected=variant if name.startswith('paired/') else m
         assert result['sha256']==expected['sha256'] and result['hardware'] is False
         return result
+    pair={m['sha256'],variant['sha256']}
+    for name,counts in [
+        ('verify_standalone',dict(animated_profiles=4,rejected=8,sleep_timers=5,split_frames=2,
+             adc_sequences=2,usb_routes=12,wake_slots=64,direct_guards=4)),
+        ('verify_light_options',dict(profiles=4,changes=20,rejected=20))]:
+        result=audit(name)
+        assert result['results']=={digest:counts for digest in pair} and result['result']=='PASS'
+    fn=audit('verify_keep_rgb')
+    assert fn['paired_sha256']==variant['sha256'] and fn['result']=='PASS'
+    assert fn['per_image']==dict(native_frames=100,split_frames=132,toggle_sequences=6,input_frames=72)
     timed=json.loads(runs['input/verify_timers.py']['output'])
     assert timed['socd_pulse_frames']==54
     paired=audit('paired/verify_timing')
@@ -88,13 +98,13 @@ def check():
     verify(**data)
     m=data["m"]
     assert not m["approved"] and not m["verified_on_hardware"]
-    assert m["sha256"]=="e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e"
-    assert m["static_bytes"]<=5536 and len(m["patches"])==166
+    assert m["sha256"]=="e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    assert m["static_bytes"]<=5568 and len(m["patches"])==171
     variant=check_pair(m)
     stack=load("stack-audit.json")
     assert stack["direct"]<=512 and stack["largest_bytes"]<=1552 and stack["callback_expanded"]["largest_bytes"]<=1904
     totals={}
-    for name,base,minimum in [('test-results.json',D,45),('web-verification.json',ROOT,43)]:
+    for name,base,minimum in [('test-results.json',D,48),('web-verification.json',ROOT,43)]:
         r=load(name)
         assert r["sha256"]==m["sha256"] and r["elf_sha256"]==m["elf_sha256"] and r["hardware"] is False
         runs=r["runs"] if base==ROOT else r["runs"].values()
@@ -143,7 +153,7 @@ def check():
             assert clocks['dispatches']==24608 and clocks['delay_reads']==0 and clocks['extra_values']==[0,50]
         totals[name]=len(names)
     rebuild=load('rebuild-verification.json')
-    assert rebuild['sha256']==m['sha256'] and rebuild['inputs']==len(m['sources'])+1==99
+    assert rebuild['sha256']==m['sha256'] and rebuild['inputs']==len(m['sources'])+1==102
     assert set(rebuild['artifacts'])=={'AE64-Pro-v0.20.'+ext for ext in ('candidate','elf','map')} | {'memory.ld','build-manifest.json','AE64-Pro-v0.20-non-SOCDv2.candidate','non-socdv2-manifest.json'}
     for artifact,h in rebuild['artifacts'].items():
         assert digest(D/artifact)==h,artifact
@@ -163,7 +173,7 @@ def check():
     p=boundary['protocol']
     assert p['oem_exchanges']>=978 and p['custom_exchanges']>=141
     assert p["candidate_transcript_sha256"]=="ca4a6b04b3711e98950446dec0affb8d7d1f1ed18f1320bd128250b4dd3d15f4"
-    assert boundary["matching_patches"]==166 and boundary["matching_native_symbols"]==90
+    assert boundary["matching_patches"]==171 and boundary["matching_native_symbols"]==91
     for report in ("negative-verification","image-verification","driver-verification","led/verification",
                    "input/input-verification","input/socd-verification","usb-verification","recovery-verification",
                    "ordinary-verification","performance-verification","signal-verification","diagnostic-verification",

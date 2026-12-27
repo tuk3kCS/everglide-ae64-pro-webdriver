@@ -17,7 +17,15 @@ function nsPalettePending() {
 }
 function nsLedPending() {
   const s = nsLedCurrent();
-  return nsPalettePending() || (!!s?.draft && s.draft.fps !== s.saved.fps);
+  return nsPalettePending() || (!!s?.draft && (s.draft.fps !== s.saved.fps || s.draft.lightingFlags !== s.saved.lightingFlags));
+}
+function describeLedChanges(changes) {
+  const s = nsLedCurrent();
+  if (nsPalettePending() || s.draft.fps !== s.saved.fps) changes.push("Per LED RGB · colors, effects or refresh rate");
+  if (s.draft.lightingFlags !== s.saved.lightingFlags) {
+    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 1) changes.push("Keep effect on Fn " + (s.draft.lightingFlags & 1 ? "on" : "off"));
+    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 2) changes.push("5V lamp mode " + (s.draft.lightingFlags & 2 ? "on" : "off"));
+  }
 }
 function nsRateKey(info) {
   const uid = info.uidHex;
@@ -46,7 +54,7 @@ function createNsLedSession(transport, profile) {
     max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
   session.client = AE64NSLed.client(transport, profile, () => {
     if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
-  }, session.max, rates);
+  }, session.max, rates, info.customFirmware);
   return session;
 }
 function defaultNsLedColors() {
@@ -88,6 +96,10 @@ async function applyNsLed(transport, profile) {
     throw new Error("Reload the active LED profile first.");
   const target = clone(s.draft);
   const verified = nsPalettePending() ? await s.client.save(target) : clone(s.saved);
+  if (target.lightingFlags !== s.saved.lightingFlags) {
+    await s.client.setLighting(s.saved.lightingFlags, target.lightingFlags);
+    verified.lightingFlags = s.saved.lightingFlags = target.lightingFlags;
+  }
   if (s.rates) {
     if (target.fps !== s.saved.fps) {
       await s.client.setRate(profile, target.fps);
@@ -109,13 +121,26 @@ function revertNsLed() {
   s.draft = clone(s.saved);
   if (s.saved.enabled) state.lightingTab = "perKey";
 }
+function lightingBehaviorControls() {
+  const s = nsLedCurrent();
+  if (s?.saved?.lightingFlags === undefined) return "";
+  const sleep = Number(state.profile.settings.sleepTime);
+  const timing = sleep ? "Sleeps after " + sleep + (sleep === 1 ? " minute" : " minutes") : "Sleep timer off";
+  const toggle = (bit, name, hint) => `<label class="lighting-power" title="${esc(hint)}">
+    <span><b>${name}</b><small>${esc(hint)}</small></span>
+    <input class="toggle" type="checkbox" data-light-option="${bit}" aria-label="${name}"
+      ${s.draft.lightingFlags & bit ? "checked" : ""} ${state.writeInFlight ? "disabled" : ""}></label>`;
+  return toggle(1, "Keep effect on Fn", "Keep the main effect while Fn 1–3 are held. Saved Fn colors stay intact.") +
+    toggle(2, "5V lamp mode", "Show this profile’s lighting with USB power alone. " + timing + ". Change the RGB sleep timer in Settings.") +
+    (s.draft.lightingFlags & 2 ? `<small class="lamp-note">5V lamp · ${timing}. Set the RGB sleep timer in Settings. USB suspend keeps the lights off.</small>` : "");
+}
 function nsLedToggle() {
   const s = nsLedCurrent();
   if (!s) return "";
   return `<label class="lighting-power" title="${esc(s.error || "Configure separate north and south colors")}">
     <span><b>Per LED RGB</b><small>Experimental · 136 LEDs</small></span>
     <input type="checkbox" id="nsLedEnabled" class="toggle" ${s.draft?.enabled ? "checked" : ""} ${s.draft ? "" : "disabled"}></label>
-    ${s.error ? `<small role="alert">${esc(s.error)}</small>` : ""}`;
+    ${lightingBehaviorControls()}${s.error ? `<small role="alert">${esc(s.error)}</small>` : ""}`;
 }
 function nsLedColor() {
   const s = nsLedCurrent();
@@ -178,6 +203,12 @@ function markNsLed(selection) {
   if (summary) summary.textContent = selection.size + " of 136 LEDs selected";
 }
 function bindNsLed() {
+  document.querySelectorAll("[data-light-option]").forEach(input => input.addEventListener("change", () => {
+    const s = nsLedCurrent(), bit = Number(input.dataset.lightOption);
+    if (s?.saved?.lightingFlags === undefined || state.writeInFlight || ![1, 2].includes(bit)) return;
+    s.draft.lightingFlags = input.checked ? s.draft.lightingFlags | bit : s.draft.lightingFlags & ~bit;
+    render();
+  }));
   document.querySelector("#nsLedEnabled")?.addEventListener("change", event => {
     const s = nsLedCurrent();
     if (!s?.draft || state.writeInFlight) return;

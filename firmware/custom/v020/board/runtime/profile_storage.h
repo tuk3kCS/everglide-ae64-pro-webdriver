@@ -1,6 +1,8 @@
+#include "lighting_options.h"
 static const uint8_t *fn_image(uint8_t profile) { return RAM(fn_storage_address(profile)); }
 static void fn_load_current(void) {
     uint8_t profile=load8(STOCK_ACTIVE_PROFILE);
+    board_lighting_options=light_read(profile);
     if(profile<4)fn_storage_decode(&fn_colors,profile,fn_image(profile));
     else fn_colors.loaded=false;
 }
@@ -56,7 +58,8 @@ static void program_active_trailer(uintptr_t address,uint32_t bytes,const uint8_
     if(profile>=STOCK_PROFILE_COUNT||((uintptr_t)data&3u))return;
     /* Exact word-aligned writes in the active, native-owned keymap erase pair. */
     const uintptr_t offset=address-stock_keymap_address(profile);
-    if((offset==FN_STORAGE_OFFSET&&bytes==FN_STORAGE_HEADER)||
+    if((offset==LIGHT_OFFSET&&bytes==LIGHT_BYTES)||
+       (offset==FN_STORAGE_OFFSET&&bytes==FN_STORAGE_HEADER)||
        (offset==FN_STORAGE_OFFSET+FN_STORAGE_HEADER&&bytes==FN_STORAGE_BYTES)||
        (offset==GP_STORAGE_OFFSET&&bytes==GP_STORAGE_HEADER)||
        (offset==GP_STORAGE_OFFSET+GP_STORAGE_HEADER&&bytes==GP_WIRE_BYTES)||
@@ -107,23 +110,27 @@ static __attribute__((noinline)) bool commit_active_trailers(uint8_t profile,con
 #endif
 #endif
     if(profile>=STOCK_PROFILE_COUNT || profile!=load8(STOCK_ACTIVE_PROFILE))return false;
+    const uint8_t pending=light_edit;
+    if(pending && (pending>>2)!=profile+1u)return false;
+    const uint8_t lighting=pending?(pending&LIGHT_MASK):board_lighting_options;
     stock_fn_save_original();
     /* Verify each trailer independently. An earlier failure must not skip
      * the other records after the native erase. */
     bool fn_ok=fn_storage_append(&fn_colors,program_active_trailer,fn_image(profile));
     bool gp_ok=!wire||gp_append_checked(profile,wire,enabled,program_active_trailer,RAM(gp_storage_address(profile)));
     bool usb_ok=!wire||gp_usb_storage_append(profile,enabled,usb_revision,program_active_trailer,RAM(gp_usb_storage_address(profile)));
+    bool light_ok=light_append(profile,lighting);
     bool rgb_ok=!new_rgb||main_rgb_append(profile,new_rgb,rgb_revision,program_active_trailer,main_rgb_image(profile));
 #ifdef AE64_QOL_CONTROLS
     bool qol_ok=!controls||qol_append(profile,controls,program_active_trailer);
-    bool ok=fn_ok&&gp_ok&&usb_ok&&rgb_ok&&qol_ok&&native_keymap_matches(profile);
+    bool ok=fn_ok&&gp_ok&&usb_ok&&light_ok&&rgb_ok&&qol_ok&&native_keymap_matches(profile);
 #ifdef AE64_RECOVERY_V2
     /* Publish authority last, after readback of all the adjacent records. */
     if(ok&&proof)ok=!profile&&recovery_append(proof,program_active_trailer);
 #endif
     return ok;
 #else
-    return fn_ok&&gp_ok&&usb_ok&&rgb_ok&&native_keymap_matches(profile);
+    return fn_ok&&gp_ok&&usb_ok&&light_ok&&rgb_ok&&native_keymap_matches(profile);
 #endif
 }
 /* Keep the semantic decoder out of the RGB backup/program stack.

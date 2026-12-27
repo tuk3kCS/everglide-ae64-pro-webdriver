@@ -47,6 +47,7 @@ def run():
           'replay/compare.py','replay/verify_time.py',
           'replay/cursor.py',
           'replay/sensitivity.py',
+          'audit/verify_keep_rgb.py','audit/verify_standalone.py','audit/verify_light_options.py',
           'audit/verify_confirmation.py','audit/verify_preflight.py','audit/verify_clock20.py','audit/verify_scan20.py',
           'audit/paired/verify.py','audit/paired/verify_differential.py','audit/paired/verify_timing.py','audit/paired/verify_rollback.py',
           'replay/census.py','verify_contracts.py','audit/verify_boundary.py','audit/verify_restore.py','audit/verify_lighting.py',

@@ -265,7 +265,7 @@ function migrationSummary(profiles, session) {
   if (profileMainRgbAvailable()) destination.custom.mainRgb = true;
   else if (!expectsProfileMainRgb()) destination.sharedMain = true;
   if (session.firmware.family === "custom" && profileHasCurves(session.firmware.version)) destination.custom.gamepad = true;
-  if (info.nsLed) destination.custom.perLedRgb = { fps: NS_LED_RATE_FIRMWARE.has(info.customFirmware) ? 60 : undefined };
+  if (info.nsLed) destination.custom.perLedRgb = { lightingFlags: typeof nsLedCurrent === "function" ? nsLedCurrent()?.saved?.lightingFlags : undefined, fps: NS_LED_RATE_FIRMWARE.has(info.customFirmware) ? 60 : undefined };
   for (const { bundle, switches } of profiles) {
     const policy = profileImportPolicy(bundle, destination, { migration: true });
     for (const label of policy.skipped) skips.add(label);

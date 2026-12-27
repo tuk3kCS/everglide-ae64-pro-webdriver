@@ -47,6 +47,13 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
            r.set([this.rates[n],70,80,83,this.badRate ? 0 : 1],9);
            return this.reply(r);
          }
+         if(op===7){
+           if(!this.lgt || v!==2 || ![0,1,2,3].includes(p[14]) || p[13]!==this.bits ||
+              AE64NSLed.crc32(p.slice(1,15))!==new DataView(p.buffer,p.byteOffset).getUint32(15,true))throw Error("Invalid lighting write");
+           r[4]=0;
+           this.bits=p[14];
+         }
+         if(this.lgt && (op===0||op===7) && p.slice(9,13).join(",")==="76,71,84,49")r.set([76,71,84,49,this.bits],16);
          if(!op && v===2)r.set(this.tune,10);
          if(!op)r[9]=Number(!!this.data);
          if(op===1)r.set(this.data.slice(n*51,n*51+51),9);
@@ -182,7 +189,30 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    assert((await loadRates("0.19.3.0",uid)).includes(5));
    for(const version of ["0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1"])
      assert((await loadRates(version,uid)).includes(5));
+   const flag=bit=>p.locator('[data-light-option="'+bit+'"]');
+   assert.equal(await flag(1).count(),0); // Earlier v0.20 lacks the capability.
+   await p.evaluate(()=>{keyboard.lgt=true;keyboard.bits=0;});
+   for(const version of ["0.20.0.0","0.20.0.1"]){
+     await loadRates(version,uid);
+     await flag(1).check({force:true});await flag(2).check({force:true});
+     assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     assert.equal(await p.locator(".lamp-note").count(),1);
+     assert.equal(await p.evaluate(()=>pendingChangeCount({writable:true,automatic:true})),0);
+     await apply();
+     assert.equal(await p.evaluate(()=>keyboard.bits),3);
+     await loadRates(version,uid);
+     assert(await flag(1).isChecked() && await flag(2).isChecked());
+     assert.equal(await p.evaluate(()=>profileLed(nsLedCurrent().saved).lightingFlags),3);
+     await flag(1).uncheck({force:true});await flag(2).uncheck({force:true});
+     await p.evaluate(()=>{revertNsLed();render();});
+     assert(await flag(1).isChecked() && await flag(2).isChecked());
+     await flag(1).uncheck({force:true});await flag(2).uncheck({force:true});
+     await apply();
+     assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     assert(!await p.evaluate(()=>keyboard.calls.some(x=>x===2||x===3)));
+   }
    assert((await loadRates("0.19.2.0",uid)).includes(5));
+   assert.equal(await flag(2).count(),0);
    assert(await rate(60).isChecked());
    await loadRates("0.19.1.0",uid);
    assert.equal(await rate(60).isChecked(),true);

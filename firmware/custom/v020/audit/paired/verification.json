@@ -1,5 +1,5 @@
 {
-  "sha256": "96e33e6099c84a1a749572e511e047e85c6b9dc52c0465f6b36635e53a4703da",
+  "sha256": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a",
   "hardware": false,
   "unicorn": "2.1.4",
   "triples": {
@@ -13,11 +13,11 @@
   "instructions": {
     "v020": {
       "idle_scan": 11291,
-      "empty_dispatch": 6051
+      "empty_dispatch": 6048
     },
     "non_socdv2": {
       "idle_scan": 10694,
-      "empty_dispatch": 4824
+      "empty_dispatch": 4821
     }
   },
   "scanner": 828,

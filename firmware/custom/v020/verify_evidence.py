@@ -14,6 +14,9 @@ def run():
     events='input/verify_events.py'
     timing='supervised/verify_socd_timing.py'
     cases = [
+        ('test-results.json',lambda j:alter(j,'audit/verify_standalone.py',lambda r:r['results'].popitem())),
+        ('test-results.json',lambda j:alter(j,'audit/verify_light_options.py',lambda r:r.update(results={}))),
+        ('test-results.json',lambda j:alter(j,'audit/verify_keep_rgb.py',lambda r:r.update(paired_sha256='0'*64))),
         ('non-socdv2-manifest.json',lambda j:j.update(approved=True)),
         ('non-socdv2-manifest.json',lambda j:j.update(base_sha256='0'*64)),
         ('non-socdv2-manifest.json',lambda j:j['patches'].pop()),

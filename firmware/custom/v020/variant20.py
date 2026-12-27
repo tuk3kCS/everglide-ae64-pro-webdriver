@@ -8,8 +8,8 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 BASE=D/'AE64-Pro-v0.20.candidate'
 OUTPUT=D/'AE64-Pro-v0.20-non-SOCDv2.candidate'
-PARENT_SHA='e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e'
-VARIANT_SHA='96e33e6099c84a1a749572e511e047e85c6b9dc52c0465f6b36635e53a4703da'
+PARENT_SHA='e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9'
+VARIANT_SHA='9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a'
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 

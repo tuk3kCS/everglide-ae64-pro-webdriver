@@ -678,11 +678,11 @@
       "sha256": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b"
     },
     "v020": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 10903,
         "uniquePCs": 542,
-        "addressBlocks32": 120,
+        "addressBlocks32": 119,
         "branches": 2122,
         "memory": {
           "sram_write": 1259,
@@ -796,10 +796,10 @@
         "scan": 244696,
         "dispatch": 26400
       },
-      "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e"
+      "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
     },
     "v020_non_socdv2": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 10306,
         "uniquePCs": 289,
@@ -916,16 +916,16 @@
         "scan": 229771,
         "dispatch": 21492
       },
-      "sha256": "96e33e6099c84a1a749572e511e047e85c6b9dc52c0465f6b36635e53a4703da"
+      "sha256": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a"
     }
   },
   "ablations": {
     "selector_0_cursor_0": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 12659,
         "uniquePCs": 553,
-        "addressBlocks32": 118,
+        "addressBlocks32": 117,
         "branches": 2250,
         "memory": {
           "sram_write": 1385,
@@ -1036,11 +1036,11 @@
       }
     },
     "selector_1_cursor_0": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 11469,
         "uniquePCs": 541,
-        "addressBlocks32": 117,
+        "addressBlocks32": 116,
         "branches": 2122,
         "memory": {
           "sram_write": 1259,
@@ -1154,11 +1154,11 @@
       }
     },
     "selector_0_cursor_1": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 12275,
         "uniquePCs": 547,
-        "addressBlocks32": 118,
+        "addressBlocks32": 117,
         "branches": 2250,
         "memory": {
           "sram_write": 1385,
@@ -1269,11 +1269,11 @@
       }
     },
     "selector_1_cursor_1": {
-      "bytes": 206900,
+      "bytes": 208880,
       "idle": {
         "instructions": 11085,
         "uniquePCs": 535,
-        "addressBlocks32": 117,
+        "addressBlocks32": 116,
         "branches": 2122,
         "memory": {
           "sram_write": 1259,

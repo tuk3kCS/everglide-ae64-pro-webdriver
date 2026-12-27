@@ -40,7 +40,7 @@ def substitutions():
             (0x7e5a,'3307e902','13771700','scan presence bit')]
 
 def symbols():
-    offsets=dict(stock_key_process=0x6d9c,stock_key_press_action=0x597e,
+    offsets=dict(stock_lamp_probe=0x7b16,stock_key_process=0x6d9c,stock_key_press_action=0x597e,
                  stock_key_release_action=0x5a8a,stock_socd_action=0x669c,
                  stock_advanced_config_copy_original=0x4c7a,
                  stock_keyboard_reset_continue=0x6378,stock_keyboard_press_continue=0x58f8,
@@ -51,6 +51,11 @@ def symbols():
 
 # Appended after the original 117 sites to retain their exact ordering.
 TIMER_CALLS = (
+    (0x17468, '93f70702', 'led_fn_gate'),
+    (0xccf2, '032707e1', 'lamp_online_a4'),
+    (0xcd2e, '83a707e1', 'lamp_online_a5'),
+    (0xcd9c, '83a707e1', 'lamp_render_a5'),
+    (0x8d1c, 'efe0bfdf', 'lamp_key_activity'),
     (0x7fb6, '2322ed04', 'timer_override_arm'),
     (0x7fd0, '2322ed04', 'timer_override_arm'),
     (0x874c, '2328dd02', 'timer_rt_arm'),

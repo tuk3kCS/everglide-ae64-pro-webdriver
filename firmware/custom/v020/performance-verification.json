@@ -1,6 +1,6 @@
 {
-  "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
-  "elf_sha256": "74d7af40271f49d5620f4e7b091385aaba5384861efe640cbb863b33e3c36444",
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
   "hardware": false,
   "row": [
     "scan instructions",
@@ -1315,7 +1315,7 @@
       },
       "hook_usb1_groups0_x0": {
         "exclusive_pc_bands": {
-          "extension": 30551,
+          "extension": 30464,
           "other": 2098,
           "acquisition_and_filter": 93874,
           "actuation_and_event": 128987,
@@ -1324,37 +1324,37 @@
           "dispatch": 19791
         },
         "idle": [
-          11106,
+          11103,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5083,
-          7344,
+          5080,
+          7341,
           51,
           0,
           1
         ],
         "edges": [
           [
-            4988,
-            6346,
+            4985,
+            6343,
             51,
             0,
             1
           ],
           [
-            4999,
-            6592,
+            4996,
+            6589,
             51,
             0,
             1
           ],
           [
-            4548,
-            6362,
+            4545,
+            6359,
             51,
             0,
             1
@@ -1363,12 +1363,12 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 250716,
-        "dispatch": 26644
+        "scan": 250641,
+        "dispatch": 26632
       },
       "hook_usb1_groups0_x1": {
         "exclusive_pc_bands": {
-          "extension": 49531,
+          "extension": 49444,
           "other": 1998,
           "acquisition_and_filter": 93874,
           "actuation_and_event": 128987,
@@ -1377,37 +1377,37 @@
           "dispatch": 19572
         },
         "idle": [
-          11894,
+          11891,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5891,
-          6890,
+          5888,
+          6887,
           51,
           0,
           1
         ],
         "edges": [
           [
-            5796,
-            6162,
+            5793,
+            6159,
             51,
             0,
             1
           ],
           [
-            5790,
-            6162,
+            5787,
+            6159,
             51,
             0,
             1
           ],
           [
-            5339,
-            6162,
+            5336,
+            6159,
             51,
             0,
             1
@@ -1416,12 +1416,12 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 270645,
-        "dispatch": 25376
+        "scan": 270570,
+        "dispatch": 25364
       },
       "hook_usb1_groups4_x1": {
         "exclusive_pc_bands": {
-          "extension": 117333,
+          "extension": 117183,
           "other": 2838,
           "acquisition_and_filter": 104230,
           "actuation_and_event": 143411,
@@ -1430,37 +1430,37 @@
           "travel": 559
         },
         "idle": [
-          13195,
-          6968,
+          13192,
+          6965,
           126,
           1,
           0
         ],
         "moving": [
-          13473,
-          7807,
+          13470,
+          7804,
           126,
           1,
           1
         ],
         "edges": [
           [
-            13378,
-            7079,
+            13375,
+            7076,
             126,
             1,
             1
           ],
           [
-            13372,
-            7079,
+            13369,
+            7076,
             126,
             1,
             1
           ],
           [
-            12921,
-            7079,
+            12918,
+            7076,
             126,
             1,
             1
@@ -1469,12 +1469,12 @@
         "frames": 25,
         "full": 25,
         "dispatches": 25,
-        "scan": 328293,
-        "dispatch": 175404
+        "scan": 328218,
+        "dispatch": 175329
       },
       "hook_usb2_groups0_x0": {
         "exclusive_pc_bands": {
-          "extension": 30551,
+          "extension": 30464,
           "other": 2098,
           "acquisition_and_filter": 93874,
           "actuation_and_event": 128987,
@@ -1483,37 +1483,37 @@
           "dispatch": 19791
         },
         "idle": [
-          11106,
+          11103,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5083,
-          7344,
+          5080,
+          7341,
           51,
           0,
           1
         ],
         "edges": [
           [
-            4988,
-            6346,
+            4985,
+            6343,
             51,
             0,
             1
           ],
           [
-            4999,
-            6592,
+            4996,
+            6589,
             51,
             0,
             1
           ],
           [
-            4548,
-            6362,
+            4545,
+            6359,
             51,
             0,
             1
@@ -1522,12 +1522,12 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 250716,
-        "dispatch": 26644
+        "scan": 250641,
+        "dispatch": 26632
       },
       "hook_usb2_groups0_x1": {
         "exclusive_pc_bands": {
-          "extension": 49531,
+          "extension": 49444,
           "other": 1998,
           "acquisition_and_filter": 93874,
           "actuation_and_event": 128987,
@@ -1536,37 +1536,37 @@
           "dispatch": 19572
         },
         "idle": [
-          11894,
+          11891,
           0,
           126,
           1,
           0
         ],
         "moving": [
-          5891,
-          6890,
+          5888,
+          6887,
           51,
           0,
           1
         ],
         "edges": [
           [
-            5796,
-            6162,
+            5793,
+            6159,
             51,
             0,
             1
           ],
           [
-            5790,
-            6162,
+            5787,
+            6159,
             51,
             0,
             1
           ],
           [
-            5339,
-            6162,
+            5336,
+            6159,
             51,
             0,
             1
@@ -1575,12 +1575,12 @@
         "frames": 25,
         "full": 21,
         "dispatches": 4,
-        "scan": 270645,
-        "dispatch": 25376
+        "scan": 270570,
+        "dispatch": 25364
       },
       "hook_usb2_groups4_x1": {
         "exclusive_pc_bands": {
-          "extension": 117333,
+          "extension": 117183,
           "other": 2838,
           "acquisition_and_filter": 104230,
           "actuation_and_event": 143411,
@@ -1589,37 +1589,37 @@
           "travel": 559
         },
         "idle": [
-          13195,
-          6968,
+          13192,
+          6965,
           126,
           1,
           0
         ],
         "moving": [
-          13473,
-          7807,
+          13470,
+          7804,
           126,
           1,
           1
         ],
         "edges": [
           [
-            13378,
-            7079,
+            13375,
+            7076,
             126,
             1,
             1
           ],
           [
-            13372,
-            7079,
+            13369,
+            7076,
             126,
             1,
             1
           ],
           [
-            12921,
-            7079,
+            12918,
+            7076,
             126,
             1,
             1
@@ -1628,8 +1628,8 @@
         "frames": 25,
         "full": 25,
         "dispatches": 25,
-        "scan": 328293,
-        "dispatch": 175404
+        "scan": 328218,
+        "dispatch": 175329
       }
     }
   }

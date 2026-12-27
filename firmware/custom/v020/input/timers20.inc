@@ -133,3 +133,20 @@ ENTRY timer_scan_override
     sltiu a3,a3,1000
     or a4,a4,a3
 3:  ret
+
+/* XS117 +17468 tests Fn only for the layer overlay. The original compositor
+ * still services Caps/Win lock and other status indications after +174fe.
+ * +17456 saved ra, +1745a called the clock, and t0 is dead. Never mask
+ * the shared input flags, even momentarily, while drawing the Main effect. */
+ENTRY led_fn_gate
+    andi a5,a5,0x20
+    beqz a5,1f
+    lui t0,%hi(board_lighting_options)
+    lbu t0,%lo(board_lighting_options)(t0)
+    andi t0,t0,1
+    bnez t0,2f
+    lui t0,%hi(board_standalone_active)
+    lbu t0,%lo(board_standalone_active)(t0)
+    beqz t0,1f
+2:  li a5,0
+1:  ret

@@ -16,7 +16,7 @@ typedef uint32_t u32;
 #define U32(p) (*(volatile u32 *)(uintptr_t)(p))
 #define ACTIVE  U8(STOCK_ACTIVE_PROFILE)
 #define FLAGS   U32(0x8de14u)
-#define ONLINE  (U32(0x8de10u)&1u)
+#define ONLINE  ((U32(0x8de10u)&1u)||board_standalone_active)
 #define MS      U32(0x8de40u)
 #define MT      U32(0xe6000000u)
 #define MAIN    ((u8 *)0x8cea0u)
@@ -41,6 +41,8 @@ typedef uint32_t u32;
 #define CHUNK   51u
 
 extern void led_init_native(void), led_task_native(void), led_check_native(void);
+extern volatile uint8_t board_lighting_options, board_standalone_active;
+extern void board_lamp_poll(void);
 extern void led_erase_native(u32,u32), stock_flash_program(u32,u32,const void *);
 extern void led_send_native(u32,u8 *,u32), led_encode_native(u32,u32,u8 *);
 extern u32 led_effect_native(u8 *,void *);
@@ -136,10 +138,22 @@ static u8 rate_request(const u8 *q,u8 *r) {
     r[10]='F';r[11]='P';r[12]='S';r[13]=1;
     return OK;
 }
+extern uint8_t board_light_set(uint8_t profile,uint8_t before,uint8_t flags);
 static u8 handle(const u8 *q,u8 *r) {
     u8 op=q[1],p=q[2],chunk=q[3],enabled=q[4];
-    if(le(q+5)!=0x324c534eu /* NSL2 */ || op>6)return BAD;
+    if(le(q+5)!=0x324c534eu /* NSL2 */ || op>7)return BAD;
     if(!s.initialized||s.writing)return BUSY; /* Never restage an in-flight record. */
+    if(op==7) {
+        if(chunk || enabled || le(q+9)!=0x3154474cu)return BAD; /* LGT1 */
+        if(crc(q+1,14)!=le(q+15))return CRC;
+        if(p>=4 || p!=ACTIVE || switching())return CHANGED;
+        if(s.chunks && (u32)(MS-s.staged_at)<=10000u)return BUSY;
+        s.writing=true;
+        const u8 status=board_light_set(p,q[13],q[14]);
+        s.writing=false;
+        if(status)return status;
+        return OK;
+    }
     if(op>=5)return rate_request(q,r);
     if(enabled>1 || (op==1||op==2?chunk>=8:chunk!=0))return BAD;
     if(!op && p==255)p=ACTIVE;
@@ -192,6 +206,9 @@ int ns_command(const u8 *q,u8 *r) {
     for(unsigned i=0;i<64;i++)r[i]=0;
     copy(r,q,5);r[6]='N';r[7]='S';r[8]=2;
     r[5]=handle(q,r);
+    if(!r[5] && (q[1]==7 || (!q[1] && le(q+9)==0x3154474cu))) {
+        copy(r+16,q+9,4);r[20]=board_lighting_options;
+    }
     return 1;
 }
 static void initialize_motion(void);
@@ -305,9 +322,11 @@ static void off(void) {
 }
 void ns_task(void) {
     if(!s.initialized||s.writing)return;
+    if((board_lighting_options&2u)||board_standalone_active)board_lamp_poll();
     u8 p=ACTIVE;
     if(s.chunks && (p!=s.upload.profile||switching()))s.chunks=0;
-    bool overlay=(U32(0x8de1cu)&0x20u)!=0;
+    /* Keep split bank cadence and animation state through Fn transitions. */
+    bool overlay=(U32(STOCK_FLAGS)&STOCK_FLAG_FN_ACTIVE)&&!(board_lighting_options&1u)&&!board_standalone_active;
     overlay=overlay||board_power_on_amber(MS);
     bool refresh=s.profile!=p||s.cached!=s.revision;
     if(refresh||s.active!=(s.selected&&!overlay)) {

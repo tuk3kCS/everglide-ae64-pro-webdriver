@@ -1,5 +1,11 @@
+extern volatile uint8_t board_lighting_options, board_standalone_active;
+static inline bool fn_display_enabled(void) {
+    return (load32(STOCK_FLAGS)&STOCK_FLAG_FN_ACTIVE)&&
+           !(board_lighting_options&1u)&&!board_standalone_active;
+}
 void board_fn_render_hook(void) {
-    stock_fn_render();fn_ensure_current();
+    /* The native Fn gate and the custom overlay share the active profile. */
+    fn_ensure_current();stock_fn_render();
 #ifdef AE64_POWER_ON_SAFE_MODE
     if(board_power_on_safe_usb() && board_power_on_amber(stock_tick())) {
         for(unsigned i=0;i<FN_RGB_LED_COUNT;i++)
@@ -8,7 +14,7 @@ void board_fn_render_hook(void) {
     }
 #endif
     uint8_t layer=load8(STOCK_FN_ACTIVE_LAYER);
-    if(!fn_colors.loaded||!(load32(STOCK_FLAGS)&STOCK_FLAG_FN_ACTIVE)||layer<1||layer>3||
+    if(!fn_colors.loaded||!fn_display_enabled()||layer<1||layer>3||
        !(fn_colors.data[FN_STORAGE_COLORS]&(1u<<(layer-1u))))return;
     _Static_assert(FN_RGB_BYTES%4u==0 && _Alignof(struct fn_storage)>=4 &&
                    offsetof(struct fn_storage,data)%4u==0,"Aligned Fn color pairs");

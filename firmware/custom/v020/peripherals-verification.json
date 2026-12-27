@@ -1,6 +1,6 @@
 {
-  "sha256": "e6a94d07315cfbbf8b691161e5fe6a088375249aa9b3c5bd80cf5f563a73876e",
-  "elf_sha256": "74d7af40271f49d5620f4e7b091385aaba5384861efe640cbb863b33e3c36444",
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
   "baseline": "9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d",
   "baseline_elf": "ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5",
   "hardware": false,
@@ -76,65 +76,65 @@
   "v020": {
     "native_off": {
       "polls": 1000,
-      "total": 365411,
-      "minimum": 150,
-      "maximum": 23214,
+      "total": 383441,
+      "minimum": 168,
+      "maximum": 23235,
       "main": 10,
       "strip": 10
     },
     "native_on": {
       "polls": 1000,
-      "total": 441958,
-      "minimum": 150,
-      "maximum": 31702,
+      "total": 459988,
+      "minimum": 168,
+      "maximum": 31723,
       "main": 10,
       "strip": 10
     },
     "split_60": {
       "polls": 1000,
-      "total": 210658,
-      "minimum": 92,
-      "maximum": 8667,
+      "total": 217258,
+      "minimum": 98,
+      "maximum": 8673,
       "main": 12,
       "strip": 6
     },
     "split_75": {
       "polls": 1000,
-      "total": 215930,
-      "minimum": 92,
-      "maximum": 9841,
+      "total": 222530,
+      "minimum": 98,
+      "maximum": 9853,
       "main": 15,
       "strip": 7
     },
     "split_90": {
       "polls": 1000,
-      "total": 220570,
-      "minimum": 92,
-      "maximum": 8667,
+      "total": 227170,
+      "minimum": 98,
+      "maximum": 8673,
       "main": 18,
       "strip": 6
     },
     "split_120": {
       "polls": 1000,
-      "total": 230230,
-      "minimum": 92,
-      "maximum": 8667,
+      "total": 236830,
+      "minimum": 98,
+      "maximum": 8673,
       "main": 24,
       "strip": 6
     },
     "factory_usb": {
-      "initial_xinput": 888,
-      "same_tick": 268,
-      "in_flight": 274,
-      "keyboard_dirty": 707,
-      "changed_xinput": 881
+      "initial_xinput": 893,
+      "same_tick": 273,
+      "in_flight": 279,
+      "keyboard_dirty": 712,
+      "changed_xinput": 886
     },
     "managed_usb": {
-      "initial_xinput": 1001,
-      "same_tick": 383,
-      "in_flight": 389,
-      "keyboard_dirty": 389,
-      "changed_xinput": 996
+      "initial_xinput": 1006,
+      "same_tick": 388,
+      "in_flight": 394,
+      "keyboard_dirty": 394,
+      "changed_xinput": 1001
     }
   }
 }

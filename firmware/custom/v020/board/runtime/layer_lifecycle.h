@@ -153,7 +153,8 @@ static inline void fn_reconcile(void) {
     if(state.fn_tracking)fn_reconcile_active();
 }
 static void fn_transition(void) {
-    uint8_t layer=(load32(STOCK_FLAGS)&STOCK_FLAG_FN_ACTIVE)?load8(STOCK_FN_ACTIVE_LAYER):0;
+    /* Suppress only the display transition. Input still uses the real layer. */
+    uint8_t layer=fn_display_enabled()?load8(STOCK_FN_ACTIVE_LAYER):0;
     if(layer!=state.fn_display_layer) {
         state.fn_display_layer=layer;
         /* Let the existing RGB task compose/send in its own DMA context. */
