@@ -187,7 +187,15 @@ function firmwarePage() {
   const v = firmwareView, p = v.prepared;
   const changelog = Array.isArray(p?.entry.changelog) && p.entry.changelog.length
     ? `<section class="firmware-changelog"><h4>${esc(p.entry.changelogTitle || "Changelog")}</h4><ul>${p.entry.changelog.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></section>` : "";
-  const options = [["Custom firmware", v.catalog?.firmwares.filter(e => !e.specialized)], ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)], ["Factory firmware", v.catalog?.factoryReleases], ["Experimental builds",experimentalEntries()]].map(([label, entries]) =>
+  // A display group never changes a candidate's approval or recovery path.
+  const candidates = experimentalEntries();
+  const options = [
+    ["Custom firmware", [...(v.catalog?.firmwares || []).filter(e => !e.specialized),
+      ...candidates.filter(e => e.listingGroup === "custom")]],
+    ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)],
+    ["Factory firmware", v.catalog?.factoryReleases],
+    ["Experimental builds", candidates.filter(e => e.listingGroup !== "custom")],
+  ].map(([label, entries]) =>
     entries?.length ? `<optgroup label="${label}">${entries.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)}</option>`).join("")}</optgroup>` : ""
   ).join("");
   return `<div class="firmware-page">
@@ -201,7 +209,7 @@ function firmwarePage() {
         <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
         ${factory013Caution(p?.entry)}
-        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
+        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.listingGroup === "custom" ? "CUSTOM FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
       </section>
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
         <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>

@@ -19,12 +19,13 @@ function nsLedPending() {
   const s = nsLedCurrent();
   return nsPalettePending() || (!!s?.draft && (s.draft.fps !== s.saved.fps || s.draft.lightingFlags !== s.saved.lightingFlags));
 }
+const pcOffLightingLabel = "Keep lights on when PC is off";
 function describeLedChanges(changes) {
   const s = nsLedCurrent();
   if (nsPalettePending() || s.draft.fps !== s.saved.fps) changes.push("Per LED RGB · colors, effects or refresh rate");
   if (s.draft.lightingFlags !== s.saved.lightingFlags) {
     if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 1) changes.push("Keep effect on Fn " + (s.draft.lightingFlags & 1 ? "on" : "off"));
-    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 2) changes.push("5V lamp mode " + (s.draft.lightingFlags & 2 ? "on" : "off"));
+    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 2) changes.push(pcOffLightingLabel + (s.draft.lightingFlags & 2 ? " · Enabled" : " · Disabled"));
   }
 }
 function nsRateKey(info) {
@@ -131,8 +132,8 @@ function lightingBehaviorControls() {
     <input class="toggle" type="checkbox" data-light-option="${bit}" aria-label="${name}"
       ${s.draft.lightingFlags & bit ? "checked" : ""} ${state.writeInFlight ? "disabled" : ""}></label>`;
   return toggle(1, "Keep effect on Fn", "Keep the main effect while Fn 1–3 are held. Saved Fn colors stay intact.") +
-    toggle(2, "5V lamp mode", "Show this profile’s lighting with USB power alone. " + timing + ". Change the RGB sleep timer in Settings.") +
-    (s.draft.lightingFlags & 2 ? `<small class="lamp-note">5V lamp · ${timing}. Set the RGB sleep timer in Settings. USB suspend keeps the lights off.</small>` : "");
+    toggle(2, pcOffLightingLabel, "The USB port must stay powered after shutdown. " + timing + ". Change the RGB sleep timer in Settings.") +
+    (s.draft.lightingFlags & 2 ? `<small class="lamp-note">Requires USB power after shutdown. ${timing}. Adjust the RGB sleep timer in Settings. Lights turn off during USB suspend.</small>` : "");
 }
 function nsLedToggle() {
   const s = nsLedCurrent();

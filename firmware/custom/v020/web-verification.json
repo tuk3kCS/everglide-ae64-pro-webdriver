@@ -38,7 +38,7 @@
     },
     {
       "file": "tests/firmware/recovery-browser-tests.cjs",
-      "source_sha256": "d6e97050cc432a1427ac8216096135d226963503aeebb8ac4e9c5efdcf297363",
+      "source_sha256": "24d94b8990c94405f09406e3a22643ec1440e04e97fd15fad8f3e335b1eb7367",
       "output": "PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 23 keyboard and 5 strip presets."
     },
     {
@@ -163,7 +163,7 @@
     },
     {
       "file": "tests/lighting/ns-led-browser-tests.cjs",
-      "source_sha256": "9aff2bae3e61708b651f70e94d4444fe2bfc58c2a2f269104c0db09d89fde8eb",
+      "source_sha256": "fb78838f688af86948f5801ab8f2cbbe38fec87e9588535396c9bc26a639b933",
       "output": "PASS: NS-LED browser connection, split keyboard, Ctrl, rectangle, colors, Apply, profile reload and disable."
     },
     {
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (44.061ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (8.368ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (86.2813ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (180.3253ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (48.0976ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 383.2448"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (78.4223ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (12.0826ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (113.4431ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (155.2728ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (54.3603ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 432.2408"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",

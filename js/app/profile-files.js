@@ -428,7 +428,7 @@ function profileImportPolicy(source, destination, { swap = false, migration = fa
       custom.perLedRgb = { ...led, fps: targetLed.fps === undefined ? undefined : led.fps ?? targetLed.fps };
       if (targetLed.lightingFlags === undefined) {
         delete custom.perLedRgb.lightingFlags;
-        if (led.lightingFlags !== undefined) skipped.push("Fn and 5V lighting options");
+        if (led.lightingFlags !== undefined) skipped.push("Fn and PC shutdown lighting options");
       } else custom.perLedRgb.lightingFlags = led.lightingFlags ?? targetLed.lightingFlags;
       if (led.fps !== undefined && targetLed.fps === undefined) skipped.push("LED refresh rate");
     }

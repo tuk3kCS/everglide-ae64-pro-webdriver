@@ -36,10 +36,14 @@ async function run() {
         custom = [];
         async sendReport(id,p) {
           if (p[0] === 8) throw Error("Flash command forbidden");
+          if (!this.version && p[0] === 17) {
+            this.custom.push("NS-LED");
+            throw Error("Custom lighting command on factory firmware");
+          }
           if (p[0] === 1 && p[1] === 2) {
             const r = new Uint8Array(64);
             r.set([1,2,0,0,0,0x30,0,0x0a,0,1,0,0]); r[17] = 42;
-            if (this.version?.[1] === 19) r[10] = 3;
+            if (this.version?.[1] === 19 || (!this.version && this.factory13)) r[10] = 3;
             if (this.version) r.set([65,69,54,52,1,...this.version],48);
             this.reply(r); return;
           }
@@ -260,7 +264,45 @@ async function run() {
     await page.click(".recovery-form button");
     await page.waitForSelector("#recoveryBanner");
     await page.evaluate(() => { keyboard.custom=[]; });
-    await connect(null);
+    for (const factory13 of [true, false]) {
+      await page.evaluate(value => { keyboard.factory13 = value; }, factory13);
+      await connect(null);
+      assert.equal(await page.evaluate(() => state.hardware.info.firmware), factory13 ? "0.1.3.0" : "0.1.0.0");
+      await nav("lighting");
+      await page.click('[data-lighting-tab="main"]');
+      const bar = page.locator(".lighting-command");
+      const more = bar.locator(".rgb-more");
+      assert.equal(await bar.locator("#nsLedEnabled, [data-light-option]").count(), 0);
+      assert.equal(await bar.locator(".lighting-power:visible").count(), 2);
+      assert(await bar.locator("#upperLighting").isHidden());
+      await more.click();
+      assert.equal(await bar.locator(".lighting-power:visible").count(), 4);
+      for (const id of ["lightingOpen", "lightingLive", "upperLighting", "lowerLighting"]) {
+        const control = bar.locator("#" + id);
+        await control.hover();
+        const hint = bar.locator('[role="tooltip"]:visible');
+        assert.equal(await hint.getAttribute("id"), await control.getAttribute("aria-describedby"));
+        assert.match(await hint.innerText(), /[a-z]+/i);
+      }
+      const upper = bar.locator("#upperLighting");
+      const original = await upper.isChecked();
+      await upper.press("Space");
+      assert.equal(await upper.isChecked(), !original);
+      assert(await upper.evaluate(el => el === document.activeElement));
+      await upper.press("Escape");
+      assert.equal(await bar.locator('[role="tooltip"]:visible').count(), 0);
+      await upper.press("Space");
+      await more.click();
+      assert.equal(await page.locator(".lighting-mode-grid button").count(), 23);
+      await page.click('[data-lighting-tab="perKey"]');
+      assert.equal(await bar.locator(".lighting-power").count(), 1);
+      assert.equal(await more.count(), 0);
+      await page.click('[data-lighting-tab="strip"]');
+      assert.equal(await bar.locator(".lighting-power").count(), 2);
+      assert.equal(await more.count(), 0);
+      assert.equal(await page.locator(".lighting-mode-grid button").count(), 5);
+      assert.deepEqual(await page.evaluate(() => keyboard.custom), []);
+    }
     assert.ok(await page.locator("#recoveryBanner").isHidden());
     assert.equal(await page.locator("#recoverySetup").count(), 0);
     await nav("settings");

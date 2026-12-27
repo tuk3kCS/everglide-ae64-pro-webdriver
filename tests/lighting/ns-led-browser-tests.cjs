@@ -194,7 +194,15 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await p.evaluate(()=>{keyboard.lgt=true;keyboard.bits=0;});
    for(const version of ["0.20.0.0","0.20.0.1"]){
      await loadRates(version,uid);
-     await flag(1).check({force:true});await flag(2).check({force:true});
+     const more=p.locator(".rgb-more");
+     assert.equal(await more.getAttribute("aria-expanded"),"false");
+     assert(await flag(1).isHidden());
+     await more.click();
+     assert.equal(await flag(2).getAttribute("aria-label"),"Keep lights on when PC is off");
+     await flag(2).hover();
+     assert.match(await p.locator('[role="tooltip"]:visible').innerText(),/USB port must stay powered/);
+     await flag(1).check();
+     await flag(2).check();
      assert.equal(await p.evaluate(()=>keyboard.bits),0);
      // The saved split layout starts in Per-key RGB. Turning it off
      // temporarily reveals all three main power switches.
@@ -206,7 +214,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
            const switches=[...panel.querySelectorAll(".lighting-power")];
            const note=panel.querySelector(".lamp-note").getBoundingClientRect();
            return switches.length===expected && switches.every(el=>
-             el.clientWidth>=el.scrollWidth && el.getBoundingClientRect().bottom<=note.top
+             el.clientWidth>=el.scrollWidth && el.getBoundingClientRect().height>0 && el.getBoundingClientRect().bottom<=note.top
            ) && panel.scrollWidth===panel.clientWidth;
          }, count), "Lighting switches and lamp note fit at "+width);
        }
@@ -215,6 +223,10 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      await checkPanel(4);
      await p.locator("#nsLedEnabled").uncheck({force:true});
      await checkPanel(7);
+     await more.click();
+     assert(await flag(2).isHidden() && await p.locator(".lamp-note").isHidden());
+     assert.equal(await p.locator(".lighting-command .lighting-power:visible").count(),3);
+     await more.click();
      await p.locator("#nsLedEnabled").check({force:true});
      assert.equal(await p.locator(".lamp-note").count(),1);
      assert.equal(await p.evaluate(()=>pendingChangeCount({writable:true,automatic:true})),0);
@@ -229,6 +241,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      await flag(1).uncheck({force:true});await flag(2).uncheck({force:true});
      await apply();
      assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     await more.click();
      assert(!await p.evaluate(()=>keyboard.calls.some(x=>x===2||x===3)));
    }
    assert((await loadRates("0.19.2.0",uid)).includes(5));

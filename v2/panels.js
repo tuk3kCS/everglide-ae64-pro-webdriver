@@ -729,8 +729,51 @@ function rgbSymbol(path) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 }
 
+function bindRgbHint(command, label, input) {
+  const tips = {
+    lightingOpen: state.lightingTab === "strip"
+      ? "Turn the light strip around the keyboard on or off."
+      : "Turn all key lights on or off. Turning them on enables both LED rows.",
+    lightingLive: "Show the colors currently playing on the keyboard in the preview.",
+    nsLedEnabled: "Set separate colors for the top and bottom LEDs on each key. Turn this off to use Main effects.",
+    upperLighting: "Turn the LEDs above each switch on or off.",
+    lowerLighting: "Turn the LEDs below each switch on or off.",
+  };
+  const hint = document.createElement("div");
+  hint.className = "rgb-switch-hint";
+  hint.id = "rgbHint-" + (input.id || input.dataset.lightOption);
+  hint.setAttribute("role", "tooltip");
+  hint.textContent = tips[input.id] || label.title;
+  hint.hidden = true;
+  command.append(hint);
+  input.setAttribute("aria-describedby", hint.id);
+  label.removeAttribute("title");
+  const hide = () => { hint.hidden = true; };
+  const show = () => {
+    command.querySelectorAll(".rgb-switch-hint").forEach(node => { node.hidden = true; });
+    hint.hidden = false;
+    const button = label.getBoundingClientRect(), box = command.getBoundingClientRect();
+    const center = button.left - box.left + (button.width - hint.offsetWidth) / 2;
+    hint.style.left = Math.max(0, Math.min(center, command.clientWidth - hint.offsetWidth)) + "px";
+    hint.style.top = (button.bottom - box.top + 5) + "px";
+  };
+  label.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") show(); });
+  label.addEventListener("pointerleave", hide);
+  input.addEventListener("focus", () => { if (input.matches(":focus-visible")) show(); });
+  input.addEventListener("blur", hide);
+  // Switches rebuild the page synchronously. Keep keyboard focus on the
+  // replacement control so the next Tab moves to the next setting.
+  input.addEventListener("change", () => {
+    document.querySelector(`[aria-describedby="${hint.id}"]`)?.focus({ preventScroll: true });
+  });
+}
+
+let rgbMoreOpen = false;
 function paintLightingCommand(command) {
   command.setAttribute("aria-label", "Lighting controls");
+  command.addEventListener("keydown", event => {
+    if (event.key === "Escape") command.querySelectorAll(".rgb-switch-hint").forEach(hint => { hint.hidden = true; });
+  });
   const controls = command.querySelector(".lighting-command-controls");
   const symbols = {
     lightingLive: "M2 12h5l3-9 4 18 3-9h5",
@@ -741,26 +784,46 @@ function paintLightingCommand(command) {
     upperLighting: "M4 19h16M12 15V4m-6 6 6-6 6 6",
     lowerLighting: "M4 5h16M12 9v11m-6-6 6 6 6-6",
   };
-  const switches = [...controls.querySelectorAll(".lighting-power")];
-  const power = switches.filter(label => label.querySelector("#lightingOpen, #upperLighting, #lowerLighting"));
-  const options = switches.filter(label => !power.includes(label));
-  for (const [name, labels] of [["Lighting options", options], ["LED power", power]]) {
-    if (!labels.length) continue;
-    const group = document.createElement("div");
-    group.className = "rgb-switches";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", name);
-    for (const label of labels) {
-      const input = label.querySelector("input");
-      const path = symbols[input.id || input.dataset.lightOption];
-      if (path) label.insertAdjacentHTML("afterbegin", rgbSymbol(path));
-      input.setAttribute("data-keyboard-input", "allow");
-      group.append(label);
-    }
-    controls.append(group);
+  const primary = document.createElement("div");
+  primary.className = "rgb-switches";
+  const extra = document.createElement("div");
+  extra.id = "rgbMoreSettings";
+  extra.className = "rgb-switches rgb-extra";
+  // Move only the controls supplied by the current tab and firmware.
+  for (const label of controls.querySelectorAll(".lighting-power")) {
+    const input = label.querySelector("input");
+    const path = symbols[input.id || input.dataset.lightOption];
+    if (path) label.insertAdjacentHTML("afterbegin", rgbSymbol(path));
+    input.setAttribute("data-keyboard-input", "allow");
+    bindRgbHint(command, label, input);
+    if (input.matches("#upperLighting, #lowerLighting, [data-light-option]")) extra.append(label);
+    else if (input.id === "lightingOpen") primary.prepend(label);
+    else primary.append(label);
   }
-  // Keep optional lamp hints and device errors below the controls.
-  controls.append(...controls.querySelectorAll(":scope > small"));
+  controls.prepend(primary);
+  if (!extra.childElementCount) return;
+
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "rgb-more";
+  more.setAttribute("data-keyboard-input", "allow");
+  more.setAttribute("aria-controls", extra.id);
+  more.innerHTML = rgbSymbol("M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z") + "More settings";
+  primary.append(more);
+  const note = controls.querySelector(".lamp-note");
+  if (note) extra.append(note);
+  primary.after(extra);
+  // Changing a switch renders the whole page again. Keep the drawer open
+  // without saving a UI preference into the keyboard profile.
+  const show = open => {
+    extra.hidden = !open;
+    more.setAttribute("aria-expanded", String(open));
+  };
+  more.addEventListener("click", () => {
+    rgbMoreOpen = extra.hidden;
+    show(rgbMoreOpen);
+  });
+  show(rgbMoreOpen);
 }
 
 // Static symbols identify the presets without running a second RGB renderer.
