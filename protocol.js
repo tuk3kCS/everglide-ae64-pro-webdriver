@@ -10,11 +10,22 @@
 (function exposeAE64Protocol(global) {
   const REPORT_ID = 0;
   const REPORT_LENGTH = 64;
+  // Exact custom protocol capabilities on the 0.1.3.0 base. These lists
+  // identify connected devices only and never approve firmware for flashing.
+  const ENDGAME_013 = (() => {
+    const onboardSetup = Object.freeze(["0.19.3.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", "0.20.0.0", "0.20.0.1"]);
+    const timing = Object.freeze(["0.19.2.0", ...onboardSetup]);
+    const perLedRates = Object.freeze(["0.19.1.0", ...timing]);
+    const all = Object.freeze(["0.19.0.0", ...perLedRates]);
+    // These builds retain existing triple records for backup or removal only.
+    const withoutTriples = Object.freeze(["0.19.4.1", "0.20.0.1"]);
+    return Object.freeze({ all, perLedRates, timing, onboardSetup, withoutTriples });
+  })();
   function decodeCustomFirmware(data, boardId) {
     if (boardId !== 0x0030000a || data[16] !== 0 || data.length !== REPORT_LENGTH ||
         ![0x41, 0x45, 0x36, 0x34, 1].every((byte, index) => data[48 + index] === byte)) return null;
     const version = data.slice(53, 57);
-    if(["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(version.join(".")) && ![0,1,3,0].every((v,i)=>data[8+i]===v)) return null;
+    if(ENDGAME_013.all.includes(version.join(".")) && ![0,1,3,0].every((v,i)=>data[8+i]===v)) return null;
     return version.some(Boolean) ? Array.from(version).join(".") : null;
   }
   function decodeBasePerformanceFirmware(data, boardId) {
@@ -275,12 +286,21 @@
         [78,83,76,69,68].every((byte,i) => data[48+i] === byte);
       const native18 = splitMarker && firmware === "0.1.3.0" && data[53] === 3;
       const customFirmware = decodeCustomFirmware(data, boardId);
-      this.socdV2Disabled = customFirmware === "0.19.4.1";
-      const endgame19 = firmware==="0.1.3.0" && ["0.19.0.0","0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware);
-      const nsLed = endgame19 || native18 || (splitMarker && firmware === "0.1.0.0" && [1,2].includes(data[53]));
-      const nsLedMax = endgame19 || native18 || (nsLed && data[53] === 2);
+      this.socdV2Disabled = ENDGAME_013.withoutTriples.includes(customFirmware);
+      const endgame013 = firmware==="0.1.3.0" && ENDGAME_013.all.includes(customFirmware);
+      const nsLed = endgame013 || native18 || (splitMarker && firmware === "0.1.0.0" && [1,2].includes(data[53]));
+      const nsLedMax = endgame013 || native18 || (nsLed && data[53] === 2);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
+        "0.20.0.1": "v0.20-non-SOCDv2 · Development candidate",
+        "0.20.0.0": "v0.20 · Development candidate",
+        "0.19.5.0": "v0.19.5 Endgame · Scan candidate",
+        "0.19.4.1": "v0.19.4-non-SOCDv2",
+        "0.19.4.0": "v0.19.4 - SOCDv2",
+        "0.19.3.0": "v0.19.3 Endgame · Development candidate",
+        "0.19.2.0": "v0.19.2 Endgame · Development candidate",
+        "0.19.1.0": "v0.19.1 Endgame · AE64 Pro",
+        "0.19.0.0": "v0.19 Endgame · AE64 Pro",
         "0.12.0.1": "v0.12-experimental", "0.12.0.2": "v0.12-ex-extended",
         "0.12.0.3": "v0.12-ex-readback", "0.12.0.4": "v0.12-ex-lowflash",
         "0.12.0.5": "v0.12-ex-lowreadback",
@@ -323,8 +343,8 @@
         ...(nsLed ? { nsLed: true } : {}),
         ...(nsLedMax ? { nsLedMax: true } : {}),
         ...(native18 ? { native18:true } : {}),
-        ...(["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1"].includes(customFirmware) ? { uidHex: Array.from(data.slice(17,29), v => v.toString(16).padStart(2, "0")).join("") } : {}),
-        firmwareDisplay: customFirmware==="0.19.4.1" ? "v0.19.4-non-SOCDv2" : customFirmware==="0.19.4.0" ? "v0.19.4 - SOCDv2" : customFirmware==="0.19.3.0" ? "v0.19.3 Endgame · Development candidate" : customFirmware==="0.19.2.0" ? "v0.19.2 Endgame · Development candidate" : customFirmware==="0.19.1.0" ? "v0.19.1 Endgame · AE64 Pro" : endgame19 ? "v0.19 Endgame · AE64 Pro" : native18 ? "v0.18 · AE64 Pro" : nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || customName || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware),
+        ...(ENDGAME_013.perLedRates.includes(customFirmware) ? { uidHex: Array.from(data.slice(17,29), v => v.toString(16).padStart(2, "0")).join("") } : {}),
+        firmwareDisplay: native18 ? "v0.18 · AE64 Pro" : customName || (nsLedMax ? "v0.1.0.0-NzySL-Max" : nsLed ? "v0.1.0.0-NS-LED" : basePerformanceFirmware || (customFirmware ? `v${customFirmware} custom based on v${firmware}` : firmware)),
         pcb: Array.from(data.slice(12, 16)).join("-"),
         serialHex: Array.from(data.slice(17, 29), byte => byte.toString(16).padStart(2, "0")).join(""),
         runMode: data[16], serial: decodeSerial(data.slice(17, 29)),
@@ -592,7 +612,7 @@
 
     // Factory SOCDV2 requires three reciprocal records, including a special C order for B priority.
     async setSocdTriple({ positions, keycodes, extra = 0, socdMode = 0 }, verifySlot) {
-      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on v0.19.4-non-SOCDv2.");
+      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on this firmware.");
       if (!Array.isArray(positions) || positions.length !== 3 ||
           !positions.every(p => Number.isInteger(p?.row) && p.row >= 0 && p.row < 6 &&
            Number.isInteger(p.col) && p.col >= 0 && p.col < 21) ||
@@ -789,7 +809,7 @@
     const modes=[[0,0,0],[1,2,2],[2,1,2],[3,3,3]][strategy];
     return [[0,1,2],[1,0,2],strategy===2?[2,1,0]:[2,0,1]].map((order,i)=>({order,mode:modes[i]}));
   }
-  const api = Object.freeze({ socdTripleRows, AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware, decodeBasePerformanceFirmware });
+  const api = Object.freeze({ ENDGAME_013, socdTripleRows, AE64HidTransport, DEVICE_FILTERS, REPORT_ID, REPORT_LENGTH, MATRIX_ROWS, MATRIX_COLS, DECORATIVE_ROWS, DECORATIVE_COLS, MACRO_ACTIONS_PER_PAGE, MACRO_MAX_PAGES, FAMILY, SAVE_GROUP, AXIS_DATA, ADVANCED_MODE, SOCD_MODE, SOCD_PAIR_MODES, LIGHTING_OPEN_MODE, le16, read16, decodeAdvanced, encodeColors, decodeColors, decodeCustomFirmware, decodeBasePerformanceFirmware });
   global.AE64Protocol = api;
   global.AE64HidTransport = AE64HidTransport;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

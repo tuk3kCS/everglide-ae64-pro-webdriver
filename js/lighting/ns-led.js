@@ -23,13 +23,32 @@
     return [effect, brightness, speed, Number(paint)];
   }
   const rates = Object.freeze([60,75,90,120]);
-  function client(transport, profile, check, max = false, canSetRate = false) {
+  const tag = [76, 71, 84, 49]; // LGT1 in the reserved NSL2 status tail.
+  function client(transport, profile, check, max = false, canSetRate = false, firmware = "") {
+    const lighting = max && ["0.20.0.0","0.20.0.1"].includes(firmware);
+    function flags(packet) {
+      if (!lighting || !tag.every((v, i) => packet[16+i] === v)) return undefined;
+      if (packet[20] > 3) throw new Error("Unknown lighting options.");
+      return packet[20];
+    }
+    async function setLighting(before, next) {
+      if (!lighting || ![before, next].every(x => Number.isInteger(x) && x >= 0 && x <= 3))
+        throw new Error("Lighting options unavailable.");
+      const actual = flags(await command(0, 0, false, tag));
+      if (actual !== before) throw new Error("Lighting options changed. Reload the active profile.");
+      if (before === next) return;
+      const payload = [...tag, before, next];
+      const crc = crc32([7, profile, 0, 0, 78, 83, 76, 50, ...payload]);
+      const result = await command(7, 0, false, [...payload, crc & 255, crc >>> 8 & 255, crc >>> 16 & 255, crc >>> 24]);
+      if (flags(result) !== next || flags(await command(0, 0, false, tag)) !== next)
+        throw new Error("Lighting options could not be verified. Read the profile again.");
+    }
     const version = max ? 2 : 1;
     if (!Number.isInteger(profile) || profile < 0 || profile > 3) throw new Error("Invalid LED profile");
     async function command(op, chunk = 0, enabled = false, bytes = []) {
       check();
       const frame = [0x11, op, profile, chunk, Number(enabled), 78, 83, 76, 48+version, ...bytes];
-      const r = await transport.transact(frame, { timeout: op === 3 ? 5000 : 1500, beforeSend: check });
+      const r = await transport.transact(frame, { timeout: op === 3 || op === 7 ? 5000 : 1500, beforeSend: check });
       check();
       if (r.length !== 64 || r[0] !== 17 || r[1] !== op || r[6] !== 78 || r[7] !== 83 || r[8] !== version)
         throw new Error("Unexpected NS-LED reply");
@@ -38,13 +57,14 @@
       return r;
     }
     async function read({ backup = false } = {}) {
-      const info = await command(0);
+      const info = await command(0, 0, false, lighting ? tag : []);
       // v0.19.1 explicitly advertises the last readable record of a damaged
       // journal. Only an export may read it. Never bypass save's status check.
       const damaged = backup && max && canSetRate && info[9] === 2;
       if (damaged && info[14] === 0) return { unavailable: true };
       if (info[9] > 1 && !(damaged && info[14] === 1 && !info[4])) throw new Error(errors[5]);
       const options = max ? {effect:info[10], brightness:info[11], speed:info[12], paint:!!info[13]} : {};
+      if (flags(info) !== undefined) options.lightingFlags = flags(info);
       if (max) {
         if (info[13] > 1) throw new Error("Invalid NzySL-Max color mode");
         tuning(options);
@@ -101,7 +121,7 @@
       await rate(slot, fps);
       if (await rate(slot) !== fps) throw new Error("Per LED refresh rate readback failed");
     }
-    return { read, save, readRate:slot => rate(slot), setRate };
+    return { read, save, setLighting, readRate:slot => rate(slot), setRate };
   }
   root.AE64NSLed = { client, crc32, effects, rates };
 })(globalThis);

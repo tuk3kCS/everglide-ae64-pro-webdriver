@@ -1,0 +1,400 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
+  "hardware": false,
+  "verification_sources": {
+    "audit/dense-profiles.cjs": "9b3cbeb8068c1717c4fe2db0c670fc89ed268d36480f7572f8c087e725c9d67f",
+    "audit/paired/verify.py": "70f601bb82d4955c77f0c0956529e50e7ec3c7a70e32ef4bce2baad17d12c290",
+    "audit/paired/verify_differential.py": "cbb840b3f7b3536609f26fe954e674920fecd778cd8cce9fb1396f9c0cd66db6",
+    "audit/paired/verify_rollback.py": "21cab137f4cb5d8244e9d366918c780e375f44eb721f2f9a0deb327008896bcd",
+    "audit/paired/verify_timing.py": "84efcb6000b37bc22507fd331d915f54a477474fb47bae387eb8831e1104e3cc",
+    "audit/verify_boundary.py": "5b7a946e9b1d808800be5aec59e9284bbe5aa2b74b1a263b241e2cc57a5f787c",
+    "audit/verify_clock20.py": "ecc6143bcab828e1593ce1cbc74e488e6a005ae290d0b83631c18bdaa89660ef",
+    "audit/verify_coalescing.py": "7257d524048678bc4b7e4d7ce2cb338e9598e01bfdce7a16d2c271c62e3f2660",
+    "audit/verify_confirmation.py": "2e9d358e71cfffb39a15973e271c7621f2e6bfc03c0d69abf6a08a3a4d3b071d",
+    "audit/verify_custom_timers.py": "cc2ccc218e8619ee20886f66655c7596b4e2be5ad7e6ce7355682eef4f895bf9",
+    "audit/verify_dense_profiles.py": "f22fe2668af243263edb166bbebd3a710eaee007f2af598f8d462ffe01fcc69f",
+    "audit/verify_keep_rgb.py": "3dd283734e50d7108f8d8d0e71b1d27c365644ddff3d1b6b52897066fc4f0288",
+    "audit/verify_light_options.py": "c82aba6e50fa1bca48aa9b0a2c954389382b22dc3f9d3890a36d0a176d5e97a3",
+    "audit/verify_lighting.py": "d217911397cdffb81b3546723e3785fc237d082921461be724886c8f96594dca",
+    "audit/verify_macro_timers.py": "4f49f09ae91ba5bdba1545382996be0dca27697f2b89f86762b276f17a23c9dc",
+    "audit/verify_native_save.py": "fe0969a833f955eedeae8ae819c2beeceac62d9f1970f3cbf10a15df19b78a08",
+    "audit/verify_preflight.py": "2ec76e1d9c33a2d466dce8b1968ccd4793382d22ac35f9d94f87184d2c283a82",
+    "audit/verify_restore.py": "270c68a610bd57aaf10a0bb542ac0998edb06b772d729c9e3bd4f7c58be252d6",
+    "audit/verify_scan20.py": "aaf628e3aa5185158b1066f590d70de8bb9989f5fe7c95c092da548aeeedc38b",
+    "audit/verify_standalone.py": "04f13f1c43b3a0b12ab83ea45c2e6a0985b0e1cb8c8d5ddb5d31075d6efa03c2",
+    "board/adc_filter.S": "19b25d3da4f53c94f34abbcb2d2f799aedc52fb16e05cd0c43deb9fe685c0794",
+    "board/adc_lookup.S": "43780f389624ef3bba210000070745be4ae1f807f451680872714beaf1948136",
+    "board/adc_observation.S": "703d1a90ca2aa5fdab517ad26bd92de3718de0171834c92b2c6a36c8fe4cd190",
+    "board/adc_report_consumer.S": "beb43a7f0683c5eee9add0c631bb44932ccfc908d555b469338d02a1900c100e",
+    "board/board_port.c": "851bce3e2f9806b7a876ebbeed3e18aa12ac7ec24ac1b421572cbaeaafaa5db7",
+    "board/board_port.h": "7d21d34fa612e5b484087aa95815153ccdb17c7b68a99bffb8a159a302a8f299",
+    "board/default_profile.h": "beff901e465f8561b0add74ae67b12e662d4ae8061551b01453ab19fd434ab5d",
+    "board/endgame_travel_math.S": "d228c607bba373ccd53ee0b79c6e4c040073367030c9168c544f257350efd3f8",
+    "board/fn_storage.c": "fc00814d346f57c116660fdfdd4f7f13c74f64a8af08ef18307f6627ef8308ec",
+    "board/fn_storage.h": "58a984233c71fd586727149900bc764582f590a95b68a12e866eea14af30f3c6",
+    "board/gp_storage.c": "3f9b28e5bda7f46372d53a703f8a0d2fb3070a0d4e08e64cd881018b012fef4c",
+    "board/gp_storage.h": "f91474622c7f2a7e854c794d4e035e6ce37de7b7994487df14182c8d9b8fc523",
+    "board/keyboard_policy.h": "a391d670ba58210b4e85122c74dc00167e818dcdebcc59ff7e9e0ff0cf0e74e9",
+    "board/led_encode_lut.h": "a931f25548639a6ced5c03e6fd7ce2dd6d06e78bc6ed6cf9448b0c8622280d39",
+    "board/native_usb_aux.h": "c14a41c0d01a66a7af72e3cc77697616ce3d066b99bc9699cf99525fb4a287e9",
+    "board/native_usb_boot_switch.S": "5927ffcde7d45bc2f5ad912c81e4e096837d638973359a73076d025d990e8b1e",
+    "board/native_usb_push_nkro.S": "8ce3fae05a26afcded9012d1c9f87a3e5ef4974966f18eb9134ca79e1747372f",
+    "board/native_usb_transport.c": "dabf9c9507ab310fbc8fbd8fb0e475ff6db8f21eab273fcd89c978ddeb3df5b6",
+    "board/native_usb_transport.h": "a172c4c85768415a102c5060c0caf700818ba9ad31d6e103e2ce83c2000ccfd8",
+    "board/power_on_keymap.c": "5bb47eb71f5f1720323b481aa293898f04f073db35b16c1fe0576b0c1af3441a",
+    "board/power_on_keymap.h": "891868c1b0bf5a8aa1dde9eb64f867e10af16c1a0adb2a3b22c3b14882308ec4",
+    "board/power_on_safe_mode.c": "eff56a633445bd88f2fecdd97f3c07f8f368f738a348d3e9c03d8b7cd0aa85de",
+    "board/power_on_safe_mode.h": "485cfa4119edda97a00b38b128f452231c84f589142e6a943290ffd272f3a293",
+    "board/power_on_sensor.c": "126b384a9888a409d904f91959a36f6de2952d4a19c0ad764bfa2ec9a5523b15",
+    "board/power_on_sensor.h": "74c4ee61fe311280fb39c8a00b991dfc80106fc011edeb66f7ac783e56010c7c",
+    "board/power_on_startup.S": "718d9e0af93a9c068e68e016f3210447d2b47383a591ee2999724e371d416d07",
+    "board/profile_cycle.S": "d4ac6a44e368c144692103df55da6de79fb1ee87fe3b68b1a29d851a35794fbf",
+    "board/qol_settings.c": "8e308ccd5ed022ce391ad3ad79097089d6f4f61d9e721acc0dfca11b8c8b75b3",
+    "board/qol_settings.h": "fd70086eddda8d19668a9d9be8f347ee702f0cb659d590c7ed9a4dbe82b255d0",
+    "board/recovery.c": "82276c42a0029208d6990b4e35fd2b239ae729922c6bc89ac6905412ec8b9da0",
+    "board/recovery.h": "eee78653b9e5b56b15df93edbebaa19b418b6eacb6f806d3af6b6400c0579b78",
+    "board/runtime/analog_input.h": "f5ccb21072bdc964e6a3abd7ab32cd908548115f3ec2cdb3f573552a8995938b",
+    "board/runtime/contracts.h": "f11b4cdb13477278a5de81c60d68b25f2b3e622f85549bd9d7b337b1e2536e94",
+    "board/runtime/controller_policy.h": "f04025d1504cfaac78a535cdf4a2354f40c9ef8262a4a15f8f296abf21a91eec",
+    "board/runtime/diagnostics.h": "43c6a80f3ec98826230eb6ebbe3ca09e457af23c27eb8f56654fc744478c27ef",
+    "board/runtime/fn_lighting.h": "228a87eef093a1b360905c2552fdf1f2267e33e114235aefb8ed067a2bf55a9b",
+    "board/runtime/layer_lifecycle.h": "e176d213ce5a7d03112231e2b2d93c1c50e0b48f09284177a74a080601a028bb",
+    "board/runtime/lighting_options.h": "ec5d57d6db3558ea2fc0acbc14b80d4a74ebf5145d620bbc116a4b68d3ea4cb4",
+    "board/runtime/ownership.h": "be9a9657c00329a9e9782e59c5b8f1fb8b588e22032aa95194b8c4a44314fd89",
+    "board/runtime/palette_journal.h": "dcb3183286a7571adef736e05742b4f612c7e71e740c1aa9d0327365b18427f0",
+    "board/runtime/physical_input.h": "eb7ba266f5b57c5c876c6b293ba804d8da7613f9d07c6b51c4ae587e9ade9c59",
+    "board/runtime/platform.h": "fcf08fd71591a920aa1b9841c20b9fe3a430ce7f9f0b6c68feb88645b685b674",
+    "board/runtime/profile_cycle.h": "1e1fd5132a5a4f0b238a3042ea0dd29c14584f73fcc9be3ef5374fe6c996ef80",
+    "board/runtime/profile_install.h": "d708addcb6af97dcd7cf720c6c4f2fa08880fa7394da822486c3eab776749be5",
+    "board/runtime/profile_storage.h": "d5a21afc92058866bb1feac21db9eabc83a8dea95fbeae71051fb797e99f08ad",
+    "board/runtime/protocol.h": "e2ca9211024cd3cfc00d13d76a054fd4ee3a9f54799648a8487e65e7d8565980",
+    "board/runtime/report_transport.h": "5cfeb797bf0ece792fecafd5e4e8fbf1e9710fe45285974064f0a446d3570dac",
+    "board/runtime/scan.h": "bd530d0e496644c7170ee64a7ff53c7d1dc69e52b4d51e470e38d45069741812",
+    "board/runtime/scheduler.h": "656150380446d5d329b02c596ca018386bed0bfc250b791ab580d6038945940a",
+    "board/runtime/settings_commands.h": "379ce9398887ec4023d75629f5b186adee941ebba6d79a500512b7661963737d",
+    "board/runtime/socd_pairs.h": "63dd70821126f49ed84ad3beb7f5e9d4d9a794a2390a90859ca2860da7e7e777",
+    "board/runtime/standalone.h": "ecec1014dc727d456c790fcca70217548cb4ae18c5258c447248a38fce8baff4",
+    "board/runtime/usb_lifecycle.h": "959ef5370138a2731374dd279dddf0e564b52ffad5219f3317a16dc1222f821f",
+    "board/runtime.c": "716180a21364cbb03ac88384ec06ecabe4d132dbdea585d254283960916110d2",
+    "board/scanner_math.S": "a19c1b9586ccf79dcd828588c3d803593ea03274394e79d9899f4ffdd2e341bf",
+    "board/stock_physical_records.h": "fa46bff8f8ee9b646db940cc909d7a0bd1b23a61ca3e7d3d95dc37f3a9ead4ea",
+    "board/stock_profile_abi.h": "1649a0e30e9ea51bd63d6d90ff2369221f4d2da8625843c5716cdec950e2362e",
+    "board/stock_runtime_abi.h": "2d95a6cc362d3a5d687892676789f6a402e7b6c1db54e6d9f18411217dff0ba6",
+    "board/trampolines.S": "d8b916c2c49f6b0a964005f2c43ecbaa225dad1b812bd608b29376de7c7792bd",
+    "build20.py": "29af7a214409fd20e85df8671cae3b1731a242b1477f4aa8ca297083ec3bbda9",
+    "driver.cjs": "b4370a3a7e5dbb858ed447e994a463dd5b39fa4e4b54601a3677d018932a8cee",
+    "host/test_native_usb_aux.c": "be81c6fec819d80d2d32893d8b4dba1a0eca76eae9a303134270f04d0adcd383",
+    "host/test_native_usb_transport.c": "af7b8e37d1f5d6ffab33ee4d41556af78575e2e9537ffb0b8fa81b8e52e774c7",
+    "host/test_ownership.c": "98639867451c6d2ec606b7f01fa57ec7e96f6085e1762917628d491a397fcd13",
+    "input/adc_event192.inc": "a3528ee2474ab53a47eb88b23563e8b125a5bf617824749cbbce324e6c783f34",
+    "input/adc_timing192.inc": "b2e1221d9690247c82e46d3c173d2f3c3e729259cccdad443aba8354c3f255d2",
+    "input/diagnostics192.inc": "e045097ad20f4fcf0a02016dbdad50a17ebd39bba482fa072a71efc904ebc618",
+    "input/input.c": "c62ff0d25fda117a818fc212dff3fa16d14ae7487b5a3e5bacd9c3eeb6247f84",
+    "input/input.py": "c56c2e3f1c0cfab270465c13ad22bf09e05c17932221f1bd00309c303b3d02d5",
+    "input/input_asm.S": "5867e884a9c40cf7daf5d6cec15a448257b42411b5d6dfa47902adba02836b26",
+    "input/input_runtime.inc": "9fcf3e41242d18369a7c95e7010f89add1d9a9073eedbc13e8ee92f4d3358a99",
+    "input/ordinary194.inc": "493e18783d26c50ca7bee9cce33b04ac33326ab3f379ed4ab331d101d48874da",
+    "input/owners194.inc": "f07679f1ed1be1e7f786d81ff3afc1924d2d8f565231f39b07c3854c44a31d99",
+    "input/profile192.h": "20ed47b74f3798f696d8c99ea195d6246b688df4f6a8f86a1fc3ecd74ed01ba3",
+    "input/scan195.py": "178477203d1a78f6985c21500006e1f60d3a551bdfa08c398b16643fa002a5c7",
+    "input/standalone.inc": "3b2ec59898809b471020827bfad5349eafcdfd2b56476c6cdf5172efadc9cdc6",
+    "input/timers20.inc": "3617aa6b3be09e558bc08505b1c2b3f4633bd435cfdc345d1720f258b12cae5a",
+    "input/timing192.inc": "f1c6156187c8c00078699e8a4d2df410f37ad7a1137cb2fa84ea8444b89ffeaf",
+    "input/verify_events.py": "3d134d327a419a364922beb3a4aece5720430ad96155798a811941366fed0b0c",
+    "input/verify_input.py": "8c2c9bfa732f5e0656fe623526f41b87c3989a3b5787a13c0836dbfeaae308ca",
+    "input/verify_ordinary.py": "bd78f656149a85ed71087879bd8dae204e9853e8f484bf9df6cf1b8fb934db2f",
+    "input/verify_socd.py": "0a7d0bff89ab89db21fb0331484ddc9892e8bc427d78e16fcb5cfde748329c3b",
+    "input/verify_timers.py": "f892da9e53102b610dd98931f83597b83fd458138c2072398b62d737b8ad4314",
+    "led/effects.h": "e64163c69ad59780dd0fc219979c93833bf01119aa26586d9d4bbdc4d8c29244",
+    "led/led.py": "1aac30ea0df189f0328b735336ffffd420aa0150594db22af1f57c0459899ce2",
+    "led/led_encode.S": "8fdafc0ca13dc66a304015acd9ecdb7dd9948d4f594d2328a0b002e6b36f983c",
+    "led/led_max.c": "0c8e1bc71e519d1ddb3583a2a1ffd7e6d8cafb3f832eb917ee0d909574faa60b",
+    "led/rgb_overlap.c": "05c40da55cd9efabd3367575e622c63a5405f33243e520e4070e4960b532327d",
+    "led/verify_led.py": "c8034816b752c61aafd868aadff819141cce3c84f0bb375d9efc353df12c984f",
+    "port.py": "b341ba8775d6ada784b7e1184e60afd12ed26805c5f70e3e43794ebc13b7c463",
+    "replay/census.py": "e00fe2b195fbf56cbc6d6e898d60219f6c863bffc023772502face6bcf94732f",
+    "replay/compare.py": "9bad382e1364c35b663471067a652eb91a82ecc4727a4f756c9f5a07d069abb5",
+    "replay/cursor.py": "f22eefea53e95522efdf54d86fb9d9c528609de7199624c7cc5923adb33adc6a",
+    "replay/remap195.py": "7b7e7fbdcda0ec1c1369c12ab3d90d56d5af07a1fd52fecb91a635717bd1d68f",
+    "replay/review195.py": "fdc504f28b92b0b53092d0ceeae544927ae75cb18cac043a9cce6cff8cef654f",
+    "replay/sensitivity.py": "082e4ad3055f3e311bb4b6d495385bbb544baf9b80e48103e3bcdb52bbc9f569",
+    "replay/verify_time.py": "20be1c4a52a3dbe5a0bcdeb43a1aa22c8c89fe1f6609013be9de7595ae6f43d3",
+    "setup.cjs": "bec59f6e439c202ddbd3322b03c6b6f2fe9c75277feae62ffbdf77b6235f8615",
+    "supervised/recovery_port.py": "152b9446241bccaaba5ef9db9737017df34487f27a19a2ac26883d61d7c92467",
+    "supervised/usb_waits.py": "ef6350501db481bab94ed658b11fab613a2443567f6f47560eda7dcc58a267e8",
+    "supervised/usb_waits.S": "d274f18110134996002b00142c25f420381f83c290aa2f85d91291f9a569b5d7",
+    "supervised/verify_emergency.py": "ed4a807b7aa20bd06508cbf54d2658533d894ccae4aae234c4284274fef8148b",
+    "supervised/verify_platform.py": "70da65832249d869101b05d00c18c9738cf9c4caca440e7563c32458eaf9af97",
+    "supervised/verify_recovery.py": "4427d86898d00ba1f222d53023b8a60d1f2369c202a94726e50b2253dc9081a5",
+    "supervised/verify_socd_timing.py": "0e5c412d085b40f87cdca4f76c36213ecf09bb0489f5f20711bb094a199c2aa7",
+    "supervised/verify_waits.py": "efdfe96ed1829bcbd8d275201664096f8ff535d7a87df4e5c84f4188f589c846",
+    "variant20.py": "68d40f6f68a831acf3adf5e715e179962aadf3337220ec1e603ebc82e4248473",
+    "verify_contracts.py": "198983feef61e920a35145f455926e7315ba1eddbd276a28b6662401fb623792",
+    "verify_diagnostics.py": "9093ed14c5217bc081b0b40d1823bc5ca3174adffb9c9a403297ba3d567639ae",
+    "verify_driver.py": "520af5fcdba176d2286d6d93f91ebb306bc88ad103574ddb187518e6f2ea1a28",
+    "verify_evidence.py": "8e22b404ad16d3679c617fa846d357308fa78a5f2ef3bce09d763c52e24bd650",
+    "verify_gate.py": "950ecaceb79415c3861078e12c894394d5a9c956a25b5a411e9ad5c4d23f9dd2",
+    "verify_host.py": "70ac0b42bb4373cd94fce215fc624783e7047ea963a388838ab4660ecef6fdff",
+    "verify_image.py": "3077b870e5df3d6c2cfea6277a3970670667319c1f4464c9ebbd703d5d759b58",
+    "verify_layout.py": "2f998b1af82e263ec20e19b4ed71fb86064f15cff8cf2219ef766047fbfa5a20",
+    "verify_negative.py": "b3fc56043e4499e1a9f45a7624a48d885dac7430243b78d1c1ac913d50db5176",
+    "verify_perf.py": "5e9b95b4b1d13c4824ebd639d6d3f265b806633b97d33ccd0a4d5f205b438b7e",
+    "verify_peripherals.py": "6d68715d4968ce0cd2781cca5abf4c64bce9ef8c4bbe01c6c99f27c2b16354b9",
+    "verify_rebuild.py": "7497fbcd87e1f9f5e9fdfa0bfd348c877967e0d261d563da2227038344d2e91f",
+    "verify_setup.py": "7633369d520c5ba32a38ef5445fdd7af7d17ec8b9574acc2d75ea675117bf526",
+    "verify_signal.py": "1d7d4ce65d524117f1c516e8c84bc84aaf2761d11cae981a082696496897a01c",
+    "verify_suite.py": "f8fb9387391ea89cae4cfd78e091ef1a66812908dc5e675dcece212252e65c33",
+    "verify_usb.py": "54dc888d4d1d003e9eb6bf9dbf12678f77807a22312d01233f59268173e9303c"
+  },
+  "python": "3.14.7",
+  "environment": "Windows AMD64",
+  "packages": {
+    "unicorn": "2.1.4",
+    "pyelftools": "0.33",
+    "capstone": "5.0.9"
+  },
+  "node": "v26.7.0",
+  "runs": {
+    "replay/review195.py": {
+      "file": "replay/review195.py",
+      "source_sha256": "fdc504f28b92b0b53092d0ceeae544927ae75cb18cac043a9cce6cff8cef654f",
+      "output": "{\n  \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\",\n  \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\",\n  \"hardware\": false,\n  \"emulator\": \"Unicorn 2.1.4\",\n  \"script_sha256\": \"fdc504f28b92b0b53092d0ceeae544927ae75cb18cac043a9cce6cff8cef654f\",\n  \"limits\": \"Synthetic keyboard samples and IRQ placements, USB attachment and registration stubbed. No physical timing, reconnect or host-delivery claim.\",\n  \"usb_persona\": {\n    \"positions\": 64,\n    \"retained_after_release\": 0\n  },\n  \"mid_clear\": {\n    \"positions\": 64,\n    \"retained_after_release\": 0\n  },\n  \"fn_alias_frames\": 4608,\n  \"context_cases\": 640,\n  \"capacity\": \"64 simultaneous aliases and 128 modifier+alias pairs\"\n}"
+    },
+    "replay/remap195.py": {
+      "file": "replay/remap195.py",
+      "source_sha256": "7b7e7fbdcda0ec1c1369c12ab3d90d56d5af07a1fd52fecb91a635717bd1d68f",
+      "output": "{\n  \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\",\n  \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\",\n  \"script_sha256\": \"7b7e7fbdcda0ec1c1369c12ab3d90d56d5af07a1fd52fecb91a635717bd1d68f\",\n  \"hardware\": false,\n  \"emulator\": \"Unicorn 2.1.4\",\n  \"positions\": 64,\n  \"tests\": 704,\n  \"frames\": 134336,\n  \"failed_checks\": 0,\n  \"first_failures\": []\n}"
+    },
+    "verify_setup.py": {
+      "file": "verify_setup.py",
+      "source_sha256": "7633369d520c5ba32a38ef5445fdd7af7d17ec8b9574acc2d75ea675117bf526",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"physical\": false, \"driver_requests\": 25, \"boots\": 57, \"reads\": 174, \"approved_writes\": 8, \"rejections\": 68}"
+    },
+    "verify_image.py": {
+      "file": "verify_image.py",
+      "source_sha256": "3077b870e5df3d6c2cfea6277a3970670667319c1f4464c9ebbd703d5d759b58",
+      "output": "Exact reconstruction e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 171 25611 4388 {'direct': 512, 'linked': 1552, 'expanded': 1904}"
+    },
+    "verify_negative.py": {
+      "file": "verify_negative.py",
+      "source_sha256": "b3fc56043e4499e1a9f45a7624a48d885dac7430243b78d1c1ac913d50db5176",
+      "output": "Rejected 30 mutations e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "verify_usb.py": {
+      "file": "verify_usb.py",
+      "source_sha256": "54dc888d4d1d003e9eb6bf9dbf12678f77807a22312d01233f59268173e9303c",
+      "output": "boot: 330 RV32 instructions, 40 tracked stores\nNKRO: 330 RV32 instructions, 40 tracked stores\nsystem: 330 RV32 instructions, 40 tracked stores\nconsumer: 330 RV32 instructions, 40 tracked stores\nmouse: 330 RV32 instructions, 40 tracked stores\npage-crossing test fixture: 330 RV32 instructions, 40 tracked stores\nnative write: null and disabled errors, masked builder failure, PRIME without acceptance\nnative ISR: 8 cases covering residual, active, errors, upper software length bits and completion across setup\nlinked candidate: 2 completion IRQ fixtures at first enabled instruction after PRIME\neach committed boot once and forwarded vendor with retained or cleared dQH.current\nVerified USB replay e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "verify_host.py": {
+      "file": "verify_host.py",
+      "source_sha256": "70ac0b42bb4373cd94fce215fc624783e7047ea963a388838ab4660ecef6fdff",
+      "output": "managed PASS: 139484 managed native USB controller, ownership, wrap and recovery checks.\ndiagnostics PASS: 139715 managed native USB controller, ownership, wrap and recovery checks.\ndeferred PASS: 139683 managed native USB controller, ownership, wrap and recovery checks.\naux PASS: 252176 auxiliary absolute-state and motion exclusion assertions."
+    },
+    "verify_driver.py": {
+      "file": "verify_driver.py",
+      "source_sha256": "520af5fcdba176d2286d6d93f91ebb306bc88ad103574ddb187518e6f2ea1a28",
+      "output": "Driver replay passed e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 166 requests 8 modeled flash operations"
+    },
+    "input/verify_input.py": {
+      "file": "input/verify_input.py",
+      "source_sha256": "8c2c9bfa732f5e0656fe623526f41b87c3989a3b5787a13c0836dbfeaae308ca",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"unicorn\": \"2.1.4\", \"hardware\": false, \"method\": \"RV32 synthetic RAM, stock input settings dispatch, stubbed TX enqueue\", \"native_scanner_frames\": 828, \"dense_frames\": 1024, \"group_transitions\": 864, \"fn_sequences\": 57, \"held_edits_and_resets\": 28, \"owner_collisions\": 14, \"xinput\": {\"frames\": 172, \"snapshots\": 13}, \"completion_and_rearm\": [[1, 0], [0, 1], [0, 1], [1, 0]]}"
+    },
+    "input/verify_events.py": {
+      "file": "input/verify_events.py",
+      "source_sha256": "3d134d327a419a364922beb3a4aece5720430ad96155798a811941366fed0b0c",
+      "output": "{\"cases\": {\"boot\": 52, \"dense\": 768, \"edits\": 224, \"enable_change\": 56, \"fn\": 192, \"lock_change\": 168, \"measured\": 16, \"mirror_removal\": 112, \"mt_wrap\": 108, \"nkro\": 52, \"ordinary_alias\": 112, \"pair_and_triple\": 208, \"populate\": 7, \"prepare\": 14, \"profile_held\": 36, \"profile_load\": 5, \"reset\": 84, \"retained\": 196, \"scanner_policy\": 728, \"ties\": 368}, \"compared_states\": 3506, \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"instructions\": [{\"baseline\": {\"arbitrations\": 0, \"instructions\": 6662, \"stack_bytes\": 208}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 6647, \"stack_bytes\": 208}, \"groups\": 0, \"scenario\": \"idle\"}, {\"baseline\": {\"arbitrations\": 1, \"instructions\": 7605, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 7472, \"stack_bytes\": 240}, \"groups\": 1, \"scenario\": \"idle\"}, {\"baseline\": {\"arbitrations\": 1, \"instructions\": 8052, \"stack_bytes\": 304}, \"candidate\": {\"arbitrations\": 1, \"instructions\": 7827, \"stack_bytes\": 304}, \"groups\": 1, \"scenario\": \"press\"}, {\"baseline\": {\"arbitrations\": 1, \"instructions\": 7824, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 7520, \"stack_bytes\": 240}, \"groups\": 1, \"scenario\": \"held\"}, {\"baseline\": {\"arbitrations\": 1, \"instructions\": 8181, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 1, \"instructions\": 8009, \"stack_bytes\": 336}, \"groups\": 1, \"scenario\": \"one_edge\"}, {\"baseline\": {\"arbitrations\": 1, \"instructions\": 7826, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 1, \"instructions\": 7759, \"stack_bytes\": 336}, \"groups\": 1, \"scenario\": \"release\"}, {\"baseline\": {\"arbitrations\": 4, \"instructions\": 9410, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 8861, \"stack_bytes\": 240}, \"groups\": 4, \"scenario\": \"idle\"}, {\"baseline\": {\"arbitrations\": 4, \"instructions\": 10960, \"stack_bytes\": 304}, \"candidate\": {\"arbitrations\": 4, \"instructions\": 10042, \"stack_bytes\": 304}, \"groups\": 4, \"scenario\": \"press\"}, {\"baseline\": {\"arbitrations\": 4, \"instructions\": 10276, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 9046, \"stack_bytes\": 240}, \"groups\": 4, \"scenario\": \"held\"}, {\"baseline\": {\"arbitrations\": 4, \"instructions\": 10678, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 1, \"instructions\": 9580, \"stack_bytes\": 336}, \"groups\": 4, \"scenario\": \"one_edge\"}, {\"baseline\": {\"arbitrations\": 4, \"instructions\": 10126, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 4, \"instructions\": 9840, \"stack_bytes\": 336}, \"groups\": 4, \"scenario\": \"release\"}, {\"baseline\": {\"arbitrations\": 21, \"instructions\": 21012, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 18188, \"stack_bytes\": 240}, \"groups\": 21, \"scenario\": \"idle\"}, {\"baseline\": {\"arbitrations\": 21, \"instructions\": 29609, \"stack_bytes\": 304}, \"candidate\": {\"arbitrations\": 21, \"instructions\": 25127, \"stack_bytes\": 304}, \"groups\": 21, \"scenario\": \"press\"}, {\"baseline\": {\"arbitrations\": 21, \"instructions\": 25282, \"stack_bytes\": 272}, \"candidate\": {\"arbitrations\": 0, \"instructions\": 19161, \"stack_bytes\": 240}, \"groups\": 21, \"scenario\": \"held\"}, {\"baseline\": {\"arbitrations\": 21, \"instructions\": 25931, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 1, \"instructions\": 19942, \"stack_bytes\": 336}, \"groups\": 21, \"scenario\": \"one_edge\"}, {\"baseline\": {\"arbitrations\": 21, \"instructions\": 26116, \"stack_bytes\": 336}, \"candidate\": {\"arbitrations\": 21, \"instructions\": 24673, \"stack_bytes\": 336}, \"groups\": 21, \"scenario\": \"release\"}], \"metrics\": \"Dynamic instructions for input_rebuild plus board_key_process_hook. No physical cycle measurements.\", \"oem_packets\": 1516, \"reference_sha256\": \"69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748\", \"scope\": \"Linked RV32. Synthetic keys, clock and sensor data. Profile reads and log sink stubbed.\", \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"timer_note\": \"Wrapped MT deadlines are tested separately by verify_timers.py.\", \"transcript_sha256\": \"54bdc4ee219f56cfe4a25f2efd5709c39502c9e8c7a0edd6701e8770649a38c7\", \"unicorn\": \"2.1.4\"}"
+    },
+    "input/verify_timers.py": {
+      "file": "input/verify_timers.py",
+      "source_sha256": "f892da9e53102b610dd98931f83597b83fd458138c2072398b62d737b8ad4314",
+      "output": "{\"cases\": {\"all_keys\": 128, \"end\": 54, \"forced_hold\": 32, \"forced_release\": 32, \"forced_tap\": 64, \"hold\": 54, \"socd_with_mt\": 32, \"tap\": 32, \"threshold_held\": 32, \"toggle\": 48}, \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"frames\": 3423, \"hardware\": false, \"method\": \"Linked native dispatch and HID composition with synthetic clock and latches. Compare translated traces to the frozen image away from rollover.\", \"owners\": 64, \"reference_sha256\": \"69c82b34ba0f4195fb1bae462c34d5e8a6f56cc0a0846691c2364d154c850748\", \"result\": \"PASS\", \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"socd_pulse_frames\": 54, \"threshold\": {\"direct\": 152, \"double_tap\": 10, \"forced\": 24, \"frames\": 1854, \"missing_before\": 2, \"repress\": 24, \"reset\": 10, \"tap_then_hold\": 10}, \"traces\": 508, \"unicorn\": \"2.1.4\", \"wrap_bits\": 32, \"zero_and_midpoint_pulses\": 4}"
+    },
+    "audit/verify_macro_timers.py": {
+      "file": "audit/verify_macro_timers.py",
+      "source_sha256": "4f49f09ae91ba5bdba1545382996be0dca27697f2b89f86762b276f17a23c9dc",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"factory_sha256\": \"f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81\", \"hardware\": false, \"macro_cases\": 952, \"long_press_cases\": 7, \"dispatches\": 7690, \"long_press_cancel_cases\": 35, \"elapsed_cases\": 112, \"wait_cases\": 70, \"result\": \"PASS\"}"
+    },
+    "audit/verify_custom_timers.py": {
+      "file": "audit/verify_custom_timers.py",
+      "source_sha256": "cc2ccc218e8619ee20886f66655c7596b4e2be5ad7e6ce7355682eef4f895bf9",
+      "output": "PASS e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 12 USB preemptions, 72 amber samples"
+    },
+    "supervised/verify_socd_timing.py": {
+      "file": "supervised/verify_socd_timing.py",
+      "source_sha256": "0e5c412d085b40f87cdca4f76c36213ecf09bb0489f5f20711bb094a199c2aa7",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"factory_sha256\": \"f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81\", \"hardware\": false, \"dispatches\": 24608, \"factory_dispatches\": 12304, \"candidate_dispatches\": 12304, \"strategies\": 4, \"extra_values\": [0, 50], \"ordered_windows\": 512, \"tick_steps\": [0, 1, 25, 50, 51, 1000], \"delay_reads\": 0, \"history_corruption_cases\": 640, \"strategy_trace_sha256\": [\"82fe77af38915abe24cbdc95e5551083fe7cd6ef6b4985cfb2da306b3fed6846\", \"d700ed7dd1e87514b806826fc9da3f379cf4695eb815c9da50ee2f90013ac806\", \"17eb2e16159db80e2c7c5dc4323a587a93b2e1d52ba29b448c0e56c49ef7a8cf\", \"6d9b81bdf45a73da075ef85bf351df7806b77d1a32a2778efef8a13d88529ccf\"], \"result\": \"PASS\"}"
+    },
+    "led/verify_led.py": {
+      "file": "led/verify_led.py",
+      "source_sha256": "c8034816b752c61aafd868aadff819141cce3c84f0bb375d9efc353df12c984f",
+      "output": "Stock GRB parity 424\nMain L19 / L20 overlapping waves 36\nFn1\u20133 palette and return to split RGB\nSafe-mode amber then split lighting\nNative command and reply rings with endpoint submission stub verified\nNative save and reload with independent RGB and Fn records 4\nStatic half-frame task instructions 3317\nPer-bank target and modeled total submissions {60: 120, 75: 150, 90: 180, 120: 240}\nFour v1 and four v2 migration, invalid metadata and CRC cases passed\nVerified every flash service boundary during page rotation\nLinked client requests 836 Paired preview frames 352\n{'sha256': 'e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9', 'hardware': False, 'encoder': 424, 'overlap': 36, 'layers': 3, 'amber': True, 'full_dispatch': True, 'trailers': 4, 'cadence': {'submissions': 120, 'static_task_instructions': 3317}, 'allocator': {'span': 10240, 'thread_bytes': 8528, 'additional_payload': 1624, 'led_static_bytes': 992, 'static_bytes': 5568, 'initial_padding': 4}, 'damage': {'torn': 2, 'foreign': 7}, 'rates': {60: 120, 75: 150, 90: 180, 120: 240}, 'rotation_memory': {'program_sources_verified': 8, 'carry_programs': 6, 'sampled_program_stack_bytes': 768, 'note': 'Vendor queue replay at ROM program entry only. No physical high-water measurement.'}, 'legacy_profiles': 8, 'rotation_boundaries': 9, 'profile_switches': {'switches': 112, 'resumed_writes': 112, 'contaminated_slots': 4}, 'animations': {'requests': 836, 'frame_pairs': 352, 'pixels': 47872}}"
+    },
+    "input/verify_socd.py": {
+      "file": "input/verify_socd.py",
+      "source_sha256": "0a7d0bff89ab89db21fb0331484ddc9892e8bc427d78e16fcb5cfde748329c3b",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"baseline\": \"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d\", \"baseline_elf\": \"ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5\", \"unicorn\": \"2.1.4\", \"hardware\": false, \"method\": \"Linked RV32 entry through return, synthetic RAM, no physical USB or flash\", \"permutations_and_ties\": 2240, \"random_frames\": 1152, \"edits_and_profile_loads\": 532, \"invalid_and_stale\": 277, \"dirty_dispatch\": 126, \"fault_injections\": 40, \"writer_boundaries\": 6, \"instructions\": [{\"mirrored_groups\": 0, \"scenario\": \"stable\", \"v0191\": {\"builder\": 1313, \"dispatcher\": 6805, \"builder_stack_bytes\": 48, \"dispatcher_stack_bytes\": 208}, \"v020\": {\"builder\": 599, \"dispatcher\": 6048, \"builder_stack_bytes\": 48, \"dispatcher_stack_bytes\": 208}, \"sampled\": {\"builder\": 634, \"dispatcher\": 6079, \"builder_stack_bytes\": 48, \"dispatcher_stack_bytes\": 208}}, {\"mirrored_groups\": 1, \"scenario\": \"stable\", \"v0191\": {\"builder\": 1645, \"dispatcher\": 7419, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 272}, \"v020\": {\"builder\": 928, \"dispatcher\": 6544, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}, \"sampled\": {\"builder\": 963, \"dispatcher\": 6575, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}}, {\"mirrored_groups\": 1, \"scenario\": \"held\", \"v0191\": {\"builder\": 1645, \"dispatcher\": 7863, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"v020\": {\"builder\": 928, \"dispatcher\": 6899, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"sampled\": {\"builder\": 963, \"dispatcher\": 6930, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}}, {\"mirrored_groups\": 1, \"scenario\": \"transition\", \"v0191\": {\"builder\": 1645, \"dispatcher\": 10500, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 928, \"dispatcher\": 10055, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 963, \"dispatcher\": 10086, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 1, \"scenario\": \"fallback\", \"v0191\": {\"builder\": 4563, \"dispatcher\": 9658, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 4360, \"dispatcher\": 9130, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 4362, \"dispatcher\": 9161, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 1, \"scenario\": \"held_edit\", \"v0191\": {\"builder\": 5001, \"dispatcher\": 10422, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 4801, \"dispatcher\": 9687, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 4803, \"dispatcher\": 9718, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 4, \"scenario\": \"stable\", \"v0191\": {\"builder\": 2626, \"dispatcher\": 8252, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 272}, \"v020\": {\"builder\": 1900, \"dispatcher\": 6961, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}, \"sampled\": {\"builder\": 1935, \"dispatcher\": 6992, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}}, {\"mirrored_groups\": 4, \"scenario\": \"held\", \"v0191\": {\"builder\": 2626, \"dispatcher\": 9793, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"v020\": {\"builder\": 1900, \"dispatcher\": 8142, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"sampled\": {\"builder\": 1935, \"dispatcher\": 8173, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}}, {\"mirrored_groups\": 4, \"scenario\": \"transition\", \"v0191\": {\"builder\": 2626, \"dispatcher\": 20577, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 1900, \"dispatcher\": 20426, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 1935, \"dispatcher\": 20457, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 4, \"scenario\": \"fallback\", \"v0191\": {\"builder\": 9681, \"dispatcher\": 10839, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 9478, \"dispatcher\": 9916, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 9480, \"dispatcher\": 9947, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 4, \"scenario\": \"held_edit\", \"v0191\": {\"builder\": 10144, \"dispatcher\": 12096, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 9944, \"dispatcher\": 10435, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 9946, \"dispatcher\": 10466, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 21, \"scenario\": \"stable\", \"v0191\": {\"builder\": 8185, \"dispatcher\": 14346, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 272}, \"v020\": {\"builder\": 7408, \"dispatcher\": 10780, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}, \"sampled\": {\"builder\": 7443, \"dispatcher\": 10811, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 240}}, {\"mirrored_groups\": 21, \"scenario\": \"held\", \"v0191\": {\"builder\": 8185, \"dispatcher\": 22895, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"v020\": {\"builder\": 7408, \"dispatcher\": 17719, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}, \"sampled\": {\"builder\": 7443, \"dispatcher\": 17750, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 304}}, {\"mirrored_groups\": 21, \"scenario\": \"transition\", \"v0191\": {\"builder\": 8185, \"dispatcher\": 77812, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 7408, \"dispatcher\": 80183, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 7443, \"dispatcher\": 80214, \"builder_stack_bytes\": 80, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 21, \"scenario\": \"fallback\", \"v0191\": {\"builder\": 38377, \"dispatcher\": 16933, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 38174, \"dispatcher\": 13735, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 38176, \"dispatcher\": 13766, \"builder_stack_bytes\": 208, \"dispatcher_stack_bytes\": 320}}, {\"mirrored_groups\": 21, \"scenario\": \"held_edit\", \"v0191\": {\"builder\": 38996, \"dispatcher\": 22621, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"v020\": {\"builder\": 38796, \"dispatcher\": 16069, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}, \"sampled\": {\"builder\": 38798, \"dispatcher\": 16100, \"builder_stack_bytes\": 256, \"dispatcher_stack_bytes\": 320}}], \"dirty_row_register_checks\": 132}"
+    },
+    "input/verify_ordinary.py": {
+      "file": "input/verify_ordinary.py",
+      "source_sha256": "bd78f656149a85ed71087879bd8dae204e9853e8f484bf9df6cf1b8fb934db2f",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"reference_sha256\": \"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d\", \"emulator\": \"2.1.4\", \"empty_row_continuations\": 6, \"reference_adc\": {\"rebind_and_press_frames\": 324, \"early_only_pulses_with_residual_pair\": 2, \"partial_reversals_with_early_up\": 2, \"subsequent_cycles_recovered\": 2}, \"candidate_adc\": {\"rebind_and_press_frames\": 324, \"early_only_pulses_with_residual_pair\": 0, \"partial_reversals_with_early_up\": 2, \"subsequent_cycles_recovered\": 2}, \"reference_adc_instructions\": {\"no_edge\": 1689, \"one_early_I_press\": 2808}, \"candidate_adc_instructions\": {\"no_edge\": 1696, \"one_early_I_press\": 3098}, \"sampled_adc_instructions\": {\"no_edge\": 1725, \"one_early_I_press\": 3127}, \"adc_timing\": {\"synthetic_helper_calls\": 128, \"samples\": 4, \"timer_wrap_and_total_carry\": true}, \"preemption\": {\"event_and_ownership_points\": 32, \"interrupted_compositions\": 1}, \"layers_and_edits\": 192, \"profiles\": {\"held_profile_changes\": 128, \"lock_sources\": 2}, \"provisional\": {\"aliases\": 64, \"lifecycle\": 3}, \"controller_frames\": 232, \"transport\": {\"submitted\": 256, \"synthetic_success_callbacks\": 256, \"host_delivery\": false}, \"sensor\": {\"frames\": 12447, \"partial\": 6701, \"completed\": 5746, \"presses\": 1951, \"releases\": 1951}, \"random_typing_transitions\": 16384}"
+    },
+    "verify_signal.py": {
+      "file": "verify_signal.py",
+      "source_sha256": "1d7d4ce65d524117f1c516e8c84bc84aaf2761d11cae981a082696496897a01c",
+      "output": "{'fixtures': 7, 'coverage': {'sequential_history_frames': 32, 'normal_raw_values': 65536, 'filter_only_raw_values': 65536, 'normal_max_instructions_before': 2377, 'normal_max_instructions_after': 1789, 'filter_only_max_instructions_before': 1575, 'filter_only_max_instructions_after': 983}, 'channels': 64}\nLinked arithmetic 461054 18373"
+    },
+    "verify_perf.py": {
+      "file": "verify_perf.py",
+      "source_sha256": "5e9b95b4b1d13c4824ebd639d6d3f265b806633b97d33ccd0a4d5f205b438b7e",
+      "output": "factory010 {'exclusive_pc_bands': {}, 'idle': [12116, 0, 126, 1, 0], 'moving': [5654, 5766, 51, 0, 1], 'edges': [[5529, 4979, 51, 0, 1], [5521, 5123, 51, 0, 1], [4412, 4972, 51, 0, 1]], 'frames': 25, 'full': 21, 'dispatches': 4, 'scan': 277267, 'dispatch': 20840}\nv01752 {'exclusive_pc_bands': {}, 'idle': [11557, 0, 126, 1, 0], 'moving': [4749, 5558, 51, 0, 1], 'edges': [[4603, 4492, 51, 0, 1], [4625, 4710, 51, 0, 1], [4182, 4485, 51, 0, 1]], 'frames': 25, 'full': 21, 'dispatches': 4, 'scan': 256358, 'dispatch': 19245}\nfactory013 {'exclusive_pc_bands': {'acquisition_and_filter': 128315, 'other': 14541, 'configuration': 60050, 'actuation_and_event': 144646, 'travel': 787, 'group_and_layer': 13020, 'dispatch': 21863}, 'idle': [14996, 0, 126, 1, 0], 'moving': [8245, 9375, 51, 0, 1], 'edges': [[8119, 8574, 51, 0, 1], [8112, 8708, 51, 0, 1], [7004, 8561, 51, 0, 1]], 'frames': 25, 'full': 21, 'dispatches': 4, 'scan': 348004, 'dispatch': 35218}\nv0191 {'exclusive_pc_bands': {'acquisition_and_filter': 116915, 'other': 1948, 'extension': 40064, 'actuation_and_event': 144586, 'travel': 559, 'group_and_layer': 5820, 'dispatch': 19791}, 'idle': [13373, 0, 126, 1, 0], 'moving': [6242, 7987, 51, 0, 1], 'edges': [[6095, 7033, 51, 0, 1], [6118, 7255, 51, 0, 1], [5676, 7049, 51, 0, 1]], 'frames': 25, 'full': 21, 'dispatches': 4, 'scan': 300359, 'dispatch': 29324}\nv020 {'exclusive_pc_bands': {'acquisition_and_filter': 93874, 'other': 1948, 'extension': 26882, 'actuation_and_event': 126542, 'travel': 559, 'group_and_layer': 1500, 'dispatch': 19791}, 'idle': [10903, 0, 126, 1, 0], 'moving': [4901, 7283, 51, 0, 1], 'edges': [[4771, 6285, 51, 0, 1], [4794, 6531, 51, 0, 1], [4352, 6301, 51, 0, 1]], 'frames': 25, 'full': 21, 'dispatches': 4, 'scan': 244696, 'dispatch': 26400}"
+    },
+    "verify_peripherals.py": {
+      "file": "verify_peripherals.py",
+      "source_sha256": "6d68715d4968ce0cd2781cca5abf4c64bce9ef8c4bbe01c6c99f27c2b16354b9",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"baseline\": \"9161ed8bb70e162a0f3c3fad7bb84f3bf26c03a80e7772eb7d865411b30fb41d\", \"baseline_elf\": \"ad08ab0878c9c90c185df22ef0497af4484a7d3f101005a6e0c57cf95b0002c5\", \"hardware\": false, \"unicorn\": \"2.1.4\", \"unit\": \"RV32 instructions including modeled peripheral service entry PCs\", \"rgb\": \"100 ms synthetic window after 100 ms warm-up, 100 us poll spacing, sample flag every 32 polls\", \"usb\": \"board_schedule_hook per call, synthetic endpoints, no bus delivery\", \"identical_fixture_outputs\": true, \"v0191\": {\"native_off\": {\"polls\": 1000, \"total\": 343245, \"minimum\": 129, \"maximum\": 23196, \"main\": 10, \"strip\": 10}, \"native_on\": {\"polls\": 1000, \"total\": 419802, \"minimum\": 129, \"maximum\": 31646, \"main\": 10, \"strip\": 10}, \"split_60\": {\"polls\": 1000, \"total\": 209652, \"minimum\": 92, \"maximum\": 8665, \"main\": 12, \"strip\": 6}, \"split_75\": {\"polls\": 1000, \"total\": 214923, \"minimum\": 92, \"maximum\": 9802, \"main\": 15, \"strip\": 7}, \"split_90\": {\"polls\": 1000, \"total\": 219564, \"minimum\": 92, \"maximum\": 8665, \"main\": 18, \"strip\": 6}, \"split_120\": {\"polls\": 1000, \"total\": 229224, \"minimum\": 92, \"maximum\": 8665, \"main\": 24, \"strip\": 6}, \"factory_usb\": {\"initial_xinput\": 880, \"same_tick\": 260, \"in_flight\": 266, \"keyboard_dirty\": 663, \"changed_xinput\": 873}, \"managed_usb\": {\"initial_xinput\": 993, \"same_tick\": 375, \"in_flight\": 381, \"keyboard_dirty\": 381, \"changed_xinput\": 988}}, \"v020\": {\"native_off\": {\"polls\": 1000, \"total\": 383441, \"minimum\": 168, \"maximum\": 23235, \"main\": 10, \"strip\": 10}, \"native_on\": {\"polls\": 1000, \"total\": 459988, \"minimum\": 168, \"maximum\": 31723, \"main\": 10, \"strip\": 10}, \"split_60\": {\"polls\": 1000, \"total\": 217258, \"minimum\": 98, \"maximum\": 8673, \"main\": 12, \"strip\": 6}, \"split_75\": {\"polls\": 1000, \"total\": 222530, \"minimum\": 98, \"maximum\": 9853, \"main\": 15, \"strip\": 7}, \"split_90\": {\"polls\": 1000, \"total\": 227170, \"minimum\": 98, \"maximum\": 8673, \"main\": 18, \"strip\": 6}, \"split_120\": {\"polls\": 1000, \"total\": 236830, \"minimum\": 98, \"maximum\": 8673, \"main\": 24, \"strip\": 6}, \"factory_usb\": {\"initial_xinput\": 893, \"same_tick\": 273, \"in_flight\": 279, \"keyboard_dirty\": 712, \"changed_xinput\": 886}, \"managed_usb\": {\"initial_xinput\": 1006, \"same_tick\": 388, \"in_flight\": 394, \"keyboard_dirty\": 394, \"changed_xinput\": 1001}}}"
+    },
+    "verify_diagnostics.py": {
+      "file": "verify_diagnostics.py",
+      "source_sha256": "9093ed14c5217bc081b0b40d1823bc5ca3174adffb9c9a403297ba3d567639ae",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"physical_keys\": 64, \"boot_nkro_and_release\": 192, \"guard_cases\": 447, \"protected_ranges\": true, \"ledger_overflow\": true, \"isolated_flags\": 8, \"stage_pages\": 11, \"synthetic_wrapped_intervals\": [32, 65, 48], \"delivered_usb\": false}"
+    },
+    "supervised/verify_recovery.py": {
+      "file": "supervised/verify_recovery.py",
+      "source_sha256": "4427d86898d00ba1f222d53023b8a60d1f2369c202a94726e50b2253dc9081a5",
+      "output": "Recovery: 45 boot and USB descriptor scenarios, four loader rejections, 24 cycle/guard cases, eight queued mouse reports, native BSS clear, legacy startup, both native watchdogs passed e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "supervised/verify_emergency.py": {
+      "file": "supervised/verify_emergency.py",
+      "source_sha256": "ed4a807b7aa20bd06508cbf54d2658533d894ccae4aae234c4284274fef8148b",
+      "output": "Pinned emergency replay passed for e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "supervised/verify_waits.py": {
+      "file": "supervised/verify_waits.py",
+      "source_sha256": "efdfe96ed1829bcbd8d275201664096f8ff535d7a87df4e5c84f4188f589c846",
+      "output": "Verified exact linked USB waits: e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "supervised/verify_platform.py": {
+      "file": "supervised/verify_platform.py",
+      "source_sha256": "70da65832249d869101b05d00c18c9738cf9c4caca440e7563c32458eaf9af97",
+      "output": "Verified recovery transfer, bank decisions, native waits, allocator and XInput: e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"
+    },
+    "replay/compare.py": {
+      "file": "replay/compare.py",
+      "source_sha256": "9bad382e1364c35b663471067a652eb91a82ecc4727a4f756c9f5a07d069abb5",
+      "output": "mode0_dz0 3904 386 1 772\nmode0_dz150 3904 386 773 0\nnoise_reversal_drift0 1060 180 1 360\nmode1_dz0 3904 386 1 772\nmode1_dz150 3904 386 773 0\nnoise_reversal_drift1 1060 177 1 354\nmode2_dz0 3904 386 1 772\nmode2_dz150 3904 386 773 0\nnoise_reversal_drift2 1060 180 1 360\npairs 744 126 1 207\ntriples 744 714 1 428\ncontroller 744 126 1 252\nadc_shortcuts0 5632 64 1 256\nadc_shortcuts1 5632 64 1 256\nadc_shortcuts2 5632 64 1 256\ntiming_8000_8000_None 80 0 1 2\ntiming_8000_8000_0 80 1 1 2\ntiming_8000_8000_750 80 1 1 2\ntiming_8000_8000_1250 80 1 1 2\ntiming_8000_8000_1500 80 1 1 2\ntiming_8000_8000_2000 80 1 1 4\ntiming_8000_16000_None 80 0 1 2\ntiming_8000_16000_0 80 1 1 2\ntiming_8000_16000_750 80 1 1 2\ntiming_8000_16000_1250 80 1 1 2\ntiming_8000_16000_1500 80 1 1 2\ntiming_8000_16000_2000 80 1 1 4\ntiming_13000_8000_None 130 0 1 2\ntiming_13000_8000_0 130 1 1 2\ntiming_13000_8000_750 130 1 1 2\ntiming_13000_8000_1250 130 1 1 4\ntiming_13000_8000_1500 130 1 1 4\ntiming_13000_8000_2000 130 1 1 4\ntiming_13000_16000_None 130 0 1 2\ntiming_13000_16000_0 130 1 1 2\ntiming_13000_16000_750 130 1 1 2\ntiming_13000_16000_1250 130 1 1 4\ntiming_13000_16000_1500 130 1 1 4\ntiming_13000_16000_2000 130 1 1 4\nmode0_dz0 3904 386 1 772\nmode0_dz150 3904 386 773 0\nnoise_reversal_drift0 1060 180 1 360\nmode1_dz0 3904 386 1 772\nmode1_dz150 3904 386 773 0\nnoise_reversal_drift1 1060 177 1 354\nmode2_dz0 3904 386 1 772\nmode2_dz150 3904 386 773 0\nnoise_reversal_drift2 1060 180 1 360\npairs 744 126 1 207\ntriples 744 714 1 428\ncontroller 744 126 1 252\nadc_shortcuts0 5632 64 1 256\nadc_shortcuts1 5632 64 1 256\nadc_shortcuts2 5632 64 1 256\ntiming_8000_8000_None 80 0 1 2\ntiming_8000_8000_0 80 1 1 2\ntiming_8000_8000_750 80 1 1 2\ntiming_8000_8000_1250 80 1 1 2\ntiming_8000_8000_1500 80 1 1 2\ntiming_8000_8000_2000 80 1 1 4\ntiming_8000_16000_None 80 0 1 2\ntiming_8000_16000_0 80 1 1 2\ntiming_8000_16000_750 80 1 1 2\ntiming_8000_16000_1250 80 1 1 2\ntiming_8000_16000_1500 80 1 1 2\ntiming_8000_16000_2000 80 1 1 4\ntiming_13000_8000_None 130 0 1 2\ntiming_13000_8000_0 130 1 1 2\ntiming_13000_8000_750 130 1 1 2\ntiming_13000_8000_1250 130 1 1 2\ntiming_13000_8000_1500 130 1 1 2\ntiming_13000_8000_2000 130 1 1 4\ntiming_13000_16000_None 130 0 1 2\ntiming_13000_16000_0 130 1 1 2\ntiming_13000_16000_750 130 1 1 2\ntiming_13000_16000_1250 130 1 1 2\ntiming_13000_16000_1500 130 1 1 2\ntiming_13000_16000_2000 130 1 1 4\ne9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 {'scans': 48252, 'complete': 38057, 'presses': 4031, 'releases': 4031, 'boot': 2355, 'partial': 10195, 'nkro': 5101, 'adc_helper_invocations': 19764, 'adc_filter_publications': 19764}"
+    },
+    "replay/verify_time.py": {
+      "file": "replay/verify_time.py",
+      "source_sha256": "20be1c4a52a3dbe5a0bcdeb43a1aa22c8c89fe1f6609013be9de7595ae6f43d3",
+      "output": "PASS e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 128 boundary cases, 60 paired waves, 12 dip corrections, 12 timing cases"
+    },
+    "replay/cursor.py": {
+      "file": "replay/cursor.py",
+      "source_sha256": "f22eefea53e95522efdf54d86fb9d9c528609de7199624c7cc5923adb33adc6a",
+      "output": "{\"reference\": \"ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b\", \"candidate\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"hardware\": false, \"script_sha256\": \"f22eefea53e95522efdf54d86fb9d9c528609de7199624c7cc5923adb33adc6a\", \"selector_cases\": 1008, \"column_transitions\": 126, \"release_cases\": 756, \"physical_slots\": 64, \"invalid_slots\": 62, \"limit_values\": [0, 1, 4000, 65535], \"mismatch_count\": 0, \"emulator\": \"2.1.4\"}"
+    },
+    "replay/sensitivity.py": {
+      "file": "replay/sensitivity.py",
+      "source_sha256": "082e4ad3055f3e311bb4b6d495385bbb544baf9b80e48103e3bcdb52bbc9f569",
+      "output": "{'reference': 'ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b', 'candidate': 'e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9', 'script': '082e4ad3055f3e311bb4b6d495385bbb544baf9b80e48103e3bcdb52bbc9f569', 'hardware': False, 'scenarios_per_image': 120, 'synthetic_scan_hz': [8000, 13000], 'adc_hz': [8000, 16000], 'modes': [0, 1, 2], 'phase_us': [0, 40], 'reference_results_sha256': '9282f8f39ab363b5baac5524f47e607094dffbe4c797ca105aedbb26b99db391', 'reference_ledger_transition_count_changed': 12, 'ledger_transition_count_changed': 0, 'latch_transition_count_changed': 0, 'reference_per_wave': {'dip': {'cases': 12, 'nkro_count_changed': 12}, 'hold': {'cases': 12, 'nkro_count_changed': 0}, 'ramp': {'cases': 12, 'nkro_count_changed': 0}, 'reversal': {'cases': 12, 'nkro_count_changed': 0}, 'tap': {'cases': 12, 'nkro_count_changed': 0}}, 'per_wave': {'dip': {'cases': 12, 'nkro_count_changed': 0}, 'hold': {'cases': 12, 'nkro_count_changed': 0}, 'ramp': {'cases': 12, 'nkro_count_changed': 0}, 'reversal': {'cases': 12, 'nkro_count_changed': 0}, 'tap': {'cases': 12, 'nkro_count_changed': 0}}}"
+    },
+    "audit/verify_keep_rgb.py": {
+      "file": "audit/verify_keep_rgb.py",
+      "source_sha256": "3dd283734e50d7108f8d8d0e71b1d27c365644ddff3d1b6b52897066fc4f0288",
+      "output": "{\"hardware\": false, \"paired_sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"per_image\": {\"input_frames\": 72, \"native_frames\": 100, \"split_frames\": 132, \"toggle_sequences\": 6}, \"result\": \"PASS\", \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\"}"
+    },
+    "audit/verify_standalone.py": {
+      "file": "audit/verify_standalone.py",
+      "source_sha256": "04f13f1c43b3a0b12ab83ea45c2e6a0985b0e1cb8c8d5ddb5d31075d6efa03c2",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"hardware\": false, \"results\": {\"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\": {\"animated_profiles\": 4, \"rejected\": 8, \"sleep_timers\": 5, \"split_frames\": 2, \"adc_sequences\": 2, \"usb_routes\": 12, \"wake_slots\": 64, \"direct_guards\": 4}, \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\": {\"animated_profiles\": 4, \"rejected\": 8, \"sleep_timers\": 5, \"split_frames\": 2, \"adc_sequences\": 2, \"usb_routes\": 12, \"wake_slots\": 64, \"direct_guards\": 4}}, \"result\": \"PASS\"}"
+    },
+    "audit/verify_light_options.py": {
+      "file": "audit/verify_light_options.py",
+      "source_sha256": "c82aba6e50fa1bca48aa9b0a2c954389382b22dc3f9d3890a36d0a176d5e97a3",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"hardware\": false, \"results\": {\"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\": {\"profiles\": 4, \"changes\": 20, \"rejected\": 20}, \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\": {\"profiles\": 4, \"changes\": 20, \"rejected\": 20}}, \"result\": \"PASS\"}"
+    },
+    "audit/verify_confirmation.py": {
+      "file": "audit/verify_confirmation.py",
+      "source_sha256": "2e9d358e71cfffb39a15973e271c7621f2e6bfc03c0d69abf6a08a3a4d3b071d",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"confirmations\": 384, \"interruptions\": 24, \"frozen_clock_cases\": 2, \"premature_reports\": 0, \"result\": \"PASS\"}"
+    },
+    "audit/verify_preflight.py": {
+      "file": "audit/verify_preflight.py",
+      "source_sha256": "2ec76e1d9c33a2d466dce8b1968ccd4793382d22ac35f9d94f87184d2c283a82",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"hardware\": false, \"invalid_configs\": 92, \"profile_switches\": 16, \"snapshot_mutations\": 12, \"erases_on_rejection\": 0, \"result\": \"PASS\", \"paired\": {\"sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"hardware\": false, \"invalid_configs\": 92, \"profile_switches\": 16, \"snapshot_mutations\": 12, \"erases_on_rejection\": 0, \"result\": \"PASS\"}}"
+    },
+    "audit/verify_clock20.py": {
+      "file": "audit/verify_clock20.py",
+      "source_sha256": "ecc6143bcab828e1593ce1cbc74e488e6a005ae290d0b83631c18bdaa89660ef",
+      "output": "{\"delays\": {\"both_frozen\": 3, \"ms_frozen\": 6}, \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"lighting\": {\"effect_boundaries\": 20, \"native_starts\": 4, \"skipped_frame_recovered\": true, \"split_pauses\": 3}, \"released\": {\"override_checks\": 50, \"released_key_frames\": 90}, \"result\": \"PASS\", \"scanner\": {\"ap_checks\": 105, \"arm_checks\": 20, \"periodic_checks\": 56, \"rt_checks\": 60}, \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"shallow_presses\": 2, \"waves\": {\"frames\": 390, \"modes\": 3, \"owners\": 64}}"
+    },
+    "audit/verify_scan20.py": {
+      "file": "audit/verify_scan20.py",
+      "source_sha256": "aaf628e3aa5185158b1066f590d70de8bb9989f5fe7c95c092da548aeeedc38b",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"baseline\": \"9e4467b12c23aef6c2898393dd9faa290685ff75f2a6cf937e10c4592ce100a6\", \"hardware\": false, \"cases\": 2048, \"by_site\": {\"sample\": 512, \"flags\": 768, \"threshold\": 768}, \"exits\": {\"0x7f6c\": 256, \"0x7ecc\": 256, \"0x80ec\": 96, \"0x7f50\": 96, \"0x80e4\": 576, \"0x8344\": 768}, \"accesses\": 7424, \"instructions_before\": {\"sample\": 5632, \"flags\": 6464, \"threshold\": 9233}, \"instructions_after\": {\"sample\": 4864, \"flags\": 5600, \"threshold\": 7951}, \"result\": \"PASS\"}"
+    },
+    "audit/paired/verify.py": {
+      "file": "audit/paired/verify.py",
+      "source_sha256": "70f601bb82d4955c77f0c0956529e50e7ec3c7a70e32ef4bce2baad17d12c290",
+      "output": "{\"sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"hardware\": false, \"unicorn\": \"2.1.4\", \"triples\": {\"frames\": 9216, \"rejected_group_writes\": 768, \"dormant_slots_cleared\": 768}, \"pair_frames\": 288, \"fn_layers\": 3, \"ordinary_chords\": 1536, \"instructions\": {\"v020\": {\"idle_scan\": 11291, \"empty_dispatch\": 6048}, \"non_socdv2\": {\"idle_scan\": 10694, \"empty_dispatch\": 4821}}, \"scanner\": 828, \"adc\": {\"rebind_and_press_frames\": 324, \"early_only_pulses_with_residual_pair\": 0, \"partial_reversals_with_early_up\": 2, \"subsequent_cycles_recovered\": 2}, \"preemption\": {\"event_and_ownership_points\": 32, \"interrupted_compositions\": 1}, \"layers_and_edits\": 192, \"profiles\": {\"held_profile_changes\": 128, \"lock_sources\": 2}, \"provisional\": {\"aliases\": 64, \"lifecycle\": 3}, \"controller_frames\": 232, \"transport\": {\"submitted\": 256, \"synthetic_success_callbacks\": 256, \"host_delivery\": false}, \"sensor\": {\"frames\": 12447, \"partial\": 6701, \"completed\": 5746, \"presses\": 1951, \"releases\": 1951}, \"dormant_adc_frames\": 12672}"
+    },
+    "audit/paired/verify_differential.py": {
+      "file": "audit/paired/verify_differential.py",
+      "source_sha256": "cbb840b3f7b3536609f26fe954e674920fecd778cd8cce9fb1396f9c0cd66db6",
+      "output": "{\"sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"hardware\": false, \"advanced_frames\": 6930, \"dormant_frames\": 2772, \"mixed_adc_frames\": 8640}"
+    },
+    "audit/paired/verify_timing.py": {
+      "file": "audit/paired/verify_timing.py",
+      "source_sha256": "84efcb6000b37bc22507fd331d915f54a477474fb47bae387eb8831e1104e3cc",
+      "output": "{\"confirmations\": 384, \"delays\": {\"both_frozen\": 3, \"ms_frozen\": 6}, \"frozen_clock_cases\": 2, \"hardware\": false, \"interruptions\": 24, \"lighting\": {\"effect_boundaries\": 20, \"native_starts\": 4, \"skipped_frame_recovered\": true, \"split_pauses\": 3}, \"parent_sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"premature_reports\": 0, \"released\": {\"override_checks\": 50, \"released_key_frames\": 90}, \"result\": \"PASS\", \"scanner\": {\"ap_checks\": 105, \"arm_checks\": 20, \"periodic_checks\": 56, \"rt_checks\": 60}, \"sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"shallow_presses\": 2, \"threshold\": {\"direct\": 152, \"double_tap\": 10, \"forced\": 24, \"frames\": 1854, \"missing_before\": 2, \"repress\": 24, \"reset\": 10, \"tap_then_hold\": 10}, \"waves\": {\"frames\": 390, \"modes\": 3, \"owners\": 64}, \"zero_and_midpoint_pulses\": 4}"
+    },
+    "audit/paired/verify_rollback.py": {
+      "file": "audit/paired/verify_rollback.py",
+      "source_sha256": "21cab137f4cb5d8244e9d366918c780e375f44eb721f2f9a0deb327008896bcd",
+      "output": "{\"sha256\": \"9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a\", \"parent_sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"hardware\": false, \"loader_sha256\": \"29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86\", \"transfers\": 6, \"interrupted_restores\": 6, \"sectors\": 51, \"linked_backup_blocks\": 1024, \"low_unchanged\": true, \"backup_unchanged\": true, \"bad_crc_restored\": true, \"routes\": {\"0.1.0.0 -> 0.20.0.1\": {\"packets\": 3730, \"sectors\": 51, \"blocks\": 816, \"entry\": \"0x80021000\"}, \"0.20.0.1 -> 0.1.0.0\": {\"packets\": 2121, \"sectors\": 29, \"blocks\": 464, \"entry\": \"0x80021000\"}, \"0.1.3.0 -> 0.20.0.1\": {\"packets\": 3730, \"sectors\": 51, \"blocks\": 816, \"entry\": \"0x80021000\"}, \"0.20.0.1 -> 0.1.3.0\": {\"packets\": 2266, \"sectors\": 31, \"blocks\": 496, \"entry\": \"0x80021000\"}, \"0.20.0.0 -> 0.20.0.1\": {\"packets\": 3730, \"sectors\": 51, \"blocks\": 816, \"entry\": \"0x80021000\"}, \"0.20.0.1 -> 0.20.0.0\": {\"packets\": 3730, \"sectors\": 51, \"blocks\": 816, \"entry\": \"0x80021000\"}}, \"result\": \"PASS\"}"
+    },
+    "replay/census.py": {
+      "file": "replay/census.py",
+      "source_sha256": "e00fe2b195fbf56cbc6d6e898d60219f6c863bffc023772502face6bcf94732f",
+      "output": "factory010 12116 Counter({'sram_read': 2302, 'sram_write': 1272, 'flash_read': 65})\nv01752 11557 Counter({'sram_read': 2177, 'sram_write': 1273, 'flash_read': 65})\nfactory013 14996 Counter({'sram_read': 2696, 'sram_write': 1487, 'flash_read': 64})\nv018 13574 Counter({'sram_read': 2564, 'sram_write': 1381, 'flash_read': 64})\nv0191 13373 Counter({'sram_read': 2567, 'sram_write': 1384, 'flash_read': 64})\nv0194 12677 Counter({'sram_read': 2569, 'sram_write': 1385, 'flash_read': 64})\nv020 10903 Counter({'sram_read': 2443, 'sram_write': 1259, 'flash_read': 64})"
+    },
+    "verify_contracts.py": {
+      "file": "verify_contracts.py",
+      "source_sha256": "198983feef61e920a35145f455926e7315ba1eddbd276a28b6662401fb623792",
+      "output": "PASS 32768 randomized ownership transitions, 2097152 per-key checks\nPASS 15 rejected feature/identity mutations"
+    },
+    "audit/verify_boundary.py": {
+      "file": "audit/verify_boundary.py",
+      "source_sha256": "5b7a946e9b1d808800be5aec59e9284bbe5aa2b74b1a263b241e2cc57a5f787c",
+      "output": "PASS e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 978 OEM exchanges, 141 custom exchanges, 6 modeled transfers; no device access."
+    },
+    "audit/verify_restore.py": {
+      "file": "audit/verify_restore.py",
+      "source_sha256": "270c68a610bd57aaf10a0bb542ac0998edb06b772d729c9e3bd4f7c58be252d6",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"script_sha256\": \"270c68a610bd57aaf10a0bb542ac0998edb06b772d729c9e3bd4f7c58be252d6\", \"reference\": \"70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef\", \"linked_restore_cases\": 132, \"categories\": {\"valid\": 88, \"header\": 21, \"semantic\": 23, \"unsupported_transport\": 8}, \"profile_transitions\": 8, \"null_arguments\": 4, \"one_bit_corruptions\": 1920, \"flash_writes\": 0, \"supported_restore_decodes\": {\"v0195\": 2, \"v020\": 1}, \"total_decodes_cold_fixtures\": {\"v0195\": 251, \"v020\": 163}}"
+    },
+    "audit/verify_lighting.py": {
+      "file": "audit/verify_lighting.py",
+      "source_sha256": "d217911397cdffb81b3546723e3785fc237d082921461be724886c8f96594dca",
+      "output": "{\n  \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\",\n  \"stock_sha256\": \"f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81\",\n  \"prior_sha256\": \"70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef\",\n  \"evidence\": \"Linked RV32 application emulation. Synthetic clock, RAM, identity, flash and USB transport. No device, physical flash or emitter measurements.\",\n  \"oem_packets_equal_to_stock\": {\n    \"0501\": 4,\n    \"0502\": 4,\n    \"0503\": 12,\n    \"0504\": 15,\n    \"0601\": 4,\n    \"0602\": 4,\n    \"0701\": 1,\n    \"0702\": 1,\n    \"0703\": 1,\n    \"0704\": 1\n  },\n  \"request_reply_sha256\": \"ef4aad3bd67cb06653846e7228e7875bbaa7893aba3235273c0fe7c9711cc1d4\",\n  \"v0195_main_packets_rejected\": 9,\n  \"deferred_ticks\": {\n    \"no_save_through\": 500,\n    \"saved_at\": 501\n  },\n  \"mrg1\": {\n    \"profiles\": 4,\n    \"rounds\": 2,\n    \"fresh_loads\": 32,\n    \"untouched_outside_record\": true,\n    \"fallback_cases\": [\n      \"invalid CRC\",\n      \"wrong slot\"\n    ]\n  },\n  \"deferred_scenarios\": [\n    \"reload\",\n    \"switch\",\n    \"switch-back\",\n    \"invalid-strip\",\n    \"padding\",\n    \"strip\",\n    \"mixed\",\n    \"switch-strip\"\n  ],\n  \"rejected_main_flags\": [\n    1,\n    127,\n    254\n  ],\n  \"macro_scope\": \"Metadata and action readback in RAM. No playback or commit.\",\n  \"result\": \"PASS\"\n}"
+    },
+    "audit/verify_coalescing.py": {
+      "file": "audit/verify_coalescing.py",
+      "source_sha256": "7257d524048678bc4b7e4d7ce2cb338e9598e01bfdce7a16d2c271c62e3f2660",
+      "output": "{\n  \"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\",\n  \"baseline_sha256\": \"0c36486e1d242e67a3efa57da7d1236d8afa68416765b4835da217fe10d56937\",\n  \"baseline_commit\": \"8c74014ed4d37e8c2b351cbeb7c630380d0ea00c\",\n  \"hardware\": false,\n  \"evidence\": \"Linked RV32 board wrapper and native deferred scheduler. Synthetic RAM, time, flash, UID and USB. Macro writer stubbed in the macro timing check.\",\n  \"profiles\": 4,\n  \"rollover_cases\": 16,\n  \"coincident_main_and_keymap\": {\n    \"order\": \"Profiles 0-3, each without strip then with strip\",\n    \"prior_8192_byte_erases\": [\n      2,\n      2,\n      2,\n      2,\n      2,\n      2,\n      2,\n      2\n    ],\n    \"candidate_8192_byte_erases\": [\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1\n    ],\n    \"shared_4096_byte_erases_per_case\": \"One if strip changed, zero otherwise\",\n    \"early_saves_through_500_ticks\": 0,\n    \"elapsed_ticks_at_save\": 501,\n    \"full_region_compared_bytes\": 131072,\n    \"fresh_load\": \"Main and all four keymap layers\"\n  },\n  \"candidate_cases_per_profile\": {\n    \"coincident\": 2,\n    \"unchanged_main\": 2,\n    \"forced_load_with_and_without_strip\": 2,\n    \"separate_deadlines_at_strict_equality\": 2,\n    \"unequal_deadlines_both_overdue\": 2,\n    \"rearm\": [\n      \"keymap\",\n      \"Main\",\n      \"late keymap flag at +0xda90\"\n    ],\n    \"separate_writes_when_macro_due\": 1,\n    \"first_MRG1\": 1\n  },\n  \"switch_scope\": \"Forced load cancels pending Main. The native keymap timer saves the destination once, matching the keymap-only control. GPR2 revision and CRC may change.\",\n  \"result\": \"PASS\"\n}"
+    },
+    "audit/verify_native_save.py": {
+      "file": "audit/verify_native_save.py",
+      "source_sha256": "fe0969a833f955eedeae8ae819c2beeceac62d9f1970f3cbf10a15df19b78a08",
+      "output": "PASS e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9 8 save/reload cases, 72 bad writes detected, 18 recovery proofs withheld"
+    },
+    "audit/verify_dense_profiles.py": {
+      "file": "audit/verify_dense_profiles.py",
+      "source_sha256": "f22fe2668af243263edb166bbebd3a710eaee007f2af598f8d462ffe01fcc69f",
+      "output": "{\"sha256\": \"e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9\", \"elf_sha256\": \"ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029\", \"hardware\": false, \"script_sha256\": \"f22fe2668af243263edb166bbebd3a710eaee007f2af598f8d462ffe01fcc69f\", \"bridge_sha256\": \"9b3cbeb8068c1717c4fe2db0c670fc89ed268d36480f7572f8c087e725c9d67f\", \"profiles\": 4, \"groups_per_profile\": 21, \"rows_written\": 252, \"rows_reloaded\": 252, \"profile_order\": [2, 1, 0, 3], \"erases_8192\": [1, 1, 1, 1], \"first_save_tick\": 501, \"scope\": \"JS advanced-key restore only. Synthetic slot selection, timer, USB and NOR.\", \"result\": \"PASS\"}"
+    }
+  }
+}

@@ -1,0 +1,2792 @@
+{
+  "reference": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "candidate": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "script": "082e4ad3055f3e311bb4b6d495385bbb544baf9b80e48103e3bcdb52bbc9f569",
+  "hardware": false,
+  "scenarios_per_image": 120,
+  "synthetic_scan_hz": [
+    8000,
+    13000
+  ],
+  "adc_hz": [
+    8000,
+    16000
+  ],
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "phase_us": [
+    0,
+    40
+  ],
+  "reference_results_sha256": "9282f8f39ab363b5baac5524f47e607094dffbe4c797ca105aedbb26b99db391",
+  "reference_ledger_transition_count_changed": 12,
+  "ledger_transition_count_changed": 0,
+  "latch_transition_count_changed": 0,
+  "reference_per_wave": {
+    "dip": {
+      "cases": 12,
+      "nkro_count_changed": 12
+    },
+    "hold": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "ramp": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "reversal": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "tap": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    }
+  },
+  "per_wave": {
+    "dip": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "hold": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "ramp": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "reversal": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    },
+    "tap": {
+      "cases": 12,
+      "nkro_count_changed": 0
+    }
+  },
+  "report_changes": [
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "scan_hz": 13000,
+      "reference": [
+        0,
+        1153,
+        1538,
+        4307
+      ],
+      "candidate": [
+        0,
+        4307
+      ]
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "scan_hz": 13000,
+      "reference": [
+        40,
+        1193,
+        1501,
+        4270
+      ],
+      "candidate": [
+        40,
+        4270
+      ]
+    }
+  ],
+  "results": [
+    {
+      "wave": "hold",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          750,
+          5250
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "293b1a5dd5280482c4a562d163c27e15f32c2cacc978ff3e6a9591f8b824840b"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          769,
+          5307
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "8a5910f72781192a69087a0f44be19666176fd0209278e56dda93474285483a6"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          790,
+          5290
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "293b1a5dd5280482c4a562d163c27e15f32c2cacc978ff3e6a9591f8b824840b"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          809,
+          5270
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "9329759cc5eb100175ceeb25cc150cf5006381b5f7f12155b7cf3ae14e9f974d"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          625,
+          5125
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "3120d3052091a0fb6315041d87baa6c526eda77755995b3d1e13a8983c13dbc4"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          692,
+          5153
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "7fd6a269ca717a7a1b16b4d03c1d01f0d68d287507e6155831728c705428b812"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          665,
+          5165
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "3120d3052091a0fb6315041d87baa6c526eda77755995b3d1e13a8983c13dbc4"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          655,
+          5193
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "508c1e9e7d055ff147df8fed27b4fa23de8f2258872aabfdc95b8bc28cadda93"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          750,
+          5000
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "68382b3ebd098614f2bebda9aa3a2c0bdea22f7071c7f9e190fc1e73f861e2eb"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          769,
+          5000
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "81199bb766ec234ba9b41437e7e5733c69266f494f4337d9d460d90aa168a8f3"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          790,
+          5040
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "68382b3ebd098614f2bebda9aa3a2c0bdea22f7071c7f9e190fc1e73f861e2eb"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          809,
+          5040
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "01796ecda9295d69dd9c4421e1fb35abdcc7166ab752d3a4a0bb14506d32cf31"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          625,
+          5000
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "3bc92a8a7a30dffb76737d599a00c3e0942b779f81423cb779702ae45c80686f"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          692,
+          5000
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "664ea2b07d1b2b753b2b9d7a59606f90bedfd9fb831fa71226cf4844709fc20b"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          665,
+          5040
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "3bc92a8a7a30dffb76737d599a00c3e0942b779f81423cb779702ae45c80686f"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          655,
+          5040
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "8db7a3774add35541f7e14e0515673b86e8756cf7f5ce858036a46b1a343fae4"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          750,
+          5000
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5ac37625d1e286ef7c8f2c46a707c158a04c6d7b5846172f126ab5c50dcf57c0"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          769,
+          5000
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "322c946d3067f1b3e7fb25615e316caa9e8b35b13fa0e062b7d11f3d83365e0c"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          790,
+          5040
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5ac37625d1e286ef7c8f2c46a707c158a04c6d7b5846172f126ab5c50dcf57c0"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          809,
+          5040
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "7fc7939ab91a10ceab6d2809b6c3e2126684e666c80797986d71d5ee160a5e54"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          5000
+        ],
+        "latch_us": [
+          625,
+          5000
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5cac4369414b354a0591a102f4730b58327f87903aca1d4673664deeca08768f"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          5000
+        ],
+        "latch_us": [
+          692,
+          5000
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "99c72ce5061134740758fc0e39c0fa22c337e3b7702997220757bb0cea80d3f4"
+      }
+    },
+    {
+      "wave": "hold",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          5040
+        ],
+        "latch_us": [
+          665,
+          5040
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5cac4369414b354a0591a102f4730b58327f87903aca1d4673664deeca08768f"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          5040
+        ],
+        "latch_us": [
+          655,
+          5040
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "b7b3a643b176668ad2b2a4de1bdd37a33dc71731f9650e91619bc47540622184"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          3125,
+          4750
+        ],
+        "latch_us": [
+          3125,
+          4750
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "ad1345b17baf5c063c6b82bcb07640e2a622fb5df009a49efbdbb9cc7774a078"
+      },
+      "13000": {
+        "ledger_us": [
+          3230,
+          4769
+        ],
+        "latch_us": [
+          3230,
+          4769
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "945ca858ec9998ee661904aacb1f4a9aef74ad8feb46624f7fa9168ed4b86b80"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          3165,
+          4790
+        ],
+        "latch_us": [
+          3165,
+          4790
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "ad1345b17baf5c063c6b82bcb07640e2a622fb5df009a49efbdbb9cc7774a078"
+      },
+      "13000": {
+        "ledger_us": [
+          3193,
+          4809
+        ],
+        "latch_us": [
+          3193,
+          4809
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "4209090c06bbd221828493cbd65c77fa990e5961c9bcb6990cb7c5546f62a914"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          2875,
+          4625
+        ],
+        "latch_us": [
+          2875,
+          4625
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "6c5b5fa2cae92d06d1b5156f100a42788061cb7460bf98b057d19d7655f00385"
+      },
+      "13000": {
+        "ledger_us": [
+          2923,
+          4692
+        ],
+        "latch_us": [
+          2923,
+          4692
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "402267983475b424a51cce5d53121d89803e9faa0ff1580031ec3ea529474668"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          2915,
+          4665
+        ],
+        "latch_us": [
+          2915,
+          4665
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "6c5b5fa2cae92d06d1b5156f100a42788061cb7460bf98b057d19d7655f00385"
+      },
+      "13000": {
+        "ledger_us": [
+          2963,
+          4732
+        ],
+        "latch_us": [
+          2963,
+          4732
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "e596266a63c8b50fe67a6a22308462ef46bf267af6004e6597acbaf08daef7c9"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          3125,
+          4375
+        ],
+        "latch_us": [
+          3125,
+          4375
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f58da01afc3a2013c4f938d5ba1c8987f62f217a223745863a71db66b1e6b808"
+      },
+      "13000": {
+        "ledger_us": [
+          3230,
+          4384
+        ],
+        "latch_us": [
+          3230,
+          4384
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "2db0b1f1da60a519fc6a196c655803134fcd3353d09e7943f0bcacb1cefb235f"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          3165,
+          4415
+        ],
+        "latch_us": [
+          3165,
+          4415
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f58da01afc3a2013c4f938d5ba1c8987f62f217a223745863a71db66b1e6b808"
+      },
+      "13000": {
+        "ledger_us": [
+          3193,
+          4501
+        ],
+        "latch_us": [
+          3193,
+          4501
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "cfb67749d2c70efb10f4497fbc40309aaccabbbb658588ed1ade5025c137c35d"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          2875,
+          4125
+        ],
+        "latch_us": [
+          2875,
+          4125
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "4942b2d833fa0b5840f324f5307ca9773286c9c9d74e2be7d0f5b7a1c65efd7f"
+      },
+      "13000": {
+        "ledger_us": [
+          2923,
+          4153
+        ],
+        "latch_us": [
+          2923,
+          4153
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "d215f3a2472b5fe62aa02002ac029bfdab6ca10f847f0fa385a1ed1ae3fd46dd"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          2915,
+          4165
+        ],
+        "latch_us": [
+          2915,
+          4165
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "4942b2d833fa0b5840f324f5307ca9773286c9c9d74e2be7d0f5b7a1c65efd7f"
+      },
+      "13000": {
+        "ledger_us": [
+          2963,
+          4193
+        ],
+        "latch_us": [
+          2963,
+          4193
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "299ee524ff44ead1be4d9f6f93d2a3acb393fcd443976f497e7b7200c8001046"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          3125,
+          4375
+        ],
+        "latch_us": [
+          3125,
+          4375
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "2e01836ec19c7cb2d6bf9ca0c36465071d4288278c2de2f4eabcad7ac50db540"
+      },
+      "13000": {
+        "ledger_us": [
+          3230,
+          4384
+        ],
+        "latch_us": [
+          3230,
+          4384
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "51e8c6ed7478f78299779f558fec519c4581265e0c33c268ce9d6682a7dcecd6"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          3165,
+          4415
+        ],
+        "latch_us": [
+          3165,
+          4415
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "2e01836ec19c7cb2d6bf9ca0c36465071d4288278c2de2f4eabcad7ac50db540"
+      },
+      "13000": {
+        "ledger_us": [
+          3193,
+          4501
+        ],
+        "latch_us": [
+          3193,
+          4501
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "12f9252f9b13d77a42ede853e56563a4c0aaaf24e3deaf1c56f33a105495ee56"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          2875,
+          4125
+        ],
+        "latch_us": [
+          2875,
+          4125
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "70b07b74d9b9b2bfe30bf9d695774bbfb09688a0913ee95cea96c5f30995ba57"
+      },
+      "13000": {
+        "ledger_us": [
+          2923,
+          4153
+        ],
+        "latch_us": [
+          2923,
+          4153
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "1312bb27510df8f26a19a0803c8a0e97849fd1f2a809c13f6e543c877f6aa3a8"
+      }
+    },
+    {
+      "wave": "ramp",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          2915,
+          4165
+        ],
+        "latch_us": [
+          2915,
+          4165
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "70b07b74d9b9b2bfe30bf9d695774bbfb09688a0913ee95cea96c5f30995ba57"
+      },
+      "13000": {
+        "ledger_us": [
+          2963,
+          4193
+        ],
+        "latch_us": [
+          2963,
+          4193
+        ],
+        "provisional_us": [],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "303912709ba1cdc2f21ae14dda4614daba7f767987f68a2e2aeb6b6b5b8286c2"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          6000
+        ],
+        "latch_us": [
+          750,
+          6250
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "74ab260dbe7aa84e6ac6e7f7fbdc55faa05536bfce7fae4a39f9e8a992b20836"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          6000
+        ],
+        "latch_us": [
+          769,
+          6307
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "1a0771fa7c67934602509dad5248ca4bb7419f9c3c3eacca82ef389325eaa10f"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          6040
+        ],
+        "latch_us": [
+          790,
+          6290
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "74ab260dbe7aa84e6ac6e7f7fbdc55faa05536bfce7fae4a39f9e8a992b20836"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          6040
+        ],
+        "latch_us": [
+          809,
+          6270
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "fe1c9edb073fea2a15ae0d02e99cb4fc7d48e704fa94c8dbe6f615428a8aca38"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          6000
+        ],
+        "latch_us": [
+          625,
+          6125
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "445c86be9a8306be6160809958ba460511309a740c1f621aac305b23a0a67850"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          6000
+        ],
+        "latch_us": [
+          692,
+          6153
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "35facc0a9339583660f65acfdb1add1e541dfe2b6c27426f6a2634daea380ee4"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          6040
+        ],
+        "latch_us": [
+          665,
+          6165
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "445c86be9a8306be6160809958ba460511309a740c1f621aac305b23a0a67850"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          6040
+        ],
+        "latch_us": [
+          655,
+          6193
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "9a8a3c07521234386427928ce1ec94100b9602a47864b6133ce4fd3caa4f77e8"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          2625,
+          3875,
+          6000
+        ],
+        "latch_us": [
+          750,
+          2625,
+          3875,
+          6000
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "f8b460399adf645b03a5b890763632760ba891d1a88b2291c0882fc3f0bed1cf"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          2692,
+          3923,
+          6000
+        ],
+        "latch_us": [
+          769,
+          2692,
+          3923,
+          6000
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "0f12ec35c1f1649220afd191155f12e832987ae219235ac4d31c81d569c345a9"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          2665,
+          3915,
+          6040
+        ],
+        "latch_us": [
+          790,
+          2665,
+          3915,
+          6040
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "f8b460399adf645b03a5b890763632760ba891d1a88b2291c0882fc3f0bed1cf"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          2655,
+          3886,
+          6040
+        ],
+        "latch_us": [
+          809,
+          2655,
+          3886,
+          6040
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "938a9e2b3d1a7e0fb7bf8259c9f1ea61fe4fc2f149c05c4a1e62c93c275545e5"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          2625,
+          3875,
+          6000
+        ],
+        "latch_us": [
+          625,
+          2625,
+          3875,
+          6000
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "c0a7b982801bb193c4825bf1dedbec22ea2b2db3f2b459c87c2aa4fe76598207"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          2615,
+          3846,
+          6000
+        ],
+        "latch_us": [
+          692,
+          2615,
+          3846,
+          6000
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "d482fd7d35d8563dea19736eba3572cebe19aede6c0e3dc86565c189c8e537e8"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          2665,
+          3915,
+          6040
+        ],
+        "latch_us": [
+          665,
+          2665,
+          3915,
+          6040
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "c0a7b982801bb193c4825bf1dedbec22ea2b2db3f2b459c87c2aa4fe76598207"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          2578,
+          3886,
+          6040
+        ],
+        "latch_us": [
+          655,
+          2578,
+          3886,
+          6040
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "6dc691e5955a5a053e6c96f3c712404ad675e80b431ac3d6c9adec1f3bcef3ba"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          2625,
+          3875,
+          6000
+        ],
+        "latch_us": [
+          750,
+          2625,
+          3875,
+          6000
+        ],
+        "provisional_us": [
+          500,
+          750
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "b3b41debfd08a713cc01b241aa4ae0d6bbdc34161065300adf916b8ece18387e"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          2692,
+          3923,
+          6000
+        ],
+        "latch_us": [
+          769,
+          2692,
+          3923,
+          6000
+        ],
+        "provisional_us": [
+          538,
+          769
+        ],
+        "visits_without_adc": 45,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "d0fe08416431a065b4ab1c345962b46030a0546f5dc79c8814e09d4fde16932d"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          2665,
+          3915,
+          6040
+        ],
+        "latch_us": [
+          790,
+          2665,
+          3915,
+          6040
+        ],
+        "provisional_us": [
+          540,
+          790
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "b3b41debfd08a713cc01b241aa4ae0d6bbdc34161065300adf916b8ece18387e"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          2655,
+          3886,
+          6040
+        ],
+        "latch_us": [
+          809,
+          2655,
+          3886,
+          6040
+        ],
+        "provisional_us": [
+          501,
+          809
+        ],
+        "visits_without_adc": 45,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "6770efb5ba72185d237a5557f351a237ae7563687a62c455511145106a73918d"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          500,
+          2625,
+          3875,
+          6000
+        ],
+        "latch_us": [
+          625,
+          2625,
+          3875,
+          6000
+        ],
+        "provisional_us": [
+          500,
+          625
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "7272ff414f3805fdbdf1d224905befd24181d4562681314339411689eeb34856"
+      },
+      "13000": {
+        "ledger_us": [
+          538,
+          2615,
+          3846,
+          6000
+        ],
+        "latch_us": [
+          692,
+          2615,
+          3846,
+          6000
+        ],
+        "provisional_us": [
+          538,
+          692
+        ],
+        "visits_without_adc": 0,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "dbad659911889ce20a656100b91b5f5aa4e5c044eea5f9341d0f6703c9302105"
+      }
+    },
+    {
+      "wave": "reversal",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          540,
+          2665,
+          3915,
+          6040
+        ],
+        "latch_us": [
+          665,
+          2665,
+          3915,
+          6040
+        ],
+        "provisional_us": [
+          540,
+          665
+        ],
+        "visits_without_adc": 0,
+        "complete": 72,
+        "nkro": 4,
+        "stream_sha256": "7272ff414f3805fdbdf1d224905befd24181d4562681314339411689eeb34856"
+      },
+      "13000": {
+        "ledger_us": [
+          501,
+          2578,
+          3886,
+          6040
+        ],
+        "latch_us": [
+          655,
+          2578,
+          3886,
+          6040
+        ],
+        "provisional_us": [
+          501,
+          655
+        ],
+        "visits_without_adc": 0,
+        "complete": 122,
+        "nkro": 4,
+        "stream_sha256": "9682404ab6ce3876eec427815c3bf33756031a7f544095420f3dac44a9a492d3"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1375,
+          1750
+        ],
+        "provisional_us": [
+          1000,
+          1375
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "220683597ba36aa0c1dfc1eda0b2d5d577a0b640b6b6eb64a522c0b497e5fdde"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1384,
+          1769
+        ],
+        "provisional_us": [
+          1000,
+          1384
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "17cb19d2f7380d78349f42a67dd910c0dbc3b1f37d47913cd072d15842a539fc"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1415,
+          1790
+        ],
+        "provisional_us": [
+          1040,
+          1415
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "220683597ba36aa0c1dfc1eda0b2d5d577a0b640b6b6eb64a522c0b497e5fdde"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1424,
+          1809
+        ],
+        "provisional_us": [
+          1040,
+          1424
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "e221837285ad4fc36de1a9620808f0b033f743f23d94bfaea6c3432837ab347e"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1250,
+          1875
+        ],
+        "provisional_us": [
+          1000,
+          1250
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "6660964b7293521247654c4f44c121a7280ed22105eb7874ea0bbda5fbec4b0d"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1230,
+          1846
+        ],
+        "provisional_us": [
+          1000,
+          1230
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "e6025d2c2a57296946c90745b55edba65ad3530bd5f57f0381dad1cb94b5c5d0"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1290,
+          1915
+        ],
+        "provisional_us": [
+          1040,
+          1290
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "6660964b7293521247654c4f44c121a7280ed22105eb7874ea0bbda5fbec4b0d"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1193,
+          1886
+        ],
+        "provisional_us": [
+          1040,
+          1193
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "7a4cabf0d62414743b79c81ac2d6cf88a188ebb7a8f00c14c9f1951bc53e4ed9"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1375,
+          1750
+        ],
+        "provisional_us": [
+          1000,
+          1375
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f41337e6a7caea39a64e3d68c4e0db2e5b2320c5a394aa1be72c1631b672b4cd"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1384,
+          1769
+        ],
+        "provisional_us": [
+          1000,
+          1384
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "38897e497a977cf08187fcaa46a9c3673d57723232136bf533df1b94e72d9032"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1415,
+          1790
+        ],
+        "provisional_us": [
+          1040,
+          1415
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f41337e6a7caea39a64e3d68c4e0db2e5b2320c5a394aa1be72c1631b672b4cd"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1424,
+          1809
+        ],
+        "provisional_us": [
+          1040,
+          1424
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "305d46488acb8e95dc58984fc39eb629283eac3cb3ef2cd7bc03dbd6758d873d"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1250,
+          1750
+        ],
+        "provisional_us": [
+          1000,
+          1250
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5aed62cd53cb45aa2b5a4f0e63de530cc290e7481048d12817ffbbf599bf9e55"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1230,
+          1769
+        ],
+        "provisional_us": [
+          1000,
+          1230
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "f44524f0763edc16d04133ccf088abb5bf6f6b2873d48cc5acabf661282c7ba8"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1290,
+          1790
+        ],
+        "provisional_us": [
+          1040,
+          1290
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "5aed62cd53cb45aa2b5a4f0e63de530cc290e7481048d12817ffbbf599bf9e55"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1193,
+          1809
+        ],
+        "provisional_us": [
+          1040,
+          1193
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "22a59e93e411533feba64c663371b3875618eab32d156501cf8ca9c99601766d"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1375,
+          1750
+        ],
+        "provisional_us": [
+          1000,
+          1375
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "29c08a9d3154843144877a76fefdb88772aff62c51778ed926ab453944e4e0dd"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1384,
+          1769
+        ],
+        "provisional_us": [
+          1000,
+          1384
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "a83dd8cd6b325a87596d07e7b1df2ea57b3048cf658e6485b42d229d424b43d8"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1415,
+          1790
+        ],
+        "provisional_us": [
+          1040,
+          1415
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "29c08a9d3154843144877a76fefdb88772aff62c51778ed926ab453944e4e0dd"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1424,
+          1809
+        ],
+        "provisional_us": [
+          1040,
+          1424
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "84d772c470ea216c52bbbbfe6ba7aa8ba419378c277a492e80ec4904a6c42bda"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          1000,
+          1750
+        ],
+        "latch_us": [
+          1250,
+          1750
+        ],
+        "provisional_us": [
+          1000,
+          1250
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f21d1c815f88ea9c9f983db3766a5fa8ba6a0ff01c555e762b5155aa7d1eb2ca"
+      },
+      "13000": {
+        "ledger_us": [
+          1000,
+          1769
+        ],
+        "latch_us": [
+          1230,
+          1769
+        ],
+        "provisional_us": [
+          1000,
+          1230
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "5a32d203f5a3a203516e0df7af2dba14dee29bc737765fde9ced180ab0b36d3c"
+      }
+    },
+    {
+      "wave": "tap",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          1040,
+          1790
+        ],
+        "latch_us": [
+          1290,
+          1790
+        ],
+        "provisional_us": [
+          1040,
+          1290
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f21d1c815f88ea9c9f983db3766a5fa8ba6a0ff01c555e762b5155aa7d1eb2ca"
+      },
+      "13000": {
+        "ledger_us": [
+          1040,
+          1809
+        ],
+        "latch_us": [
+          1193,
+          1809
+        ],
+        "provisional_us": [
+          1040,
+          1193
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "5b503be9d364a9f29e5b28b600b91ee58f015c05cce8e52c4b965451a7ac22bf"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1875,
+          4375
+        ],
+        "provisional_us": [
+          0,
+          1875
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "dbab439b8f5f3a987faa575a75ea4f36c7a490eb892a2021fc1af6519a70c7b1"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1923,
+          4384
+        ],
+        "provisional_us": [
+          0,
+          1923
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "5dfd388c413b81205da923f6f7ce14f9fac368740bb6b53ea483204fc26b456f"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1915,
+          4415
+        ],
+        "provisional_us": [
+          40,
+          1915
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "dbab439b8f5f3a987faa575a75ea4f36c7a490eb892a2021fc1af6519a70c7b1"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1886,
+          4424
+        ],
+        "provisional_us": [
+          40,
+          1886
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "f8b4a3ddfc5d5743707bf0ab277981de8951ece3de35056976b80fb0f1284faa"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1750,
+          4375
+        ],
+        "provisional_us": [
+          0,
+          1750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "bfef74412f493dd38ea9e8889625b5b579787a66cc4c3bd678a646ece9a98585"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1692,
+          4384
+        ],
+        "provisional_us": [
+          0,
+          1692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "d1a5ef3c1ddb12ab9d8380ddd4fbdc55e9efd50816634512a576a08375c39aa8"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 0,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1790,
+          4415
+        ],
+        "provisional_us": [
+          40,
+          1790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "bfef74412f493dd38ea9e8889625b5b579787a66cc4c3bd678a646ece9a98585"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1732,
+          4347
+        ],
+        "provisional_us": [
+          40,
+          1732
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "1426f13b759f8fbf1d4b659f489afeb2f5b6d16b5216044834d650f895d96eb1"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1875,
+          4250
+        ],
+        "provisional_us": [
+          0,
+          1875
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "550902d52c59113dcb9fe21ed35b2074c22cce3f0495e7e259271be445237045"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1923,
+          4307
+        ],
+        "provisional_us": [
+          0,
+          1923
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "834dd79d79bc41614f35c2133aae4b97c606c53f88e019420879d6ab401e5223"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1915,
+          4290
+        ],
+        "provisional_us": [
+          40,
+          1915
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "550902d52c59113dcb9fe21ed35b2074c22cce3f0495e7e259271be445237045"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1886,
+          4270
+        ],
+        "provisional_us": [
+          40,
+          1886
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "609bd9be6426890755bcb1604d765b4a005555ea15d90ff8acac3acba991e434"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1750,
+          4250
+        ],
+        "provisional_us": [
+          0,
+          1750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "092e59db35455946a1216420681332ffd08716688c863b6fb7391904badd05a7"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1692,
+          4307
+        ],
+        "provisional_us": [
+          0,
+          1692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "a383ede66df4ec6689bb680d893ee88afd69903fed8852db5ad8bd28f55d5ec1"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 1,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1790,
+          4290
+        ],
+        "provisional_us": [
+          40,
+          1790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "092e59db35455946a1216420681332ffd08716688c863b6fb7391904badd05a7"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1732,
+          4270
+        ],
+        "provisional_us": [
+          40,
+          1732
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "7e7650c1bd6a4712a9467b21ca12f99d1d2685aace05cf32de54743b74faa0bf"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1875,
+          4250
+        ],
+        "provisional_us": [
+          0,
+          1875
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "baddd05928c25866b1a19b9234e6a4ec82c3a43afd7b73ae324a22417d0c3a0b"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1923,
+          4307
+        ],
+        "provisional_us": [
+          0,
+          1923
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "74faef61f49542fc6ce8367dc90ca5720ef5fa2dbb3f680d9566bc20bf22c871"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 8000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1915,
+          4290
+        ],
+        "provisional_us": [
+          40,
+          1915
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "baddd05928c25866b1a19b9234e6a4ec82c3a43afd7b73ae324a22417d0c3a0b"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1886,
+          4270
+        ],
+        "provisional_us": [
+          40,
+          1886
+        ],
+        "visits_without_adc": 45,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "55ad2992215df0271ad5c81fe6a013861b6933c6e965d1febf068d764b6844ca"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 0,
+      "8000": {
+        "ledger_us": [
+          0,
+          4250
+        ],
+        "latch_us": [
+          1750,
+          4250
+        ],
+        "provisional_us": [
+          0,
+          1750
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f84030451b03f0e697e922f787e6a0c4d1db01dce0a86b293640ce1d9a774007"
+      },
+      "13000": {
+        "ledger_us": [
+          0,
+          4307
+        ],
+        "latch_us": [
+          1692,
+          4307
+        ],
+        "provisional_us": [
+          0,
+          1692
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "f5336167f95728760286ef4754fae05b4e27b538b688a7225a14d1705fa836b6"
+      }
+    },
+    {
+      "wave": "dip",
+      "mode": 2,
+      "adc_hz": 16000,
+      "scan_phase_us": 40,
+      "8000": {
+        "ledger_us": [
+          40,
+          4290
+        ],
+        "latch_us": [
+          1790,
+          4290
+        ],
+        "provisional_us": [
+          40,
+          1790
+        ],
+        "visits_without_adc": 0,
+        "complete": 76,
+        "nkro": 2,
+        "stream_sha256": "f84030451b03f0e697e922f787e6a0c4d1db01dce0a86b293640ce1d9a774007"
+      },
+      "13000": {
+        "ledger_us": [
+          40,
+          4270
+        ],
+        "latch_us": [
+          1732,
+          4270
+        ],
+        "provisional_us": [
+          40,
+          1732
+        ],
+        "visits_without_adc": 0,
+        "complete": 126,
+        "nkro": 2,
+        "stream_sha256": "df92a063383c3ef8ee1ec06871d95546470260913d427a33edd6e17dbfb3e471"
+      }
+    }
+  ]
+}

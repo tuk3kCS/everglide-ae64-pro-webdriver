@@ -176,7 +176,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20", "v0.20-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
@@ -214,20 +214,49 @@ async function main() {
     }
     for (const target of F.localTestFirmwares()) {
       const preparedUpgrade = await F.prepareTest(readImage(target), target.file);
-      // The running identity alone qualifies a direct upgrade. A recovery read here is a regression.
-      for (const version of [[0,16,2,0], [0,17,5,2], [0,17,6,0], "native18", [0,19,0,0], [0,19,1,0], [0,19,2,0], [0,19,3,0], [0,19,4,0], [0,19,4,1]]) {
-        const k = new Keyboard();
-        if (version === "native18") k.nsLed=3;
-        else k.customVersion=version;
-        if (version === "native18" || version[1] === 19) k.applicationVersion=[0,1,3,0];
-        k.restartVersion=target.customFirmware.split(".").map(Number); k.restartAppVersion=[0,1,3,0];
-        k.modifyRecovery=()=>assert.fail("Unexpected recovery proof read");
-        const f=await updater(k);
-        const result=await f.update.run(preparedUpgrade,f.t);
-        equal(k.sent.slice(0,3).map(p=>p[0]),[1,1,8]);
-        equal(result.info.customFirmware,target.customFirmware);
-        equal(Buffer.concat(k.chunks),readImage(target));
-        await result.transport.close();
+      if (target.customFirmware.startsWith("0.20.")) {
+        // Both v0.20 variants require two matching proof reads before entering recovery.
+        for (const [preference, mismatch] of [[0,false],[2,true],[2,false]]) {
+          const k = new Keyboard();
+          k.applicationVersion = [0,1,3,0];
+          k.customVersion = [0,19,4,1];
+          k.restartVersion = target.customFirmware.split(".").map(Number);
+          k.restartAppVersion = [0,1,3,0];
+          let reads=0;
+          k.modifyRecovery = r => {
+            reads++;
+            r[26]=preference;
+            if (mismatch && reads===2) r[18]++;
+          };
+          const f=await updater(k);
+          if (!preference || mismatch) {
+            await assert.rejects(f.update.run(preparedUpgrade,f.t));
+            equal(k.sent.filter(p=>p[0]===8), []);
+            equal(k.chunks.length,0);
+          } else {
+            const result=await f.update.run(preparedUpgrade,f.t);
+            equal(reads,2);
+            equal(result.info.customFirmware,target.customFirmware);
+            equal(Buffer.concat(k.chunks),readImage(target));
+            await result.transport.close();
+          }
+        }
+      } else {
+        // The running identity alone qualifies a direct v0.19.4 upgrade.
+        for (const version of [[0,16,2,0], [0,17,5,2], [0,17,6,0], "native18", [0,19,0,0], [0,19,1,0], [0,19,2,0], [0,19,3,0], [0,19,4,0], [0,19,4,1]]) {
+          const k = new Keyboard();
+          if (version === "native18") k.nsLed=3;
+          else k.customVersion=version;
+          if (version === "native18" || version[1] === 19) k.applicationVersion=[0,1,3,0];
+          k.restartVersion=target.customFirmware.split(".").map(Number); k.restartAppVersion=[0,1,3,0];
+          k.modifyRecovery=()=>assert.fail("Unexpected recovery proof read");
+          const f=await updater(k);
+          const result=await f.update.run(preparedUpgrade,f.t);
+          equal(k.sent.slice(0,3).map(p=>p[0]),[1,1,8]);
+          equal(result.info.customFirmware,target.customFirmware);
+          equal(Buffer.concat(k.chunks),readImage(target));
+          await result.transport.close();
+        }
       }
       for (const setup of ["stock","old","blank","wrong base","changed","boot"]) {
         const k = new Keyboard({mode:setup==="boot" ? 255 : 0,serial:setup==="blank" ? 0 : 1});
@@ -250,7 +279,7 @@ async function main() {
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), /not approved/);checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2"]);
+    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20", "v0.20-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);
@@ -587,7 +616,7 @@ async function main() {
   const noStart = new Keyboard();new F.Updater({ reconnect: async () => {} });equal(noStart.sent.length, 0, "Constructing an updater does not start it.");
   // Deployment includes actual binaries/catalog, not just a list of filenames.
   const destination = fs.mkdtempSync(path.join(os.tmpdir(), "ae64-firmware-package-"));
-  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 12);
+  const { packageFirmware, sourceKit } = require("../../scripts/package-firmware.cjs");equal(packageFirmware(destination), 14);
   const deployedCatalog = JSON.parse(fs.readFileSync(path.join(destination, "firmware/catalog.json"), "utf8"));
   equal(deployedCatalog, catalog);
   equal(Object.keys(deployedCatalog.performance).sort(), ["0.1.0.0", "0.16", "0.16.2"]);

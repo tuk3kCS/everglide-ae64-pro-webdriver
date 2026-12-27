@@ -1,0 +1,376 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
+  "boot_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
+  "backup_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+  "hardware_verified": false,
+  "independent_valid_crc_recovery": false,
+  "scope": "Pinned boot decision and selected application slices. Synthetic NOR, ADC, UID, timers and USB initialization status. Stalls are in-memory variants with repaired CRC.",
+  "selection": {
+    "valid_active_valid_backup": "active",
+    "valid_active_invalid_backup": "active",
+    "invalid_active_valid_backup": "restore",
+    "invalid_active_invalid_backup": "recovery",
+    "wrong_board_active": "restore",
+    "blank_banks": "recovery",
+    "update_marker_then_cold_restart": [
+      "header_erase_and_recovery",
+      "restore"
+    ]
+  },
+  "interrupted_operations": {
+    "partial_first_sector_erase": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "82c88d55e31fabced7eb8a62d0b23626d0e80391b59c0a3826eddd1bf6e73fe6"
+    },
+    "first_sector_erased": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "af81be691643b8ba8b8737de137a38a57e5180e2a8d633396108bc1a810d5923"
+    },
+    "partial_header_page": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "e4ae7eace40f22c730ec4a3b57036df92f872d09e4abed82925c74e180269ec5"
+    },
+    "partial_payload_sector_erase": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "fc0b08d9c6818e967ea443ddc1aeff1adfbce5d36c16b5e0635d5958d0d54e5a"
+    },
+    "partial_payload_page": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "364dbffe0208412a54cb0fc54c34d3f69ae03eea607a102eef62a1c4eb0956de"
+    },
+    "after_64KiB_boundary": {
+      "valid_backup": "restore",
+      "invalid_backup": "recovery",
+      "active_hash": "f5b8c217564492ad23c1893ca72d5e3627e327a700177cb9f73741f687759db0"
+    },
+    "restore_erase_partial": {
+      "next_start": "restore",
+      "active_hash": "972c5db8a8fbd9e2152061576e7f843dfd5ae7c570c752ce260a72bff9473ae5"
+    },
+    "restore_erase_complete": {
+      "next_start": "restore",
+      "active_hash": "3b874d3ba46c638fc3094f8e92fb744ca974893873f8885f54e23760f9b6311b"
+    },
+    "restore_header_partial": {
+      "next_start": "restore",
+      "active_hash": "8249f0671c27899d8cbfbe932efc82f42276ef270425012a2beeb045692f0297"
+    },
+    "restore_body_partial": {
+      "next_start": "restore",
+      "active_hash": "829775ebb41eed87718df6c054022ca3f7205fcb19a4519059b54eab057aa955"
+    },
+    "restore_crc_region_complete": {
+      "next_start": "active",
+      "active_hash": "a0e931d308c1e6ea1c21a2e8e5154121effedc44ac607b5ea25f16d2390a6f15"
+    }
+  },
+  "forced_keyboard": {
+    "blank_uid": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "erased_uid": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "uid": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "crc": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "bottom": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "qol": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 10
+    },
+    "revision": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "incomplete": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "reserved": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 0,
+      "timer_reads": 10
+    },
+    "timer": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 32769
+    },
+    "threshold_gap": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 10
+    },
+    "unconfigured": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 10
+    },
+    "dma": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 0
+    },
+    "stuck": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 31
+    },
+    "adc": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3,
+      "timer_reads": 2
+    },
+    "(20000, 20000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 2
+    },
+    "(20000, 55000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(55000, 20000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(37000, 37000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(55000, 37000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(37000, 20000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(0, 55000)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "(65535, 65535)": {
+      "selector": 1,
+      "mode": 1,
+      "reason": 3
+    },
+    "preference_1": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "preference_2": [
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        2,
+        0,
+        0
+      ]
+    ]
+  },
+  "startup_order": {
+    "normal_native_status_0": [
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current",
+      "stock_usb_initialize"
+    ],
+    "normal_native_status_1": [
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current",
+      "stock_usb_initialize"
+    ],
+    "default_factory_native_status_0": [
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current",
+      "stock_usb_initialize"
+    ],
+    "default_factory_native_status_1": [
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current",
+      "stock_usb_initialize"
+    ],
+    "forced_native_status_0": [
+      "stock_usb_initialize",
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current"
+    ],
+    "forced_native_status_1": [
+      "stock_usb_initialize"
+    ],
+    "uncertain_native_status_0": [
+      "stock_usb_initialize",
+      "gp_load_current",
+      "fn_load_current",
+      "main_rgb_load_current"
+    ],
+    "uncertain_native_status_1": [
+      "stock_usb_initialize"
+    ],
+    "before_adc": []
+  },
+  "injected_stalls": {
+    "application_entry": {
+      "pc": "0x80021000",
+      "fixture_sha256": "839d2e5a3e989582833e258afd521a3e7b99f48c6cba7c4f6e9d41040700ac2c",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "profile_load": {
+      "pc": "0x8002d2ac",
+      "fixture_sha256": "fbde7b1c66ac650a5f5599cc4147f20481efc8ff550648b03970c5c7c140fef1",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "calibration_load": {
+      "pc": "0x8002d504",
+      "fixture_sha256": "c9ddc256bf3fb944ed126b0ae4a97397e81efb25c233776692b4f9997477548e",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "adc_setup": {
+      "pc": "0x80035960",
+      "fixture_sha256": "ee702dab456974d233efaaf32e7cc6c99e8cf4400f58da69bc0c33d1aa1f26a5",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "recovery_detector": {
+      "pc": "0x8004f8ac",
+      "fixture_sha256": "4025f96bef71945a74539b6fbde1c71dc1bdb8bff8ebcbeb7c28ba53a7365560",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "after_detection_rgb": {
+      "pc": "0x800426da",
+      "fixture_sha256": "dc955436c212e983b7fafd2c42a74ffe67f7ad2b9b99d1ec6d4ae885fdc81a0b",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "normal_optional_profile": {
+      "pc": "0x80047d58",
+      "fixture_sha256": "03cb61aa8220f12d6355c3c74237d4c7e3b882b68c3e0bd797429d2aeed947a5",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "factory_usb_init": {
+      "pc": "0x8003347e",
+      "fixture_sha256": "6c25bc2676165640bc6201827b5b14d55cb97be0633d438125041ddb5fd75bff",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "managed_usb_init": {
+      "pc": "0x8003347e",
+      "fixture_sha256": "6c25bc2676165640bc6201827b5b14d55cb97be0633d438125041ddb5fd75bff",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    },
+    "forced_after_usb_profile": {
+      "pc": "0x80047d58",
+      "fixture_sha256": "03cb61aa8220f12d6355c3c74237d4c7e3b882b68c3e0bd797429d2aeed947a5",
+      "boot_decisions": [
+        "active",
+        "active"
+      ],
+      "spin_visits": 128
+    }
+  }
+}

@@ -56,3 +56,11 @@
 .ns-led-editor .capture-note { display:block; padding: .75rem; line-height:1.5; }
 .lighting-page:has(#nsLedEnabled) .lighting-command-controls { display:flex; flex-wrap:wrap; }
 .lighting-page:has(#nsLedEnabled) .lighting-command-controls > label { flex: 1 1 auto; }
+
+.lighting-command-controls .lamp-note {
+  flex: 1 0 100%;
+  max-width: 100%;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}

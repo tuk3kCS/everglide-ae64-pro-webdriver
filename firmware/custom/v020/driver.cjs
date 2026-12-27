@@ -1,0 +1,75 @@
+"use strict";
+const assert=require("node:assert/strict");
+const GP=require("../../../js/gamepad/protocol.js");
+const RGB=require("../../../js/lighting/fn-rgb.js");
+const {AE64HidTransport}=require("../../../protocol.js");
+const updater=require("../../../js/firmware/flasher.js");
+const lines=require("node:readline").createInterface({input:process.stdin});
+const replies=lines[Symbol.asyncIterator]();
+const send=async data=>{
+  console.log(typeof data==="string" ? data : Buffer.from(data).toString("hex"));
+  return Uint8Array.from(Buffer.from((await replies.next()).value,"hex"));
+};
+(async()=>{
+  const manifest=require('./build-manifest.json');
+  const bytes=require('node:fs').readFileSync(require('node:path').join(__dirname,'AE64-Pro-v0.20.candidate'));
+  globalThis.location=new URL("http://127.0.0.1/");
+  assert.equal(manifest.version,"0.20.0.0");
+  assert.equal(manifest.approved,false);
+  assert.equal(manifest.bytes,bytes.length);
+  assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"),manifest.sha256);
+  for(const m of [manifest,require('./non-socdv2-manifest.json')]) {
+    const file=m===manifest?'AE64-Pro-v0.20.candidate':m.name;
+    const image=require('node:fs').readFileSync(require('node:path').join(__dirname,file));
+    const listed=updater.testFirmwares().filter(e=>e.customFirmware===m.version || e.sha256===m.sha256);
+    assert.equal(listed.length,1);
+    const [entry]=listed;
+    assert.equal(entry.kind,"development");
+    assert.equal(entry.file,"custom/v020/"+file);
+    assert.equal(entry.customFirmware,m.version);
+    assert.equal(entry.sha256,m.sha256);
+    assert.equal(entry.bytes,image.length);
+    assert.ok(updater.requiresRecovery(entry));
+    assert.throws(()=>updater.inspect(image,m.sha256),/not approved/);
+    assert.equal((await updater.prepareTest(image,entry.file)).sha256,m.sha256);
+  }
+  const t=Object.create(AE64HidTransport.prototype);
+  Object.defineProperty(t,"connected",{value:true}); t.transact=t.raw=send;
+  const info=await t.getDeviceInfo();
+  assert.equal(info.customFirmware,"0.20.0.0");
+  assert.ok(info.nsLedMax && info.nsLed && !info.native18 && t.nativeAutosave);
+  assert.ok(GP.supportsRecovery(info) && GP.supportsNativeDiagnostics(info));
+  const reconnect=updater.decodeInfo(await send([1,2]));
+  assert.ok(reconnect.nsLedMax && reconnect.customFirmware===info.customFirmware);
+  assert.ok(updater.requiresRecovery(reconnect));
+  const wrong=await send([1,2]);
+  wrong[10]=0;
+  assert.equal(updater.decodeInfo(wrong).customFirmware,null);
+  assert.equal(updater.decodeInfo(wrong).nsLed,false);
+  const caps=await GP.read(t);
+  assert.ok(caps.curvePoints && caps.transports.xinput && caps.persistent);
+  await GP.readUsbState(t);
+  await GP.readKeyboardTransport(t);
+  await GP.readAdcPipeline(t);
+  await GP.readStageTiming(t);
+  for(let i=0;i<=10;i++)await GP.readScanIntervals(t,null,i);
+  for(let i=0;i<64;i++){
+    const k=await GP.readKeySnapshot(t,i);
+    assert.equal(k.id,i);
+    if(i===22||i===23)assert.deepEqual([k.row,k.col],[2,i-14]);
+  }
+  await send("factory");
+  assert.equal((await GP.readKeySnapshot(t,22)).managed,false);
+  await GP.readRecovery(t,info);
+  const rgb=new RGB.Client(t);
+  for(let i=0;i<4;i++)assert.ok((await rgb.read(0,i)).persistent);
+  const {colors,revision}=await rgb.read(0,1);
+  colors[0]="#ff0000";
+  await rgb.write(0,1,{enabled:true,colors,revision});
+  await send("reload");
+  assert.equal((await rgb.read(0,1)).colors[0],"#ff0000");
+  await GP.upload(t,caps.config,{profileIndex:0});
+  await send("reload");
+  assert.deepEqual((await GP.read(t)).config,caps.config);
+  assert.equal((await rgb.read(0,1)).colors[0],"#ff0000");
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>lines.close());

@@ -595,7 +595,7 @@ function paintReloadedLighting(page) {
     paintReloadedFnColors(fn);
     return;
   }
-  command.setAttribute("aria-label", "Lighting controls");
+  if (state.lightingTab !== "strip") paintLightingCommand(command);
   if (layout.querySelector(".ns-led-editor")) {
     const picker = layout.querySelector("#perKeyColorPicker");
     if (picker) rgbPickerLayout(picker, picker.querySelector(".custom-color-details"));
@@ -626,6 +626,7 @@ function paintReloadedLighting(page) {
     stripToggle.querySelector("b").textContent = "Light strip power";
     command.querySelector(".lighting-command-controls").append(stripToggle);
     stripPower.remove();
+    paintLightingCommand(command);
   }
   paintReloadedRgbEffects(layout);
 }
@@ -724,6 +725,169 @@ function paintReloadedFnColors(editor) {
   inspector.querySelectorAll("button").forEach(rgbQuietButton);
 }
 
+function rgbSymbol(path) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+}
+
+function bindRgbHint(command, label, input) {
+  const tips = {
+    lightingOpen: state.lightingTab === "strip"
+      ? "Turn the light strip around the keyboard on or off."
+      : "Turn all key lights on or off. Turning them on enables both LED rows.",
+    lightingLive: "Show the colors currently playing on the keyboard in the preview.",
+    nsLedEnabled: "Set separate colors for the top and bottom LEDs on each key. Turn this off to use Main effects.",
+    upperLighting: "Turn the LEDs above each switch on or off.",
+    lowerLighting: "Turn the LEDs below each switch on or off.",
+  };
+  const hint = document.createElement("div");
+  hint.className = "rgb-switch-hint";
+  hint.id = "rgbHint-" + (input.id || input.dataset.lightOption);
+  hint.setAttribute("role", "tooltip");
+  hint.textContent = tips[input.id] || label.title;
+  hint.hidden = true;
+  command.append(hint);
+  input.setAttribute("aria-describedby", hint.id);
+  label.removeAttribute("title");
+  const hide = () => { hint.hidden = true; };
+  const show = () => {
+    command.querySelectorAll(".rgb-switch-hint").forEach(node => { node.hidden = true; });
+    hint.hidden = false;
+    const button = label.getBoundingClientRect(), box = command.getBoundingClientRect();
+    const center = button.left - box.left + (button.width - hint.offsetWidth) / 2;
+    hint.style.left = Math.max(0, Math.min(center, command.clientWidth - hint.offsetWidth)) + "px";
+    hint.style.top = (button.bottom - box.top + 5) + "px";
+  };
+  label.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") show(); });
+  label.addEventListener("pointerleave", hide);
+  input.addEventListener("focus", () => { if (input.matches(":focus-visible")) show(); });
+  input.addEventListener("blur", hide);
+  // Switches rebuild the page synchronously. Keep keyboard focus on the
+  // replacement control so the next Tab moves to the next setting.
+  input.addEventListener("change", () => {
+    document.querySelector(`[aria-describedby="${hint.id}"]`)?.focus({ preventScroll: true });
+  });
+}
+
+let rgbMoreOpen = false;
+function paintLightingCommand(command) {
+  command.setAttribute("aria-label", "Lighting controls");
+  command.addEventListener("keydown", event => {
+    if (event.key === "Escape") command.querySelectorAll(".rgb-switch-hint").forEach(hint => { hint.hidden = true; });
+  });
+  const controls = command.querySelector(".lighting-command-controls");
+  const symbols = {
+    lightingLive: "M2 12h5l3-9 4 18 3-9h5",
+    nsLedEnabled: "M4 3h16v7H4zM4 14h16v7H4z",
+    1: "M4 20V4h9M4 11h7M13 20v-8m0 3c0-5 7-5 7 0v5",
+    2: "M9 17h6m-6 3h6M9 14C9 12 5 11 5 8a7 6 0 0 1 14 0c0 3-4 4-4 6z",
+    lightingOpen: "M12 2v10M6 5a9 9 0 1 0 12 0",
+    upperLighting: "M4 19h16M12 15V4m-6 6 6-6 6 6",
+    lowerLighting: "M4 5h16M12 9v11m-6-6 6 6 6-6",
+  };
+  const primary = document.createElement("div");
+  primary.className = "rgb-switches";
+  const extra = document.createElement("div");
+  extra.id = "rgbMoreSettings";
+  extra.className = "rgb-switches rgb-extra";
+  // Move only the controls supplied by the current tab and firmware.
+  for (const label of controls.querySelectorAll(".lighting-power")) {
+    const input = label.querySelector("input");
+    const path = symbols[input.id || input.dataset.lightOption];
+    if (path) label.insertAdjacentHTML("afterbegin", rgbSymbol(path));
+    input.setAttribute("data-keyboard-input", "allow");
+    bindRgbHint(command, label, input);
+    if (input.matches("#upperLighting, #lowerLighting, [data-light-option]")) extra.append(label);
+    else if (input.id === "lightingOpen") primary.prepend(label);
+    else primary.append(label);
+  }
+  controls.prepend(primary);
+  if (!extra.childElementCount) return;
+
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "rgb-more";
+  more.setAttribute("data-keyboard-input", "allow");
+  more.setAttribute("aria-controls", extra.id);
+  more.innerHTML = rgbSymbol("M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z") + "More settings";
+  primary.append(more);
+  const note = controls.querySelector(".lamp-note");
+  if (note) extra.append(note);
+  primary.after(extra);
+  // Changing a switch renders the whole page again. Keep the drawer open
+  // without saving a UI preference into the keyboard profile.
+  const show = open => {
+    extra.hidden = !open;
+    more.setAttribute("aria-expanded", String(open));
+  };
+  more.addEventListener("click", () => {
+    rgbMoreOpen = extra.hidden;
+    show(rgbMoreOpen);
+  });
+  show(rgbMoreOpen);
+}
+
+// Static symbols identify the presets without running a second RGB renderer.
+const rgbEffectSymbols = [
+  ["Static", "M12 6a6 6 0 1 0 .01 0M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"],
+  ["Sweep", "M4 5v14M8 5v14M12 12h10m-4-4 4 4-4 4"],
+  ["Rows", "M3 4h18M3 8h18M12 12v10m-4-4 4 4 4-4"],
+  ["Pulse", "M12 9a3 3 0 1 0 .01 0M12 3a9 9 0 1 0 .01 0"],
+  ["Swirl", "M12 12c2-5 8 0 4 4s-12 0-10-7 14-9 16 2M2 12c0 6 6 10 11 10"],
+  ["Diagonal", "M3 12l9-9M4 20 20 4m-8 17 9-9"],
+  ["Curves", "M3 19Q5 6 18 3M9 21Q11 11 21 9m-6 12q1-5 6-6"],
+  ["Breathe", "M2 12h4l3-8 5 16 3-8h5"],
+  ["Blocks", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM15 17h6m-3-3 3 3-3 3"],
+  ["Fill", "M3 5v14M7 5v14M11 5v14M16 5h5v14h-5z"],
+  ["Wave", "M2 12Q7 1 12 12t10 0"],
+  ["Dual wave", "M2 8q5-8 10 0t10 0M2 16q5-8 10 0t10 0"],
+  ["Shimmer", "M9 4q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M18 2v6m-3-3h6m-2 10v6m-3-3h6"],
+  ["Flash", "M14 2 4 14h7l-1 8 10-12h-7z"],
+  ["Streaks", "M5 3v11m7-7v14m7-18v8M5 18v1m14-4v1"],
+  ["Spot", "M3 12h6m-4-4h4m-4 8h4m7-9a5 5 0 1 0 .01 0"],
+  ["Reactive", "M4 11h16v10H4zM12 3v4m-6-3 2 3m10-3-2 3"],
+  ["Ripple", "M12 10a2 2 0 1 0 .01 0M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4q-7 8 0 16M20 4q7 8 0 16"],
+  ["Split", "M2 12h7m-3-4-4 4 4 4m16-4h-7m3-4 4 4-4 4"],
+  ["Diamond", "M12 2 22 12 12 22 2 12zM12 8l4 4-4 4-4-4z"],
+];
+
+function paintEffectGrid(modes, tune) {
+  const grid = modes.querySelector(".lighting-mode-grid");
+  const buttons = Array.from(grid.querySelectorAll("[data-lighting-mode]"));
+  const active = grid.querySelector(".active");
+  const strip = state.lightingTab === "strip";
+  modes.classList.add("rgb-editor-panel", "reloaded-effects");
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Effect preset");
+  modes.querySelector(".panel-head").innerHTML = "<h2>Effects</h2>";
+  const description = tune.querySelector(".effect-description");
+  if (!active) description.textContent = "Current firmware effect";
+  grid.before(description);
+  for (const [i, button] of buttons.entries()) {
+    const { lightingMode: id, lightingTarget: target } = button.dataset;
+    const symbol = rgbEffectSymbols[strip ? [0, 1, 7, 18, 4][id] : id];
+    const [name, path] = symbol || ["Unlisted", "M7 8a5 5 0 1 1 7 5q-2 1-2 3m0 4v.2"];
+    const label = button.querySelector("span").textContent;
+    button.title = label + " · " + lightingPreset(target, id).description;
+    button.setAttribute("aria-label", label.replace(" *", " experimental") + " " + name);
+    button.setAttribute("aria-pressed", String(button === active));
+    button.setAttribute("data-keyboard-input", "allow");
+    button.innerHTML = `<span>${label}</span>${rgbSymbol(path)}<b>${name}</b>`;
+    button.addEventListener("keydown", (event) => {
+      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      buttons[i + delta]?.focus();
+    });
+    // Staging an effect synchronously replaces the lighting page.
+    button.addEventListener("click", () => {
+      document.querySelector(".reloaded-effects [aria-pressed=true]")?.focus({ preventScroll: true });
+    });
+  }
+  if (!strip && grid.querySelector(".experimental")) {
+    grid.insertAdjacentHTML("beforeend", '<small class="rgb-effect-key">* Experimental</small>');
+  }
+}
+
 function paintReloadedRgbEffects(layout) {
   const palette = layout.querySelector(".lighting-palette-panel");
   const modes = layout.querySelector(".lighting-mode-panel");
@@ -745,28 +909,13 @@ function paintReloadedRgbEffects(layout) {
     rainbow.innerHTML = '<span class="rgb-current-swatch" aria-hidden="true"></span> Rainbow uses the built-in spectrum. Choose a solid swatch to set a custom color.';
     picker.prepend(rainbow);
   } else bindReloadedColorPlane(picker, native);
-  const effects = document.createElement("section");
-  effects.className = "panel rgb-editor-panel reloaded-effects";
-  effects.innerHTML = `<h2>Effects</h2><div class="reloaded-effect-header">
-      <label class="field"><span>Effect preset</span><select aria-label="Effect preset" data-keyboard-input="allow"></select></label>
-    </div>`;
-  palette.after(effects);
-  const modeButtons = Array.from(modes.querySelectorAll("[data-lighting-mode]"));
-  const active = modeButtons.find((button) => button.classList.contains("active"));
-  const preset = effects.querySelector("select");
-  if (!active) {
-    const current = new Option("Current firmware effect", "", true, true);
-    current.disabled = true;
-    preset.add(current);
-  }
-  for (const button of modeButtons)
-    preset.add(new Option(button.querySelector("span").textContent, button.dataset.lightingMode, false, button === active));
-  const target = state.lightingTab === "strip" ? "strip" : "main";
-  preset.addEventListener("change", () => stageLightingMode(preset.value, target));
-  const warning = modes.querySelector(".lighting-mode-warning");
-  if (warning) effects.append(warning);
-  modes.remove();
+  paintEffectGrid(modes, tune);
   tune.classList.add("reloaded-effect-parameters");
   tune.querySelector(".panel-head").remove();
-  effects.append(tune);
+  if (state.lightingTab === "strip") {
+    palette.after(modes);
+    modes.append(tune);
+  } else {
+    palette.append(tune);
+  }
 }

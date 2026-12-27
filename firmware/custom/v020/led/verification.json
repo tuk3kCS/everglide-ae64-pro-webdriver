@@ -1,0 +1,50 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "hardware": false,
+  "encoder": 424,
+  "overlap": 36,
+  "layers": 3,
+  "amber": true,
+  "full_dispatch": true,
+  "trailers": 4,
+  "cadence": {
+    "submissions": 120,
+    "static_task_instructions": 3317
+  },
+  "allocator": {
+    "span": 10240,
+    "thread_bytes": 8528,
+    "additional_payload": 1624,
+    "led_static_bytes": 992,
+    "static_bytes": 5568,
+    "initial_padding": 4
+  },
+  "damage": {
+    "torn": 2,
+    "foreign": 7
+  },
+  "rates": {
+    "60": 120,
+    "75": 150,
+    "90": 180,
+    "120": 240
+  },
+  "rotation_memory": {
+    "program_sources_verified": 8,
+    "carry_programs": 6,
+    "sampled_program_stack_bytes": 768,
+    "note": "Vendor queue replay at ROM program entry only. No physical high-water measurement."
+  },
+  "legacy_profiles": 8,
+  "rotation_boundaries": 9,
+  "profile_switches": {
+    "switches": 112,
+    "resumed_writes": 112,
+    "contaminated_slots": 4
+  },
+  "animations": {
+    "requests": 836,
+    "frame_pairs": 352,
+    "pixels": 47872
+  }
+}

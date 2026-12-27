@@ -1,0 +1,38 @@
+{
+  "source_release": "0.17.6.0",
+  "patches": [
+    {
+      "payload_offset": "0x16e",
+      "container_offset": "0x116e",
+      "before": "17530280e702a3ab",
+      "reason": "board_adc_observe_enter"
+    },
+    {
+      "payload_offset": "0x230",
+      "container_offset": "0x1230",
+      "before": "17530280670043a3",
+      "reason": "board_adc_observe_publish"
+    },
+    {
+      "payload_offset": "0x1c0",
+      "container_offset": "0x11c0",
+      "before": "3307b300931727003305fb00ce9783230500032e05009c430607135e2e00b3f717019e97b387c7411cc11c41529785058983c207c1832310f700e393f5fd0506630756003303cf0081450a0355bf631d080005480146131f3800edb7c1680148fd18914fa142fdb7",
+      "after": "5a85ce85528693020510c164fd140041984193572400658f22971d8f18c109832310e600110591050906e31255fe2da8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055b700000000000000000000",
+      "reason": ".ae64_adc_filter_only"
+    },
+    {
+      "payload_offset": "0x238",
+      "container_offset": "0x1238",
+      "before": "b3878b00139727004e9786071443d29783d70700b3f656019d8eb3878601",
+      "after": "83a6090083570a00b3f656019d8eb387860131a000000000000000000000",
+      "reason": ".ae64_adc_compare"
+    },
+    {
+      "payload_offset": "0x270",
+      "container_offset": "0x1270",
+      "before": "33878b0093172700b306fb00ce978c4290429c4306070982b3f75701ae97918f9cc29c42529705048983c207c1832310f700",
+      "after": "83250b0083a7090013d62500b3f75701ae97918f2320fb0089832310fa00110b9109090a050431a000000000000000000000",
+      "reason": ".ae64_adc_update"
+    }
+  ]
+}

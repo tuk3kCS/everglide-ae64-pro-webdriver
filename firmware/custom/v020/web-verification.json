@@ -1,0 +1,225 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
+  "hardware": false,
+  "node": "v26.7.0",
+  "playwright": "1.66.0",
+  "suites": 43,
+  "runs": [
+    {
+      "file": "tests/device-serial-tests.cjs",
+      "source_sha256": "58c947a60303afc388c081c6579d55edd1882f5da6f3e1848fd233da75782029",
+      "output": "PASS: DeviceInfo serial, native version, custom build marker, stock fallback and recovery/unknown marker handling. No hardware accessed."
+    },
+    {
+      "file": "tests/firmware/cloudflare-tests.cjs",
+      "source_sha256": "02f9c542c2725c13207e23f4b92bdf3e2d867094ce4f6d388374bb24e623d655",
+      "output": "Cloudflare Pages project, packaging and origin tests passed."
+    },
+    {
+      "file": "tests/firmware/flash-inventory-tests.cjs",
+      "source_sha256": "2ac5cef3db39ddb4d9f3f8924a425c2046d77bbd2bb4cba63fa19f7e59b45b7f",
+      "output": "PASS: both verified binary exports, legacy inventories, low-flash scope, corrupt reads and partial JSON."
+    },
+    {
+      "file": "tests/firmware/flasher-tests.cjs",
+      "source_sha256": "f52834bb881e4787835aebfee0c4bae78a59d4455ed2d011ed1036912bdfa481",
+      "output": "Firmware picker: 4 custom, 2 specialized, 6 factory and 2 experimental images.\nPASS: 53677 firmware checks; simulated lifecycle, isolation, failure handling, binary streams and deployment. No hardware accessed."
+    },
+    {
+      "file": "tests/firmware/handoff-tests.cjs",
+      "source_sha256": "ab2562917103bbfcbfc14b010cced11fd51b2525e1b88be043e56c0c368c20b9",
+      "output": "PASS: real updater handoff without refresh/reselection; automatic boot/app reconnect, lost entry ACK, browser authorization, transient opens, rejected choices, cancel/denial, and retained image after errors. Simulated USB only."
+    },
+    {
+      "file": "tests/firmware/reconnect-tests.cjs",
+      "source_sha256": "c09071a0173819ec96f54410b7d00905bc204211326fa21582e50f23681d9d3f",
+      "output": "PASS: automatic app/boot reconnect, changed HID objects, transient errors, two-keyboard identity isolation, duplicate identities and permission failure. No chooser or hardware accessed."
+    },
+    {
+      "file": "tests/firmware/recovery-browser-tests.cjs",
+      "source_sha256": "e549cdbb85b7070a7dfc4c1ab59a1e727c6d7e70fcce4b648d6ecee02c236cf4",
+      "output": "PASS: Edge WebHID simulation, I/O capture and export, stale reply isolation, timing, candidate identities, recovery proofs, restart guard, factory isolation, 23 keyboard and 5 strip presets."
+    },
+    {
+      "file": "tests/firmware/recovery-controls-tests.cjs",
+      "source_sha256": "76bd9598612ce7fa1946629e5a33e0c3be1e8002d0e485337f3249e25b01087a",
+      "output": "PASS: v2 read and verified save, unsupported builds, sentinel, speed, conflicts, profile isolation, boot proofs, route and corruption."
+    },
+    {
+      "file": "tests/firmware/recovery-linked-tests.cjs",
+      "source_sha256": "fc61e768b4c3eedd3969b916c3714108d70f16372e05bd88e9541eeceb098942",
+      "output": "PASS: three exact linked RV32 replies, qualification checks and restart packets agree with Web Driver."
+    },
+    {
+      "file": "tests/firmware/recovery-tests.cjs",
+      "source_sha256": "90a543b3f332d27da84ae89c5c06f36c3613a2bd8dd5bd2e183177b7a1deed69",
+      "output": ""
+    },
+    {
+      "file": "tests/firmware/scan-rate-tests.cjs",
+      "source_sha256": "b23641b473d6bf68c29f3cd605ab8cbea54e8f3a366d1e302fdb84bea38659d1",
+      "output": "PASS: scan and ADC rates, window jitter, 64 key IDs and eleven timer pages, watchdogs, cadence, rollover, reboot, visibility, busy gates, stale replies and stock silence."
+    },
+    {
+      "file": "tests/firmware/ui-tests.cjs",
+      "source_sha256": "a9a15db86e3adbea9805d2d41b58e5bf3f3003804da840ca8181dc9668379cf5",
+      "output": "PASS: firmware review and risk acknowledgment, local image classification, image-switch race, hardware shortcut, runtime and storage diagnostics, and subpath URLs. No hardware accessed."
+    },
+    {
+      "file": "tests/firmware/v018-browser-tests.cjs",
+      "source_sha256": "3de91f4c853a43df659aae26c34f029e800d05c36905e524cf8f047fae9a3f27",
+      "output": "PASS v0.18 browser \u00b7 continuous RT, three-key SOCD, profile round trip and local image"
+    },
+    {
+      "file": "tests/firmware/v018-tests.cjs",
+      "source_sha256": "07da3a4c8a2bceb668a6809c2058d4271be244f94639f312844cfe918898e4a1",
+      "output": "PASS v0.18 build evidence, 612 factory SOCDV2 records, invalid settings and interrupted writes"
+    },
+    {
+      "file": "tests/firmware/v020-compatibility-tests.cjs",
+      "source_sha256": "3dd6b63f7c701b3008ddafdea1f5bc02e4d38730faf365d6669347e4525faac4",
+      "output": "PASS v0.20 identity, exact capability gates, reconnect and OEM settings wire parity"
+    },
+    {
+      "file": "tests/gamepad/auto-load-tests.cjs",
+      "source_sha256": "289a8c3f858266d19b02e23971a80afe6c5e50dadb5f42aceee38abd00ba9368",
+      "output": "PASS: read-only discovery and refresh preserve local drafts, handle capability and connection changes, and upload only on Apply."
+    },
+    {
+      "file": "tests/gamepad/automatic-sync-tests.cjs",
+      "source_sha256": "2a724f0b87e4a7b3339ae1867d4e0edaf3682f38fec8158c30812bdf74280386",
+      "output": "PASS: automatic profile adoption, unsaved-draft preservation, 64 fresh travel reads despite caches, range fitting, retry/disposal guards, no preview controls and no automatic writes."
+    },
+    {
+      "file": "tests/gamepad/icons-overview-tests.cjs",
+      "source_sha256": "3a1e5d0e86442d0275d51b920686fd79acc62e134ec9477abd75c9a9ed7b7ecd",
+      "output": "PASS: all 24 icon files/directions, picker/key/preview artwork, Overview draft/active/off states, stale connections and sidebar order."
+    },
+    {
+      "file": "tests/gamepad/overview-selection-tests.cjs",
+      "source_sha256": "35db2ccf7ef9f54bd4bb340ace7b95bfc52be1b2506176a76cee166212750707",
+      "output": "PASS: Overview binds key clicks, selects all keyboard rows including Enter/Fn/arrows, reads selected settings, ignores background/invalid clicks and keeps the mapping picker closed."
+    },
+    {
+      "file": "tests/gamepad/protocol-tests.cjs",
+      "source_sha256": "d39945228bcc2c881e8557dc81b744f5a5fc6e1f954cb2bf32855fc4862c395e",
+      "output": "PASS: 97 codec/identity/atomic-transfer checks (C harness not selected)."
+    },
+    {
+      "file": "tests/gamepad/switch-defaults-tests.cjs",
+      "source_sha256": "aa276d18e05c173fb47eef44750e8f07547ea06c6ef9c3bc2521f965299f28a5",
+      "output": "PASS: UR Ice defaults, mixed switches, new assignments, legacy migration, manual windows, reloads and actual keyboard limits. No hardware writes."
+    },
+    {
+      "file": "tests/gamepad/tests.cjs",
+      "source_sha256": "1f530ca69d2e4c0e10b837dbee21f5515405d3c242e14ec4c47d876f6ccbbdf2",
+      "output": "PASS: 8072 model and integrated-UI checks."
+    },
+    {
+      "file": "tests/gamepad/travel-limits-tests.cjs",
+      "source_sha256": "f05ccf25ff7414c3dff468787d52b4dddb7b363fb219858bf795c3c1cbc2ae8d",
+      "output": "PASS: connect-time travel fitting and shared refresh bounds without extra reads or writes."
+    },
+    {
+      "file": "tests/gamepad/usb-reconnect-tests.cjs",
+      "source_sha256": "4f12525f1eed459452c859caca0b83596e382fed13dbf382a20562123d87182e",
+      "output": "PASS: same-identity Xbox USB reconnect, idle no-op, ACK-only rejection, target/phase/identity/duplicate failures with closed probes, draft/client preservation, preflight guards, mutual exclusion and busy cleanup. Simulated devices only."
+    },
+    {
+      "file": "tests/gamepad/usb-switch-tests.cjs",
+      "source_sha256": "ddcec719346245758caa27833f14cbda979dde2f95ba6db6951b088a6cdffb77",
+      "output": "PASS: Xbox USB switch capability gating, packet validation, stale revisions, no-op/wraparound, upload mutual exclusion, reconnect verification, uncertain/disconnected results and draft preservation. Simulated devices only."
+    },
+    {
+      "file": "tests/lighting/automatic-read-tests.cjs",
+      "source_sha256": "5686077c40c211ffc6235a313c001b49c0aa8e247f18b0c32afde8603739a36a",
+      "output": "PASS: automatic keyboard/strip settings and matrices, all three Fn layers and keymaps, dirty-draft protection, original-state baseline, profile isolation, retry/deduplication/stale guards and stock-firmware gating. Reads only."
+    },
+    {
+      "file": "tests/lighting/effect-preview-tests.cjs",
+      "source_sha256": "0d9c33048bc703050bd4b88705e6a6e9922a6013d89dbdfc4c9e9bf713057d13",
+      "output": "PASS: 20 keyboard + 5 strip presets, control masks, no browser animations, hardware reads and draft isolation."
+    },
+    {
+      "file": "tests/lighting/fn-mapping-tests.cjs",
+      "source_sha256": "486c2623e13fbe140d044ee215c9cbe356e7a8865cecb05ec70b73375c7c2f37",
+      "output": "PASS: Fn1/2/3 release inheritance, multi-key/nested assignment, import, apply review/write verification, idempotence and unrelated-key preservation. No hardware."
+    },
+    {
+      "file": "tests/lighting/fn-protocol-tests.cjs",
+      "source_sha256": "3b2089e43a0aef3bcdaddf0923cb8551ce712ec3034c8c6bf7eb289cf230ea05",
+      "output": "PASS: Fn RGB client validation and factory/forged capability rejection. C cross-protocol harness runs in firmware verify.py."
+    },
+    {
+      "file": "tests/lighting/fn-selection-tests.cjs",
+      "source_sha256": "7860518e35bfaa0cd867635ab1691f273398d2cf0f735164e150652587b05657",
+      "output": "PASS: Fn drag/click/Ctrl/Meta selection, cancel/cleanup, single preview, Space LEDs, active profile isolation and cross-layer save revisions; normal per-key selection retained."
+    },
+    {
+      "file": "tests/lighting/fn-ui-tests.cjs",
+      "source_sha256": "65dbe2c35c7b8a660dc8853984aa8243ddb6d42fbb70ff433138fbf2c710ee23",
+      "output": "Fn lighting UI: capability gating, stale probes, per-profile/layer isolation and five Space LEDs passed."
+    },
+    {
+      "file": "tests/lighting/ns-led-browser-tests.cjs",
+      "source_sha256": "fb78838f688af86948f5801ab8f2cbbe38fec87e9588535396c9bc26a639b933",
+      "output": "PASS: NS-LED browser connection, split keyboard, Ctrl, rectangle, colors, Apply, profile reload and disable."
+    },
+    {
+      "file": "tests/lighting/ns-led-tests.cjs",
+      "source_sha256": "9b22190375b1e18faff58fd89da5a95626d076c298aef449f53acb0a4c9768e6",
+      "output": "PASS: NS-LED identity, four profiles, guards, chunks, CRC, conflicts, stale transport and readback."
+    },
+    {
+      "file": "tests/performance/live-gauge-tests.cjs",
+      "source_sha256": "c6786b02f71a7ba6345c8fff2461d54254b3be59b6671068049b08b758cf3252",
+      "output": "PASS: stock/custom native Route decoding, idle-selection regression, explicit selection scope, simultaneous reads, sparse Enter position, exact travel clamping, release and all-key fallback. No custom commands or writes."
+    },
+    {
+      "file": "tests/profiles/cloud-capture-tests.cjs",
+      "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (33.4664ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (16.6763ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (134.1094ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (205.1092ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (85.9852ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 489.1441"
+    },
+    {
+      "file": "tests/profiles/migration-browser-tests.cjs",
+      "source_sha256": "47c92accbad16c6005d5e521fe56bcdaaf176ad15898f019e976aaa25f8e8368",
+      "output": "PASS: both editions, four-slot download, cancellation, cross-base restore and verification, original slot restored. Simulated HID only."
+    },
+    {
+      "file": "tests/profiles/profile-bundle-tests.cjs",
+      "source_sha256": "07e7f504544523b2ef92d5a57910fdc9bd635f605ae487014f0f5ba077c32746",
+      "output": "PASS: profile export format, compatibility, inactive swaps, Typing restore scopes, slot recovery, and partial failure isolation."
+    },
+    {
+      "file": "tests/profiles/profile-reply-tests.cjs",
+      "source_sha256": "4588da6385465bf00de0173b34502da31ac3ae98493bd6ce9d45f754096d1c14",
+      "output": "PASS: delayed and truncated profile replies, native slot guard, no hardware."
+    },
+    {
+      "file": "tests/profiles/settings-refresh-tests.cjs",
+      "source_sha256": "5b5b7bc0293b588f39efba3f37b5264fae440d1e4ede36096b99d17ea3c493ab",
+      "output": "PASS: settings refresh interval, focus and draft guards, cancellation, complete snapshots and read-only packets."
+    },
+    {
+      "file": "tests/profiles/v020-cloud-tests.cjs",
+      "source_sha256": "7b9af5de025a66b467d461c86e74c5f0d2abb62d24e6cf57a16407e90f938078",
+      "output": "PASS cloud profile validation for v0.20, older custom builds and both factory versions"
+    },
+    {
+      "file": "tests/remap-browser-tests.cjs",
+      "source_sha256": "239b637475dbc83435ec05d425fa1e9f94bbb62a994631e755baa20672dd5a13",
+      "output": "PASS Remap rectangle, modifiers, HID writes, layers, both catalogs, drops, reset and selection isolation."
+    },
+    {
+      "file": "tests/switch-catalog-tests.cjs",
+      "source_sha256": "e737787b5ec304b80de9b46a8a36172a97b2995876d658b49ed4df82287faa78",
+      "output": "PASS: historical tuples, live-format append, dry run, repeat, legacy retention, malformed data and board isolation."
+    },
+    {
+      "file": "smoke-test.cjs",
+      "source_sha256": "da19433822956f2e2fdac5aaacaebbfe13c769585c7155bae4f23f7d625a0393",
+      "output": "Smoke test passed: WebHID packets, RGB mappings, Pages packaging, languages, integrated tools, and update isolation verified."
+    }
+  ]
+}

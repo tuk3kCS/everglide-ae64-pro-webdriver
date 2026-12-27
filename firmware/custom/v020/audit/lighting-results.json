@@ -1,0 +1,51 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "stock_sha256": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+  "prior_sha256": "70addd4388bb5dc1a093643a78d4f27070b42154dbc59daf4eb5acbac39dcdef",
+  "evidence": "Linked RV32 application emulation. Synthetic clock, RAM, identity, flash and USB transport. No device, physical flash or emitter measurements.",
+  "oem_packets_equal_to_stock": {
+    "0501": 4,
+    "0502": 4,
+    "0503": 12,
+    "0504": 15,
+    "0601": 4,
+    "0602": 4,
+    "0701": 1,
+    "0702": 1,
+    "0703": 1,
+    "0704": 1
+  },
+  "request_reply_sha256": "ef4aad3bd67cb06653846e7228e7875bbaa7893aba3235273c0fe7c9711cc1d4",
+  "v0195_main_packets_rejected": 9,
+  "deferred_ticks": {
+    "no_save_through": 500,
+    "saved_at": 501
+  },
+  "mrg1": {
+    "profiles": 4,
+    "rounds": 2,
+    "fresh_loads": 32,
+    "untouched_outside_record": true,
+    "fallback_cases": [
+      "invalid CRC",
+      "wrong slot"
+    ]
+  },
+  "deferred_scenarios": [
+    "reload",
+    "switch",
+    "switch-back",
+    "invalid-strip",
+    "padding",
+    "strip",
+    "mixed",
+    "switch-strip"
+  ],
+  "rejected_main_flags": [
+    1,
+    127,
+    254
+  ],
+  "macro_scope": "Metadata and action readback in RAM. No playback or commit.",
+  "result": "PASS"
+}

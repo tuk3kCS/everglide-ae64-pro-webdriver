@@ -18,7 +18,7 @@ The driver is a static website. It communicates directly with the keyboard and d
 
 **The current stable release is v0.16.** The v0.16.1 release is archived.
 
-Support varies by firmware family. The custom [v0.19.4 - SOCDv2](firmware/custom/v0194/README.md) includes all five features below.
+Support varies by firmware family. Both [v0.20 builds](firmware/custom/v020/README.md) include the features below. The driver only shows controls supported by the connected keyboard.
 
 ### Per LED RGB settings
 
@@ -95,29 +95,34 @@ The supported AE64 Pro identifies as USB **1CA6:300A**, board **0030000A**. Firm
 ### Firmware downloads and experimental builds
 
 - [NzySL-Max source and offline Windows builder](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/raw/refs/heads/main/firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip) includes the prebuilt lighting firmware and the complete custom source chain. Extract the ZIP and open **BUILD.cmd** to reproduce the binary. [Instructions and checksums](firmware/custom/nzysl-max/README.md#offline-windows-build-kit).
+- [v0.20 - SOCDv2](firmware/custom/v020/README.md) appears under **Custom firmware**. Choose it for three-key SOCD. It handles up to 21 groups and updates affected groups when inputs, settings or deadlines change.
+- [v0.20 - non-SOCDv2](firmware/custom/v020/README.md) appears under **Experimental builds**. It retains two-key SOCD and skips three-key processing. Back up your profiles and remove three-key groups before switching. Use the SOCDv2 build to restore those groups.
+- Both builds add [two lighting options](#lighting), improve held-key and Mod-Tap behavior at timing boundaries, and check profile data before erasing and after writing. Both use the factory v0.1.3.0 base and require manual review. Keep the keyboard powered through every save.
 - [v0.19.4 - SOCDv2](firmware/custom/v0194/README.md) is available under **Custom firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware). It keeps each ordinary key’s identity consistent from press to release and clears unconfirmed sensor presses. It includes continuous Rapid Trigger, three-key SOCD, XInput, Managed USB, custom Fn lighting and per-LED refresh rates of 60, 75, 90 and 120 Hz per side.
 - [v0.19.4-non-SOCDv2](firmware/custom/v0194-non-socdv2/README.md) is available under **Experimental builds**. It keeps two-key SOCD and skips three-key grouping. Previously saved three-key groups are inactive. Their keys use ordinary layer assignments. Clear the group before reassigning those keys, or switch back to the SOCDv2 build to use a saved group again.
 
-**Before flashing**, click **?** beside **Choose firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware) to compare features, performance and compatibility. Export your profiles and record your calibration settings. Switching firmware bases can reset both. Custom firmware v0.16.2 or newer can upgrade directly. Verify Esc + Space in Diagnostics before relying on Safe Mode. v0.19.4 has passed offline tests. Physical USB behavior and recovery still need verification.
+**Before flashing**, click **?** beside **Choose firmware** in the [Web Driver](https://ae64pro.pages.dev/#firmware) to compare features, performance and compatibility. Export your profiles and record your calibration settings. Switching firmware bases can reset both. For either v0.20 build, save a USB preference and verify both Esc + Space startup tests in **Diagnostics** on profile 1 before flashing. If your current firmware lacks recovery setup, install v0.16.2 first. The direct upgrade from v0.16.2 or newer applies to the two v0.19.4 targets. The v0.19.4 and v0.20 builds have passed offline tests. Physical USB behavior and recovery still need verification.
 
 **Factory v0.1.3.0 caution** — In [offline tests](docs/firmware-research/incident-v0192/audit18.md), editing a held key could leave its old action active. Two keys assigned to the same action could also release each other early. Release all keys before remapping and test shared assignments afterward.
 
 ### Stock and custom firmware
 
-| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.19.4 - SOCDv2 | v0.19.4-non-SOCDv2 |
-| --- | --- | --- | --- | --- |
-| Continuous Rapid Trigger | Yes | Yes | Yes | Yes |
-| Three-key SOCD | No | Four rules | Four rules | No |
-| Hold W through Fn + F1 | W can drop | W stays down | W stays down | W stays down |
-| Native Xbox / XInput | No | No | Yes | Yes |
-| USB transport | Factory | Factory | Factory or Managed | Factory or Managed |
-| Custom Fn lighting | No | No | Fn1–Fn3 | Fn1–Fn3 |
-| Main per-key RGB layout | Shared across profiles | Shared across profiles | One per profile | One per profile |
-| Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side |
-| Onboard mouse speed | Fixed | Fixed | Adjustable | Adjustable |
-| Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB | 197.8 KiB |
+| Feature | Factory v0.1.0.0 | Factory v0.1.3.0 | v0.19.4 - SOCDv2 | v0.19.4-non-SOCDv2 | v0.20 - SOCDv2 | v0.20 - non-SOCDv2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Continuous Rapid Trigger | Yes | Yes | Yes | Yes | Yes | Yes |
+| Three-key SOCD | No | Four rules | Four rules | No | Up to 21 groups | No |
+| Hold W through Fn + F1 | W can drop | W stays down | W stays down | W stays down | W stays down | W stays down |
+| Native Xbox / XInput | No | No | Yes | Yes | Yes | Yes |
+| USB transport | Factory | Factory | Factory or Managed | Factory or Managed | Factory or Managed | Factory or Managed |
+| Custom Fn lighting | No | No | Fn1–Fn3 | Fn1–Fn3 | Fn1–Fn3 | Fn1–Fn3 |
+| Main per-key RGB layout | Shared across profiles | Shared across profiles | One per profile | One per profile | One per profile | One per profile |
+| Per LED RGB | No | No | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side | 60, 75, 90 or 120 Hz per side |
+| Onboard mouse speed | Fixed | Fixed | Adjustable | Adjustable | Adjustable | Adjustable |
+| Keep effect on Fn | No | No | No | No | Yes | Yes |
+| Keep lights on when PC is off | No | No | No | No | Powered USB port | Powered USB port |
+| Firmware size | 116.0 KiB | 123.9 KiB | 197.8 KiB | 197.8 KiB | 204.0 KiB | 204.0 KiB |
 
-[v0.19.3](firmware/custom/v0193/build-manifest.json) is based on factory v0.1.3.0. The reported drop in keyboard scan rate with three-key SOCD (SOCDv2) is **about 15%**. USB polling rate is a separate measurement.
+In the [25-frame scanner replay](firmware/custom/v020/replay/census.json), one idle pass took 12,677 instructions on v0.19.4 SOCDv2, 10,903 on v0.20 SOCDv2 and 10,306 on v0.20 non-SOCDv2. These counts describe simulated work. Physical scan rate, USB polling and input latency require separate measurements.
 
 The W + Fn comparison covers ordinary held keys in offline replay. Factory v0.1.3.0 can still leave a remapped two-key SOCD output active when you release it on an Fn layer.
 
@@ -161,9 +166,11 @@ On [ae64pro.pages.dev](https://ae64pro.pages.dev/), open **My Profiles** to see 
 - Drag a cloud card onto an onboard slot or use **Load to Keyboard**. Review firmware compatibility and shared changes before confirming. The outgoing profile is backed up in **Inactive profiles** in this browser. Download its JSON to retain the original shared settings.
 - If the service is unavailable, you can still use onboard profiles. Use **Retry** to reconnect. The [API and testing guide](cloud-worker/README.md) covers storage and deployment.
 
+Backups from v0.20 include the two profile lighting switches when supported. Restoring to firmware without these switches skips them. Restoring an older backup leaves the current switch settings unchanged. Cloud Configs and browser storage remain separate. Keep a downloaded backup before updating firmware.
+
 ### Back up and convert profiles before a firmware update
 
-Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.4 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
+Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.4 and v0.20 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
 
 1. Connect in normal mode, apply or revert pending edits, then open **Firmware → Back up four profiles**. Leave the keyboard connected while the driver visits each slot and returns to the starting profile. Check that the JSON file downloaded before flashing. If you use both Windows and macOS layouts, repeat in the other layout and keep both files.
 2. Review and install the firmware separately. The backup button closes the flash review without starting an update. Recovery mode cannot read profiles.
@@ -220,7 +227,16 @@ Choose **Configure** next to Dynamic Keystroke, Multi-Point Trigger, Mod-Tap, To
 
 ## Lighting
 
-RGB Settings shows a static layout, with short descriptions and effect-specific controls for all 20 keyboard and five light-strip presets. Apply changes to see motion on the keyboard. The optional Live hardware RGB monitor reads actual device colors. Per-key overrides remain visible. Its standard sections are **Keyboard**, **Per-key**, and **Light strip**. Drag a rectangle to select keys or strip LEDs in the corresponding editor; Ctrl/⌘ toggles selection. Selecting Space colors its five physical LEDs together.
+In **RGB Settings**, hover over a switch or focus it with the keyboard to read its description. The main bar shows power, **Live hardware RGB** and, on compatible builds, **Per LED RGB**. Open **More settings** on **Main effects** to control the north and south LEDs. The light strip has its own power switch.
+
+The 5 × 5 grid includes 20 standard effects and three unlisted slots (L21–L23). The dashed tiles are experimental and may have no visible effect. The driver checks what the keyboard reads back. The strip normally offers five presets. Select a tile to see its description and supported adjustments. **Apply changes** saves the effect. **Live hardware RGB** reads actual colors from the keyboard.
+
+In **Per-key RGB** and **Light strip**, drag to select a group or use Ctrl/⌘ to toggle individual selections. The standard per-key editor groups the five Space LEDs together.
+
+Both v0.20 builds add two switches under **More settings**. Each starts off and is saved to the active profile with **Apply changes**.
+
+- **Keep effect on Fn** leaves the Main lighting running while Fn1–Fn3 are held. Fn key actions still work and saved Fn colors remain available when you disable this option.
+- **Keep lights on when PC is off** starts the profile lighting after about 1.5 seconds without host activity. The USB port must keep supplying power. USB suspend keeps the keyboard dark. The RGB sleep timer in **Settings** still applies. This option does not fix startup or USB detection issues.
 
 On v0.9, select the onboard slot in the sidebar, edit **Per-key** colors and click **Apply changes** to save that slot’s Main overrides. Each slot starts with the previous shared colors until you save its own map. The editor shows which slot will receive the changes. Factory and older custom firmware continue to share Main per-key colors across the onboard slots. Light-strip overrides remain shared on all builds.
 
@@ -288,9 +304,9 @@ The Software Solution opens the separate [Hall Analog Mapper project](https://gi
 
 ## Firmware updates and recovery
 
-The Custom firmware list includes [three recovery builds](firmware/custom/ae64-xinput/candidates/README.md) with separate source bundles, audit reports and a manual Esc + Space workflow. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
+The [recovery guide](docs/firmware-research/releases/RECOVERY_WEB_DRIVER.md) explains the manual Esc + Space workflow. Verify the thresholds for your own keyboard before selecting Managed USB. Physical qualification is pending. The factory bootloader may report a blank serial. Keep only the intended AE64 Pro connected and use **Allow recovery keyboard** if prompted. Endgame checks the running application’s serial before and after the update. See the [verification and physical qualification checklist](docs/firmware-research/releases/RECOVERY_V2_VERIFICATION.md).
 
-Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16, v0.16.2 and v0.19.4 - SOCDv2. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists v0.19.4-non-SOCDv2. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
+Firmware and Recovery share four groups. **Factory firmware** lists six versions from v0.1.3.0 back to v0.0.5.0. **Custom firmware** lists v0.16, v0.16.2, v0.19.4 - SOCDv2 and v0.20 - SOCDv2. **Specialized firmware** lists NozySlay and NzySL-Max. **Experimental builds** lists the non-SOCDv2 variants of v0.19.4 and v0.20. Select **?** to compare features, image sizes and offline instruction counts. [Firmware library](firmware/README.md)
 
 [v0.1.0.0-NozySlay](firmware/custom/nozyslay/README.md) is an experimental lighting-only variant for [issue #49](https://github.com/tuk3kCS/everglide-ae64-pro-webdriver/issues/49). Main L20 can play up to 12 ripples at once. The keyboard still reports factory 0.1.0.0 and has factory features only. The build has been tested in emulation. Export your profiles before flashing.
 
@@ -307,7 +323,7 @@ Bootloader and application transitions reconnect automatically when the browser 
 
 The normal **Connect keyboard** flow also accepts recovery mode. A recovery keyboard opens Firmware, clears the previous image selection, and requires a fresh firmware choice and explicit Start. Ordinary configuration pages remain unavailable in recovery mode. An authorized recovery replug is detected when no other keyboard session is active. Reconnecting through the Firmware panel after a failed update retains the selected image for review and a complete fresh transfer. Interrupted partial transfers are not silently resumed.
 
-The catalog generator verifies the listed binaries and matches the comparison data to the measured image hashes. GitHub Pages packages both groups. The local `firmware/stock firmware/` folder is reserved for private readbacks.
+The catalog generator verifies the listed binaries and matches the comparison data to the measured image hashes. GitHub Pages and both Cloudflare Pages sites package all four groups. The local `firmware/stock firmware/` folder is reserved for private readbacks.
 
 ~~~powershell
 node scripts/build-firmware-catalog.cjs
@@ -346,7 +362,8 @@ node tests/firmware/reconnect-tests.cjs
 node tests/firmware/recovery-tests.cjs
 node tests/firmware/recovery-controls-tests.cjs
 node tests/firmware/recovery-linked-tests.cjs
-node tests/firmware/recovery-controls-tests.cjs
+node tests/firmware/v020-compatibility-tests.cjs
+node tests/profiles/v020-cloud-tests.cjs
 node tests/firmware/handoff-tests.cjs
 node tests/gamepad/tests.cjs
 node tests/gamepad/protocol-tests.cjs

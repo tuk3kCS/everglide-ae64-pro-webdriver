@@ -1,0 +1,19 @@
+{
+  "reference": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "candidate": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "hardware": false,
+  "script_sha256": "f22eefea53e95522efdf54d86fb9d9c528609de7199624c7cc5923adb33adc6a",
+  "selector_cases": 1008,
+  "column_transitions": 126,
+  "release_cases": 756,
+  "physical_slots": 64,
+  "invalid_slots": 62,
+  "limit_values": [
+    0,
+    1,
+    4000,
+    65535
+  ],
+  "mismatch_count": 0,
+  "emulator": "2.1.4"
+}

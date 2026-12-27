@@ -1,0 +1,119 @@
+/* Original version-pinned trampolines. SPDX-License-Identifier: MIT */
+.option norelax
+.section .text.trampolines,"ax",@progbits
+.balign 4
+.globl stock_dispatch_original
+.type stock_dispatch_original,@function
+stock_dispatch_original:
+    jal t0, stock_save3
+    j stock_dispatch_continue
+.size stock_dispatch_original, .-stock_dispatch_original
+.balign 4
+.globl stock_ep0_original
+.type stock_ep0_original,@function
+stock_ep0_original:
+    jal t0, stock_save12
+    j stock_ep0_continue
+.size stock_ep0_original, .-stock_ep0_original
+.balign 4
+.globl stock_fn_load_original
+.type stock_fn_load_original,@function
+stock_fn_load_original:
+    jal t0, stock_save8
+    j stock_fn_load_continue
+.size stock_fn_load_original, .-stock_fn_load_original
+.balign 4
+.globl stock_fn_save_original
+.type stock_fn_save_original,@function
+stock_fn_save_original:
+    jal t0, stock_save3
+    j stock_fn_save_continue
+.size stock_fn_save_original, .-stock_fn_save_original
+
+.balign 4
+.globl stock_keyboard_press_original
+.type stock_keyboard_press_original,@function
+stock_keyboard_press_original:
+    addi a5, a0, -4
+    j stock_keyboard_press_continue
+.size stock_keyboard_press_original, .-stock_keyboard_press_original
+.balign 4
+.globl stock_keyboard_release_original
+.type stock_keyboard_release_original,@function
+stock_keyboard_release_original:
+    jal t0, stock_save3
+    j stock_keyboard_release_continue
+.size stock_keyboard_release_original, .-stock_keyboard_release_original
+.balign 4
+.globl stock_advanced_key_original
+.type stock_advanced_key_original,@function
+stock_advanced_key_original:
+    jal t0, stock_save3
+    j stock_advanced_key_continue
+.size stock_advanced_key_original, .-stock_advanced_key_original
+
+/* These injection sites are inside a native function. Preserve caller
+ * registers unless the linked verifier proves they are dead at the native
+ * continuation. The factory function keeps its caller's RA in its own frame. */
+.macro save_callers
+    addi sp,sp,-64
+    sw ra,0(sp)
+    sw t0,4(sp)
+    sw t1,8(sp)
+    sw t2,12(sp)
+    sw t3,16(sp)
+    sw t4,20(sp)
+    sw t5,24(sp)
+    sw t6,28(sp)
+    sw a0,32(sp)
+    sw a1,36(sp)
+    sw a2,40(sp)
+    sw a3,44(sp)
+    sw a4,48(sp)
+    sw a5,52(sp)
+    sw a6,56(sp)
+    sw a7,60(sp)
+.endm
+.macro restore_callers
+    lw ra,0(sp)
+    lw t0,4(sp)
+    lw t1,8(sp)
+    lw t2,12(sp)
+    lw t3,16(sp)
+    lw t4,20(sp)
+    lw t5,24(sp)
+    lw t6,28(sp)
+    lw a0,32(sp)
+    lw a1,36(sp)
+    lw a2,40(sp)
+    lw a3,44(sp)
+    lw a4,48(sp)
+    lw a5,52(sp)
+    lw a6,56(sp)
+    lw a7,60(sp)
+    addi sp,sp,64
+.endm
+.balign 4
+.globl stock_keyboard_reset_original
+.type stock_keyboard_reset_original,@function
+stock_keyboard_reset_original:
+    jal t0, stock_save3
+    j stock_keyboard_reset_continue
+.size stock_keyboard_reset_original, .-stock_keyboard_reset_original
+
+.globl board_fn_release_trampoline
+.type board_fn_release_trampoline,@function
+board_fn_release_trampoline:
+    save_callers
+    jal ra,board_fn_release_cleanup
+    restore_callers
+    j stock_fn_release_continue
+.size board_fn_release_trampoline, .-board_fn_release_trampoline
+
+.globl protocol_131
+.type protocol_131,@function
+protocol_131:
+    li a4,1
+    sh a4,4(a5)
+    ret
+.size protocol_131, .-protocol_131

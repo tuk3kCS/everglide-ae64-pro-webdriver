@@ -14,7 +14,7 @@ function canReadTriple() {
   return connected() && info?.boardId===0x0030000a && info.firmware==="0.1.3.0" && info.runMode===0;
 }
 function supportsTriple() {
-  return canReadTriple() && state.hardware.info.customFirmware!=="0.19.4.1";
+  return canReadTriple() && !AE64Protocol.ENDGAME_013.withoutTriples.includes(state.hardware.info.customFirmware);
 }
 function continuousRtControl(mode) {
   const info=state.hardware.info;

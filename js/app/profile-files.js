@@ -149,7 +149,8 @@ function profileLed(value) {
     throw new Error("Invalid Per LED RGB settings.");
   return { enabled: value.enabled, colors: profileItems(value.colors, 136, profileColor),
     effect: value.effect, brightness: profileBounded(value.brightness, 100),
-    speed: profileBounded(value.speed, 100), paint: value.paint, fps: value.fps };
+    speed: profileBounded(value.speed, 100), paint: value.paint, fps: value.fps,
+    ...(value.lightingFlags === undefined ? {} : { lightingFlags: profileBounded(value.lightingFlags, 3) }) };
 }
 
 async function readProfileLed(transport, slot, backup) {
@@ -157,7 +158,7 @@ async function readProfileLed(transport, slot, backup) {
   // Read directly. Switching slots for a backup must not apply cached rate preferences.
   const client = AE64NSLed.client(transport, slot, () => {
     if (transport !== state.transport || !connected()) throw new Error("LED session changed.");
-  }, info.nsLedMax, rates);
+  }, info.nsLedMax, rates, info.customFirmware);
   const data = await client.read({ backup });
   if (data.unavailable) return { warning: "Per LED RGB could not be recovered." };
   if (!data.colors.length) data.colors = defaultNsLedColors();
@@ -371,12 +372,13 @@ async function withOnboardProfileRead(title, slot, operation, { switchSlot = fal
 }
 
 function incompatibleTripleProfile(source, firmware) {
-  return firmware.version === "0.19.4.1" && source.native?.advanced?.some(record => record.mode === 10);
+  return AE64Protocol.ENDGAME_013.withoutTriples.includes(firmware.version) &&
+    source.native?.advanced?.some(record => record.mode === 10);
 }
 
 function profileImportPolicy(source, destination, { swap = false, migration = false } = {}) {
   if (incompatibleTripleProfile(source, destination.firmware))
-    throw new Error("This profile uses three-key SOCD. Remove the group before exporting or use v0.19.4 - SOCDv2.");
+    throw new Error("This profile uses three-key SOCD. Remove the group before exporting or use firmware with SOCDv2.");
   const sameFamily = source.firmware.family !== "unknown" && source.firmware.family === destination.firmware.family;
   if (swap && (!sameFamily || source.firmware.family === "unknown"))
     throw new Error("Inactive profiles can only swap onto the same firmware family. Use JSON Import for compatible settings.");
@@ -424,6 +426,10 @@ function profileImportPolicy(source, destination, { swap = false, migration = fa
     else if (!state.hardware.info.nsLedMax && led.effect) skipped.push("animated Per LED RGB");
     else {
       custom.perLedRgb = { ...led, fps: targetLed.fps === undefined ? undefined : led.fps ?? targetLed.fps };
+      if (targetLed.lightingFlags === undefined) {
+        delete custom.perLedRgb.lightingFlags;
+        if (led.lightingFlags !== undefined) skipped.push("Fn and PC shutdown lighting options");
+      } else custom.perLedRgb.lightingFlags = led.lightingFlags ?? targetLed.lightingFlags;
       if (led.fps !== undefined && targetLed.fps === undefined) skipped.push("LED refresh rate");
     }
   }

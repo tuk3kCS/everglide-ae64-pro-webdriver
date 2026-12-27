@@ -1,0 +1,14 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "hardware": false,
+  "inputs": 102,
+  "artifacts": {
+    "AE64-Pro-v0.20.candidate": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+    "AE64-Pro-v0.20.elf": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
+    "AE64-Pro-v0.20.map": "dd4a424e989614c4b1e7697fc49d4482ac5d7cae14756860020bc277630e68b6",
+    "build-manifest.json": "e432b34bb5a43f53e75d2bfe1be7b4e2ab05e50885765c270068e7ca1ce6581d",
+    "memory.ld": "70d06af0b39a6f6fa3c4ed6b5e47956d41469d38f995bf4eb98111977813d75f",
+    "AE64-Pro-v0.20-non-SOCDv2.candidate": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a",
+    "non-socdv2-manifest.json": "6aff3507133557f8e814c1f643888b1f0f0303411a54d9470dec11fb4886189c"
+  }
+}

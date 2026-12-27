@@ -93,7 +93,7 @@ function generate() {
     ],
   }));
   const scannerComparison = {};
-  const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), F.endgame194, ...F.experimentalBuilds];
+  const scannerImages = [factoryReleases.find(e => e.appVersion === "0.1.3.0"), F.endgame194, ...F.experimentalBuilds.filter(e => e.customFirmware === "0.19.4.1")];
   for (const entry of scannerImages) {
     const key = entry.kind === "stock" ? entry.appVersion : entry.id.slice(1);
     const result = scannerHistory[key];
@@ -102,9 +102,24 @@ function generate() {
         ![result.idleScan, result.movingScan].every(n => Number.isSafeInteger(n) && n > 0))
       throw new Error("Scanner replay is stale for " + entry.name);
   }
-  const catalog = { schema: 1, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance, scannerComparison };
+  // The v0.20 replay uses 25 standard-mode frames. Keep the earlier
+  // 32-frame results separate so their instruction counts are never mixed.
+  const census = require("../firmware/custom/v020/replay/census.json").images;
+  const replay20 = {};
+  const targets = { "0.1.3.0": "factory013", "0.19.4": "v0194", "0.20": "v020", "0.20-non-SOCDv2": "v020_non_socdv2" };
+  for (const [key, source] of Object.entries(targets)) {
+    const entry = [scannerImages[0], F.endgame194, ...F.experimentalBuilds].find(e =>
+      (e.kind === "stock" ? e.appVersion : e.id.slice(1)) === key);
+    const result = census[source], frame = result.frameFixture;
+    if (result.sha256 !== entry.sha256 || result.bytes !== entry.bytes || frame.frames !== 25 ||
+        ![frame.idle[0], frame.moving[0], frame.scan].every(n => Number.isSafeInteger(n) && n > 0))
+      throw new Error("Stale v0.20 scanner replay for " + key);
+    replay20[key] = { sha256: result.sha256, imageBytes: result.bytes, idleScan: frame.idle[0],
+      movingScan: frame.moving[0], total: frame.scan };
+  }
+  const catalog = { schema: 1, replay20, boardId: "0030000A", firmwareDirectory: "firmware/", firmwares, factoryReleases, performance, scannerComparison };
   fs.writeFileSync(path.join(directory, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-  console.log(`Firmware catalog: ${firmwares.filter(e => !e.specialized).length} custom, 2 specialized and ${factoryReleases.length} factory images.`);
+  console.log(`Firmware picker: ${firmwares.filter(e => !e.specialized).length + F.experimentalBuilds.filter(e => e.listingGroup === "custom").length} custom, 2 specialized, ${factoryReleases.length} factory and ${F.experimentalBuilds.filter(e => e.listingGroup !== "custom").length} experimental images.`);
   return catalog;
 }
 if (require.main === module) generate();

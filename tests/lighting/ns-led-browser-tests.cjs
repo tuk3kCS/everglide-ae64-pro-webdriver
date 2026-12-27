@@ -38,7 +38,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          if(p[8]!==48+v)throw Error("Unexpected LED protocol");
          r.set([17,op,slot,n,this.mode,0,78,83,v]);
          if(op===5||op===6){
-           if(!["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0"].includes(state.hardware.info.customFirmware))throw Error("Unqualified refresh command");
+           if(!["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1"].includes(state.hardware.info.customFirmware))throw Error("Unqualified refresh command");
            r[4]=0;
            if(op===6){
              if(AE64NSLed.crc32(p.slice(1,10))!==new DataView(p.buffer,p.byteOffset).getUint32(10,true))r[5]=4;
@@ -47,6 +47,13 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
            r.set([this.rates[n],70,80,83,this.badRate ? 0 : 1],9);
            return this.reply(r);
          }
+         if(op===7){
+           if(!this.lgt || v!==2 || ![0,1,2,3].includes(p[14]) || p[13]!==this.bits ||
+              AE64NSLed.crc32(p.slice(1,15))!==new DataView(p.buffer,p.byteOffset).getUint32(15,true))throw Error("Invalid lighting write");
+           r[4]=0;
+           this.bits=p[14];
+         }
+         if(this.lgt && (op===0||op===7) && p.slice(9,13).join(",")==="76,71,84,49")r.set([76,71,84,49,this.bits],16);
          if(!op && v===2)r.set(this.tune,10);
          if(!op)r[9]=Number(!!this.data);
          if(op===1)r.set(this.data.slice(n*51,n*51+51),9);
@@ -174,14 +181,71 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      return keyboard.calls;
    },{version,uid});
    const uid="2a0000000000000000000000";
-   for(const version of ["0.19.0.0","0.19.5.0",null]){
+   for(const version of ["0.19.0.0","0.19.5.1","0.20.0.2","0.20.1.1",null]){
      const calls=await loadRates(version,uid);
      assert(!calls.includes(5)&&!calls.includes(6));
      assert.equal(await rate(60).count(),0);
    }
    assert((await loadRates("0.19.3.0",uid)).includes(5));
-   assert((await loadRates("0.19.4.0",uid)).includes(5));
+   for(const version of ["0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1"])
+     assert((await loadRates(version,uid)).includes(5));
+   const flag=bit=>p.locator('[data-light-option="'+bit+'"]');
+   assert.equal(await flag(1).count(),0); // Earlier v0.20 lacks the capability.
+   await p.evaluate(()=>{keyboard.lgt=true;keyboard.bits=0;});
+   for(const version of ["0.20.0.0","0.20.0.1"]){
+     await loadRates(version,uid);
+     const more=p.locator(".rgb-more");
+     assert.equal(await more.getAttribute("aria-expanded"),"false");
+     assert(await flag(1).isHidden());
+     await more.click();
+     assert.equal(await flag(2).getAttribute("aria-label"),"Keep lights on when PC is off");
+     await flag(2).hover();
+     assert.match(await p.locator('[role="tooltip"]:visible').innerText(),/USB port must stay powered/);
+     await flag(1).check();
+     await flag(2).check();
+     assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     // The saved split layout starts in Per-key RGB. Turning it off
+     // temporarily reveals all three main power switches.
+     const checkPanel=async count=>{
+       const viewport=p.viewportSize();
+       for (const width of [390, 1280, 1920]) {
+         await p.setViewportSize({width,height:viewport.height});
+         assert(await p.locator(".lighting-command").evaluate((panel,expected)=>{
+           const switches=[...panel.querySelectorAll(".lighting-power")];
+           const note=panel.querySelector(".lamp-note").getBoundingClientRect();
+           return switches.length===expected && switches.every(el=>
+             el.clientWidth>=el.scrollWidth && el.getBoundingClientRect().height>0 && el.getBoundingClientRect().bottom<=note.top
+           ) && panel.scrollWidth===panel.clientWidth;
+         }, count), "Lighting switches and lamp note fit at "+width);
+       }
+       await p.setViewportSize(viewport);
+     };
+     await checkPanel(4);
+     await p.locator("#nsLedEnabled").uncheck({force:true});
+     await checkPanel(7);
+     await more.click();
+     assert(await flag(2).isHidden() && await p.locator(".lamp-note").isHidden());
+     assert.equal(await p.locator(".lighting-command .lighting-power:visible").count(),3);
+     await more.click();
+     await p.locator("#nsLedEnabled").check({force:true});
+     assert.equal(await p.locator(".lamp-note").count(),1);
+     assert.equal(await p.evaluate(()=>pendingChangeCount({writable:true,automatic:true})),0);
+     await apply();
+     assert.equal(await p.evaluate(()=>keyboard.bits),3);
+     await loadRates(version,uid);
+     assert(await flag(1).isChecked() && await flag(2).isChecked());
+     assert.equal(await p.evaluate(()=>profileLed(nsLedCurrent().saved).lightingFlags),3);
+     await flag(1).uncheck({force:true});await flag(2).uncheck({force:true});
+     await p.evaluate(()=>{revertNsLed();render();});
+     assert(await flag(1).isChecked() && await flag(2).isChecked());
+     await flag(1).uncheck({force:true});await flag(2).uncheck({force:true});
+     await apply();
+     assert.equal(await p.evaluate(()=>keyboard.bits),0);
+     await more.click();
+     assert(!await p.evaluate(()=>keyboard.calls.some(x=>x===2||x===3)));
+   }
    assert((await loadRates("0.19.2.0",uid)).includes(5));
+   assert.equal(await flag(2).count(),0);
    assert(await rate(60).isChecked());
    await loadRates("0.19.1.0",uid);
    assert.equal(await rate(60).isChecked(),true);

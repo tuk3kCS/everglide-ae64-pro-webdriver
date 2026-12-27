@@ -1,0 +1,418 @@
+{
+  "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+  "elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029",
+  "reference": "ef8cfb5e150ab73ba8679d163cdcc0277b37cdca3c0ee7f877fbbc3572c9c99b",
+  "script_sha256": "20be1c4a52a3dbe5a0bcdeb43a1aa22c8c89fe1f6609013be9de7595ae6f43d3",
+  "hardware": false,
+  "nominal_hz": 24000000,
+  "expiry_ticks": 48000,
+  "scan_hz": [
+    8000,
+    13000
+  ],
+  "paired_waves": 60,
+  "dip_ticks": [
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 0,
+      "mode": 0,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 0,
+      "mode": 1,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 0,
+      "mode": 2,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 960,
+      "mode": 0,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    },
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 960,
+      "mode": 1,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    },
+    {
+      "adc_hz": 8000,
+      "phase_ticks": 960,
+      "mode": 2,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 0,
+      "mode": 0,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 0,
+      "mode": 1,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 0,
+      "mode": 2,
+      "reference": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          27692,
+          36923,
+          103384
+        ]
+      ],
+      "candidate": [
+        [
+          0,
+          102000
+        ],
+        [
+          0,
+          103384
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 960,
+      "mode": 0,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 960,
+      "mode": 1,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    },
+    {
+      "adc_hz": 16000,
+      "phase_ticks": 960,
+      "mode": 2,
+      "reference": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          28652,
+          36036,
+          102498
+        ]
+      ],
+      "candidate": [
+        [
+          960,
+          102960
+        ],
+        [
+          960,
+          102498
+        ]
+      ]
+    }
+  ],
+  "position_boundary_cases": 128,
+  "partial_expiries": 2,
+  "replacement_and_confirmation": true,
+  "stalled_fallback_returns": 128,
+  "pulses": [
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 0,
+      "nkro": false,
+      "release_ticks": 48000
+    },
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 0,
+      "nkro": true,
+      "release_ticks": 48000
+    },
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 960,
+      "nkro": false,
+      "release_ticks": 48960
+    },
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 960,
+      "nkro": true,
+      "release_ticks": 48960
+    },
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 1752,
+      "nkro": false,
+      "release_ticks": 49752
+    },
+    {
+      "scan_hz": 8000,
+      "phase_ticks": 1752,
+      "nkro": true,
+      "release_ticks": 49752
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 0,
+      "nkro": false,
+      "release_ticks": 48000
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 0,
+      "nkro": true,
+      "release_ticks": 48000
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 960,
+      "nkro": false,
+      "release_ticks": 48960
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 960,
+      "nkro": true,
+      "release_ticks": 48960
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 1752,
+      "nkro": false,
+      "release_ticks": 49752
+    },
+    {
+      "scan_hz": 13000,
+      "phase_ticks": 1752,
+      "nkro": true,
+      "release_ticks": 49752
+    }
+  ]
+}

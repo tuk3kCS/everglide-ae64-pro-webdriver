@@ -32,7 +32,7 @@ function run(source) { return vm.runInContext(source, browser); }
 for (const file of [
   "protocol.js", "js/gamepad/model.js", "js/gamepad/protocol.js", "js/app/foundation.js", "js/app/firmware-capabilities.js",
   "js/app/macro.js", "js/app/fn-lighting.js", "js/app/mapping.js", "js/app/profile-files.js", "v2/inactive-profiles.js", "v2/remap-catalog.js",
-  "js/lighting/ns-led.js", "js/app/profile-migration.js",
+  "js/lighting/ns-led.js", "js/app/socd3.js", "js/app/profile-migration.js",
 ]) run(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
 
 (async () => {
@@ -120,12 +120,49 @@ for (const file of [
   run("state.hardware.info={nsLed:true,nsLedMax:true}");
   run(`
     const v194 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.0"}});
+    const v020 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.20.0.0"}});
+    const v020Non = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.20.0.1"}});
     const withoutTriples = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.4.1"}});
     const withTriple = {...v194,native:{...v194.native,advanced:[{mode:10}]}};
     const v193 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.3.0"}});
     const v192 = parseProfileBundle({...fullCustom,firmware:{...v191.firmware,version:"0.19.2.0"}});
     const portable192 = profileImportPolicy(previous,v192,{migration:true});
   `);
+  run(`
+    const denseRecords = Array.from({length:21}, (_, g) =>
+      AE64Protocol.socdTripleRows(g % 4).map(({order, mode}) => {
+        const [id,...members] = order.map(i=>3*g+i);
+        return {id,members,mode:10,keycodes:order.map(i=>3*g+i+4),socdMode:mode,extra:25};
+      })).flat();
+    const dense = {...v020,native:{...v020.native,advanced:denseRecords}};
+    const denseBackup = {...backup,profiles:backup.profiles.map(({slot,switches})=>({slot,switches,bundle:dense}))};
+    const session020 = {...session191,firmware:v020.firmware};
+    const priorTransport=state.transport, priorInfo=state.hardware.info;
+    state.transport={connected:true};
+    state.hardware.info={boardId:0x0030000a,firmware:"0.1.3.0",runMode:0,customFirmware:"0.20.0.0"};
+  `);
+  assert.equal(run("parseMigration(dense,session020)[0].bundle.native.advanced.length"),63);
+  assert.equal(run("parseMigration(denseBackup,session020).every(p=>p.bundle.native.advanced.length===63)"),true);
+  assert.throws(()=>run("parseMigration(dense,session191)"),/three-key SOCD/);
+  assert.throws(()=>run("parseMigration({...dense,native:{...dense.native,advanced:denseRecords.slice(1)}},session020)"),/incomplete three-key/);
+  run(`
+    const session020Non = {...session020,firmware:v020Non.firmware};
+    const oneTriple = {...dense,native:{...dense.native,advanced:denseRecords.slice(0,3)}};
+    const dormantBackup = {...dense,firmware:v020Non.firmware};
+  `);
+  assert.equal(run("parseMigration(dormantBackup,session020)[0].bundle.native.advanced.length"),63);
+  run("Object.assign(state.hardware.info,{customFirmware:v020Non.firmware.version,nsLed:true,nsLedMax:true});");
+  assert.throws(()=>run("parseMigration(oneTriple,session020Non)"),/three-key SOCD/);
+  assert.throws(()=>run("parseMigration(denseBackup,session020Non)"),/three-key SOCD/);
+  assert.equal(run("parseMigration(v020,session020Non)[0].bundle.custom.perLedRgb.fps"),90);
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non)"),/three-key SOCD/);
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non,{swap:true})"),/three-key SOCD/);
+  assert.equal(run("profileImportPolicy(v020,v020Non,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(dormantBackup,v020).native.advanced.length"),63);
+  run("state.transport=priorTransport;state.hardware.info=priorInfo;");
+  assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
+  assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);
+  assert.equal(run("profileImportPolicy(withTriple,v020).native.advanced[0].mode"),10);
   assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples)"), /three-key SOCD/);
   assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples,{swap:true})"), /three-key SOCD/);
   assert.equal(run("profileImportPolicy(v194,withoutTriples,{swap:true}).custom.perLedRgb.fps"),90);

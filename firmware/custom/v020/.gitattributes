@@ -1,0 +1,14 @@
+*.py text eol=lf
+*.inc text eol=lf
+*.c text eol=lf
+*.S text eol=lf
+*.h text eol=lf
+memory.ld text eol=crlf
+replay/v0194.json text eol=lf
+replay/v0195.json text eol=lf
+adc-abi.json text eol=lf
+reference19.json text eol=lf
+*.cjs text eol=lf
+*.candidate binary
+setup.cjs text eol=crlf
+non-socdv2-manifest.json text eol=lf

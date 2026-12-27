@@ -71,7 +71,7 @@ function firmwareReviewDialog(prepared) {
         <h3>Before flashing</h3>
         <ul>
           ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${["0.19.1.0", "0.19.2.0", "0.19.3.0", "0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
+          ${["0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
               ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
           <li>Keep the USB cable connected until the update finishes.</li>
           <li>Close other keyboard-driver tabs and mapping apps.</li>
@@ -97,7 +97,7 @@ function firmwareComparisonTable(title, versions, rows) {
     </table>
   </div>`;
 }
-function firmwareHelpDialog(performance, scanner) {
+function firmwareHelpDialog(performance, scanner, replay20) {
   const current = [
     ["Continuous Rapid Trigger", "Yes", "Yes", "Yes"],
     ["Three-key SOCD", "No", "Four rules", "Four rules"],
@@ -155,6 +155,12 @@ function firmwareHelpDialog(performance, scanner) {
         ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
       ]
     : [];
+  const paired = ["0.1.3.0", "0.19.4", "0.20", "0.20-non-SOCDv2"];
+  const pairedRows = paired.every(v => replay20?.[v]) ? [
+    ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"], ["25 scans", "total"]].map(([label, field]) =>
+      [label, ...paired.map(v => formatCount(replay20[v][field], replay20["0.1.3.0"][field]))]),
+    ["Firmware image", ...paired.map(v => (replay20[v].imageBytes / 1024).toFixed(1) + " KiB")],
+  ] : [];
   const recent = ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"];
   const scanRows = recent.every(v => scanner?.[v]) ? [
     ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
@@ -166,12 +172,19 @@ function firmwareHelpDialog(performance, scanner) {
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
         <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
       </header>
-      ${firmwareComparisonTable("Factory and Endgame builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], current.map(row => [...row, row[0] === "Three-key SOCD" ? "No" : row[3]]))}
-      <p class="form-hint firmware-comparison-note">v0.19.3 is based on factory v0.1.3.0. The reported drop in keyboard scan rate with three-key SOCD (SOCDv2) is about 15%. USB polling rate is a separate measurement.</p>
+      ${firmwareComparisonTable("Factory and Endgame builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], [
+        ...current.map(row => row[0] === "Three-key SOCD" ? [...row, "No", "Up to 21 groups", "No"] : [...row, row[3], row[3], row[3]]),
+        ["Keep effect on Fn", "No", "No", "No", "No", "Yes", "Yes"],
+        ["Keep lights on when PC is off", "No", "No", "No", "No", "Powered USB port", "Powered USB port"],
+      ])}
+      <p class="form-hint firmware-comparison-note">Both v0.20 builds use factory v0.1.3.0 as their base. Choose SOCDv2 for three-key groups. Remove those groups before switching to a two-key build. Both v0.20 images have only been tested offline.</p>
+      <p class="form-hint firmware-comparison-note">Open RGB Settings → More settings for Fn and shutdown lighting. The USB port must stay powered. USB suspend turns off the lights.</p>
       <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0.</p>
-      <p class="form-hint firmware-comparison-note">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Use Diagnostics on profile 1 to verify Esc + Space before using Managed USB.</p>
+      <p class="form-hint firmware-comparison-note">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Both v0.20 builds require a saved USB preference and verified Esc + Space startup tests in Diagnostics. Complete setup on profile 1 before flashing.</p>
       ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], scanRows) +
         '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
+      ${pairedRows.length ? firmwareComparisonTable("v0.20 scanner instructions · 25-frame replay", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], pairedRows) +
+        '<p class="form-hint firmware-comparison-note">Compare within this table. The 25-frame replay uses one moving key in standard mode with no RGB or controller service. It measures instructions, not physical scan rate or USB polling rate.</p>' : ""}
       ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
       ${firmwareComparisonTable("Features by custom version", labels, features)}
       ${firmwareComparisonTable("USB transport", ["Factory USB", "Managed USB"], usbComparison)}
@@ -187,7 +200,15 @@ function firmwarePage() {
   const v = firmwareView, p = v.prepared;
   const changelog = Array.isArray(p?.entry.changelog) && p.entry.changelog.length
     ? `<section class="firmware-changelog"><h4>${esc(p.entry.changelogTitle || "Changelog")}</h4><ul>${p.entry.changelog.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></section>` : "";
-  const options = [["Custom firmware", v.catalog?.firmwares.filter(e => !e.specialized)], ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)], ["Factory firmware", v.catalog?.factoryReleases], ["Experimental builds",experimentalEntries()]].map(([label, entries]) =>
+  // A display group never changes a candidate's approval or recovery path.
+  const candidates = experimentalEntries();
+  const options = [
+    ["Custom firmware", [...(v.catalog?.firmwares || []).filter(e => !e.specialized),
+      ...candidates.filter(e => e.listingGroup === "custom")]],
+    ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)],
+    ["Factory firmware", v.catalog?.factoryReleases],
+    ["Experimental builds", candidates.filter(e => e.listingGroup !== "custom")],
+  ].map(([label, entries]) =>
     entries?.length ? `<optgroup label="${label}">${entries.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)}</option>`).join("")}</optgroup>` : ""
   ).join("");
   return `<div class="firmware-page">
@@ -201,7 +222,7 @@ function firmwarePage() {
         <p class="form-hint">Choose a listed build or load an exact local copy.</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
         ${factory013Caution(p?.entry)}
-        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
+        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.listingGroup === "custom" ? "CUSTOM FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
       </section>
       <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
         <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>
@@ -214,14 +235,14 @@ function firmwarePage() {
     ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
       <h2>Profile backup and conversion</h2>
       <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
-      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including v0.19.1 through v0.19.4 Endgame, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
+      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including supported Endgame builds, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
       <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
         <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
         <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>
       <p role="status" id="profileMigrationStatus"></p>
     </section>` : ""}
     ${firmwareReviewDialog(p)}
-    ${firmwareHelpDialog(v.catalog?.performance, v.catalog?.scannerComparison)}
+    ${firmwareHelpDialog(v.catalog?.performance, v.catalog?.scannerComparison, v.catalog?.replay20)}
   </div>`;
 }
 function firmwareProgress(update) {

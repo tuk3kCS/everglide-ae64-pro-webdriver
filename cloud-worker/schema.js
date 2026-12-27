@@ -15,14 +15,18 @@ export function validate(data) {
   if (firmware.family === "custom" && firmware.version !== "0.18.0.0") {
     requireField(custom.fnLighting && (!profileHasCurves(firmware.version) || custom.gamepad));
   }
+  const v020 = firmware.family === "custom" && ["0.20.0.0", "0.20.0.1"].includes(firmware.version);
+  // The shared parser has already verified unique keys and reciprocal rows.
+  // Both v0.20 variants can back up 21 groups. On the non-SOCDv2 build
+  // inherited groups remain readable but the driver forbids restoring them.
   const triples = native.advanced.filter(r => r.mode === 10);
-  requireField(!triples.length || (triples.length <= 12 && firmware.baseVersion === "0.1.3.0"));
+  requireField(!triples.length || (triples.length <= (v020 ? 63 : 12) && firmware.baseVersion === "0.1.3.0"));
   requireField(native.macros.every(m => m.actions.length));
   if (firmware.family === "custom") {
     const [major, minor, patch] = firmware.version.split(".").map(Number);
-    if (!major && (minor === 18 || minor === 19)) {
+    if (v020 || (!major && (minor === 18 || minor === 19))) {
       requireField(firmware.baseVersion === "0.1.3.0" && custom.perLedRgb);
-      if (minor === 19 && patch >= 1) requireField(custom.perLedRgb.fps !== undefined);
+      if (v020 || (minor === 19 && patch >= 1)) requireField(custom.perLedRgb.fps !== undefined);
     }
     if (major || minor >= 9 && minor !== 18) requireField(custom.mainRgb);
   }
