@@ -326,6 +326,14 @@ button { color: inherit; }
 .experimental-performance-toggle b { color: var(--amber); }
 .experimental-performance-toggle small, .dead-zone-toggle-row small { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .experimental-performance-field { grid-template-columns: 1fr; }
+.switch-selection-row { scroll-margin-top: 8rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; margin: .875rem 0; }
+.switch-selection-row .selected-key-card { margin: 0; }
+.switch-selection-row > div > div { min-width: 0; overflow-wrap: anywhere; }
+.switch-selection-row .badge { flex: none; }
+.switch-selection-row .switch-selector-summary .switch-source { margin: 0; }
+@container actuation-tuning (max-width: 36rem) {
+  .switch-selection-row { grid-template-columns: minmax(0, 1fr); }
+}
 .switch-selector-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border: 1px solid color-mix(in srgb, var(--mint) 27%, var(--line)); border-radius: 11px; background: color-mix(in srgb, var(--mint) 6%, var(--control-bg)); }
 .switch-selector-summary > div { display: grid; gap: 5px; }
 .switch-selector-summary span, .switch-selector-summary small { color: var(--muted); font-size: .625rem; line-height: 1.45; }

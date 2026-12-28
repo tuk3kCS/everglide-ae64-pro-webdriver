@@ -32,17 +32,31 @@ function validateSwitchCatalog(catalog) {
   return catalog;
 }
 
+// Normalize display and search only. Keep the factory brand and every calibration variant intact.
+function switchBrandLabel(brand, name) {
+  if (/^(kaihua|kailh|凯华)$/i.test(brand) || (brand === "other" && /^Kailh\b/i.test(name))) return "Kailh";
+  return brand;
+}
+
+function switchBrandAliases(brand) {
+  return brand === "Kailh" ? ["KaiHua", "凯华"] : [];
+}
+
 function switchCatalogEntries(catalog) {
-  return validateSwitchCatalog(catalog).switches.map(({ vendor, display = {}, image, ...firmware }) => ({
-    ...firmware,
-    vendorId: vendor.id,
-    originalName: vendor.name,
-    name: display.name || vendor.name,
-    brand: display.brand || vendor.group || vendor.brand,
-    aliases: display.aliases || [],
-    color: display.color || vendor.color || "",
-    image: display.image || image || "",
-  }));
+  return validateSwitchCatalog(catalog).switches.map(({ vendor, display = {}, image, ...firmware }) => {
+    const name = display.name || vendor.name;
+    const brand = switchBrandLabel(display.brand || vendor.group || vendor.brand, name);
+    return {
+      ...firmware,
+      vendorId: vendor.id,
+      originalName: vendor.name,
+      name,
+      brand,
+      aliases: [...(display.aliases || []), ...switchBrandAliases(brand)],
+      color: display.color || vendor.color || "",
+      image: display.image || image || "",
+    };
+  });
 }
 
 const SWITCH_EXTENSION_PATH = "assets/hall-effect-switches/extensions.json";
@@ -146,6 +160,59 @@ function switchSourceNote(entry) {
     ? `⟦imports.error¦${validation.rmsUm}¦${validation.worstUm}⟧`
     : "⟦imports.uncertain⟧";
   return `${summary} · ${entry.inputCurve[0]} → ${entry.axisRangeMax} µm · C ${entry.inputCurve[1]} → ${entry.axisCoefficient} · ${result}`;
+}
+
+function switchSelectorControls() {
+  const selected = selectedKey(),
+    performance = state.profile.performance[selected.id],
+    current = switchCatalogEntry(performance.axisV2Id, performance),
+    currentPending =
+      connected() &&
+      ["idle", "loading"].includes(state.switchAssignmentsStatus) &&
+      !state.hardware.performance.has(selected.id) &&
+      !state.dirty.performance.has(selected.id),
+    query = state.switchSearch.trim().toLowerCase(),
+    scope = state.switchScope || "ae64",
+    rows = state.switchCatalog.filter(entry => scope === "ae64" ? entry.scope !== "converted" : entry.scope === scope)
+      .map(entry => switchForBoard(entry, scope === "converted" ? state.switchDonor : "")).filter(Boolean),
+    brands = [...new Set(rows.map((entry) => entry.brand))].sort(
+      (a, b) => a.localeCompare(b),
+    ),
+    visible = rows.filter((entry) => {
+      const inBrand = state.switchBrand === "all" || entry.brand === state.switchBrand,
+        haystack = [entry.name, entry.originalName, entry.brand, ...entry.aliases,
+          ...(entry.boards || []).flatMap(board => [board.label, board.usb])]
+          .join(" ")
+          .toLowerCase();
+      return inBrand && (/^#?\d{4,5}$/.test(query)
+        ? entry.axisV2Id === Number(query.replace("#", "")) : !query || haystack.includes(query));
+    });
+  if (state.switchCatalogStatus === "loading")
+    return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
+  if (state.switchCatalogStatus === "error")
+    return `${selectedCard()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
+  const cards = visible
+    .map((entry) => {
+      const active = current?.axisV2Id === entry.axisV2Id && (!entry.origin ||
+        (current.axisRangeMax === entry.axisRangeMax && current.axisCoefficient === entry.axisCoefficient)),
+        photo = entry.image ? `<img src="${esc(entry.image)}" alt="${esc(entry.name)}" loading="lazy" decoding="async" data-switch-image>` : "",
+        placeholder = `<i class="switch-placeholder" data-switch-image-placeholder ${photo ? "hidden" : ""}><span></span></i>`,
+        original = entry.name !== entry.originalName
+          ? `<small title="⟦pages.VendorName⟧">${esc(entry.originalName)}</small>`
+          : "";
+      const note = entry.origin ? esc(`⟦imports.warning⟧ ${switchSourceNote(entry)}`) : "";
+      const warning = note ? `<span class="switch-warning" role="img" aria-label="${note}" data-tooltip="${note}">⚠️</span>` : "";
+      return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}"><span class="switch-card-media">${photo}${placeholder}</span><span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}<em>⟦mpt.Mm2¦${entry.brand === "other" ? "⟦reference.other⟧" : esc(entry.brand)}¦${(entry.axisRangeMax / 1000).toFixed(3)}⟧</em></span>${warning}<span class="switch-card-status">${active ? "⟦reference.selected⟧" : `⟦pages.Id¦${entry.axisV2Id}⟧`}</span></button>`;
+    })
+    .join("");
+  const readStatus = connected() && state.switchAssignmentsStatus !== "ready"
+    ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "⟦pages.SomeAssignmentsCouldNotBeRead⟧" : "⟦pages.ReadingAllSwitchAssignments⟧"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "⟦pages.TheKeyboardMapWillUpdateOnceSelectingIndividual⟧"}</small></div></div>`
+    : "";
+  return `<div class="switch-selection-row">
+    ${selectedCard()}
+    <div class="switch-selector-summary"><div><span>⟦pages.CurrentSwitchProfile⟧</span><b>${currentPending ? "⟦pages.Reading⟧" : current ? esc(current.name) : `⟦pages.UnknownAxis¦${Number(performance.axisV2Id) || 0}⟧`}</b><small>${currentPending ? "⟦pages.LoadingTheSelectedKeySSwitchRecordFrom⟧" : current ? `⟦pages.MmTravelCoefficient¦${esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧` : "⟦pages.TheKeyboardReportedAxisIdIsNotPresent⟧"}</small>${current?.origin ? `<small class="switch-source">${esc(switchSourceNote(current))}</small>` : ""}</div><span class="badge ${current ? "ready" : "experimental"}">⟦fn-lighting.Selected⟧ ${selectedKeyIds().length}</span></div>
+  </div>
+  ${readStatus}${switchReferencePanel()}${switchSections(scope)}<div class="switch-catalog-toolbar"><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${rows.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${brand === "other" ? "⟦reference.other⟧" : esc(brand)} <span>${rows.filter((entry) => entry.brand === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${cards || '<div class="switch-catalog-empty"><b>⟦switchNoMatches⟧</b><small>⟦tryBrandSearch⟧</small></div>'}</div><div id="switchOriginTip" role="tooltip" popover="auto"></div><div class="switch-selector-note"><b>⟦firmwareBehavior⟧</b><span>⟦pages.SelectingAProfileStagesItsDetailedAxisId⟧</span></div>`;
 }
 
 function bindSwitchSelector() {
@@ -337,8 +404,9 @@ function switchReferenceIndex(data, catalog) {
     seen.add(id);
     const extension = !linked && local.get(id)?.origin ? local.get(id) : null;
     const title = entry?.name || extension?.name || name;
-    const search = [title, name, brand, entry?.brand, ...(entry?.aliases || []), id].join(" ").toLowerCase();
-    return { id, name, title, brand: entry && entry.brand !== brand && brand !== "other" ? brand + " / " + entry.brand : entry?.brand || brand, group, travelUm, search,
+    const label = switchBrandLabel(brand, title);
+    const search = [title, name, brand, label, ...switchBrandAliases(label), entry?.brand, ...(entry?.aliases || []), id].join(" ").toLowerCase();
+    return { id, name, title, brand: entry && entry.brand !== label && label !== "other" ? label + " / " + entry.brand : entry?.brand || label, group, travelUm, search,
       image: entry?.image || extension?.image || (image ? "assets/hall-effect-switches/images/" + image : "") };
   });
   rows.sort((a, b) => Number(a.group.usb.includes(AE64_USB)) - Number(b.group.usb.includes(AE64_USB)) ||

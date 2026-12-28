@@ -16,7 +16,14 @@ assert.equal(exact.length, 191);
 assert.equal(models.length, 120);
 assert.equal(new Set(all.map(e => e.vendorId)).size, 393);
 assert.equal(new Set(all.map(e => e.axisV2Id)).size, 393);
-assert.equal(switchReferenceIndex(ref, all).rows.length, 422);
+const index = switchReferenceIndex(ref, all);
+assert.equal(index.rows.length, 422);
+const kailh = all.filter(row => row.brand === "Kailh");
+assert.equal(kailh.filter(row => row.scope !== "converted").length, 9);
+assert.equal(kailh.filter(row => row.scope === "converted").length, 4);
+assert.ok(kailh.every(row => row.aliases.includes("KaiHua") && row.aliases.includes("凯华")));
+assert.ok(!all.some(row => row.brand === "KaiHua"));
+assert.equal(index.rows.filter(row => row.brand === "Kailh" && row.search.includes("kaihua")).length, 14);
 const triple = e => [e.axisV2Id, e.axisRangeMax, e.axisCoefficient];
 const direct = exact.map(triple).sort((a,b) => a[0]-b[0]);
 assert.equal(createHash("sha256").update(JSON.stringify(direct)).digest("hex"),

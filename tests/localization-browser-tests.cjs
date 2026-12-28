@@ -111,6 +111,21 @@ async function main() {
           state.performanceWorkspace = "switches";
           render();
         });
+        const row = page.locator(".switch-selection-row");
+        const keyBox = await row.locator(".selected-key-card").boundingBox();
+        const profileBox = await row.locator(".switch-selector-summary").boundingBox();
+        assert.equal(keyBox.y, profileBox.y);
+        assert.equal(keyBox.height, profileBox.height);
+        assert.ok(profileBox.x > keyBox.x + keyBox.width);
+        assert.ok(await row.evaluate(el => {
+          const panel = el.closest(".performance-tuning");
+          const width = panel.style.width;
+          panel.style.width = "350px";
+          const stacked = el.lastElementChild.offsetTop > el.firstElementChild.offsetTop &&
+            el.scrollWidth <= el.clientWidth;
+          panel.style.width = width;
+          return stacked;
+        }));
         const panel = page.locator("#switchReference");
         const before = await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]);
         if (!await panel.evaluate(el => el.open)) await panel.locator(":scope > summary").click();
@@ -141,6 +156,11 @@ async function main() {
           await page.locator(".switch-warning").first().hover();
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
           assert.ok(await page.locator("#switchOriginTip").isVisible());
+          assert.equal(await page.locator('[data-switch-brand="KaiHua"]').count(), 0);
+          await page.click('[data-switch-brand="Kailh"]');
+          await page.fill("#switchSearch", "kaihua");
+          assert.equal(await page.locator(".switch-catalog-card").count(), 9);
+          await page.click('[data-switch-brand="all"]');
           await page.fill("#switchSearch", "#18560");
           const caution = page.locator(".switch-warning");
           await caution.hover();
