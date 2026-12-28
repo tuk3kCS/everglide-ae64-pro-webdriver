@@ -6323,7 +6323,7 @@
     <string key="workspace.Remap">Gán phím</string>
     <string key="workspace.AdvancedKeys">Phím nâng cao</string>
     <string key="workspace.DeviceSettings">Cài đặt thiết bị</string>
-    <string key="workspace.MyProfiles">Hồ sơ của tôi</string>
+    <string key="workspace.MyProfiles">Profile</string>
     <string key="workspace.DeviceOverview">Tổng quan thiết bị</string>
     <string key="workspace.Help">Trợ giúp</string>
     <string key="workspace.ExpandSidebar">Mở rộng thanh bên</string>
