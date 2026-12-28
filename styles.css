@@ -674,9 +674,9 @@ button { color: inherit; }
   border-radius: 9px; background: var(--panel-2);
 }
 .advanced-card-symbol {
-  display: grid; place-items: center; min-width: 3rem; min-height: 2.25rem; padding: 4px 6px;
-  border-radius: 6px; background: color-mix(in srgb, var(--advanced-color) 13%, var(--control-bg));
-  color: var(--text); font: 750 .75rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  --keycap-ink: var(--panel-2);
+  display: block; width: 2.25rem; height: 2.25rem; margin-inline: 4px;
+  color: color-mix(in srgb, var(--text) 45%, var(--muted)); pointer-events: none;
 }
 .advanced-card-copy { min-width: 0; overflow-wrap: anywhere; }
 .advanced-card-copy h3, .advanced-assignment-heading h3 { margin: 0; color: var(--text); font-size: 1rem; line-height: 1.3; }

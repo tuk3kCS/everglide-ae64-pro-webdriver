@@ -73,6 +73,21 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    await apply();
    assert.equal(await p.evaluate(()=>Array.from(keyboard.performance.values()).at(-1)[4]),1);
    await nav("advanced");
+   const verifyIcons=async triples=>{
+     const order=["SOCD","DKS","MACRO","RS","MT","TGL","MPT","END","COMBO"];
+     if(triples) order.push("SOCD3");
+     await p.waitForFunction(count=>{
+       const icons=[...document.querySelectorAll(".advanced-card-symbol")];
+       return icons.length===count && icons.every(icon=>icon.getBBox().width>0 && icon.getBBox().height>0);
+     },order.length);
+     const rows=await p.locator(".advanced-grid .advanced-card").evaluateAll(cards=>cards.map(card=>[
+       card.querySelector("[data-advanced-config]").dataset.advancedConfig,
+       card.querySelector("[data-feature-info]").dataset.featureInfo,
+       card.querySelector('svg[aria-hidden="true"] use').getAttribute("href"),
+     ]));
+     assert.deepEqual(rows,order.map(code=>[code,code,"v2/advanced-icons.svg#"+code]));
+   };
+   await verifyIcons(true);
    const group='[data-advanced-assignment="SOCD3"]';
    await p.click('[data-advanced-config="SOCD3"]');
    await p.click('[data-triple-rule="2"]');
@@ -165,6 +180,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
        await writeTransferredAdvanced(state.transport,state.profile.profileIndex,records);
        render();
      },records);
+     await verifyIcons(active);
      assert.equal(await p.locator('[data-advanced-config="SOCD3"]').count(),Number(active));
      assert.equal(await p.locator('[data-edit-triple]').count(),Number(active));
      assert.equal(await p.locator('[data-advanced-config="SOCD"]').count(),1);

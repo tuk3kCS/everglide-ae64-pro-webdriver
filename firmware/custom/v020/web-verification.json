@@ -68,7 +68,7 @@
     },
     {
       "file": "tests/firmware/v018-browser-tests.cjs",
-      "source_sha256": "3de91f4c853a43df659aae26c34f029e800d05c36905e524cf8f047fae9a3f27",
+      "source_sha256": "6cd0b0991ada19d262f83d5c2f13ad24fbaf5088a14ec7108c323384c62a6508",
       "output": "PASS v0.18 browser \u00b7 continuous RT, three-key SOCD, profile round trip and local image"
     },
     {
@@ -179,7 +179,7 @@
     {
       "file": "tests/profiles/cloud-capture-tests.cjs",
       "source_sha256": "12aa5904523710b93d8c0cb6bf65bf0f0ffa1c7d8a60f6b682b84f53e5f04535",
-      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (33.4664ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (16.6763ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (134.1094ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (205.1092ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (85.9852ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 489.1441"
+      "output": "\u2714 inactive cloud capture reads every supported block and returns to the starting slot (40.3716ms)\n\u2714 factory firmware preserves shared RGB, distinguishes an empty bank from unsupported features (16.7281ms)\n\u2714 unreadable or truncated supported data fails closed, including damaged LED storage (78.229ms)\n\u2714 malformed cloud reads name the failed block instead of saving defaults (150.6199ms)\n\u2714 restore aborts before staging on cancellation, destination change, or failed backup, including with Auto Apply (63.0376ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 361.2863"
     },
     {
       "file": "tests/profiles/migration-browser-tests.cjs",
@@ -218,7 +218,7 @@
     },
     {
       "file": "smoke-test.cjs",
-      "source_sha256": "da19433822956f2e2fdac5aaacaebbfe13c769585c7155bae4f23f7d625a0393",
+      "source_sha256": "ab16dc642704be5604f3ffdaf187f90f7811fb1f39db580b4eed95f700a3fc3e",
       "output": "Smoke test passed: WebHID packets, RGB mappings, Pages packaging, languages, integrated tools, and update isolation verified."
     }
   ]

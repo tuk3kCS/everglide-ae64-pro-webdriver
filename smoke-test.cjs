@@ -496,6 +496,11 @@ async function main() {
   if (advancedMarkup.includes('class="panel full-span warning-card"')) throw new Error("The removed Advanced warning panel returned.");
   if ((advancedMarkup.match(/<button[^>]+data-advanced-config=/g) || []).length !== 9)
     throw new Error("All nine Advanced features must expose a Configure button.");
+  const advancedOrder = ["SOCD", "DKS", "MACRO", "RS", "MT", "TGL", "MPT", "END", "COMBO"];
+  equal([...advancedMarkup.matchAll(/data-advanced-config="(\w+)"/g)].map(m => m[1]), advancedOrder);
+  equal([...advancedMarkup.matchAll(/<use href="v2\/advanced-icons\.svg#(\w+)"/g)].map(m => m[1]), advancedOrder);
+  equal([...read("v2/advanced-icons.svg").matchAll(/<symbol id="(\w+)"/g)].map(m => m[1]).sort(),
+    [...advancedOrder, "SOCD3"].sort(), "Advanced feature glyphs must include both SOCD layouts.");
   const advancedFeatureColors = vm.runInContext("ADVANCED_FEATURES.map(({ code, color }) => [code, color])", browser);
   if (new Set(advancedFeatureColors.map(([, color]) => color)).size !== 9 || advancedFeatureColors.some(([, color]) => !advancedMarkup.includes(`style="--advanced-color:${color}"`)))
     throw new Error("Each compact Advanced feature must expose its own distinct keyboard-indicator color.");
