@@ -362,10 +362,12 @@ button { color: inherit; }
 .switch-donor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .8125rem; margin-top: 10px; }
 .switch-donor select { min-width: 0; max-width: 100%; }
 .switch-scopes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.switch-scope-tools { display: flex; flex: 1 1 24rem; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; min-width: 0; max-width: 33rem; }
+.switch-scope-tools .search-input { flex: 1 1 12rem; min-width: 0; width: auto; font-size: .8125rem; }
 .switch-duplicates { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; min-height: 36px; padding-inline: 6px; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .switch-duplicates input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--mint); cursor: inherit; }
 .switch-duplicates:has(input:checked) { color: var(--mint); }
-.switch-scopes button { gap: 8px; font-size: .8125rem; }
+.switch-scopes button { gap: 8px; font-size: .8125rem; padding-inline: 10px; }
 .switch-scopes button span { font-size: .6875rem; opacity: .85; font-variant-numeric: tabular-nums; }
 .switch-scopes button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); background: color-mix(in srgb, var(--mint) 9%, var(--control-bg)); }
 .switch-source-warning, .switch-selector-summary .switch-source { color: var(--amber); line-height: 1.5; font-size: .8125rem; margin: 9px 0; }

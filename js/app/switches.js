@@ -403,15 +403,15 @@ function switchSelectorControls() {
       return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}">${media}<span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}${curve}${converted}</span>${warning}<span class="switch-card-status">${active ? "⟦reference.selected⟧" : `⟦pages.Id¦${entry.axisV2Id}⟧`}</span></button>`;
     })
     .join("");
+  const hasSources = state.switchCatalog.some(row => row.origin);
   const readStatus = connected() && state.switchAssignmentsStatus !== "ready"
     ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "⟦pages.SomeAssignmentsCouldNotBeRead⟧" : "⟦pages.ReadingAllSwitchAssignments⟧"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "⟦pages.TheKeyboardMapWillUpdateOnceSelectingIndividual⟧"}</small></div></div>`
     : "";
   return `<div class="switch-selection-row">
     <div class="switch-selector-summary" aria-label="⟦pages.CurrentSwitchProfile⟧">${summary}${selectionContext()}</div>
   </div>
-  ${readStatus}${switchSections(sources, deduplicate)}
+  ${readStatus}${switchSections(sources, deduplicate, hasSources)}
   <div class="switch-catalog-toolbar" data-keyboard-input="allow" ${state.switchScopes.size ? "" : "hidden"}>
-    <input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}">
     <div class="switch-brand-tabs" role="group" aria-label="⟦pages.MagneticSwitchBrand⟧">
       ${["all", ...brands].map(brand => {
         const label = brand === "all" ? "⟦pages.All⟧" : brand === "other" ? "⟦reference.other⟧" : esc(brand);
@@ -433,6 +433,7 @@ function switchSelectorControls() {
     </form>
   </dialog>
   <div class="switch-selector-note"><b>⟦firmwareBehavior⟧</b><span>⟦pages.SelectingAProfileStagesItsDetailedAxisId⟧</span></div>
+  ${hasSources && showsSwitchSources(state.switchScopes) ? switchDonorPicker() : ""}
   ${switchReferencePanel()}`;
 }
 
@@ -616,10 +617,13 @@ function allSwitchesShown() {
     state.switchBrand === "all" && !state.switchSearch.trim() && !state.switchDonor;
 }
 
-function switchSections(sources, deduplicate) {
-  if (!state.switchCatalog.some(row => row.origin))
-    return state.switchExtensionError ? '<p class="switch-source-warning">⟦imports.unavailable⟧</p>' : "";
+function switchSections(sources, deduplicate, hasSources) {
   const groups = state.switchScopes;
+  const search = groups.size
+    ? `<input class="search-input" id="switchSearch" type="search" aria-label="⟦switchSearch⟧" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}">`
+    : "";
+  if (!hasSources)
+    return (state.switchExtensionError ? '<p class="switch-source-warning">⟦imports.unavailable⟧</p>' : "") + search;
   const counts = { all: deduplicate(state.switchDonor ? switchSourceRows("") : sources).length };
   // Cross-category duplicates only compete within the selected categories.
   const selected = deduplicate(sources.filter(entry => groups.has(entry.scope ?? "ae64")));
@@ -631,12 +635,13 @@ function switchSections(sources, deduplicate) {
     const active = id === "all" ? allSwitchesShown() : groups.has(id);
     return `<button type="button" class="button secondary" data-switch-scope="${id}"${help ? ` aria-description="${help}"` : ""} aria-pressed="${active}">${label} <span>${counts[id]}</span></button>`;
   }).join("");
-  const showSources = showsSwitchSources(groups);
   const hint = groups.has("converted") || state.switchDonor ? "⟦imports.modelNote⟧" : groups.size === 1 && groups.has("shared") ? "⟦imports.exactNote⟧" : "";
   return `<div class="switch-scopes" role="group" data-keyboard-input="allow" aria-label="⟦imports.scope⟧">${buttons}
-    <label class="switch-duplicates" title="⟦imports.duplicateHint⟧"><input id="hideSwitchDuplicates" type="checkbox" ${state.hideSwitchDuplicates ? "checked" : ""}>⟦imports.hideDuplicates⟧</label>
+    <div class="switch-scope-tools">
+      ${search}
+      <label class="switch-duplicates" title="⟦imports.duplicateHint⟧"><input id="hideSwitchDuplicates" type="checkbox" ${state.hideSwitchDuplicates ? "checked" : ""}>⟦imports.hideDuplicates⟧</label>
+    </div>
   </div>
-    ${showSources ? switchDonorPicker() : ""}
     ${hint ? `<p class="switch-source-warning">${hint}</p>` : ""}`;
 }
 

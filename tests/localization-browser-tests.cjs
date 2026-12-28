@@ -200,7 +200,8 @@ async function main() {
         await page.evaluate(() => { state.profile.performance[15].axisCoefficient--; render(); });
         const panel = page.locator("#switchReference");
         assert.ok(await panel.evaluate(el => el.matches(".switch-reference:last-child") &&
-          el.previousElementSibling.matches(".switch-selector-note")));
+          el.previousElementSibling.matches(".switch-donor") &&
+          el.previousElementSibling.previousElementSibling.matches(".switch-selector-note")));
         const before = await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]);
         if (!await panel.evaluate(el => el.open)) await panel.locator(":scope > summary").click();
         await panel.locator(".reference-results article").first().waitFor();
@@ -243,8 +244,10 @@ async function main() {
         const hideDuplicates = page.locator("#hideSwitchDuplicates");
         const tip = page.locator("#switchOriginTip");
         assert.equal(await hideDuplicates.isChecked(), true);
-        assert.ok(await page.locator(".switch-duplicates").evaluate(el =>
-          Math.abs(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right) < 2));
+        assert.ok(await page.locator(".switch-scopes #switchSearch").evaluate(el =>
+          el.nextElementSibling.matches(".switch-duplicates") &&
+          Math.abs(el.nextElementSibling.getBoundingClientRect().right -
+            el.closest(".switch-scopes").getBoundingClientRect().right) < 2));
         for (const id of ["ae64", "shared", "high", "converted", "unsupported"]) {
           const sourceButton = page.locator(`[data-switch-scope="${id}"]`);
           await sourceButton.hover();
