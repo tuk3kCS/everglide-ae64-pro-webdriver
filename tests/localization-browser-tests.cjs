@@ -68,9 +68,10 @@ async function main() {
     await choose("vi");
     assert.equal(await page.locator("#tryWorkspace").textContent(), "Dùng thử Reloaded");
     assert.equal(await page.evaluate(() => AE64Locale.resolve("⟦pages.Change¦2¦⟦state.staged⟧¦⟦grammar.pluralSuffix⟧⟧")), "2 thay đổi chờ áp dụng");
-    const missingVi = await page.evaluate(() => Object.keys(state.translations.en)
-      .filter(key => !Object.hasOwn(state.translations.vi, key)));
-    assert.deepEqual(missingVi, []);
+    for (const code of ["vi", "ru", "pt-BR"]) {
+      const parsed = await page.evaluate(code => Object.keys(state.translations[code]), code);
+      assert.deepEqual(new Set(parsed), keys, code + " runtime key / placeholder parity");
+    }
     await choose("fr-CA");
     assert.equal(await page.locator("#tryWorkspace").textContent(), "Essayer <b> & tester");
     assert.equal(await page.locator("#tryWorkspace b").count(), 0);
@@ -86,7 +87,7 @@ async function main() {
       renderToolbar();
       document.querySelector("#quickProfileName").value = value;
     }, name);
-    for (const lang of ["vi", "en", "fr-CA"]) {
+    for (const lang of ["vi", "pt-BR", "ru", "en", "fr-CA"]) {
       await choose(lang);
       assert.equal(await page.locator("#quickProfileName").inputValue(), name);
       assert.equal(await page.locator('#quickProfileSelect option[value="0"]').textContent(), name);
@@ -96,13 +97,48 @@ async function main() {
     for (const file of ["index.html", "legacy/index.html"]) {
       await open(file);
       if (file === "index.html") await page.locator("#tryWorkspace").click();
-      for (const lang of ["vi", "en"]) {
+      else await page.evaluate(() => openWorkspace());
+      for (const lang of ["vi", "ru", "pt-BR", "en"]) {
         await choose(lang);
         assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
         for (const name of ["overview", "performance", "lighting", "keymap", "advanced", "gamepad", "firmware", "diagnostics", "settings"]) {
           await page.evaluate(tab => { state.page = tab; render(); }, name);
           await noLeaks();
         }
+        if (file === "index.html") await page.locator('#sideNav [data-view="switches"]').click();
+        else await page.evaluate(() => {
+          state.page = "performance";
+          state.performanceWorkspace = "switches";
+          render();
+        });
+        const panel = page.locator("#switchReference");
+        const before = await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]);
+        if (!await panel.evaluate(el => el.open)) await panel.locator(":scope > summary").click();
+        await panel.locator(".reference-results article").first().waitFor();
+        const select = panel.locator("select"), search = panel.locator("input");
+        await select.selectOption("1ca6:3009");
+        await search.fill("哪吒轴");
+        assert.match(await panel.locator(".reference-results").innerText(), /哪吒轴/);
+        await select.selectOption("1ca6:300a");
+        assert.equal(await panel.locator("article").count(), 0);
+        await search.fill("");
+        await panel.locator("[data-next]").click();
+        assert.equal(await panel.locator("article").count(), 24);
+        await panel.locator("[data-prev]").click();
+        await select.selectOption("");
+        await search.fill("#4112");
+        assert.equal(await panel.locator("article").count(), 1);
+        await search.fill("0030000a");
+        assert.match(await panel.locator(".reference-meta span").innerText(), /76/);
+        await search.fill("Babao L");
+        assert.match(await panel.locator(".reference-results").innerText(), /WS Babao L/);
+        await search.fill("");
+        assert.equal(await panel.locator("[data-axis-v2-id]").count(), 0);
+        assert.equal(await page.locator("[data-axis-v2-id]").count(), 82);
+        assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
+        await noLeaks();
+        await panel.locator(":scope > summary").click();
+        await page.evaluate(() => { state.performanceWorkspace = "tuning"; });
       }
     }
     await page.setViewportSize({ width: 390, height: 820 });

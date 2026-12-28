@@ -641,6 +641,7 @@ const state = {
   switchCatalog: [], switchCatalogStatus: "loading", switchCatalogError: "",
   switchAssignmentsStatus: "idle", switchAssignmentsError: "",
   switchBrand: "all", switchSearch: "",
+  referenceOpen: false, referenceRequest: null, referenceKeyboard: "", referenceSearch: "", referenceOffset: 0,
   lightingTab: "main",
   stripSelected: 0,
   lightingSelectedKeys: new Set(),

@@ -839,7 +839,8 @@
         "aliases": [
           "Babao","Alpha"
         ]
-      }
+      },
+      "image": "assets/images/he_switch_images/12336.webp"
     },
     {
       "axisV2Id": 12352,
@@ -854,9 +855,9 @@
         "color": "#ece8e8"
       },
       "display": {
-        "name": "WS Babao Pink Lotus",
+        "name": "WS Babao L",
         "aliases": [
-          "Babao","Lotus"
+          "Babao","Babao L"
         ]
       }
     },

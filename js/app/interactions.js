@@ -611,6 +611,7 @@ function bindPage() {
         render();
         showToast("⟦interactions.PerformanceSettingsStagedForAllKeys⟧");
       });
+    if (state.performanceWorkspace === "switches") bindSwitchReference();
     document
       .querySelector("#switchSearch")
       ?.addEventListener("input", (event) => {

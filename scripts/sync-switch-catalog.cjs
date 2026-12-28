@@ -7,7 +7,7 @@ const { parseArgs } = require("node:util");
 const { SWITCH_CATALOG_PATH, SWITCH_CATALOG_DEVICE: device, switchColor, validateSwitchCatalog } = require("../js/app/switches.js");
 
 const root = path.resolve(__dirname, "..");
-const driver = new URL("https://www.xsyd.top/v2-app/device");
+const driver = new URL("https://hub.xsyd.top/keyboard");
 const api = new URL("https://api.sparklinkplayjoy.com/api/v1/getAxisListV3");
 const parameters = { board_id: device.boardId, vid: device.vendorId, pid: device.productId };
 const firmwareFields = ["axisRangeMax", "axisCoefficient"];
@@ -105,14 +105,18 @@ async function readText(url, limit, headers) {
 
 async function fetchVendorResponse() {
   const html = await readText(driver, 512 * 1024);
-  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])([^"']+)\1/gi)]
-    .map((match) => new URL(match[2], driver))
-    .filter((url) => url.origin === driver.origin && /^\/v2-app\/js\/index-[\w-]+\.js$/.test(url.pathname));
-  if (scripts.length !== 1) throw new Error("Could not find the manufacturer's public webdriver bundle.");
-  const bundle = await readText(scripts[0], 4 * 1024 * 1024);
+  // XSYD's hub splits public request setup and keyboard API routes across modules.
+  const scripts = [...html.matchAll(/(?:src|href)=["'](\/keyboard\/js\/[\w-]+\.js)["']/gi)];
+  function moduleText(prefix) {
+    const paths = new Set(scripts.map(m => m[1]).filter(p => p.startsWith("/keyboard/js/" + prefix + "-")));
+    if (paths.size !== 1) throw new Error("Could not identify the manufacturer's " + prefix + " module.");
+    return readText(new URL([...paths][0], driver), 4 * 1024 * 1024);
+  }
+  const [bundle, routes] = await Promise.all([moduleText("useVersionHooks"), moduleText("keyboard-api")]);
   // Use the anonymous application header distributed to every visitor. It stays in memory.
-  const appKey = bundle.match(/\.headers\[\s*["']Xs-API-Key["']\s*\]\s*=\s*(["'])([\w+\/=-]{8,256})\1/i)?.[2];
-  if (!appKey || !bundle.includes(api.origin) || !bundle.includes("/getAxisListV3"))
+  const variable = bundle.match(/\.headers\[\s*["'\x60]Xs-API-Key["'\x60]\s*\]\s*=\s*(\w+)\b/i)?.[1];
+  const appKey = variable && bundle.match(new RegExp("\\b" + variable + "=([\\x60'\"])([\\w+/=-]{8,256})\\1"))?.[2];
+  if (!appKey || !routes.includes(api.origin) || !(bundle + routes).includes("/getAxisListV3"))
     throw new Error("The manufacturer webdriver changed its public catalog request.");
   const url = new URL(api);
   url.search = new URLSearchParams({ ...parameters, t: String(Date.now()) });

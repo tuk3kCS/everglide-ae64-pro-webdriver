@@ -331,6 +331,24 @@ button { color: inherit; }
 .switch-selector-summary span, .switch-selector-summary small { color: var(--muted); font-size: .625rem; line-height: 1.45; }
 .switch-selector-summary > div > span { font-weight: 850; letter-spacing: .08em; }
 .switch-selector-summary b { color: var(--mint); font-size: .9375rem; }
+.switch-reference { scroll-margin-top: 11rem; margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.switch-reference summary { color: var(--mint); font-weight: 700; cursor: pointer; }
+.switch-reference > summary { font-size: .875rem; }
+.reference-body { font-size: .8125rem; line-height: 1.55; color: var(--muted); }
+.reference-filters, .reference-results article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; }
+.reference-filters > * { min-width: 0; width: 100%; margin: 0; }
+.reference-meta, .reference-results article > div:first-child { display: flex; align-items: center; gap: 8px; }
+.reference-meta { flex-wrap: wrap; margin: 10px 0; }
+.reference-meta span { margin-right: auto; }
+.reference-meta button { font-size: .75rem; min-height: 32px; padding: 5px 10px; }
+.reference-results { max-height: min(48svh, 30rem); overflow: auto; }
+.reference-results article { border-top: 1px solid var(--line); align-items: center; padding: 10px 6px; overflow-wrap: anywhere; }
+.reference-results b { color: var(--text); }
+.reference-results small { display: block; font-size: .75rem; }
+.reference-results img { flex: none; object-fit: contain; border-radius: 6px; }
+@media (max-width: 720px) {
+  .reference-filters, .reference-results article { grid-template-columns: minmax(0, 1fr); }
+}
 .switch-catalog-toolbar { display: grid; gap: 10px; margin: 14px 0; }
 .switch-brand-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 3px; }
 .switch-brand-tabs button { flex: none; min-height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--control-bg); color: var(--muted); font-size: .6875rem; font-weight: 800; cursor: pointer; }

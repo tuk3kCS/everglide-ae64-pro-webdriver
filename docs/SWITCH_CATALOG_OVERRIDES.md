@@ -1,6 +1,6 @@
 # Magnetic switch catalog and updater
 
-The webdriver reads [one local catalog](../assets/hall-effect-switches/catalog.json) for AE64 Pro board `0030000a`, USB VID `1ca6`, PID `300a`. Reloaded and Legacy use the same file.
+The webdriver reads [one local catalog](../assets/hall-effect-switches/catalog.json) for AE64 Pro board `0030000a`, USB VID `1ca6`, PID `300a`. Reloaded and Legacy use the same file. A separate [read-only XSYD index](../assets/hall-effect-switches/README.md) lists profiles on other keyboards. No IDs from that index are used to program AE64 keys.
 
 ## Check and import
 
@@ -13,7 +13,7 @@ node scripts/sync-switch-catalog.cjs
 
 The first command reports what would be added. The second downloads the same board-specific catalog and adds missing detail axis IDs. Existing values, names, aliases, groups, and explicit images stay in place. If the manufacturer gives a known ID a different range or coefficient, the tool prints both values for review. Profiles omitted upstream remain available for keyboards that already use them. The tool validates the full response before saving and replaces the catalog in one write. A repeat with the same data leaves the file byte-for-byte unchanged.
 
-The command reads the [factory driver's public entry](https://www.xsyd.top/v2-app), uses the anonymous application header from its current bundle, and queries its `getAxisListV3` endpoint. It uses no account session and saves neither the header nor the downloaded bundle. For offline input, load the Magnetic Switch Selector on the connected AE64 Pro in the factory driver, save a network HAR with response content, then run:
+The command reads the [factory driver's public entry](https://hub.xsyd.top/keyboard), uses the anonymous application header from its current bundle, and queries its `getAxisListV3` endpoint. It uses no account session and saves neither the header nor the downloaded bundle. For offline input, load the Magnetic Switch Selector on the connected AE64 Pro in the factory driver, save a network HAR with response content, then run:
 
 ```text
 node scripts/sync-switch-catalog.cjs --from-har path/to/capture.har --check
