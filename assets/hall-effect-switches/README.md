@@ -21,9 +21,15 @@ The AE64 Pro still lists 76 of 82 historical profiles. IDs 12336, 12352, 14240, 
 
 ### Experimental switch assignments
 
-Choose **All** to show all 422 records together and clear search, brand and source filters. Toggle **AE64 Pro** (82 originals), **Imported** (191 profiles), **Converted** (120 estimates) and **Unsupported** (29 read-only records) independently. By default the first two groups are active. Turning off all four leaves the grid empty until you select a group.
+Choose **All** to include every source and clear the search and brand filters. Clear **Hide potential duplicates** to show all 422 records. Toggle **AE64 Pro** (82 originals), **Imported** (191 profiles), **Converted** (120 estimates) and **Unsupported** (29 read-only records) independently. By default the first two groups are active. Turning off all four leaves the grid empty until you select a group.
 
-The brand filters group brands with one or two selectable switches under **Other**. The original display brand stays visible on the card and searchable. Counts for grouping use the full selectable catalog, so changing source filters cannot move a brand between tabs. The four UFO entries labeled ZLXQ (重力星球) are grouped under [GravaStar](https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches), with ZLXQ retained as a search alias.
+Hover or focus a source button to read its description. **Hide potential duplicates** starts checked, showing 266 of the 273 default profiles. It keeps one result per exact original XSYD brand and name among the current matches. Priority runs from AE64 Pro to Imported, Converted, then Unsupported. Ties use the lowest profile ID. With all sources and no other filters, this leaves 380 of 422 cards. Source buttons show the unfiltered totals. Search for an exact ID or clear the checkbox to see another calibration. The filter never changes assigned settings or the reference list.
+
+The **UR Studio**, **Huano**, **Outemu** and **OKT** filters group profiles by their name prefixes, including alternate calibrations. **UR** maps to **UR Studio**. Searching for **Otemu** or **高特** also finds Outemu switches. TTC Zero35 HE appears under **TTC**. Polar Crystal Blade, Polar Peach and Polar Lunar Rock appear under **Unionwell / Greetech**. Original names remain searchable.
+
+**Haimu** includes two imported and two converted profiles. **Hejin** includes three imported profiles. [Raesha RX-0183](https://rx-raesha.com/essay/143) (#15456) uses the manufacturer’s product photo, appears under **Other** and remains searchable as RX-0183 Magnetic.
+
+Brands with one or two selectable switches usually appear under **Other**. **UGAMING** has a dedicated filter for Mount Tai HE (#12304) and Mount Tai GT (#13504). The original display brand stays visible on the card and searchable. Counts for grouping use the full selectable catalog, so changing source filters cannot move a brand between tabs. The four UFO entries labeled ZLXQ (重力星球) are grouped under [GravaStar](https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches), with ZLXQ retained as a search alias.
 
 Open an **Unsupported** card to inspect the travel, coefficient, magnetic flux and source keyboards. This group contains 28 alternate calibrations and one KTC profile with no shared switch data. Inspection cannot assign a switch.
 
@@ -33,7 +39,24 @@ The source keyboard menu affects converted profiles only. Choose a source to see
 
 Back up your settings first. Try a single key, apply the change and recalibrate. Check that the key releases reliably and that measured travel makes sense. A switch selection may affect multiple onboard profiles.
 
-[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 110 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 116 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+
+### Brand and model review
+
+The December 28, 2026 *AE64 Pro – Switch Research & Images* review matched 129 records by profile ID, original name, vendor ID, travel, coefficient and flux. The 33 High and 38 Medium matches updated six AE64 Pro labels and 65 imported labels. The 58 Low matches kept their existing labels. Previous display names remain searchable.
+
+Confidence applies to the brand and English name only. A Medium match can be a translation or a possible variant. For example, #13232 retains “Planet” alongside GravaStar UFO. The listed travel for Unionwell #14560, #14576 and #14592 differs from the driver’s 3.40 mm. All profiles keep their original calibration. For #14720, TTC makes the switch and AUSDOM identifies the keyboard.
+
+<details>
+<summary>Reviewed profile IDs by confidence</summary>
+
+**High** — 12400, 12448, 12512, 12560, 13296, 13312, 13328, 13344, 13360, 13376, 13488, 13600, 13616, 13648, 13776, 13840, 14096, 14224, 14480, 14720, 14880, 14928, 15040, 15264, 15456, 15472, 15584, 15600, 15632, 15952, 18560, 21904, 22816
+
+**Medium** — 12368, 12416, 13200, 13232, 13280, 13392, 13424, 13456, 13536, 13872, 13968, 14032, 14048, 14064, 14112, 14416, 14448, 14512, 14560, 14576, 14592, 14640, 14848, 14896, 14976, 15248, 15312, 15376, 15504, 15728, 15824, 15856, 16032, 16432, 17008, 20256, 21568, 22832
+
+</details>
+
+Five High matches gained product photos (#13616, #13648, #14928, #15632 and #18560). Each source is recorded in [switch-labels.json](switch-labels.json). Charts, candidate variants and family images from this review were excluded.
 
 The Wooting group includes Tikken 40, Tikken 60 and the separate Lekker Tikken profile. The [Light](https://wooting.io/product/wooting-lekker-tikken-light-switch) and [Medium](https://wooting.io/product/wooting-lekker-tikken-medium-switch) photos illustrate 40 and 60 respectively. Wooting does not document that numeric mapping. The XSYD names and calibration records remain unchanged.
 

@@ -46,7 +46,8 @@
     "color": "#b34b05"
   },
   "4768": {
-    "name": "Haimu Clicky HE"
+    "name": "Haimu Clicky HE",
+    "brand": "Haimu"
   },
   "4784": {
     "name": "Preflow QuickSilver Silent V2",
@@ -284,6 +285,7 @@
   },
   "12304": {
     "name": "Mount Tai HE",
+    "brand": "UGAMING",
     "color": "#90e9ff",
     "image": "assets/hall-effect-switches/images/profile-12304.webp",
     "source": {
@@ -296,16 +298,26 @@
     ]
   },
   "13200": {
-    "name": "Thunderflash",
-    "color": "#efeed8"
+    "name": "PHYLINA Lightning HE",
+    "color": "#efeed8",
+    "brand": "PHYLINA",
+    "aliases": [
+      "Thunderflash"
+    ]
   },
   "13216": {
     "name": "Haimu",
+    "brand": "Haimu",
     "color": "#e8dfdf"
   },
   "13232": {
-    "name": "Planet",
-    "color": "#959090"
+    "name": "GravaStar UFO Magnetic (Planet)",
+    "color": "#959090",
+    "brand": "GravaStar",
+    "aliases": [
+      "Planet",
+      "GravaStar UFO Magnetic"
+    ]
   },
   "13248": {
     "name": "Magnetic Jade Emerald Heavy Tactile",
@@ -321,77 +333,124 @@
     ]
   },
   "13280": {
-    "name": "Butterfly Wing",
-    "color": "#f4ebeb"
+    "name": "REDMAGIC Butterfly Wing HE",
+    "color": "#f4ebeb",
+    "brand": "REDMAGIC",
+    "aliases": [
+      "Butterfly Wing"
+    ]
   },
   "13296": {
-    "name": "Honey Snow",
-    "color": "#feebeb"
+    "name": "AULA Snowglow Magnetic",
+    "color": "#feebeb",
+    "brand": "Aula",
+    "aliases": [
+      "Honey Snow"
+    ]
   },
   "13312": {
-    "name": "Black Emperor",
+    "name": "LEOBOG Black King Magnetic",
     "color": "#959595",
     "image": "assets/hall-effect-switches/images/profile-13312.webp",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
       "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
       "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
-    }
+    },
+    "brand": "LEOBOG",
+    "aliases": [
+      "Black Emperor"
+    ]
   },
   "13328": {
-    "name": "Sea Emperor",
+    "name": "LEOBOG Dragon King Magnetic",
     "color": "#52a9ff",
     "image": "assets/hall-effect-switches/images/profile-13312.webp",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
       "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
       "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
-    }
+    },
+    "brand": "LEOBOG",
+    "aliases": [
+      "Sea Emperor"
+    ]
   },
   "13344": {
-    "name": "Jade Emperor",
+    "name": "LEOBOG Jade King Magnetic",
     "color": "#fed039",
     "image": "assets/hall-effect-switches/images/profile-13312.webp",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
       "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
       "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
-    }
+    },
+    "brand": "LEOBOG",
+    "aliases": [
+      "Jade Emperor"
+    ]
   },
   "13360": {
-    "name": "Pink Emperor",
-    "color": "#ffbaf8"
+    "name": "LEOBOG Pink King Magnetic",
+    "color": "#ffbaf8",
+    "brand": "LEOBOG",
+    "aliases": [
+      "Pink Emperor",
+      "Powder King"
+    ]
   },
   "13376": {
-    "name": "Godlike",
-    "color": "#e3e2e2"
+    "name": "AULA Godmode Magnetic",
+    "color": "#e3e2e2",
+    "brand": "Aula",
+    "aliases": [
+      "Godlike"
+    ]
   },
   "13392": {
-    "name": "Ice Heart",
-    "color": "#dcdcdc"
+    "name": "AULA Ice Core Magnetic",
+    "color": "#dcdcdc",
+    "brand": "Aula",
+    "aliases": [
+      "Ice Heart"
+    ]
   },
   "13408": {
     "name": "Astral Realm",
     "color": "#cae3f9"
   },
   "13424": {
-    "name": "Sky",
-    "color": "#4571eb"
+    "name": "SOULEELS Sky HE",
+    "color": "#4571eb",
+    "brand": "Souleels",
+    "aliases": [
+      "Sky"
+    ]
   },
   "13440": {
     "name": "Babao Clacky",
     "color": "#f5e2e2"
   },
   "13456": {
-    "name": "Thanos",
-    "color": "#e3a3fb"
+    "name": "VGN Thanos HE",
+    "color": "#e3a3fb",
+    "brand": "VGN",
+    "aliases": [
+      "Thanos"
+    ]
   },
   "13488": {
-    "name": "Star Mirage",
-    "color": "#f457ba"
+    "name": "WLmouse × Gateron Star Fantasy",
+    "color": "#f457ba",
+    "brand": "WLmouse × Gateron",
+    "aliases": [
+      "Star Mirage",
+      "WLxGATERON"
+    ]
   },
   "13504": {
     "name": "Mount Tai GT",
+    "brand": "UGAMING",
     "color": "#e7e2e2",
     "image": "assets/hall-effect-switches/images/profile-13504.webp",
     "source": {
@@ -414,11 +473,16 @@
     }
   },
   "13536": {
-    "name": "Polar",
-    "color": "#d3e811"
+    "name": "Unionwell Polar Magnetic",
+    "color": "#d3e811",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Polar"
+    ]
   },
   "13552": {
     "name": "Unionwell Polar Crystal Blade",
+    "brand": "Unionwell / Greetech",
     "color": "#565576",
     "image": "assets/hall-effect-switches/images/profile-13552.webp",
     "source": {
@@ -429,6 +493,7 @@
   },
   "13568": {
     "name": "Unionwell Polar Peach",
+    "brand": "Unionwell / Greetech",
     "color": "#f99f9f",
     "image": "assets/hall-effect-switches/images/profile-13568.webp",
     "source": {
@@ -442,19 +507,43 @@
     "color": "#ddd9d9"
   },
   "13600": {
-    "name": "Qilin Pro",
-    "color": "#06ff38"
+    "name": "Gateron Qilin Pro",
+    "color": "#06ff38",
+    "brand": "GATERON",
+    "aliases": [
+      "Qilin Pro"
+    ]
   },
   "13616": {
-    "name": "Star Magnet"
+    "name": "Kailh Star Magnetic",
+    "brand": "Kailh",
+    "aliases": [
+      "Star Magnet"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-13616.jpg",
+    "source": {
+      "page": "https://kailhswitch.net/products/kailh-star-magnetic-moon-magnetic-keyboard-switch-quick-actuation-long-life-light-pipe-light-transmission-he-keyboard-switch",
+      "image": "https://kailhswitch.net/cdn/shop/files/6_5e016fd6-e5b7-453a-8544-155378b09db2.jpg?v=1747381259&width=800",
+      "evidence": "Kailh’s Galaxy series includes Star and Moon. The Star image matches the named version."
+    }
   },
   "13632": {
     "name": "Linglong",
     "color": "#c4b2b2"
   },
   "13648": {
-    "name": "Focus",
-    "color": "#fb7d00"
+    "name": "Designer Studio × ESPTiger Focus HE",
+    "color": "#fb7d00",
+    "brand": "Designer Studio × ESPTiger",
+    "aliases": [
+      "Focus"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-13648.jpg",
+    "source": {
+      "page": "https://sprinkle-wok-07e.notion.site/Focus-HE-2053e206b5dc80b49382d20341844c7a?pvs=21",
+      "image": "https://kbdfans.com/cdn/shop/files/1_d7b40215-7ac4-47f6-9b09-ee7b98dffa5a.jpg?v=1747361110",
+      "evidence": "The joint product listing and catalog agree on the model. Travel is 3.3 ± 0.1 mm."
+    }
   },
   "13696": {
     "name": "Angel",
@@ -477,8 +566,12 @@
     "color": "#f591cd"
   },
   "13776": {
-    "name": "Ice God",
-    "color": "#bef4ed"
+    "name": "TTC Ice God Magnetic",
+    "color": "#bef4ed",
+    "brand": "TTC",
+    "aliases": [
+      "Ice God"
+    ]
   },
   "13808": {
     "name": "UR Studio Ice Extreme",
@@ -495,14 +588,18 @@
     "color": "#f5e7e7"
   },
   "13840": {
-    "name": "Radiance C1",
+    "name": "MMD C1 Magnetic",
     "color": "#ffffff",
     "image": "assets/hall-effect-switches/images/profile-13840.png",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i4/3247485954/O1CN01cpmgsQ1tqzHkpjeWQ_!!3247485954.png",
       "page": "https://tao.hooos.com/goods_awRerw2totMJZMYdM3cQzacjty-xzQZZ4sOmqo9gQMtX.html",
       "evidence": "极曜C1磁轴电磁触发电竞游戏键轴"
-    }
+    },
+    "brand": "MMD",
+    "aliases": [
+      "Radiance C1"
+    ]
   },
   "13856": {
     "name": "Jinyun Magnetic",
@@ -515,8 +612,12 @@
     }
   },
   "13872": {
-    "name": "Rice Paddy",
-    "color": "#e8e816"
+    "name": "AJAZZ Rice Paddy Magnetic",
+    "color": "#e8e816",
+    "brand": "AJAZZ",
+    "aliases": [
+      "Rice Paddy"
+    ]
   },
   "13888": {
     "name": "Magnetic Pink",
@@ -554,8 +655,12 @@
     ]
   },
   "13968": {
-    "name": "Ice Soul HE",
-    "color": "#e8dfc1"
+    "name": "PMO Ice Soul HE",
+    "color": "#e8dfc1",
+    "brand": "PMO",
+    "aliases": [
+      "Ice Soul HE"
+    ]
   },
   "13984": {
     "name": "Magnetic Sound",
@@ -570,19 +675,32 @@
     "color": "#e17070"
   },
   "14032": {
-    "name": "Revelation",
-    "color": "#ee7373"
+    "name": "VGN Divine Spark Magnetic",
+    "color": "#ee7373",
+    "brand": "VGN",
+    "aliases": [
+      "Revelation"
+    ]
   },
   "14048": {
-    "name": "Silver Ear",
-    "color": "#cfcfcf"
+    "name": "AJAZZ Silver Ear",
+    "color": "#cfcfcf",
+    "brand": "AJAZZ",
+    "aliases": [
+      "Silver Ear"
+    ]
   },
   "14064": {
-    "name": "Flowing Light",
-    "color": "#1fcee1"
+    "name": "BGX Flowing Light",
+    "color": "#1fcee1",
+    "brand": "BGX",
+    "aliases": [
+      "Flowing Light"
+    ]
   },
   "14080": {
     "name": "Unionwell Polar Lunar Rock",
+    "brand": "Unionwell / Greetech",
     "color": "#ffffff",
     "image": "assets/hall-effect-switches/images/profile-14080.webp",
     "source": {
@@ -599,17 +717,22 @@
       "image": "https://media.dpqp.jp/media/products/keyswitch/titan-nation-miami-magnetic/2026/35504a8ca0abefe5.webp",
       "page": "https://dpqp.jp/keyswitch/titan-nation-miami-magnetic",
       "evidence": "迈阿密. Model-labeled image. 3.5 ± 0.1 mm."
-    }
+    },
+    "brand": "Titan Nation"
   },
   "14112": {
-    "name": "Fengshen",
+    "name": "IPI Fengshen HE",
     "color": "#f45858",
     "image": "assets/hall-effect-switches/images/profile-14112.webp",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i2/2217671256090/O1CN01u39eQq1urH8yfumY8_!!4611686018427381786-0-item_pic.jpg",
       "page": "https://tao.hooos.com/goods_7pzG2Myh4t53N526DxCnn6FMtV-qKZqqrSX5GOyPyQF7W.html",
       "evidence": "IPI封神磁轴键盘透明轴体开关HIFI麻将音键盘轴体"
-    }
+    },
+    "brand": "IPI",
+    "aliases": [
+      "Fengshen"
+    ]
   },
   "14128": {
     "name": "Star Mist",
@@ -636,14 +759,18 @@
     "color": "#e8e8e8"
   },
   "14224": {
-    "name": "DrunkDeer Qian",
+    "name": "DrunkDeer Qian Blue HE",
     "color": "#1e417d",
     "image": "assets/hall-effect-switches/images/profile-5568.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/drunkdeer-qian-blue/2026/c035476864d2ba7d.webp",
       "page": "https://dpqp.jp/keyswitch/drunkdeer-qian-blue",
       "evidence": "乾轴. Blue variant from the #1e417d profile, 4.0 ± 0.2 mm. https://wiki.smzdm.com/p/4xz7qry/"
-    }
+    },
+    "brand": "DrunkDeer",
+    "aliases": [
+      "DrunkDeer Qian"
+    ]
   },
   "14336": {
     "name": "Babao Gamma",
@@ -682,42 +809,62 @@
     }
   },
   "14416": {
-    "name": "ESU Magnetic",
-    "color": "#e0d9d9"
+    "name": "IPI × EAZSOO ESU Magnetic",
+    "color": "#e0d9d9",
+    "brand": "IPI × EAZSOO",
+    "aliases": [
+      "ESU Magnetic"
+    ]
   },
   "14432": {
     "name": "Outemu",
     "color": "#f5f1f1"
   },
   "14448": {
-    "name": "Sakura Snow",
-    "color": "#eee9e9"
+    "name": "Huano Sakura Snow",
+    "color": "#eee9e9",
+    "brand": "Huano",
+    "aliases": [
+      "Sakura Snow"
+    ]
   },
   "14464": {
     "name": "Spirit Dragon",
     "color": "#98df60"
   },
   "14480": {
-    "name": "Snow Blade",
-    "color": "#fffcfc"
+    "name": "ATK Snowblade",
+    "color": "#fffcfc",
+    "brand": "ATK",
+    "aliases": [
+      "Snow Blade"
+    ]
   },
   "14496": {
     "name": "Magnetic Yellow"
   },
   "14512": {
-    "name": "Ice Island",
-    "color": "#ebdfdf"
+    "name": "AJAZZ Ice Island",
+    "color": "#ebdfdf",
+    "brand": "AJAZZ",
+    "aliases": [
+      "Ice Island"
+    ]
   },
   "14528": {
     "name": "Grey Wood",
     "color": "#a7a2a2"
   },
   "14560": {
-    "name": "Dawn",
-    "color": "#ede8cb"
+    "name": "Unionwell Polar Dawn Light",
+    "color": "#ede8cb",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Dawn"
+    ]
   },
   "14576": {
-    "name": "Polar Crystal Shine",
+    "name": "Unionwell Polar Crystal Shine",
     "color": "#ede8cb",
     "image": "assets/hall-effect-switches/images/profile-14576.webp",
     "source": {
@@ -727,19 +874,28 @@
     },
     "aliases": [
       "Polar Crystal Shine"
-    ]
+    ],
+    "brand": "Unionwell / Greetech"
   },
   "14592": {
-    "name": "Twilight Glow",
-    "color": "#ede8cb"
+    "name": "Unionwell Polar Dusk Light",
+    "color": "#ede8cb",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Twilight Glow"
+    ]
   },
   "14624": {
     "name": "Libra",
     "color": "#e8dfdf"
   },
   "14640": {
-    "name": "Aquarius",
-    "color": "#f5f1f1"
+    "name": "KTEK Aquarius HE",
+    "color": "#f5f1f1",
+    "brand": "KTEK",
+    "aliases": [
+      "Aquarius"
+    ]
   },
   "14688": {
     "name": "Light Key",
@@ -750,8 +906,13 @@
     "color": "#ff94cd"
   },
   "14720": {
-    "name": "Sagittarius",
-    "color": "#a04646"
+    "name": "TTC Sagittarius Magnetic",
+    "color": "#a04646",
+    "brand": "TTC",
+    "aliases": [
+      "Sagittarius",
+      "AUSDOM Sagittarius"
+    ]
   },
   "14736": {
     "name": "Mystic Ice",
@@ -765,11 +926,16 @@
     "name": "Magnetic Emperor"
   },
   "14848": {
-    "name": "Black Radiance",
-    "color": "#000000"
+    "name": "Guantai Obsidian HE",
+    "color": "#000000",
+    "brand": "Guantai",
+    "aliases": [
+      "Black Radiance"
+    ]
   },
   "14864": {
     "name": "TTC Zero35 HE",
+    "brand": "TTC",
     "color": "#ababab",
     "image": "assets/hall-effect-switches/images/profile-14864.webp",
     "source": {
@@ -779,20 +945,38 @@
     }
   },
   "14880": {
-    "name": "XQK Silver",
-    "color": "#ffffff"
+    "name": "XQK Starlight Silver HE",
+    "color": "#ffffff",
+    "brand": "XQK",
+    "aliases": [
+      "XQK Silver"
+    ]
   },
   "14896": {
-    "name": "Infinity",
-    "color": "#55ea3e"
+    "name": "EWEADN Wuji Magnetic",
+    "color": "#55ea3e",
+    "brand": "EWEADN",
+    "aliases": [
+      "Infinity"
+    ]
   },
   "14912": {
     "name": "Magnetic Jade Custom",
     "color": "#99f487"
   },
   "14928": {
-    "name": "Galaxy",
-    "color": "#62a8d7"
+    "name": "KTT Nebula Magnetic",
+    "color": "#62a8d7",
+    "brand": "KTT",
+    "aliases": [
+      "Galaxy"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-14928.jpg",
+    "source": {
+      "page": "https://www.kttswitch.com/product_391520.html",
+      "image": "https://mechanicalkeyboards.com/cdn/shop/files/26811-B2YXR-KTT-Nebula-Magnetic-Linear-Plate-Mount-Switch.jpg?v=1770755406",
+      "evidence": "KTT gives Nebula as the English name for 星河."
+    }
   },
   "14944": {
     "name": "Moon Amber",
@@ -802,11 +986,13 @@
     "name": "Clear Grey"
   },
   "14976": {
-    "name": "Nezha",
+    "name": "Zhuhai Yuehua Nezha HE",
     "color": "#ffffff",
     "aliases": [
-      "Ne Zha"
-    ]
+      "Ne Zha",
+      "Nezha"
+    ],
+    "brand": "Zhuhai Yuehua"
   },
   "14992": {
     "name": "Magnetic Pole Pro",
@@ -827,8 +1013,12 @@
     }
   },
   "15040": {
-    "name": "Cloud",
-    "color": "#a7c6c6"
+    "name": "AUSDOM Cloud Magnetic",
+    "color": "#a7c6c6",
+    "brand": "AUSDOM",
+    "aliases": [
+      "Cloud"
+    ]
   },
   "15056": {
     "name": "Spirit Cloud",
@@ -891,17 +1081,25 @@
     "color": "#ffffff"
   },
   "15248": {
-    "name": "Hurricane"
+    "name": "EWEADN Hurricane Magnetic",
+    "brand": "EWEADN",
+    "aliases": [
+      "Hurricane"
+    ]
   },
   "15264": {
-    "name": "Polar Evo Glass",
+    "name": "Unionwell Polar Evo Glass",
     "color": "#26ba75",
     "image": "assets/hall-effect-switches/images/profile-15264.jpg",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i1/2219865381915/O1CN01Q2MmnG1Q17c6byLma_!!2219865381915.png",
       "page": "https://tao.hooos.com/goods_80wbgG2Snt9NQ9vabACgKoibt8-k5v00GfRj84vKa0hk2.html",
       "evidence": "优力纬尔Unionwell冠泰极磁Evo·琉璃轴磁轴键盘轴体冠泰极磁轴"
-    }
+    },
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Polar Evo Glass"
+    ]
   },
   "15280": {
     "name": "Titanium Spirit",
@@ -912,8 +1110,12 @@
     "color": "#cbb4b4"
   },
   "15312": {
-    "name": "Hurricane",
-    "color": "#c8b4b4"
+    "name": "EWEADN Hurricane Magnetic",
+    "color": "#c8b4b4",
+    "brand": "EWEADN",
+    "aliases": [
+      "Hurricane"
+    ]
   },
   "15328": {
     "name": "Babao Moonlight",
@@ -933,8 +1135,12 @@
     "color": "#e76565"
   },
   "15376": {
-    "name": "Cloud Cyan",
-    "color": "#5c2ef2"
+    "name": "Kailh Cloud Cyan Magnetic",
+    "color": "#5c2ef2",
+    "brand": "Kailh",
+    "aliases": [
+      "Cloud Cyan"
+    ]
   },
   "15392": {
     "name": "Babao Blizzard",
@@ -953,20 +1159,42 @@
     "color": "#ede2e2"
   },
   "15456": {
-    "name": "RX-0183 Magnetic",
-    "color": "#ee0a0a"
+    "name": "Raesha RX-0183 Magnetic",
+    "brand": "Raesha",
+    "image": "assets/hall-effect-switches/images/profile-15456.png",
+    "color": "#ee0a0a",
+    "aliases": [
+      "RX-0183 Magnetic",
+      "RX-183",
+      "瑞翼鲨",
+      "Raesha RX-0183"
+    ],
+    "source": {
+      "page": "https://rx-raesha.com/essay/143",
+      "image": "https://oss.rx-raesha.com/image/17970355396089257.png",
+      "evidence": "Raesha lists RX-0183磁轴 (RX-183) as a linear magnetic switch with 4.0 mm nominal travel."
+    }
   },
   "15472": {
-    "name": "Jiuzi Glass Crystal",
-    "color": "#d9c9c9"
+    "name": "JERRZI Crystal HE",
+    "color": "#d9c9c9",
+    "brand": "JERRZI",
+    "aliases": [
+      "Jiuzi Glass Crystal"
+    ]
   },
   "15488": {
     "name": "Haimu Ice Jade",
+    "brand": "Haimu",
     "color": "#26c96d"
   },
   "15504": {
-    "name": "Ice Soul",
-    "color": "#51f10d"
+    "name": "PMO Ice Soul",
+    "color": "#51f10d",
+    "brand": "PMO",
+    "aliases": [
+      "Ice Soul"
+    ]
   },
   "15520": {
     "name": "Divine Horse",
@@ -984,17 +1212,35 @@
     "color": "#2431ee"
   },
   "15584": {
-    "name": "Latte"
+    "name": "Huano Latte HE",
+    "brand": "Huano",
+    "aliases": [
+      "Latte"
+    ]
   },
   "15600": {
-    "name": "Prism"
+    "name": "Akko Prism Magnetic",
+    "brand": "Akko",
+    "aliases": [
+      "Prism"
+    ]
   },
   "15616": {
     "name": "Twin Stars"
   },
   "15632": {
-    "name": "Seven Stars",
-    "color": "#ffffff"
+    "name": "IPI × Kailh Seven Stars HE",
+    "color": "#ffffff",
+    "brand": "IPI × Kailh",
+    "aliases": [
+      "Seven Stars"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-15632.webp",
+    "source": {
+      "page": "https://shop.ipigame.net/products/flash75",
+      "image": "https://img.alicdn.com/bao/uploaded/i3/2210859013255/O1CN016IsRUSPLZYK21stE_%21%214611686018427384967-0-item_pic.jpg",
+      "evidence": "IPI specifies a customized Kailh switch in the dual-star edition of the FLASH75."
+    }
   },
   "15648": {
     "name": "Minglong Crystal",
@@ -1035,7 +1281,11 @@
     "color": "#7258d9"
   },
   "15728": {
-    "name": "Jiuzi White Jade"
+    "name": "JERRZI White Jade HE",
+    "brand": "JERRZI",
+    "aliases": [
+      "Jiuzi White Jade"
+    ]
   },
   "15744": {
     "name": "Ink Feather",
@@ -1064,16 +1314,24 @@
     "color": "#7004ed"
   },
   "15824": {
-    "name": "Wukong Pro",
-    "color": "#ffffff"
+    "name": "Everglide Wukong Pro HE",
+    "color": "#ffffff",
+    "brand": "Everglide",
+    "aliases": [
+      "Wukong Pro"
+    ]
   },
   "15840": {
     "name": "Starlight HE",
     "color": "#fff4f4"
   },
   "15856": {
-    "name": "Whirlwind",
-    "color": "#ffd3d3"
+    "name": "EWEADN Whirlwind Magnetic",
+    "color": "#ffd3d3",
+    "brand": "EWEADN",
+    "aliases": [
+      "Whirlwind"
+    ]
   },
   "15872": {
     "name": "Spirit Jade",
@@ -1096,7 +1354,7 @@
     "color": "#ffffff"
   },
   "15952": {
-    "name": "Noble Horse",
+    "name": "TTC Baoma Magnetic",
     "image": "assets/hall-effect-switches/images/profile-15952.webp",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i3/2459583338/O1CN01ghziAn1aWrCHGbETs_!!4611686018427380586-0-item_pic.jpg",
@@ -1104,8 +1362,10 @@
       "evidence": "TTC宝马磁轴创新内置声音包大圆按钮双灯位设计高精度TTC马轴RGB"
     },
     "aliases": [
-      "BMW Magnetic"
-    ]
+      "BMW Magnetic",
+      "Noble Horse"
+    ],
+    "brand": "TTC"
   },
   "15968": {
     "name": "Magnetic Jade Dragon",
@@ -1118,22 +1378,28 @@
   },
   "15984": {
     "name": "Hejin",
+    "brand": "Hejin",
     "color": "#52ed10"
   },
   "16000": {
-    "name": "Hejin Blue Jade"
+    "name": "Hejin Blue Jade",
+    "brand": "Hejin"
   },
   "16016": {
     "name": "Polar V2"
   },
   "16032": {
-    "name": "Cloud Jade",
+    "name": "EPOMAKER Cloud Jade Magnetic",
     "image": "assets/hall-effect-switches/images/profile-16032.jpg",
     "source": {
       "image": "https://img.alicdn.com/bao/uploaded/i4/2217655232513/O1CN01x27R23moL2B2vH2e_!!4611686018427381761-2-item_pic.png",
       "page": "https://tao.hooos.com/goods_Y03gNjocptX47XnyN9fWa9h2t6-5Bmqq9U6a2rVpoBu4.html",
       "evidence": "EPOMAKER云玉轴磁轴线性声优"
-    }
+    },
+    "brand": "EPOMAKER",
+    "aliases": [
+      "Cloud Jade"
+    ]
   },
   "16048": {
     "name": "Quicksilver Ghost",
@@ -1207,7 +1473,11 @@
     "color": "#32ee0c"
   },
   "16432": {
-    "name": "Silver Regent"
+    "name": "ATK Silver Regent",
+    "brand": "ATK",
+    "aliases": [
+      "Silver Regent"
+    ]
   },
   "16448": {
     "name": "GJP Magnetic Jade Pro",
@@ -1464,8 +1734,12 @@
     "color": "#ffffff"
   },
   "17008": {
-    "name": "Cyan Hill",
-    "color": "#24ff02"
+    "name": "SOLAKAKA Cyan Hill",
+    "color": "#24ff02",
+    "brand": "SOLAKAKA",
+    "aliases": [
+      "Cyan Hill"
+    ]
   },
   "17024": {
     "name": "Yaoguang HE",
@@ -1490,8 +1764,18 @@
     "color": "#1008ff"
   },
   "18560": {
-    "name": "Star Pupil",
-    "color": "#ffffff"
+    "name": "Huano Starry Pupil HE",
+    "color": "#ffffff",
+    "brand": "Huano",
+    "aliases": [
+      "Star Pupil"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-18560.jpg",
+    "source": {
+      "page": "https://keybay.tech/collections/he-switches/products/huano-starry-pupil-he-magnetic-switch",
+      "image": "https://keybay.tech/cdn/shop/files/684f3729-0359-49fd-beef-5f1bba3f0861.png?v=1793344805&width=1254",
+      "evidence": "The retail listing identifies HUANO. Published travel of 3.55 ± 0.2 mm fits this profile."
+    }
   },
   "18576": {
     "name": "Spacetime",
@@ -1560,7 +1844,8 @@
     "color": "#b9ecf7"
   },
   "20144": {
-    "name": "Haimu"
+    "name": "Haimu",
+    "brand": "Haimu"
   },
   "20160": {
     "name": "Capsule",
@@ -1598,14 +1883,19 @@
     "name": "Silver Wing"
   },
   "20256": {
-    "name": "Storm"
+    "name": "EWEADN Storm Magnetic",
+    "brand": "EWEADN",
+    "aliases": [
+      "Storm"
+    ]
   },
   "20272": {
     "name": "White Jade",
     "color": "#06f555"
   },
   "20288": {
-    "name": "Hejin 8.0"
+    "name": "Hejin 8.0",
+    "brand": "Hejin"
   },
   "20480": {
     "name": "3D Magnetic",
@@ -1724,12 +2014,20 @@
     "name": "OKT Transparent HE"
   },
   "21568": {
-    "name": "Liora",
-    "color": "#f7f7f7"
+    "name": "AEONEX Liora",
+    "color": "#f7f7f7",
+    "brand": "AEONEX",
+    "aliases": [
+      "Liora"
+    ]
   },
   "21904": {
-    "name": "Crystal Siren",
-    "color": "#f5f5f5"
+    "name": "Everglide Crystal Siren HE",
+    "color": "#f5f5f5",
+    "brand": "Everglide",
+    "aliases": [
+      "Crystal Siren"
+    ]
   },
   "22736": {
     "name": "White Flame HE",
@@ -1769,12 +2067,20 @@
     }
   },
   "22816": {
-    "name": "Peach Crystal",
-    "color": "#ff27f1"
+    "name": "Outemu Peach Crystal Magnetic",
+    "color": "#ff27f1",
+    "brand": "Outemu",
+    "aliases": [
+      "Peach Crystal"
+    ]
   },
   "22832": {
-    "name": "Ice Spirit",
-    "color": "#00e5ff"
+    "name": "Mozhua Ice Spirit Magnetic",
+    "color": "#00e5ff",
+    "brand": "Mozhua",
+    "aliases": [
+      "Ice Spirit"
+    ]
   },
   "22848": {
     "name": "Polar White",

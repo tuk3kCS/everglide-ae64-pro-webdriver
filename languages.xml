@@ -3435,6 +3435,7 @@
     <string key="reference.alias">≈ marks a possible model match based on the USB ID.</string>
     <string key="reference.other">Other</string>
     <string key="reference.keyboard">Keyboard model</string>
+    <string key="imports.listedBy">Keyboards listing this profile</string>
     <string key="reference.all">All keyboards</string>
     <string key="reference.prev">Previous</string>
     <string key="reference.next">Next</string>
@@ -3443,6 +3444,12 @@
     <string key="reference.selected">SELECTED</string>
     <!-- imports -->
     <string key="imports.scope">Switch source</string>
+    <string key="imports.hideDuplicates">Hide potential duplicates</string>
+    <string key="imports.duplicateHint">Keep one match per original XSYD name and brand. Priority goes to AE64 Pro, then Imported, Converted and Unsupported.</string>
+    <string key="imports.catalogHelp">Original factory profiles for the AE64 Pro, including older profiles kept for existing setups.</string>
+    <string key="imports.sharedHelp">Copied unchanged from keyboards whose shared switches all match the AE64 Pro settings. Recalibrate after applying.</string>
+    <string key="imports.convertedHelp">Estimated from other keyboards using shared switches. Test one key first and recalibrate.</string>
+    <string key="imports.unsupportedHelp">View only. These are alternate calibrations or profiles without enough data for conversion.</string>
     <string key="imports.shared">Imported</string>
     <string key="imports.converted">Converted</string>
     <string key="imports.source">{0} · {1} of {2} shared switches match</string>
@@ -6898,6 +6905,7 @@
     <string key="reference.alias">Dấu ≈ chỉ mẫu bàn phím được suy đoán từ mã USB.</string>
     <string key="reference.other">Khác</string>
     <string key="reference.keyboard">Mẫu bàn phím</string>
+    <string key="imports.listedBy">Bàn phím có cấu hình này</string>
     <string key="reference.all">Tất cả bàn phím</string>
     <string key="reference.prev">Trang trước</string>
     <string key="reference.next">Trang sau</string>
@@ -6906,6 +6914,12 @@
     <string key="reference.selected">ĐÃ CHỌN</string>
     <!-- imports -->
     <string key="imports.scope">Nguồn switch</string>
+    <string key="imports.hideDuplicates">Ẩn switch có thể trùng</string>
+    <string key="imports.duplicateHint">Giữ một switch cho mỗi cặp tên và hãng gốc trong XSYD. Ưu tiên AE64 Pro, rồi Từ bàn phím khác, Đã quy đổi và Chưa hỗ trợ.</string>
+    <string key="imports.catalogHelp">Cấu hình gốc của AE64 Pro, bao gồm cả các cấu hình cũ để tương thích với thiết lập đã lưu.</string>
+    <string key="imports.sharedHelp">Sao chép nguyên thông số từ bàn phím có tất cả switch chung khớp với AE64 Pro. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
+    <string key="imports.convertedHelp">Ước tính từ các switch chung với bàn phím khác. Hãy thử trên một phím trước rồi hiệu chuẩn lại.</string>
+    <string key="imports.unsupportedHelp">Chỉ để xem. Đây là các bản hiệu chuẩn khác hoặc cấu hình chưa đủ dữ liệu để quy đổi.</string>
     <string key="imports.shared">Từ bàn phím khác</string>
     <string key="imports.converted">Đã quy đổi</string>
     <string key="imports.source">{0} · {1}/{2} switch chung có thông số trùng khớp</string>
@@ -10361,6 +10375,7 @@
     <string key="reference.alias">O símbolo ≈ indica um possível modelo identificado pelo ID USB.</string>
     <string key="reference.other">Outras marcas</string>
     <string key="reference.keyboard">Modelo do teclado</string>
+    <string key="imports.listedBy">Teclados com este perfil</string>
     <string key="reference.all">Todos os teclados</string>
     <string key="reference.prev">Anterior</string>
     <string key="reference.next">Próximo</string>
@@ -10369,6 +10384,12 @@
     <string key="reference.selected">SELECIONADO</string>
     <!-- imports -->
     <string key="imports.scope">Origem dos switches</string>
+    <string key="imports.hideDuplicates">Ocultar possíveis duplicatas</string>
+    <string key="imports.duplicateHint">Mantém um perfil por nome e marca originais no XSYD. A prioridade é AE64 Pro, Importados, Convertidos e Sem suporte, nessa ordem.</string>
+    <string key="imports.catalogHelp">Perfis originais de fábrica do AE64 Pro, incluindo perfis antigos para manter configurações existentes.</string>
+    <string key="imports.sharedHelp">Copiados sem alterações de teclados em que todos os switches em comum têm os mesmos parâmetros do AE64 Pro. Recalibre após aplicar.</string>
+    <string key="imports.convertedHelp">Estimativas baseadas em switches em comum com outros teclados. Teste primeiro em uma tecla e recalibre.</string>
+    <string key="imports.unsupportedHelp">Somente para consulta. São calibrações alternativas ou perfis sem dados suficientes para conversão.</string>
     <string key="imports.shared">Importados</string>
     <string key="imports.converted">Convertidos</string>
     <string key="imports.source">{0} · {1} de {2} switches em comum têm os mesmos parâmetros</string>
@@ -13824,6 +13845,7 @@
     <string key="reference.alias">Знак ≈ обозначает возможное совпадение модели по идентификатору USB.</string>
     <string key="reference.other">Другие бренды</string>
     <string key="reference.keyboard">Модель клавиатуры</string>
+    <string key="imports.listedBy">Клавиатуры с этим профилем</string>
     <string key="reference.all">Все клавиатуры</string>
     <string key="reference.prev">Назад</string>
     <string key="reference.next">Далее</string>
@@ -13832,6 +13854,12 @@
     <string key="reference.selected">ВЫБРАНО</string>
     <!-- imports -->
     <string key="imports.scope">Источник свитчей</string>
+    <string key="imports.hideDuplicates">Скрыть возможные дубликаты</string>
+    <string key="imports.duplicateHint">Для каждой пары исходных названия и бренда XSYD остаётся один профиль. Приоритет получают AE64 Pro, затем импортированные, пересчитанные и без поддержки.</string>
+    <string key="imports.catalogHelp">Заводские профили AE64 Pro, включая старые профили для совместимости с сохранёнными настройками.</string>
+    <string key="imports.sharedHelp">Скопированы без изменений с клавиатур, у которых параметры всех общих свитчей совпадают с AE64 Pro. После применения выполните калибровку.</string>
+    <string key="imports.convertedHelp">Оценки по общим свитчам с другими клавиатурами. Сначала проверьте на одной клавише и выполните калибровку.</string>
+    <string key="imports.unsupportedHelp">Только для просмотра. Это другие калибровки или профили, для пересчёта которых недостаточно данных.</string>
     <string key="imports.shared">Импортированные</string>
     <string key="imports.converted">Пересчитанные</string>
     <string key="imports.source">{0} · параметры совпали у {1} из {2} общих свитчей</string>

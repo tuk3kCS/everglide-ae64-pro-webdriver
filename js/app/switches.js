@@ -34,11 +34,17 @@ function validateSwitchCatalog(catalog) {
 
 // Normalize display and search only. Keep the factory brand and every calibration variant intact.
 function switchBrandLabel(brand, name) {
+  // Match the UR prefix without reclassifying TTC Uranus.
+  if (/^UR\b/i.test(name)) return "UR Studio";
+  if (/^OKT\b/i.test(name)) return "OKT";
+  if (/^Huano\b/i.test(name)) return "Huano";
+  if (/^Ou?temu\b/i.test(name)) return "Outemu";
   if (/^(kaihua|kailh|凯华)$/i.test(brand) || (brand === "other" && /^Kailh\b/i.test(name))) return "Kailh";
   return brand;
 }
 
 function switchBrandAliases(brand) {
+  if (brand === "Outemu") return ["Otemu", "高特"];
   return brand === "Kailh" ? ["KaiHua", "凯华"] : [];
 }
 
@@ -183,17 +189,29 @@ function unsupportedSwitchEntries(records, assignable) {
 }
 
 const SWITCH_GROUPS = [
-  ["ae64", "⟦imports.catalog⟧"],
-  ["shared", "⟦imports.shared⟧"],
-  ["converted", "⟦imports.converted⟧"],
-  ["unsupported", "⟦imports.unsupported⟧"],
+  ["ae64", "⟦imports.catalog⟧", "⟦imports.catalogHelp⟧"],
+  ["shared", "⟦imports.shared⟧", "⟦imports.sharedHelp⟧"],
+  ["converted", "⟦imports.converted⟧", "⟦imports.convertedHelp⟧"],
+  ["unsupported", "⟦imports.unsupported⟧", "⟦imports.unsupportedHelp⟧"],
 ];
 
 // Count each switch once, independent of source filters and calibration variants.
 function switchBrandGroups(catalog) {
   const counts = new Map();
   for (const { brand } of catalog) counts.set(brand, (counts.get(brand) || 0) + 1);
-  return brand => counts.get(brand) > 2 ? brand : "other";
+  // The two Mount Tai models have a dedicated UGAMING filter.
+  return brand => brand === "UGAMING" || counts.get(brand) > 2 ? brand : "other";
+}
+
+// Each group is ordered by source priority in build-switch-profiles.py.
+// Only hide other matches in this view. Do not change the assignable catalog.
+function uniqueSwitchRows(rows, groups) {
+  const ids = new Set(rows.map(row => row.axisV2Id ?? row.id));
+  for (const group of groups) {
+    const first = group.find(id => ids.has(id));
+    for (const id of group) if (id !== first) ids.delete(id);
+  }
+  return rows.filter(row => ids.has(row.axisV2Id ?? row.id));
 }
 
 function switchScopeRows() {
@@ -216,11 +234,13 @@ function switchSelectorControls() {
       !state.hardware.performance.has(selected.id) &&
       !state.dirty.performance.has(selected.id),
     query = state.switchSearch.trim().toLowerCase(),
-    rows = switchScopeRows(),
+    candidates = switchScopeRows(),
+    deduplicate = items => state.hideSwitchDuplicates ? uniqueSwitchRows(items, state.switchDuplicateGroups) : items,
+    rows = deduplicate(candidates),
     brands = [...new Set(rows.map((entry) => entry.brandGroup))].sort(
       (a, b) => Number(a === "other") - Number(b === "other") || a.localeCompare(b),
     ),
-    visible = rows.filter((entry) => {
+    visible = deduplicate(candidates.filter((entry) => {
       const inBrand = state.switchBrand === "all" || entry.brandGroup === state.switchBrand,
         haystack = [entry.name, entry.originalName, entry.brand, ...entry.aliases,
           ...(entry.boards || []).flatMap(board => [board.label, board.usb])]
@@ -228,7 +248,7 @@ function switchSelectorControls() {
           .toLowerCase();
       return inBrand && (/^#?\d{4,5}$/.test(query)
         ? (entry.axisV2Id ?? entry.id) === Number(query.replace("#", "")) : !query || haystack.includes(query));
-    });
+    }));
   if (state.switchCatalogStatus === "loading")
     return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
   if (state.switchCatalogStatus === "error")
@@ -243,11 +263,19 @@ function switchSelectorControls() {
           ? `<small title="⟦pages.VendorName⟧">${esc(entry.originalName)}</small>`
           : "";
       if (entry.scope === "unsupported") {
+        const keyboards = esc(`⟦imports.listedBy⟧ (${entry.boards.length})\n${entry.boards.map(switchBoardLabel).join("\n")}`);
         return `<button class="switch-catalog-card switch-inspect" type="button" data-inspect-id="${entry.id}" aria-haspopup="dialog" style="--switch-color:${esc(entry.color || "var(--mint)")}">
           <span class="switch-card-media">${photo}${placeholder}</span>
           <span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}
           <em>⟦mpt.Mm2¦${entry.brand === "other" ? "⟦reference.other⟧" : esc(entry.brand)}¦${(entry.travelUm / 1000).toFixed(3)}⟧</em>
-          <small>⟦imports.unsupported⟧</small></span><span class="switch-card-status">⟦pages.Id¦${entry.id}⟧</span>
+          <small>⟦imports.unsupported⟧</small></span>
+          <span class="switch-warning" role="img" aria-label="${keyboards}" data-tooltip="${keyboards}" data-origin="unsupported">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <rect x="1.5" y="5" width="21" height="14" rx="2.5"/>
+              <path d="M5 9h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2M5 12h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2M8 15h8"/>
+            </svg>
+          </span>
+          <span class="switch-card-status">⟦pages.Id¦${entry.id}⟧</span>
         </button>`;
       }
       const estimated = entry.scope === "converted";
@@ -282,6 +310,10 @@ function switchSelectorControls() {
   ${switchReferencePanel()}`;
 }
 
+function switchBoardLabel({ usb, label }) {
+  return label === "USB " + usb ? label : `${label} · ${usb}`;
+}
+
 function inspectSwitch(id) {
   const entry = state.unsupportedSwitches.find(row => row.id === id);
   if (!entry) return;
@@ -292,9 +324,9 @@ function inspectSwitch(id) {
     `⟦pages.MmTravelCoefficient¦${brand}¦${(entry.travelUm / 1000).toFixed(3)}¦${entry.coefficient}⟧ · ⟦imports.flux¦${entry.flux}⟧`);
   dialog.querySelector("[data-reason]").textContent = translatePatternValue(entry.relatedId
     ? `⟦imports.variant¦${entry.relatedId}⟧` : "⟦imports.unmatched⟧");
-  dialog.querySelector("ul").replaceChildren(...entry.boards.map(({ usb, label }) => {
+  dialog.querySelector("ul").replaceChildren(...entry.boards.map(board => {
     const li = document.createElement("li");
-    li.textContent = label === "USB " + usb ? label : `${label} · ${usb}`;
+    li.textContent = switchBoardLabel(board);
     return li;
   }));
   dialog.showModal();
@@ -303,6 +335,11 @@ function inspectSwitch(id) {
 function bindSwitchSelector() {
   bindSwitchReference();
   bindSwitchWarnings();
+  document.querySelector("#hideSwitchDuplicates")?.addEventListener("change", event => {
+    state.hideSwitchDuplicates = event.target.checked;
+    render();
+    document.querySelector("#hideSwitchDuplicates")?.focus({ preventScroll: true });
+  });
   document.querySelector("#switchDonor")?.addEventListener("change", event => {
     state.switchDonor = event.target.value;
     state.switchBrand = "all";
@@ -364,9 +401,12 @@ function bindSwitchSelector() {
 
 function bindSwitchWarnings() {
   const tip = document.querySelector("#switchOriginTip");
+  const scopes = document.querySelectorAll("[data-switch-scope][aria-description]");
   if (!tip?.showPopover) {
+    scopes.forEach(button => { button.title = button.getAttribute("aria-description"); });
     document.querySelectorAll(".switch-warning").forEach(icon => {
       icon.title = icon.dataset.tooltip;
+      if (icon.dataset.origin === "unsupported") return;
       icon.addEventListener("click", event => {
         event.stopPropagation();
         showToast(translatePatternValue(icon.dataset.tooltip));
@@ -381,18 +421,37 @@ function bindSwitchWarnings() {
   };
   function show(icon) {
     activeIcon = icon;
-    tip.dataset.origin = icon.dataset.origin;
-    tip.textContent = icon.dataset.tooltip;
+    const scope = icon.dataset.switchScope;
+    tip.dataset.origin = scope || icon.dataset.origin;
+    tip.classList.remove("switch-board-list");
+    tip.textContent = scope
+      ? icon.firstChild.textContent.trim() + "\n" + icon.getAttribute("aria-description")
+      : icon.dataset.tooltip;
     tip.showPopover();
+    if (icon.dataset.origin === "unsupported" && tip.scrollHeight > tip.clientHeight)
+      tip.classList.add("switch-board-list");
     const box = icon.getBoundingClientRect();
-    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, box.right - tip.offsetWidth / 2);
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, box.left + (box.width - tip.offsetWidth) / 2);
     const top = box.top - tip.offsetHeight - 8;
     tip.style.left = Math.max(12, x) + "px";
-    tip.style.top = (top >= 8 ? top : box.bottom + 8) + "px";
+    const below = Math.min(box.bottom + 8, window.innerHeight - tip.offsetHeight - 8);
+    tip.style.top = Math.max(8, top >= 8 ? top : below) + "px";
   }
+  scopes.forEach(button => {
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") show(button);
+    });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) show(button);
+    });
+    const dismiss = () => { if (activeIcon === button) hide(); };
+    button.addEventListener("pointerleave", dismiss);
+    button.addEventListener("blur", dismiss);
+    button.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
+  });
   const grid = tip.previousElementSibling;
   grid.addEventListener("scroll", () => {
-    if (!activeIcon) return;
+    if (!activeIcon || activeIcon.dataset.switchScope) return;
     // Focusing a card can scroll it into view just after pointerover or focusin.
     const area = grid.getBoundingClientRect();
     const box = activeIcon.getBoundingClientRect();
@@ -417,6 +476,8 @@ function bindSwitchWarnings() {
   grid.addEventListener("focusout", hide);
   grid.addEventListener("click", event => {
     const icon = event.target.closest(".switch-warning");
+    // A tap on the keyboard icon opens the card's full, scrollable list.
+    if (icon?.dataset.origin === "unsupported") return hide();
     if (icon) {
       event.stopPropagation();
       show(icon);
@@ -431,13 +492,15 @@ function switchSections() {
   const unsupported = state.unsupportedSwitches.length;
   const counts = { all: state.switchCatalog.length + unsupported, ae64: 0, shared: 0, converted: 0, unsupported };
   for (const entry of state.switchCatalog) counts[entry.scope ?? "ae64"]++;
-  const buttons = [["all", "⟦pages.All⟧"], ...SWITCH_GROUPS].map(([id, label]) => {
+  const buttons = [["all", "⟦pages.All⟧"], ...SWITCH_GROUPS].map(([id, label, help]) => {
     const active = id === "all" ? groups.size === SWITCH_GROUPS.length : groups.has(id);
-    return `<button type="button" class="button secondary" data-switch-scope="${id}" aria-pressed="${active}">${label} <span>${counts[id]}</span></button>`;
+    return `<button type="button" class="button secondary" data-switch-scope="${id}"${help ? ` aria-description="${help}"` : ""} aria-pressed="${active}">${label} <span>${counts[id]}</span></button>`;
   }).join("");
   const converted = groups.has("converted");
   const hint = converted ? "⟦imports.modelNote⟧" : groups.size === 1 && groups.has("shared") ? "⟦imports.exactNote⟧" : "";
-  return `<div class="switch-scopes" role="group" aria-label="⟦imports.scope⟧">${buttons}</div>
+  return `<div class="switch-scopes" role="group" data-keyboard-input="allow" aria-label="⟦imports.scope⟧">${buttons}
+    <label class="switch-duplicates" title="⟦imports.duplicateHint⟧"><input id="hideSwitchDuplicates" type="checkbox" ${state.hideSwitchDuplicates ? "checked" : ""}>⟦imports.hideDuplicates⟧</label>
+  </div>
     ${converted ? switchDonorPicker() : ""}
     ${hint ? `<p class="switch-source-warning">${hint}</p>` : ""}`;
 }
@@ -450,6 +513,7 @@ async function loadSwitchCatalog() {
     if (!response.ok) throw new Error(`⟦switches.SwitchCatalogHttp¦${response.status}⟧`);
     state.switchCatalog = switchCatalogEntries(await response.json());
     state.unsupportedSwitches = [];
+    state.switchDuplicateGroups = [];
     state.switchExtensionError = false;
     try {
       const extra = await fetch(SWITCH_EXTENSION_PATH);
@@ -457,6 +521,9 @@ async function loadSwitchCatalog() {
       const data = await extra.json();
       const rows = extendedSwitchEntries(data, state.switchCatalog);
       state.unsupportedSwitches = unsupportedSwitchEntries(data.unsupported || [], state.switchCatalog.concat(rows));
+      if (Array.isArray(data.duplicateGroups) &&
+          data.duplicateGroups.every(group => Array.isArray(group) && group.every(switchUInt16)))
+        state.switchDuplicateGroups = data.duplicateGroups;
       state.switchCatalog.push(...rows);
     } catch {
       state.switchExtensionError = true;
@@ -485,6 +552,8 @@ function switchReferenceIndex(data, catalog) {
   if (data?.schema !== 1 || !Array.isArray(data.keyboards) || !Array.isArray(data.profiles) ||
       !Array.isArray(data.groups) || !data.profiles.length) reject();
   const local = new Map(catalog.map(row => [row.axisV2Id, row]));
+  // An alternate calibration can omit the brand prefix in its original name.
+  const vendorNames = new Map(catalog.map(row => [row.vendorId, row.name]));
   const labels = new Map(), boardIds = new Map();
   for (const { usb, board, name, model, alias } of data.keyboards) {
     if (!/^[a-f0-9]{4}:[a-f0-9]{4}$/.test(usb) || labels.has(usb) ||
@@ -503,7 +572,7 @@ function switchReferenceIndex(data, catalog) {
     return { usb, names, search: names.concat(usb, usb.map(id => boardIds.get(id))).join(" ").toLowerCase() };
   });
   const seen = new Set();
-  const rows = data.profiles.map(({ id, name, brand, support, travelUm, local: linked, image }) => {
+  const rows = data.profiles.map(({ id, vendor, name, brand, support, travelUm, local: linked, image }) => {
     const group = groups[support], entry = linked === true ? local.get(id) : null;
     if (!switchUInt16(id) || seen.has(id) || typeof name !== "string" || !name.trim() ||
         typeof brand !== "string" || !Number.isInteger(support) || !group || (linked !== undefined && linked !== true) || !switchUInt16(travelUm) ||
@@ -513,7 +582,7 @@ function switchReferenceIndex(data, catalog) {
     seen.add(id);
     const extension = !linked && local.get(id)?.origin ? local.get(id) : null;
     const title = entry?.name || extension?.name || name;
-    const label = extension?.brand || switchBrandLabel(brand, title);
+    const label = extension?.brand || switchBrandLabel(brand, vendorNames.get(vendor) ?? title);
     const search = [title, name, brand, label, ...switchBrandAliases(label), entry?.brand, ...(entry?.aliases || extension?.aliases || []), id].join(" ").toLowerCase();
     return { id, name, title, brand: entry && entry.brand !== label && label !== "other" ? label + " / " + entry.brand : entry?.brand || label, group, travelUm, search,
       image: entry?.image || extension?.image || (image ? "assets/hall-effect-switches/images/" + image : "") };
@@ -615,4 +684,4 @@ function bindSwitchReference() {
 
 
 if (typeof module !== "undefined" && module.exports)
-  module.exports = { SWITCH_CATALOG_PATH, SWITCH_CATALOG_DEVICE, switchColor, validateSwitchCatalog, switchReferenceIndex, switchCatalogEntries, extendedSwitchEntries, unsupportedSwitchEntries, switchBrandGroups, switchForBoard };
+  module.exports = { SWITCH_CATALOG_PATH, SWITCH_CATALOG_DEVICE, switchColor, validateSwitchCatalog, switchReferenceIndex, switchCatalogEntries, extendedSwitchEntries, unsupportedSwitchEntries, switchBrandGroups, switchForBoard, uniqueSwitchRows };

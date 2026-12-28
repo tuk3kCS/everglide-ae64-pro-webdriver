@@ -153,7 +153,17 @@ def build():
         unsupported.append(dict(id=key, vendorId=item["vendor"], originalName=item["name"],
                                 brand=item["brand"], travelUm=curves[key][0], coefficient=curves[key][1],
                                 flux=item["flux"], boards=boards))
-    return dict(schema=1, device=TARGET, captured=data["captured"], unsupported=unsupported,
+    # Display only. Match the unmodified XSYD strings, even when local
+    # branding differs. The first eligible ID wins, with ties by detail ID.
+    priority = {row["axisV2Id"]: 0 for row in local}
+    priority.update({row["axisV2Id"]: 2 if "inputCurve" in row else 1 for row in output})
+    matches = defaultdict(list)
+    for key in sorted(profiles, key=lambda k: (priority.get(k, 3), k)):
+        item = profiles[key]
+        matches[item["brand"], item["name"]].append(key)
+    duplicates = [ids for ids in matches.values() if len(ids) > 1]
+    return dict(schema=1, device=TARGET, captured=data["captured"], duplicateGroups=duplicates,
+                unsupported=unsupported,
                 sources={k: sources[k] for k in sorted(selected)}, switches=output)
 
 

@@ -2,6 +2,170 @@
   "schema": 1,
   "device": "1ca6:300a",
   "captured": "2026-12-28",
+  "duplicateGroups": [
+    [
+      4112,
+      4113
+    ],
+    [
+      4128,
+      4129
+    ],
+    [
+      4192,
+      4193
+    ],
+    [
+      4256,
+      4257
+    ],
+    [
+      8208,
+      8209
+    ],
+    [
+      8224,
+      8225
+    ],
+    [
+      8240,
+      8241
+    ],
+    [
+      8256,
+      8257
+    ],
+    [
+      8272,
+      8273
+    ],
+    [
+      8288,
+      8289
+    ],
+    [
+      8336,
+      8337
+    ],
+    [
+      8368,
+      8369
+    ],
+    [
+      12368,
+      12369
+    ],
+    [
+      12512,
+      13360
+    ],
+    [
+      12608,
+      13472
+    ],
+    [
+      13104,
+      13105
+    ],
+    [
+      13665,
+      13664
+    ],
+    [
+      13681,
+      13680
+    ],
+    [
+      4672,
+      4673
+    ],
+    [
+      5152,
+      13584,
+      13920,
+      20272
+    ],
+    [
+      8576,
+      15344
+    ],
+    [
+      13392,
+      13393
+    ],
+    [
+      13808,
+      13809
+    ],
+    [
+      14048,
+      14049
+    ],
+    [
+      14352,
+      14353
+    ],
+    [
+      15168,
+      15169
+    ],
+    [
+      15248,
+      15312
+    ],
+    [
+      15520,
+      15936
+    ],
+    [
+      15664,
+      15665
+    ],
+    [
+      15680,
+      15681
+    ],
+    [
+      15696,
+      15697
+    ],
+    [
+      15712,
+      15713
+    ],
+    [
+      15792,
+      15793
+    ],
+    [
+      16400,
+      16401
+    ],
+    [
+      17056,
+      17040
+    ],
+    [
+      20224,
+      4880
+    ],
+    [
+      4800,
+      16928
+    ],
+    [
+      4848,
+      16944
+    ],
+    [
+      5040,
+      16960
+    ],
+    [
+      5616,
+      16976
+    ]
+  ],
   "unsupported": [
     {
       "id": 4113,
@@ -2024,6 +2188,7 @@
       },
       "display": {
         "name": "Mount Tai HE",
+        "brand": "UGAMING",
         "aliases": [
           "Taishan"
         ],
@@ -2063,7 +2228,11 @@
         "color": "#efeed8"
       },
       "display": {
-        "name": "Thunderflash"
+        "name": "PHYLINA Lightning HE",
+        "brand": "PHYLINA",
+        "aliases": [
+          "Thunderflash"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2085,7 +2254,8 @@
         "color": "#e8dfdf"
       },
       "display": {
-        "name": "Haimu"
+        "name": "Haimu",
+        "brand": "Haimu"
       },
       "sources": [
         "1ca6:1508",
@@ -2124,7 +2294,12 @@
         "color": "#959090"
       },
       "display": {
-        "name": "Planet"
+        "name": "GravaStar UFO Magnetic (Planet)",
+        "brand": "GravaStar",
+        "aliases": [
+          "Planet",
+          "GravaStar UFO Magnetic"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2196,7 +2371,11 @@
         "color": "#f4ebeb"
       },
       "display": {
-        "name": "Butterfly Wing"
+        "name": "REDMAGIC Butterfly Wing HE",
+        "brand": "REDMAGIC",
+        "aliases": [
+          "Butterfly Wing"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2220,7 +2399,11 @@
         "color": "#feebeb"
       },
       "display": {
-        "name": "Honey Snow"
+        "name": "AULA Snowglow Magnetic",
+        "brand": "Aula",
+        "aliases": [
+          "Honey Snow"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2246,7 +2429,11 @@
         "color": "#959595"
       },
       "display": {
-        "name": "Black Emperor",
+        "name": "LEOBOG Black King Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "Black Emperor"
+        ],
         "image": "assets/hall-effect-switches/images/profile-13312.webp"
       },
       "sources": [
@@ -2274,7 +2461,11 @@
         "color": "#52a9ff"
       },
       "display": {
-        "name": "Sea Emperor",
+        "name": "LEOBOG Dragon King Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "Sea Emperor"
+        ],
         "image": "assets/hall-effect-switches/images/profile-13312.webp"
       },
       "sources": [
@@ -2302,7 +2493,11 @@
         "color": "#fed039"
       },
       "display": {
-        "name": "Jade Emperor",
+        "name": "LEOBOG Jade King Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "Jade Emperor"
+        ],
         "image": "assets/hall-effect-switches/images/profile-13312.webp"
       },
       "sources": [
@@ -2330,7 +2525,12 @@
         "color": "#ffbaf8"
       },
       "display": {
-        "name": "Pink Emperor"
+        "name": "LEOBOG Pink King Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "Pink Emperor",
+          "Powder King"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2357,7 +2557,11 @@
         "color": "#e3e2e2"
       },
       "display": {
-        "name": "Godlike"
+        "name": "AULA Godmode Magnetic",
+        "brand": "Aula",
+        "aliases": [
+          "Godlike"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2381,7 +2585,11 @@
         "color": "#dcdcdc"
       },
       "display": {
-        "name": "Ice Heart"
+        "name": "AULA Ice Core Magnetic",
+        "brand": "Aula",
+        "aliases": [
+          "Ice Heart"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2431,7 +2639,11 @@
         "color": "#4571eb"
       },
       "display": {
-        "name": "Sky"
+        "name": "SOULEELS Sky HE",
+        "brand": "Souleels",
+        "aliases": [
+          "Sky"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2481,7 +2693,11 @@
         "color": "#e3a3fb"
       },
       "display": {
-        "name": "Thanos"
+        "name": "VGN Thanos HE",
+        "brand": "VGN",
+        "aliases": [
+          "Thanos"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2505,7 +2721,12 @@
         "color": "#f457ba"
       },
       "display": {
-        "name": "Star Mirage"
+        "name": "WLmouse × Gateron Star Fantasy",
+        "brand": "WLmouse × Gateron",
+        "aliases": [
+          "Star Mirage",
+          "WLxGATERON"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2526,6 +2747,7 @@
       },
       "display": {
         "name": "Mount Tai GT",
+        "brand": "UGAMING",
         "aliases": [
           "Taishan GT"
         ],
@@ -2587,7 +2809,11 @@
         "color": "#d3e811"
       },
       "display": {
-        "name": "Polar"
+        "name": "Unionwell Polar Magnetic",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Polar"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2614,6 +2840,7 @@
       },
       "display": {
         "name": "Unionwell Polar Crystal Blade",
+        "brand": "Unionwell / Greetech",
         "image": "assets/hall-effect-switches/images/profile-13552.webp"
       },
       "sources": [
@@ -2635,6 +2862,7 @@
       },
       "display": {
         "name": "Unionwell Polar Peach",
+        "brand": "Unionwell / Greetech",
         "image": "assets/hall-effect-switches/images/profile-13568.webp"
       },
       "sources": [
@@ -2674,7 +2902,11 @@
         "color": "#06ff38"
       },
       "display": {
-        "name": "Qilin Pro"
+        "name": "Gateron Qilin Pro",
+        "brand": "GATERON",
+        "aliases": [
+          "Qilin Pro"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2693,7 +2925,12 @@
         "magneticFlux": 450
       },
       "display": {
-        "name": "Star Magnet"
+        "name": "Kailh Star Magnetic",
+        "brand": "Kailh",
+        "aliases": [
+          "Star Magnet"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-13616.jpg"
       },
       "sources": [
         "1ca6:1508"
@@ -2730,7 +2967,12 @@
         "color": "#fb7d00"
       },
       "display": {
-        "name": "Focus"
+        "name": "Designer Studio × ESPTiger Focus HE",
+        "brand": "Designer Studio × ESPTiger",
+        "aliases": [
+          "Focus"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-13648.jpg"
       },
       "sources": [
         "1ca6:1508",
@@ -2845,7 +3087,11 @@
         "color": "#bef4ed"
       },
       "display": {
-        "name": "Ice God"
+        "name": "TTC Ice God Magnetic",
+        "brand": "TTC",
+        "aliases": [
+          "Ice God"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -2903,7 +3149,11 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Radiance C1",
+        "name": "MMD C1 Magnetic",
+        "brand": "MMD",
+        "aliases": [
+          "Radiance C1"
+        ],
         "image": "assets/hall-effect-switches/images/profile-13840.png"
       },
       "sources": [
@@ -2941,7 +3191,11 @@
         "color": "#e8e816"
       },
       "display": {
-        "name": "Rice Paddy"
+        "name": "AJAZZ Rice Paddy Magnetic",
+        "brand": "AJAZZ",
+        "aliases": [
+          "Rice Paddy"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3061,7 +3315,11 @@
         "color": "#e8dfc1"
       },
       "display": {
-        "name": "Ice Soul HE"
+        "name": "PMO Ice Soul HE",
+        "brand": "PMO",
+        "aliases": [
+          "Ice Soul HE"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3136,7 +3394,11 @@
         "color": "#ee7373"
       },
       "display": {
-        "name": "Revelation"
+        "name": "VGN Divine Spark Magnetic",
+        "brand": "VGN",
+        "aliases": [
+          "Revelation"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3156,7 +3418,11 @@
         "color": "#cfcfcf"
       },
       "display": {
-        "name": "Silver Ear"
+        "name": "AJAZZ Silver Ear",
+        "brand": "AJAZZ",
+        "aliases": [
+          "Silver Ear"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3175,7 +3441,11 @@
         "color": "#1fcee1"
       },
       "display": {
-        "name": "Flowing Light"
+        "name": "BGX Flowing Light",
+        "brand": "BGX",
+        "aliases": [
+          "Flowing Light"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3197,6 +3467,7 @@
       },
       "display": {
         "name": "Unionwell Polar Lunar Rock",
+        "brand": "Unionwell / Greetech",
         "image": "assets/hall-effect-switches/images/profile-14080.webp"
       },
       "sources": [
@@ -3217,6 +3488,7 @@
       },
       "display": {
         "name": "Titan Nation Miami Magnetic",
+        "brand": "Titan Nation",
         "image": "assets/hall-effect-switches/images/profile-14096.webp"
       },
       "sources": [
@@ -3236,7 +3508,11 @@
         "color": "#f45858"
       },
       "display": {
-        "name": "Fengshen",
+        "name": "IPI Fengshen HE",
+        "brand": "IPI",
+        "aliases": [
+          "Fengshen"
+        ],
         "image": "assets/hall-effect-switches/images/profile-14112.webp"
       },
       "sources": [
@@ -3365,7 +3641,11 @@
         "color": "#1e417d"
       },
       "display": {
-        "name": "DrunkDeer Qian",
+        "name": "DrunkDeer Qian Blue HE",
+        "brand": "DrunkDeer",
+        "aliases": [
+          "DrunkDeer Qian"
+        ],
         "image": "assets/hall-effect-switches/images/profile-5568.webp"
       },
       "sources": [
@@ -3476,7 +3756,11 @@
         "color": "#e0d9d9"
       },
       "display": {
-        "name": "ESU Magnetic"
+        "name": "IPI × EAZSOO ESU Magnetic",
+        "brand": "IPI × EAZSOO",
+        "aliases": [
+          "ESU Magnetic"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3514,7 +3798,11 @@
         "color": "#eee9e9"
       },
       "display": {
-        "name": "Sakura Snow"
+        "name": "Huano Sakura Snow",
+        "brand": "Huano",
+        "aliases": [
+          "Sakura Snow"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3553,7 +3841,11 @@
         "color": "#fffcfc"
       },
       "display": {
-        "name": "Snow Blade"
+        "name": "ATK Snowblade",
+        "brand": "ATK",
+        "aliases": [
+          "Snow Blade"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3591,7 +3883,11 @@
         "color": "#ebdfdf"
       },
       "display": {
-        "name": "Ice Island"
+        "name": "AJAZZ Ice Island",
+        "brand": "AJAZZ",
+        "aliases": [
+          "Ice Island"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3628,7 +3924,11 @@
         "color": "#ede8cb"
       },
       "display": {
-        "name": "Dawn"
+        "name": "Unionwell Polar Dawn Light",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Dawn"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -3646,7 +3946,8 @@
         "color": "#ede8cb"
       },
       "display": {
-        "name": "Polar Crystal Shine",
+        "name": "Unionwell Polar Crystal Shine",
+        "brand": "Unionwell / Greetech",
         "aliases": [
           "Polar Crystal Shine"
         ],
@@ -3670,7 +3971,11 @@
         "color": "#ede8cb"
       },
       "display": {
-        "name": "Twilight Glow"
+        "name": "Unionwell Polar Dusk Light",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Twilight Glow"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -3707,7 +4012,11 @@
         "color": "#f5f1f1"
       },
       "display": {
-        "name": "Aquarius"
+        "name": "KTEK Aquarius HE",
+        "brand": "KTEK",
+        "aliases": [
+          "Aquarius"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3765,7 +4074,12 @@
         "color": "#a04646"
       },
       "display": {
-        "name": "Sagittarius",
+        "name": "TTC Sagittarius Magnetic",
+        "brand": "TTC",
+        "aliases": [
+          "Sagittarius",
+          "AUSDOM Sagittarius"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-14720.jpg"
       },
       "sources": [
@@ -3842,7 +4156,11 @@
         "color": "#000000"
       },
       "display": {
-        "name": "Black Radiance"
+        "name": "Guantai Obsidian HE",
+        "brand": "Guantai",
+        "aliases": [
+          "Black Radiance"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3862,6 +4180,7 @@
       },
       "display": {
         "name": "TTC Zero35 HE",
+        "brand": "TTC",
         "image": "assets/hall-effect-switches/images/profile-14864.webp"
       },
       "sources": [
@@ -3893,7 +4212,11 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "XQK Silver"
+        "name": "XQK Starlight Silver HE",
+        "brand": "XQK",
+        "aliases": [
+          "XQK Silver"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -3911,7 +4234,11 @@
         "color": "#55ea3e"
       },
       "display": {
-        "name": "Infinity"
+        "name": "EWEADN Wuji Magnetic",
+        "brand": "EWEADN",
+        "aliases": [
+          "Infinity"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -3957,7 +4284,12 @@
         "color": "#62a8d7"
       },
       "display": {
-        "name": "Galaxy"
+        "name": "KTT Nebula Magnetic",
+        "brand": "KTT",
+        "aliases": [
+          "Galaxy"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-14928.jpg"
       },
       "sources": [
         "1ca6:1508"
@@ -4013,9 +4345,11 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Nezha",
+        "name": "Zhuhai Yuehua Nezha HE",
+        "brand": "Zhuhai Yuehua",
         "aliases": [
-          "Ne Zha"
+          "Ne Zha",
+          "Nezha"
         ]
       },
       "sources": [
@@ -4097,7 +4431,11 @@
         "color": "#a7c6c6"
       },
       "display": {
-        "name": "Cloud",
+        "name": "AUSDOM Cloud Magnetic",
+        "brand": "AUSDOM",
+        "aliases": [
+          "Cloud"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-15040.jpg"
       },
       "sources": [
@@ -4344,7 +4682,11 @@
         "magneticFlux": 560
       },
       "display": {
-        "name": "Hurricane"
+        "name": "EWEADN Hurricane Magnetic",
+        "brand": "EWEADN",
+        "aliases": [
+          "Hurricane"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -4363,7 +4705,11 @@
         "color": "#26ba75"
       },
       "display": {
-        "name": "Polar Evo Glass",
+        "name": "Unionwell Polar Evo Glass",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Polar Evo Glass"
+        ],
         "image": "assets/hall-effect-switches/images/profile-15264.jpg"
       },
       "sources": [
@@ -4418,7 +4764,11 @@
         "color": "#c8b4b4"
       },
       "display": {
-        "name": "Hurricane"
+        "name": "EWEADN Hurricane Magnetic",
+        "brand": "EWEADN",
+        "aliases": [
+          "Hurricane"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -4499,7 +4849,11 @@
         "color": "#5c2ef2"
       },
       "display": {
-        "name": "Cloud Cyan"
+        "name": "Kailh Cloud Cyan Magnetic",
+        "brand": "Kailh",
+        "aliases": [
+          "Cloud Cyan"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -4597,7 +4951,15 @@
         "color": "#ee0a0a"
       },
       "display": {
-        "name": "RX-0183 Magnetic"
+        "name": "Raesha RX-0183 Magnetic",
+        "brand": "Raesha",
+        "aliases": [
+          "RX-0183 Magnetic",
+          "RX-183",
+          "瑞翼鲨",
+          "Raesha RX-0183"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-15456.png"
       },
       "sources": [
         "1ca6:1508",
@@ -4616,7 +4978,11 @@
         "color": "#d9c9c9"
       },
       "display": {
-        "name": "Jiuzi Glass Crystal"
+        "name": "JERRZI Crystal HE",
+        "brand": "JERRZI",
+        "aliases": [
+          "Jiuzi Glass Crystal"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -4634,7 +5000,8 @@
         "color": "#26c96d"
       },
       "display": {
-        "name": "Haimu Ice Jade"
+        "name": "Haimu Ice Jade",
+        "brand": "Haimu"
       },
       "sources": [
         "1ca6:1508"
@@ -4652,7 +5019,11 @@
         "color": "#51f10d"
       },
       "display": {
-        "name": "Ice Soul"
+        "name": "PMO Ice Soul",
+        "brand": "PMO",
+        "aliases": [
+          "Ice Soul"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -4743,7 +5114,11 @@
         "magneticFlux": 350
       },
       "display": {
-        "name": "Latte",
+        "name": "Huano Latte HE",
+        "brand": "Huano",
+        "aliases": [
+          "Latte"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-15584.jpg"
       },
       "sources": [
@@ -4761,7 +5136,11 @@
         "magneticFlux": 500
       },
       "display": {
-        "name": "Prism"
+        "name": "Akko Prism Magnetic",
+        "brand": "Akko",
+        "aliases": [
+          "Prism"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -4796,7 +5175,12 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Seven Stars"
+        "name": "IPI × Kailh Seven Stars HE",
+        "brand": "IPI × Kailh",
+        "aliases": [
+          "Seven Stars"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-15632.webp"
       },
       "sources": [
         "1ca6:1508"
@@ -4910,7 +5294,11 @@
         "magneticFlux": 356
       },
       "display": {
-        "name": "Jiuzi White Jade"
+        "name": "JERRZI White Jade HE",
+        "brand": "JERRZI",
+        "aliases": [
+          "Jiuzi White Jade"
+        ]
       },
       "sources": [
         "1ca6:1508"
@@ -5032,7 +5420,11 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Wukong Pro"
+        "name": "Everglide Wukong Pro HE",
+        "brand": "Everglide",
+        "aliases": [
+          "Wukong Pro"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -5072,7 +5464,11 @@
         "color": "#ffd3d3"
       },
       "display": {
-        "name": "Whirlwind"
+        "name": "EWEADN Whirlwind Magnetic",
+        "brand": "EWEADN",
+        "aliases": [
+          "Whirlwind"
+        ]
       },
       "sources": [
         "1ca6:1508",
@@ -5185,9 +5581,11 @@
         "magneticFlux": 350
       },
       "display": {
-        "name": "Noble Horse",
+        "name": "TTC Baoma Magnetic",
+        "brand": "TTC",
         "aliases": [
-          "BMW Magnetic"
+          "BMW Magnetic",
+          "Noble Horse"
         ],
         "image": "assets/hall-effect-switches/images/profile-15952.webp"
       },
@@ -5231,7 +5629,8 @@
         "color": "#52ed10"
       },
       "display": {
-        "name": "Hejin"
+        "name": "Hejin",
+        "brand": "Hejin"
       },
       "sources": [
         "1ca6:1508"
@@ -5248,7 +5647,8 @@
         "magneticFlux": 470
       },
       "display": {
-        "name": "Hejin Blue Jade"
+        "name": "Hejin Blue Jade",
+        "brand": "Hejin"
       },
       "sources": [
         "1ca6:1508"
@@ -5282,7 +5682,11 @@
         "magneticFlux": 355
       },
       "display": {
-        "name": "Cloud Jade",
+        "name": "EPOMAKER Cloud Jade Magnetic",
+        "brand": "EPOMAKER",
+        "aliases": [
+          "Cloud Jade"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16032.jpg"
       },
       "sources": [
@@ -5358,7 +5762,11 @@
         "magneticFlux": 325
       },
       "display": {
-        "name": "Silver Regent"
+        "name": "ATK Silver Regent",
+        "brand": "ATK",
+        "aliases": [
+          "Silver Regent"
+        ]
       },
       "sources": [
         "1ca6:4405",
@@ -5396,7 +5804,11 @@
         "color": "#24ff02"
       },
       "display": {
-        "name": "Cyan Hill"
+        "name": "SOLAKAKA Cyan Hill",
+        "brand": "SOLAKAKA",
+        "aliases": [
+          "Cyan Hill"
+        ]
       },
       "sources": [
         "1ca6:0554"
@@ -5432,7 +5844,12 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Star Pupil"
+        "name": "Huano Starry Pupil HE",
+        "brand": "Huano",
+        "aliases": [
+          "Star Pupil"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-18560.jpg"
       },
       "sources": [
         "1ca6:300d",
@@ -5539,7 +5956,11 @@
         "magneticFlux": 345
       },
       "display": {
-        "name": "Storm"
+        "name": "EWEADN Storm Magnetic",
+        "brand": "EWEADN",
+        "aliases": [
+          "Storm"
+        ]
       },
       "sources": [
         "1ca6:1c4e"
@@ -5556,7 +5977,8 @@
         "magneticFlux": 403
       },
       "display": {
-        "name": "Hejin 8.0"
+        "name": "Hejin 8.0",
+        "brand": "Hejin"
       },
       "sources": [
         "1ca6:0553"
@@ -5592,7 +6014,11 @@
         "color": "#f7f7f7"
       },
       "display": {
-        "name": "Liora"
+        "name": "AEONEX Liora",
+        "brand": "AEONEX",
+        "aliases": [
+          "Liora"
+        ]
       },
       "sources": [
         "1ca6:0409"
@@ -5610,7 +6036,11 @@
         "color": "#f5f5f5"
       },
       "display": {
-        "name": "Crystal Siren",
+        "name": "Everglide Crystal Siren HE",
+        "brand": "Everglide",
+        "aliases": [
+          "Crystal Siren"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-21904.png"
       },
       "sources": [
@@ -5629,7 +6059,11 @@
         "color": "#ff27f1"
       },
       "display": {
-        "name": "Peach Crystal"
+        "name": "Outemu Peach Crystal Magnetic",
+        "brand": "Outemu",
+        "aliases": [
+          "Peach Crystal"
+        ]
       },
       "sources": [
         "1ca6:055a",
@@ -5649,7 +6083,11 @@
         "color": "#00e5ff"
       },
       "display": {
-        "name": "Ice Spirit"
+        "name": "Mozhua Ice Spirit Magnetic",
+        "brand": "Mozhua",
+        "aliases": [
+          "Ice Spirit"
+        ]
       },
       "sources": [
         "1ca6:6809"
@@ -5726,7 +6164,8 @@
         "magneticFlux": 400
       },
       "display": {
-        "name": "Haimu Clicky HE"
+        "name": "Haimu Clicky HE",
+        "brand": "Haimu"
       },
       "sources": [
         "1ca6:4507",
@@ -7754,7 +8193,8 @@
         "magneticFlux": 420
       },
       "display": {
-        "name": "Haimu"
+        "name": "Haimu",
+        "brand": "Haimu"
       },
       "sources": [
         "1ca6:4507",

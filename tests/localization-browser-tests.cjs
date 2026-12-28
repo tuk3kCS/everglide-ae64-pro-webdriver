@@ -151,17 +151,59 @@ async function main() {
         assert.match(await panel.locator(".reference-results").innerText(), /WS Babao L/);
         await search.fill("");
         assert.equal(await panel.locator("[data-axis-v2-id]").count(), 0);
-        assert.equal(await page.locator("[data-axis-v2-id]").count(), 273);
-        assert.equal(await page.locator(".switch-catalog-card .switch-warning").count(), 191);
+        assert.equal(await page.locator("[data-axis-v2-id]").count(), 266);
+        assert.equal(await page.locator(".switch-catalog-card .switch-warning").count(), 185);
         assert.equal(await page.locator('[data-axis-v2-id="4112"] .switch-warning').count(), 0);
+        const hideDuplicates = page.locator("#hideSwitchDuplicates");
+        const tip = page.locator("#switchOriginTip");
+        assert.equal(await hideDuplicates.isChecked(), true);
+        assert.ok(await page.locator(".switch-duplicates").evaluate(el =>
+          Math.abs(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right) < 2));
+        for (const id of ["ae64", "shared", "converted", "unsupported"]) {
+          const sourceButton = page.locator(`[data-switch-scope="${id}"]`);
+          await sourceButton.hover();
+          await tip.waitFor({state:"visible"});
+          const help = await sourceButton.getAttribute("aria-description");
+          assert.ok(help.length > 30 && !help.includes("⟦"));
+          assert.ok((await tip.textContent()).endsWith(help));
+        }
         if (lang === "en") {
+          await page.mouse.move(0,0);
+          await page.locator('[data-switch-scope="all"]').focus();
+          await page.keyboard.press("Tab");
+          await tip.waitFor({state:"visible"});
+          assert.match(await tip.innerText(), /Original factory profiles/);
+          await page.keyboard.press("Escape");
+          await tip.waitFor({state:"hidden"});
+          for (const [brand, ids] of [
+            ["OKT", [12704, 12720]], ["TTC", [14864]], ["Unionwell / Greetech", [13552, 13568, 14080]],
+            ["Haimu", [13216, 15488]], ["Hejin", [15984, 16000, 20288]],
+          ]) {
+            await page.click('[data-switch-brand="' + brand + '"]');
+            for (const id of ids) assert.equal(await page.locator('[data-axis-v2-id="' + id + '"]').count(), 1);
+          }
+          await page.click('[data-switch-brand="all"]');
+          await page.fill("#switchSearch", "RX-0183 Magnetic");
+          assert.equal(await page.locator('[data-axis-v2-id="15456"] b').innerText(), "Raesha RX-0183 Magnetic");
+          const rxImage = page.locator('[data-axis-v2-id="15456"] img');
+          await rxImage.scrollIntoViewIfNeeded();
+          await rxImage.evaluate(img => img.decode());
+          assert.ok(await rxImage.evaluate(img => img.naturalWidth > 0));
+          await page.fill("#switchSearch", "");
+          await hideDuplicates.click();
+          assert.equal(await page.locator(".switch-catalog-card").count(), 273);
+          const urTab = page.locator('[data-switch-brand="UR Studio"]');
+          assert.equal(await urTab.textContent(), "UR Studio 3");
+          assert.equal(await page.locator('[data-switch-brand="UGAMING"]').textContent(), "UGAMING 2");
+          assert.equal(await page.locator('[data-switch-brand="Huano"]').textContent(), "Huano 6");
+          assert.equal(await page.locator('[data-switch-brand="Outemu"]').textContent(), "Outemu 5");
           await page.locator(".switch-warning").first().hover();
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
           assert.ok(await page.locator("#switchOriginTip").isVisible());
           assert.equal(await page.locator('[data-switch-brand="KaiHua"]').count(), 0);
           await page.click('[data-switch-brand="Kailh"]');
           await page.fill("#switchSearch", "kaihua");
-          assert.equal(await page.locator(".switch-catalog-card").count(), 9);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 11);
           await page.click('[data-switch-brand="all"]');
           await page.fill("#switchSearch", "#18560");
           const caution = page.locator(".switch-warning");
@@ -182,18 +224,40 @@ async function main() {
           assert.deepEqual(await page.locator(".switch-scopes button").allTextContents(),
             ["All 422", "AE64 Pro 82", "Imported 191", "Converted 120", "Unsupported 29"]);
           await toggle("all", 422, all);
+          await hideDuplicates.click();
+          assert.equal(await page.locator(".switch-catalog-card").count(), 380);
+          assert.equal(await page.locator("[data-inspect-id]").count(), 1);
+          assert.equal(await page.locator('[data-axis-v2-id="13665"]').count(), 1);
+          assert.equal(await page.locator('[data-inspect-id="13664"]').count(), 0);
+          await page.fill("#switchSearch", "#13664");
+          assert.equal(await page.locator('[data-inspect-id="13664"]').count(), 1);
+          await page.fill("#switchSearch", "");
+          await hideDuplicates.click();
+          assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
           assert.equal(await page.locator("[data-axis-v2-id]").count(), 393);
           assert.equal(await page.locator("[data-inspect-id]").count(), 29);
           assert.equal(await page.locator("[data-inspect-id][data-axis-v2-id]").count(), 0);
           assert.equal(await page.locator('[data-switch-brand="AUSDOM"], [data-switch-brand="BGX"]').count(), 0);
           assert.equal(await page.locator('[data-switch-brand="Wooting"]').count(), 1);
+          for (const [brand, total, unique, inspectId] of [
+            ["UR Studio", 7, 5, 13809], ["Huano", 9, 8, 16401], ["Outemu", 8, 6], ["LEOBOG", 6, 5], ["EWEADN", 5, 4], ["UGAMING", 2, 2], ["OKT", 3, 3],
+            ["Haimu", 4, 4], ["Hejin", 3, 3],
+          ]) {
+            await page.locator('[data-switch-brand="' + brand + '"]').click();
+            assert.equal(await page.locator(".switch-catalog-card").count(), total);
+            if (inspectId) assert.equal(await page.locator('[data-inspect-id="' + inspectId + '"]').count(), 1);
+            await hideDuplicates.click();
+            assert.equal(await page.locator(".switch-catalog-card").count(), unique);
+            await hideDuplicates.click();
+          }
           await page.click('[data-switch-brand="other"]');
           await page.fill("#switchSearch", "ausdom");
-          assert.equal(await page.locator(".switch-catalog-card").count(), 2);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 1);
+          assert.equal(await page.locator('[data-axis-v2-id="15040"] b').innerText(), "AUSDOM Cloud Magnetic");
           assert.match(await page.locator(".switch-catalog-card em").first().innerText(), /AUSDOM/);
           await page.fill("#switchSearch", "");
           await page.click('[data-switch-brand="GravaStar"]');
-          assert.equal(await page.locator(".switch-catalog-card").count(), 5);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 6);
           await page.fill("#switchSearch", "ZLXQ");
           assert.equal(await page.locator(".switch-catalog-card").count(), 4);
           await toggle("all", 422, all);
@@ -203,6 +267,26 @@ async function main() {
           await toggle("ae64", 340, ["shared","converted","unsupported"]);
           await toggle("converted", 220, ["shared","unsupported"]);
           await toggle("shared", 29, ["unsupported"]);
+          const unsupported = require("../assets/hall-effect-switches/extensions.json").unsupported;
+          const keyboardIcons = page.locator('.switch-inspect .switch-warning[data-origin="unsupported"]');
+          assert.equal(await keyboardIcons.count(), 29);
+          for (const { id, boards } of unsupported) {
+            const icon = page.locator(`[data-inspect-id="${id}"] [data-origin="unsupported"]`);
+            const labels = boards.map(({ label, usb }) => label.includes(usb) ? label : `${label} · ${usb}`);
+            const expected = [`Keyboards listing this profile (${boards.length})`, ...labels].join("\n");
+            assert.equal(await icon.getAttribute("aria-label"), expected);
+            assert.equal(await icon.getAttribute("data-tooltip"), expected);
+          }
+          const longest = page.locator('[data-inspect-id="13664"] [data-origin="unsupported"]');
+          await longest.hover();
+          await tip.waitFor({state:"visible"});
+          assert.equal(await tip.textContent(), await longest.getAttribute("data-tooltip"));
+          const bounds = await tip.boundingBox();
+          assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= page.viewportSize().height);
+          await longest.click();
+          assert.equal(await page.locator("#switchInspection li").count(), 17);
+          await page.keyboard.press("Escape");
+          assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
           for (const [id, reason] of [[4113, "#4112"], [17264, "No switches"]]) {
             await page.fill("#switchSearch", "#" + id);
             await page.click(`[data-inspect-id="${id}"]`);

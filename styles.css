@@ -359,7 +359,10 @@ button { color: inherit; }
 }
 .switch-donor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .8125rem; margin-top: 10px; }
 .switch-donor select { min-width: 0; max-width: 100%; }
-.switch-scopes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.switch-scopes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.switch-duplicates { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; min-height: 36px; padding-inline: 6px; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.switch-duplicates input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--mint); cursor: inherit; }
+.switch-duplicates:has(input:checked) { color: var(--mint); }
 .switch-scopes button { gap: 8px; font-size: .8125rem; }
 .switch-scopes button span { font-size: .6875rem; opacity: .85; font-variant-numeric: tabular-nums; }
 .switch-scopes button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); background: color-mix(in srgb, var(--mint) 9%, var(--control-bg)); }
@@ -370,11 +373,19 @@ button { color: inherit; }
 .switch-warning[data-origin="converted"] { isolation: isolate; color: var(--panel); font: 900 13px/1 sans-serif; }
 .switch-warning[data-origin="converted"]::before { content: ""; position: absolute; z-index: -1; width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--danger); }
 .switch-warning[data-origin="converted"]:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); }
+#switchOriginTip[data-origin="ae64"] { --notice: var(--mint); }
+#switchOriginTip[data-origin="unsupported"] { --notice: var(--muted); max-height: calc(100dvh - 16px); overflow-wrap: anywhere; }
 #switchOriginTip[data-origin="converted"] { --notice: var(--danger); }
 #switchOriginTip::first-line { color: var(--notice, var(--amber)); font-weight: 800; line-height: 2; }
 #switchOriginTip { white-space: pre-line; position: fixed; inset: auto; width: min(21rem, calc(100vw - 24px)); margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--notice, var(--amber)) 60%, var(--line)); border-radius: 9px; color: var(--text); background: var(--panel); font-size: .8125rem; line-height: 1.5; box-shadow: 0 8px 24px #0004; pointer-events: none; }
 
 .switch-inspect { border-style: dashed; }
+.switch-inspect .switch-warning { color: var(--muted); }
+.switch-inspect .switch-warning:hover { color: var(--text); background: var(--control-hover); }
+.switch-inspect .switch-warning svg { pointer-events: none; }
+@media (min-width: 600px) and (max-height: 420px) {
+  #switchOriginTip.switch-board-list { width: min(42rem, calc(100vw - 24px)); column-width: 16rem; }
+}
 .switch-inspect .switch-card-copy { padding-top: 8px; }
 .switch-inspect .switch-card-copy b { white-space: normal; overflow-wrap: anywhere; }
 .switch-inspect .switch-card-copy small:last-child { color: var(--muted); font-weight: 700; }

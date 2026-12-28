@@ -873,7 +873,8 @@
         "color": "#eeeeee"
       },
       "display": {
-        "name": "AULA Ice Emperor"
+        "name": "AULA Ice Emperor",
+        "brand": "Aula"
       },
       "image": "assets/images/he_switch_images/12368.webp"
     },
@@ -893,7 +894,8 @@
         "aliases": [
           "Owlab Ti"
         ],
-        "image": "assets/images/he_switch_images/12400.webp"
+        "image": "assets/images/he_switch_images/12400.webp",
+        "brand": "Owlab"
       },
       "image": "assets/images/he_switch_images/12400.png"
     },
@@ -909,11 +911,13 @@
         "color": "#caa1ff"
       },
       "display": {
-        "name": "Latenpow Dengshen Pro",
+        "name": "Latenpow Deng God Pro",
         "aliases": [
-          "Latenpow Deng God Pro"
+          "Latenpow Dengshen Pro",
+          "Dengshen Pro"
         ],
-        "image": "assets/images/he_switch_images/12416.webp"
+        "image": "assets/images/he_switch_images/12416.webp",
+        "brand": "Latenpow"
       },
       "image": "assets/images/he_switch_images/12416.jpg"
     },
@@ -949,7 +953,11 @@
         "color": "#fcadad"
       },
       "display": {
-        "name": "Koi"
+        "name": "Jinyun Device Koi HE",
+        "brand": "Jinyun Device",
+        "aliases": [
+          "Koi"
+        ]
       },
       "image": "assets/images/he_switch_images/12448.webp"
     },
@@ -981,7 +989,12 @@
         "color": "#ffe043"
       },
       "display": {
-        "name": "LEOBOG Pink Emperor"
+        "name": "LEOBOG Pink King Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "LEOBOG Pink Emperor",
+          "Powder King"
+        ]
       },
       "image": "assets/images/he_switch_images/12512.webp"
     },
@@ -997,7 +1010,12 @@
         "color": "#dddddd"
       },
       "display": {
-        "name": "LEOBOG/AULA Xingyi"
+        "name": "LEOBOG Meteor Magnetic",
+        "brand": "LEOBOG",
+        "aliases": [
+          "LEOBOG/AULA Xingyi",
+          "Xingyi"
+        ]
       },
       "image": "assets/images/he_switch_images/12560.webp"
     },
