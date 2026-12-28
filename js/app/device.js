@@ -436,7 +436,7 @@ async function readAllPerformanceRecords({ renderDuringLoad = true } = {}) {
     });
     if (failed.length)
       throw new Error(
-        `⟦device.CouldNotReadSwitchAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "s"}⟧`,
+        `⟦device.CouldNotReadSwitchAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
       );
     state.switchAssignmentsStatus = "ready";
     log("All switch assignments read", { keys: loaded });

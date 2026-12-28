@@ -6,7 +6,7 @@
   const startButton = document.querySelector("#startButton");
   const startMenu = document.querySelector("#startMenu");
   const announcement = document.querySelector("#desktopAnnouncement");
-  const compact = matchMedia("⟦desktop.MaxWidthPx⟧");
+  const compact = matchMedia("(max-width: 640px)");
   let topLayer = 10;
   let activeWindow = document.querySelector(".xp-window.active");
 
@@ -57,7 +57,7 @@
 
   function maximizeWindow(window) {
     const maximized = window.classList.toggle("maximized");
-    window.querySelector("[data-maximize]").setAttribute("aria-label", `${maximized ? "⟦desktop.Restore⟧" : "⟦desktop.Maximize⟧"} ${window.dataset.taskLabel}`);
+    window.querySelector("[data-maximize]").setAttribute("aria-label", `${maximized ? "⟦desktop.Restore⟧" : "⟦desktop.Maximize⟧"} ⟦${window.dataset.taskKey}⟧`);
     focusWindow(window);
   }
 
@@ -119,7 +119,7 @@
       window.style.removeProperty("top");
       window.style.removeProperty("right");
       delete window.dataset.closed;
-      window.querySelector("[data-maximize]").setAttribute("aria-label", `Maximize ${window.dataset.taskLabel}`);
+      window.querySelector("[data-maximize]").setAttribute("aria-label", `⟦desktop.Maximize⟧ ⟦${window.dataset.taskKey}⟧`);
     }
     focusWindow(document.querySelector("#profile"));
     setStartMenu(false);

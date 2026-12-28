@@ -71,7 +71,7 @@ async function changeGamepadUsbDevice(enabled) {
       rememberGamepadProfile(gamepadOverview.config, found.transport);
     if (found.diagnostic) {
       const diagnostic = found.diagnostic;
-      throw new Error(`⟦gamepad-usb.ActiveXboxDeviceNextBoot¦${diagnostic.outcomeLabel}¦${diagnostic.enabled ? "on" : "off"}¦${diagnostic.savedEnabled ? "on" : "off"}⟧`);
+      throw new Error(`⟦gamepad-usb.ActiveXboxDeviceNextBoot¦${diagnostic.outcomeLabel}¦${diagnostic.enabled ? "⟦status.on⟧" : "⟦status.off⟧"}¦${diagnostic.savedEnabled ? "⟦status.on⟧" : "⟦status.off⟧"}⟧`);
     }
     log("Xbox USB device visibility verified", { enabled, revision: found.usb.revision });
     return { enabled, verified: true, revision: found.usb.revision };

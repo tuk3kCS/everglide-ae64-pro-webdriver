@@ -194,7 +194,7 @@ function assignSwitchProfile(axisV2Id) {
   });
   render();
   showToast(
-    `⟦interactions.StagedForKeyRecalibrateAfterApplying¦${profile.name}¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "s"}⟧`,
+    `⟦interactions.StagedForKeyRecalibrateAfterApplying¦${profile.name}¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
   );
 }
 async function selectMappingLayer(layer) {
@@ -246,8 +246,8 @@ function refreshLightingSelection() {
           : stripLedIds().length,
       label =
         fnLightingEditing() || state.lightingTab === "perKey"
-          ? `key${count === 1 ? "" : "s"}`
-          : `⟦interactions.Led¦${count === 1 ? "" : "s"}⟧`;
+          ? "⟦grammar.key⟧" + (count === 1 ? "" : "⟦grammar.pluralSuffix⟧")
+          : `⟦interactions.Led¦${count === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`;
     summary.innerHTML = fnLightingEditing() ? `⟦fn-lighting.Selected⟧ <b>${count}</b> ${label}` : `⟦fn-lighting.Selected⟧ <b>${count} ${label}</b>`;
   }
 }

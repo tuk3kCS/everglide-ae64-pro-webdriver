@@ -55,7 +55,9 @@ const AE64Locale = (() => {
         if (item.localName !== "string" || !/^[a-zA-Z0-9_.-]+$/.test(key || "") ||
             item.childElementCount || Object.hasOwn(strings, key))
           throw new Error("languages.xml / " + code + " / " + key);
-        strings[key] = item.textContent;
+        // Intentionally empty grammar fragments differ from untranslated entries.
+        if (item.getAttribute("empty") === "true") strings[key] = "";
+        else if (item.textContent) strings[key] = item.textContent;
       }
     }
     if (!result.en?.language) throw new Error("languages.xml / en");
@@ -70,8 +72,8 @@ const AE64Locale = (() => {
   }
   function has(key) { return Object.hasOwn(catalog.en || {}, key); }
   function format(key, ...args) {
-    const template = catalog[language]?.[key] || catalog.en?.[key];
-    if (!template) return key;
+    const template = catalog[language]?.[key] ?? catalog.en?.[key];
+    if (template == null) return key;
     return template.replace(/\{(\d+)\}/g, (match, i) => args[i] ?? match);
   }
   const resolve = value => resolveLocaleReferences(value, catalog.en, format);

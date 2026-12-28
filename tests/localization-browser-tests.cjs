@@ -65,6 +65,12 @@ async function main() {
       if (entry.description) assert.ok(keys.has(prefix + "description"), entry.id);
       entry.changelog?.forEach((_, i) => assert.ok(keys.has(prefix + "change" + i), entry.id));
     }
+    await choose("vi");
+    assert.equal(await page.locator("#tryWorkspace").textContent(), "Dùng thử Reloaded");
+    assert.equal(await page.evaluate(() => AE64Locale.resolve("⟦pages.Change¦2¦⟦state.staged⟧¦⟦grammar.pluralSuffix⟧⟧")), "2 thay đổi chờ áp dụng");
+    const missingVi = await page.evaluate(() => Object.keys(state.translations.en)
+      .filter(key => !Object.hasOwn(state.translations.vi, key)));
+    assert.deepEqual(missingVi, []);
     await choose("fr-CA");
     assert.equal(await page.locator("#tryWorkspace").textContent(), "Essayer <b> & tester");
     assert.equal(await page.locator("#tryWorkspace b").count(), 0);
@@ -99,7 +105,29 @@ async function main() {
         }
       }
     }
+    await page.setViewportSize({ width: 390, height: 820 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await choose("vi");
+    await page.evaluate(() => {
+      const preview = document.createElement("div");
+      preview.innerHTML = '<select id="nsEffect"></select><button id="nsPause"></button>' +
+        '<button id="nsEditStatic"></button><div id="lightingSelectionSummary"></div>';
+      document.body.append(preview);
+      bindMaxLed({ draft: { effect: 3 } });
+    });
+    assert.equal(await page.locator("#nsPause").textContent(), "Phát bản xem trước");
+    await page.addInitScript(() => {
+      const media = window.matchMedia.bind(window);
+      window.queries = [];
+      window.matchMedia = query => {
+        window.queries.push(query);
+        return media(query);
+      };
+    });
     await open("about.html");
+    assert.ok(await page.evaluate(() => window.queries.includes("(max-width: 640px)")));
+    assert.ok(await page.evaluate(() => matchMedia("(max-width: 640px)").matches));
+    assert.ok(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches));
     await noLeaks();
     // A bad refresh must not corrupt the last valid session catalog.
     source = "<broken>";

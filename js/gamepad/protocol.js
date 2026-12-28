@@ -21,7 +21,7 @@
   let sequence = 0;
   class UnsupportedFirmwareError extends Error { constructor(message = "⟦protocol.ThisKeyboardIsRunningFirmwareWithoutTheVerified⟧") { super(message); this.name = "UnsupportedFirmwareError"; } }
   class KeyboardRejectedError extends Error {
-    constructor(status, command) { super(`⟦protocol.KeyboardRejected¦${command === CMD.COMMIT ? "profile" : "request"}¦${STATUS[status] || "⟦protocol.UnknownError⟧"}⟧`); this.name = "KeyboardRejectedError"; this.status = status; this.command = command; this.rejected = true; }
+    constructor(status, command) { super(`⟦protocol.KeyboardRejected¦${command === CMD.COMMIT ? "⟦grammar.profile⟧" : "⟦grammar.request⟧"}¦${STATUS[status] || "⟦protocol.UnknownError⟧"}⟧`); this.name = "KeyboardRejectedError"; this.status = status; this.command = command; this.rejected = true; }
   }
   function crc32(bytes) {
     let crc = 0xffffffff;

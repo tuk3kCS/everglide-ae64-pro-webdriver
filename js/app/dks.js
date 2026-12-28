@@ -175,7 +175,7 @@ function stageDks() {
   if (draft.dbs[0] >= draft.dbs[1]) return showToast("⟦dks.TheShallowPointMustBeAboveTheDeep⟧", true);
   draft.keycodes.forEach((code, index) => { if (!code) draft.travels[index] = 0; });
   if (Number(state.hardware.advancedByKey.get(host.id)?.mode) === ADVANCED_MODE.DKS) state.dirty.advancedRemovals.delete(host.id);
-  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`⟦dks.DksStagedOnWithAction¦${host.n}¦${assigned.length}¦${assigned.length === 1 ? "" : "s"}⟧`);
+  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`⟦dks.DksStagedOnWithAction¦${host.n}¦${assigned.length}¦${assigned.length === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`);
 }
 async function applyDynamicKeystrokeDraft(draft, performanceNormalizations) {
   const normalized = normalizeDksDraft(draft), host = keys[Number(normalized.hostId)], address = position(host);

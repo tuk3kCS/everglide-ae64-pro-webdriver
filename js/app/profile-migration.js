@@ -318,7 +318,7 @@ async function reviewFirmwareBackup(file, parsed) {
       </div>
       <div class="dialog-actions">
         <button class="button ghost" value="cancel" autofocus>⟦cancel⟧</button>
-        <button class="button primary" value="restore">⟦profile-migration.Restore¦${profiles.length === 4 ? "⟦profile-migration.AllFourProfiles⟧" : "slot " + (session.first + 1)}⟧</button>
+        <button class="button primary" value="restore">⟦profile-migration.Restore¦${profiles.length === 4 ? "⟦profile-migration.AllFourProfiles⟧" : "⟦grammar.slot⟧ " + (session.first + 1)}⟧</button>
       </div>
     </form>`;
     dialog.addEventListener("close", async () => {

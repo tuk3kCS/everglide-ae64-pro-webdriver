@@ -175,7 +175,7 @@ function recoveryEditor(d) {
     </form>
     ${transportForm(d)}
     <div class="recovery-step"><strong>${recoveryStep(d)}</strong>
-      ${d.confirmable && canConfirmRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot || d.esc === null || d.space === null ? "disabled" : ""}>⟦recovery-setup.ConfirmBoot¦${d.confirmable === 1 ? "normal" : "⟦firmware-page.EscSpaceRecovery⟧"}⟧</button>` : ""}
+      ${d.confirmable && canConfirmRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot || d.esc === null || d.space === null ? "disabled" : ""}>⟦recovery-setup.ConfirmBoot¦${d.confirmable === 1 ? "⟦state.normal⟧" : "⟦firmware-page.EscSpaceRecovery⟧"}⟧</button>` : ""}
       ${d.progress >= 2 || d.needsRearm ? `<button class="button ghost" type="button" data-clear-proof ${d.slot ? "disabled" : ""}>${d.needsRearm ? "⟦recovery-setup.RestartVerification⟧" : "⟦recovery-setup.ClearVerification⟧"}</button>` : ""}
     </div>`;
 }

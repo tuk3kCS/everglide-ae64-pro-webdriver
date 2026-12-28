@@ -234,7 +234,7 @@ async function readAllAdvancedRecords({ renderDuringLoad = true } = {}) {
   });
   if (failed.length)
     throw new Error(
-      `⟦live.CouldNotReadAdvancedAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "s"}⟧`,
+      `⟦live.CouldNotReadAdvancedAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
     );
   log("All advanced key assignments read", {
     keys: loaded,

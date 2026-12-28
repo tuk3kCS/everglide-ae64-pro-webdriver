@@ -5,7 +5,7 @@ This local experiment uses [languages.xml](../languages.xml) for the main driver
 ## Add a language
 
 1. Open `languages.xml` in a UTF-8 editor. Add a language block just before `</translations>`. Give it a unique language code and a name in that language.
-2. Copy the English entries you want to translate. Keep the keys and replace only the text. Omitted and empty strings use English, so a partial translation is enough to start.
+2. Copy the English entries you want to translate. Keep the keys and replace only the text. Omitted and empty strings use English, so a partial translation is enough to start. For an intentionally silent grammar fragment, use the explicit form `<string key="grammar.pluralSuffix" empty="true" />` as in Vietnamese.
 3. Serve the repository from localhost, reload the page and choose the new language. No rebuild is needed.
 
 ```xml
@@ -33,4 +33,4 @@ If a refresh appears to ignore edits, check the browser console for an XML error
 
 Run `node smoke-test.cjs` and `node tests/localization-browser-tests.cjs` from the repository root. The latter uses Playwright with Edge by default. It serves fixtures in memory and disables WebHID. It tests partial translations, reordered placeholders, plain text, language persistence, literal profile names, unsaved edits, missing references, the main and legacy screens, About and recovery from a bad XML refresh.
 
-The English catalog is the reference. Vietnamese is a work in progress. The separate key-capture utility, static search metadata, filenames, hardware identifiers, physical key legends and developer logs are outside the translated driver interface.
+English and Vietnamese cover the main, legacy and About screens. Standard key names, product names and units can be identical across languages. The separate key-capture utility, static search metadata, filenames, hardware identifiers, physical key legends and developer logs are outside the translated driver interface.

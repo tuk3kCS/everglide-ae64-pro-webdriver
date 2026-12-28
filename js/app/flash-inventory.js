@@ -78,7 +78,7 @@ function flashInventoryPanel(storageStatus = false) {
     <label class="field" id="flashInventoryRegionField" hidden><span>⟦flash-inventory.FlashRegion⟧</span>
       <select id="flashInventoryRegion">
         <option value="all">⟦flash-inventory.AllScanRegionsPages⟧</option>
-        ${flashInventoryRegions.map(({ id, name }) => `<option value="${id}">${name}</option>`).join("")}
+        ${flashInventoryRegions.map(({ id }) => `<option value="${id}">⟦region.${id}⟧</option>`).join("")}
       </select>
     </label>
     <p id="flashInventoryScope" hidden>⟦flash-inventory.TheRegionalScanAndBinaryExportStartAt⟧</p>
@@ -122,10 +122,10 @@ function flashInventoryResults(report) {
     return `<tr><th scope="row">${page.index + 1}</th><td>${flashHex(page.address)}</td><td>${flashHex(page.crc32)}</td>
       <td>${blank} · ${page.nonblankBytes.toLocaleString()}</td><td>${note}</td></tr>`;
   }).join("");
-  const regions = report.regions?.map(({ name, first, end, start, endExclusive }) => {
+  const regions = report.regions?.map(({ id, first, end, start, endExclusive }) => {
     const pages = report.pages.filter(({ index }) => index >= first && index < end);
     const blank = pages.filter(({ nonblankBytes }) => nonblankBytes === 0).length;
-    return `<li><span>${name} · ${flashHex(start)}–${flashHex(endExclusive - 1)}</span>
+    return `<li><span>⟦region.${id}⟧ · ${flashHex(start)}–${flashHex(endExclusive - 1)}</span>
       <strong>⟦flash-inventory.PagesCheckedBlank¦${pages.length}¦${end - first}¦${blank}⟧</strong></li>`;
   }).join("") || "";
   const applicationScanned = !report.regions || report.regions.some(({ id }) => id === "application");

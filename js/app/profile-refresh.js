@@ -1,6 +1,6 @@
 "use strict";
 
-const settingsRefreshOptions = new Map([[0, "Off"], [15, "15 seconds"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"]]);
+const settingsRefreshOptions = new Map([[0, "⟦refresh.off⟧"], [15, "⟦refresh.seconds¦15⟧"], [30, "⟦refresh.seconds¦30⟧"], [60, "⟦refresh.minute⟧"], [120, "⟦refresh.minutes¦2⟧"]]);
 const settingsRefreshKey = (globalThis.AE64_STORAGE_PREFIX || "") + "settings-refresh-seconds";
 const pausedSettingsRefresh = new Error("⟦profile-refresh.SettingsRefreshPaused⟧");
 let settingsRefreshSeconds = 30;

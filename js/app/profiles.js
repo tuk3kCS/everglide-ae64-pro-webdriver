@@ -101,7 +101,7 @@ function summarizeChanges() {
     };
   if (state.dirty.performance.size)
     changes.push(
-      `⟦profiles.PerformanceSettingsKey¦${state.dirty.performance.size}¦${state.dirty.performance.size === 1 ? "" : "s"}¦${names(state.dirty.performance)}⟧`,
+      `⟦profiles.PerformanceSettingsKey¦${state.dirty.performance.size}¦${state.dirty.performance.size === 1 ? "" : "⟦grammar.pluralSuffix⟧"}¦${names(state.dirty.performance)}⟧`,
     );
   if (state.switchAssignmentKeys.size) {
     const assignments = new Map();
@@ -112,26 +112,26 @@ function summarizeChanges() {
       assignments.set(label, (assignments.get(label) || 0) + 1);
     });
     changes.push(
-      `⟦profiles.MagneticSwitch¦${[...assignments].map(([label, count]) => `⟦profiles.Key¦${label}¦${count}¦${count === 1 ? "" : "s"}⟧`).join(", ")}⟧`,
+      `⟦profiles.MagneticSwitch¦${[...assignments].map(([label, count]) => `⟦profiles.Key¦${label}¦${count}¦${count === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`).join(", ")}⟧`,
     );
   }
   if (state.dirty.mapping.size)
     changes.push(
-      `⟦profiles.KeyAssignmentsMapping¦${state.dirty.mapping.size}¦${state.dirty.mapping.size === 1 ? "" : "s"}¦${names(state.dirty.mapping)}⟧`,
+      `⟦profiles.KeyAssignmentsMapping¦${state.dirty.mapping.size}¦${state.dirty.mapping.size === 1 ? "" : "⟦grammar.pluralSuffix⟧"}¦${names(state.dirty.mapping)}⟧`,
     );
   if (state.dirty.lightingBase) {
     const base = state.profile.lighting.base,
       reported = lightingModeCount(0, AE64_MAIN_MODE_COUNT),
       experimental = Number(base.mode) >= reported ? " ⟦profiles.Experimental⟧" : "";
     changes.push(
-      `⟦profiles.MainRgbLBrightnessSpeedNorthSouth¦${Number(base.mode) + 1}¦${experimental}¦${base.brightness}¦${base.speed}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.UPPER ? "on" : "off"}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.LOWER ? "on" : "off"}⟧`,
+      `⟦profiles.MainRgbLBrightnessSpeedNorthSouth¦${Number(base.mode) + 1}¦${experimental}¦${base.brightness}¦${base.speed}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.UPPER ? "⟦status.on⟧" : "⟦status.off⟧"}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.LOWER ? "⟦status.on⟧" : "⟦status.off⟧"}⟧`,
     );
   }
   if (state.dirty.lightingPalette)
     changes.push("⟦profiles.MainRgbEightColorPalette⟧");
   if (state.dirty.customLighting.size)
     changes.push(
-      `⟦profiles.PerKeyRgbLedOverride¦${state.dirty.customLighting.size}¦${state.dirty.customLighting.size === 1 ? "" : "s"}⟧`,
+      `⟦profiles.PerKeyRgbLedOverride¦${state.dirty.customLighting.size}¦${state.dirty.customLighting.size === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
     );
   if (state.dirty.decorativeBase) {
     const base = state.profile.lighting.decorative.base;
@@ -143,7 +143,7 @@ function summarizeChanges() {
     changes.push("⟦profiles.Decorative1EightColorPalette⟧");
   if (state.dirty.decorativeLighting.size)
     changes.push(
-      `⟦profiles.Decorative1PerimeterLedOverride¦${state.dirty.decorativeLighting.size}¦${state.dirty.decorativeLighting.size === 1 ? "" : "s"}⟧`,
+      `⟦profiles.Decorative1PerimeterLedOverride¦${state.dirty.decorativeLighting.size}¦${state.dirty.decorativeLighting.size === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
     );
   if (state.dirty.advanced) {
     const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
@@ -165,7 +165,7 @@ function summarizeChanges() {
       : `⟦profiles.Macro¦${keys[Number(state.macroDraft.hostId)]?.n || "⟦profiles.HostKey⟧"}¦${macroDraftDetails(state.macroDraft)}⟧`);
   if (state.dirty.advancedRemovals.size)
     changes.push(
-      `⟦profiles.RemoveAdvancedAssignmentsFromKey¦${state.dirty.advancedRemovals.size}¦${state.dirty.advancedRemovals.size === 1 ? "" : "s"}¦${names(state.dirty.advancedRemovals)}⟧`,
+      `⟦profiles.RemoveAdvancedAssignmentsFromKey¦${state.dirty.advancedRemovals.size}¦${state.dirty.advancedRemovals.size === 1 ? "" : "⟦grammar.pluralSuffix⟧"}¦${names(state.dirty.advancedRemovals)}⟧`,
     );
   for (const field of state.dirty.settings) {
     const value = state.profile.settings[field];
@@ -179,10 +179,10 @@ function summarizeChanges() {
       );
     if (field === "sleepTime")
       changes.push(
-        `⟦profiles.RgbSleepMinute¦${value}¦${Number(value) === 1 ? "" : "s"}⟧`,
+        `⟦profiles.RgbSleepMinute¦${value}¦${Number(value) === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`,
       );
     if (field === "shake")
-      changes.push(`⟦profiles.ShakeOptimization¦${value ? "on" : "off"}⟧`);
+      changes.push(`⟦profiles.ShakeOptimization¦${value ? "⟦status.on⟧" : "⟦status.off⟧"}⟧`);
   }
   if (typeof nsLedPending === "function" && nsLedPending()) describeLedChanges(changes);
   if (typeof pendingFnLighting === "function")
@@ -681,7 +681,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     }
     log("Staged changes applied and verified");
     const normalizationNote = performanceNormalizations.length
-      ? ` ⟦profiles.FirmwareNormalizedKey¦${performanceNormalizations.length}¦${performanceNormalizations.length === 1 ? "" : "s"}¦${performanceNormalizations.slice(0, 2).join("; ")}¦${performanceNormalizations.length > 2 ? `⟦profiles.More2¦${performanceNormalizations.length - 2}⟧` : ""}⟧`
+      ? ` ⟦profiles.FirmwareNormalizedKey¦${performanceNormalizations.length}¦${performanceNormalizations.length === 1 ? "" : "⟦grammar.pluralSuffix⟧"}¦${performanceNormalizations.slice(0, 2).join("; ")}¦${performanceNormalizations.length > 2 ? `⟦profiles.More2¦${performanceNormalizations.length - 2}⟧` : ""}⟧`
       : "";
     showToast(
       `${transport.nativeAutosave ? "⟦profiles.SettingsReadBackTheKeyboardSavesAutomatically⟧" : automatic ? "⟦profiles.AutoApplyWroteAndVerifiedTheCompletedEdit⟧" : "⟦profiles.ChangesWrittenCommittedAndVerifiedOnTheAe64⟧"}${normalizationNote}`,

@@ -565,7 +565,7 @@ function diagnosticsReferencePanel(features) {
   const capabilities = [
     ["⟦diagnostics.Mechanical⟧", "mechanical"], ["⟦diagnostics.Magnetic⟧", "magnetic"], ["⟦diagnostics.Optical⟧", "optical"],
     ["⟦diagnostics.Inductive⟧", "inductive"], ["⟦diagnostics.DMagnetic⟧", "magnetic3D"], ["USB", "usb"],
-    ["2.4 GHz wireless", "wireless24"], ["⟦diagnostics.Bluetooth⟧", "bluetooth"], ["⟦diagnostics.Usb⟧", "usb3"],
+    ["⟦radio.wireless24⟧", "wireless24"], ["⟦diagnostics.Bluetooth⟧", "bluetooth"], ["⟦diagnostics.Usb⟧", "usb3"],
     ["RGB", "rgb"], ["⟦diagnostics.Knob⟧", "knob"], ["⟦diagnostics.SmallScreen⟧", "smallScreen"], ["⟦diagnostics.FullScreen⟧", "fullScreen"],
     ["⟦diagnostics.Haptics⟧", "haptic"], ["⟦diagnostics.VoicePlayback⟧", "voicePlayback"], ["⟦diagnostics.VoiceRecognition⟧", "voiceRecognition"],
     ["⟦diagnostics.Gamepad⟧", "gamepad"], ["⟦diagnostics.DotMatrix⟧", "dotMatrix"],

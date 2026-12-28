@@ -855,7 +855,7 @@ async function restoreTypingProfiles(transport, firstSlot, bank, all) {
   }
   const slots = completed.map((slot) => slot + 1).join(", ");
   const restored = completed.length === 4 ? "⟦profile-files.RestoredTypingToAllFourProfiles⟧"
-    : completed.length ? `⟦profile-files.RestoredTypingTo¦${completed.length === 1 ? "slot" : "slots"}¦${slots}⟧` : "";
+    : completed.length ? `⟦profile-files.RestoredTypingTo¦${completed.length === 1 ? "⟦grammar.slot⟧" : "⟦grammar.slots⟧"}¦${slots}⟧` : "";
   const compatibility = skipped.size ? ` ⟦profile-files.Skipped¦${[...skipped].join(", ")}⟧` : "";
   showToast([restored, failure?.message].filter(Boolean).join(" ") + compatibility, Boolean(failure));
   return !failure;

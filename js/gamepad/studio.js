@@ -217,7 +217,7 @@
   function renderSticks() {
     const focused = document.activeElement?.closest?.("#stickSettings :is(input, select)")?.id;
     $("stickSettings").innerHTML = config.sticks.map((s, i) => `<div class="stick-setting">
-      <strong>⟦studio.Stick¦${i ? "Right" : "Left"}⟧</strong>
+      <strong>⟦studio.Stick¦${i ? "⟦stick.right⟧" : "⟦stick.left⟧"}⟧</strong>
       <label><input id="stickCircle${i}" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>⟦studio.CircularGate⟧</label>
       <label class="setting-policy">⟦studio.OpposingDirections⟧<select id="stickPolicy${i}" data-stick-policy="${i}" data-keyboard-input="allow">
         <option value="difference" ${s.opposition === "difference" ? "selected" : ""}>⟦studio.SubtractTravelLevels⟧</option>
@@ -321,7 +321,7 @@
         transport = getTransport(); capabilities = previousCaps;
         usbState = { enabled, targetEnabled: enabled, phase: 0, revision: Number.isInteger(result.revision) ? result.revision : revision };
         usbSwitchPending = false;
-        notify(`⟦studio.XboxControllerDeviceAndVerifiedAfterUsbReconnect¦${enabled ? "enabled" : "disabled"}¦${capabilities?.usbDevicePersistent ? " ⟦studio.ThePreferenceIsSaved⟧" : " ⟦studio.ThisSettingLastsUntilPowerIsDisconnected⟧"}⟧`);
+        notify(`⟦studio.XboxControllerDeviceAndVerifiedAfterUsbReconnect¦${enabled ? "⟦state.enabled⟧" : "⟦state.disabled⟧"}¦${capabilities?.usbDevicePersistent ? " ⟦studio.ThePreferenceIsSaved⟧" : " ⟦studio.ThisSettingLastsUntilPowerIsDisconnected⟧"}⟧`);
       } else {
         const result = await window.AE64GamepadProtocol.setUsbEnabled(connection, enabled, revision);
         if (disposed) return;
@@ -331,7 +331,7 @@
           if (disposed) return;
           if (connection !== getTransport() || !connection.connected || verified.phase !== 0 || verified.enabled !== enabled) throw new Error("⟦studio.XboxDeviceStateCouldNotBeVerified⟧");
           usbState = verified; usbSwitchPending = false;
-          notify(`⟦studio.XboxControllerDeviceIsAlready¦${enabled ? "enabled" : "disabled"}⟧`);
+          notify(`⟦studio.XboxControllerDeviceIsAlready¦${enabled ? "⟦state.enabled⟧" : "⟦state.disabled⟧"}⟧`);
         } else notify("⟦studio.XboxDeviceChangeAcceptedWaitingForUsbReconnect⟧");
       }
     } catch (error) {

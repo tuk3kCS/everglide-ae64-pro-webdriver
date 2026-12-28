@@ -162,7 +162,7 @@ function firmwareHelpDialog(performance, scanner, replay20) {
     : [];
   const paired = ["0.1.3.0", "0.19.4", "0.20", "0.20-non-SOCDv2"];
   const pairedRows = paired.every(v => replay20?.[v]) ? [
-    ...[["⟦firmware-page.IdleScan⟧", "idleScan"], ["⟦firmware-page.FirstScanWithKeyMovement⟧", "movingScan"], ["25 scans", "total"]].map(([label, field]) =>
+    ...[["⟦firmware-page.IdleScan⟧", "idleScan"], ["⟦firmware-page.FirstScanWithKeyMovement⟧", "movingScan"], ["⟦timing.scans25⟧", "total"]].map(([label, field]) =>
       [label, ...paired.map(v => formatCount(replay20[v][field], replay20["0.1.3.0"][field]))]),
     ["⟦firmware-page.FirmwareImage⟧", ...paired.map(v => (replay20[v].imageBytes / 1024).toFixed(1) + " ⟦firmware-page.Kib2⟧")],
   ] : [];
@@ -190,7 +190,7 @@ function firmwareHelpDialog(performance, scanner, replay20) {
         '<p class="form-hint firmware-comparison-note">⟦firmware-page.OfflineReplayOfTheSameSensorFramesCounts⟧</p>' : ""}
       ${pairedRows.length ? firmwareComparisonTable("⟦firmware-page.V0ScannerInstructionsFrameReplay⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], pairedRows) +
         '<p class="form-hint firmware-comparison-note">⟦firmware-page.CompareWithinThisTableTheFrameReplayUses⟧</p>' : ""}
-      ${firmwareComparisonTable("⟦firmware-page.FactoryVsXinputCustomFirmware⟧", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
+      ${firmwareComparisonTable("⟦firmware-page.FactoryVsXinputCustomFirmware⟧", ["Factory v0.1.0.0", "⟦timing.versions16⟧"], factoryComparison)}
       ${firmwareComparisonTable("⟦firmware-page.FeaturesByCustomVersion⟧", labels, features)}
       ${firmwareComparisonTable("⟦firmware-page.UsbTransport⟧", ["⟦firmware-page.FactoryUsb⟧", "⟦firmware-page.ManagedUsb⟧"], usbComparison)}
       ${metrics.length ? `${firmwareComparisonTable("⟦firmware-page.PerformanceVsFactory⟧", ["Factory v0.1.0.0", ...labels], metrics)}
@@ -389,7 +389,7 @@ async function reconnectFirmwareDevice(expected) {
       onManualError: (error, device, identityRejected) => {
         const retry = !identityRejected && window.AE64FirmwareReconnect.eligible(device) && !["NotAllowedError", "SecurityError"].includes(error.name);
         if (!retry && waiting.manualDevice === device) waiting.manualDevice = null;
-        firmwareProgress({ detail: retry ? "⟦firmware-page.TheSelectedKeyboardIsStillReconnectingRetryingAutomatically⟧" : `⟦firmware-page.ChooseTheIntendedKeyboardInModeTheReviewed¦${error.message}¦${expected.mode === 255 ? "recovery" : "application"}⟧` });
+        firmwareProgress({ detail: retry ? "⟦firmware-page.TheSelectedKeyboardIsStillReconnectingRetryingAutomatically⟧" : `⟦firmware-page.ChooseTheIntendedKeyboardInModeTheReviewed¦${error.message}¦${expected.mode === 255 ? "⟦mode.recovery⟧" : "⟦mode.application⟧"}⟧` });
         log("Firmware handoff selection rejected", error.message);
       },
     });

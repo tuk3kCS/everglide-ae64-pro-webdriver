@@ -52,7 +52,7 @@ function bindMaxLed(s) {
   const d=s.draft, effect=document.querySelector("#nsEffect");
   const cells=Array.from(document.querySelectorAll("[data-ns-led]"));
   const rings=[];
-  let phase=0,last=performance.now(),paused=matchMedia("⟦max-led.PrefersReducedMotionReduce⟧").matches;
+  let phase=0,last=performance.now(),paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function draw() {
     for (const node of cells)
       maxLedCell(node,AE64MaxPreview.color(d,Number(node.dataset.nsLed),(phase>>8)&255,rings));
