@@ -19,6 +19,8 @@ function stagePerformanceFields(values) {
       if (indicators) indicators.innerHTML = performanceIndicators(performance);
     }
   });
+  const mixed = document.querySelector(".selection-mixed");
+  if (mixed) mixed.hidden = !mixedTuning(selectedKeyIds());
   renderStatus();
 }
 function stageSetting(field, value) {
@@ -181,6 +183,7 @@ function setDeadZonesForSelection(enabled) {
   render();
 }
 function assignSwitchProfile(axisV2Id) {
+  if (!state.selectedKeys.size) return showToast("⟦workspace.SelectOneOrMoreKeysToAdjustTheir⟧");
   const profile = switchForBoard(switchCatalogEntry(axisV2Id), state.switchDonor);
   if (!profile) return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
   if (profile.origin?.model) {
@@ -518,7 +521,7 @@ function bindLightingSelection() {
 }
 
 function bindPage() {
-  if (state.page === "overview") { bindGamepadOverview(); bindMappingKeySelection(); }
+  if (state.page === "overview") { bindGamepadOverview(); bindMappingKeySelection(); bindInspector(); }
   if (state.page === "performance") bindKeySelection();
   if (state.page === "keymap") bindMappingKeySelection();
   if (state.page === "advanced") bindMappingKeySelection();

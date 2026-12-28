@@ -118,6 +118,20 @@ async function main() {
           }
           await noLeaks();
         }
+        if (file === "index.html") await page.locator('#sideNav .sidebar [data-view="quick"]').click();
+        else await page.evaluate(() => { state.page = "performance"; state.performanceWorkspace = "tuning"; render(); });
+        await page.evaluate(() => {
+          commitKeySelection(new Set([15,16]), 16);
+          Object.assign(state.profile.performance[15], state.profile.performance[16], {mode:0, normalPress:1});
+          Object.assign(state.profile.performance[16], {mode:0, normalPress:2});
+          render();
+        });
+        const mixed = page.locator(".selection-context .selection-mixed");
+        assert.ok(await mixed.isVisible());
+        await noLeaks();
+        await page.fill("#actuationDistance", "1.5");
+        assert.equal(await mixed.isVisible(), false, "A shared value should remove the mixed marker without rerendering");
+        await page.evaluate(() => state.dirty.performance.clear());
         if (file === "index.html") await page.locator('#sideNav [data-view="switches"]').click();
         else await page.evaluate(() => {
           state.page = "performance";
@@ -128,20 +142,33 @@ async function main() {
         assert.deepEqual(await selectedScopes.evaluateAll(buttons => buttons.map(b => b.dataset.switchScope)),
           ["ae64", "shared"]);
         const row = page.locator(".switch-selection-row");
-        const keyBox = await row.locator(".selected-key-card").boundingBox();
-        const profileBox = await row.locator(".switch-selector-summary").boundingBox();
-        assert.equal(keyBox.y, profileBox.y);
-        assert.equal(keyBox.height, profileBox.height);
-        assert.ok(profileBox.x > keyBox.x + keyBox.width);
+        await row.waitFor();
+        await page.evaluate(() => {
+          commitKeySelection(new Set([15,16]), 16);
+          const entry = state.switchCatalog.find(item => item.image && !item.origin);
+          for (const id of state.selectedKeys) {
+            for (const field of ["axisV2Id", "axisRangeMax", "axisCoefficient"])
+              state.profile.performance[id][field] = entry[field];
+          }
+          render();
+        });
+        assert.equal(await row.locator(".switch-selector-summary .selection-context kbd").count(), 2);
+        assert.equal(await row.locator(".switch-card-media img").count(), 1);
+        assert.equal(await page.locator(".selected-key-card").count(), 0);
         assert.ok(await row.evaluate(el => {
           const panel = el.closest(".performance-tuning");
           const width = panel.style.width;
           panel.style.width = "350px";
-          const stacked = el.lastElementChild.offsetTop > el.firstElementChild.offsetTop &&
-            el.scrollWidth <= el.clientWidth;
+          const summary = el.querySelector(".switch-selector-summary");
+          const fits = el.scrollWidth <= el.clientWidth + 1 && summary.scrollWidth <= summary.clientWidth + 1;
           panel.style.width = width;
-          return stacked;
+          return fits;
         }));
+        await page.evaluate(() => { state.profile.performance[15].axisCoefficient++; render(); });
+        assert.equal(await row.locator(".switch-card-media").count(), 0);
+        assert.equal(await page.locator(".switch-catalog-card.active").count(), 0);
+        assert.match(await row.locator(".switch-selector-summary > b").innerText(), /2/);
+        await page.evaluate(() => { state.profile.performance[15].axisCoefficient--; render(); });
         const panel = page.locator("#switchReference");
         assert.ok(await panel.evaluate(el => el.matches(".switch-reference:last-child") &&
           el.previousElementSibling.matches(".switch-selector-note")));

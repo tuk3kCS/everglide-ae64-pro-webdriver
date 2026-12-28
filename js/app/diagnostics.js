@@ -40,6 +40,7 @@ function diagnosticsPage() {
       ${ep2TracePanel(info.customFirmware)}
       ${flashInventoryPanel(Boolean(info.customFirmware))}
     </div>
+    <div class="panel inspector-address">⟦hardwareAddress⟧ · <b>${esc(selectedKey().n)}</b> · ${position(selectedKey()).row}:${position(selectedKey()).col}</div>
     ${diagnosticsReferencePanel(live ? state.hardware.feature : null)}
   </div>`;
 }

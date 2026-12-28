@@ -25,6 +25,7 @@ const context = {
   navigator: { hid: {} }, URL, console, setTimeout, clearTimeout,
   state: { page: "firmware", firmwareBusy: false, gamepadBusy: false, transport: fakeTransport, timers: {}, hardware: { info: { firmware: "0.0.7.0" }, logs: [] } },
   esc: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"),
+  selectedKey: () => ({ n: "Q" }), position: () => ({ row: 2, col: 1 }),
   dirtyCount: () => 0, connected: () => true, render() {}, renderStatus() {}, stopPolling() {}, stopProfilePolling() {},
   showToast: (text) => notices.push(text), log() {},
   connectKeyboard: async () => { context.state.transport = fakeTransport; return true; },
@@ -352,6 +353,7 @@ async function main() {
   assert.match(english(runtimeStatus.textContent), /unavailable on this firmware/);
   assert.equal(output.hidden, true);
   let diagnosticsMarkup = vm.runInContext("diagnosticsPage()", context);
+  assert.match(diagnosticsMarkup, /inspector-address[^<]*<b>Q<\/b> · 2:1/);
   assert.ok(diagnosticsMarkup.indexOf('id="scanRateTitle"') < diagnosticsMarkup.indexOf('id="diagnosticsDeviceTitle"'));
   assert.doesNotMatch(diagnosticsMarkup, /id="readRuntimeDiagnostics" type="button" disabled/);
   assert.doesNotMatch(diagnosticsMarkup, /id="readStorageStatus"/);

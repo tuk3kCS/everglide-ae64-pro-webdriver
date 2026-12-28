@@ -198,7 +198,6 @@ button, input, select, textarea { font-family: inherit; }
 .page .layout-board.calibration-active > .panel-head > div:first-child { display: block; }
 .performance-board:not(.calibration-active) > .panel-head,
 .remap-board .layout-board > .panel-head { display: none; }
-.performance-board:not(.calibration-active) > .board-footer { display: none; }
 
 .performance-tuning { padding: 0; background: none; border: 0; }
 .performance-tuning > .panel-head { margin-bottom: 12px; }
@@ -285,13 +284,12 @@ button, input, select, textarea { font-family: inherit; }
   .reloaded-live-press .axis-gauge-fill, .reloaded-live-press .axis-actuation-marker { transition: none; }
 }
 .selection-toolbar { display: flex; align-items: center; justify-content: end; gap: 8px; flex-wrap: wrap; margin: 0 0 9px; }
-.selection-toolbar > span { flex: 1 1 14rem; color: var(--muted); font-size: .87rem; }
+.selection-toolbar .selection-context { flex: 1 1 14rem; font-size: .87rem; }
+.switch-selection-row .selection-toolbar { margin: 0; justify-content: start; }
 .performance-tuning .actuation-tuning-columns[inert] { opacity: .55; }
 .tuning-column { padding: var(--panel-padding); background: var(--panel); border: 0; border-radius: 8px; }
 .tuning-column-head h3 { font-size: 1.18rem; }
 .tuning-column-head p { margin: 5px 0; }
-.selected-key-card b { background: var(--active-surface); }
-.selected-key-card[hidden] { display: none; }
 
 .page .keymap-page { grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr); align-items: start; }
 .remap-board { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -353,7 +351,6 @@ button, input, select, textarea { font-family: inherit; }
   .reloaded-remap-search button { animation: none; }
   .reloaded-group-body, .reloaded-catalog-chevron, .reloaded-keycodes button { transition: none; }
 }
-.keymap-assignment-workspace .selected-key-card { display: none; }
 
 .rgb-workspace { --rgb-accent: var(--mint); }
 :root[data-theme="light"] .rgb-workspace { --rgb-accent: #795000; }

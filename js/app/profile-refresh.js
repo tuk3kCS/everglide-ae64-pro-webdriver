@@ -127,6 +127,7 @@ function applySettingsRefresh(snapshot, deviceSettings, names, transport, slot) 
   for (const [layer, entries] of Object.entries(profile.keycodes))
     for (const [id, code] of Object.entries(entries)) state.hardware.keycodes.set(layer + ":" + id, code);
   state.hardware.advancedByKey = advanced;
+  state.hardware.advancedUnread = new Set();
   state.hardware.advanced = advanced.get(state.profile.selected) || null;
   state.hardware.macroSpace = macroSpace;
   const macros = new Map(bundle.native.macros.map((record) => [record.macroId, record]));

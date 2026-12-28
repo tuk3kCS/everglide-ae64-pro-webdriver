@@ -44,6 +44,7 @@ const APP_FILES = [
   "js/app/recovery-setup.js",
   "js/app/diagnostics.js",
   "js/app/socd3.js",
+  "js/app/inspector.js",
   "js/app/pages.js",
   "js/app/runtime-diagnostics.js",
   "js/app/scan-rate.js",

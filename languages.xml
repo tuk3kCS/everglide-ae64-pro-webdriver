@@ -31,7 +31,7 @@
     <string key="protocolTitle">The keyboard is the source of truth.</string>
     <string key="protocolBody">The driver reads the current hardware record before editing, preserves firmware-owned fields, writes only staged changes, commits the correct parameter group, and reads important values back. Firmware flashing is available separately, with file checks and an explicit review.</string>
     <string key="offlineWorkspace">Offline workspace</string>
-    <string key="overview">Overview</string>
+    <string key="overview">Keyboard Inspector</string>
     <string key="performance">Performance</string>
     <string key="keymap">Key mapping</string>
     <string key="lighting">Lighting</string>
@@ -108,7 +108,7 @@
     <string key="deadZones">Dead zones</string>
     <string key="hardwareAddress">Hardware address</string>
     <string key="tuneThisKey">Tune this key</string>
-    <string key="overviewDescription">Device state, current profile, and selected-key summary.</string>
+    <string key="overviewDescription">Explore settings across the keyboard and inspect individual keys.</string>
     <string key="performanceDescription">Per-key Hall actuation, Rapid Trigger, dead zones, calibration, and live travel.</string>
     <string key="keymapDescription">Stage assignments across all four firmware layers.</string>
     <string key="settingsDescription">Profiles, USB behavior, polling rate, sleep, and stabilization.</string>
@@ -2861,7 +2861,7 @@
     <string key="workspace.AdvancedKeys">Advanced Keys</string>
     <string key="workspace.DeviceSettings">Device Settings</string>
     <string key="workspace.MyProfiles">My Profiles</string>
-    <string key="workspace.DeviceOverview">Device Overview</string>
+    <string key="workspace.DeviceOverview">Keyboard Inspector</string>
     <string key="workspace.Help">Help</string>
     <string key="workspace.ExpandSidebar">Expand sidebar</string>
     <string key="workspace.CollapseSidebar">Collapse sidebar</string>
@@ -3472,6 +3472,35 @@
     <string key="imports.warning">Copied unchanged from another keyboard. All shared switches have matching settings. Trigger depth may still differ on the AE64 Pro. Recalibrate after applying.</string>
     <string key="imports.board">Source for converted profiles</string>
     <string key="imports.best">Most shared switches per profile</string>
+    <!-- Keyboard Inspector -->
+    <string key="selection.mixedTuning">Mixed settings</string>
+    <string key="selection.mixedSwitches">{0} switch profiles</string>
+    <string key="selection.mixedHint">Settings shown for {0}. Edits apply to all selected keys.</string>
+    <string key="selection.recalibrate">Recalibrate after applying</string>
+    <string key="inspector.switches">Switches</string>
+    <string key="inspector.calibration">Calibration</string>
+    <string key="inspector.unread">Unavailable</string>
+    <string key="inspector.split">Per LED RGB</string>
+    <string key="inspector.custom">Per-key RGB</string>
+    <string key="inspector.base">Matches keycap</string>
+    <string key="inspector.mapped">Remapped</string>
+    <string key="inspector.estimates">Estimated switch profiles</string>
+    <string key="inspector.dormant">Inactive three-key SOCD</string>
+    <string key="inspector.distance">Initial press depth in mm</string>
+    <string key="inspector.larger">Larger of the top and bottom zones in mm</string>
+    <string key="inspector.rgbHint">Configured colors and effect previews</string>
+    <string key="inspector.mapHint">Assignments on the selected layer</string>
+    <string key="inspector.calHint">Last calibration status read from the keyboard</string>
+    <string key="inspector.switchHint">Numbers identify switch profiles</string>
+    <string key="inspector.select">Select a key to inspect its settings</string>
+    <string key="inspector.layerHint">Layer affects assignments only</string>
+    <string key="inspector.imported">Imported</string>
+    <string key="inspector.pressRelease">Press / release</string>
+    <string key="inspector.zones">Top / bottom dead zones</string>
+    <string key="inspector.read">Read all layers</string>
+    <string key="inspector.maps">Keyboard maps</string>
+    <string key="inspector.review">Review keys</string>
+    <string key="inspector.showAll">Show all keys</string>
   </language>
   <language code="vi" name="Tiếng Việt">
     <!-- common -->
@@ -3501,7 +3530,7 @@
     <string key="protocolTitle">Dữ liệu trên bàn phím là chuẩn.</string>
     <string key="protocolBody">Trình điều khiển đọc cài đặt trên bàn phím trước khi bạn chỉnh sửa và giữ nguyên các trường do firmware quản lý. Khi bạn áp dụng, trình điều khiển chỉ ghi những thay đổi đang chờ, lưu đúng nhóm thông số rồi đọc lại các giá trị quan trọng để kiểm tra. Khi nạp firmware, bạn sẽ có bước riêng để kiểm tra tệp và xác nhận trước khi ghi.</string>
     <string key="offlineWorkspace">Không gian làm việc ngoại tuyến</string>
-    <string key="overview">Tổng quan</string>
+    <string key="overview">Kiểm tra bàn phím</string>
     <string key="performance">Hiệu suất</string>
     <string key="keymap">Gán phím</string>
     <string key="lighting">Cài đặt RGB</string>
@@ -3578,7 +3607,7 @@
     <string key="deadZones">Vùng chết</string>
     <string key="hardwareAddress">Địa chỉ phần cứng</string>
     <string key="tuneThisKey">Tinh chỉnh phím này</string>
-    <string key="overviewDescription">Trạng thái thiết bị, hồ sơ hiện tại và tóm tắt phím đã chọn.</string>
+    <string key="overviewDescription">Xem thiết lập của toàn bàn phím và từng phím.</string>
     <string key="performanceDescription">Chỉnh điểm kích hoạt, Rapid Trigger và vùng chết, hiệu chuẩn cảm biến Hall và xem hành trình từng phím theo thời gian thực.</string>
     <string key="keymapDescription">Gán phím trên cả bốn lớp của firmware.</string>
     <string key="settingsDescription">Hồ sơ, USB, tần số thăm dò, thời gian chờ và bộ lọc chống rung.</string>
@@ -6331,7 +6360,7 @@
     <string key="workspace.AdvancedKeys">Phím nâng cao</string>
     <string key="workspace.DeviceSettings">Cài đặt thiết bị</string>
     <string key="workspace.MyProfiles">Profile</string>
-    <string key="workspace.DeviceOverview">Tổng quan thiết bị</string>
+    <string key="workspace.DeviceOverview">Kiểm tra bàn phím</string>
     <string key="workspace.Help">Trợ giúp</string>
     <string key="workspace.ExpandSidebar">Mở rộng thanh bên</string>
     <string key="workspace.CollapseSidebar">Thu gọn thanh bên</string>
@@ -6942,6 +6971,35 @@
     <string key="imports.warning">Giữ nguyên thông số của bàn phím nguồn. Tất cả switch chung đều có thông số trùng khớp, nhưng điểm kích hoạt trên AE64 Pro vẫn có thể lệch. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
     <string key="imports.board">Nguồn cấu hình quy đổi</string>
     <string key="imports.best">Ưu tiên bàn phím có nhiều switch chung nhất</string>
+    <!-- Keyboard Inspector -->
+    <string key="selection.mixedTuning">Thiết lập khác nhau</string>
+    <string key="selection.mixedSwitches">{0} cấu hình switch</string>
+    <string key="selection.mixedHint">Hiển thị thiết lập của {0}. Các thay đổi áp dụng cho tất cả phím đã chọn.</string>
+    <string key="selection.recalibrate">Hiệu chuẩn lại sau khi áp dụng</string>
+    <string key="inspector.switches">Switch</string>
+    <string key="inspector.calibration">Hiệu chuẩn</string>
+    <string key="inspector.unread">Chưa có dữ liệu</string>
+    <string key="inspector.split">RGB từng LED</string>
+    <string key="inspector.custom">RGB từng phím</string>
+    <string key="inspector.base">Khớp ký tự trên phím</string>
+    <string key="inspector.mapped">Đã gán lại</string>
+    <string key="inspector.estimates">Cấu hình switch ước tính</string>
+    <string key="inspector.dormant">SOCD ba phím không hoạt động</string>
+    <string key="inspector.distance">Độ sâu kích hoạt ban đầu (mm)</string>
+    <string key="inspector.larger">Vùng chết lớn hơn giữa đầu và cuối hành trình (mm)</string>
+    <string key="inspector.rgbHint">Màu đã đặt và bản xem trước hiệu ứng</string>
+    <string key="inspector.mapHint">Gán phím trên lớp đang chọn</string>
+    <string key="inspector.calHint">Trạng thái hiệu chuẩn đọc từ bàn phím lần cuối</string>
+    <string key="inspector.switchHint">Các số tương ứng với cấu hình switch</string>
+    <string key="inspector.select">Chọn một phím để xem thiết lập</string>
+    <string key="inspector.layerHint">Lớp chỉ ảnh hưởng đến gán phím</string>
+    <string key="inspector.imported">Đã nhập</string>
+    <string key="inspector.pressRelease">Nhấn / nhả</string>
+    <string key="inspector.zones">Vùng chết trên / dưới</string>
+    <string key="inspector.read">Đọc tất cả các lớp</string>
+    <string key="inspector.maps">Bản đồ bàn phím</string>
+    <string key="inspector.review">Kiểm tra phím</string>
+    <string key="inspector.showAll">Hiện tất cả phím</string>
   </language>
   <language code="pt-BR" name="Português (Brasil)">
     <!-- common -->
@@ -6971,7 +7029,7 @@
     <string key="protocolTitle">O que vale é a configuração do teclado.</string>
     <string key="protocolBody">Antes de editar, o driver lê o registro atual no dispositivo. Ele preserva os campos controlados pelo firmware, grava apenas as alterações pendentes, salva o grupo de parâmetros correspondente e relê os valores importantes. A instalação do firmware é feita separadamente, com verificação do arquivo e revisão antes de gravar.</string>
     <string key="offlineWorkspace">Área de trabalho offline</string>
-    <string key="overview">Visão geral</string>
+    <string key="overview">Inspetor do teclado</string>
     <string key="performance">Desempenho</string>
     <string key="keymap">Mapeamento de teclas</string>
     <string key="lighting">Iluminação</string>
@@ -7048,7 +7106,7 @@
     <string key="deadZones">Zonas mortas</string>
     <string key="hardwareAddress">Endereço de hardware</string>
     <string key="tuneThisKey">Ajustar esta tecla</string>
-    <string key="overviewDescription">Estado do dispositivo, perfil atual e resumo da tecla selecionada.</string>
+    <string key="overviewDescription">Veja os ajustes do teclado e examine cada tecla.</string>
     <string key="performanceDescription">Acionamento por sensor Hall para cada tecla, Rapid Trigger, zonas mortas, calibração e curso em tempo real.</string>
     <string key="keymapDescription">Prepare atribuições nas quatro camadas do firmware.</string>
     <string key="settingsDescription">Perfis, comportamento USB, taxa de polling, suspensão e estabilização.</string>
@@ -9801,7 +9859,7 @@
     <string key="workspace.AdvancedKeys">Teclas avançadas</string>
     <string key="workspace.DeviceSettings">Configurações do dispositivo</string>
     <string key="workspace.MyProfiles">Meus perfis</string>
-    <string key="workspace.DeviceOverview">Visão geral do dispositivo</string>
+    <string key="workspace.DeviceOverview">Inspetor do teclado</string>
     <string key="workspace.Help">Ajuda</string>
     <string key="workspace.ExpandSidebar">Expandir barra lateral</string>
     <string key="workspace.CollapseSidebar">Recolher barra lateral</string>
@@ -10412,6 +10470,35 @@
     <string key="imports.warning">Copiado de outro teclado sem alterações. Os ajustes coincidem em todos os switches em comum. O ponto de atuação ainda pode variar no AE64 Pro. Recalibre após aplicar.</string>
     <string key="imports.board">Origem dos perfis convertidos</string>
     <string key="imports.best">Priorizar mais switches em comum</string>
+    <!-- Keyboard Inspector -->
+    <string key="selection.mixedTuning">Ajustes diferentes</string>
+    <string key="selection.mixedSwitches">{0} perfis de switch</string>
+    <string key="selection.mixedHint">Ajustes exibidos para {0}. As alterações se aplicam a todas as teclas selecionadas.</string>
+    <string key="selection.recalibrate">Recalibre após aplicar</string>
+    <string key="inspector.switches">Switches</string>
+    <string key="inspector.calibration">Calibração</string>
+    <string key="inspector.unread">Indisponível</string>
+    <string key="inspector.split">RGB por LED</string>
+    <string key="inspector.custom">RGB por tecla</string>
+    <string key="inspector.base">Igual à tecla física</string>
+    <string key="inspector.mapped">Remapeada</string>
+    <string key="inspector.estimates">Perfis de switch estimados</string>
+    <string key="inspector.dormant">SOCD de três teclas inativo</string>
+    <string key="inspector.distance">Ponto de acionamento inicial em mm</string>
+    <string key="inspector.larger">Maior zona morta entre topo e fundo em mm</string>
+    <string key="inspector.rgbHint">Cores configuradas e prévia dos efeitos</string>
+    <string key="inspector.mapHint">Atribuições da camada selecionada</string>
+    <string key="inspector.calHint">Última leitura de calibração do teclado</string>
+    <string key="inspector.switchHint">Os números indicam os perfis de switch</string>
+    <string key="inspector.select">Selecione uma tecla para ver os ajustes</string>
+    <string key="inspector.layerHint">A camada afeta apenas as atribuições</string>
+    <string key="inspector.imported">Importado</string>
+    <string key="inspector.pressRelease">Pressionar / soltar</string>
+    <string key="inspector.zones">Zonas mortas superior / inferior</string>
+    <string key="inspector.read">Ler todas as camadas</string>
+    <string key="inspector.maps">Mapas do teclado</string>
+    <string key="inspector.review">Revisar teclas</string>
+    <string key="inspector.showAll">Mostrar todas as teclas</string>
   </language>
   <language code="ru" name="Русский">
     <!-- common -->
@@ -10441,7 +10528,7 @@
     <string key="protocolTitle">Все настройки хранятся в клавиатуре.</string>
     <string key="protocolBody">Перед редактированием драйвер считывает текущие данные из клавиатуры. Он сохраняет служебные поля прошивки, записывает только подготовленные изменения, фиксирует нужную группу параметров и повторно считывает важные значения для проверки. Обновление прошивки выполняется отдельно, с проверкой файла и вашим подтверждением.</string>
     <string key="offlineWorkspace">Автономный режим</string>
-    <string key="overview">Обзор</string>
+    <string key="overview">Инспектор клавиатуры</string>
     <string key="performance">Отклик</string>
     <string key="keymap">Назначение клавиш</string>
     <string key="lighting">Подсветка</string>
@@ -10518,7 +10605,7 @@
     <string key="deadZones">Мёртвые зоны</string>
     <string key="hardwareAddress">Аппаратный адрес</string>
     <string key="tuneThisKey">Настроить клавишу</string>
-    <string key="overviewDescription">Состояние устройства, текущий профиль и сведения о выбранной клавише.</string>
+    <string key="overviewDescription">Обзор настроек клавиатуры и отдельных клавиш.</string>
     <string key="performanceDescription">Настройка срабатывания датчиков Холла для каждой клавиши, Rapid Trigger, мёртвые зоны, калибровка и отслеживание хода.</string>
     <string key="keymapDescription">Подготовьте назначения для всех четырёх слоёв прошивки.</string>
     <string key="settingsDescription">Профили, параметры USB, частота опроса, спящий режим и стабилизация.</string>
@@ -13271,7 +13358,7 @@
     <string key="workspace.AdvancedKeys">Расширенные функции</string>
     <string key="workspace.DeviceSettings">Настройки устройства</string>
     <string key="workspace.MyProfiles">Мои профили</string>
-    <string key="workspace.DeviceOverview">Обзор устройства</string>
+    <string key="workspace.DeviceOverview">Инспектор клавиатуры</string>
     <string key="workspace.Help">Справка</string>
     <string key="workspace.ExpandSidebar">Развернуть боковую панель</string>
     <string key="workspace.CollapseSidebar">Свернуть боковую панель</string>
@@ -13882,5 +13969,34 @@
     <string key="imports.warning">Настройки скопированы с другой клавиатуры без изменений. У всех общих свитчей параметры совпадают, но глубина срабатывания на AE64 Pro может отличаться. После применения выполните калибровку.</string>
     <string key="imports.board">Источник пересчитанных профилей</string>
     <string key="imports.best">Максимум общих свитчей для каждого профиля</string>
+    <!-- Keyboard Inspector -->
+    <string key="selection.mixedTuning">Разные настройки</string>
+    <string key="selection.mixedSwitches">Профилей свитчей · {0}</string>
+    <string key="selection.mixedHint">Показаны настройки клавиши {0}. Изменения применяются ко всем выбранным клавишам.</string>
+    <string key="selection.recalibrate">После применения повторите калибровку</string>
+    <string key="inspector.switches">Свитчи</string>
+    <string key="inspector.calibration">Калибровка</string>
+    <string key="inspector.unread">Нет данных</string>
+    <string key="inspector.split">RGB каждого светодиода</string>
+    <string key="inspector.custom">RGB каждой клавиши</string>
+    <string key="inspector.base">Как на клавише</string>
+    <string key="inspector.mapped">Переназначено</string>
+    <string key="inspector.estimates">Расчётные профили свитчей</string>
+    <string key="inspector.dormant">Неактивный SOCD трёх клавиш</string>
+    <string key="inspector.distance">Глубина первого нажатия в мм</string>
+    <string key="inspector.larger">Бо́льшая из двух мёртвых зон в мм</string>
+    <string key="inspector.rgbHint">Заданные цвета и предпросмотр эффектов</string>
+    <string key="inspector.mapHint">Назначения выбранного слоя</string>
+    <string key="inspector.calHint">Последние данные калибровки клавиатуры</string>
+    <string key="inspector.switchHint">Цифры обозначают профили свитчей</string>
+    <string key="inspector.select">Выберите клавишу для просмотра настроек</string>
+    <string key="inspector.layerHint">Слой влияет только на назначения</string>
+    <string key="inspector.imported">Импортировано</string>
+    <string key="inspector.pressRelease">Нажатие / отпускание</string>
+    <string key="inspector.zones">Мёртвые зоны сверху / снизу</string>
+    <string key="inspector.read">Считать все слои</string>
+    <string key="inspector.maps">Карты клавиатуры</string>
+    <string key="inspector.review">Проверка клавиш</string>
+    <string key="inspector.showAll">Все клавиши</string>
   </language>
 </translations>

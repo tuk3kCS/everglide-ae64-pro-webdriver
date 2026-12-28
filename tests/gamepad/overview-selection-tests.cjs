@@ -8,7 +8,7 @@ const context = {
   KEYCODE_GROUPS: { keyboard: [] }, PROFILE_CYCLE_KEYCODE: 0xf204, POWER_ON_SAFE_MODE_KEYCODE: 0xf20b,
   state: { page: "overview", profile: { selected: 15 }, selectedKeys: new Set([15]) }, keys,
   document: { querySelector: (selector) => selector === ".layout-board" ? board : null, querySelectorAll: () => [] },
-  bindGamepadOverview: () => { overviewBinds++; }, connected: () => true,
+  bindInspector: () => {}, bindGamepadOverview: () => { overviewBinds++; }, connected: () => true,
   render: () => { renders++; }, readSelectedKey: async () => { reads++; },
   showToast: (message) => { throw new Error(message); },
 };

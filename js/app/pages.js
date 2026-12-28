@@ -237,13 +237,12 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
     .join("")}</div>`;
 }
 function boardPanel(options = {}) {
-  const address = position(selectedKey()),
-    selected = selectedKeyIds(),
+  const selected = selectedKeyIds(),
     selectionLabel =
       selected.length === 0
         ? "⟦pages.NoKeysSelected⟧"
         : selected.length === 1
-          ? `⟦pages.RowCol¦${selectedKey().n}¦${address.row}¦${address.col}⟧`
+          ? keys[selected[0]].n
           : `⟦pages.KeysSelectedPrimary¦${selected.length}¦${selectedKey().n}⟧`,
     calibration = Boolean(options.performance && state.calibrationActive),
     calibrationBusy = Boolean(options.performance && state.calibrationBusy),
@@ -271,13 +270,29 @@ function boardPanel(options = {}) {
       : "";
   return `<section class="panel layout-board ${options.full ? "full-span" : ""} ${options.performance ? "performance-board" : ""} ${calibration ? "calibration-active" : ""}"><i class="key-selection-marquee" aria-hidden="true"></i><div class="panel-head"><div><h2>${title}</h2><p>${description}</p></div>${headAction}</div><div class="keyboard-wrap ${options.lighting ? "lighting-preview" : ""}">${keyboardHtml({ lighting: options.lighting })}</div>${calibrationGuide}<div class="board-footer"><span>⟦layerNumber¦${Number(state.profile.layer) + 1}⟧</span><span>⟦fn-lighting.Selected⟧ <b class="selected-name">${esc(selectionLabel)}</b></span></div></section>`;
 }
-function selectedCard() {
-  const key = selectedKey(),
-    performance = state.profile.performance[key.id],
-    code = displayedKeycode(key),
-    address = position(key);
-  return `<div class="selected-key-card"><b>${esc(key.n)}</b><div><span>⟦pages.SelectedKey¦${address.row}¦${address.col}⟧</span><strong>⟦pages.Mm¦${esc(keycodeLabel(code))}¦${activeActuationDistance(performance).toFixed(3)}¦${performance.mode ? " ⟦pages.RtOn⟧" : ""}⟧</strong></div></div>`;
+// Compare the values that govern this mode, excluding dormant RT or fixed settings.
+function mixedTuning(ids) {
+  const values = ids.map(id => {
+    const item = state.profile.performance[id];
+    const response = Number(item.mode)
+      ? [item.rtPress, item.rtRelease, rtIndependentForKey(id, item)]
+      : [item.normalRelease];
+    return [item.mode, activeActuationDistance(item), ...response,
+      item.pressDeadStroke, item.releaseDeadStroke].map(Number).join("/");
+  });
+  return new Set(values).size > 1;
 }
+
+function selectionContext(tuning = false) {
+  const ids = selectedKeyIds();
+  const labels = ids.length <= 5 ? ids.map(id => `<kbd>${esc(keys[id].n)}</kbd>`).join("") : "";
+  const count = ids.length ? `⟦live.Selected¦${ids.length}⟧` : "⟦workspace.SelectOneOrMoreKeysToAdjustTheir⟧";
+  const mixed = tuning && ids.length > 1
+    ? `<span class="selection-mixed" title="⟦selection.mixedHint¦${esc(selectedKey().n)}⟧" ${mixedTuning(ids) ? "" : "hidden"}>⟦selection.mixedTuning⟧</span>`
+    : "";
+  return `<div class="selection-context" role="status">${labels}<span>${count}</span>${mixed}</div>`;
+}
+
 function pageCopy() {
   return {
     overview: [
@@ -312,17 +327,6 @@ function pageCopy() {
   }[state.page];
 }
 
-function overviewPage() {
-  const perf = state.profile.performance[selectedKey().id],
-    info = state.hardware.info,
-    rtCount = Object.values(state.profile.performance).filter(
-      (item) => [1,2].includes(item.mode),
-    ).length;
-  const boot = connected() ? state.hardware.powerOnSafeMode : null;
-  const safeNotice = boot?.safe && boot.reason !== "indeterminate"
-    ? `<div class="panel full-span capture-note" role="status"><strong>${powerOnSafeModeSummary(boot)}</strong><span>⟦pages.ReconnectUsbWithoutHoldingARecoveryKeyTo⟧</span></div>` : "";
-  return `<div class="page-grid">${safeNotice}<section class="panel full-span"><div class="summary-grid"><article class="summary-card"><span>⟦connection⟧</span><strong>${connected() ? "⟦connected⟧" : "⟦offline⟧"}</strong><small>${connected() ? `⟦pages.Fw¦${info?.serial ? `S/N ${esc(info.serial)}` : "AE64 Pro"}¦${esc(info?.firmwareDisplay || info?.firmware || "?")}⟧` : "⟦demoDataNoWrites⟧"}</small></article><article class="summary-card"><span>⟦currentProfile⟧</span><strong>${esc(localeLiteral(state.hardware.configNames[state.profile.profileIndex]) || `⟦profileNumber¦${state.profile.profileIndex + 1}⟧`)}</strong><small>⟦hardwareConfigurationNumber¦${state.profile.profileIndex + 1}⟧</small></article><article class="summary-card"><span>⟦rapidTrigger⟧</span><strong>⟦keyCount¦${rtCount}⟧</strong><small>⟦selectedMode¦${perf.mode ? "⟦state.enabled⟧" : "⟦state.normal⟧"}⟧</small></article><article class="summary-card"><span>⟦pendingChanges⟧</span><strong>${dirtyCount()}</strong><small>${state.autoApply ? "⟦autoApplyWritesCompleted⟧" : "⟦writtenWhenApply⟧"}</small></article></div></section>${gamepadOverviewPanel()}${layerBar("⟦chooseLayerOverview⟧")}${boardPanel()}<section class="panel"><div class="panel-head"><div><h2>⟦selectedKey⟧</h2><p>⟦currentWorkingCopy⟧</p></div></div>${selectedCard()}${overviewGamepadSelectedKey(selectedKey())}<ul class="fact-list"><li><span>⟦actuation⟧</span><strong>⟦diagnostics.Mm¦${activeActuationDistance(perf).toFixed(3)}⟧</strong></li><li><span>⟦rapidTrigger⟧</span><strong>${perf.mode ? `⟦pages.Mm2¦${perf.rtPress.toFixed(3)}¦${perf.rtRelease.toFixed(3)}⟧` : "⟦pages.Off⟧"}</strong></li><li><span>⟦deadZones⟧</span><strong>⟦pages.Mm2¦${perf.pressDeadStroke.toFixed(2)}¦${perf.releaseDeadStroke.toFixed(2)}⟧</strong></li><li><span>⟦hardwareAddress⟧</span><strong>${position(selectedKey()).row}:${position(selectedKey()).col}</strong></li></ul><div class="apply-row"><button class="button primary" data-goto="performance" type="button">⟦tuneThisKey⟧</button></div></section></div>`;
-}
 function numberField(id, label, value, min, max, step, hint = "", disabled = false) {
   const inactive = disabled ? " disabled" : "";
   return `<label class="field ${disabled ? "disabled-field" : ""}"><span>${label}</span><div class="range-pair"><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-range-for="${id}"${inactive}><input id="${id}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${value}" data-keyboard-input="allow"${inactive}></div>${hint ? `<small>${hint}</small>` : ""}</label>`;
@@ -343,7 +347,7 @@ function performanceControls() {
   const rapidSettings = rapidTrigger
     ? `<div class="rt-settings">${typeof continuousRtControl === "function" ? continuousRtControl(value.mode) : ""}<label class="switch-row independent-rt-toggle"><span><b>⟦syncRapidTrigger⟧</b><small>⟦syncRapidTriggerHint⟧</small></span><input id="syncRt" class="toggle" type="checkbox" ${syncRt ? "checked" : ""}></label><div class="tuning-fields">${numberField("rtPress", "⟦rtPress⟧", value.rtPress, 0.01, 2, 0.01, "⟦pages.DownstrokeMovementRequiredToReactuate⟧")}${numberField("rtRelease", "⟦rtRelease⟧", syncRt ? value.rtPress : value.rtRelease, 0.01, 2, 0.01, syncRt ? "⟦pages.SyncedToRtPress⟧" : "⟦pages.UpstrokeMovementRequiredToReset⟧", syncRt)}</div></div>`
     : "";
-  return `${selectedCard()}
+  return `${selectionContext(true)}
     <div class="actuation-tuning-columns">
       <section class="tuning-column" aria-labelledby="actuationPointTitle">
         <header class="tuning-column-head"><h3 id="actuationPointTitle">⟦pages.ActuationPoint⟧</h3><p>⟦pages.SetHowFarAKeyTravelsBeforeThe⟧</p></header>
@@ -908,6 +912,12 @@ function renderToolbar() {
 }
 function renderStatus() {
   recoveryBanner();
+  const notice = document.querySelector("#safeModeNotice");
+  if (notice) {
+    const boot = connected() ? state.hardware.powerOnSafeMode : null;
+    notice.hidden = !boot?.safe || Boolean(state.bootloaderConnected);
+    notice.textContent = notice.hidden ? "" : powerOnSafeModeSummary(boot) + " · ⟦pages.ReconnectUsbWithoutHoldingARecoveryKeyTo⟧";
+  }
   const count = pendingChangeCount(),
     writable = pendingChangeCount({ writable: true }),
     queued = Boolean(state.autoApply && connected() && pendingChangeCount({ writable: true, automatic: true })),

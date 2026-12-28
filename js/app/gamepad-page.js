@@ -3,6 +3,7 @@
 let activeGamepadStudio = null;
 let gamepadStudioTarget = null;
 let gamepadStudioSelection = null;
+let inspectorGamepadKey = null;
 function disposeGamepadPage() {
   gamepadStudioSelection = state.page === "gamepad" && activeGamepadStudio
     ? { ...gamepadStudioTarget, editor: activeGamepadStudio.getSelection?.() }
@@ -62,10 +63,12 @@ function bindGamepadPage() {
   gamepadStudioTarget = { transport: state.transport, profile: state.profile?.profileIndex };
   const sameTarget = gamepadStudioSelection?.transport === gamepadStudioTarget.transport &&
     gamepadStudioSelection?.profile === gamepadStudioTarget.profile;
+  const inspectorKey = inspectorGamepadKey;
+  inspectorGamepadKey = null;
   activeGamepadStudio = window.AE64GamepadStudio.mount(document.querySelector("#gamepadHardware"), {
     storage: driverStorage,
     sharedApply: true,
-    selection: sameTarget ? gamepadStudioSelection?.editor : null,
+    selection: inspectorKey != null ? { key: inspectorKey } : sameTarget ? gamepadStudioSelection?.editor : null,
     onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),
     canEdit: () => !state.writeInFlight && gamepadDraftCanBeEdited(),
     canProbeGamepad: () => Boolean(state.hardware?.info?.customFirmware),

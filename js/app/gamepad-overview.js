@@ -124,16 +124,16 @@ async function refreshGamepadOverview(force = false) {
     }
   }
 }
-function overviewGamepadKeyBadge(key) {
-  const snapshot = gamepadOverviewSnapshot(), model = window.AE64GamepadModel,
+function overviewGamepadKeyBadge(key, snapshot = gamepadOverviewSnapshot()) {
+  const model = window.AE64GamepadModel,
     physical = model.KEYS.find((item) => item.uiRow === key.uiRow && item.col === key.col),
     binding = snapshot.config?.bindings.find((item) => item.key === physical?.id);
   if (!binding) return "";
   const label = `${model.CONTROL.get(binding.control).label} · ${snapshot.disabled ? "⟦gamepad-overview.GamepadOff⟧" : snapshot.source === "active" ? "⟦gamepad-overview.ActiveControllerAssignment⟧" : "⟦gamepad-overview.LocalControllerDraft⟧"}`;
   return `<span class="overview-controller-badge ${snapshot.disabled ? "inactive" : ""}" title="${esc(label)}">${window.AE64ControllerIcons.html(binding.control)}<span class="sr-only">${esc(label)}</span></span>`;
 }
-function overviewGamepadSelectedKey(key) {
-  const snapshot = gamepadOverviewSnapshot(), model = window.AE64GamepadModel,
+function overviewGamepadSelectedKey(key, snapshot = gamepadOverviewSnapshot()) {
+  const model = window.AE64GamepadModel,
     physical = model.KEYS.find((item) => item.uiRow === key.uiRow && item.col === key.col),
     bindings = snapshot.config?.bindings.filter((item) => item.key === physical?.id) || [];
   if (!bindings.length) return "";

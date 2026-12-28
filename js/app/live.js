@@ -222,8 +222,10 @@ async function readAllAdvancedRecords({ renderDuringLoad = true } = {}) {
   const failed = [];
   let loaded = 0;
   state.hardware.advancedByKey.clear();
+  state.hardware.advancedUnread = new Set();
   results.forEach((result, index) => {
     if (result.status !== "fulfilled") {
+      state.hardware.advancedUnread.add(keys[index].id);
       failed.push(keys[index].n);
       return;
     }

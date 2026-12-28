@@ -43,6 +43,7 @@
     }
   </script>
   <link rel="stylesheet" href="styles.css?v=remap-multi-1">
+  <link rel="stylesheet" href="js/app/inspector.css">
   <link rel="stylesheet" href="js/gamepad/studio.css">
   <link rel="stylesheet" href="js/gamepad/controller-icons.css">
   <link rel="stylesheet" href="js/app/tools.css?v=v0193">
@@ -126,6 +127,7 @@
 
     <div class="work-area">
       <div class="work-chrome">
+        <aside id="safeModeNotice" class="inspector-safe" role="status" hidden></aside>
         <aside id="recoveryBanner" role="status" hidden>
           <div><strong>⟦index.SafeModeUnverified⟧</strong><span></span></div>
           <button type="button" class="button primary" data-keyboard-input="allow">⟦index.ClickHereToSetUpRecovery⟧</button>
@@ -337,6 +339,7 @@
   <script src="js/app/recovery-setup.js?v=v020-identity"></script>
   <script src="js/app/diagnostics.js?v=v020-identity"></script>
   <script src="js/app/socd3.js?v=v019"></script>
+  <script src="js/app/inspector.js"></script>
   <script src="js/app/pages.js?v=remap-multi-1"></script>
   <script src="js/app/runtime-diagnostics.js?v=v0147-keyboard"></script>
   <script src="js/app/scan-rate.js?v=v0193"></script>

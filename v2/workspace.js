@@ -92,10 +92,15 @@
     heading.querySelector("p").hidden = true;
     const selection = document.createElement("div");
     selection.className = "selection-toolbar";
-    selection.innerHTML = `<span>${state.selectedKeys.size ? `⟦live.Selected¦${state.selectedKeys.size}⟧` : "⟦workspace.SelectOneOrMoreKeysToAdjustTheir⟧"}</span>
+    selection.innerHTML = `
       <button type="button" class="button ghost small" data-select-all>⟦fn-lighting.SelectAllKeys⟧</button>
       <button type="button" class="button ghost small" data-discard ${state.selectedKeys.size ? "" : "disabled"}>⟦workspace.DiscardSelection⟧</button>`;
-    heading.after(selection);
+    const switchRow = tuning.querySelector(".switch-selection-row");
+    if (switchRow) switchRow.append(selection);
+    else {
+      selection.prepend(tuning.querySelector(".selection-context"));
+      heading.after(selection);
+    }
     const board = content.querySelector(".performance-board");
     paintReloadedLivePress(content);
     if (!state.calibrationActive) {
@@ -114,7 +119,6 @@
 
     const columns = tuning.querySelector(".actuation-tuning-columns");
     if (!columns) return;
-    tuning.querySelector(".selected-key-card").hidden = !state.selectedKeys.size;
     columns.inert = state.selectedKeys.size === 0;
     const copy = tuning.querySelector("[data-copy-performance]");
     if (copy) copy.disabled = columns.inert;

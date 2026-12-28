@@ -224,15 +224,38 @@ function switchScopeRows() {
   return rows.map(entry => ({ ...entry, brandGroup: groupFor(entry.brand) }));
 }
 
+// A catalog detail can have multiple modeled curves. Compare the entire staged triple.
+function selectedSwitchSummary() {
+  const ids = selectedKeyIds();
+  if (!ids.length) return { current: null, summary: "" };
+  if (connected() && ids.some(id => !state.hardware.performance.has(id) && !state.switchAssignmentKeys.has(id))) {
+    const message = ["loading","idle"].includes(state.switchAssignmentsStatus)
+      ? "⟦pages.Reading⟧" : "⟦pages.SomeAssignmentsCouldNotBeRead⟧";
+    return { current: null, summary: `<b>${message}</b>` };
+  }
+  const profiles = ids.map(id => state.profile.performance[id]);
+  const variants = new Set(profiles.map(p => [p.axisV2Id, p.axisRangeMax, p.axisCoefficient].join("/")));
+  if (variants.size > 1)
+    return { current: null, summary: `<b>⟦selection.mixedSwitches¦${variants.size}⟧</b>` };
+  const settings = profiles[0];
+  const current = switchCatalogEntry(settings.axisV2Id, settings);
+  if (!current) return { current: null, summary: `<b>⟦pages.UnknownAxis¦${Number(settings.axisV2Id) || 0}⟧</b>` };
+  const source = current.origin?.model ? "⟦imports.converted⟧" : current.origin ? "⟦imports.shared⟧" : "AE64 Pro";
+  const states = typeof inspectorCalibration === "function" ? new Set(ids.map(inspectorCalibration)) : new Set();
+  const status = [...states][0];
+  const calibration = ids.some(id => state.switchAssignmentKeys.has(id))
+    ? "⟦selection.recalibrate⟧"
+    : states.size === 1 && status != null ? calibrationStatusMeta(status).label : "";
+  const image = current.image ? `<span class="switch-card-media"><img src="${esc(current.image)}" alt="" data-switch-image></span>` : "";
+  return { current, summary: `${image}<div class="switch-profile-copy">
+    <b>${esc(current.name)}</b>
+    <small>⟦pages.MmTravelCoefficient¦${current.brand === "other" ? "⟦reference.other⟧" : esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧ · ${source}${calibration ? " · " + calibration : ""}</small>
+    ${current.origin ? `<small class="switch-source">${esc(switchSourceNote(current))}</small>` : ""}
+  </div>` };
+}
+
 function switchSelectorControls() {
-  const selected = selectedKey(),
-    performance = state.profile.performance[selected.id],
-    current = switchCatalogEntry(performance.axisV2Id, performance),
-    currentPending =
-      connected() &&
-      ["idle", "loading"].includes(state.switchAssignmentsStatus) &&
-      !state.hardware.performance.has(selected.id) &&
-      !state.dirty.performance.has(selected.id),
+  const { current, summary } = selectedSwitchSummary(),
     query = state.switchSearch.trim().toLowerCase(),
     candidates = switchScopeRows(),
     deduplicate = items => state.hideSwitchDuplicates ? uniqueSwitchRows(items, state.switchDuplicateGroups) : items,
@@ -250,9 +273,9 @@ function switchSelectorControls() {
         ? (entry.axisV2Id ?? entry.id) === Number(query.replace("#", "")) : !query || haystack.includes(query));
     }));
   if (state.switchCatalogStatus === "loading")
-    return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
+    return `${selectionContext()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
   if (state.switchCatalogStatus === "error")
-    return `${selectedCard()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
+    return `${selectionContext()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
   const cards = visible
     .map((entry) => {
       const active = current?.axisV2Id === entry.axisV2Id && (!entry.origin ||
@@ -291,8 +314,7 @@ function switchSelectorControls() {
     ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "⟦pages.SomeAssignmentsCouldNotBeRead⟧" : "⟦pages.ReadingAllSwitchAssignments⟧"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "⟦pages.TheKeyboardMapWillUpdateOnceSelectingIndividual⟧"}</small></div></div>`
     : "";
   return `<div class="switch-selection-row">
-    ${selectedCard()}
-    <div class="switch-selector-summary"><div><span>⟦pages.CurrentSwitchProfile⟧</span><b>${currentPending ? "⟦pages.Reading⟧" : current ? esc(current.name) : `⟦pages.UnknownAxis¦${Number(performance.axisV2Id) || 0}⟧`}</b><small>${currentPending ? "⟦pages.LoadingTheSelectedKeySSwitchRecordFrom⟧" : current ? `⟦pages.MmTravelCoefficient¦${esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧` : "⟦pages.TheKeyboardReportedAxisIdIsNotPresent⟧"}</small>${current?.origin ? `<small class="switch-source">${esc(switchSourceNote(current))}</small>` : ""}</div><span class="badge ${current ? "ready" : "experimental"}">⟦fn-lighting.Selected⟧ ${selectedKeyIds().length}</span></div>
+    <div class="switch-selector-summary" aria-label="⟦pages.CurrentSwitchProfile⟧">${summary}${selectionContext()}</div>
   </div>
   ${readStatus}${switchSections()}
   <div class="switch-catalog-toolbar" ${state.switchScopes.size ? "" : "hidden"}><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${rows.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${brand === "other" ? "⟦reference.other⟧" : esc(brand)} <span>${rows.filter((entry) => entry.brandGroup === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${!state.switchScopes.size ? '<div class="switch-catalog-empty">⟦imports.empty⟧</div>' :
@@ -538,7 +560,7 @@ async function loadSwitchCatalog() {
     state.switchCatalogStatus = "error";
     state.switchCatalogError = error.message;
   }
-  if (state.page === "performance") render();
+  if (state.page === "performance" || state.page === "overview") render();
   return state.switchCatalog;
 }
 
