@@ -10,22 +10,27 @@ const isFirmwarePage = () => state.page === "firmware" || state.page === "recove
 const firmwareHasPendingChanges = () => typeof pendingChangeCount === "function" ? pendingChangeCount() : dirtyCount();
 const isFactoryFirmware = (entry) => entry.kind === "stock" && !entry.experimental;
 const SAFE_MODE_PREPARATION_VERSION = "0.16.2.0";
-const STABLE_FIRMWARE_NOTE = "The current stable release is v0.16. The v0.16.1 release is archived.";
+const STABLE_FIRMWARE_NOTE = "⟦firmware-page.TheCurrentStableReleaseIsV0TheV0⟧";
 const needsRecovery = (entry) => Boolean(window.AE64Firmware?.requiresRecovery?.(entry));
 const experimentalEntries = () => window.AE64Firmware?.testFirmwares?.().filter(
   entry => window.AE64Firmware.experimentalBuilds.includes(entry)
 ) || [];
 const firmwareCatalogEntries = () => [...(firmwareView.catalog?.firmwares || []), ...(firmwareView.catalog?.factoryReleases || []), ...experimentalEntries()];
+// Only localize the rendered notes. Keep image data and selection IDs intact.
+function releaseText(entry, field, original) {
+  const key = "release." + entry.id + "." + field;
+  return typeof AE64Locale !== "undefined" && AE64Locale.has(key) ? "⟦" + key + "⟧" : original;
+}
 function firmwareFileUrl(file) {
-  if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && file !== window.AE64Firmware.endgame194?.file && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("The catalog contains an invalid firmware path.");
+  if (typeof file !== "string" || (!file.toLowerCase().endsWith(".bin") && file !== window.AE64Firmware.endgame194?.file && !experimentalEntries().some(entry=>entry.file===file)) || file.split(/[\\/]/).some((part) => !part || part === "." || part === "..") || /[:?#]/.test(file)) throw new Error("⟦firmware-page.TheCatalogContainsAnInvalidFirmwarePath⟧");
   return new URL("firmware/" + file.split("/").map(encodeURIComponent).join("/"), document.baseURI).href;
 }
 function factory013Caution(entry) {
   if (!entry || !isFactoryFirmware(entry) || entry.appVersion !== "0.1.3.0") return "";
   return `<section class="firmware-review-caution" data-factory-013-caution role="note">
     <span class="firmware-review-icon" aria-hidden="true">!</span>
-    <div><h3>Factory v0.1.3.0 can leave keys stuck or release them early</h3>
-      <p>In offline tests, changing a held key’s assignment could leave its old action active. Two keys mapped to the same action could also release each other. Release all keys before remapping and test shared assignments afterward.</p>
+    <div><h3>⟦firmware-page.FactoryV0CanLeaveKeysStuckOrRelease⟧</h3>
+      <p>⟦firmware-page.InOfflineTestsChangingAHeldKeyS⟧</p>
     </div>
   </section>`;
 }
@@ -35,55 +40,55 @@ function firmwareReviewDialog(prepared) {
   const factory = isFactoryFirmware(entry);
   const test = entry.kind === "development";
   const testVersion = esc(entry.releaseName);
-  const kind = factory ? "Factory firmware" : test ? "Development firmware" : entry.specialized ? "Specialized firmware" : "Custom firmware";
+  const kind = factory ? "⟦firmware-page.FactoryFirmware⟧" : test ? "⟦firmware-page.DevelopmentFirmware⟧" : entry.specialized ? "⟦firmware-page.SpecializedFirmware⟧" : "⟦firmware-page.CustomFirmware⟧";
   return `<dialog class="app-dialog firmware-review-dialog" id="firmwareReviewDialog" aria-labelledby="firmwareReviewTitle" aria-describedby="firmwareReviewDescription" data-keyboard-input="allow">
     <div class="firmware-review-content">
       <header class="firmware-review-header">
         <span class="badge ${factory ? "ready" : "experimental"}">${kind}</span>
-        <h2 id="firmwareReviewTitle">Flash this firmware?</h2>
-        <p id="firmwareReviewDescription">The selected image will be written to the connected AE64 Pro. The keyboard will restart during the update.</p>
+        <h2 id="firmwareReviewTitle">⟦firmware-page.FlashThisFirmware⟧</h2>
+        <p id="firmwareReviewDescription">⟦firmware-page.TheSelectedImageWillBeWrittenToThe⟧</p>
       </header>
       <dl class="firmware-review-image">
-        <div><dt>Selected firmware</dt><dd>${esc(name)}</dd></div>
-        ${file !== name ? `<div><dt>File</dt><dd class="firmware-review-file">${esc(file)}</dd></div>` : ""}
+        <div><dt>⟦firmware-page.SelectedFirmware⟧</dt><dd>${esc(name)}</dd></div>
+        ${file !== name ? `<div><dt>⟦firmware-page.File⟧</dt><dd class="firmware-review-file">${esc(file)}</dd></div>` : ""}
       </dl>
       ${entry.appVersion === "0.1.3.0" || state.hardware.info?.firmware === "0.1.3.0" ? `<div class="firmware-review-caution"><div>
-        <strong>Back up your profiles first.</strong> Switching firmware bases can reset keymaps, lighting and calibration.
-        ${state.bootloaderConnected ? "Recovery mode cannot read profiles. Use a previously saved backup after reconnecting." :
-          '<p>Save all four profiles for this OS layout. After flashing, reconnect and choose Convert and restore. Recalibrate separately.</p><button class="button ghost" id="backupBeforeFlash" type="button">Back up four profiles</button>'}
+        <strong>⟦firmware-page.BackUpYourProfilesFirst⟧</strong> ⟦firmware-page.SwitchingFirmwareBasesCanResetKeymapsLightingAnd⟧
+        ${state.bootloaderConnected ? "⟦firmware-page.RecoveryModeCannotReadProfilesUseAPreviously⟧" :
+          '<p>⟦firmware-page.SaveAllFourProfilesForThisOsLayout⟧</p><button class="button ghost" id="backupBeforeFlash" type="button">⟦firmware-page.BackUpFourProfiles⟧</button>'}
       </div></div>` : ""}
-      ${entry.customFirmware === SAFE_MODE_PREPARATION_VERSION ? `<p class="firmware-review-caution"><strong>Recovery setup will be cleared.</strong> Every installation resets both Esc + Space thresholds and both boot checks. Keep the keyboard connected until the reset is verified.</p>` : ""}
+      ${entry.customFirmware === SAFE_MODE_PREPARATION_VERSION ? `<p class="firmware-review-caution"><strong>⟦firmware-page.RecoverySetupWillBeCleared⟧</strong> ⟦firmware-page.EveryInstallationResetsBothEscSpaceThresholdsAnd⟧</p>` : ""}
       ${needsRecovery(entry) ? `<section id="firmwareUpgradeAdvice" class="firmware-review-caution hidden" aria-labelledby="firmwareUpgradeTitle">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
-        <div><h3 id="firmwareUpgradeTitle">Upgrade requirements</h3>
-        <p id="firmwareQualificationError">Connect the keyboard in application mode to check the installed firmware.</p>
-        ${firmwareCatalogEntries().some((e) => e.customFirmware === SAFE_MODE_PREPARATION_VERSION) ? '<div class="apply-row"><button class="button ghost" id="selectSafeModeFirmware" type="button">Choose v0.16.2</button></div>' : '<p>Reload the firmware list to select v0.16.2.</p>'}</div>
+        <div><h3 id="firmwareUpgradeTitle">⟦firmware-page.UpgradeRequirements⟧</h3>
+        <p id="firmwareQualificationError">⟦firmware-page.ConnectTheKeyboardInApplicationModeToCheck⟧</p>
+        ${firmwareCatalogEntries().some((e) => e.customFirmware === SAFE_MODE_PREPARATION_VERSION) ? '<div class="apply-row"><button class="button ghost" id="selectSafeModeFirmware" type="button">⟦firmware-page.ChooseV0⟧</button></div>' : '<p>⟦firmware-page.ReloadTheFirmwareListToSelectV0⟧</p>'}</div>
       </section>` : ""}
       ${factory013Caution(entry)}
       ${factory ? "" : `<section class="firmware-review-caution" aria-labelledby="firmwareReviewRisk">
         <span class="firmware-review-icon" aria-hidden="true">!</span>
         <div>
-          <h3 id="firmwareReviewRisk">${test ? `Hardware test for ${testVersion}` : "Experimental firmware can stop the keyboard from working"}</h3>
-          <p>${test ? "If this build fails to start or connect over USB, recovery and rollback may be unavailable. " : ""}Recovery may require reflashing a factory image. If the bootloader is unavailable, USB recovery may fail.</p>
+          <h3 id="firmwareReviewRisk">${test ? `⟦firmware-page.HardwareTestFor¦${testVersion}⟧` : "⟦firmware-page.ExperimentalFirmwareCanStopTheKeyboardFromWorking⟧"}</h3>
+          <p>⟦firmware-page.RecoveryMayRequireReflashingAFactoryImageIf¦${test ? "⟦firmware-page.IfThisBuildFailsToStartOrConnect⟧ " : ""}⟧</p>
         </div>
       </section>`}
       <div class="firmware-review-preparation">
-        <h3>Before flashing</h3>
+        <h3>⟦firmware-page.BeforeFlashing⟧</h3>
         <ul>
-          ${factory ? "" : "<li>Export your settings and keep a factory firmware image handy.</li>"}
-          ${["0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>Direct upgrades skip both recovery tests. The installed version alone cannot confirm that Esc + Space works.</li>" : ""}
-              ${needsRecovery(entry) ? "<li>Safe Mode needs the application to run. Esc + Space cannot guarantee recovery if startup stalls before key detection.</li><li>Disconnect other AE64 Pro keyboards. A blank bootloader serial prevents a device match. Use Allow recovery keyboard to select the intended physical keyboard. The driver checks the original serial again after restart.</li>" : ""}
-          <li>Keep the USB cable connected until the update finishes.</li>
-          <li>Close other keyboard-driver tabs and mapping apps.</li>
+          ${factory ? "" : "<li>⟦firmware-page.ExportYourSettingsAndKeepAFactoryFirmware⟧</li>"}
+          ${["0.19.4.0","0.19.4.1"].includes(entry.customFirmware) ? "<li>⟦firmware-page.DirectUpgradesSkipBothRecoveryTestsTheInstalled⟧</li>" : ""}
+              ${needsRecovery(entry) ? "<li>⟦firmware-page.SafeModeNeedsTheApplicationToRunEsc⟧</li><li>⟦firmware-page.DisconnectOtherAe64ProKeyboardsABlankBootloader⟧</li>" : ""}
+          <li>⟦firmware-page.KeepTheUsbCableConnectedUntilTheUpdate⟧</li>
+          <li>⟦firmware-page.CloseOtherKeyboardDriverTabsAndMappingApps⟧</li>
         </ul>
       </div>
       ${factory ? "" : `<label class="firmware-review-ack">
         <input type="checkbox" id="firmwareRiskAcknowledgment">
-        <span>I understand the risk and want to flash this image.</span>
+        <span>⟦firmware-page.IUnderstandTheRiskAndWantToFlash⟧</span>
       </label>`}
       <div class="dialog-actions">
-        <button class="button ghost" type="button" id="cancelFirmwareReview" autofocus>Cancel</button>
-        <button class="button ${factory ? "primary" : "firmware-risk-action"}" type="button" id="startFirmwareUpdate" ${factory ? "" : "disabled"}>${factory ? "Flash factory firmware" : test ? `Flash ${testVersion} test firmware` : "Flash custom firmware"}</button>
+        <button class="button ghost" type="button" id="cancelFirmwareReview" autofocus>⟦cancel⟧</button>
+        <button class="button ${factory ? "primary" : "firmware-risk-action"}" type="button" id="startFirmwareUpdate" ${factory ? "" : "disabled"}>${factory ? "⟦firmware-page.FlashFactoryFirmware⟧" : test ? `⟦firmware-page.FlashTestFirmware¦${testVersion}⟧` : "⟦firmware-page.FlashCustomFirmware⟧"}</button>
       </div>
     </div>
   </dialog>`;
@@ -92,55 +97,55 @@ function firmwareComparisonTable(title, versions, rows) {
   return `<div class="firmware-comparison-scroll" role="region" aria-label="${esc(title)}" tabindex="0">
     <table class="firmware-comparison-table">
       <caption>${esc(title)}</caption>
-      <thead><tr><th scope="col">Item</th>${versions.map((version) => `<th scope="col">${esc(version)}</th>`).join("")}</tr></thead>
+      <thead><tr><th scope="col">⟦firmware-page.Item⟧</th>${versions.map((version) => `<th scope="col">${esc(version)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${esc(label)}</th>${cells.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table>
   </div>`;
 }
 function firmwareHelpDialog(performance, scanner, replay20) {
   const current = [
-    ["Continuous Rapid Trigger", "Yes", "Yes", "Yes"],
-    ["Three-key SOCD", "No", "Four rules", "Four rules"],
-    ["Hold W through Fn + F1", "W can drop", "W stays down", "W stays down"],
-    ["Xbox / XInput", "No", "No", "Yes"],
-    ["USB transport", "Factory", "Factory", "Selectable"],
-    ["Custom Fn lighting", "No", "No", "Fn1–Fn3"],
-    ["Per LED RGB", "No", "No", "60 / 75 / 90 / 120 Hz per side"],
-    ["Onboard mouse speed", "Fixed", "Fixed", "Adjustable"],
-    ["Physical key snapshots and stage timing", "No", "No", "Yes"],
-    ["Verify Esc + Space on this build", "No", "No", "Yes"],
-    ["Explicit physical owner on ordinary inputs", "No", "No", "Yes"],
+    ["⟦firmware-page.ContinuousRapidTrigger⟧", "⟦diagnostics.Yes⟧", "⟦diagnostics.Yes⟧", "⟦diagnostics.Yes⟧"],
+    ["⟦firmware-page.ThreeKeySocd⟧", "⟦diagnostics.No⟧", "⟦firmware-page.FourRules⟧", "⟦firmware-page.FourRules⟧"],
+    ["⟦firmware-page.HoldWThroughFnF1⟧", "⟦firmware-page.WCanDrop⟧", "⟦firmware-page.WStaysDown⟧", "⟦firmware-page.WStaysDown⟧"],
+    ["⟦firmware-page.XboxXinput⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧"],
+    ["⟦firmware-page.UsbTransport⟧", "⟦diagnostics.Factory⟧", "⟦diagnostics.Factory⟧", "⟦firmware-page.Selectable⟧"],
+    ["⟦firmware-page.CustomFnLighting⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦firmware-page.Fn1Fn3⟧"],
+    ["⟦app.PerLedRgb⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦firmware-page.HzPerSide⟧"],
+    ["⟦firmware-page.OnboardMouseSpeed⟧", "⟦firmware-page.Fixed⟧", "⟦firmware-page.Fixed⟧", "⟦firmware-page.Adjustable⟧"],
+    ["⟦firmware-page.PhysicalKeySnapshotsAndStageTiming⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧"],
+    ["⟦firmware-page.VerifyEscSpaceOnThisBuild⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧"],
+    ["⟦firmware-page.ExplicitPhysicalOwnerOnOrdinaryInputs⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧"],
   ];
   const versions = ["0.16", "0.16.2"], labels = versions.map((version) => `v${version}`);
   const factoryComparison = [
-    ["Keyboard tuning", "Per-key actuation, Rapid Trigger, deadzones, and Hall calibration", "Same tuning controls"],
-    ["Remap and advanced keys", "Four keymap layers per profile, native advanced actions, and macros", "Same editors, with improved held-key continuity across Fn layer changes"],
-    ["Mouse mode", "Fixed cursor speed", "Adjust cursor speed in Remap from 50 to 3,000 counts/s and save it on the keyboard with v0.16.2. v0.16 uses fixed speed."],
-    ["Xbox / XInput controller", "No native controller interface", "Native Xbox output on Windows, per-key assignments, four-point analog curves, and an Xbox USB switch"],
-    ["Fn-layer lighting", "Factory Fn colors", "Independent per-key colors for Fn1–Fn3 on each onboard profile"],
-    ["Main per-key lighting", "Per-key colors shared across onboard profiles", "Independent per-key colors for each onboard profile"],
-    ["Profile Cycle key action", "Unavailable", "Assign a key to cycle through onboard profiles"],
+    ["⟦firmware-page.KeyboardTuning⟧", "⟦firmware-page.PerKeyActuationRapidTriggerDeadzonesAndHall⟧", "⟦firmware-page.SameTuningControls⟧"],
+    ["⟦firmware-page.RemapAndAdvancedKeys⟧", "⟦firmware-page.FourKeymapLayersPerProfileNativeAdvancedActions⟧", "⟦firmware-page.SameEditorsWithImprovedHeldKeyContinuityAcross⟧"],
+    ["⟦firmware-page.MouseMode⟧", "⟦firmware-page.FixedCursorSpeed⟧", "⟦firmware-page.AdjustCursorSpeedInRemapFromToCounts⟧"],
+    ["⟦firmware-page.XboxXinputController⟧", "⟦firmware-page.NoNativeControllerInterface⟧", "⟦firmware-page.NativeXboxOutputOnWindowsPerKeyAssignments⟧"],
+    ["⟦firmware-page.FnLayerLighting⟧", "⟦firmware-page.FactoryFnColors⟧", "⟦firmware-page.IndependentPerKeyColorsForFn1Fn3On⟧"],
+    ["⟦firmware-page.MainPerKeyLighting⟧", "⟦firmware-page.PerKeyColorsSharedAcrossOnboardProfiles⟧", "⟦firmware-page.IndependentPerKeyColorsForEachOnboardProfile⟧"],
+    ["⟦firmware-page.ProfileCycleKeyAction⟧", "⟦diagnostics.Unavailable⟧", "⟦firmware-page.AssignAKeyToCycleThroughOnboardProfiles⟧"],
   ];
   const features = [
-    ["ADC filtering and Profile Cycle", "Included", "Included"],
-    ["USB transport", "Factory", "Factory"],
-    ["Esc + Space recovery", "Unavailable", "Configure and verify"],
-    ["Live Esc and Space readings", "Unavailable", "Included"],
-    ["Onboard mouse speed", "Fixed", "Adjustable"],
+    ["⟦firmware-page.AdcFilteringAndProfileCycle⟧", "⟦firmware-page.Included⟧", "⟦firmware-page.Included⟧"],
+    ["⟦firmware-page.UsbTransport⟧", "⟦diagnostics.Factory⟧", "⟦diagnostics.Factory⟧"],
+    ["⟦firmware-page.EscSpaceRecovery⟧", "⟦diagnostics.Unavailable⟧", "⟦firmware-page.ConfigureAndVerify⟧"],
+    ["⟦firmware-page.LiveEscAndSpaceReadings⟧", "⟦diagnostics.Unavailable⟧", "⟦firmware-page.Included⟧"],
+    ["⟦firmware-page.OnboardMouseSpeed⟧", "⟦firmware-page.Fixed⟧", "⟦firmware-page.Adjustable⟧"],
   ];
   const usbComparison = [
-    ["When active", "Always on factory firmware, v0.16 and v0.16.2. Also available on Endgame builds.", "Only on Endgame after selecting Managed USB, verifying recovery and starting with both keys released."],
-    ["Key reports", "Takes the next report out of the queue before USB confirms the transfer.", "Tracks each report until the USB controller confirms a complete, error-free transfer."],
-    ["Stalled transfers", "Can mark a USB endpoint ready again after a timeout without confirming that the previous transfer stopped.", "Waits for the endpoint to stop before reusing its buffer, then sends the current key state."],
-    ["Mouse and media keys", "Share a USB endpoint with full rollover (NKRO) key reports.", "Tracks transfers on that shared endpoint. After an error, restores button state and avoids repeating uncertain mouse movement."],
-    ["Safe Mode", "Already uses the factory USB path.", "Hold Esc + Space while reconnecting to use factory USB for that session. Unclear startup readings also select factory USB."],
+    ["⟦firmware-page.WhenActive⟧", "⟦firmware-page.AlwaysOnFactoryFirmwareV0AndV0Also⟧", "⟦firmware-page.OnlyOnEndgameAfterSelectingManagedUsbVerifying⟧"],
+    ["⟦firmware-page.KeyReports⟧", "⟦firmware-page.TakesTheNextReportOutOfTheQueue⟧", "⟦firmware-page.TracksEachReportUntilTheUsbControllerConfirms⟧"],
+    ["⟦firmware-page.StalledTransfers⟧", "⟦firmware-page.CanMarkAUsbEndpointReadyAgainAfter⟧", "⟦firmware-page.WaitsForTheEndpointToStopBeforeReusing⟧"],
+    ["⟦firmware-page.MouseAndMediaKeys⟧", "⟦firmware-page.ShareAUsbEndpointWithFullRolloverNkro⟧", "⟦firmware-page.TracksTransfersOnThatSharedEndpointAfterAn⟧"],
+    ["⟦firmware-page.SafeMode⟧", "⟦firmware-page.AlreadyUsesTheFactoryUsbPath⟧", "⟦firmware-page.HoldEscSpaceWhileReconnectingToUseFactory⟧"],
   ];
   const baseline = "0.1.0.0", measuredVersions = [baseline, ...versions];
   const measurements = [
-    ["ADC filter, stable IRQ", "adcStableInstructions"],
-    ["ADC filter, countdown IRQ", "adcCountdownInstructions"],
-    ["ADC sensor lookup, median", "adcLookupInstructions"],
-    ["Calibrated Hall travel math, median", "travelMathInstructions"],
+    ["⟦firmware-page.AdcFilterStableIrq⟧", "adcStableInstructions"],
+    ["⟦firmware-page.AdcFilterCountdownIrq⟧", "adcCountdownInstructions"],
+    ["⟦firmware-page.AdcSensorLookupMedian⟧", "adcLookupInstructions"],
+    ["⟦firmware-page.CalibratedHallTravelMathMedian⟧", "travelMathInstructions"],
   ];
   const counts = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
   const formatCount = (value, stock) => {
@@ -152,92 +157,92 @@ function firmwareHelpDialog(performance, scanner, replay20) {
     ? [
         ...measurements.map(([label, key]) => [label,
           ...measuredVersions.map((version) => formatCount(performance[version][key], performance[baseline][key]))]),
-        ["Firmware image", ...measuredVersions.map((version) => `${(performance[version].imageBytes / 1024).toFixed(1)} KiB`)],
+        ["⟦firmware-page.FirmwareImage⟧", ...measuredVersions.map((version) => `⟦firmware-page.Kib¦${(performance[version].imageBytes / 1024).toFixed(1)}⟧`)],
       ]
     : [];
   const paired = ["0.1.3.0", "0.19.4", "0.20", "0.20-non-SOCDv2"];
   const pairedRows = paired.every(v => replay20?.[v]) ? [
-    ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"], ["25 scans", "total"]].map(([label, field]) =>
+    ...[["⟦firmware-page.IdleScan⟧", "idleScan"], ["⟦firmware-page.FirstScanWithKeyMovement⟧", "movingScan"], ["25 scans", "total"]].map(([label, field]) =>
       [label, ...paired.map(v => formatCount(replay20[v][field], replay20["0.1.3.0"][field]))]),
-    ["Firmware image", ...paired.map(v => (replay20[v].imageBytes / 1024).toFixed(1) + " KiB")],
+    ["⟦firmware-page.FirmwareImage⟧", ...paired.map(v => (replay20[v].imageBytes / 1024).toFixed(1) + " ⟦firmware-page.Kib2⟧")],
   ] : [];
   const recent = ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"];
   const scanRows = recent.every(v => scanner?.[v]) ? [
-    ...[["Idle scan", "idleScan"], ["First scan with key movement", "movingScan"]].map(([label, field]) =>
+    ...[["⟦firmware-page.IdleScan⟧", "idleScan"], ["⟦firmware-page.FirstScanWithKeyMovement⟧", "movingScan"]].map(([label, field]) =>
       [label, ...recent.map(v => formatCount(scanner[v][field], scanner["0.1.3.0"][field]))]),
-    ["Firmware image", ...recent.map(v => (scanner[v].imageBytes / 1024).toFixed(1) + " KiB")],
+    ["⟦firmware-page.FirmwareImage⟧", ...recent.map(v => (scanner[v].imageBytes / 1024).toFixed(1) + " ⟦firmware-page.Kib2⟧")],
   ] : [];
   return `<dialog class="app-dialog firmware-review-dialog firmware-help-dialog" id="firmwareHelpDialog" aria-labelledby="firmwareHelpTitle" data-keyboard-input="allow">
     <div class="firmware-review-content">
-      <header class="firmware-review-header"><h2 id="firmwareHelpTitle">Compare firmware</h2>
-        <form method="dialog"><button class="button ghost small" autofocus>Close</button></form>
+      <header class="firmware-review-header"><h2 id="firmwareHelpTitle">⟦firmware-page.CompareFirmware⟧</h2>
+        <form method="dialog"><button class="button ghost small" autofocus>⟦close⟧</button></form>
       </header>
-      ${firmwareComparisonTable("Factory and Endgame builds", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], [
-        ...current.map(row => row[0] === "Three-key SOCD" ? [...row, "No", "Up to 21 groups", "No"] : [...row, row[3], row[3], row[3]]),
-        ["Keep effect on Fn", "No", "No", "No", "No", "Yes", "Yes"],
-        ["Keep lights on when PC is off", "No", "No", "No", "No", "Powered USB port", "Powered USB port"],
+      ${firmwareComparisonTable("⟦firmware-page.FactoryAndEndgameBuilds⟧", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], [
+        ...current.map(row => row[0] === "Three-key SOCD" ? [...row, "⟦diagnostics.No⟧", "⟦firmware-page.UpToGroups⟧", "⟦diagnostics.No⟧"] : [...row, row[3], row[3], row[3]]),
+        ["⟦firmware-page.KeepEffectOnFn⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧", "⟦diagnostics.Yes⟧"],
+        ["⟦firmware-page.KeepLightsOnWhenPcIsOff⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦firmware-page.PoweredUsbPort⟧", "⟦firmware-page.PoweredUsbPort⟧"],
       ])}
-      <p class="form-hint firmware-comparison-note">Both v0.20 builds use factory v0.1.3.0 as their base. Choose SOCDv2 for three-key groups. Remove those groups before switching to a two-key build. Both v0.20 images have only been tested offline.</p>
-      <p class="form-hint firmware-comparison-note">Open RGB Settings → More settings for Fn and shutdown lighting. The USB port must stay powered. USB suspend turns off the lights.</p>
-      <p class="form-hint firmware-comparison-note">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0.</p>
-      <p class="form-hint firmware-comparison-note">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Both v0.20 builds require a saved USB preference and verified Esc + Space startup tests in Diagnostics. Complete setup on profile 1 before flashing.</p>
-      ${scanRows.length ? firmwareComparisonTable("Scanner instructions vs. factory v0.1.3.0", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], scanRows) +
-        '<p class="form-hint firmware-comparison-note">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</p>' : ""}
-      ${pairedRows.length ? firmwareComparisonTable("v0.20 scanner instructions · 25-frame replay", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], pairedRows) +
-        '<p class="form-hint firmware-comparison-note">Compare within this table. The 25-frame replay uses one moving key in standard mode with no RGB or controller service. It measures instructions, not physical scan rate or USB polling rate.</p>' : ""}
-      ${firmwareComparisonTable("Factory vs. XInput custom firmware", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
-      ${firmwareComparisonTable("Features by custom version", labels, features)}
-      ${firmwareComparisonTable("USB transport", ["Factory USB", "Managed USB"], usbComparison)}
-      ${metrics.length ? `${firmwareComparisonTable("Performance vs. factory", ["Factory v0.1.0.0", ...labels], metrics)}
-        <p class="form-hint firmware-comparison-note">The optimized sensor routines keep the same input logic and use fewer instructions to get the same results. That can shorten execution time and leave more time for other keyboard tasks.</p>
-        <p class="form-hint firmware-comparison-note">Instruction counts come from offline RV32 replay of the exact images. Percentages here compare with factory v0.1.0.0. Scan rate and input latency require hardware measurements.</p>` : ""}
-      <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NozySlay</strong> keeps factory features and adds overlapping ripples to the Main L20 lighting effect.</p>
-      <p class="form-hint firmware-comparison-note"><strong>v0.1.0.0-NzySL-Max</strong> adds ten animated effects to Per LED RGB. Profiles saved with Max need Max for split lighting.</p>
+      <p class="form-hint firmware-comparison-note">⟦firmware-page.BothV0BuildsUseFactoryV0AsTheir⟧</p>
+      <p class="form-hint firmware-comparison-note">⟦firmware-page.OpenRgbSettingsMoreSettingsForFnAnd⟧</p>
+      <p class="form-hint firmware-comparison-note">⟦firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd⟧</p>
+      <p class="form-hint firmware-comparison-note">⟦firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or⟧</p>
+      ${scanRows.length ? firmwareComparisonTable("⟦firmware-page.ScannerInstructionsVsFactoryV0⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], scanRows) +
+        '<p class="form-hint firmware-comparison-note">⟦firmware-page.OfflineReplayOfTheSameSensorFramesCounts⟧</p>' : ""}
+      ${pairedRows.length ? firmwareComparisonTable("⟦firmware-page.V0ScannerInstructionsFrameReplay⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], pairedRows) +
+        '<p class="form-hint firmware-comparison-note">⟦firmware-page.CompareWithinThisTableTheFrameReplayUses⟧</p>' : ""}
+      ${firmwareComparisonTable("⟦firmware-page.FactoryVsXinputCustomFirmware⟧", ["Factory v0.1.0.0", "v0.16 and v0.16.2"], factoryComparison)}
+      ${firmwareComparisonTable("⟦firmware-page.FeaturesByCustomVersion⟧", labels, features)}
+      ${firmwareComparisonTable("⟦firmware-page.UsbTransport⟧", ["⟦firmware-page.FactoryUsb⟧", "⟦firmware-page.ManagedUsb⟧"], usbComparison)}
+      ${metrics.length ? `${firmwareComparisonTable("⟦firmware-page.PerformanceVsFactory⟧", ["Factory v0.1.0.0", ...labels], metrics)}
+        <p class="form-hint firmware-comparison-note">⟦firmware-page.TheOptimizedSensorRoutinesKeepTheSameInput⟧</p>
+        <p class="form-hint firmware-comparison-note">⟦firmware-page.InstructionCountsComeFromOfflineRv32ReplayOf⟧</p>` : ""}
+      <p class="form-hint firmware-comparison-note"><strong>⟦firmware-page.V0Nozyslay⟧</strong> ⟦firmware-page.KeepsFactoryFeaturesAndAddsOverlappingRipplesTo⟧</p>
+      <p class="form-hint firmware-comparison-note"><strong>⟦firmware-page.V0NzyslMax⟧</strong> ⟦firmware-page.AddsTenAnimatedEffectsToPerLedRgb⟧</p>
     </div>
   </dialog>`;
 }
 function firmwarePage() {
   const v = firmwareView, p = v.prepared;
   const changelog = Array.isArray(p?.entry.changelog) && p.entry.changelog.length
-    ? `<section class="firmware-changelog"><h4>${esc(p.entry.changelogTitle || "Changelog")}</h4><ul>${p.entry.changelog.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></section>` : "";
+    ? `<section class="firmware-changelog"><h4>${esc(releaseText(p.entry, "changelogTitle", p.entry.changelogTitle) || "⟦firmware-page.Changelog⟧")}</h4><ul>${p.entry.changelog.map((note, i) => `<li>${esc(releaseText(p.entry, "change" + i, note))}</li>`).join("")}</ul></section>` : "";
   // A display group never changes a candidate's approval or recovery path.
   const candidates = experimentalEntries();
   const options = [
-    ["Custom firmware", [...(v.catalog?.firmwares || []).filter(e => !e.specialized),
+    ["⟦firmware-page.CustomFirmware⟧", [...(v.catalog?.firmwares || []).filter(e => !e.specialized),
       ...candidates.filter(e => e.listingGroup === "custom")]],
-    ["Specialized firmware", v.catalog?.firmwares.filter(e => e.specialized)],
-    ["Factory firmware", v.catalog?.factoryReleases],
-    ["Experimental builds", candidates.filter(e => e.listingGroup !== "custom")],
+    ["⟦firmware-page.SpecializedFirmware⟧", v.catalog?.firmwares.filter(e => e.specialized)],
+    ["⟦firmware-page.FactoryFirmware⟧", v.catalog?.factoryReleases],
+    ["⟦firmware-page.ExperimentalBuilds⟧", candidates.filter(e => e.listingGroup !== "custom")],
   ].map(([label, entries]) =>
     entries?.length ? `<optgroup label="${label}">${entries.map((entry) => `<option value="${esc(entry.id)}" ${v.selectedId === entry.id ? "selected" : ""}>${esc(entry.name)}</option>`).join("")}</optgroup>` : ""
   ).join("");
   return `<div class="firmware-page">
-    <section class="panel firmware-intro"><div><span class="eyebrow">KEYBOARD FIRMWARE</span><h2>Flash or recover firmware</h2><p>Install a listed firmware or recover an AE64 Pro already in recovery mode.</p></div><span class="badge">AE64 PRO ONLY</span></section>
-    ${v.recoveryRequired ? `<section class="panel firmware-recovery" role="alert"><span class="badge experimental">RECOVERY MODE</span><h2>Install firmware to finish recovering your keyboard</h2><p>${esc(v.recoveryMessage || "Choose an intact firmware below, then review and start the update.")}</p></section>` : ""}
+    <section class="panel firmware-intro"><div><span class="eyebrow">⟦firmware-page.KeyboardFirmware⟧</span><h2>⟦firmware-page.FlashOrRecoverFirmware⟧</h2><p>⟦firmware-page.InstallAListedFirmwareOrRecoverAnAe64⟧</p></div><span class="badge">⟦firmware-page.Ae64ProOnly⟧</span></section>
+    ${v.recoveryRequired ? `<section class="panel firmware-recovery" role="alert"><span class="badge experimental">⟦firmware-page.RecoveryMode⟧</span><h2>⟦firmware-page.InstallFirmwareToFinishRecoveringYourKeyboard⟧</h2><p>${esc(v.recoveryMessage || "⟦firmware-page.ChooseAnIntactFirmwareBelowThenReviewAnd⟧")}</p></section>` : ""}
     <div class="page-grid">
-      <section class="panel"><div class="panel-head"><div><h2>1. Choose firmware</h2><p>Before flashing, click <strong>?</strong> to compare features, performance and compatibility.</p><p>File integrity and keyboard compatibility are checked before writing.</p></div><button class="button ghost firmware-help-button" id="openFirmwareHelp" type="button" aria-label="Compare firmware versions and performance" aria-haspopup="dialog" data-keyboard-input="allow">?</button></div>
+      <section class="panel"><div class="panel-head"><div><h2>⟦firmware-page.ChooseFirmware⟧</h2><p>⟦firmware-page.BeforeFlashingClick⟧ <strong>?</strong> ⟦firmware-page.ToCompareFeaturesPerformanceAndCompatibility⟧</p><p>⟦firmware-page.FileIntegrityAndKeyboardCompatibilityAreCheckedBefore⟧</p></div><button class="button ghost firmware-help-button" id="openFirmwareHelp" type="button" aria-label="⟦firmware-page.CompareFirmwareVersionsAndPerformance⟧" aria-haspopup="dialog" data-keyboard-input="allow">?</button></div>
         <p class="form-hint" id="stableFirmwareNote">${STABLE_FIRMWARE_NOTE}</p>
-        <label class="field"><span>Firmware</span><select id="firmwareSelect" aria-describedby="stableFirmwareNote" data-keyboard-input="allow" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "Loading firmware list…" : "Choose a firmware release"}</option>${options}</select></label>
-        <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>Refresh list</button><label class="button ghost firmware-file-label">Choose local firmware<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
-        <p class="form-hint">Choose a listed build or load an exact local copy.</p>
+        <label class="field"><span>⟦firmware⟧</span><select id="firmwareSelect" aria-describedby="stableFirmwareNote" data-keyboard-input="allow" ${v.loading || state.firmwareBusy ? "disabled" : ""}><option value="">${v.catalogLoading ? "⟦firmware-page.LoadingFirmwareList⟧" : "⟦firmware-page.ChooseAFirmwareRelease⟧"}</option>${options}</select></label>
+        <div class="apply-row"><button class="button ghost" type="button" id="reloadFirmwareCatalog" ${v.loading || state.firmwareBusy ? "disabled" : ""}>⟦firmware-page.RefreshList⟧</button><label class="button ghost firmware-file-label">⟦firmware-page.ChooseLocalFirmware⟧<input id="firmwareFileInput" type="file" accept=".bin,.candidate,application/octet-stream" ${v.loading || state.firmwareBusy ? "disabled" : ""}></label></div>
+        <p class="form-hint">⟦firmware-page.ChooseAListedBuildOrLoadAnExact⟧</p>
         <p class="firmware-error" role="alert">${esc(v.catalogError || v.selectionError)}</p>
         ${factory013Caution(p?.entry)}
-        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "FACTORY FIRMWARE" : p.entry.listingGroup === "custom" ? "CUSTOM FIRMWARE" : p.entry.kind === "development" ? "DEVELOPMENT BUILD" : p.entry.specialized ? "SPECIALIZED FIRMWARE" : "CUSTOM FIRMWARE"}</span><h3>${esc(p.name)}</h3><p>${esc(p.entry.description || "An approved, checksum-verified AE64 Pro image.")}</p></div><dl><div><dt>File</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>Date</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>Size</dt><dd>${(p.info.bytes / 1024).toFixed(1)} KiB</dd></div><div><dt>Board</dt><dd>0030000A</dd></div><div><dt>SHA-256</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>Download source and Windows builder (40.2 MiB)</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "Checking the selected firmware…" : "Choose a release to see its details."}</div>`}
+        ${p ? `<article class="firmware-selection"><div><span class="badge ${isFactoryFirmware(p.entry) ? "ready" : "experimental"}">${isFactoryFirmware(p.entry) ? "⟦firmware-page.FactoryFirmware2⟧" : p.entry.listingGroup === "custom" ? "⟦firmware-page.CustomFirmware2⟧" : p.entry.kind === "development" ? "⟦firmware-page.DevelopmentBuild⟧" : p.entry.specialized ? "⟦firmware-page.SpecializedFirmware2⟧" : "⟦firmware-page.CustomFirmware2⟧"}</span><h3>${esc(p.name)}</h3><p>${esc(releaseText(p.entry, "description", p.entry.description) || "⟦firmware-page.AnApprovedChecksumVerifiedAe64ProImage⟧")}</p></div><dl><div><dt>⟦firmware-page.File⟧</dt><dd>${esc(p.entry.file || p.name)}</dd></div>${p.entry.date ? `<div><dt>⟦firmware-page.Date⟧</dt><dd>${esc(p.entry.date)}</dd></div>` : ""}<div><dt>⟦firmware-page.Size⟧</dt><dd>⟦firmware-page.Kib¦${(p.info.bytes / 1024).toFixed(1)}⟧</dd></div><div><dt>⟦firmware-page.Board⟧</dt><dd>0030000A</dd></div><div><dt>⟦firmware-page.Sha⟧</dt><dd class="firmware-hash">${p.sha256}</dd></div></dl>${changelog}${p.entry.id === "v0.1.0.0-NzySL-Max" && window.AE64Firmware?.sourceKitIncluded !== false ? '<a class="button ghost" href="firmware/custom/AE64-Pro-v0.1.0.0-NzySL-Max-source.zip" download>⟦firmware-page.DownloadSourceAndWindowsBuilderMib⟧</a>' : ""}</article>` : `<div class="empty-state">${v.loading ? "⟦firmware-page.CheckingTheSelectedFirmware⟧" : "⟦firmware-page.ChooseAReleaseToSeeItsDetails⟧"}</div>`}
       </section>
-      <section class="panel"><div class="panel-head"><div><h2>2. Flash the keyboard</h2><p>Keep the keyboard connected until writing, validation and restart finish.</p></div></div>
-        <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "RECOVERY MODE" : "RECOVERY · DISCONNECTED" : state.transport?.connected ? "KEYBOARD CONNECTED" : "CONNECT A KEYBOARD"}</span><p>${state.bootloaderConnected ? "Choose firmware to finish recovery. Normal keyboard settings are unavailable in recovery mode." : state.hardware.info ? `Current firmware: ${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}` : "Connect the keyboard you intend to update. Mode changes reconnect automatically."}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "Choose another keyboard" : "Reconnect keyboard"}</button></div>
-        ${firmwareHasPendingChanges() && !state.bootloaderConnected ? '<p class="firmware-note">Keyboard edits are still staged. Apply or revert them before flashing. <button class="text-button" data-goto="settings" type="button">Review device settings →</button></p>' : ""}
-        <button class="button primary firmware-start" type="button" id="reviewFirmware" ${!p || !state.transport?.connected || v.loading || toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected) ? "disabled" : ""}>Review and flash firmware →</button>
-        <div class="firmware-progress" aria-live="polite"><strong id="firmwarePhase"></strong><progress id="firmwareProgress" max="100" value="${v.percent}" aria-label="Firmware update progress"></progress><p id="firmwareDetail"></p><button class="button primary hidden" type="button" id="authorizeFirmware">Allow recovery keyboard</button><button class="button ghost hidden" type="button" id="reconnectFirmware">Reconnect keyboard</button></div>
-        <p class="form-hint">A failed validation leaves the keyboard in bootloader mode. Select an intact image and start a fresh update. USB recovery is not guaranteed if the bootloader is unavailable.</p>
+      <section class="panel"><div class="panel-head"><div><h2>⟦firmware-page.FlashTheKeyboard⟧</h2><p>⟦firmware-page.KeepTheKeyboardConnectedUntilWritingValidationAnd⟧</p></div></div>
+        <div class="firmware-device"><span class="badge ${state.transport?.connected ? "ready" : ""}">${state.bootloaderConnected ? state.transport?.connected ? "⟦firmware-page.RecoveryMode⟧" : "⟦firmware-page.RecoveryDisconnected⟧" : state.transport?.connected ? "⟦keyboardConnected⟧" : "⟦firmware-page.ConnectAKeyboard⟧"}</span><p>${state.bootloaderConnected ? "⟦firmware-page.ChooseFirmwareToFinishRecoveryNormalKeyboardSettings⟧" : state.hardware.info ? `⟦firmware-page.CurrentFirmware¦${esc(state.hardware.info.firmwareDisplay || state.hardware.info.firmware)}⟧` : "⟦firmware-page.ConnectTheKeyboardYouIntendToUpdateMode⟧"}</p><button class="button ghost" type="button" id="firmwareConnect" ${state.firmwareBusy ? "disabled" : ""}>${state.transport?.connected ? "⟦firmware-page.ChooseAnotherKeyboard⟧" : "⟦reconnectKeyboard⟧"}</button></div>
+        ${firmwareHasPendingChanges() && !state.bootloaderConnected ? '<p class="firmware-note">⟦firmware-page.KeyboardEditsAreStillStagedApplyOrRevert⟧ <button class="text-button" data-goto="settings" type="button">⟦firmware-page.ReviewDeviceSettings⟧</button></p>' : ""}
+        <button class="button primary firmware-start" type="button" id="reviewFirmware" ${!p || !state.transport?.connected || v.loading || toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected) ? "disabled" : ""}>⟦firmware-page.ReviewAndFlashFirmware⟧</button>
+        <div class="firmware-progress" aria-live="polite"><strong id="firmwarePhase"></strong><progress id="firmwareProgress" max="100" value="${v.percent}" aria-label="⟦firmware-page.FirmwareUpdateProgress⟧"></progress><p id="firmwareDetail"></p><button class="button primary hidden" type="button" id="authorizeFirmware">⟦firmware-page.AllowRecoveryKeyboard⟧</button><button class="button ghost hidden" type="button" id="reconnectFirmware">⟦reconnectKeyboard⟧</button></div>
+        <p class="form-hint">⟦firmware-page.AFailedValidationLeavesTheKeyboardInBootloader⟧</p>
       </section>
     </div>
     ${!state.bootloaderConnected && state.transport?.connected ? `<section class="panel firmware-migration" data-keyboard-input="allow">
-      <h2>Profile backup and conversion</h2>
-      <p>Before flashing, save all four profiles for the active Windows or macOS layout. After reconnecting, select that backup or one exported profile to review the conversion.</p>
-      <p class="form-hint">Supports v0.1.0.0 → v0.1.3.0, including supported Endgame builds, and transfers on the same base. Device-wide settings are saved for reference. Calibration and recovery checks stay separate.</p>
-      <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">Back up four profiles</button>
-        <button class="button ghost" id="restoreFirmwareProfiles" type="button">Convert and restore</button>
+      <h2>⟦firmware-page.ProfileBackupAndConversion⟧</h2>
+      <p>⟦firmware-page.BeforeFlashingSaveAllFourProfilesForThe⟧</p>
+      <p class="form-hint">⟦firmware-page.SupportsV0V0IncludingSupportedEndgameBuildsAnd⟧</p>
+      <div class="apply-row"><button class="button ghost" id="backupFirmwareProfiles" type="button">⟦firmware-page.BackUpFourProfiles⟧</button>
+        <button class="button ghost" id="restoreFirmwareProfiles" type="button">⟦firmware-page.ConvertAndRestore⟧</button>
         <input id="firmwareBackupFile" type="file" accept=".json,application/json" hidden></div>
       <p role="status" id="profileMigrationStatus"></p>
     </section>` : ""}
@@ -248,12 +253,12 @@ function firmwarePage() {
 function firmwareProgress(update) {
   if (update.phase && update.phase !== firmwareView.phase) firmwareView.detail = "";
   Object.assign(firmwareView, update);
-  const labels = { recovery: "Recovery mode — select firmware", idle: "Ready when you are", identity: "Checking keyboard identity", entering: "Entering bootloader", awaitingBoot: "Waiting for the keyboard bootloader", writing: "Writing firmware", validating: "Validating the complete image", restarting: "Restarting the keyboard", awaitingApp: "Waiting for the application", resettingRecovery: "Resetting and verifying recovery thresholds", complete: "Firmware installed and application reconnected", error: "Update stopped" };
+  const labels = { recovery: "⟦firmware-page.RecoveryModeSelectFirmware⟧", idle: "⟦firmware-page.ReadyWhenYouAre⟧", identity: "⟦firmware-page.CheckingKeyboardIdentity⟧", entering: "⟦firmware-page.EnteringBootloader⟧", awaitingBoot: "⟦firmware-page.WaitingForTheKeyboardBootloader⟧", writing: "⟦firmware-page.WritingFirmware⟧", validating: "⟦firmware-page.ValidatingTheCompleteImage⟧", restarting: "⟦firmware-page.RestartingTheKeyboard⟧", awaitingApp: "⟦firmware-page.WaitingForTheApplication⟧", resettingRecovery: "⟦firmware-page.ResettingAndVerifyingRecoveryThresholds⟧", complete: "⟦firmware-page.FirmwareInstalledAndApplicationReconnected⟧", error: "⟦firmware-page.UpdateStopped⟧" };
   const phase = document.querySelector("#firmwarePhase"), progress = document.querySelector("#firmwareProgress"), detail = document.querySelector("#firmwareDetail"), choose = document.querySelector("#reconnectFirmware");
   if (!phase) return;
   phase.textContent = labels[firmwareView.phase] || firmwareView.phase;
   progress.value = firmwareView.percent;
-  detail.textContent = firmwareView.detail || (firmwareView.phase === "writing" ? `${firmwareView.written.toLocaleString()} / ${firmwareView.total.toLocaleString()} bytes · ${firmwareView.percent}%` : firmwareView.phase === "complete" ? "Reconnects and file validation passed. Recalibrate if the keyboard requests it." : firmwareView.phase === "idle" ? "The firmware update starts after you confirm it." : "Keep USB connected. The keyboard reconnects automatically between modes.");
+  detail.textContent = firmwareView.detail || (firmwareView.phase === "writing" ? `⟦firmware-page.Bytes¦${firmwareView.written.toLocaleString()}¦${firmwareView.total.toLocaleString()}¦${firmwareView.percent}⟧` : firmwareView.phase === "complete" ? "⟦firmware-page.ReconnectsAndFileValidationPassedRecalibrateIfThe⟧" : firmwareView.phase === "idle" ? "⟦firmware-page.TheFirmwareUpdateStartsAfterYouConfirmIt⟧" : "⟦firmware-page.KeepUsbConnectedTheKeyboardReconnectsAutomaticallyBetween⟧");
   choose?.classList.toggle("hidden", firmwareView.phase !== "error" || state.firmwareBusy);
   if (choose) choose.disabled = state.firmwareBusy;
   const allow = document.querySelector("#authorizeFirmware"), waiting = firmwareView.waiting,
@@ -261,7 +266,7 @@ function firmwareProgress(update) {
   allow?.classList.toggle("hidden", !handoff);
   if (allow) {
     allow.disabled = !handoff || Boolean(waiting?.selecting || waiting?.manualDevice);
-    allow.textContent = waiting?.selecting ? "Waiting for browser permission…" : waiting?.manualDevice ? "Checking selected keyboard…" : waiting?.mode === 0 ? "Allow restarted keyboard" : "Allow recovery keyboard";
+    allow.textContent = waiting?.selecting ? "⟦firmware-page.WaitingForBrowserPermission⟧" : waiting?.manualDevice ? "⟦firmware-page.CheckingSelectedKeyboard⟧" : waiting?.mode === 0 ? "⟦firmware-page.AllowRestartedKeyboard⟧" : "⟦firmware-page.AllowRecoveryKeyboard⟧";
   }
 }
 async function loadFirmwareCatalog() {
@@ -269,10 +274,10 @@ async function loadFirmwareCatalog() {
   firmwareView.catalogLoading = true; firmwareView.catalogError = "";
   try {
     const response = await fetch(new URL("firmware/catalog.json", document.baseURI), { cache: "no-store" });
-    if (!response.ok) throw new Error("Firmware catalog is unavailable. Build the catalog, then refresh the list.");
+    if (!response.ok) throw new Error("⟦firmware-page.FirmwareCatalogIsUnavailableBuildTheCatalogThen⟧");
     const catalog = await response.json();
-    if (catalog.schema !== 1 || catalog.boardId !== "0030000A" || !Array.isArray(catalog.firmwares)) throw new Error("Unsupported firmware catalog.");
-    if (catalog.factoryReleases !== undefined && !Array.isArray(catalog.factoryReleases)) throw new Error("Unsupported factory firmware catalog.");
+    if (catalog.schema !== 1 || catalog.boardId !== "0030000A" || !Array.isArray(catalog.firmwares)) throw new Error("⟦firmware-page.UnsupportedFirmwareCatalog⟧");
+    if (catalog.factoryReleases !== undefined && !Array.isArray(catalog.factoryReleases)) throw new Error("⟦firmware-page.UnsupportedFactoryFirmwareCatalog⟧");
     [...catalog.firmwares, ...(catalog.factoryReleases || [])].forEach((e) => firmwareFileUrl(e.file));
     firmwareView.catalog = catalog;
   } catch (error) { firmwareView.catalogError = error.message; }
@@ -288,12 +293,12 @@ async function selectCatalogFirmware(id) {
   firmwareView.loading = true; render();
   try {
     const response = await fetch(firmwareFileUrl(entry.file), { cache: "no-store" });
-    if (!response.ok) throw new Error("Selected firmware file could not be loaded.");
+    if (!response.ok) throw new Error("⟦firmware-page.SelectedFirmwareFileCouldNotBeLoaded⟧");
     const bytes = await response.arrayBuffer();
     const prepared = entry.kind === "development" ? await window.AE64Firmware.prepareTest(bytes, entry.file) :
       await window.AE64Firmware.prepare(bytes, entry);
     if (entry.kind === "development" && (prepared.sha256 !== entry.sha256 || prepared.entry.id !== entry.id))
-      throw new Error("The downloaded test image differs from the selected build. Refresh the list and try again.");
+      throw new Error("⟦firmware-page.TheDownloadedTestImageDiffersFromTheSelected⟧");
     if (generation === firmwareView.loadGeneration) {
       firmwareView.prepared = prepared;
     }
@@ -317,14 +322,14 @@ function enterFirmwareRecovery(transport, info) {
     state.page = "firmware";
   }
   firmwareView.recoveryRequired = true;
-  firmwareView.recoveryMessage = "The keyboard is connected in recovery mode. Choose firmware below to complete recovery.";
+  firmwareView.recoveryMessage = "⟦firmware-page.TheKeyboardIsConnectedInRecoveryModeChoose⟧";
   firmwareProgress({ phase: "recovery", percent: 0, written: 0, total: 0, detail: firmwareView.recoveryMessage });
-  openWorkspace(); showToast("Recovery keyboard connected. Select firmware to finish recovery.");
+  openWorkspace(); showToast("⟦firmware-page.RecoveryKeyboardConnectedSelectFirmwareToFinishRecovery⟧");
 }
 function noteFirmwareRecoveryDisconnect() {
   firmwareView.recoveryRequired = true; state.bootloaderConnected = true;
   if (!isFirmwarePage()) state.page = "firmware";
-  firmwareView.recoveryMessage = "The recovery keyboard disconnected. Reconnect it, then choose firmware to complete recovery.";
+  firmwareView.recoveryMessage = "⟦firmware-page.TheRecoveryKeyboardDisconnectedReconnectItThenChoose⟧";
   firmwareProgress({ phase: "error", percent: 0, detail: firmwareView.recoveryMessage });
 }
 async function connectFirmwareDevice() {
@@ -343,11 +348,11 @@ async function authorizeFirmwareHandoff() {
     const devices = await request;
     if (firmwareView.waiting !== waiting) return;
     const device = devices[0];
-    if (!device) { firmwareProgress({ detail: "No keyboard selected. Automatic reconnection is still waiting; allow the recovery keyboard to continue." }); return; }
+    if (!device) { firmwareProgress({ detail: "⟦firmware-page.NoKeyboardSelectedAutomaticReconnectionIsStillWaiting⟧" }); return; }
     waiting.manualDevice = device;
-    firmwareProgress({ detail: "Checking the selected keyboard. The reviewed firmware will continue automatically when its mode and board are confirmed." });
+    firmwareProgress({ detail: "⟦firmware-page.CheckingTheSelectedKeyboardTheReviewedFirmwareWill⟧" });
   } catch (error) {
-    if (firmwareView.waiting === waiting) { firmwareProgress({ detail: `Browser permission was not granted: ${error.message}. Your selected firmware is still retained.` }); log("Firmware handoff permission unavailable", error.message); }
+    if (firmwareView.waiting === waiting) { firmwareProgress({ detail: `⟦firmware-page.BrowserPermissionWasNotGrantedYourSelectedFirmware¦${error.message}⟧` }); log("Firmware handoff permission unavailable", error.message); }
   } finally {
     waiting.selecting = false;
     if (firmwareView.waiting === waiting) firmwareProgress({});
@@ -369,8 +374,8 @@ async function reconnectFirmwareDevice(expected) {
   const waiting = { mode: expected.mode, manualDevice: null, selecting: false };
   firmwareView.waiting = waiting;
   const detail = expected.mode === 255 && expected.endgame
-    ? "If the recovery keyboard has no serial number, click Allow recovery keyboard and select it. Your reviewed firmware is retained."
-    : "Waiting for the same keyboard to reconnect automatically. If the browser needs permission for its new USB mode, use the Allow button below. Your selected firmware is retained.";
+    ? "⟦firmware-page.IfTheRecoveryKeyboardHasNoSerialNumber⟧"
+    : "⟦firmware-page.WaitingForTheSameKeyboardToReconnectAutomatically⟧";
   firmwareProgress({ phase: expected.mode === 255 ? "awaitingBoot" : "awaitingApp", detail });
   try {
     const reconnect = new window.AE64FirmwareReconnect.Reconnector({
@@ -378,13 +383,13 @@ async function reconnectFirmwareDevice(expected) {
       checkIdentity(info, mode, original, explicit) {
         window.AE64Firmware.checkIdentity(info, mode, original, explicit);
         if (expected.endgame && (mode === 0 || info.serial) && original.serial !== info.serial)
-          throw new Error("Select the keyboard that completed recovery setup.");
+          throw new Error("⟦firmware-page.SelectTheKeyboardThatCompletedRecoverySetup⟧");
       },
       manualDevice: () => waiting.manualDevice,
       onManualError: (error, device, identityRejected) => {
         const retry = !identityRejected && window.AE64FirmwareReconnect.eligible(device) && !["NotAllowedError", "SecurityError"].includes(error.name);
         if (!retry && waiting.manualDevice === device) waiting.manualDevice = null;
-        firmwareProgress({ detail: retry ? "The selected keyboard is still reconnecting. Retrying automatically; your reviewed firmware is retained." : `${error.message} Choose the intended keyboard in ${expected.mode === 255 ? "recovery" : "application"} mode; the reviewed image is still retained.` });
+        firmwareProgress({ detail: retry ? "⟦firmware-page.TheSelectedKeyboardIsStillReconnectingRetryingAutomatically⟧" : `⟦firmware-page.ChooseTheIntendedKeyboardInModeTheReviewed¦${error.message}¦${expected.mode === 255 ? "recovery" : "application"}⟧` });
         log("Firmware handoff selection rejected", error.message);
       },
     });
@@ -395,7 +400,7 @@ async function reconnectFirmwareDevice(expected) {
 }
 async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
   if (toolOperationBusy() || !firmwareView.prepared || !state.transport?.connected || (firmwareHasPendingChanges() && !state.bootloaderConnected)) return;
-  if (reviewed !== firmwareView.prepared) return showToast("The selected image changed. Review it again before starting.", true);
+  if (reviewed !== firmwareView.prepared) return showToast("⟦firmware-page.TheSelectedImageChangedReviewItAgainBefore⟧", true);
   const selected = firmwareView.prepared, transport = state.transport;
   state.firmwareBusy = true; stopPolling(); stopProfilePolling(); clearTimeout(state.timers.autoApply); disposeGamepadPage();
   document.querySelectorAll(".firmware-page button,.firmware-page input,.firmware-page select").forEach((n) => { n.disabled = true; });
@@ -406,15 +411,15 @@ async function startFirmwareUpdate(reviewed = firmwareView.prepared) {
     state.firmwareBusy = false; state.bootloaderConnected = false;
     await result.transport.close(); state.transport = null;
     const connectedAgain = await connectKeyboard(result.transport.device, { silent: true });
-    if (!connectedAgain) throw new Error("Firmware validated and restarted, but loading its settings failed. Connect the keyboard again.");
+    if (!connectedAgain) throw new Error("⟦firmware-page.FirmwareValidatedAndRestartedButLoadingItsSettings⟧");
     firmwareView.recoveryRequired = false; firmwareView.recoveryMessage = "";
-    showToast(result.recoveryReset ? "Firmware updated. Set up Esc + Space recovery in Diagnostics." :
-      selected.entry.appVersion === "0.1.3.0" ? "Firmware updated. Use Convert and restore below, then check calibration." :
-      "Firmware updated. Recalibrate if requested.");
+    showToast(result.recoveryReset ? "⟦firmware-page.FirmwareUpdatedSetUpEscSpaceRecoveryIn⟧" :
+      selected.entry.appVersion === "0.1.3.0" ? "⟦firmware-page.FirmwareUpdatedUseConvertAndRestoreBelowThen⟧" :
+      "⟦firmware-page.FirmwareUpdatedRecalibrateIfRequested⟧");
   } catch (error) {
     state.firmwareBusy = false; if (!state.transport?.connected) state.transport = null;
     if (state.bootloaderConnected || error.mode === 255 || error.firmwareStage?.wrote && !error.firmwareStage.validated) { firmwareView.recoveryRequired = true; state.bootloaderConnected = true; }
-    firmwareView.recoveryMessage = "Reconnect the keyboard if needed, then choose firmware to complete recovery.";
+    firmwareView.recoveryMessage = "⟦firmware-page.ReconnectTheKeyboardIfNeededThenChooseFirmware⟧";
     firmwareProgress({ phase: "error", detail: error.message }); log("Firmware update stopped", error.message); showToast(error.message, true);
   } finally {
     state.firmwareBusy = false; firmwareView.waiting = null; firmwareView.updater = null;
@@ -439,14 +444,14 @@ function bindFirmwarePage() {
   document.querySelector("#firmwareFileInput")?.addEventListener("change", async (event) => {
     const [file] = event.target.files; if (!file || state.firmwareBusy) return;
     const filename = file.name.toLowerCase(), manualTest = filename.endsWith(".candidate");
-    if (!manualTest && !filename.endsWith(".bin")) return showToast("Choose a .bin or .candidate firmware file.", true);
+    if (!manualTest && !filename.endsWith(".bin")) return showToast("⟦firmware-page.ChooseABinOrCandidateFirmwareFile⟧", true);
     const generation = ++firmwareView.loadGeneration; firmwareView.prepared = null; firmwareView.selectedId = "local"; firmwareView.loading = true; firmwareView.selectionError = ""; render();
     try {
       const bytes = await file.arrayBuffer();
       const prepared = await window.AE64Firmware.prepareLocalBin(bytes, file.name);
       const listed = firmwareCatalogEntries().find((entry) => entry.sha256 === prepared.sha256);
       if (!manualTest && !listed && !isFactoryFirmware(prepared.entry))
-        throw new Error("Choose a listed custom build or an approved factory image.");
+        throw new Error("⟦firmware-page.ChooseAListedCustomBuildOrAnApproved⟧");
       if (listed) {
         prepared.name = listed.name;
         prepared.entry = { ...prepared.entry, ...listed };
@@ -479,10 +484,10 @@ function bindFirmwarePage() {
         review.disabled = true;
         let issue = "";
         try {
-          if (state.bootloaderConnected) throw new Error("Reconnect the running keyboard. The bootloader cannot confirm the installed custom firmware.");
+          if (state.bootloaderConnected) throw new Error("⟦firmware-page.ReconnectTheRunningKeyboardTheBootloaderCannotConfirm⟧");
           const info = await window.AE64Firmware.identity({ request: transport.raw.bind(transport) });
           await window.AE64Firmware.verifyUpgrade(transport, info, reviewedImage.entry);
-        } catch (error) { issue = error.message || "Recovery verification failed."; }
+        } catch (error) { issue = error.message || "⟦firmware-page.RecoveryVerificationFailed⟧"; }
         if (dialog.isConnected) review.disabled = false;
         if (!dialog.isConnected || state.transport !== transport || !transport.connected || reviewedImage !== firmwareView.prepared ||
             toolOperationBusy() || (firmwareHasPendingChanges() && !state.bootloaderConnected)) return;
@@ -491,7 +496,7 @@ function bindFirmwarePage() {
           upgradeAdvice.classList.toggle("hidden", !blocked);
           document.querySelector("#firmwareQualificationError").textContent = issue;
         }
-        start.textContent = blocked ? "Recovery verification required" : normalLabel;
+        start.textContent = blocked ? "⟦firmware-page.RecoveryVerificationRequired⟧" : normalLabel;
         if (acknowledgment) acknowledgment.disabled = blocked;
       }
       reviewedTransport = transport;
@@ -507,7 +512,7 @@ function bindFirmwarePage() {
     start.addEventListener("click", () => {
       if (blocked || !dialog.open || (acknowledgment && !acknowledgment.checked)) return;
       dialog.close();
-      if (reviewedTransport !== state.transport) return showToast("The connected keyboard changed. Review the firmware again.", true);
+      if (reviewedTransport !== state.transport) return showToast("⟦firmware-page.TheConnectedKeyboardChangedReviewTheFirmwareAgain⟧", true);
       startFirmwareUpdate(reviewedImage);
     });
   }

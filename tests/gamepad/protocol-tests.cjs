@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 // Offline tests only: fake transports and, optionally, a compiled stdin C harness.
 const assert = require("node:assert/strict"), cp = require("node:child_process");
 const Model = require("../../js/gamepad/model.js"), Protocol = require("../../js/gamepad/protocol.js");
@@ -19,7 +20,7 @@ async function main() {
   equal(Array.from(curveWire.slice(112, 120)), curves.bindings[2].curve.flat());
   equal(curveWire[176], 40);
   const badPoints = curveWire.slice(); badPoints[114] = badPoints[112];
-  assert.throws(() => Protocol.decode(badPoints), /strictly increasing/); checks++;
+  assert.throws(() => Protocol.decode(badPoints), englishError(/strictly increasing/)); checks++;
   const reordered = { ...config, bindings: [...config.bindings].reverse() };
   equal(Protocol.encode(reordered), wire);
   const corrupt = wire.slice(); corrupt[9] = 1; assert.throws(() => Protocol.decode(corrupt)); checks++;
@@ -56,7 +57,7 @@ async function main() {
   equal(await Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true })), { schema: 1, available: false });
   equal(commands.splice(0), [Protocol.CMD.INFO, 0x2e]);
   equal(await Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true, status: 1 })), null);
-  await assert.rejects(Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true, payload: [1, 1] })), /Unsupported transactional storage status reply/);checks++;
+  await assert.rejects(Protocol.readStorageStatus(diagnosticTransport({ diagnostics: true, payload: [1, 1] })), englishError(/Unsupported transactional storage status reply/));checks++;
   commands.length = 0;
   const runtimePayload = new Uint8Array(54);
   runtimePayload.set([1, 255, 2, 5, 0, 255]);
@@ -88,10 +89,10 @@ async function main() {
     writeSubmissions: null, writeRejections: null, heap: null, fullLengthCompletions: null,
   });
   runtimePayload[1] = 1;runtimePayload[2] = 6;
-  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), /Invalid runtime diagnostics queue/);checks++;
-  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport({ payload: runtimePayload.slice(0, 52) })), /Invalid runtime diagnostics reply/);checks++;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), englishError(/Invalid runtime diagnostics queue/));checks++;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport({ payload: runtimePayload.slice(0, 52) })), englishError(/Invalid runtime diagnostics reply/));checks++;
   runtimePayload[0] = 2;
-  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), /Invalid runtime diagnostics reply/);checks++;
+  await assert.rejects(Protocol.readRuntimeDiagnostics(runtimeTransport()), englishError(/Invalid runtime diagnostics reply/));checks++;
   const transportPayload = new Uint8Array(52);
   transportPayload.set([1, 0x65]);
   for (const [offset, value] of [[2, 1], [4, 7], [6, 16], [8, 20], [12, 10], [36, 100], [50, 65535]])
@@ -107,9 +108,9 @@ async function main() {
   makeView(extendedTransport).setUint16(52, 73, true);
   equal((await Protocol.readKeyboardTransport(transportSnapshot(extendedTransport))).auxiliaryUncertain, 73);
   await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(extendedTransport.slice(0, 52))),
-    /Invalid keyboard transport snapshot/);checks++;
+    englishError(/Invalid keyboard transport snapshot/));checks++;
   transportPayload[6] = 21;
-  await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(transportPayload)), /Invalid transport queue occupancy/);checks++;
+  await assert.rejects(Protocol.readKeyboardTransport(transportSnapshot(transportPayload)), englishError(/Invalid transport queue occupancy/));checks++;
   const timing = new Uint8Array(44);
   timing.set([1, 9]);
   for (const [offset, value] of [[4, 256], [8, 4], [12, 32], [40, 3]])
@@ -120,7 +121,7 @@ async function main() {
       { name: "Composition", value: null }, { name: "Scheduling", value: null }], bracket: 3,
   });
   timing[1] |= 0x80;
-  await assert.rejects(Protocol.readStageTiming(timerSnapshot()), /Invalid stage timing snapshot/);checks++;
+  await assert.rejects(Protocol.readStageTiming(timerSnapshot()), englishError(/Invalid stage timing snapshot/));checks++;
   const bootSnapshot = (payload) => diagnosticTransport({ opcode: Protocol.CMD.POWER_ON_SAFE_MODE, payload: Uint8Array.from(payload) });
   equal(await Protocol.readPowerOnSafeMode(bootSnapshot([1, 1, 1, 3, 1, 64, 7, 0])), {
     safe: true, reason: "assigned-key", profile: 3, bank: 1, ordinal: 64, flags: 7,
@@ -129,7 +130,7 @@ async function main() {
     safe: false, reason: "indeterminate", profile: null, bank: null, ordinal: null, flags: 0,
   });
   for (const malformed of [[2, 1, 1, 1, 1, 1, 1, 0], [1, 0, 1, 4, 1, 1, 1, 0], [1, 0, 3, 0, 0, 65, 0, 0]]) {
-    await assert.rejects(Protocol.readPowerOnSafeMode(bootSnapshot(malformed)), /Invalid Power-on Safe Mode snapshot/); checks++;
+    await assert.rejects(Protocol.readPowerOnSafeMode(bootSnapshot(malformed)), englishError(/Invalid Power-on Safe Mode snapshot/)); checks++;
   }
   const capture = Uint8Array.from([1, 127, 6, 0, 100, 0, 200, 3, 244, 1, 2, 0,
     255, 255, 0, 0, 0, 0, 1, 10, 255, 255, 0, 0, 0, 0, 0, 255]);
@@ -141,9 +142,9 @@ async function main() {
       { key: "Space", slot: 10, min: null, max: null, nativeBottom: 0, calibrationStatus: 1 },
       { key: "Assigned key", slot: null, min: null, max: null, nativeBottom: null, calibrationStatus: null }],
   });
-  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture.slice(0, 27))), /Invalid Safe Mode acquisition/); checks++;
+  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture.slice(0, 27))), englishError(/Invalid Safe Mode acquisition/)); checks++;
   capture[6] = 99; capture[7] = 0;
-  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture)), /Invalid Safe Mode sensor range/); checks++;
+  await assert.rejects(Protocol.readSafeModeCapture(captureSnapshot(capture)), englishError(/Invalid Safe Mode sensor range/)); checks++;
   equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.0.18" }), true);
   equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.1.50" }), true);
   equal(Protocol.supportsNativeDiagnostics({ customFirmware: "0.17.2.56" }), true);
@@ -163,12 +164,12 @@ async function main() {
     return reply;
   } };
   equal(await Protocol.reportTuning(tuned, 250), { rate: 250, depth: 2, highWater: 5, overflows: 0, discarded: 0, expirations: 0, completions: 120, tick: 0 });
-  await assert.rejects(Protocol.read(older), /v0\.10/); checks++;
-  await assert.rejects(Protocol.upload(older, config), /v0\.10/); equal(writes, 0);
+  await assert.rejects(Protocol.read(older), englishError(/v0\.10/)); checks++;
+  await assert.rejects(Protocol.upload(older, config), englishError(/v0\.10/)); equal(writes, 0);
   const limits = await Protocol.readTravelLimits(limitedTransport, config);
   equal(limits.length, 6); equal(queried.slice(0, 2), [[2, 1], [2, 3]]);
-  assert.throws(() => Protocol.validateTravelLimits(config, limits), /Q \(LT\).*3\.50.*3\.31/); checks++;
-  await assert.rejects(Protocol.upload(limitedTransport, config), /3\.31 mm/); equal(writes, 0);
+  assert.throws(() => Protocol.validateTravelLimits(config, limits), englishError(/Q \(LT\).*3\.50.*3\.31/)); checks++;
+  await assert.rejects(Protocol.upload(limitedTransport, config), englishError(/3\.31 mm/)); equal(writes, 0);
   const fitted = Protocol.fitTravelLimits(config, limits);
   equal(config.bindings[0].endMm, 3.5); equal(fitted.bindings[0].endMm, 3.31); equal(fitted.bindings[0].maxTravelMm, 3.31);
   equal(fitted.bindings[0].startMm, 0.5); Protocol.validateTravelLimits(fitted, limits); checks++;
@@ -187,12 +188,12 @@ async function main() {
   await assert.rejects(Protocol.upload(mappedTransport, sparse, {
     resolvePosition: (key) => ({ row: key.row, col: key.col + 1 }),
     profileIndex: 1,
-  }), /onboard profile changed/); checks++; equal(writes, 0);
+  }), englishError(/onboard profile changed/)); checks++; equal(writes, 0);
   const alreadyShort = Model.defaults(); alreadyShort.bindings[0].startMm = 1; alreadyShort.bindings[0].endMm = 3;
   equal(Protocol.fitTravelLimits(alreadyShort, limits).bindings[0].endMm, 3);
   const tooDeep = Model.defaults(); tooDeep.bindings[0].startMm = 3.4;
-  assert.throws(() => Protocol.fitTravelLimits(tooDeep, limits), /lower Start/); checks++;
-  await assert.rejects(Protocol.readTravelLimits({ getPerformance: async () => ({ axisRangeMax: 0 }) }, config), /usable switch travel/); checks++;
+  assert.throws(() => Protocol.fitTravelLimits(tooDeep, limits), englishError(/lower Start/)); checks++;
+  await assert.rejects(Protocol.readTravelLimits({ getPerformance: async () => ({ axisRangeMax: 0 }) }, config), englishError(/usable switch travel/)); checks++;
   let aborts = 0;
   const rejectedCommit = { raw: async (request) => {
     if (request[1] === Protocol.CMD.INFO) return limitedTransport.raw(request);
@@ -232,7 +233,7 @@ async function main() {
     const reply = await traceTransport.raw(request);
     if (request[10]) reply[13] = 0;
     return reply;
-  } }), /changed during readback/); checks++;
+  } }), englishError(/changed during readback/)); checks++;
   const retirementHeader = { raw: async (request) => {
     equal(request[10], 0);
     const reply = request.slice();
@@ -255,7 +256,7 @@ async function main() {
     const reply = await retirementHeader.raw(request);
     reply[20] = 8;
     return reply;
-  } }), /Invalid EP2 diagnostic header/); checks++;
+  } }), englishError(/Invalid EP2 diagnostic header/)); checks++;
   if (process.argv[2]) {
     const target = process.argv[2], wasi = target.endsWith(".wasm");
     const args = wasi ? [require("node:path").resolve(__dirname, "../../firmware/custom/ae64-xinput/source/run-wasi.cjs"), target] : [];

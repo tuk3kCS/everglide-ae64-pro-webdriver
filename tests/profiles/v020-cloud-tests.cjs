@@ -1,5 +1,6 @@
 "use strict";
 
+const { englishError } = require("../english.cjs");
 // Exercise the production cloud schema without a database, network, or generated files.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -83,7 +84,7 @@ async function loadWorker() {
   ]) {
     const copy = structuredClone(maximum);
     corrupt(copy.native.advanced);
-    assert.throws(() => validate(copy), /profile/i);
+    assert.throws(() => validate(copy), englishError(/profile/i));
   }
   const older = triples("0.19.5.0", 4);
   assert.deepEqual(validate(older), older);

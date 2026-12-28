@@ -496,6 +496,10 @@ button, input, select, textarea { font-family: inherit; }
 
 #welcome { position: relative; max-width: none; min-height: 100svh; padding: clamp(2.5rem, 8vh, 6rem) 1.5rem 2rem; background: var(--rail); }
 .welcome-content { width: min(100%, 73rem); margin: 0 auto; text-align: center; }
+.welcome-language { position: absolute; top: 12px; left: 14px; width: auto; max-width: 44%; min-height: 34px; }
+@media (max-width: 540px) {
+  #welcome { padding-top: 4.5rem; }
+}
 .welcome-legacy { position: absolute; inset: 12px 14px auto auto; text-decoration: none; }
 .welcome-brand { display: table; margin: 0 auto 22px; padding-inline: 6px; border: 2px solid currentColor; font-size: 22px; font-weight: 1000; }
 .welcome-content h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 3.1rem); }

@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const F = require("../../js/firmware/flasher.js"), R = require("../../js/firmware/reconnect.js"), M = require("../../js/gamepad/model.js");
 const root = path.resolve(__dirname, "../..");
@@ -96,39 +97,39 @@ async function main() {
   assert.equal(noop.fn.generation, 4); cleaned(noop); draftsRetained(noop);
 
   const noIdentity = fixture({ original: { serial: 0 } });
-  await assert.rejects(noIdentity.run(false), /unique USB identity/); assert.equal(noIdentity.writes.length, 0); assert.equal(noIdentity.connection.connected, true); cleaned(noIdentity);
-  const ffIdentity = fixture({ original: { serial: 255 } }); await assert.rejects(ffIdentity.run(false), /unique USB identity/); assert.equal(ffIdentity.writes.length, 0); cleaned(ffIdentity);
+  await assert.rejects(noIdentity.run(false), englishError(/unique USB identity/)); assert.equal(noIdentity.writes.length, 0); assert.equal(noIdentity.connection.connected, true); cleaned(noIdentity);
+  const ffIdentity = fixture({ original: { serial: 255 } }); await assert.rejects(ffIdentity.run(false), englishError(/unique USB identity/)); assert.equal(ffIdentity.writes.length, 0); cleaned(ffIdentity);
   const preflightWrongBoard = fixture({ original: { board: 123 } });
-  await assert.rejects(preflightWrongBoard.run(false), /wrong board ID/); assert.equal(preflightWrongBoard.writes.length, 0); cleaned(preflightWrongBoard);
+  await assert.rejects(preflightWrongBoard.run(false), englishError(/wrong board ID/)); assert.equal(preflightWrongBoard.writes.length, 0); cleaned(preflightWrongBoard);
   const pending = fixture({ original: { phase: 1 } });
-  await assert.rejects(pending.run(false), /already pending/); assert.equal(pending.writes.length, 0); cleaned(pending);
+  await assert.rejects(pending.run(false), englishError(/already pending/)); assert.equal(pending.writes.length, 0); cleaned(pending);
 
   // A SET ACK alone must never produce a successful result.
   const ackOnly = fixture({ devices: [] });
-  await assert.rejects(ackOnly.run(false), /did not confirm/); assert.equal(ackOnly.writes.length, 1); assert.equal(ackOnly.state.transport, null);
+  await assert.rejects(ackOnly.run(false), englishError(/did not confirm/)); assert.equal(ackOnly.writes.length, 1); assert.equal(ackOnly.state.transport, null);
   assert.ok(!ackOnly.logs.some((entry) => entry[0] === "Xbox USB device visibility verified")); cleaned(ackOnly); draftsRetained(ackOnly);
   for (const options of [
     { replacement: device({ serial: 8 }) }, { replacement: device({ board: 123 }) }, { replacement: device({ runMode: 255 }) },
     { replacement: device({ enabled: true }) }, { replacement: device({ targetEnabled: true }) }, { replacement: device({ phase: 1 }) },
   ]) {
-    const bad = fixture(options); await assert.rejects(bad.run(false), /did not confirm/);
+    const bad = fixture(options); await assert.rejects(bad.run(false), englishError(/did not confirm/));
     assert.ok(bad.inspected.length > 0); assert.ok(bad.inspected.every((transport) => !transport.connected && transport.closes === 1), "Every rejected identity/state probe must be closed once");
     assert.equal(bad.state.transport, null); assert.equal(bad.fn.transport, bad.connection); assert.equal(bad.fn.generation, 4); cleaned(bad); draftsRetained(bad);
   }
   const duplicate = fixture({ devices: [device(), device()] });
-  await assert.rejects(duplicate.run(false), /did not confirm/); assert.ok(duplicate.inspected.every((transport) => !transport.connected)); cleaned(duplicate);
+  await assert.rejects(duplicate.run(false), englishError(/did not confirm/)); assert.ok(duplicate.inspected.every((transport) => !transport.connected)); cleaned(duplicate);
   for (const options of [{ identityError: new Error("Identity timeout") }, { usbReadError: new Error("Status timeout") }, { setError: new Error("SET failed") }, { getDevicesError: new Error("Permission unavailable") }]) {
     const failed = fixture(options); await assert.rejects(failed.run(false)); cleaned(failed); draftsRetained(failed);
   }
   for (const state of [{ usbSwitchBusy: true }, { firmwareBusy: true }, { fnLightingBusy: true }, { writeInFlight: true }]) {
-    const blocked = fixture({ state }); await assert.rejects(blocked.run(false), /not ready/); assert.equal(blocked.writes.length, 0); assert.equal(blocked.progress.length, 0);
+    const blocked = fixture({ state }); await assert.rejects(blocked.run(false), englishError(/not ready/)); assert.equal(blocked.writes.length, 0); assert.equal(blocked.progress.length, 0);
   }
-  const invalid = fixture(); await assert.rejects(invalid.run("false"), /not ready/); assert.equal(invalid.writes.length, 0);
-  const missingConnection = fixture({ state: { transport: null } }); await assert.rejects(missingConnection.run(false), /not ready/); assert.equal(missingConnection.writes.length, 0);
+  const invalid = fixture(); await assert.rejects(invalid.run("false"), englishError(/not ready/)); assert.equal(invalid.writes.length, 0);
+  const missingConnection = fixture({ state: { transport: null } }); await assert.rejects(missingConnection.run(false), englishError(/not ready/)); assert.equal(missingConnection.writes.length, 0);
   let release;
   const busy = fixture({ onSet: () => new Promise((resolve) => { release = resolve; }) });
   const first = busy.run(false); while (!release) await Promise.resolve();
-  await assert.rejects(busy.run(false), /not ready/); assert.equal(busy.state.usbSwitchBusy, true); release(); await first; cleaned(busy);
+  await assert.rejects(busy.run(false), englishError(/not ready/)); assert.equal(busy.state.usbSwitchBusy, true); release(); await first; cleaned(busy);
   console.log("PASS: same-identity Xbox USB reconnect, idle no-op, ACK-only rejection, target/phase/identity/duplicate failures with closed probes, draft/client preservation, preflight guards, mutual exclusion and busy cleanup. Simulated devices only.");
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

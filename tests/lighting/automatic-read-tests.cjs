@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 function fixture({ supported = true } = {}) {
   const calls = [], color = { r: 18, g: 52, b: 86, custom: true }, keys = [{ id: 0, n: "A" }, { id: 1, n: "Space" }];
@@ -29,7 +30,7 @@ async function main() {
   assert.equal(f.state.original.lighting.perKey[1], "#123456");assert.equal(f.state.original.lighting.perKey[0], "#ffffff");
   assert.equal(f.state.profile.lighting.decorative.perLed[1], "#ffffff");assert.equal(f.state.profile.lighting.decorative.perLed[0], "#123456");
   assert.equal(f.run("fnLightingView.drafts.size"), 3);assert.equal(f.run("fnLightingView.drafts.get('0:2').enabled"), true);
-  assert.match(f.run("lightingReadStatus()"), /Fn 1, Fn 2 and Fn 3 ready/);assert.equal(f.state.fnLightingBusy, false);
+  assert.match(english(f.run("lightingReadStatus()")), /Fn 1, Fn 2 and Fn 3 ready/);assert.equal(f.state.fnLightingBusy, false);
   const count = f.calls.length;await f.run("readLightingProfiles()");assert.equal(f.calls.length, count, "Rerenders and Fn tabs reuse the automatic snapshot");
   f.run("fnLightingView.drafts.get('0:1').dirty=true;fnLightingView.drafts.get('0:1').colors[0]='#abcdef'");
   f.state.dirty.lightingBase = true;f.state.profile.lighting.base.mode = 18;
@@ -37,7 +38,7 @@ async function main() {
   assert.equal(f.calls.filter((s) => s === "fn:0:1").length, 1, "Refresh preserves dirty Fn layers");
   f.state.profile.profileIndex = 1;let fail = true;
   f.setRead(async (profile, layer) => { if (layer === 2 && fail) throw Error("Fn 2 timeout");return { enabled: true, colors: Array(126).fill("#654321"), revision: 9 }; });
-  await f.run("readLightingProfiles()");assert.ok(f.run("fnLightingView.drafts.has('1:3')"));assert.match(f.run("lightingReadStatus()"), /Fn 2 timeout/);
+  await f.run("readLightingProfiles()");assert.ok(f.run("fnLightingView.drafts.has('1:3')"));assert.match(english(f.run("lightingReadStatus()")), /Fn 2 timeout/);
   const failedCount = f.calls.length;await f.run("readLightingProfiles()");assert.equal(f.calls.length, failedCount, "Errors do not create retry loops");
   fail = false;await f.run("readLightingProfiles({force:true})");assert.equal(f.run("fnLightingView.errors.has('1:2')"), false);
   let finish;f.state.profile.profileIndex = 2;
@@ -53,7 +54,7 @@ async function main() {
   await stock.run("readLightingProfiles({ force: true })");
   assert.equal(stock.state.profile.lighting.base.mode, 6, "A failed palette read must not discard the keyboard effect settings");
   assert.equal(stock.state.profile.lighting.decorative.base.mode, 7);
-  assert.match(stock.run("lightingReadStatus()"), /Keyboard palette: Palette unavailable/);
+  assert.match(english(stock.run("lightingReadStatus()")), /Keyboard palette: Palette unavailable/);
   console.log("PASS: automatic keyboard/strip settings and matrices, all three Fn layers and keymaps, dirty-draft protection, original-state baseline, profile isolation, retry/deduplication/stale guards and stock-firmware gating. Reads only.");
 }
 main().catch((error) => { console.error(error);process.exitCode = 1; });

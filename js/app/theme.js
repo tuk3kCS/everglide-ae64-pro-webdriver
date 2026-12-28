@@ -10,9 +10,9 @@
 
 const THEME_KEY = (globalThis.AE64_STORAGE_PREFIX || "") + "ae64-control-theme";
 const THEME_OPTIONS = Object.freeze([
-  Object.freeze({ value: "mint", label: "Mint", hint: "Original AE64 Control look", color: "#73f0c0", meta: "#07111d" }),
-  Object.freeze({ value: "dark", label: "Dark", hint: "Neutral graphite and blue", color: "#8aa4ff", meta: "#090a0e" }),
-  Object.freeze({ value: "light", label: "Light", hint: "Bright, cool workspace", color: "#167a62", meta: "#eef3f4" }),
+  Object.freeze({ value: "mint", label: "⟦mintTheme⟧", hint: "⟦originalThemeHint⟧", color: "#73f0c0", meta: "#07111d" }),
+  Object.freeze({ value: "dark", label: "⟦darkTheme⟧", hint: "⟦darkThemeHint⟧", color: "#8aa4ff", meta: "#090a0e" }),
+  Object.freeze({ value: "light", label: "⟦lightTheme⟧", hint: "⟦lightThemeHint⟧", color: "#167a62", meta: "#eef3f4" }),
 ]);
 
 function normalizeTheme(value) {
@@ -35,7 +35,7 @@ function applyTheme(value, { persist = false, announce = false } = {}) {
   });
   const sidebarSelect = document.querySelector("#sidebarThemeSelect");
   if (sidebarSelect) sidebarSelect.value = theme;
-  if (announce) showToast(`${option.label} appearance enabled.`);
+  if (announce) showToast(`⟦theme.AppearanceEnabled¦${option.label}⟧`);
 }
 function setTheme(value) {
   applyTheme(value, { persist: true, announce: true });

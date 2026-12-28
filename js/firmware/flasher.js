@@ -35,7 +35,7 @@
     kind:"development", appVersion:"0.1.3.0", customFirmware:"0.19.4.1", nsLed:true, nsLedMax:true,
     file:"custom/v0194-non-socdv2/AE64-Pro-v0.19.4-non-SOCDv2.candidate", bytes:202520,
     sha256:"25d19f99abab5f79773ded97967f2859d22fc02fb1cce99cd28dc4aabf830f4e",
-    description:"Endgame without three-key SOCD. Two-key SOCD, Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB remain available. Back up profiles and remove three-key groups before switching. Offline testing only."
+    description:"⟦flasher.EndgameWithoutThreeKeySocdTwoKeySocd⟧"
   });
   // Both listings use the manual, exact-digest development path. The display
   // group is independent of image approval and never authorizes a transfer.
@@ -48,15 +48,15 @@
       appVersion: "0.1.3.0", customFirmware: nonSocd ? "0.20.0.1" : "0.20.0.0",
       nsLed: true, nsLedMax: true, bytes: 208880, sha256,
       file: "custom/v020/AE64-Pro-v0.20" + suffix + ".candidate",
-      description: (nonSocd ? "Two-key SOCD only. Remove three-key groups before switching. " :
-        "Two-key SOCD and up to 21 three-key groups. ") +
-        "Includes Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB. Back up all profiles and verify Esc + Space in Diagnostics. Tested offline only.",
+      description: (nonSocd ? "⟦flasher.TwoKeySocdOnlyRemoveThreeKeyGroups⟧ " :
+        "⟦flasher.TwoKeySocdAndUpToThreeKey⟧ ") +
+        "⟦flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd⟧",
       changelog: Object.freeze([
-        nonSocd ? "Skips three-key processing. Use the SOCDv2 build to edit or restore three-key groups." :
-          "Updates three-key groups on input or configuration changes and when a pending action is due.",
-        "Fixes press confirmation at the 2 ms boundary, Mod-Tap releases at the hold threshold and timer rollover.",
-        "RGB Settings → More settings adds Keep effect on Fn and Keep lights on when PC is off. The USB port must stay powered after shutdown.",
-        "Checks profiles before erasing and verifies keymap writes. Keep power connected throughout the save.",
+        nonSocd ? "⟦flasher.SkipsThreeKeyProcessingUseTheSocdv2Build⟧" :
+          "⟦flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration⟧",
+        "⟦flasher.FixesPressConfirmationAtTheMsBoundaryMod⟧",
+        "⟦flasher.RgbSettingsMoreSettingsAddsKeepEffectOn⟧",
+        "⟦flasher.ChecksProfilesBeforeErasingAndVerifiesKeymapWrites⟧",
       ]),
     });
   }
@@ -94,17 +94,17 @@
   function bytesOf(input) {
     if (input instanceof Uint8Array) return input;
     if (input instanceof ArrayBuffer) return new Uint8Array(input);
-    throw new TypeError("Choose a binary firmware file.");
+    throw new TypeError("⟦flasher.ChooseABinaryFirmwareFile⟧");
   }
   function inspectContainer(input) {
     const bytes = bytesOf(input);
-    if (bytes.length <= HEADER || bytes.length > MAX_IMAGE) throw new Error("Firmware size is outside the supported AE64 Pro application region.");
+    if (bytes.length <= HEADER || bytes.length > MAX_IMAGE) throw new Error("⟦flasher.FirmwareSizeIsOutsideTheSupportedAe64Pro⟧");
     const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (d.getUint32(0, true) !== 0xbeaf5aa5) throw new Error("This file is not an AE64 firmware container.");
-    if (d.getUint32(4, true) !== BOARD) throw new Error("This firmware belongs to a different keyboard board.");
-    if (d.getUint32(8, true) !== HEADER || d.getUint32(12, true) !== bytes.length - HEADER) throw new Error("Firmware header or payload length is damaged.");
+    if (d.getUint32(0, true) !== 0xbeaf5aa5) throw new Error("⟦flasher.ThisFileIsNotAnAe64FirmwareContainer⟧");
+    if (d.getUint32(4, true) !== BOARD) throw new Error("⟦flasher.ThisFirmwareBelongsToADifferentKeyboardBoard⟧");
+    if (d.getUint32(8, true) !== HEADER || d.getUint32(12, true) !== bytes.length - HEADER) throw new Error("⟦flasher.FirmwareHeaderOrPayloadLengthIsDamaged⟧");
     const crc = crc32(bytes.subarray(HEADER));
-    if (d.getUint32(16, true) !== crc) throw new Error("Firmware checksum failed. Choose an intact binary file.");
+    if (d.getUint32(16, true) !== crc) throw new Error("⟦flasher.FirmwareChecksumFailedChooseAnIntactBinaryFile⟧");
     return Object.freeze({ boardId: BOARD, bytes: bytes.length, payloadBytes: bytes.length - HEADER, crc32: crc });
   }
   function markerOffset(bytes, marker) {
@@ -121,11 +121,11 @@
     const approved = allowlist.find((entry) => entry.bytes === bytes.length && entry.sha256 === sha256 &&
       entry.customFirmware === version && entry.basePerformanceFirmware === base);
     if (approved) return approved;
-    if (manualTest) throw new Error("This development image is not approved for flashing from this page.");
-    if (base) throw new Error('This development image is not approved for a release update.');
-    if (version) throw new Error(`Custom firmware v${version} is not approved for this update.`);
+    if (manualTest) throw new Error("⟦flasher.ThisDevelopmentImageIsNotApprovedForFlashing⟧");
+    if (base) throw new Error('⟦flasher.ThisDevelopmentImageIsNotApprovedForA⟧');
+    if (version) throw new Error(`⟦flasher.CustomFirmwareVIsNotApprovedForThis¦${version}⟧`);
     // A missing marker does not establish that an unknown binary came from the factory.
-    throw new Error("This firmware image is not approved. Choose an exact factory or approved custom image.");
+    throw new Error("⟦flasher.ThisFirmwareImageIsNotApprovedChooseAn⟧");
   }
   // Used by the catalog generator with a digest it computes independently.
   // Browser preparation and transfer both recompute the actual digest.
@@ -135,7 +135,7 @@
     return info;
   }
   async function digest(bytes) {
-    if (!root.crypto?.subtle) throw new Error("Secure file checks require HTTPS or localhost.");
+    if (!root.crypto?.subtle) throw new Error("⟦flasher.SecureFileChecksRequireHttpsOrLocalhost⟧");
     return Array.from(new Uint8Array(await root.crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
   }
   async function inspectApprovedImage(bytes, manualTest) {
@@ -144,8 +144,8 @@
   }
   async function prepare(input, entry = {}) {
     const bytes = bytesOf(input).slice(), { info, sha256, approved } = await inspectApprovedImage(bytes, false);
-    if (entry.bytes !== undefined && entry.bytes !== info.bytes) throw new Error("Firmware size differs from its catalog entry.");
-    if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("Firmware hash differs from its catalog entry. Reload the firmware list.");
+    if (entry.bytes !== undefined && entry.bytes !== info.bytes) throw new Error("⟦flasher.FirmwareSizeDiffersFromItsCatalogEntry⟧");
+    if (entry.sha256 && entry.sha256.toLowerCase() !== sha256) throw new Error("⟦flasher.FirmwareHashDiffersFromItsCatalogEntryReload⟧");
     return { bytes, info, sha256, name: entry.name || entry.file || "Local firmware", entry: { ...entry, ...approved } };
   }
   async function prepareLocalBin(input, file) {
@@ -161,16 +161,16 @@
     return { bytes, info, sha256, name: approved.name, entry: { ...approved, file } };
   }
   function packet(command, offset = 0, data = new Uint8Array()) {
-    if (!Object.values(COMMAND).includes(command)) throw new Error("Unknown firmware command.");
+    if (!Object.values(COMMAND).includes(command)) throw new Error("⟦flasher.UnknownFirmwareCommand⟧");
     const p = new Uint8Array(64); p[0] = 8; p[1] = command;
     if (command === COMMAND.WRITE) {
-      if (!Number.isInteger(offset) || offset < 0 || !data.length || data.length > CHUNK || offset > MAX_IMAGE - data.length) throw new RangeError("Invalid firmware chunk.");
+      if (!Number.isInteger(offset) || offset < 0 || !data.length || data.length > CHUNK || offset > MAX_IMAGE - data.length) throw new RangeError("⟦flasher.InvalidFirmwareChunk⟧");
       const v = new DataView(p.buffer); v.setUint32(2, offset, true); v.setUint16(6, data.length, true); p.set(data, 8);
     }
     return p;
   }
   function decodeInfo(reply) {
-    if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 1 || reply[1] !== 2) throw new Error("Keyboard identity response was incomplete.");
+    if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 1 || reply[1] !== 2) throw new Error("⟦flasher.KeyboardIdentityResponseWasIncomplete⟧");
     const boardId = ((reply[4] << 24) | (reply[5] << 16) | (reply[6] << 8) | reply[7]) >>> 0;
     const native18=boardId===BOARD && reply[16]===0 && [0,1,3,0].every((v,i)=>reply[8+i]===v) &&
       [78,83,76,69,68,3].every((v,i)=>reply[48+i]===v);
@@ -187,13 +187,13 @@
   }
   async function identity(lease) { return decodeInfo(await lease.request([1, 2], { timeout: 2000 })); }
   function checkIdentity(info, mode, original, explicit = false) {
-    if (info.boardId !== BOARD) throw new Error("The selected keyboard has the wrong board ID; no firmware was written.");
-    if (info.runMode !== mode) throw new Error(mode === 255 ? "The selected keyboard is still running its app. Select its bootloader to continue." : "The keyboard has not restarted into its application.");
-    if (original?.serial && info.serial && original.serial !== info.serial && !explicit) throw new Error("A different keyboard appeared. Select the intended physical keyboard explicitly.");
+    if (info.boardId !== BOARD) throw new Error("⟦flasher.TheSelectedKeyboardHasTheWrongBoardId⟧");
+    if (info.runMode !== mode) throw new Error(mode === 255 ? "⟦flasher.TheSelectedKeyboardIsStillRunningItsApp⟧" : "⟦flasher.TheKeyboardHasNotRestartedIntoItsApplication⟧");
+    if (original?.serial && info.serial && original.serial !== info.serial && !explicit) throw new Error("⟦flasher.ADifferentKeyboardAppearedSelectTheIntendedPhysical⟧");
   }
   async function command(lease, kind, offset, data, timeout = 3000) {
     const reply = await lease.request(packet(kind, offset, data), { timeout });
-    if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 8 || reply[1] !== kind) throw new Error("The keyboard returned an unrelated or incomplete firmware response.");
+    if (!(reply instanceof Uint8Array) || reply.length !== 64 || reply[0] !== 8 || reply[1] !== kind) throw new Error("⟦flasher.TheKeyboardReturnedAnUnrelatedOrIncompleteFirmware⟧");
     return reply;
   }
   function requiresRecovery(entry) {
@@ -203,7 +203,7 @@
   const recoveryProtocol = () => typeof module !== "undefined" && module.exports ? require("../gamepad/protocol.js") : root.AE64GamepadProtocol;
   async function verifyRecovery(transport, info) {
     const protocol = recoveryProtocol();
-    const message = "Endgame requires v0.16.2 recovery setup on this keyboard. Save a USB preference and verify both power-on tests in Diagnostics.";
+    const message = "⟦flasher.EndgameRequiresV0RecoverySetupOnThisKeyboard⟧";
     if (!protocol?.supportsRecovery(info)) throw new Error(message);
     const read = async () => {
       const data = await protocol.readRecovery(transport, info);
@@ -213,14 +213,14 @@
     };
     const a = await read(), b = await read();
     if (["revision", "pressedMax", "releasedMin", "preference", "mouseSpeed", "slot", "active", "reason"]
-        .some((key) => a[key] !== b[key])) throw new Error("Recovery settings changed during verification. Check Diagnostics and retry.");
+        .some((key) => a[key] !== b[key])) throw new Error("⟦flasher.RecoverySettingsChangedDuringVerificationCheckDiagnosticsAnd⟧");
     return b;
   }
   // Only the two v0.19.4 targets accept a running version in place of recovery proof.
   // v0.18 identifies itself using NSLED revision 3 instead of the AE64 version marker.
   async function verifyUpgrade(transport, info, entry) {
     if (info.boardId !== BOARD || info.runMode !== 0 || !info.serial)
-      throw new Error("Endgame requires a running keyboard with a readable device ID.");
+      throw new Error("⟦flasher.EndgameRequiresARunningKeyboardWithAReadable⟧");
     if (entry.sha256 === endgame194.sha256 || entry.sha256 === nonSocdV2.sha256) {
       const version = info.native18 ? "0.18.0.0" : info.customFirmware;
       const parts = version?.split(".").map(Number);
@@ -228,13 +228,13 @@
         const [major, minor, patch] = parts;
         if (major > 0 || minor > 16 || (minor === 16 && patch >= 2)) return;
       }
-      throw new Error("Direct upgrade requires a running AE64 Pro custom firmware v0.16.2 or newer. Install v0.16.2 first.");
+      throw new Error("⟦flasher.DirectUpgradeRequiresARunningAe64ProCustom⟧");
     }
     await verifyRecovery(transport, info);
   }
   function requireSameDevice(original, found) {
     if (!original.serial || original.serial !== found.serial)
-      throw new Error("Endgame stopped. The returning device has a blank ID or is a different keyboard. Use Factory USB recovery firmware.");
+      throw new Error("⟦flasher.EndgameStoppedTheReturningDeviceHasABlank⟧");
   }
   // Keep the update lease through the write and independent readback. Only
   // the active profile can be saved safely. Profile 1 owns the device proof.
@@ -249,12 +249,12 @@
         const current = await read();
         if (current.slot === slot) return current;
       }
-      throw new Error("The keyboard did not switch to profile " + (slot + 1) + ".");
+      throw new Error("⟦flasher.TheKeyboardDidNotSwitchToProfile⟧ " + (slot + 1) + ".");
     }
     let revision, restored;
     try {
       const saved = original.slot ? await select(0) : original;
-      if (saved.revision !== original.revision) throw new Error("The settings changed while switching profiles.");
+      if (saved.revision !== original.revision) throw new Error("⟦flasher.TheSettingsChangedWhileSwitchingProfiles⟧");
       for (let i = 0; ; i++) {
         try {
           revision = await protocol.resetRecoveryForInstall(wire, info, saved);
@@ -273,26 +273,26 @@
     if (restored && (restored.revision !== revision || restored.progress || restored.confirmable ||
         restored.pressedMax !== 65535 || restored.releasedMin !== 65535 ||
         restored.preference !== original.preference || restored.mouseSpeed !== original.mouseSpeed))
-      throw new Error("The restored profile did not confirm the device-wide recovery reset.");
+      throw new Error("⟦flasher.TheRestoredProfileDidNotConfirmTheDevice⟧");
   }
   class Updater {
     constructor({ reconnect, progress = () => {}, delay = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
-      if (typeof reconnect !== "function") throw new TypeError("A bootloader/application reconnection handler is required.");
+      if (typeof reconnect !== "function") throw new TypeError("⟦flasher.ABootloaderApplicationReconnectionHandlerIsRequired⟧");
       this.reconnect = reconnect; this.progress = progress; this.delay = delay; this.running = false;
     }
     async run(prepared, transport) {
-      if (this.running) throw new Error("A firmware transfer is already running.");
+      if (this.running) throw new Error("⟦flasher.AFirmwareTransferIsAlreadyRunning⟧");
       this.running = true;
       let lease = null, active = transport, original = null, reconnectIdentity = null, validated = false, wrote = false, completed = false, owned = false;
       const image = prepared.bytes.slice();
       try {
         // Revalidate a private copy immediately before any device operation.
         const { info, sha256, approved: expected } = await inspectApprovedImage(image, prepared.entry.kind === "development");
-        if (sha256 !== prepared.sha256) throw new Error("The selected image changed after validation.");
-        if (!active?.connected) throw new Error("Connect the intended keyboard or its bootloader first.");
+        if (sha256 !== prepared.sha256) throw new Error("⟦flasher.TheSelectedImageChangedAfterValidation⟧");
+        if (!active?.connected) throw new Error("⟦flasher.ConnectTheIntendedKeyboardOrItsBootloaderFirst⟧");
         this.progress({ phase: "identity", percent: 0, written: 0, total: image.length });
         lease = await active.acquireExclusive(); owned = true; original = await identity(lease); reconnectIdentity = original;
-        if (original.boardId !== BOARD || ![0, 255].includes(original.runMode)) throw new Error("The connected device did not identify a supported AE64 Pro application or bootloader.");
+        if (original.boardId !== BOARD || ![0, 255].includes(original.runMode)) throw new Error("⟦flasher.TheConnectedDeviceDidNotIdentifyASupported⟧");
         // Re-evaluate inside the exclusive lease, using the hash-bound target.
         // A stale dialog, an uploaded filename or an explicit picker cannot grant proof.
         const endgame = requiresRecovery(expected);
@@ -302,12 +302,12 @@
           checkIdentity(current, 0, original);
           requireSameDevice(original, current);
           if (current.customFirmware !== original.customFirmware || current.native18 !== original.native18 ||
-              current.firmware !== original.firmware) throw new Error("Firmware changed during upgrade verification.");
+              current.firmware !== original.firmware) throw new Error("⟦flasher.FirmwareChangedDuringUpgradeVerification⟧");
         }
         if (original.runMode === 0) {
           this.progress({ phase: "entering", percent: 0, written: 0, total: image.length });
           try { await command(lease, COMMAND.ENTER, undefined, undefined, 10000); }
-          catch (error) { this.progress({ phase: "awaitingBoot", percent: 0, detail: "Waiting for the bootloader after the application disconnected.", entryError: error.message }); }
+          catch (error) { this.progress({ phase: "awaitingBoot", percent: 0, detail: "⟦flasher.WaitingForTheBootloaderAfterTheApplicationDisconnected⟧", entryError: error.message }); }
           await lease.release(); lease = null; await active.close().catch(() => {});
           this.progress({ phase: "awaitingBoot", percent: 0, written: 0, total: image.length });
           const preferred = active.device;
@@ -320,7 +320,7 @@
           if (endgame) {
             if (bootInfo.serial) requireSameDevice(original, bootInfo);
             else if (!found.explicit && (!preferred || active.device !== preferred))
-              throw new Error("Choose the recovery keyboard with Allow recovery keyboard before writing Endgame.");
+              throw new Error("⟦flasher.ChooseTheRecoveryKeyboardWithAllowRecoveryKeyboard⟧");
           } else if (found.explicit && bootInfo.serial !== original.serial) reconnectIdentity = bootInfo;
         } else checkIdentity(original, 255);
         const ackStatuses = new Set();
@@ -335,7 +335,7 @@
         // receipt only; success is gated by the separate image-validation reply.
         this.progress({ phase: "validating", percent: 96, written: image.length, total: image.length });
         const result = await command(lease, COMMAND.VALIDATE, undefined, undefined, 10000);
-        if (result[2] !== 1) throw new Error("The keyboard rejected the complete image. It has been left in bootloader mode; select an intact stock image and start a new update.");
+        if (result[2] !== 1) throw new Error("⟦flasher.TheKeyboardRejectedTheCompleteImageItHas⟧");
         validated = true;
         this.progress({ phase: "restarting", percent: 98, written: image.length, total: image.length });
         try { await command(lease, COMMAND.RESTART); } catch (_) { /* Reset can remove USB before its response. */ }
@@ -347,23 +347,23 @@
         active = found.transport; lease = await active.acquireExclusive();
         const app = await identity(lease); checkIdentity(app, 0, reconnectIdentity, Boolean(found.explicit));
         if (endgame) requireSameDevice(original, app);
-        if (expected.appVersion && app.firmware !== expected.appVersion) throw new Error(`An application reconnected, but reports ${app.firmware} instead of ${expected.appVersion}.`);
+        if (expected.appVersion && app.firmware !== expected.appVersion) throw new Error(`⟦flasher.AnApplicationReconnectedButReportsInsteadOf¦${app.firmware}¦${expected.appVersion}⟧`);
         if (expected.customFirmware && app.customFirmware !== expected.customFirmware)
-          throw new Error(`The keyboard reconnected, but did not confirm custom firmware v${expected.customFirmware}.`);
+          throw new Error(`⟦flasher.TheKeyboardReconnectedButDidNotConfirmCustom¦${expected.customFirmware}⟧`);
         if (expected.basePerformanceFirmware && app.basePerformanceFirmware !== expected.basePerformanceFirmware)
-          throw new Error(`The keyboard reconnected, but did not confirm ${expected.basePerformanceFirmware}.`);
-        if (Boolean(expected.native18) !== Boolean(app.native18) || Boolean(expected.nsLed) !== Boolean(app.nsLed) || Boolean(expected.nsLedMax) !== Boolean(app.nsLedMax)) throw new Error("NS-LED identity mismatch after reconnect.");
+          throw new Error(`⟦flasher.TheKeyboardReconnectedButDidNotConfirm¦${expected.basePerformanceFirmware}⟧`);
+        if (Boolean(expected.native18) !== Boolean(app.native18) || Boolean(expected.nsLed) !== Boolean(app.nsLed) || Boolean(expected.nsLedMax) !== Boolean(app.nsLedMax)) throw new Error("⟦flasher.NsLedIdentityMismatchAfterReconnect⟧");
         if ((expected.kind === "stock" || expected.factoryIdentity) && (app.customFirmware || app.basePerformanceFirmware))
-          throw new Error("The keyboard reconnected reporting experimental firmware. The factory image could not be confirmed.");
+          throw new Error("⟦flasher.TheKeyboardReconnectedReportingExperimentalFirmwareTheFactory⟧");
         const recoveryReset = expected.customFirmware === "0.16.2.0";
         if (recoveryReset) {
           this.progress({ phase: "resettingRecovery", percent: 99, written: image.length, total: image.length });
           try {
             if (!app.serial || (original.serial && original.serial !== app.serial))
-              throw new Error("The returning keyboard identity could not be confirmed.");
+              throw new Error("⟦flasher.TheReturningKeyboardIdentityCouldNotBeConfirmed⟧");
             await finishPreparationInstall(lease, app, this.delay);
           } catch (error) {
-            throw new Error("v0.16.2 restarted but recovery setup could not be reset and verified. Reflash v0.16.2 before upgrading. " + error.message);
+            throw new Error("⟦flasher.V0RestartedButRecoverySetupCouldNotBe⟧ " + error.message);
           }
         }
         completed = true; this.progress({ phase: "complete", percent: 100, written: image.length, total: image.length });

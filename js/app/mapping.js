@@ -6,14 +6,14 @@
 // are exposed by the original AE64 UI; the upper four are the standard HID
 // right-side modifiers and match the independently verified HE30 mapping form.
 const COMBINATION_MODIFIERS = Object.freeze([
-  { label: "Left Ctrl", short: "L Ctrl", value: 0x01, captured: true },
-  { label: "Left Shift", short: "L Shift", value: 0x02, captured: true },
-  { label: "Left Alt", short: "L Alt", value: 0x04, captured: true },
-  { label: "Left GUI", short: "L GUI", value: 0x08, captured: true },
-  { label: "Right Ctrl", short: "R Ctrl", value: 0x10, captured: false },
-  { label: "Right Shift", short: "R Shift", value: 0x20, captured: false },
-  { label: "Right Alt", short: "R Alt", value: 0x40, captured: false },
-  { label: "Right GUI", short: "R GUI", value: 0x80, captured: false },
+  { label: "⟦mapping.LeftCtrl⟧", short: "L Ctrl", value: 0x01, captured: true },
+  { label: "⟦mapping.LeftShift⟧", short: "L Shift", value: 0x02, captured: true },
+  { label: "⟦mapping.LeftAlt⟧", short: "L Alt", value: 0x04, captured: true },
+  { label: "⟦mapping.LeftGui⟧", short: "L GUI", value: 0x08, captured: true },
+  { label: "⟦mapping.RightCtrl⟧", short: "R Ctrl", value: 0x10, captured: false },
+  { label: "⟦mapping.RightShift⟧", short: "R Shift", value: 0x20, captured: false },
+  { label: "⟦mapping.RightAlt⟧", short: "R Alt", value: 0x40, captured: false },
+  { label: "⟦mapping.RightGui⟧", short: "R GUI", value: 0x80, captured: false },
 ]);
 const COMBINATION_TRIGGER_KEYS = Object.freeze(
   KEYCODE_GROUPS.keyboard.filter(({ code }) => code >= 4 && code < 224),
@@ -27,7 +27,7 @@ const KEYMAP_SELECTABLE_GROUPS = Object.freeze([
   "firmware",
   "lighting",
 ]);
-const COMBINATION_LAYER_NAMES = Object.freeze(["Main", "Fn1", "Fn2", "Fn3"]);
+const COMBINATION_LAYER_NAMES = Object.freeze(["⟦mainLayer⟧", "Fn1", "Fn2", "Fn3"]);
 state.mappingCombination = { modifiers: new Set([0x01]), trigger: 4 };
 state.combinationDraft = {
   hostId: Number(state.profile.selected),
@@ -48,15 +48,15 @@ const selectedKeyIds = () => {
 // groups in the picker. This keeps the full keymap available without making
 // the user scroll through one long list.
 const KEYBOARD_MAPPING_GROUPS = Object.freeze([
-  { id: "basic", label: "Basic keys", test: (code) => (code >= 4 && code <= 57) || code === 0 || code === 1 },
+  { id: "basic", label: "⟦basicKeys⟧", test: (code) => (code >= 4 && code <= 57) || code === 0 || code === 1 },
   { id: "function", label: "F1–F24", test: (code) => (code >= 58 && code <= 69) || (code >= 104 && code <= 115) },
-  { id: "navigation", label: "Navigation", test: (code) => code >= 70 && code <= 82 },
-  { id: "numpad", label: "Numpad", test: (code) => code >= 83 && code <= 103 },
-  { id: "modifiers", label: "Modifiers", test: (code) => code >= 224 && code <= 231 },
+  { id: "navigation", label: "⟦navigationKeys⟧", test: (code) => code >= 70 && code <= 82 },
+  { id: "numpad", label: "⟦numpadKeys⟧", test: (code) => code >= 83 && code <= 103 },
+  { id: "modifiers", label: "⟦modifiers⟧", test: (code) => code >= 224 && code <= 231 },
 ]);
 
 function mappingMatchesSearch(code, label, query) {
-  return label.toLowerCase().includes(query) ||
+  return displayText(label).toLowerCase().includes(query) ||
     (code === 0 && ["empty key", "disabled", "no action", "none"].some(alias => alias.includes(query)));
 }
 
@@ -115,7 +115,7 @@ function keymapPage() {
       : KEYMAP_SELECTABLE_GROUPS[0],
     groups = KEYMAP_SELECTABLE_GROUPS;
   const layers = ["Main", "Fn1", "Fn2", "Fn3"];
-  return `<div class="page-grid keymap-page">${layerBar("Drag to select keys or Ctrl/⌘ + click to toggle keys.")}${boardPanel({description:"Select one or more keys, then choose an assignment."})}<section class="keymap-assignment-workspace">${qolAvailable() ? mouseSpeedControls() : ""}<div class="keymap-workspace-head"><div><span class="eyebrow">SELECTED KEY${summary.count > 1 ? "S" : ""}</span><h2>${esc(summary.label)}</h2><p>${layers[Number(state.profile.layer)]} layer · ${esc(summary.assignment)}</p></div>${summary.code === null ? "" : `<span class="keymap-workspace-code">0x${Number(summary.code).toString(16).padStart(4, "0").toUpperCase()}</span>`}</div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "Keyboard" : group[0].toUpperCase() + group.slice(1)}</button>`).join("")}</div><p>Click one key to open the picker. For a group, drag across keys or Ctrl/⌘ + click, then open the catalog.</p><button class="button primary" id="openMappingPicker" type="button">Open keymap catalog</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">Restore physical default${summary.count > 1 ? "s" : ""}</button></div></section></div>`;
+  return `<div class="page-grid keymap-page">${layerBar("⟦mapping.DragToSelectKeysOrCtrlClickTo⟧")}${boardPanel({description:"⟦mapping.SelectOneOrMoreKeysThenChooseAn⟧"})}<section class="keymap-assignment-workspace">${qolAvailable() ? mouseSpeedControls() : ""}<div class="keymap-workspace-head"><div><span class="eyebrow">⟦mapping.SelectedKey¦${summary.count > 1 ? "S" : ""}⟧</span><h2>${esc(summary.label)}</h2><p>⟦mapping.Layer¦${layers[Number(state.profile.layer)]}¦${esc(summary.assignment)}⟧</p></div>${summary.code === null ? "" : `<span class="keymap-workspace-code">0x${Number(summary.code).toString(16).padStart(4, "0").toUpperCase()}</span>`}</div>${selectedCard()}<div class="mapping-launcher"><div class="mapping-groups">${groups.map((group) => `<button type="button" data-mapping-group="${group}" class="${group === mappingGroup ? "active" : ""}">${group === "keyboard" ? "⟦lightingMainKeyboard⟧" : "⟦group." + group + "⟧"}</button>`).join("")}</div><p>⟦mapping.ClickOneKeyToOpenThePickerFor⟧</p><button class="button primary" id="openMappingPicker" type="button">⟦openKeymapCatalog⟧</button></div><div class="apply-row"><button class="button ghost" id="resetKeycode" type="button">⟦mapping.RestorePhysicalDefault¦${summary.count > 1 ? "s" : ""}⟧</button></div></section></div>`;
 }
 
 function mappingSelectionSummary() {
@@ -124,9 +124,9 @@ function mappingSelectionSummary() {
   const mixed = ids.some(id => displayedKeycode(keys[id]) !== first);
   return {
     count: ids.length,
-    label: ids.length > 1 ? `${ids.length} keys` : selectedKey().n,
+    label: ids.length > 1 ? `⟦keyCount¦${ids.length}⟧` : selectedKey().n,
     code: mixed ? null : first,
-    assignment: mixed ? "Mixed assignments" : keycodeLabel(first),
+    assignment: mixed ? "⟦mapping.MixedAssignments⟧" : keycodeLabel(first),
   };
 }
 function renderMappingPicker() {
@@ -136,45 +136,45 @@ function renderMappingPicker() {
   const summary = mappingSelectionSummary();
   const searching = Boolean(state.mappingSearch.trim());
   const entries = mappingPickerEntries(group);
-  const groupLabel = group === "keyboard" ? (KEYBOARD_MAPPING_GROUPS.find((item) => item.id === state.mappingKeyboardGroup)?.label || "Keyboard") : group[0].toUpperCase() + group.slice(1);
-  if (title) title.textContent = `Map ${summary.label}`;
+  const groupLabel = group === "keyboard" ? (KEYBOARD_MAPPING_GROUPS.find((item) => item.id === state.mappingKeyboardGroup)?.label || "⟦lightingMainKeyboard⟧") : "⟦group." + group + "⟧";
+  if (title) title.textContent = `⟦mapping.Map¦${summary.label}⟧`;
   body.innerHTML = `
     <div class="mapping-picker-shell">
       <aside class="mapping-picker-sidebar">
         <div class="mapping-picker-summary">
-          <span>PHYSICAL KEY${summary.count > 1 ? "S" : ""}</span><strong>${esc(summary.label)}</strong>
+          <span>⟦mapping.PhysicalKey¦${summary.count > 1 ? "S" : ""}⟧</span><strong>${esc(summary.label)}</strong>
           <small>${esc(["Main", "Fn1", "Fn2", "Fn3"][Number(state.profile.layer)])} · ${esc(summary.assignment)}</small>
         </div>
-        <div class="mapping-picker-groups" role="tablist" aria-label="Keymap groups">
+        <div class="mapping-picker-groups" role="tablist" aria-label="⟦mapping.KeymapGroups⟧">
           ${KEYMAP_SELECTABLE_GROUPS.map((item) => {
             const selected = !searching && item === group;
-            return `<button type="button" role="tab" data-mapping-picker-group="${item}" class="${selected ? "active" : ""}" aria-selected="${selected}"><span>${item[0].toUpperCase() + item.slice(1)}</span><i aria-hidden="true">›</i></button>`;
+            return `<button type="button" role="tab" data-mapping-picker-group="${item}" class="${selected ? "active" : ""}" aria-selected="${selected}"><span>${"⟦group." + item + "⟧"}</span><i aria-hidden="true">›</i></button>`;
           }).join("")}
         </div>
       </aside>
       <section class="mapping-picker-catalog">
         <div class="mapping-picker-catalog-head">
-          <div><span>KEYMAP CATALOG</span><strong>${searching ? "All categories" : esc(groupLabel)}</strong></div>
+          <div><span>⟦keymapCatalog⟧</span><strong>${searching ? "⟦mapping.AllCategories⟧" : esc(groupLabel)}</strong></div>
           <b>${entries.length} ${searching ? "MATCHES" : "VALUES"}</b>
         </div>
-        ${group === "keyboard" ? `<div class="mapping-keyboard-groups" role="tablist" aria-label="Keyboard key groups">
+        ${group === "keyboard" ? `<div class="mapping-keyboard-groups" role="tablist" aria-label="⟦mapping.KeyboardKeyGroups⟧">
           ${KEYBOARD_MAPPING_GROUPS.map((item) => {
             const selected = !searching && item.id === state.mappingKeyboardGroup;
             return `<button type="button" role="tab" data-mapping-keyboard-group="${item.id}" class="${selected ? "active" : ""}" aria-selected="${selected}">${esc(item.label)}</button>`;
           }).join("")}
         </div>` : ""}
         <label class="mapping-picker-search">
-          <span>Search all categories</span>
-          <input class="search-input" id="mappingPickerSearch" type="search" placeholder="Search keybinds…" autocomplete="off" value="${esc(state.mappingSearch)}">
+          <span>⟦mapping.SearchAllCategories⟧</span>
+          <input class="search-input" id="mappingPickerSearch" type="search" placeholder="⟦mapping.SearchKeybinds⟧" autocomplete="off" value="${esc(state.mappingSearch)}">
         </label>
         ${entries.some(({ code }) => code === POWER_ON_SAFE_MODE_KEYCODE) ? `<p class="mapping-picker-empty">${powerOnSafeModeAssignmentHelp}</p>` : ""}
         <div class="mapping-picker-list${searching ? " search-results" : ""}">
           ${entries.length ? entries.map((entry) => {
             const current = summary.code !== null && Number(entry.code) === Number(summary.code);
             const category = entry.category?.toUpperCase();
-            const badge = current ? category ? `CURRENT · ${category}` : "CURRENT" : category || "KEY VALUE";
+            const badge = current ? category ? `⟦mapping.Current¦${category}⟧` : "⟦mapping.currentBadge⟧" : category || "⟦keyValue⟧";
             return `<button type="button" data-mapping-picker-keycode="${entry.code}" class="${current ? "active" : ""}"><span>${badge}</span><b>${esc(entry.label)}</b><small>0x${Number(entry.code).toString(16).padStart(4, "0").toUpperCase()}</small></button>`;
-          }).join("") : '<p class="mapping-picker-empty">No matching keybinds.</p>'}
+          }).join("") : '<p class="mapping-picker-empty">⟦mapping.NoMatchingKeybinds⟧</p>'}
         </div>
       </section>
     </div>`;
@@ -191,7 +191,7 @@ function openMappingPicker() {
 }
 
 function applyMappingPickerKeycode(code) {
-  if (!keymapCodeSupported(code)) return showToast(`${keycodeLabel(code)} requires compatible AE64 Pro firmware.`, true);
+  if (!keymapCodeSupported(code)) return showToast(`⟦mapping.RequiresCompatibleAe64ProFirmware¦${keycodeLabel(code)}⟧`, true);
   // A saved layer trigger needs its release to reach the lower layer, too.
   const targetLayer = Number(state.profile.layer);
   if (Number(code) === 0 && targetLayer > 0) {
@@ -199,7 +199,7 @@ function applyMappingPickerKeycode(code) {
       for (let lower = 0; lower < targetLayer; lower++) {
         if (fnLayerFromKeycode(displayedKeycode(keys[id], lower)) === targetLayer) {
           closeDialog(document.querySelector("#mappingPickerDialog"));
-          return showToast(`${keys[id].n} activates Fn${targetLayer}. Keep it transparent so the layer releases. Deselect it and try again.`, true);
+          return showToast(`⟦mapping.ActivatesFnKeepItTransparentSoTheLayer¦${keys[id].n}¦${targetLayer}⟧`, true);
         }
       }
     }
@@ -219,7 +219,7 @@ function applyMappingPickerKeycode(code) {
   state.mappingGroup = state.mappingPickerGroup;
   closeDialog(document.querySelector("#mappingPickerDialog"));
   render();
-  if (guarded) showToast("Fn trigger staged. Its higher layers use Transparent so releasing it returns to the previous layer.");
+  if (guarded) showToast("⟦mapping.FnTriggerStagedItsHigherLayersUseTransparent⟧");
 }
 
 // The native action processor resolves a release through the active layer's
@@ -277,14 +277,14 @@ function decodeCombinationKeycode(keycode, allowExtended = false) {
 }
 function combinationKeycode(modifiers, trigger) {
   const mask = [...modifiers].reduce((total, value) => total | (Number(value) & 0xff), 0);
-  if (!mask) throw new Error("Select at least one modifier key.");
-  if (!COMBINATION_TRIGGER_KEYS.some((entry) => entry.code === Number(trigger))) throw new Error("Select a standard keyboard trigger key.");
+  if (!mask) throw new Error("⟦mapping.SelectAtLeastOneModifierKey⟧");
+  if (!COMBINATION_TRIGGER_KEYS.some((entry) => entry.code === Number(trigger))) throw new Error("⟦mapping.SelectAStandardKeyboardTriggerKey⟧");
   return (mask << 8) | Number(trigger);
 }
 function keycodeLabel(keycode) {
   const combination = decodeCombinationKeycode(keycode);
   if (combination) return `${combination.modifiers.map(({ label }) => label).join(" + ")} + ${KEYCODE_LABELS.get(combination.trigger)}`;
-  return KEYCODE_LABELS.get(Number(keycode)) || `Keycode 0x${Number(keycode).toString(16).padStart(4, "0")}`;
+  return KEYCODE_LABELS.get(Number(keycode)) || `⟦mapping.KeycodeX¦${Number(keycode).toString(16).padStart(4, "0")}⟧`;
 }
 const VIRTUAL_KEYCODE_LABELS = new Map([
   [30, "1/!"], [31, "2/@"], [32, "3/#"], [33, "4/$"], [34, "5/%"], [35, "6/^"], [36, "7/&"], [37, "8/*"], [38, "9/("], [39, "0/)"],
@@ -303,9 +303,9 @@ const VIRTUAL_KEYCODE_LABELS = new Map([
   ...Array.from({ length: 3 }, (_, index) => {
     const area = index + 1, base = 0xf300 + area * 0x10;
     return [
-      [base, `D${area} Mode`], [base + 1, `D${area} Color`], [base + 2, `D${area} Br +`],
-      [base + 3, `D${area} Br -`], [base + 4, `D${area} Spd +`], [base + 5, `D${area} Spd -`],
-      [base + 6, `D${area} Prev`], [base + 7, `D${area} On/Off`], [base + 8, `D${area} Dir`],
+      [base, `⟦mapping.DMode¦${area}⟧`], [base + 1, `⟦mapping.DColor¦${area}⟧`], [base + 2, `⟦mapping.DBr¦${area}⟧`],
+      [base + 3, `⟦mapping.DBr2¦${area}⟧`], [base + 4, `⟦mapping.DSpd¦${area}⟧`], [base + 5, `⟦mapping.DSpd2¦${area}⟧`],
+      [base + 6, `⟦mapping.DPrev¦${area}⟧`], [base + 7, `⟦mapping.DOnOff¦${area}⟧`], [base + 8, `⟦mapping.DDir¦${area}⟧`],
     ];
   }).flat(),
   [0xf401, "USB"], [0xf402, "2.4G"], [0xf403, "BT1"], [0xf404, "BT2"], [0xf405, "BT3"], [0xf406, "Clear Pair"], [0xf407, "Battery"],
@@ -320,7 +320,7 @@ function virtualKeycodeLabel(keycode, allowExtendedCombination = false) {
   if (exact) return exact;
   const combination = decodeCombinationKeycode(value, allowExtendedCombination);
   if (combination) return combinationLabel(combination.modifiers.map(({ value: mask }) => mask), combination.trigger).replaceAll(" ", "");
-  const compact = keycodeLabel(value)
+  const compact = displayText(keycodeLabel(value))
     .replace(/^Switch to (?:configuration|profile) ([1-4])$/i, "P$1")
     .replace(/^Numpad /, "Num")
     .replace(/^Gamepad /, "GP ")
@@ -349,7 +349,7 @@ function combinationLabel(modifiers, trigger) {
   const labels = COMBINATION_MODIFIERS
     .filter(({ value }) => modifiers.includes(value))
     .map(({ short }) => short);
-  labels.push(KEYCODE_LABELS.get(Number(trigger)) || `HID ${Number(trigger)}`);
+  labels.push(KEYCODE_LABELS.get(Number(trigger)) || `⟦mapping.Hid¦${Number(trigger)}⟧`);
   return labels.join(" + ");
 }
 
@@ -392,7 +392,7 @@ function syncCombinationDraft(hostId, layer) {
 function combinationHostKeyboardHtml() {
   const draft = state.combinationDraft;
   return advancedKeyboard({
-    attribute: "combination-host", label: "Combination activation key",
+    attribute: "combination-host", label: "⟦mapping.CombinationActivationKey⟧",
     selected: [Number(draft.hostId)], layer: draft.layer,
   });
 }
@@ -410,14 +410,14 @@ function combinationTriggerGroups() {
 
 function openCombinationTriggerPicker() {
   openAdvancedKeyPicker({
-    title: "Choose combination trigger",
-    eyebrow: "KEY COMBINATION TRIGGER",
-    context: `${COMBINATION_LAYER_NAMES[state.combinationDraft.layer]} · ${keys[state.combinationDraft.hostId]?.n || "Host key"}`,
-    description: "Choose the one normal HID key sent together with the modifier mask.",
+    title: "⟦mapping.ChooseCombinationTrigger⟧",
+    eyebrow: "⟦mapping.KeyCombinationTrigger⟧",
+    context: `${COMBINATION_LAYER_NAMES[state.combinationDraft.layer]} · ${keys[state.combinationDraft.hostId]?.n || "⟦mapping.HostKey⟧"}`,
+    description: "⟦mapping.ChooseTheOneNormalHidKeySentTogether⟧",
     groups: combinationTriggerGroups(),
     current: Number(state.combinationDraft.trigger),
     accent: "#58d1d6",
-    exclusion: "Modifier usages are selected separately. Media, mouse, firmware, lighting, macro and gamepad values are not valid combination triggers.",
+    exclusion: "⟦mapping.ModifierUsagesAreSelectedSeparatelyMediaMouseFirmware⟧",
     onSelect: (code) => {
       state.combinationDraft.trigger = code;
       renderCombinationConfiguration();
@@ -431,10 +431,10 @@ function combinationEditor() {
     modifiers = draft.modifiers.map(Number),
     summary = combinationLabel(modifiers, draft.trigger),
     hasExperimental = modifiers.some((value) => value > 0x08);
-  return `<div class="combination-editor"><div class="advanced-intro"><p>Select a layer and an activation key, then pair one trigger key with up to eight modifiers.</p><span class="badge ${hasExperimental ? "experimental" : "ready"}">${modifiers.length} MODIFIER${modifiers.length === 1 ? "" : "S"}</span></div><div class="combination-layer-tabs" role="tablist" aria-label="Combination layer">${COMBINATION_LAYER_NAMES.map((name, layer) => `<button type="button" role="tab" data-combination-layer="${layer}" class="${layer === Number(draft.layer) ? "active" : ""}" aria-selected="${layer === Number(draft.layer)}"><span>0${layer + 1}</span>${name}</button>`).join("")}</div><div class="combination-host-heading"><h3>Activation key</h3><strong>${esc(host.n)} · ${esc(COMBINATION_LAYER_NAMES[draft.layer])}</strong></div>${combinationHostKeyboardHtml()}<div class="combination-builder"><section><div class="combination-section-heading"><div><h3>Modifiers</h3><p>All selected modifiers are held together with the trigger key.</p></div><span>${modifiers.length}/8</span></div><div class="combination-modifier-grid">${COMBINATION_MODIFIERS.map((modifier) => {
+  return `<div class="combination-editor"><div class="advanced-intro"><p>⟦mapping.SelectALayerAndAnActivationKeyThen⟧</p><span class="badge ${hasExperimental ? "experimental" : "ready"}">⟦mapping.Modifier¦${modifiers.length}¦${modifiers.length === 1 ? "" : "S"}⟧</span></div><div class="combination-layer-tabs" role="tablist" aria-label="⟦mapping.CombinationLayer⟧">${COMBINATION_LAYER_NAMES.map((name, layer) => `<button type="button" role="tab" data-combination-layer="${layer}" class="${layer === Number(draft.layer) ? "active" : ""}" aria-selected="${layer === Number(draft.layer)}"><span>0${layer + 1}</span>${name}</button>`).join("")}</div><div class="combination-host-heading"><h3>⟦activationKey⟧</h3><strong>${esc(host.n)} · ${esc(COMBINATION_LAYER_NAMES[draft.layer])}</strong></div>${combinationHostKeyboardHtml()}<div class="combination-builder"><section><div class="combination-section-heading"><div><h3>⟦modifiers⟧</h3><p>⟦mapping.AllSelectedModifiersAreHeldTogetherWithThe⟧</p></div><span>${modifiers.length}/8</span></div><div class="combination-modifier-grid">${COMBINATION_MODIFIERS.map((modifier) => {
     const selected = modifiers.includes(modifier.value);
-    return `<button type="button" data-combination-modifier="${modifier.value}" class="${selected ? "selected" : ""} ${modifier.captured ? "captured" : "experimental"}" aria-pressed="${selected}"><i>${selected ? "✓" : "+"}</i><span><b>${esc(modifier.label)}</b><small>${modifier.captured ? "Standard" : "Extended"}</small></span></button>`;
-  }).join("")}</div></section><section class="combination-trigger-panel"><div class="field"><span>Trigger key</span><button type="button" class="advanced-key-value assigned" id="openCombinationTriggerPicker"><b>${esc(keycodeLabel(draft.trigger))}</b><i aria-hidden="true">›</i></button></div><div class="combination-output"><span>ONBOARD OUTPUT</span><strong>${esc(summary)}</strong><small>Modifier mask 0x${modifiers.reduce((mask, value) => mask | value, 0).toString(16).padStart(2, "0").toUpperCase()} · Trigger 0x${Number(draft.trigger).toString(16).padStart(2, "0").toUpperCase()}</small></div><div class="combination-timing-note"><b>Simultaneous, not sequenced</b><p>The keyboard holds this report while ${esc(host.n)} is held, then releases it when ${esc(host.n)} is released. Use a macro when events need delays.</p></div></section></div><div class="combination-footer"><p>${hasExperimental ? "Right-side modifiers are experimental on the AE64 Pro. Test your combination after saving." : "Choose at least one modifier."}</p><button class="button primary" id="stageCombination" type="button" ${modifiers.length ? "" : "disabled"}>Stage combination</button></div></div>`;
+    return `<button type="button" data-combination-modifier="${modifier.value}" class="${selected ? "selected" : ""} ${modifier.captured ? "captured" : "experimental"}" aria-pressed="${selected}"><i>${selected ? "✓" : "+"}</i><span><b>${esc(modifier.label)}</b><small>${modifier.captured ? "⟦mapping.Standard⟧" : "⟦mapping.Extended⟧"}</small></span></button>`;
+  }).join("")}</div></section><section class="combination-trigger-panel"><div class="field"><span>⟦triggerKey⟧</span><button type="button" class="advanced-key-value assigned" id="openCombinationTriggerPicker"><b>${esc(keycodeLabel(draft.trigger))}</b><i aria-hidden="true">›</i></button></div><div class="combination-output"><span>⟦mapping.OnboardOutput⟧</span><strong>${esc(summary)}</strong><small>⟦mapping.ModifierMaskXTriggerX¦${modifiers.reduce((mask, value) => mask | value, 0).toString(16).padStart(2, "0").toUpperCase()}¦${Number(draft.trigger).toString(16).padStart(2, "0").toUpperCase()}⟧</small></div><div class="combination-timing-note"><b>⟦mapping.SimultaneousNotSequenced⟧</b><p>⟦mapping.TheKeyboardHoldsThisReportWhileIsHeld¦${esc(host.n)}¦${esc(host.n)}⟧</p></div></section></div><div class="combination-footer"><p>${hasExperimental ? "⟦mapping.RightSideModifiersAreExperimentalOnTheAe64⟧" : "⟦mapping.ChooseAtLeastOneModifier⟧"}</p><button class="button primary" id="stageCombination" type="button" ${modifiers.length ? "" : "disabled"}>⟦stageCombination⟧</button></div></div>`;
 }
 
 function renderCombinationConfiguration() {
@@ -459,7 +459,7 @@ function stageCombination() {
   const draft = state.combinationDraft,
     host = keys[Number(draft.hostId)],
     layer = clamp(draft.layer, 0, 3);
-  if (!host) return showToast("Choose a valid physical host key.", true);
+  if (!host) return showToast("⟦mapping.ChooseAValidPhysicalHostKey⟧", true);
   let keycode;
   try {
     keycode = combinationKeycode(draft.modifiers, draft.trigger);
@@ -478,7 +478,7 @@ function stageCombination() {
   state.selectedKeys = new Set([host.id]);
   closeDialog(document.querySelector("#combinationConfigDialog"));
   render();
-  showToast(`${combinationLabel(draft.modifiers, draft.trigger)} staged on ${COMBINATION_LAYER_NAMES[layer]} ${host.n}.`);
+  showToast(`⟦mapping.StagedOn¦${combinationLabel(draft.modifiers, draft.trigger)}¦${COMBINATION_LAYER_NAMES[layer]}¦${host.n}⟧`);
 }
 
 function removeCombinationAssignment(value) {
@@ -498,7 +498,7 @@ function removeCombinationAssignment(value) {
     else state.profile.combinationBases[baseToken] = originalBase;
     state.dirty.mapping.delete(token);
     render();
-    showToast(`Staged combination discarded for ${COMBINATION_LAYER_NAMES[layer]} ${host.n}.`);
+    showToast(`⟦mapping.StagedCombinationDiscardedFor¦${COMBINATION_LAYER_NAMES[layer]}¦${host.n}⟧`);
     return;
   }
   const fallback = Number(state.profile.combinationBases[baseToken]);
@@ -511,7 +511,7 @@ function removeCombinationAssignment(value) {
   state.profile.selected = host.id;
   state.selectedKeys = new Set([host.id]);
   render();
-  showToast(`Combination removal staged for ${COMBINATION_LAYER_NAMES[layer]} ${host.n}.`);
+  showToast(`⟦mapping.CombinationRemovalStagedFor¦${COMBINATION_LAYER_NAMES[layer]}¦${host.n}⟧`);
 }
 
 function bindCombinationConfiguration() {
@@ -566,7 +566,7 @@ function combinationAssignmentEntries() {
 
 function combinationFeatureInfo() {
   return {
-    title: "Key Combination",
-    body: `<div class="feature-info-lead"><p>A key combination replaces one host key on one layer with a standard HID keyboard report: one eight-bit modifier mask plus one normal trigger usage. It consumes a layer-mapping entry, not an AE64 higher-key or macro slot.</p><ul><li>Choose the layer and physical host key.</li><li>Select one to eight left/right modifiers.</li><li>Choose one normal trigger key, then stage and apply.</li></ul></div><div class="combination-tutorial"><section><span>01</span><div><b>Pick the host</b><p>The host is the physical key you press. A combination can be different on Main, Fn1, Fn2, and Fn3.</p></div></section><section><span>02</span><div><b>Build the report</b><p>Ctrl, Shift, Alt, and GUI each have left and right bits. The original AE64 UI exposed the first four; right-side bits are an experimental extension supported by the same byte layout.</p></div></section><section><span>03</span><div><b>Understand timing</b><p>The modifier byte and trigger usage appear in the same report. There is no modifier order and no programmable delay. The report stays active for as long as the host key is held.</p></div></section><section><span>04</span><div><b>Test safely</b><p>Apply, then verify in a keyboard tester. Operating systems and games can intercept reserved shortcuts or treat left/right modifier variants identically.</p></div></section></div><div class="combination-report-diagram" aria-label="Combination report timing"><span>Host down</span><i></i><strong>Modifiers + trigger held together</strong><i></i><span>Host up</span></div>`,
+    title: "⟦keyCombination⟧",
+    body: `<div class="feature-info-lead"><p>⟦mapping.AKeyCombinationReplacesOneHostKeyOn⟧</p><ul><li>⟦mapping.ChooseTheLayerAndPhysicalHostKey⟧</li><li>⟦mapping.SelectOneToEightLeftRightModifiers⟧</li><li>⟦mapping.ChooseOneNormalTriggerKeyThenStageAnd⟧</li></ul></div><div class="combination-tutorial"><section><span>01</span><div><b>⟦mapping.PickTheHost⟧</b><p>⟦mapping.TheHostIsThePhysicalKeyYouPress⟧</p></div></section><section><span>02</span><div><b>⟦mapping.BuildTheReport⟧</b><p>⟦mapping.CtrlShiftAltAndGuiEachHaveLeft⟧</p></div></section><section><span>03</span><div><b>⟦mapping.UnderstandTiming⟧</b><p>⟦mapping.TheModifierByteAndTriggerUsageAppearIn⟧</p></div></section><section><span>04</span><div><b>⟦mapping.TestSafely⟧</b><p>⟦mapping.ApplyThenVerifyInAKeyboardTesterOperating⟧</p></div></section></div><div class="combination-report-diagram" aria-label="⟦mapping.CombinationReportTiming⟧"><span>⟦mapping.HostDown⟧</span><i></i><strong>⟦mapping.ModifiersTriggerHeldTogether⟧</strong><i></i><span>⟦mapping.HostUp⟧</span></div>`,
   };
 }

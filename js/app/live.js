@@ -11,12 +11,12 @@
 const lightingReadState = { transport: null, profile: null, fnGeneration: -1, loaded: false, pending: null, errors: [] };
 function lightingReadStatus() {
   const current = lightingReadState.transport === state.transport && lightingReadState.profile === Number(state.profile.profileIndex) && lightingReadState.fnGeneration === fnLightingView.generation;
-  const message = !connected() ? "Lighting is read automatically when the keyboard connects."
-    : current && lightingReadState.pending ? "Reading keyboard, strip and Fn lighting…"
-    : current && lightingReadState.errors.length ? `Lighting read needs attention: ${lightingReadState.errors.join(" ")}`
-    : current && lightingReadState.loaded ? `Lighting read automatically${fnLightingAvailable() ? " · Fn 1, Fn 2 and Fn 3 ready" : ""}.`
-    : "Lighting will be read automatically.";
-  return `<div class="lighting-read-status"><span id="lightingReadStatus" role="status">${esc(message)}</span><button id="refreshLightingProfiles" class="button ghost small" type="button" ${!connected() || state.fnLightingBusy ? "disabled" : ""}>Refresh lighting</button></div>`;
+  const message = !connected() ? "⟦live.LightingIsReadAutomaticallyWhenTheKeyboardConnects⟧"
+    : current && lightingReadState.pending ? "⟦live.ReadingKeyboardStripAndFnLighting⟧"
+    : current && lightingReadState.errors.length ? `⟦live.LightingReadNeedsAttention¦${lightingReadState.errors.join(" ")}⟧`
+    : current && lightingReadState.loaded ? `⟦live.LightingReadAutomatically¦${fnLightingAvailable() ? " ⟦live.FnFnAndFnReady⟧" : ""}⟧`
+    : "⟦live.LightingWillBeReadAutomatically⟧";
+  return `<div class="lighting-read-status"><span id="lightingReadStatus" role="status">${esc(message)}</span><button id="refreshLightingProfiles" class="button ghost small" type="button" ${!connected() || state.fnLightingBusy ? "disabled" : ""}>⟦live.RefreshLighting⟧</button></div>`;
 }
 async function readLightingProfiles({ force = false, renderAfter = true } = {}) {
   if (!connected() || state.firmwareBusy || state.gamepadBusy || (state.writeInFlight && !state.connecting) ||
@@ -35,7 +35,7 @@ async function readLightingProfiles({ force = false, renderAfter = true } = {}) 
   if (!state.profileSyncInFlight) stopProfilePolling();
   clearTimeout(state.timers.autoApply);
   document.querySelectorAll(".lighting-page input,.lighting-page select,.lighting-page button").forEach((node) => { node.disabled = true; });
-  const status = document.querySelector("#lightingReadStatus"); if (status) status.textContent = "Reading keyboard, strip and Fn lighting…";
+  const status = document.querySelector("#lightingReadStatus"); if (status) status.textContent = "⟦live.ReadingKeyboardStripAndFnLighting⟧";
   renderStatus();
   const attempt = async (label, operation) => {
     if (!current()) return;
@@ -46,21 +46,21 @@ async function readLightingProfiles({ force = false, renderAfter = true } = {}) 
     for (const area of [0, 1]) {
       const target = area ? state.profile.lighting.decorative : state.profile.lighting,
         original = adopting ? null : area ? state.original?.lighting?.decorative : state.original?.lighting;
-      const label = area ? "Strip" : "Keyboard";
-      await attempt(`${label} settings`, async () => {
+      const label = area ? "⟦live.Strip⟧" : "⟦lightingMainKeyboard⟧";
+      await attempt(`⟦live.Settings¦${label}⟧`, async () => {
         const base = await transport.getLightingBase(area);
         if (current() && (adopting || !state.dirty[area ? "decorativeBase" : "lightingBase"])) {
           target.base = { ...target.base, ...base }; if (original) original.base = { ...target.base };
         }
       });
-      await attempt(`${label} palette`, async () => {
+      await attempt(`⟦live.Palette¦${label}⟧`, async () => {
         const palette = await transport.getLightingPalette(area);
         if (current() && (adopting || !state.dirty[area ? "decorativePalette" : "lightingPalette"])) {
           target.palette = palette.map(rgbToHex); if (original) original.palette = [...target.palette];
         }
       });
     }
-    await attempt("Keyboard colors", async () => {
+    await attempt("⟦live.KeyboardColors⟧", async () => {
       const matrix = await readMainRgbMatrix(transport);
       if (!current()) return;
       state.hardware.customMatrix = matrix;
@@ -77,7 +77,7 @@ async function readLightingProfiles({ force = false, renderAfter = true } = {}) 
         }
       }
     });
-    await attempt("Strip colors", async () => {
+    await attempt("⟦live.StripColors⟧", async () => {
       const matrix = await transport.readCustomLighting(DECORATIVE_ROWS, DECORATIVE_COLS, 1);
       if (!current()) return;
       state.hardware.decorativeMatrix = matrix;
@@ -92,11 +92,11 @@ async function readLightingProfiles({ force = false, renderAfter = true } = {}) 
       });
     });
     if (fnLightingAvailable()) {
-      for (let layer = 0; layer <= 3; layer++) await attempt(`Fn keymap ${layer}`, async () => {
+      for (let layer = 0; layer <= 3; layer++) await attempt(`⟦live.FnKeymap¦${layer}⟧`, async () => {
         if (!hardwareLayerReady(layer)) await readKeymapLayer(layer);
       });
       const client = fnLightingView.client;
-      for (let layer = 1; layer <= 3; layer++) await attempt(`Fn ${layer}`, async () => {
+      for (let layer = 1; layer <= 3; layer++) await attempt(`⟦fn-lighting.Fn¦${layer}⟧`, async () => {
         const key = `${profile}:${layer}`;
         if (fnLightingView.drafts.get(key)?.dirty) return;
         try {
@@ -118,9 +118,9 @@ async function readLightingProfiles({ force = false, renderAfter = true } = {}) 
 }
 
 async function loadCustomLighting() {
-  if (!connected()) return showToast("Connect to read custom RGB.", true);
+  if (!connected()) return showToast("⟦live.ConnectToReadCustomRgb⟧", true);
   stopPolling();
-  showProgress("Reading custom lighting", "Loading all nine matrix packets.");
+  showProgress("⟦live.ReadingCustomLighting⟧", "⟦live.LoadingAllNineMatrixPackets⟧");
   try {
     state.hardware.customMatrix = await readMainRgbMatrix(state.transport);
     keys.forEach((key) => {
@@ -135,7 +135,7 @@ async function loadCustomLighting() {
     });
     state.dirty.customLighting.clear();
     render();
-    showToast("Custom lighting matrix and override flags loaded.");
+    showToast("⟦live.CustomLightingMatrixAndOverrideFlagsLoaded⟧");
   } catch (error) {
     showToast(error.message, true);
   } finally {
@@ -143,9 +143,9 @@ async function loadCustomLighting() {
   }
 }
 async function loadDecorativeLighting() {
-  if (!connected()) return showToast("Connect to read Decorative1 RGB.", true);
+  if (!connected()) return showToast("⟦live.ConnectToReadDecorative1Rgb⟧", true);
   stopPolling();
-  showProgress("Reading Decorative1", "Loading all three strip packets.");
+  showProgress("⟦live.ReadingDecorative1⟧", "⟦live.LoadingAllThreeStripPackets⟧");
   try {
     state.hardware.decorativeMatrix = await state.transport.readCustomLighting(
       DECORATIVE_ROWS,
@@ -160,7 +160,7 @@ async function loadDecorativeLighting() {
     });
     state.dirty.decorativeLighting.clear();
     render();
-    showToast("Decorative1 matrix and override flags loaded.");
+    showToast("⟦live.Decorative1MatrixAndOverrideFlagsLoaded⟧");
   } catch (error) {
     showToast(error.message, true);
   } finally {
@@ -169,7 +169,7 @@ async function loadDecorativeLighting() {
 }
 async function readAdvanced() {
   if (!connected())
-    return showToast("Connect to read the advanced-key record.", true);
+    return showToast("⟦live.ConnectToReadTheAdvancedKeyRecord⟧", true);
   try {
     const key = selectedKey();
     state.hardware.advanced = await state.transport.getAdvancedKey(position(key));
@@ -234,7 +234,7 @@ async function readAllAdvancedRecords({ renderDuringLoad = true } = {}) {
   });
   if (failed.length)
     throw new Error(
-      `Could not read advanced assignments for ${failed.length} key${failed.length === 1 ? "" : "s"}.`,
+      `⟦live.CouldNotReadAdvancedAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "s"}⟧`,
     );
   log("All advanced key assignments read", {
     keys: loaded,
@@ -271,7 +271,7 @@ function maybeShowCalibrationRecommendation() {
   prompted.add(key);
   const detail = document.querySelector("#calibrationRecommendationDetail");
   if (detail)
-    detail.textContent = `${result.uncalibrated.length} of ${result.checked} readable keys report no saved calibration.`;
+    detail.textContent = `⟦live.OfReadableKeysReportNoSavedCalibration¦${result.uncalibrated.length}¦${result.checked}⟧`;
   openDialog(dialog);
   log("Calibration recommended", {
     profile,
@@ -281,7 +281,7 @@ function maybeShowCalibrationRecommendation() {
   return true;
 }
 async function readMacroSpace() {
-  if (!connected()) return showToast("Connect to read macro capacity.", true);
+  if (!connected()) return showToast("⟦live.ConnectToReadMacroCapacity⟧", true);
   try {
     state.hardware.macroSpace = await state.transport.getMacroSpaceInfo();
     log("Macro capacity read", state.hardware.macroSpace);
@@ -291,7 +291,7 @@ async function readMacroSpace() {
   }
 }
 async function readLayoutStyle() {
-  if (!connected()) return showToast("Connect to read layout metadata.", true);
+  if (!connected()) return showToast("⟦live.ConnectToReadLayoutMetadata⟧", true);
   try {
     state.hardware.layoutStyle = await Promise.all(
       [0, 1, 2, 3, 4, 5].map((row) => state.transport.getKeyLayoutStyle(row)),
@@ -306,7 +306,7 @@ async function readLayoutStyle() {
   }
 }
 async function startCalibration() {
-  if (!connected()) return showToast("Connect before calibration.", true);
+  if (!connected()) return showToast("⟦live.ConnectBeforeCalibration⟧", true);
   if (state.calibrationActive || state.calibrationBusy) return;
   state.calibrationBusy = true;
   state.livePressDistance = false;
@@ -321,7 +321,7 @@ async function startCalibration() {
     state.calibrationActive = true;
     state.calibrationBusy = false;
     log("Calibration started");
-    showToast("Calibration active. Press every key fully several times.");
+    showToast("⟦live.CalibrationActivePressEveryKeyFullySeveralTimes⟧");
     render();
     startCalibrationPolling();
   } catch (error) {
@@ -361,7 +361,7 @@ async function stopCalibration(save = true) {
       if (Number(status) === 2) state.hardware.calibrationStatus.set(key, 1);
     });
     log(save ? "Calibration stopped and saved" : "Calibration stopped");
-    showToast(save ? "Calibration stopped and saved." : "Calibration stopped.");
+    showToast(save ? "⟦live.CalibrationStoppedAndSaved⟧" : "⟦live.CalibrationStopped⟧");
   } catch (error) {
     showToast(error.message, true);
   } finally {
@@ -420,7 +420,7 @@ async function startCalibrationPolling() {
       if (generation !== state.timers.calibrationGeneration) return;
       log("Calibration telemetry retrying", error.message);
       const badge = document.querySelector("#calibrationStatusBadge");
-      if (badge) { badge.textContent = "LIVE · RETRYING"; badge.classList.remove("ready"); badge.classList.add("experimental"); }
+      if (badge) { badge.textContent = "⟦live.LiveRetrying⟧"; badge.classList.remove("ready"); badge.classList.add("experimental"); }
       state.timers.calibration = setTimeout(read, 500);
       return;
     }
@@ -466,7 +466,7 @@ async function startTravel() {
       log("Live press distance retrying", error.message);
       const status = document.querySelector("#livePressStatus");
       if (status) {
-        status.textContent = "LIVE · RETRYING";
+        status.textContent = "⟦live.LiveRetrying⟧";
         status.classList.remove("ready");
         status.classList.add("experimental");
       }
@@ -519,7 +519,7 @@ function updateTravelVisuals() {
   if (visual)
     visual.setAttribute(
       "aria-label",
-      `Focused switch travel and actuation point from zero to ${travelRangeLabel(travelMax)} millimeters`,
+      `⟦live.FocusedSwitchTravelAndActuationPointFromZero¦${travelRangeLabel(travelMax)}⟧`,
     );
   panel?.style.setProperty(
     "--press-distance",
@@ -533,12 +533,12 @@ function updateTravelVisuals() {
   if (keyNode) keyNode.textContent = key.n;
   if (value) value.innerHTML = `${mm.toFixed(3)} <small>mm</small>`;
   if (rawNode) rawNode.textContent = String(raw);
-  if (actuationNode) actuationNode.textContent = `${actuation.toFixed(3)} mm`;
-  if (actuationMarker) actuationMarker.textContent = `AP ${actuation.toFixed(3)}`;
+  if (actuationNode) actuationNode.textContent = `⟦diagnostics.Mm¦${actuation.toFixed(3)}⟧`;
+  if (actuationMarker) actuationMarker.textContent = `⟦live.Ap¦${actuation.toFixed(3)}⟧`;
   if (scopeNode)
-    scopeNode.textContent = selectedCount ? `${selectedCount} selected` : "All keys";
+    scopeNode.textContent = selectedCount ? `⟦live.Selected¦${selectedCount}⟧` : "⟦allKeys⟧";
   if (status) {
-    status.textContent = `LIVE · ${pressed.length} PRESSED`;
+    status.textContent = `⟦live.LivePressed¦${pressed.length}⟧`;
     status.classList.add("ready");
     status.classList.remove("experimental");
   }
@@ -548,10 +548,10 @@ function updateTravelVisuals() {
       ? pressed
           .map(
             ({ key, mm: distance }) =>
-              `<span><b>${esc(key.n)}</b>${distance.toFixed(3)} mm</span>`,
+              `<span><b>${esc(key.n)}</b>⟦diagnostics.Mm¦${distance.toFixed(3)}⟧</span>`,
           )
           .join("")
-      : "<em>Press any key to begin.</em>";
+      : "<em>⟦pressAnyKey⟧</em>";
 }
 function stopTravelPolling(clear = false) {
   if (state.timers.travel) clearTimeout(state.timers.travel);
@@ -586,7 +586,7 @@ function updateLiveStrip(matrix) {
     const record = matrix[Number(node.dataset.stripLed)];
     if (record) {
       node.style.setProperty("--led-color", rgbToHex(record));
-      node.title = `LED ${Number(node.dataset.stripLed)} · ${rgbToHex(record).toUpperCase()}`;
+      node.title = `⟦live.Led¦${Number(node.dataset.stripLed)}¦${rgbToHex(record).toUpperCase()}⟧`;
     }
   });
 }
@@ -647,14 +647,14 @@ function updateFnLightingState(status, targetLayer = 0, triggerId = null) {
   const badge = document.querySelector(".unified-lighting-preview .badge:not(#lightingEffectPreviewStatus)");
   if (badge)
     badge.textContent = pressed
-      ? `KEYBOARD + 38 LEDS · FN${activeLayer}`
-      : "KEYBOARD + 38 LEDS";
+      ? `⟦live.KeyboardLedsFn¦${activeLayer}⟧`
+      : "⟦live.KeyboardLeds⟧";
   syncLightingEffectPreviewStatus();
 }
 function updateLiveStatus(message, error = false) {
   const node = document.querySelector("#liveRgbStatus");
   if (!node) return;
-  node.textContent = !error && lightingEffectPreviewSource().draft ? "STAGED · STATIC" : message;
+  node.textContent = !error && lightingEffectPreviewSource().draft ? "⟦lighting-preview.StagedStatic⟧" : message;
   node.title = message;
   node.classList.toggle("ready", !error);
   node.classList.toggle("experimental", error);
@@ -702,13 +702,13 @@ function startLightingLive() {
         updateFnLightingState(0);
       }
       state.hardware.liveError = null;
-      updateLiveStatus(state.hardware.fnPressed ? `LIVE · FN${state.hardware.fnLayer}` : "LIVE · ≈10 FPS");
+      updateLiveStatus(state.hardware.fnPressed ? `⟦live.LiveFn¦${state.hardware.fnLayer}⟧` : "⟦live.LiveFps⟧");
     } catch (error) {
       if (generation !== state.timers.lightingGeneration) return;
       if (state.hardware.liveError !== error.message)
         log("Live RGB read retrying", error.message);
       state.hardware.liveError = error.message;
-      updateLiveStatus("LIVE · RETRYING", true);
+      updateLiveStatus("⟦live.LiveRetrying⟧", true);
     }
     state.timers.lighting = setTimeout(read, LIVE_RGB_INTERVAL);
   };

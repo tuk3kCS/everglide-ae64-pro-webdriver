@@ -1,4 +1,5 @@
 "use strict";
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const P = require("../../js/gamepad/protocol.js"), M = require("../../js/gamepad/model.js");
 const BOARD = 0x0030000a, dv = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -67,7 +68,7 @@ async function main() {
   await assert.rejects(P.setUsbEnabled(t, true, 9), (e) => e instanceof P.KeyboardRejectedError && e.status === 3);
   for (const enabled of [0, 1, null, "false"]) await assert.rejects(P.setUsbEnabled(t, enabled, 10), TypeError);
   for (const revision of [-1, 1.5, 0x100000000, undefined]) await assert.rejects(P.setUsbEnabled(t, false, revision), RangeError);
-  t.connected = false; await assert.rejects(P.readUsbState(t), /connected/);
+  t.connected = false; await assert.rejects(P.readUsbState(t), englishError(/connected/));
   const legacy = transport({ flags: 2 }); assert.equal((await P.probe(legacy)).usbDeviceSwitch, false);
   await assert.rejects(P.readUsbState(legacy), P.UnsupportedFirmwareError); await assert.rejects(P.setUsbEnabled(legacy, false, 0), P.UnsupportedFirmwareError);
   assert.ok(legacy.calls.every((b) => b[1] === P.CMD.INFO), "Legacy firmware receives no switch commands");
@@ -76,9 +77,9 @@ async function main() {
     (b) => b.slice(0, 11), (b) => { b[0] = 1; return b; }, (b) => { b[4] = 2; return b; },
     (b) => { b[5] = 2; return b; }, (b) => { b[6] = 2; return b; }, (b) => { b[7] = 3; return b; },
     (b) => { b[6] = 0; return b; },
-  ]) await assert.rejects(P.readUsbState(transport({ transformStatus: corrupt })), /Invalid Xbox/);
+  ]) await assert.rejects(P.readUsbState(transport({ transformStatus: corrupt })), englishError(/Invalid Xbox/));
   for (const corrupt of [(b) => { b[6] = 1; return b; }, (b) => { b[8] += 1; return b; }, (b) => { b[7] = 2; return b; }])
-    await assert.rejects(P.setUsbEnabled(transport({ transformSet: corrupt }), false, 9), /not confirmed/);
+    await assert.rejects(P.setUsbEnabled(transport({ transformSet: corrupt }), false, 9), englishError(/not confirmed/));
   const wrap = transport(); wrap.state.revision = 0xffffffff;
   assert.equal((await P.setUsbEnabled(wrap, false, 0xffffffff)).revision, 0);
 
@@ -86,21 +87,21 @@ async function main() {
   const activeSet = transport({ intercept: (b) => b[1] === P.CMD.USB_SET ? new Promise((resolve) => { release = resolve; entered = true; }) : undefined });
   const changing = P.setUsbEnabled(activeSet, false, 9);
   while (!entered) await Promise.resolve();
-  await assert.rejects(P.upload(activeSet, M.emptyProfile()), /already running/);
-  await assert.rejects(P.setUsbEnabled(activeSet, false, 9), /already running/); release(); await changing;
+  await assert.rejects(P.upload(activeSet, M.emptyProfile()), englishError(/already running/));
+  await assert.rejects(P.setUsbEnabled(activeSet, false, 9), englishError(/already running/)); release(); await changing;
   let enteredUpload, releaseUpload;
   const activeUpload = transport({ intercept: () => new Promise((resolve, reject) => { enteredUpload = true; releaseUpload = () => reject(new Error("Stopped test upload")); }) });
   const uploading = P.upload(activeUpload, M.emptyProfile());
   while (!enteredUpload) await Promise.resolve();
-  await assert.rejects(P.setUsbEnabled(activeUpload, false, 9), /already running/); releaseUpload(); await assert.rejects(uploading, /Stopped test upload/);
+  await assert.rejects(P.setUsbEnabled(activeUpload, false, 9), englishError(/already running/)); releaseUpload(); await assert.rejects(uploading, englishError(/Stopped test upload/));
 
   const caps = { verified: true, curvePoints: true, boardId: BOARD, protocolVersion: 1, transports: { xinput: true }, usbDeviceSwitch: true };
   const persistent = mounted({ caps: { ...caps, usbDevicePersistent: true } });
   await persistent.component.ready;
-  assert.match(persistent.nodes.get("usbDeviceHint").textContent, /saves this choice.*power loss/);
+  assert.match(english(persistent.nodes.get("usbDeviceHint").textContent), /saves this choice.*power loss/);
   persistent.component.dispose();
   const stock = mounted({ caps: { ...caps, usbDeviceSwitch: false } }); await stock.component.ready;
-  assert.equal(stock.nodes.get("usbDeviceEnabled").disabled, true); assert.match(stock.nodes.get("usbDeviceStatus").textContent, /Requires/); stock.component.dispose();
+  assert.equal(stock.nodes.get("usbDeviceEnabled").disabled, true); assert.match(english(stock.nodes.get("usbDeviceStatus").textContent), /Requires/); stock.component.dispose();
   let stateReadFails = true;
   const retry = mounted({ caps, readUsbState: async () => { if (stateReadFails) throw new Error("State read timeout"); return { enabled: true, targetEnabled: true, phase: 0, revision: 9 }; } }); await retry.component.ready;
   assert.equal(retry.nodes.get("usbDeviceEnabled").disabled, true); stateReadFails = false; await retry.refresh();
@@ -109,20 +110,20 @@ async function main() {
   assert.equal(fallback.nodes.get("usbDeviceEnabled").checked, true); assert.equal(fallback.nodes.get("usbDeviceEnabled").disabled, false);
   fallback.nodes.get("usbDeviceEnabled").checked = false; await fallback.nodes.get("usbDeviceEnabled").listeners.change();
   assert.equal(fallback.nodes.get("usbDeviceEnabled").disabled, true); assert.equal(fallback.nodes.get("apply").disabled, true);
-  assert.match(fallback.notices.at(-1).message, /not been verified/); assert.equal(fallback.saved().name, "Keep my draft"); fallback.component.dispose();
+  assert.match(english(fallback.notices.at(-1).message), /not been verified/); assert.equal(english(fallback.saved().name), "Keep my draft"); fallback.component.dispose();
   let complete, desired;
   const integrated = mounted({ caps, onUsbDeviceChange: (value) => { desired = value; return new Promise((resolve) => { complete = resolve; }); } }); await integrated.component.ready;
   integrated.nodes.get("usbDeviceEnabled").checked = false; const operation = integrated.nodes.get("usbDeviceEnabled").listeners.change();
   assert.equal(desired, false); assert.equal(integrated.busy(), true);
   integrated.disconnect(); integrated.reconnect(); complete({ enabled: false, verified: true, revision: 10 }); await operation;
   assert.equal(integrated.nodes.get("usbDeviceEnabled").checked, false); assert.equal(integrated.nodes.get("usbDeviceEnabled").disabled, false); assert.equal(integrated.busy(), false);
-  assert.match(integrated.notices.at(-1).message, /verified after USB reconnect/); assert.equal(integrated.saved().name, "Keep my draft"); integrated.component.dispose();
+  assert.match(english(integrated.notices.at(-1).message), /verified after USB reconnect/); assert.equal(english(integrated.saved().name), "Keep my draft"); integrated.component.dispose();
   const uncertain = mounted({ caps, onUsbDeviceChange: async () => ({ enabled: false, verified: false }) }); await uncertain.component.ready;
   uncertain.nodes.get("usbDeviceEnabled").checked = false; await uncertain.nodes.get("usbDeviceEnabled").listeners.change();
-  assert.equal(uncertain.nodes.get("usbDeviceEnabled").disabled, true); assert.equal(uncertain.notices.at(-1).error, true); assert.match(uncertain.notices.at(-1).message, /not confirmed/); uncertain.component.dispose();
+  assert.equal(uncertain.nodes.get("usbDeviceEnabled").disabled, true); assert.equal(uncertain.notices.at(-1).error, true); assert.match(english(uncertain.notices.at(-1).message), /not confirmed/); uncertain.component.dispose();
   const disconnected = mounted({ caps, onUsbDeviceChange: async () => { disconnected.disconnect(); return { enabled: false, verified: true }; } }); await disconnected.component.ready;
   disconnected.nodes.get("usbDeviceEnabled").checked = false; await disconnected.nodes.get("usbDeviceEnabled").listeners.change();
-  assert.equal(disconnected.notices.at(-1).error, true); assert.match(disconnected.notices.at(-1).message, /not confirmed/); disconnected.component.dispose();
+  assert.equal(disconnected.notices.at(-1).error, true); assert.match(english(disconnected.notices.at(-1).message), /not confirmed/); disconnected.component.dispose();
   console.log("PASS: Xbox USB switch capability gating, packet validation, stale revisions, no-op/wraparound, upload mutual exclusion, reconnect verification, uncertain/disconnected results and draft preservation. Simulated devices only.");
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

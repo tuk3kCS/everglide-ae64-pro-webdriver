@@ -11,10 +11,10 @@
 const RAINBOW_PREVIEW = Object.freeze(["#ff334f", "#ff9d2e", "#ffe73d", "#37df75", "#30c8f2", "#5378ff", "#a75cff", "#f04dc1"]);
 function calibrationStatusMeta(value) {
   return Number(value) === 2
-    ? { label: "New", className: "new" }
+    ? { label: "⟦pages.New⟧", className: "new" }
     : Number(value) === 1
-      ? { label: "Calibrated", className: "calibrated" }
-      : { label: "Uncalibrated", className: "uncalibrated" };
+      ? { label: "⟦calibrated⟧", className: "calibrated" }
+      : { label: "⟦uncalibrated⟧", className: "uncalibrated" };
 }
 function activeActuationDistance(performance) {
   return [1,2].includes(Number(performance?.mode))
@@ -26,8 +26,8 @@ function performanceIndicators(performance) {
   const rapid = [1,2].includes(Number(performance?.mode));
   const deadZones = deadZonesEnabled(performance);
   return `<span class="performance-actuation"><strong>${actuation}</strong><small>mm</small></span>${
-    rapid ? '<i class="performance-flag rt" title="Rapid Trigger enabled">RT</i>' : ""}${
-    deadZones ? '<i class="performance-flag dz" title="Dead zone enabled">DZ</i>' : ""}`;
+    rapid ? '<i class="performance-flag rt" title="⟦pages.RapidTriggerEnabled⟧">RT</i>' : ""}${
+    deadZones ? '<i class="performance-flag dz" title="⟦pages.DeadZoneEnabled⟧">DZ</i>' : ""}`;
 }
 function rtIndependenceToken(id) {
   return `${Number(state.profile.profileIndex)}:${Number(id)}`;
@@ -60,7 +60,7 @@ function advancedKeyMeta(key) {
       feature: draft.feature==='SOCD3' ? tripleFeature : ADVANCED_FEATURES.find((item) => item.code === advancedDraftFeatureCode(draft)),
       staged: true,
       removing: false,
-      partner: partnerId === undefined ? "" : keys[partnerId]?.n || "paired key",
+      partner: partnerId === undefined ? "" : keys[partnerId]?.n || "⟦pages.pairedKey⟧",
     };
   }
   const record = state.hardware.advancedByKey.get(key.id);
@@ -144,7 +144,7 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
       !hero &&
       state.page === "performance" &&
       state.livePressDistance;
-  return `<div class="keyboard" aria-label="AE64 Pro keyboard">${layout
+  return `<div class="keyboard" aria-label="⟦pages.Ae64ProKeyboard⟧">${layout
     .map(
       (row, uiRow) =>
         `<div class="keyboard-row">${row
@@ -202,11 +202,11 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
                 !state.hardware.performance.has(key.id) &&
                 !state.dirty.performance.has(key.id),
               switchName = switchRecordPending
-                ? "Reading…"
+                ? "⟦pages.Reading⟧"
                 : switchProfile?.name ||
                   (Number(performance?.axisV2Id)
-                    ? `Axis ${Number(performance.axisV2Id)}`
-                    : "Unassigned"),
+                    ? `⟦mpt.Axis¦${Number(performance.axisV2Id)}⟧`
+                    : "⟦pages.Unassigned⟧"),
               switchColor = switchRecordPending
                 ? "var(--key-muted)"
                 : switchProfile?.color || "var(--mint)",
@@ -226,10 +226,10 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
               state.dirty.customLighting.has(key.id);
             const pair = advanced && pairStyles?.get(key.id);
             const advancedTitle = advanced
-              ? `${advanced.feature.title} ${advanced.removing ? "removal staged" : advanced.staged ? "staged" : "enabled"}${advanced.partner ? ` with ${advanced.partner}` : ""}`
+              ? `${advanced.feature.title} ${advanced.removing ? "⟦pages.RemovalStaged⟧" : advanced.staged ? "staged" : "enabled"}${advanced.partner ? ` ⟦pages.With¦${advanced.partner}⟧` : ""}`
               : "";
             return `<button class="key ${controllerBadge ? "overview-gamepad-key" : ""} ${selected ? "selected" : ""} ${dirty ? "dirty" : ""} ${advanced ? "advanced-key" : ""} ${advanced?.removing ? "advanced-removing" : ""} ${lighting && custom ? "custom-light" : ""} ${fnMeta ? fnMeta.override ? "fn-layer-override" : "fn-layer-inherited" : ""} ${fnMeta && key.id === state.hardware.fnTriggerId ? "fn-held" : ""} ${showPerformance ? "performance-key" : ""} ${showSwitchProfiles ? "switch-profile-key" : ""} ${showPressDistance ? "live-press-key" : ""} ${showCalibration ? `calibration-key calibration-${calibrationState.className}` : ""}" style="--u:${key.u};--key-color:${esc(previewColor)};--switch-color:${esc(switchColor)};--advanced-color:${esc(pair?.color || advanced?.feature.color || "transparent")};--press-depth:${pressPercent.toFixed(2)}%;--calibration-depth:${calibrationPercent.toFixed(2)}%" type="button" title="${esc(`${key.n} · ${mapped}`)}" ${hero ? 'tabindex="-1"' : `data-key="${key.id}" aria-pressed="${lighting ? lightingSelected : keySelected}"`}>
-              ${showPressDistance ? '<i class="press-distance-fill" aria-hidden="true"></i>' : ""}${showCalibration ? `<i class="calibration-fill" aria-hidden="true"></i><span class="calibration-adc" title="Raw Hall ADC">${calibrationAdc}</span>` : ""}${advanced ? `<i class="advanced-indicator" data-advanced-indicator="${advanced.feature.code}" title="${esc(advancedTitle)}"${pair ? ` data-pair="${pair.label}"` : ""}>${pair?.label || advanced.feature.code}</i>` : ""}${showSwitchProfiles ? `<span class="switch-key-name" title="${esc(switchName)}">${esc(switchName)}</span>` : showPerformance ? `<span class="performance-indicators">${performanceIndicators(performance)}</span>` : hero ? "" : `<span class="mapped">${esc(compactMapped)}</span>`}${controllerBadge}<b>${esc(key.n)}</b>${lighting ? `<i class="color-dot ${custom ? "custom" : ""}" title="${live ? "Live hardware color" : custom ? "Custom override" : paletteIndex === 0 ? "Firmware rainbow palette" : "Main palette"}"></i>${spacebarDots}` : ""}</button>`;
+              ${showPressDistance ? '<i class="press-distance-fill" aria-hidden="true"></i>' : ""}${showCalibration ? `<i class="calibration-fill" aria-hidden="true"></i><span class="calibration-adc" title="⟦pages.RawHallAdc⟧">${calibrationAdc}</span>` : ""}${advanced ? `<i class="advanced-indicator" data-advanced-indicator="${advanced.feature.code}" title="${esc(advancedTitle)}"${pair ? ` data-pair="${pair.label}"` : ""}>${pair?.label || advanced.feature.code}</i>` : ""}${showSwitchProfiles ? `<span class="switch-key-name" title="${esc(switchName)}">${esc(switchName)}</span>` : showPerformance ? `<span class="performance-indicators">${performanceIndicators(performance)}</span>` : hero ? "" : `<span class="mapped">${esc(compactMapped)}</span>`}${controllerBadge}<b>${esc(key.n)}</b>${lighting ? `<i class="color-dot ${custom ? "custom" : ""}" title="${live ? "⟦pages.LiveHardwareColor⟧" : custom ? "⟦lightingCustomOverride⟧" : paletteIndex === 0 ? "⟦pages.FirmwareRainbowPalette⟧" : "⟦pages.MainPalette⟧"}"></i>${spacebarDots}` : ""}</button>`;
           })
           .join("")}</div>`,
     )
@@ -240,10 +240,10 @@ function boardPanel(options = {}) {
     selected = selectedKeyIds(),
     selectionLabel =
       selected.length === 0
-        ? "No keys selected"
+        ? "⟦pages.NoKeysSelected⟧"
         : selected.length === 1
-          ? `${selectedKey().n} · row ${address.row}, col ${address.col}`
-          : `${selected.length} keys selected · primary: ${selectedKey().n}`,
+          ? `⟦pages.RowCol¦${selectedKey().n}¦${address.row}¦${address.col}⟧`
+          : `⟦pages.KeysSelectedPrimary¦${selected.length}¦${selectedKey().n}⟧`,
     calibration = Boolean(options.performance && state.calibrationActive),
     calibrationBusy = Boolean(options.performance && state.calibrationBusy),
     statuses = options.performance
@@ -255,58 +255,58 @@ function boardPanel(options = {}) {
       ? Math.max(0, ...keys.map((key) => Number(state.hardware.calibrationRoute.get(key.id) || 0)))
       : 0,
     title = options.performance
-      ? calibration ? "Live calibration matrix" : "AE64 Pro performance map"
+      ? calibration ? "⟦pages.LiveCalibrationMatrix⟧" : "⟦pages.Ae64ProPerformanceMap⟧"
       : options.title || "AE64 Pro",
     description = options.performance
       ? calibration
-        ? "Each key is colored by firmware status. The centered number is its raw Hall ADC reading; the fill follows measured travel."
-        : "Select keys to tune them, or start a device-wide Hall calibration from this keyboard panel."
-      : options.description || "Select one key to inspect or change its mapping.",
+        ? "⟦pages.EachKeyIsColoredByFirmwareStatusThe⟧"
+        : "⟦performanceIntro⟧"
+      : options.description || "⟦selectKeyInspect⟧",
     headAction = options.performance
-      ? `<div class="calibration-board-action"><span id="calibrationStatusBadge" class="badge ${calibration ? "ready" : "experimental"}">${calibration ? "CALIBRATING" : "CALIBRATION READY"}</span><button class="button ${calibration ? "ghost" : "primary"} small" id="calibrationToggle" type="button" ${!connected() || calibrationBusy ? "disabled" : ""}>${calibrationBusy ? "Working…" : calibration ? "Stop & save" : "Start calibration"}</button></div>`
+      ? `<div class="calibration-board-action"><span id="calibrationStatusBadge" class="badge ${calibration ? "ready" : "experimental"}">${calibration ? "CALIBRATING" : "⟦calibrationReady⟧"}</span><button class="button ${calibration ? "ghost" : "primary"} small" id="calibrationToggle" type="button" ${!connected() || calibrationBusy ? "disabled" : ""}>${calibrationBusy ? "⟦working⟧" : calibration ? "⟦pages.StopSave⟧" : "⟦startCalibration⟧"}</button></div>`
       : `<span class="badge ${connected() ? "ready" : ""}">${connected() ? "HARDWARE" : "OFFLINE"}</span>`,
     calibrationGuide = options.performance && calibration
-      ? `<div class="calibration-board-guide"><div class="calibration-legend" aria-label="Calibration status colors"><span><i class="uncalibrated"></i>Uncalibrated</span><span><i class="calibrated"></i>Calibrated</span><span><i class="new"></i>New calibration</span></div><div class="calibration-board-stats"><span><small>Calibrated</small><b id="calibrationKnown">${calibrated}</b></span><span><small>New</small><b id="calibrationFresh">${fresh}</b></span><span><small>Max route</small><b id="calibrationMaxRoute">${maxRoute}</b></span></div></div>`
+      ? `<div class="calibration-board-guide"><div class="calibration-legend" aria-label="⟦pages.CalibrationStatusColors⟧"><span><i class="uncalibrated"></i>⟦uncalibrated⟧</span><span><i class="calibrated"></i>⟦calibrated⟧</span><span><i class="new"></i>⟦newCalibration⟧</span></div><div class="calibration-board-stats"><span><small>⟦calibrated⟧</small><b id="calibrationKnown">${calibrated}</b></span><span><small>⟦pages.New⟧</small><b id="calibrationFresh">${fresh}</b></span><span><small>⟦maxRoute⟧</small><b id="calibrationMaxRoute">${maxRoute}</b></span></div></div>`
       : "";
-  return `<section class="panel layout-board ${options.full ? "full-span" : ""} ${options.performance ? "performance-board" : ""} ${calibration ? "calibration-active" : ""}"><i class="key-selection-marquee" aria-hidden="true"></i><div class="panel-head"><div><h2>${title}</h2><p>${description}</p></div>${headAction}</div><div class="keyboard-wrap ${options.lighting ? "lighting-preview" : ""}">${keyboardHtml({ lighting: options.lighting })}</div>${calibrationGuide}<div class="board-footer"><span>Layer ${Number(state.profile.layer) + 1}</span><span>Selected: <b class="selected-name">${esc(selectionLabel)}</b></span></div></section>`;
+  return `<section class="panel layout-board ${options.full ? "full-span" : ""} ${options.performance ? "performance-board" : ""} ${calibration ? "calibration-active" : ""}"><i class="key-selection-marquee" aria-hidden="true"></i><div class="panel-head"><div><h2>${title}</h2><p>${description}</p></div>${headAction}</div><div class="keyboard-wrap ${options.lighting ? "lighting-preview" : ""}">${keyboardHtml({ lighting: options.lighting })}</div>${calibrationGuide}<div class="board-footer"><span>⟦layerNumber¦${Number(state.profile.layer) + 1}⟧</span><span>⟦fn-lighting.Selected⟧ <b class="selected-name">${esc(selectionLabel)}</b></span></div></section>`;
 }
 function selectedCard() {
   const key = selectedKey(),
     performance = state.profile.performance[key.id],
     code = displayedKeycode(key),
     address = position(key);
-  return `<div class="selected-key-card"><b>${esc(key.n)}</b><div><span>SELECTED KEY · ${address.row}:${address.col}</span><strong>${esc(keycodeLabel(code))} · ${activeActuationDistance(performance).toFixed(3)} mm${performance.mode ? " · RT on" : ""}</strong></div></div>`;
+  return `<div class="selected-key-card"><b>${esc(key.n)}</b><div><span>⟦pages.SelectedKey¦${address.row}¦${address.col}⟧</span><strong>⟦pages.Mm¦${esc(keycodeLabel(code))}¦${activeActuationDistance(performance).toFixed(3)}¦${performance.mode ? " ⟦pages.RtOn⟧" : ""}⟧</strong></div></div>`;
 }
 function pageCopy() {
   return {
     overview: [
       t("overview"),
-      "Device state, current profile, and selected-key summary.",
+      "⟦overviewDescription⟧",
     ],
     performance: [
       t("performance"),
-      "Per-key Hall actuation, Rapid Trigger, dead zones, calibration, and live travel.",
+      "⟦performanceDescription⟧",
     ],
-    keymap: [t("keymap"), "Stage assignments across all four firmware layers."],
+    keymap: [t("keymap"), "⟦keymapDescription⟧"],
     lighting: [t("lighting"), t("lightingDescription")],
     settings: [
       t("settings"),
-      "Profiles, USB behavior, polling rate, sleep, and stabilization.",
+      "⟦settingsDescription⟧",
     ],
     advanced: [
       t("featureLab"),
-      "All advanced key modes remain visible, with safe read-only inspection in this basic release.",
+      "⟦advancedDescription⟧",
     ],
     diagnostics: [
       t("diagnostics"),
-      "Feature bitmap, device metadata, protocol surface, and session log.",
+      "⟦diagnosticsDescription⟧",
     ],
-    gamepad: [t("gamepadMode"), "Native controller firmware or a Windows software mapper."],
-    firmware: [t("firmwareUpdate"), "Choose and flash a local firmware image."],
-    recovery: ["Firmware recovery", "Flash or recover an AE64 Pro."],
+    gamepad: [t("gamepadMode"), "⟦pages.NativeControllerFirmwareOrAWindowsSoftwareMapper⟧"],
+    firmware: [t("firmwareUpdate"), "⟦pages.ChooseAndFlashALocalFirmwareImage⟧"],
+    recovery: ["⟦pages.FirmwareRecovery⟧", "⟦pages.FlashOrRecoverAnAe64Pro⟧"],
     about: [
       t("about"),
-      "Project background, credits, links, and other author-written content.",
+      "⟦aboutDescription⟧",
     ],
   }[state.page];
 }
@@ -319,8 +319,8 @@ function overviewPage() {
     ).length;
   const boot = connected() ? state.hardware.powerOnSafeMode : null;
   const safeNotice = boot?.safe && boot.reason !== "indeterminate"
-    ? `<div class="panel full-span capture-note" role="status"><strong>${powerOnSafeModeSummary(boot)}</strong><span>Reconnect USB without holding a recovery key to return to normal. Use Firmware to install a known-good image if needed.</span></div>` : "";
-  return `<div class="page-grid">${safeNotice}<section class="panel full-span"><div class="summary-grid"><article class="summary-card"><span>Connection</span><strong>${connected() ? "Connected" : "Offline"}</strong><small>${connected() ? `${info?.serial ? `S/N ${esc(info.serial)}` : "AE64 Pro"} · FW ${esc(info?.firmwareDisplay || info?.firmware || "?")}` : "Demo data; no writes possible"}</small></article><article class="summary-card"><span>Current profile</span><strong>${esc(state.hardware.configNames[state.profile.profileIndex] || `Profile ${state.profile.profileIndex + 1}`)}</strong><small>Hardware configuration ${state.profile.profileIndex + 1}</small></article><article class="summary-card"><span>Rapid Trigger</span><strong>${rtCount} keys</strong><small>Selected: ${perf.mode ? "enabled" : "normal"}</small></article><article class="summary-card"><span>Pending changes</span><strong>${dirtyCount()}</strong><small>${state.autoApply ? "Auto apply writes completed edits" : "Written only when you apply"}</small></article></div></section>${gamepadOverviewPanel()}${layerBar("Choose a layer to inspect its assignments on the keyboard.")}${boardPanel()}<section class="panel"><div class="panel-head"><div><h2>Selected key</h2><p>The current working copy for this key.</p></div></div>${selectedCard()}${overviewGamepadSelectedKey(selectedKey())}<ul class="fact-list"><li><span>Actuation</span><strong>${activeActuationDistance(perf).toFixed(3)} mm</strong></li><li><span>Rapid Trigger</span><strong>${perf.mode ? `${perf.rtPress.toFixed(3)} / ${perf.rtRelease.toFixed(3)} mm` : "Off"}</strong></li><li><span>Dead zones</span><strong>${perf.pressDeadStroke.toFixed(2)} / ${perf.releaseDeadStroke.toFixed(2)} mm</strong></li><li><span>Hardware address</span><strong>${position(selectedKey()).row}:${position(selectedKey()).col}</strong></li></ul><div class="apply-row"><button class="button primary" data-goto="performance" type="button">Tune this key</button></div></section></div>`;
+    ? `<div class="panel full-span capture-note" role="status"><strong>${powerOnSafeModeSummary(boot)}</strong><span>⟦pages.ReconnectUsbWithoutHoldingARecoveryKeyTo⟧</span></div>` : "";
+  return `<div class="page-grid">${safeNotice}<section class="panel full-span"><div class="summary-grid"><article class="summary-card"><span>⟦connection⟧</span><strong>${connected() ? "⟦connected⟧" : "⟦offline⟧"}</strong><small>${connected() ? `⟦pages.Fw¦${info?.serial ? `S/N ${esc(info.serial)}` : "AE64 Pro"}¦${esc(info?.firmwareDisplay || info?.firmware || "?")}⟧` : "⟦demoDataNoWrites⟧"}</small></article><article class="summary-card"><span>⟦currentProfile⟧</span><strong>${esc(localeLiteral(state.hardware.configNames[state.profile.profileIndex]) || `⟦profileNumber¦${state.profile.profileIndex + 1}⟧`)}</strong><small>⟦hardwareConfigurationNumber¦${state.profile.profileIndex + 1}⟧</small></article><article class="summary-card"><span>⟦rapidTrigger⟧</span><strong>⟦keyCount¦${rtCount}⟧</strong><small>⟦selectedMode¦${perf.mode ? "enabled" : "normal"}⟧</small></article><article class="summary-card"><span>⟦pendingChanges⟧</span><strong>${dirtyCount()}</strong><small>${state.autoApply ? "⟦autoApplyWritesCompleted⟧" : "⟦writtenWhenApply⟧"}</small></article></div></section>${gamepadOverviewPanel()}${layerBar("⟦chooseLayerOverview⟧")}${boardPanel()}<section class="panel"><div class="panel-head"><div><h2>⟦selectedKey⟧</h2><p>⟦currentWorkingCopy⟧</p></div></div>${selectedCard()}${overviewGamepadSelectedKey(selectedKey())}<ul class="fact-list"><li><span>⟦actuation⟧</span><strong>⟦diagnostics.Mm¦${activeActuationDistance(perf).toFixed(3)}⟧</strong></li><li><span>⟦rapidTrigger⟧</span><strong>${perf.mode ? `⟦pages.Mm2¦${perf.rtPress.toFixed(3)}¦${perf.rtRelease.toFixed(3)}⟧` : "⟦pages.Off⟧"}</strong></li><li><span>⟦deadZones⟧</span><strong>⟦pages.Mm2¦${perf.pressDeadStroke.toFixed(2)}¦${perf.releaseDeadStroke.toFixed(2)}⟧</strong></li><li><span>⟦hardwareAddress⟧</span><strong>${position(selectedKey()).row}:${position(selectedKey()).col}</strong></li></ul><div class="apply-row"><button class="button primary" data-goto="performance" type="button">⟦tuneThisKey⟧</button></div></section></div>`;
 }
 function numberField(id, label, value, min, max, step, hint = "", disabled = false) {
   const inactive = disabled ? " disabled" : "";
@@ -334,36 +334,36 @@ function performanceControls() {
     syncRt = !independentRt,
     deadZoneOn = deadZonesEnabled(value),
     actuationHint = rapidTrigger
-      ? "The firmware's First Trigger Travel: RT starts only after this depth is crossed."
-      : "The fixed depth that actuates this key in standard mode.";
+      ? "⟦pages.TheFirmwareSFirstTriggerTravelRtStarts⟧"
+      : "⟦fixedActuationDescription⟧";
   const standardRelease = !rapidTrigger
-    ? `<label class="switch-row experimental-performance-toggle"><span><b>Expose normal release</b><small>Experimental: edit the firmware's normally hidden fixed release distance.</small></span><input id="normalReleaseExperiment" class="toggle" type="checkbox" ${state.showNormalReleaseExperimental ? "checked" : ""}></label>${state.showNormalReleaseExperimental ? `<div class="tuning-fields experimental-performance-field">${numberField("normalRelease", "Normal release", value.normalRelease, 0, 4, 0.01, "Experimental fixed-mode release value captured in the performance packet.")}</div>` : ""}`
+    ? `<label class="switch-row experimental-performance-toggle"><span><b>⟦exposeNormalRelease⟧</b><small>⟦exposeNormalReleaseHint⟧</small></span><input id="normalReleaseExperiment" class="toggle" type="checkbox" ${state.showNormalReleaseExperimental ? "checked" : ""}></label>${state.showNormalReleaseExperimental ? `<div class="tuning-fields experimental-performance-field">${numberField("normalRelease", "⟦normalRelease⟧", value.normalRelease, 0, 4, 0.01, "⟦pages.ExperimentalFixedModeReleaseValueCapturedInThe⟧")}</div>` : ""}`
     : "";
   const rapidSettings = rapidTrigger
-    ? `<div class="rt-settings">${typeof continuousRtControl === "function" ? continuousRtControl(value.mode) : ""}<label class="switch-row independent-rt-toggle"><span><b>Sync RT Press & Release</b><small>Keeps both RT sensitivity values identical. Turn off to tune them separately.</small></span><input id="syncRt" class="toggle" type="checkbox" ${syncRt ? "checked" : ""}></label><div class="tuning-fields">${numberField("rtPress", "RT Press", value.rtPress, 0.01, 2, 0.01, "Downstroke movement required to reactuate.")}${numberField("rtRelease", "RT Release", syncRt ? value.rtPress : value.rtRelease, 0.01, 2, 0.01, syncRt ? "Synced to RT Press." : "Upstroke movement required to reset.", syncRt)}</div></div>`
+    ? `<div class="rt-settings">${typeof continuousRtControl === "function" ? continuousRtControl(value.mode) : ""}<label class="switch-row independent-rt-toggle"><span><b>⟦syncRapidTrigger⟧</b><small>⟦syncRapidTriggerHint⟧</small></span><input id="syncRt" class="toggle" type="checkbox" ${syncRt ? "checked" : ""}></label><div class="tuning-fields">${numberField("rtPress", "⟦rtPress⟧", value.rtPress, 0.01, 2, 0.01, "⟦pages.DownstrokeMovementRequiredToReactuate⟧")}${numberField("rtRelease", "⟦rtRelease⟧", syncRt ? value.rtPress : value.rtRelease, 0.01, 2, 0.01, syncRt ? "⟦pages.SyncedToRtPress⟧" : "⟦pages.UpstrokeMovementRequiredToReset⟧", syncRt)}</div></div>`
     : "";
   return `${selectedCard()}
     <div class="actuation-tuning-columns">
       <section class="tuning-column" aria-labelledby="actuationPointTitle">
-        <header class="tuning-column-head"><h3 id="actuationPointTitle">Actuation Point</h3><p>Set how far a key travels before the first press registers.</p></header>
-        ${numberField("actuationDistance", "Actuation distance", activeActuationDistance(value), 0.001, 4, 0.001, actuationHint)}
+        <header class="tuning-column-head"><h3 id="actuationPointTitle">⟦pages.ActuationPoint⟧</h3><p>⟦pages.SetHowFarAKeyTravelsBeforeThe⟧</p></header>
+        ${numberField("actuationDistance", "⟦actuationDistance⟧", activeActuationDistance(value), 0.001, 4, 0.001, actuationHint)}
         ${standardRelease}
       </section>
       <section class="tuning-column" aria-labelledby="rapidTriggerTitle">
-        <header class="tuning-column-head"><h3 id="rapidTriggerTitle">Rapid Trigger</h3><p>Reset and reactuate based on how far a key moves.</p></header>
-        <label class="switch-row"><span><b>Enable Rapid Trigger</b></span><input id="performanceMode" class="toggle" type="checkbox" ${rapidTrigger ? "checked" : ""}></label>
+        <header class="tuning-column-head"><h3 id="rapidTriggerTitle">⟦rapidTrigger⟧</h3><p>⟦pages.ResetAndReactuateBasedOnHowFarA⟧</p></header>
+        <label class="switch-row"><span><b>⟦pages.EnableRapidTrigger⟧</b></span><input id="performanceMode" class="toggle" type="checkbox" ${rapidTrigger ? "checked" : ""}></label>
         ${rapidSettings}
       </section>
       <section class="tuning-column" aria-labelledby="deadZonesTitle">
-        <header class="tuning-column-head"><h3 id="deadZonesTitle">Deadzones</h3><p>Ignore movement at the top and bottom of switch travel.</p></header>
-        <label class="switch-row dead-zone-toggle-row"><span><b>Enable deadzones</b><small>Turning this off saves 0.00 mm for both values.</small></span><input id="deadZoneToggle" class="toggle" type="checkbox" ${deadZoneOn ? "checked" : ""}></label>
+        <header class="tuning-column-head"><h3 id="deadZonesTitle">⟦pages.Deadzones⟧</h3><p>⟦pages.IgnoreMovementAtTheTopAndBottomOf⟧</p></header>
+        <label class="switch-row dead-zone-toggle-row"><span><b>⟦pages.EnableDeadzones⟧</b><small>⟦pages.TurningThisOffSavesMmForBothValues⟧</small></span><input id="deadZoneToggle" class="toggle" type="checkbox" ${deadZoneOn ? "checked" : ""}></label>
         <div class="tuning-fields">
-          ${numberField("pressDeadStroke", "Top dead zone", deadZoneOn ? value.pressDeadStroke : 0, 0, 1, 0.01, "", !deadZoneOn)}
-          ${numberField("releaseDeadStroke", "Bottom dead zone", deadZoneOn ? value.releaseDeadStroke : 0, 0, 1, 0.01, "", !deadZoneOn)}
+          ${numberField("pressDeadStroke", "⟦topDeadZone⟧", deadZoneOn ? value.pressDeadStroke : 0, 0, 1, 0.01, "", !deadZoneOn)}
+          ${numberField("releaseDeadStroke", "⟦bottomDeadZone⟧", deadZoneOn ? value.releaseDeadStroke : 0, 0, 1, 0.01, "", !deadZoneOn)}
         </div>
       </section>
     </div>
-    <div class="apply-row"><button class="button ghost" data-copy-performance type="button">Copy tuning to every key</button></div>`;
+    <div class="apply-row"><button class="button ghost" data-copy-performance type="button">⟦copyTuning⟧</button></div>`;
 }
 function switchSelectorControls() {
   const selected = selectedKey(),
@@ -386,31 +386,31 @@ function switchSelectorControls() {
       return inBrand && (!query || haystack.includes(query));
     });
   if (state.switchCatalogStatus === "loading")
-    return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>Loading magnetic switch profiles…</b></div>`;
+    return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
   if (state.switchCatalogStatus === "error")
-    return `${selectedCard()}<div class="switch-catalog-state error"><b>Switch catalog unavailable</b><small>${esc(state.switchCatalogError || "The local catalog could not be loaded.")}</small></div>`;
+    return `${selectedCard()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
   const cards = visible
     .map((entry) => {
       const active = Number(performance.axisV2Id) === Number(entry.axisV2Id),
         photo = entry.image ? `<img src="${esc(entry.image)}" alt="${esc(entry.name)}" loading="lazy" decoding="async" data-switch-image>` : "",
         placeholder = `<i class="switch-placeholder" data-switch-image-placeholder ${photo ? "hidden" : ""}><span></span></i>`,
         original = entry.name !== entry.originalName
-          ? `<small title="Vendor name">${esc(entry.originalName)}</small>`
+          ? `<small title="⟦pages.VendorName⟧">${esc(entry.originalName)}</small>`
           : "";
-      return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}"><span class="switch-card-media">${photo}${placeholder}</span><span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}<em>${esc(entry.brand)} · ${(entry.axisRangeMax / 1000).toFixed(3)} mm</em></span><span class="switch-card-status">${active ? "SELECTED" : `ID ${entry.axisV2Id}`}</span></button>`;
+      return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}"><span class="switch-card-media">${photo}${placeholder}</span><span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}<em>⟦mpt.Mm2¦${esc(entry.brand)}¦${(entry.axisRangeMax / 1000).toFixed(3)}⟧</em></span><span class="switch-card-status">${active ? "SELECTED" : `⟦pages.Id¦${entry.axisV2Id}⟧`}</span></button>`;
     })
     .join("");
   const readStatus = connected() && state.switchAssignmentsStatus !== "ready"
-    ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "Some assignments could not be read" : "Reading all 64 switch assignments"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "The keyboard map will update once; selecting individual keys is not required."}</small></div></div>`
+    ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "⟦pages.SomeAssignmentsCouldNotBeRead⟧" : "⟦pages.ReadingAllSwitchAssignments⟧"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "⟦pages.TheKeyboardMapWillUpdateOnceSelectingIndividual⟧"}</small></div></div>`
     : "";
-  return `${selectedCard()}${readStatus}<div class="switch-selector-summary"><div><span>CURRENT SWITCH PROFILE</span><b>${currentPending ? "Reading…" : current ? esc(current.name) : `Unknown axis ${Number(performance.axisV2Id) || 0}`}</b><small>${currentPending ? "Loading the selected key's switch record from the keyboard." : current ? `${esc(current.brand)} · ${(current.axisRangeMax / 1000).toFixed(3)} mm travel · coefficient ${current.axisCoefficient}` : "The keyboard-reported axis ID is not present in the local catalog."}</small></div><span class="badge ${current ? "ready" : "experimental"}">${selectedKeyIds().length} KEY${selectedKeyIds().length === 1 ? "" : "S"}</span></div><div class="switch-catalog-toolbar"><input class="search-input" id="switchSearch" type="search" placeholder="Search switch, brand, or alias" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="Magnetic switch brand"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">All <span>${state.switchCatalog.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${esc(brand)} <span>${state.switchCatalog.filter((entry) => entry.brand === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${cards || '<div class="switch-catalog-empty"><b>No switch profiles match this filter.</b><small>Try another brand or search term.</small></div>'}</div><div class="switch-selector-note"><b>Firmware behavior</b><span>Selecting a profile stages its detailed axis ID, range, and coefficient for every selected key—the same three fields used by the original driver. Recalibrate after installing a different switch.</span></div>`;
+  return `${selectedCard()}${readStatus}<div class="switch-selector-summary"><div><span>⟦pages.CurrentSwitchProfile⟧</span><b>${currentPending ? "⟦pages.Reading⟧" : current ? esc(current.name) : `⟦pages.UnknownAxis¦${Number(performance.axisV2Id) || 0}⟧`}</b><small>${currentPending ? "⟦pages.LoadingTheSelectedKeySSwitchRecordFrom⟧" : current ? `⟦pages.MmTravelCoefficient¦${esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧` : "⟦pages.TheKeyboardReportedAxisIdIsNotPresent⟧"}</small></div><span class="badge ${current ? "ready" : "experimental"}">⟦pages.Key¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "S"}⟧</span></div><div class="switch-catalog-toolbar"><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${state.switchCatalog.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${esc(brand)} <span>${state.switchCatalog.filter((entry) => entry.brand === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${cards || '<div class="switch-catalog-empty"><b>⟦switchNoMatches⟧</b><small>⟦tryBrandSearch⟧</small></div>'}</div><div class="switch-selector-note"><b>⟦firmwareBehavior⟧</b><span>⟦pages.SelectingAProfileStagesItsDetailedAxisId⟧</span></div>`;
 }
 function performanceWorkspaceTabs() {
   const tabs = [
-    ["tuning", "Actuation tuning"],
-    ["switches", "Magnetic Switch Selector"],
+    ["tuning", "⟦actuationTuning⟧"],
+    ["switches", "⟦magneticSwitchSelector⟧"],
   ];
-  return `<div class="performance-workspace-tabs" role="tablist" aria-label="Performance settings mode">${tabs.map(([value, label]) => `<button type="button" role="tab" data-performance-workspace="${value}" aria-selected="${state.performanceWorkspace === value}" class="${state.performanceWorkspace === value ? "active" : ""}">${label}</button>`).join("")}</div>`;
+  return `<div class="performance-workspace-tabs" role="tablist" aria-label="⟦pages.PerformanceSettingsMode⟧">${tabs.map(([value, label]) => `<button type="button" role="tab" data-performance-workspace="${value}" aria-selected="${state.performanceWorkspace === value}" class="${state.performanceWorkspace === value ? "active" : ""}">${label}</button>`).join("")}</div>`;
 }
 function keySwitchTravel(key) {
   const performance = state.profile.performance[key.id],
@@ -431,7 +431,7 @@ function travelGaugeTicks(maxTravel = 4) {
       major = index === 0 || index % 5 === 0 || endpoint,
       label = endpoint ? travelRangeLabel(range) : distance.toFixed(1),
       position = Math.min(100, Math.max(0, distance / range * 100));
-    return `<i class="${major ? "major" : ""} ${endpoint ? "endpoint" : ""}" data-travel-tick="${distance.toFixed(3)}" style="--tick-position:${position.toFixed(4)}%" title="${label} mm">${major ? `<span>${label}</span>` : ""}</i>`;
+    return `<i class="${major ? "major" : ""} ${endpoint ? "endpoint" : ""}" data-travel-tick="${distance.toFixed(3)}" style="--tick-position:${position.toFixed(4)}%" title="⟦diagnostics.Mm¦${label}⟧">${major ? `<span>${label}</span>` : ""}</i>`;
   }).join("");
 }
 function liveTravelTarget() {
@@ -465,30 +465,30 @@ function livePressDistancePanel() {
       .filter(({ mm: distance }) => distance >= 0.01)
       .sort((a, b) => b.mm - a.mm);
   return `<section class="panel live-press-panel compact" id="livePressPanel" style="--press-distance:${percent.toFixed(2)}%;--actuation-distance:${actuationPercent.toFixed(2)}%">
-    <div class="panel-head"><div><h2>Live press distance</h2><p>The gauge follows the furthest pressed key ${selectedCount ? "inside the current selection" : "across the whole keyboard"}.</p></div><span id="livePressStatus" class="badge ${connected() ? "ready" : "experimental"}">${connected() ? "LIVE" : "CONNECT"}</span></div>
-    <label class="live-press-scope"><input id="livePressSelectionOnly" type="checkbox" data-keyboard-input="allow" ${state.livePressSelectionOnly ? "checked" : ""}>Track selected keys only</label>
+    <div class="panel-head"><div><h2>⟦livePressDistance⟧</h2><p>⟦pages.TheGaugeFollowsTheFurthestPressedKey¦${selectedCount ? "⟦pages.InsideTheCurrentSelection⟧" : "⟦pages.AcrossTheWholeKeyboard⟧"}⟧</p></div><span id="livePressStatus" class="badge ${connected() ? "ready" : "experimental"}">${connected() ? "LIVE" : "CONNECT"}</span></div>
+    <label class="live-press-scope"><input id="livePressSelectionOnly" type="checkbox" data-keyboard-input="allow" ${state.livePressSelectionOnly ? "checked" : ""}>⟦pages.TrackSelectedKeysOnly⟧</label>
     <div class="live-press-layout">
-      <div class="axis-visual" aria-label="Focused switch travel and actuation point from zero to ${travelRangeLabel(travelMax)} millimeters">
-        <img src="assets/images/axis.png" alt="Magnetic switch axis outline">
+      <div class="axis-visual" aria-label="⟦live.FocusedSwitchTravelAndActuationPointFromZero¦${travelRangeLabel(travelMax)}⟧">
+        <img src="assets/images/axis.png" alt="⟦pages.MagneticSwitchAxisOutline⟧">
         <div class="axis-gauge-pole"><i class="axis-gauge-fill"></i></div>
-        <div class="axis-gauge-scale" data-travel-max="${travelMax.toFixed(3)}">${travelGaugeTicks(travelMax)}<span class="axis-actuation-marker"><b id="liveActuationMarkerLabel">AP ${actuation.toFixed(3)}</b></span></div>
+        <div class="axis-gauge-scale" data-travel-max="${travelMax.toFixed(3)}">${travelGaugeTicks(travelMax)}<span class="axis-actuation-marker"><b id="liveActuationMarkerLabel">⟦live.Ap¦${actuation.toFixed(3)}⟧</b></span></div>
       </div>
       <div class="live-press-readout">
-        <span>TRACKING · <b id="livePressKey">${esc(key.n)}</b></span>
+        <span>⟦pages.Tracking⟧ <b id="livePressKey">${esc(key.n)}</b></span>
         <strong id="livePressValue">${mm.toFixed(3)} <small>mm</small></strong>
-        <div class="live-press-summary"><span><small>Raw route</small><b id="livePressRaw">${raw}</b></span><span><small>Actuation</small><b id="livePressActuation">${actuation.toFixed(3)} mm</b></span><span><small>Scope</small><b id="livePressScope">${selectedCount ? `${selectedCount} selected` : "All keys"}</b></span></div>
-        <div><h3>Pressed keys</h3><p>Multiple switches remain visible at the same time.</p><div class="pressed-key-list" id="pressedKeyList">${active.length ? active.map(({ key, mm: distance }) => `<span><b>${esc(key.n)}</b>${distance.toFixed(3)} mm</span>`).join("") : "<em>Press any key to begin.</em>"}</div></div>
+        <div class="live-press-summary"><span><small>⟦rawRoute⟧</small><b id="livePressRaw">${raw}</b></span><span><small>⟦actuation⟧</small><b id="livePressActuation">⟦diagnostics.Mm¦${actuation.toFixed(3)}⟧</b></span><span><small>⟦scope⟧</small><b id="livePressScope">${selectedCount ? `⟦live.Selected¦${selectedCount}⟧` : "⟦allKeys⟧"}</b></span></div>
+        <div><h3>⟦pressedKeys⟧</h3><p>⟦multipleSwitchesVisible⟧</p><div class="pressed-key-list" id="pressedKeyList">${active.length ? active.map(({ key, mm: distance }) => `<span><b>${esc(key.n)}</b>⟦diagnostics.Mm¦${distance.toFixed(3)}⟧</span>`).join("") : "<em>⟦pressAnyKey⟧</em>"}</div></div>
       </div>
     </div>
   </section>`;
 }
 function performancePage() {
   const switchMode = state.performanceWorkspace === "switches";
-  return `<div class="performance-page"><div class="performance-primary ${state.livePressDistance ? "with-live-monitor" : ""}">${boardPanel({ performance: true })}${state.livePressDistance ? livePressDistancePanel() : ""}</div><section class="panel performance-tuning"><div class="panel-head"><div><span class="eyebrow">PER-KEY HALL SETTINGS</span><h2>${switchMode ? "Magnetic Switch Selector" : "Actuation tuning"}</h2><p>${switchMode ? "Assign captured AE64 Pro magnetic-switch calibration metadata to the selected keys." : "Actuation, Rapid Trigger, and both dead zones are edited together for the selected keys."}</p></div><label class="switch-row live-press-toggle"><span><b>Live press distance</b><small>Show the compact gauge beside the keyboard.</small></span><input id="livePressDistanceToggle" class="toggle" type="checkbox" ${state.livePressDistance ? "checked" : ""} ${connected() && !state.calibrationActive && !state.calibrationBusy ? "" : "disabled"}></label></div>${performanceWorkspaceTabs()}${switchMode ? switchSelectorControls() : performanceControls()}</section></div>`;
+  return `<div class="performance-page"><div class="performance-primary ${state.livePressDistance ? "with-live-monitor" : ""}">${boardPanel({ performance: true })}${state.livePressDistance ? livePressDistancePanel() : ""}</div><section class="panel performance-tuning"><div class="panel-head"><div><span class="eyebrow">⟦perKeyHallSettings⟧</span><h2>${switchMode ? "⟦magneticSwitchSelector⟧" : "⟦actuationTuning⟧"}</h2><p>${switchMode ? "⟦pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata⟧" : "⟦performanceEditTogether⟧"}</p></div><label class="switch-row live-press-toggle"><span><b>⟦livePressDistance⟧</b><small>⟦livePressHint⟧</small></span><input id="livePressDistanceToggle" class="toggle" type="checkbox" ${state.livePressDistance ? "checked" : ""} ${connected() && !state.calibrationActive && !state.calibrationBusy ? "" : "disabled"}></label></div>${performanceWorkspaceTabs()}${switchMode ? switchSelectorControls() : performanceControls()}</section></div>`;
 }
 function layerBar(description) {
   const layers = ["Main", "Fn1", "Fn2", "Fn3"];
-  return `<div class="layer-bar full-span"><div class="layer-tabs" role="tablist" aria-label="Keyboard layer">${layers.map((label, layer) => `<button type="button" role="tab" data-layer="${layer}" aria-selected="${layer === Number(state.profile.layer)}" class="${layer === Number(state.profile.layer) ? "active" : ""}"><span>0${layer + 1}</span>${label}</button>`).join("")}</div><span>${description}</span></div>`;
+  return `<div class="layer-bar full-span"><div class="layer-tabs" role="tablist" aria-label="⟦pages.KeyboardLayer⟧">${layers.map((label, layer) => `<button type="button" role="tab" data-layer="${layer}" aria-selected="${layer === Number(state.profile.layer)}" class="${layer === Number(state.profile.layer) ? "active" : ""}"><span>0${layer + 1}</span>${label}</button>`).join("")}</div><span>${description}</span></div>`;
 }
 function lightingArea(index) {
   return (
@@ -513,7 +513,7 @@ function lightingRange(id, label, value, hint) {
   return `<label class="lighting-range" for="${id}"><span><b>${esc(label)}</b><output id="${id}Value">${Number(value)}</output></span><input id="${id}" type="range" min="0" max="100" step="1" value="${Number(value)}"><small>${esc(hint)}</small></label>`;
 }
 function lightingTabs() {
-  return `<div class="lighting-tabs" role="tablist" aria-label="Lighting sections"><button type="button" role="tab" data-lighting-tab="main" ${typeof nsLedActive === "function" && nsLedActive() ? 'disabled title="Turn off Per LED RGB to edit Main effects"' : ""} aria-selected="${state.lightingTab === "main"}" class="${state.lightingTab === "main" ? "active" : ""}"><span>01</span>${t("lightingMainKeyboard")}</button><button type="button" role="tab" data-lighting-tab="perKey" aria-selected="${state.lightingTab === "perKey"}" class="${state.lightingTab === "perKey" ? "active" : ""}"><span>02</span>${t("lightingPerKey")}</button><button type="button" role="tab" data-lighting-tab="strip" aria-selected="${state.lightingTab === "strip"}" class="${state.lightingTab === "strip" ? "active" : ""}"><span>03</span>${t("lightingDecorative")}</button>${fnLightingTabButton()}</div>`;
+  return `<div class="lighting-tabs" role="tablist" aria-label="⟦pages.LightingSections⟧"><button type="button" role="tab" data-lighting-tab="main" ${typeof nsLedActive === "function" && nsLedActive() ? 'disabled title="⟦pages.TurnOffPerLedRgbToEditMain⟧"' : ""} aria-selected="${state.lightingTab === "main"}" class="${state.lightingTab === "main" ? "active" : ""}"><span>01</span>${t("lightingMainKeyboard")}</button><button type="button" role="tab" data-lighting-tab="perKey" aria-selected="${state.lightingTab === "perKey"}" class="${state.lightingTab === "perKey" ? "active" : ""}"><span>02</span>${t("lightingPerKey")}</button><button type="button" role="tab" data-lighting-tab="strip" aria-selected="${state.lightingTab === "strip"}" class="${state.lightingTab === "strip" ? "active" : ""}"><span>03</span>${t("lightingDecorative")}</button>${fnLightingTabButton()}</div>`;
 }
 function lightingPowerControls(base, includeLedBanks = false) {
   const upper = base.open && Boolean(Number(base.openMode) & LIGHTING_OPEN_MODE.UPPER),
@@ -522,7 +522,7 @@ function lightingPowerControls(base, includeLedBanks = false) {
       ? `<label class="lighting-power">
     <span>
         <b>${t("lightingUpper")}</b>
-        <small>bit 2</small>
+        <small>⟦pages.Bit⟧</small>
     </span>
     <input id="upperLighting" class="toggle" type="checkbox" ${upper ? "checked" : "" }>
 </label>
@@ -530,12 +530,12 @@ function lightingPowerControls(base, includeLedBanks = false) {
 <label class="lighting-power">
     <span>
         <b>${t("lightingLower")}</b>
-        <small>bit 1</small>
+        <small>⟦pages.Bit2⟧</small>
     </span>
     <input id="lowerLighting" class="toggle" type="checkbox" ${lower ? "checked" : "" }>
 </label>`
       : "";
-  return `<label class="lighting-power"><span><b>${t("lightingPower")}</b><small>${base.open ? "On" : "Off"} · firmware value ${base.open ? base.openMode || 1 : 0}</small></span><input id="lightingOpen" class="toggle" type="checkbox" ${base.open ? "checked" : ""}></label>${ledBanks}`;
+  return `<label class="lighting-power"><span><b>${t("lightingPower")}</b><small>⟦pages.FirmwareValue¦${base.open ? "⟦pages.On⟧" : "⟦pages.Off⟧"}¦${base.open ? base.openMode || 1 : 0}⟧</small></span><input id="lightingOpen" class="toggle" type="checkbox" ${base.open ? "checked" : ""}></label>${ledBanks}`;
 }
 function lightingPowerPanel(base, title, description) {
   return `<section class="panel full-span area-power-panel"><div class="area-power-summary"><div><h2>${esc(title)}</h2><p>${esc(description)}</p></div>${lightingPowerControls(base)}</div></section>`;
@@ -543,12 +543,12 @@ function lightingPowerPanel(base, title, description) {
 function lightingModePanel(base, count, target, area, reportedCount = count) {
   const modes = LIGHTING_MODE_OPTIONS.slice(0, count),
     showExperimental = target === "main" && Number(base.mode) >= reportedCount;
-  return `<section class="panel lighting-mode-panel"><div class="panel-head"><div><h2>${t("lightingMode")}</h2><p>${t("lightingModeHint")}</p></div><span class="badge ready">${count} MODES</span></div><div class="lighting-mode-grid">${modes
+  return `<section class="panel lighting-mode-panel"><div class="panel-head"><div><h2>${t("lightingMode")}</h2><p>${t("lightingModeHint")}</p></div><span class="badge ready">⟦modeCount¦${count}⟧</span></div><div class="lighting-mode-grid">${modes
     .map((mode) => {
       const experimental = mode.value >= reportedCount;
-      return `<button type="button" data-lighting-mode="${mode.value}" data-lighting-target="${target}" class="${mode.value === Number(base.mode) ? "active " : ""}${experimental ? "experimental" : ""}"><span>${mode.label}${experimental ? " *" : ""}</span><small>${experimental ? "UNADVERTISED" : "Area " + area} · value ${mode.value}</small></button>`;
+      return `<button type="button" data-lighting-mode="${mode.value}" data-lighting-target="${target}" class="${mode.value === Number(base.mode) ? "active " : ""}${experimental ? "experimental" : ""}"><span>${mode.label}${experimental ? " *" : ""}</span><small>⟦pages.Value¦${experimental ? "UNADVERTISED" : "⟦pages.Area⟧ " + area}¦${mode.value}⟧</small></button>`;
     })
-    .join("")}</div>${showExperimental ? '<div class="capture-note experimental-note lighting-mode-warning"><strong>L21–L23 are experimental</strong><span>AE64 area 0 advertises values 0–19. Catalog values 20–22 are exposed for testing; Apply accepts a value only when the keyboard reads it back unchanged.</span></div>' : ""}</section>`;
+    .join("")}</div>${showExperimental ? '<div class="capture-note experimental-note lighting-mode-warning"><strong>⟦pages.L21L23AreExperimental⟧</strong><span>⟦pages.Ae64AreaAdvertisesValuesCatalogValuesAreExposed⟧</span></div>' : ""}</section>`;
 }
 function lightingDirection(base, target) {
   return `<div class="lighting-direction"><span><b>${t("lightingDirection")}</b></span><div><button type="button" data-lighting-direction="0" data-lighting-target="${target}" class="${Number(base.direction) === 0 ? "active" : ""}">→ ${t("lightingForward")}</button><button type="button" data-lighting-direction="1" data-lighting-target="${target}" class="${Number(base.direction) === 1 ? "active" : ""}">← ${t("lightingBackward")}</button></div></div>`;
@@ -560,7 +560,7 @@ function lightingPalettePanel(base, palette, target) {
     colorId = target === "main" ? "paletteColor" : "stripPaletteColor",
     hexId = target === "main" ? "paletteHex" : "stripPaletteHex",
     rgbPrefix = target === "main" ? "paletteRgb" : "stripPaletteRgb";
-  return `<section class="panel full-span lighting-palette-panel"><div class="panel-head"><div><h2>${t("lightingPalette")}</h2><p>Select rainbow or edit one of seven colors.</p></div><span class="badge ${rainbow ? "experimental" : "ready"}">${rainbow ? "RAINBOW" : `COLOR ${paletteIndex}`}</span></div><div class="palette palette-large">${palette.map((swatch, index) => `<button type="button" data-palette="${index}" data-lighting-target="${target}" class="${index === paletteIndex ? "active " : ""}${index === 0 ? "rainbow" : ""}" style="--swatch:${esc(swatch)}" aria-label="${index === 0 ? "Select firmware rainbow palette" : `Select palette color ${index}`}" title="${index === 0 ? "Rainbow · firmware index 0" : esc(swatch)}"><span>${index === 0 ? "RGB" : String(index).padStart(2, "0")}</span></button>`).join("")}</div><div class="palette-editor enhanced-palette-editor ${rainbow ? "rainbow-selected" : ""}" style="--active-color:${esc(activeColor)}"><div class="color-preview-stack"><div class="${rainbow ? "rainbow-chip " : ""}color-preview ${rainbow ? "rainbow" : ""}" aria-hidden="true">${rainbow ? `<input id="${colorId}" type="color" value="${esc(activeColor)}" disabled>` : `<input id="${colorId}" type="color" value="${esc(activeColor)}" aria-label="${t("lightingActiveColor")}">`}</div><span>${rainbow ? "Firmware spectrum" : esc(activeColor.toUpperCase())}</span></div><div class="palette-edit-fields"><label class="field"><span>${rainbow ? "Firmware palette" : t("lightingActiveColor")}</span><input id="${hexId}" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${rainbow ? "RAINBOW" : esc(activeColor.toUpperCase())}" data-keyboard-input="allow" ${rainbow ? "disabled" : ""}><small>${rainbow ? "Select a solid swatch to edit its color." : `Enter HEX or RGB, or choose a swatch.`}</small></label>${colorChannelInputs(rgbPrefix, activeColor, rainbow)}${recentColorSwatches("data-palette-preset", rainbow, target)}</div></div></section>`;
+  return `<section class="panel full-span lighting-palette-panel"><div class="panel-head"><div><h2>${t("lightingPalette")}</h2><p>⟦pages.SelectRainbowOrEditOneOfSevenColors⟧</p></div><span class="badge ${rainbow ? "experimental" : "ready"}">${rainbow ? "RAINBOW" : `⟦pages.Color¦${paletteIndex}⟧`}</span></div><div class="palette palette-large">${palette.map((swatch, index) => `<button type="button" data-palette="${index}" data-lighting-target="${target}" class="${index === paletteIndex ? "active " : ""}${index === 0 ? "rainbow" : ""}" style="--swatch:${esc(swatch)}" aria-label="${index === 0 ? "⟦pages.SelectFirmwareRainbowPalette⟧" : `⟦pages.SelectPaletteColor¦${index}⟧`}" title="${index === 0 ? "⟦pages.RainbowFirmwareIndex⟧" : esc(swatch)}"><span>${index === 0 ? "RGB" : String(index).padStart(2, "0")}</span></button>`).join("")}</div><div class="palette-editor enhanced-palette-editor ${rainbow ? "rainbow-selected" : ""}" style="--active-color:${esc(activeColor)}"><div class="color-preview-stack"><div class="${rainbow ? "rainbow-chip " : ""}color-preview ${rainbow ? "rainbow" : ""}" aria-hidden="true">${rainbow ? `<input id="${colorId}" type="color" value="${esc(activeColor)}" disabled>` : `<input id="${colorId}" type="color" value="${esc(activeColor)}" aria-label="${t("lightingActiveColor")}">`}</div><span>${rainbow ? "⟦firmwareSpectrum⟧" : esc(activeColor.toUpperCase())}</span></div><div class="palette-edit-fields"><label class="field"><span>${rainbow ? "⟦firmwarePalette⟧" : t("lightingActiveColor")}</span><input id="${hexId}" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${rainbow ? "RAINBOW" : esc(activeColor.toUpperCase())}" data-keyboard-input="allow" ${rainbow ? "disabled" : ""}><small>${rainbow ? "⟦pages.SelectASolidSwatchToEditItsColor⟧" : `⟦pages.EnterHexOrRgbOrChooseASwatch⟧`}</small></label>${colorChannelInputs(rgbPrefix, activeColor, rainbow)}${recentColorSwatches("data-palette-preset", rainbow, target)}</div></div></section>`;
 }
 function mainLightingPage() {
   const lighting = state.profile.lighting,
@@ -576,10 +576,10 @@ function perKeyLightingPage() {
     hasSelection = ids.length > 0,
     blocked = connected() && expectsProfileMainRgb() && !profileMainRgbAvailable(),
     editable = hasSelection && !blocked,
-    scope = !connected() ? "Connect to check where this keyboard stores per-key colors."
-      : blocked ? "Per-profile RGB could not be verified. Reconnect to enable editing."
-      : profileMainRgbAvailable() ? `Per-key colors are saved to onboard slot ${Number(state.profile.profileIndex) + 1}.`
-      : "This firmware shares per-key colors across all onboard profiles.",
+    scope = !connected() ? "⟦pages.ConnectToCheckWhereThisKeyboardStoresPer⟧"
+      : blocked ? "⟦pages.PerProfileRgbCouldNotBeVerifiedReconnect⟧"
+      : profileMainRgbAvailable() ? `⟦pages.PerKeyColorsAreSavedToOnboardSlot¦${Number(state.profile.profileIndex) + 1}⟧`
+      : "⟦pages.ThisFirmwareSharesPerKeyColorsAcrossAll⟧",
     color = lighting.perKey[key.id] || "#73f0c0",
     enabled =
       hasSelection && ids.every((id) => Boolean(lighting.customEnabled?.[id])),
@@ -590,8 +590,8 @@ function perKeyLightingPage() {
     customCount = Object.values(lighting.customEnabled || {}).filter(
       Boolean,
     ).length,
-    label = ids.length === 1 ? `${keys[ids[0]].n}${keys[ids[0]].n === "Space" ? " · 5 LEDs" : ""}` : `${ids.length} keys`;
-  return `<div class="lighting-layout"><section class="panel per-key-editor"><div class="panel-head"><div><h2>${hasSelection ? `${esc(label)} · ${t("lightingCustomOverride")}` : "Select keys in the preview"}</h2><p>Drag a rectangular marquee over keys. Hold Ctrl while dragging or clicking to toggle the enclosed keys.</p><p class="per-key-storage-scope">${scope} Main lighting: RGB888 &middot; 24-bit color.</p></div><span class="badge ${enabled ? "ready" : mixed ? "experimental" : ""}">${ids.length} SELECTED</span></div><div class="switch-row"><div><h3>${t("lightingCustomOverride")}</h3><p>The setting is applied to every selected key target. Space is one target but writes its five physical RGB LEDs.</p></div><input id="keyCustomEnabled" class="toggle" type="checkbox" ${enabled ? "checked" : ""} ${editable ? "" : "disabled"}></div>${perKeyColorPicker(color, !editable)}<div class="per-key-color-meta"><span><b>${esc(color.toUpperCase())}</b><small>${customCount} of 64 key targets currently use overrides.</small></span><div class="apply-row"><button class="button ghost" id="clearKeyColor" type="button" ${editable ? "" : "disabled"}>Clear selected overrides</button><button class="button primary" id="copyKeyColor" type="button" ${editable ? "" : "disabled"}>${t("lightingCopyAll")}</button></div></div></section><section class="panel matrix-card"><div class="panel-head"><div><h2>Keyboard LED framebuffer</h2><p>Nine packets cover the firmware's 6 × 21 address space.</p></div><span class="badge">9 × 15 RECORDS</span></div><ul class="fact-list"><li><span>Visible keys</span><strong>64</strong></li><li><span>Spacebar RGB cells</span><strong>5</strong></li><li><span>Selected keys</span><strong>${ids.length}</strong></li><li><span>Live refresh</span><strong>24 FPS</strong></li></ul><div class="apply-row"><button class="button ghost" id="loadCustomLighting" type="button">${t("lightingReadMatrix")}</button><button class="button ghost" id="clearAllKeyColors" type="button" ${blocked ? "disabled" : ""}>${t("lightingClearAll")}</button></div></section></div>`;
+    label = ids.length === 1 ? `${keys[ids[0]].n}${keys[ids[0]].n === "Space" ? " ⟦pages.Leds⟧" : ""}` : `⟦keyCount¦${ids.length}⟧`;
+  return `<div class="lighting-layout"><section class="panel per-key-editor"><div class="panel-head"><div><h2>${hasSelection ? `${esc(label)} · ${t("lightingCustomOverride")}` : "⟦selectKeysPreview⟧"}</h2><p>⟦dragSelectKeys⟧</p><p class="per-key-storage-scope">⟦pages.MainLightingRgb888BitColor¦${scope}⟧</p></div><span class="badge ${enabled ? "ready" : mixed ? "experimental" : ""}">⟦pages.Selected¦${ids.length}⟧</span></div><div class="switch-row"><div><h3>${t("lightingCustomOverride")}</h3><p>⟦pages.TheSettingIsAppliedToEverySelectedKey⟧</p></div><input id="keyCustomEnabled" class="toggle" type="checkbox" ${enabled ? "checked" : ""} ${editable ? "" : "disabled"}></div>${perKeyColorPicker(color, !editable)}<div class="per-key-color-meta"><span><b>${esc(color.toUpperCase())}</b><small>⟦pages.OfKeyTargetsCurrentlyUseOverrides¦${customCount}⟧</small></span><div class="apply-row"><button class="button ghost" id="clearKeyColor" type="button" ${editable ? "" : "disabled"}>⟦clearSelectedOverrides⟧</button><button class="button primary" id="copyKeyColor" type="button" ${editable ? "" : "disabled"}>${t("lightingCopyAll")}</button></div></div></section><section class="panel matrix-card"><div class="panel-head"><div><h2>⟦keyboardFramebuffer⟧</h2><p>⟦pages.NinePacketsCoverTheFirmwareSAddressSpace⟧</p></div><span class="badge">⟦pages.Records⟧</span></div><ul class="fact-list"><li><span>⟦visibleKeys⟧</span><strong>64</strong></li><li><span>⟦spacebarRgbCells⟧</span><strong>5</strong></li><li><span>⟦selectedKeys⟧</span><strong>${ids.length}</strong></li><li><span>⟦liveRefresh⟧</span><strong>⟦pages.Fps⟧</strong></li></ul><div class="apply-row"><button class="button ghost" id="loadCustomLighting" type="button">${t("lightingReadMatrix")}</button><button class="button ghost" id="clearAllKeyColors" type="button" ${blocked ? "disabled" : ""}>${t("lightingClearAll")}</button></div></section></div>`;
 }
 function stripLedButton(index, side) {
   const lighting = state.profile.lighting.decorative,
@@ -616,26 +616,26 @@ function stripLedButton(index, side) {
       state.page === "lighting" &&
       state.lightingTab === "strip" &&
       state.stripSelection.has(index);
-  return `<button type="button" ${fnLightingEditing() ? 'disabled aria-disabled="true"' : ""} data-strip-led="${index}" data-strip-side="${side}" class="${selected ? "selected" : ""} ${custom ? "custom" : ""}" style="--led-color:${esc(color)}" title="LED ${index} · ${esc(color.toUpperCase())}" aria-pressed="${selected}"><span>${index}</span></button>`;
+  return `<button type="button" ${fnLightingEditing() ? 'disabled aria-disabled="true"' : ""} data-strip-led="${index}" data-strip-side="${side}" class="${selected ? "selected" : ""} ${custom ? "custom" : ""}" style="--led-color:${esc(color)}" title="⟦live.Led¦${index}¦${esc(color.toUpperCase())}⟧" aria-pressed="${selected}"><span>${index}</span></button>`;
 }
 function stripHtml(keyboard = keyboardHtml({ lighting: true })) {
   const side = (name) =>
     DECORATIVE_LAYOUT[name]
       .map((index) => stripLedButton(index, name))
       .join("");
-  return `<div class="decorative-frame" aria-label="Light strip physical perimeter with 38 LEDs"><div class="decorative-side decorative-top">${side("top")}</div><div class="decorative-side decorative-left">${side("left")}</div><div class="decorative-keyboard-core lighting-preview">${keyboard}</div><div class="decorative-side decorative-right">${side("right")}</div><div class="decorative-side decorative-bottom">${side("bottom")}</div></div>`;
+  return `<div class="decorative-frame" aria-label="⟦pages.LightStripPhysicalPerimeterWithLeds⟧"><div class="decorative-side decorative-top">${side("top")}</div><div class="decorative-side decorative-left">${side("left")}</div><div class="decorative-keyboard-core lighting-preview">${keyboard}</div><div class="decorative-side decorative-right">${side("right")}</div><div class="decorative-side decorative-bottom">${side("bottom")}</div></div>`;
 }
 function unifiedLightingPreview() {
   const keyCount = lightingKeyIds().length,
     stripCount = stripLedIds().length,
     hints = {
-      main: "Choose an effect below. Apply sends your staged choice to the keyboard.",
+      main: "⟦pages.ChooseAnEffectBelowApplySendsYourStaged⟧",
       perKey:
-        "Drag a rectangle over keyboard keys. Ctrl+drag or Ctrl+click toggles keys.",
+        "⟦pages.DragARectangleOverKeyboardKeysCtrlDrag⟧",
       strip:
-        "Drag a rectangle over the four light-strip sides. Ctrl toggles LEDs.",
+        "⟦pages.DragARectangleOverTheFourLightStrip⟧",
     };
-  return `<section class="panel unified-lighting-preview"><div class="panel-head"><div><h2>Unified live lighting</h2><p>The keyboard and all 38 perimeter LEDs stay visible while the settings below change.</p></div><span id="lightingEffectPreviewStatus" class="badge ${lightingEffectPreviewSource().kind === "live" ? "ready" : ""}">${lightingEffectPreviewLabel()}</span></div><div class="unified-preview-scroll"><i class="lighting-selection-marquee" aria-hidden="true"></i>${stripHtml(typeof nsLedActive === "function" && nsLedActive() ? nsLedBoard() : undefined)}</div><p id="lightingEffectPreviewNote" class="effect-preview-note"></p><div class="board-footer"><span>${hints[state.lightingTab]}</span><span id="lightingSelectionSummary">${state.lightingTab === "perKey" ? `Selected: <b>${keyCount} key${keyCount === 1 ? "" : "s"}</b>` : state.lightingTab === "strip" ? `Selected: <b>${stripCount} LED${stripCount === 1 ? "" : "s"}</b>` : "Preview mode"}</span></div></section>`;
+  return `<section class="panel unified-lighting-preview"><div class="panel-head"><div><h2>⟦unifiedLiveLighting⟧</h2><p>⟦unifiedLiveLightingDescription⟧</p></div><span id="lightingEffectPreviewStatus" class="badge ${lightingEffectPreviewSource().kind === "live" ? "ready" : ""}">${lightingEffectPreviewLabel()}</span></div><div class="unified-preview-scroll"><i class="lighting-selection-marquee" aria-hidden="true"></i>${stripHtml(typeof nsLedActive === "function" && nsLedActive() ? nsLedBoard() : undefined)}</div><p id="lightingEffectPreviewNote" class="effect-preview-note"></p><div class="board-footer"><span>${hints[state.lightingTab]}</span><span id="lightingSelectionSummary">${state.lightingTab === "perKey" ? `⟦fn-lighting.Selected⟧ <b>⟦pages.Key2¦${keyCount}¦${keyCount === 1 ? "" : "s"}⟧</b>` : state.lightingTab === "strip" ? `⟦fn-lighting.Selected⟧ <b>⟦pages.Led¦${stripCount}¦${stripCount === 1 ? "" : "s"}⟧</b>` : "⟦previewMode⟧"}</span></div></section>`;
 }
 function decorativeLightingPage() {
   const lighting = state.profile.lighting.decorative,
@@ -656,7 +656,7 @@ function decorativeLightingPage() {
       !enabled &&
       ids.some((index) => Boolean(lighting.customEnabled[index])),
     customCount = lighting.customEnabled.filter(Boolean).length;
-  return `<div class="lighting-layout">${lightingPowerPanel(base, t("lightingDecorative"), "Controls the independent 38-LED perimeter area.")}${lightingModePanel(base, count, "strip", 1)}${lightingTunePanel(base, "strip", 1)}${lightingPalettePanel(base, lighting.palette, "strip")}<section class="panel full-span strip-editor"><div class="panel-head"><div><h2>${hasSelection ? `${ids.length} light strip LED${ids.length === 1 ? "" : "s"} selected` : "Select LEDs on the four sides"}</h2><p>Drag a rectangular marquee over any of the four sides. Hold Ctrl to toggle the enclosed LEDs.</p></div><span class="badge ${enabled ? "ready" : mixed ? "experimental" : ""}">${ids.length} SELECTED</span></div><div class="strip-editor-grid"><label class="switch-row"><span><b>${t("lightingCustomOverride")}</b><small>The setting is applied to every selected light-strip LED.</small></span><input id="stripCustomEnabled" class="toggle" type="checkbox" ${enabled ? "checked" : ""} ${hasSelection ? "" : "disabled"}></label><div class="key-color-editor strip-color-editor"><input id="stripColor" type="color" value="${esc(color)}" aria-label="Selected strip LED color" ${hasSelection ? "" : "disabled"}><div class="strip-color-summary"><span>Selected strip color</span><strong>${esc(color.toUpperCase())}</strong><small>${customCount} of 38 overrides enabled.</small></div><div class="strip-color-fields"><label class="field"><span>HEX</span><input id="stripColorHex" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${esc(color.toUpperCase())}" data-keyboard-input="allow" ${hasSelection ? "" : "disabled"}></label>${colorChannelInputs("stripColorChannel", color, !hasSelection)}${recentColorSwatches("data-strip-color-preset", !hasSelection)}</div></div></div><div class="apply-row"><button class="button ghost" id="loadStripLighting" type="button">${t("lightingReadMatrix")}</button><button class="button ghost" id="clearStripColor" type="button" ${hasSelection ? "" : "disabled"}>Clear selected overrides</button><button class="button ghost" id="clearAllStripColors" type="button">${t("lightingClearStrip")}</button><button class="button primary" id="copyStripColor" type="button" ${hasSelection ? "" : "disabled"}>${t("lightingCopyStrip")}</button></div></section></div>`;
+  return `<div class="lighting-layout">${lightingPowerPanel(base, t("lightingDecorative"), "⟦pages.ControlsTheIndependentLedPerimeterArea⟧")}${lightingModePanel(base, count, "strip", 1)}${lightingTunePanel(base, "strip", 1)}${lightingPalettePanel(base, lighting.palette, "strip")}<section class="panel full-span strip-editor"><div class="panel-head"><div><h2>${hasSelection ? `⟦pages.LightStripLedSelected¦${ids.length}¦${ids.length === 1 ? "" : "s"}⟧` : "⟦selectLedsSides⟧"}</h2><p>⟦dragSelectStrip⟧</p></div><span class="badge ${enabled ? "ready" : mixed ? "experimental" : ""}">⟦pages.Selected¦${ids.length}⟧</span></div><div class="strip-editor-grid"><label class="switch-row"><span><b>${t("lightingCustomOverride")}</b><small>⟦pages.TheSettingIsAppliedToEverySelectedLight⟧</small></span><input id="stripCustomEnabled" class="toggle" type="checkbox" ${enabled ? "checked" : ""} ${hasSelection ? "" : "disabled"}></label><div class="key-color-editor strip-color-editor"><input id="stripColor" type="color" value="${esc(color)}" aria-label="⟦pages.SelectedStripLedColor⟧" ${hasSelection ? "" : "disabled"}><div class="strip-color-summary"><span>⟦selectedStripColor⟧</span><strong>${esc(color.toUpperCase())}</strong><small>⟦pages.OfOverridesEnabled¦${customCount}⟧</small></div><div class="strip-color-fields"><label class="field"><span>⟦fn-lighting.Hex⟧</span><input id="stripColorHex" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${esc(color.toUpperCase())}" data-keyboard-input="allow" ${hasSelection ? "" : "disabled"}></label>${colorChannelInputs("stripColorChannel", color, !hasSelection)}${recentColorSwatches("data-strip-color-preset", !hasSelection)}</div></div></div><div class="apply-row"><button class="button ghost" id="loadStripLighting" type="button">${t("lightingReadMatrix")}</button><button class="button ghost" id="clearStripColor" type="button" ${hasSelection ? "" : "disabled"}>⟦clearSelectedOverrides⟧</button><button class="button ghost" id="clearAllStripColors" type="button">${t("lightingClearStrip")}</button><button class="button primary" id="copyStripColor" type="button" ${hasSelection ? "" : "disabled"}>${t("lightingCopyStrip")}</button></div></section></div>`;
 }
 function lightingPage() {
   if (fnLightingEditing()) return fnLightingLayout();
@@ -665,7 +665,7 @@ function lightingPage() {
   const lighting = state.profile.lighting,
     keyboardOff = !ns && !lighting.base.open,
     stripOff = !lighting.decorative.base.open;
-  return `<div class="lighting-page lighting-context-${state.lightingTab} ${keyboardOff ? "keyboard-off" : ""} ${stripOff ? "strip-off" : ""}"><section class="panel lighting-command"><div class="lighting-command-copy"><span class="eyebrow">RGB / LIVE FRAMEBUFFER</span><h2>Keyboard + light strip</h2><p>Apply changes and check your keyboard.</p><span id="liveRgbStatus" class="badge ${state.liveLighting && connected() && !isFnLightingTab() ? "ready" : ""}">${state.liveLighting && connected() && !isFnLightingTab() ? "LIVE · READING" : "LIVE · PAUSED"}</span></div><div class="lighting-command-controls"><label class="lighting-power live-rgb-toggle"><span><b>${t("lightingLive")}</b><small>${t("lightingLiveHint")}</small></span><input id="lightingLive" class="toggle" type="checkbox" ${state.liveLighting ? "checked" : ""}></label>${typeof nsLedToggle === "function" ? nsLedToggle() : ""}${state.lightingTab === "main" ? lightingPowerControls(lighting.base, true) : ""}</div></section>${unifiedLightingPreview()}<section class="panel lighting-section-nav">${lightingTabs()}${lightingReadStatus()}</section>${state.lightingTab === "main" ? mainLightingPage() : state.lightingTab === "perKey" ? (ns ? nsLedEditor() : perKeyLightingPage()) : decorativeLightingPage()}</div>`;
+  return `<div class="lighting-page lighting-context-${state.lightingTab} ${keyboardOff ? "keyboard-off" : ""} ${stripOff ? "strip-off" : ""}"><section class="panel lighting-command"><div class="lighting-command-copy"><span class="eyebrow">⟦rgbLiveFramebuffer⟧</span><h2>⟦keyboardLightStrip⟧</h2><p>⟦pages.ApplyChangesAndCheckYourKeyboard⟧</p><span id="liveRgbStatus" class="badge ${state.liveLighting && connected() && !isFnLightingTab() ? "ready" : ""}">${state.liveLighting && connected() && !isFnLightingTab() ? "⟦pages.LiveReading⟧" : "⟦pages.LivePaused⟧"}</span></div><div class="lighting-command-controls"><label class="lighting-power live-rgb-toggle"><span><b>${t("lightingLive")}</b><small>${t("lightingLiveHint")}</small></span><input id="lightingLive" class="toggle" type="checkbox" ${state.liveLighting ? "checked" : ""}></label>${typeof nsLedToggle === "function" ? nsLedToggle() : ""}${state.lightingTab === "main" ? lightingPowerControls(lighting.base, true) : ""}</div></section>${unifiedLightingPreview()}<section class="panel lighting-section-nav">${lightingTabs()}${lightingReadStatus()}</section>${state.lightingTab === "main" ? mainLightingPage() : state.lightingTab === "perKey" ? (ns ? nsLedEditor() : perKeyLightingPage()) : decorativeLightingPage()}</div>`;
 }
 function mappedOptions(options, current, supportedValues, labelFor) {
   const supported = new Set(supportedValues.map(Number)),
@@ -678,14 +678,14 @@ function mappedOptions(options, current, supportedValues, labelFor) {
   return normalized
     .map(
       (option) =>
-        `<option value="${option.value}" ${option.value === Number(current) ? "selected" : ""}>${esc(option.unknown ? `Unknown device value ${option.value}` : labelFor(option))}</option>`,
+        `<option value="${option.value}" ${option.value === Number(current) ? "selected" : ""}>${esc(option.unknown ? `⟦pages.UnknownDeviceValue¦${option.value}⟧` : labelFor(option))}</option>`,
     )
     .join("");
 }
 function settingsPage() {
   const settings = state.profile.settings,
     activeProfile = state.profile.profileIndex + 1,
-    connectedLabel = connected() ? `Firmware ${esc(state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?")}` : "Offline workspace";
+    connectedLabel = connected() ? `⟦pages.Firmware¦${esc(state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?")}⟧` : "⟦offlineWorkspace⟧";
   const systemOptions = mappedOptions(
     SYSTEM_MODE_OPTIONS,
     settings.systemMode,
@@ -696,48 +696,48 @@ function settingsPage() {
     POLLING_RATE_OPTIONS,
     settings.reportRate,
     state.hardware.reportRates,
-    (option) => `${option.hz.toLocaleString()} Hz`,
+    (option) => `⟦max-led.Hz¦${option.hz.toLocaleString()}⟧`,
   );
   const reconnect = connected()
     ? ""
-    : `<button class="button primary" id="reconnectKeyboard" type="button">Reconnect keyboard</button>`;
+    : `<button class="button primary" id="reconnectKeyboard" type="button">⟦reconnectKeyboard⟧</button>`;
   const themes = THEME_OPTIONS.map((theme) => `<button class="theme-choice ${state.theme === theme.value ? "active" : ""}" type="button" data-theme-choice="${theme.value}" aria-pressed="${state.theme === theme.value}" style="--theme-color:${theme.color}"><i><span></span></i><b>${theme.label}</b><small>${theme.hint}</small></button>`).join("");
-  return `<div class="settings-page"><section class="panel settings-hero"><div class="settings-hero-copy"><h2>AE64 Pro settings</h2></div><div class="settings-connection ${connected() ? "online" : ""}"><i></i><div><small>${connected() ? "KEYBOARD CONNECTED" : "KEYBOARD OFFLINE"}</small><b>${connectedLabel}</b></div>${reconnect}</div><div class="settings-hero-facts"><span><small>Active profile</small><b>0${activeProfile}</b></span><span><small>System</small><b>${Number(settings.systemMode) === 1 ? "macOS" : "Windows"}</b></span><span><small>Polling</small><b>${POLLING_RATE_OPTIONS.find((option) => option.value === Number(settings.reportRate))?.hz.toLocaleString() || "?"} Hz</b></span></div></section>${transportPanel()}<div class="settings-grid"><section class="panel settings-card settings-usb"><div class="settings-card-icon">↯</div><div class="panel-head"><div><h2>System & USB</h2></div></div><div class="form-grid"><label class="field"><span>System mode</span><select id="systemMode">${systemOptions}</select></label><label class="field"><span>Polling rate</span><select id="reportRate">${pollingOptions}</select><small>USB reconnects automatically after a change.</small></label><label class="field"><span>RGB sleep timer</span><div class="input-with-unit"><input id="sleepTime" type="number" min="0" max="65535" value="${settings.sleepTime}"><span>minutes</span></div><small>Set to 0 to keep lighting on.</small></label>${typeof settingsRefreshControl === "function" ? settingsRefreshControl() : ""}</div><label class="switch-row setting-switch"><span><b>Shake optimization</b><small>Filter small fluctuations in key travel.</small></span><input id="shake" class="toggle" type="checkbox" ${settings.shake ? "checked" : ""}></label></section><section class="panel settings-card settings-profile"><div class="settings-card-icon">P${activeProfile}</div><div class="panel-head"><div><h2>Onboard profile</h2><p>Rename or switch the loaded configuration.</p></div><span class="badge">${state.hardware.configIndexes.length} SLOTS</span></div><label class="field"><span>Profile ${activeProfile} name</span><input id="profileName" type="text" maxlength="32" data-keyboard-input="allow" value="${esc(state.hardware.configNames[state.profile.profileIndex] || `Profile ${activeProfile}`)}"><small>The quick switch remains at the top of the navigation bar.</small></label><div class="profile-slot-row" role="group" aria-label="Onboard profile">${state.hardware.configIndexes.map((index) => `<button type="button" data-profile-slot="${index}" class="${index === state.profile.profileIndex ? "active" : ""}" aria-pressed="${index === state.profile.profileIndex}" title="Switch to profile ${index + 1}">${index + 1}</button>`).join("")}</div><div class="apply-row"><button class="button ghost" id="saveProfileName" type="button">Save profile name</button></div></section><section class="panel settings-card settings-appearance"><div class="settings-card-icon">◐</div><div class="panel-head"><div><h2>Appearance</h2><p>Your theme is saved in this browser.</p></div></div><div class="theme-grid" role="group" aria-label="Driver appearance">${themes}</div></section><section class="panel settings-card settings-files"><div class="settings-card-icon">⇅</div><div class="panel-head"><div><h2>Backup</h2><p>Import a saved profile or export the current one as a JSON file.</p></div></div><div class="file-actions"><button class="button ghost" id="importProfile" type="button"><span>Import</span><small>Open JSON</small></button><button class="button primary" id="exportProfile" type="button"><span>Export</span><small>Download JSON</small></button></div></section><section class="panel settings-card settings-recovery"><div class="settings-card-icon danger">!</div><div class="panel-head"><div><h2>Recovery</h2><p>Replace the current profile or all four profiles with the Typing preset.</p></div></div><div class="recovery-row"><button class="button danger" id="restoreTypingProfile" type="button" data-keyboard-input="allow" aria-haspopup="dialog" disabled>Restore defaults</button></div></section></div></div>`;
+  return `<div class="settings-page"><section class="panel settings-hero"><div class="settings-hero-copy"><h2>⟦ae64Settings⟧</h2></div><div class="settings-connection ${connected() ? "online" : ""}"><i></i><div><small>${connected() ? "⟦keyboardConnected⟧" : "⟦keyboardOffline⟧"}</small><b>${connectedLabel}</b></div>${reconnect}</div><div class="settings-hero-facts"><span><small>⟦activeProfile⟧</small><b>0${activeProfile}</b></span><span><small>⟦system⟧</small><b>${Number(settings.systemMode) === 1 ? "macOS" : "Windows"}</b></span><span><small>⟦polling⟧</small><b>⟦max-led.Hz¦${POLLING_RATE_OPTIONS.find((option) => option.value === Number(settings.reportRate))?.hz.toLocaleString() || "?"}⟧</b></span></div></section>${transportPanel()}<div class="settings-grid"><section class="panel settings-card settings-usb"><div class="settings-card-icon">↯</div><div class="panel-head"><div><h2>⟦systemUsb⟧</h2></div></div><div class="form-grid"><label class="field"><span>⟦systemMode⟧</span><select id="systemMode">${systemOptions}</select></label><label class="field"><span>⟦pollingRate⟧</span><select id="reportRate">${pollingOptions}</select><small>⟦pages.UsbReconnectsAutomaticallyAfterAChange⟧</small></label><label class="field"><span>⟦rgbSleepTimer⟧</span><div class="input-with-unit"><input id="sleepTime" type="number" min="0" max="65535" value="${settings.sleepTime}"><span>⟦minutes⟧</span></div><small>⟦pages.SetToToKeepLightingOn⟧</small></label>${typeof settingsRefreshControl === "function" ? settingsRefreshControl() : ""}</div><label class="switch-row setting-switch"><span><b>⟦shakeOptimization⟧</b><small>⟦pages.FilterSmallFluctuationsInKeyTravel⟧</small></span><input id="shake" class="toggle" type="checkbox" ${settings.shake ? "checked" : ""}></label></section><section class="panel settings-card settings-profile"><div class="settings-card-icon">P${activeProfile}</div><div class="panel-head"><div><h2>⟦onboardProfile⟧</h2><p>⟦onboardProfileDescription⟧</p></div><span class="badge">⟦slotCount¦${state.hardware.configIndexes.length}⟧</span></div><label class="field"><span>⟦profileNameNumber¦${activeProfile}⟧</span><input id="profileName" type="text" maxlength="32" data-keyboard-input="allow" value="${esc(state.hardware.configNames[state.profile.profileIndex] || `Profile ${activeProfile}`)}"><small>⟦quickSwitchLocationHint⟧</small></label><div class="profile-slot-row" role="group" aria-label="⟦onboardProfile⟧">${state.hardware.configIndexes.map((index) => `<button type="button" data-profile-slot="${index}" class="${index === state.profile.profileIndex ? "active" : ""}" aria-pressed="${index === state.profile.profileIndex}" title="⟦pages.SwitchToProfile¦${index + 1}⟧">${index + 1}</button>`).join("")}</div><div class="apply-row"><button class="button ghost" id="saveProfileName" type="button">⟦saveProfileName⟧</button></div></section><section class="panel settings-card settings-appearance"><div class="settings-card-icon">◐</div><div class="panel-head"><div><h2>⟦appearance⟧</h2><p>⟦pages.YourThemeIsSavedInThisBrowser⟧</p></div></div><div class="theme-grid" role="group" aria-label="⟦pages.DriverAppearance⟧">${themes}</div></section><section class="panel settings-card settings-files"><div class="settings-card-icon">⇅</div><div class="panel-head"><div><h2>⟦pages.Backup⟧</h2><p>⟦pages.ImportASavedProfileOrExportTheCurrent⟧</p></div></div><div class="file-actions"><button class="button ghost" id="importProfile" type="button"><span>⟦import⟧</span><small>⟦pages.OpenJson⟧</small></button><button class="button primary" id="exportProfile" type="button"><span>⟦export⟧</span><small>⟦pages.DownloadJson⟧</small></button></div></section><section class="panel settings-card settings-recovery"><div class="settings-card-icon danger">!</div><div class="panel-head"><div><h2>⟦recovery⟧</h2><p>⟦pages.ReplaceTheCurrentProfileOrAllFourProfiles⟧</p></div></div><div class="recovery-row"><button class="button danger" id="restoreTypingProfile" type="button" data-keyboard-input="allow" aria-haspopup="dialog" disabled>⟦pages.RestoreDefaults⟧</button></div></section></div></div>`;
 }
 const ADVANCED_FEATURES = [
-  { code: "SOCD", title: "SOCD Resolution", body: "Resolve two opposing keys using one of four captured firmware modes.", mode: 6, color: "#8d86ff", ready: true },
-  { code: "DKS", title: "Dynamic Keystroke", body: "Up to four keycodes at multiple press/release points.", mode: 1, color: "#ff6f91", ready: true },
-  { code: "MACRO", title: "Macros", body: "Record and assign ordered key-down/key-up sequences.", color: "#d49a62", ready: true },
-  { code: "RS", title: "Rappy Snappy", body: "Compare two keys by travel and prefer the deeper input.", mode: 7, color: "#f27bd2", ready: true },
-  { code: "MT", title: "Mod-Tap", body: "Tap one function and hold another after a time threshold.", mode: 3, color: "#0035f5", ready: true },
-  { code: "TGL", title: "Toggle Key", body: "Latch a key action with firmware timing.", mode: 4, color: "#52c7ff", ready: true },
-  { code: "MPT", title: "Multi-Point Trigger", body: "Two or three key actions at distinct travel depths.", mode: 2, color: "#ffb454", ready: true },
-  { code: "END", title: "End Key", body: "Trigger paired actions with an end delay.", mode: 5, color: "#44d6a3", ready: true },
-  { code: "COMBO", title: "Key Combination", body: "Send an eight-bit modifier mask and one trigger key together.", color: "#58d1d6", ready: true },
+  { code: "SOCD", title: "⟦socdResolution⟧", body: "⟦socdDescription⟧", mode: 6, color: "#8d86ff", ready: true },
+  { code: "DKS", title: "⟦dynamicKeystroke⟧", body: "⟦dksDescription⟧", mode: 1, color: "#ff6f91", ready: true },
+  { code: "MACRO", title: "⟦macros⟧", body: "⟦macroDescription⟧", color: "#d49a62", ready: true },
+  { code: "RS", title: "⟦rappySnappy⟧", body: "⟦rappyCardDescription⟧", mode: 7, color: "#f27bd2", ready: true },
+  { code: "MT", title: "Mod-Tap", body: "⟦modTapDescription⟧", mode: 3, color: "#0035f5", ready: true },
+  { code: "TGL", title: "⟦mt-end-toggle.ToggleKey⟧", body: "⟦toggleDescription⟧", mode: 4, color: "#52c7ff", ready: true },
+  { code: "MPT", title: "⟦multiPointTrigger⟧", body: "⟦mptDescription⟧", mode: 2, color: "#ffb454", ready: true },
+  { code: "END", title: "⟦endKey⟧", body: "⟦endKeyCardDescription⟧", mode: 5, color: "#44d6a3", ready: true },
+  { code: "COMBO", title: "⟦keyCombination⟧", body: "⟦combinationDescription⟧", color: "#58d1d6", ready: true },
 ];
 const SOCD_MODES = [
-  { value: SOCD_MODE.LAST_OVERRIDE, id: "last-override", name: "Last Override", body: "The most recently pressed direction replaces the earlier one." },
-  { value: SOCD_MODE.A_PRIORITY, id: "a-priority", name: "A Priority", body: "Key A remains active whenever A and B are held together." },
-  { value: SOCD_MODE.B_PRIORITY, id: "b-priority", name: "B Priority", body: "Key B remains active whenever A and B are held together." },
-  { value: SOCD_MODE.NEUTRAL, id: "neutral", name: "Neutral", body: "Holding both keys cancels both outputs." },
+  { value: SOCD_MODE.LAST_OVERRIDE, id: "last-override", name: "⟦lastOverride⟧", body: "⟦pages.TheMostRecentlyPressedDirectionReplacesTheEarlier⟧" },
+  { value: SOCD_MODE.A_PRIORITY, id: "a-priority", name: "⟦aPriority⟧", body: "⟦pages.KeyARemainsActiveWheneverAAndB⟧" },
+  { value: SOCD_MODE.B_PRIORITY, id: "b-priority", name: "⟦bPriority⟧", body: "⟦pages.KeyBRemainsActiveWheneverAAndB⟧" },
+  { value: SOCD_MODE.NEUTRAL, id: "neutral", name: "⟦neutral⟧", body: "⟦pages.HoldingBothKeysCancelsBothOutputs⟧" },
 ];
 const ADVANCED_FEATURE_INFO = Object.fromEntries(
   ADVANCED_FEATURES.map((feature) => [
     feature.code,
     {
       title: `${feature.title}${feature.code.length <= 5 ? ` (${feature.code})` : ""}`,
-      body: `<p>Detailed guidance for this feature will be added in a later advanced-feature release.</p>`,
+      body: `<p>⟦pages.DetailedGuidanceForThisFeatureWillBeAdded⟧</p>`,
     },
   ]),
 );
 ADVANCED_FEATURE_INFO.SOCD = {
-  title: "Simultaneous Opposite Cardinal Directions (SOCD)",
-  body: `<div class="feature-info-lead"><p>SOCD resolves two opposing inputs when both are pressed. The captured manufacturer tutorial describes it as “intelligent handling of opposite command conflicts.” Its English tutorial text lists:</p><ul><li>When pressing ←→ simultaneously: prioritize the last key.</li><li>When pressing ↑↓ simultaneously: output a neutral command.</li><li>Customizable conflict-resolution strategy.</li><li>E-sports-level anti-misoperation algorithm.</li></ul><p>The two keys, delay, and strategy are stored as reciprocal firmware records. The tutorial also warns that competitive games such as CS2 may restrict SOCD and that using it may risk account penalties.</p></div><div class="socd-tutorial-grid">${[
-    ["Last Override", "Last input command completely overrides the previous command.", "assets/tutorial-videos/socd_last-override.webm"],
-    ["A Priority", "Original tutorial wording: “Prioritize the first pressed command.” The captured packet behavior is fixed Key A priority.", "assets/tutorial-videos/socd_a-priority.webm"],
-    ["B Priority", "Original tutorial wording: “Prioritize the last pressed command.” The captured packet behavior is fixed Key B priority.", "assets/tutorial-videos/socd_b-priority.webm"],
-    ["Neutral", "Opposite commands output a neutral value while both keys are held.", "assets/tutorial-videos/socd_neutral.webm"],
-  ].map(([name, text, video]) => `<article><video controls preload="metadata" playsinline src="${video}" aria-label="${name} SOCD tutorial"></video><div><strong>${name}</strong><p>${text}</p></div></article>`).join("")}</div>`,
+  title: "⟦pages.SimultaneousOppositeCardinalDirectionsSocd⟧",
+  body: `<div class="feature-info-lead"><p>⟦pages.SocdResolvesTwoOpposingInputsWhenBothAre⟧</p><ul><li>⟦pages.WhenPressingSimultaneouslyPrioritizeTheLastKey⟧</li><li>⟦pages.WhenPressingSimultaneouslyOutputANeutralCommand⟧</li><li>⟦pages.CustomizableConflictResolutionStrategy⟧</li><li>⟦pages.ESportsLevelAntiMisoperationAlgorithm⟧</li></ul><p>⟦pages.TheTwoKeysDelayAndStrategyAreStored⟧</p></div><div class="socd-tutorial-grid">${[
+    ["⟦lastOverride⟧", "⟦pages.LastInputCommandCompletelyOverridesThePreviousCommand⟧", "assets/tutorial-videos/socd_last-override.webm"],
+    ["⟦aPriority⟧", "⟦pages.OriginalTutorialWordingPrioritizeTheFirstPressedCommand⟧", "assets/tutorial-videos/socd_a-priority.webm"],
+    ["⟦bPriority⟧", "⟦pages.OriginalTutorialWordingPrioritizeTheLastPressedCommand⟧", "assets/tutorial-videos/socd_b-priority.webm"],
+    ["Neutral", "⟦pages.OppositeCommandsOutputANeutralValueWhileBoth⟧", "assets/tutorial-videos/socd_neutral.webm"],
+  ].map(([name, text, video]) => `<article><video controls preload="metadata" playsinline src="${video}" aria-label="⟦pages.SocdTutorial¦${name}⟧"></video><div><strong>${name}</strong><p>${text}</p></div></article>`).join("")}</div>`,
 };
 ADVANCED_FEATURE_INFO.COMBO = combinationFeatureInfo();
 ADVANCED_FEATURE_INFO.RS = rappySnappyFeatureInfo();
@@ -749,14 +749,14 @@ ADVANCED_FEATURE_INFO.TGL = simpleAdvancedFeatureInfo("TGL");
 ADVANCED_FEATURE_INFO.END = simpleAdvancedFeatureInfo("END");
 function advancedFeatureInfoMarkup(code) {
   return ADVANCED_FEATURE_INFO[code] || {
-    title: "Advanced feature",
-    body: "<p>Documentation will be added later.</p>",
+    title: "⟦key-picker.AdvancedFeature⟧",
+    body: "<p>⟦pages.DocumentationWillBeAddedLater⟧</p>",
   };
 }
 function socdPickerKeyboardHtml() {
   const draft = state.advancedDraft;
   return advancedKeyboard({
-    attribute: "socd-picker-key", label: "SOCD key pair",
+    attribute: "socd-picker-key", label: "⟦pages.SocdKeyPair⟧",
     selected: [Number(draft.keyAId), Number(draft.keyBId)],
   });
 }
@@ -766,7 +766,7 @@ function socdEditor() {
     keyB = keys[draft.keyBId] || keys[1],
     keycodes = Array.isArray(draft.keycodes) ? draft.keycodes : [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)],
     activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0;
-  return `<div class="socd-editor"><div class="advanced-intro"><p>Choose two keys and decide which input takes priority when both are held.</p><span class="badge ready">4 MODES</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>Select A, then B. Select a slot to change it.</p></div><div class="socd-pair-slots" role="tablist" aria-label="SOCD pair position"><button type="button" role="tab" data-socd-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-socd-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${socdPickerKeyboardHtml()}<div class="socd-mode-grid" role="group" aria-label="SOCD resolution mode">${SOCD_MODES.map((mode) => `<button class="socd-mode ${Number(draft.socdMode) === mode.value ? "active" : ""}" type="button" data-socd-mode="${mode.value}" aria-pressed="${Number(draft.socdMode) === mode.value}"><b>${mode.name}</b><small>${mode.body}</small></button>`).join("")}</div><div class="socd-footer"><label class="field socd-delay"><span>SOCD delay</span><div class="input-with-unit"><input id="socdDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageSocd" type="button">Stage SOCD pair</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">This complete SOCD pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
+  return `<div class="socd-editor"><div class="advanced-intro"><p>⟦pages.ChooseTwoKeysAndDecideWhichInputTakes⟧</p><span class="badge ready">⟦pages.Modes⟧</span></div><div class="socd-picker-heading"><div><h3>⟦physicalKeyPair⟧</h3><p>⟦pages.SelectAThenBSelectASlotTo⟧</p></div><div class="socd-pair-slots" role="tablist" aria-label="⟦pages.SocdPairPosition⟧"><button type="button" role="tab" data-socd-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>⟦keyA⟧</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-socd-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>⟦keyB⟧</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${socdPickerKeyboardHtml()}<div class="socd-mode-grid" role="group" aria-label="⟦pages.SocdResolutionMode⟧">${SOCD_MODES.map((mode) => `<button class="socd-mode ${Number(draft.socdMode) === mode.value ? "active" : ""}" type="button" data-socd-mode="${mode.value}" aria-pressed="${Number(draft.socdMode) === mode.value}"><b>${mode.name}</b><small>${mode.body}</small></button>`).join("")}</div><div class="socd-footer"><label class="field socd-delay"><span>⟦socdDelay⟧</span><div class="input-with-unit"><input id="socdDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readAdvanced" type="button" ${connected() ? "" : "disabled"}>⟦readSelectedRecord⟧</button><button class="button primary" id="stageSocd" type="button">⟦stageSocd⟧</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">⟦pages.ThisCompleteSocdPairIsStagedUseApply⟧</p>' : ""}</div>`;
 }
 function keyAtFirmwarePosition(row, col) {
   return keys.find((key) => {
@@ -798,12 +798,12 @@ function advancedAssignmentEntries() {
       : Number(record.mode) === ADVANCED_MODE.DKS
       ? dksDraftDetails(dksDraftFromRecord(key, record))
       : Number(record.mode) === ADVANCED_MODE.SOCD
-      ? `${SOCD_MODES[Number(record.socdMode)]?.name || "SOCD mode"} · ${Number(record.delay) || 0} ms delay`
+      ? `⟦pages.MsDelay¦${SOCD_MODES[Number(record.socdMode)]?.name || "⟦pages.SocdMode⟧"}¦${Number(record.delay) || 0}⟧`
       : Number(record.mode) === ADVANCED_MODE.RS
-        ? `Deeper key wins · ${Number(record.delay) || 0} ms delay`
+        ? `⟦pages.DeeperKeyWinsMsDelay¦${Number(record.delay) || 0}⟧`
         : [ADVANCED_MODE.MT, ADVANCED_MODE.TGL, ADVANCED_MODE.END].includes(Number(record.mode))
           ? simpleAdvancedRecordDetails(record)
-        : `Firmware mode ${record.mode}${partner ? " · paired action" : ""}`;
+        : `⟦pages.FirmwareMode¦${record.mode}¦${partner ? " ⟦pages.PairedAction⟧" : ""}⟧`;
     entries.push({
       feature,
       ids,
@@ -825,7 +825,7 @@ function advancedAssignmentEntries() {
         feature,
         ids,
         keys: ids.map((id) => keys[id]).filter(Boolean),
-        details: featureCode === 'SOCD3' ? tripleDetails(draft) : featureCode === "MPT" ? multipointDraftDetails(draft) : featureCode === "DKS" ? dksDraftDetails(draft) : ["MT", "TGL", "END"].includes(featureCode) ? simpleAdvancedDraftDetails(draft) : featureCode === "RS" ? `Deeper key wins · ${Number(draft.delay) || 0} ms delay` : `${SOCD_MODES[Number(draft.socdMode)]?.name || "SOCD mode"} · ${Number(draft.delay) || 0} ms delay`,
+        details: featureCode === 'SOCD3' ? tripleDetails(draft) : featureCode === "MPT" ? multipointDraftDetails(draft) : featureCode === "DKS" ? dksDraftDetails(draft) : ["MT", "TGL", "END"].includes(featureCode) ? simpleAdvancedDraftDetails(draft) : featureCode === "RS" ? `⟦pages.DeeperKeyWinsMsDelay¦${Number(draft.delay) || 0}⟧` : `⟦pages.MsDelay¦${SOCD_MODES[Number(draft.socdMode)]?.name || "⟦pages.SocdMode⟧"}¦${Number(draft.delay) || 0}⟧`,
         staged: true,
         removing: false,
       };
@@ -839,41 +839,41 @@ function advancedAssignmentsPanel() {
   const entries = advancedAssignmentEntries();
   const { pairs } = advancedPairStyles();
   return `<section class="panel advanced-assignments" aria-labelledby="advancedAssignmentsTitle">
-    <div class="panel-head"><h2 id="advancedAssignmentsTitle">Assignments</h2><span class="badge">${entries.length} assigned</span></div>
-    ${entries.length ? "<p class=\"advanced-assignment-hint\">Use Apply changes to save staged edits.</p>" : ""}
+    <div class="panel-head"><h2 id="advancedAssignmentsTitle">⟦pages.Assignments⟧</h2><span class="badge">⟦pages.Assigned¦${entries.length}⟧</span></div>
+    ${entries.length ? "<p class=\"advanced-assignment-hint\">⟦pages.UseApplyChangesToSaveStagedEdits⟧</p>" : ""}
     <div class="advanced-assignment-list">${entries.length ? entries.map((entry) => {
     const removeAttribute = entry.macro
       ? `data-remove-macro="${entry.layer}:${entry.ids[0]}"`
       : entry.combination
         ? `data-remove-combination="${entry.layer}:${entry.ids[0]}"`
         : `data-remove-advanced="${entry.ids.join(",")}"`;
-    const action = entry.removing ? "Undo removal" : entry.staged ? "Discard" : "Remove";
+    const action = entry.removing ? "⟦undoRemoval⟧" : entry.staged ? "⟦discard⟧" : "⟦remove⟧";
     const pair = pairs.get([entry.feature.code, ...entry.ids].join(":"));
     const keyNames = entry.keys.map((key) => key.n);
     return `<article class="advanced-assignment ${entry.removing ? "removing" : ""}" data-advanced-assignment="${entry.feature.code}" style="--advanced-color:${pair?.color || entry.feature.color}">
       <div class="advanced-assignment-copy">
-        <div class="advanced-assignment-heading"><h3>${esc(entry.feature.title)}</h3><span>${entry.staged ? "Staged" : entry.removing ? "Removal staged" : "Onboard"}</span></div>
+        <div class="advanced-assignment-heading"><h3>${esc(entry.feature.title)}</h3><span>${entry.staged ? "⟦pages.Staged⟧" : entry.removing ? "⟦pages.RemovalStaged2⟧" : "⟦pages.Onboard⟧"}</span></div>
         <div class="advanced-assignment-keys">${pair ? pairBadge(pair) : ""}${keyNames.map((name) => `<kbd>${esc(name)}</kbd>`).join("")}</div>
         <p>${esc(entry.details)}</p>
       </div>
-      ${entry.editable && !entry.removing ? `<button class="button ghost small" type="button" data-edit-triple="${entry.ids[0]}">Edit</button>` : ""}
-      <button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" data-keyboard-input="allow" aria-label="${esc(`${action} ${entry.feature.title} assignment on ${keyNames.join(" and ")}`)}" ${removeAttribute}>${action}</button>
+      ${entry.editable && !entry.removing ? `<button class="button ghost small" type="button" data-edit-triple="${entry.ids[0]}">⟦pages.Edit⟧</button>` : ""}
+      <button class="button ${entry.removing ? "ghost" : "danger"} small" type="button" data-keyboard-input="allow" aria-label="${esc(`⟦pages.AssignmentOn¦${action}¦${entry.feature.title}¦${keyNames.join(" and ")}⟧`)}" ${removeAttribute}>${action}</button>
     </article>`;
-  }).join("") : `<div class="advanced-assignment-empty"><b>No assignments found</b><p>${connected() ? "Choose a feature to configure an action." : "Connect your keyboard to read its onboard assignments."}</p></div>`}</div></section>`;
+  }).join("") : `<div class="advanced-assignment-empty"><b>⟦pages.NoAssignmentsFound⟧</b><p>${connected() ? "⟦pages.ChooseAFeatureToConfigureAnAction⟧" : "⟦pages.ConnectYourKeyboardToReadItsOnboardAssignments⟧"}</p></div>`}</div></section>`;
 }
-ADVANCED_FEATURE_INFO.SOCD3={title:"Three-key SOCD",body:"<p>Group three physical keys. Last Override favors the latest press, A or B Priority favors a specific key, and Neutral cancels overlaps. Release all three keys before applying changes.</p>"};
+ADVANCED_FEATURE_INFO.SOCD3={title:"⟦firmware-page.ThreeKeySocd⟧",body:"<p>⟦pages.GroupThreePhysicalKeysLastOverrideFavorsThe⟧</p>"};
 function advancedPage() {
   return `<div class="page-grid advanced-page">
-    ${layerBar("Choose a layer to inspect or use for a key combination.")}
-    ${boardPanel({ full: true, title: "Advanced key map", description: "Color markers identify assigned features on the virtual keyboard." })}
+    ${layerBar("⟦pages.ChooseALayerToInspectOrUseFor⟧")}
+    ${boardPanel({ full: true, title: "⟦advancedMap⟧", description: "⟦pages.ColorMarkersIdentifyAssignedFeaturesOnTheVirtual⟧" })}
     <section class="panel advanced-feature-panel" aria-labelledby="advancedFeaturesTitle">
-      <div class="panel-head"><h2 id="advancedFeaturesTitle">Advanced features</h2></div>
+      <div class="panel-head"><h2 id="advancedFeaturesTitle">⟦advancedFeatures⟧</h2></div>
       <div class="advanced-grid">${(typeof supportsTriple==="function" && supportsTriple() ? [...ADVANCED_FEATURES,tripleFeature] : ADVANCED_FEATURES).map((feature) => `<article class="advanced-card" style="--advanced-color:${feature.color}">
         <svg class="advanced-card-symbol" aria-hidden="true" focusable="false"><use href="v2/advanced-icons.svg#${feature.code}"></use></svg>
         <div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div>
         <div class="advanced-card-actions">
-          ${feature.ready ? `<button class="button ghost advanced-configure-button" type="button" data-advanced-config="${feature.code}" data-keyboard-input="allow" aria-label="Configure ${esc(feature.title)}">Configure</button>` : ""}
-          <button class="button ghost advanced-info-button" type="button" data-feature-info="${feature.code}" data-keyboard-input="allow" aria-haspopup="dialog" aria-label="About ${esc(feature.title)}" title="How ${esc(feature.title)} works">?</button>
+          ${feature.ready ? `<button class="button ghost advanced-configure-button" type="button" data-advanced-config="${feature.code}" data-keyboard-input="allow" aria-label="⟦mt-end-toggle.Configure¦${esc(feature.title)}⟧">⟦configure⟧</button>` : ""}
+          <button class="button ghost advanced-info-button" type="button" data-feature-info="${feature.code}" data-keyboard-input="allow" aria-haspopup="dialog" aria-label="⟦pages.About¦${esc(feature.title)}⟧" title="⟦pages.HowWorks¦${esc(feature.title)}⟧">?</button>
         </div>
       </article>`).join("")}</div>
     </section>
@@ -881,7 +881,7 @@ function advancedPage() {
   </div>`;
 }
 function aboutPage() {
-  return `<section class="about-shell"><iframe class="about-frame" src="about.html" title="fat dog's Windows XP desktop — About AE64 Pro Reloaded"></iframe></section>`;
+  return `<section class="about-shell"><iframe class="about-frame" src="about.html" title="⟦pages.FatDogSWindowsXpDesktopAboutAe64⟧"></iframe></section>`;
 }
 
 function render() {
@@ -934,7 +934,7 @@ function renderToolbar() {
   const profiles = state.hardware.configIndexes
     .map(
       (index) =>
-        `<option value="${index}" ${index === Number(state.profile.profileIndex) ? "selected" : ""}>${esc(state.hardware.configNames[index] || `Profile ${index + 1}`)}</option>`,
+        `<option value="${index}" ${index === Number(state.profile.profileIndex) ? "selected" : ""}>${esc(localeLiteral(state.hardware.configNames[index]) || `⟦profileNumber¦${index + 1}⟧`)}</option>`,
     )
     .join("");
   const select = document.querySelector("#quickProfileSelect");
@@ -952,20 +952,20 @@ function renderStatus() {
     queued = Boolean(state.autoApply && connected() && pendingChangeCount({ writable: true, automatic: true })),
     autoApply = Boolean(state.autoApply),
     writing = Boolean(state.writeInFlight);
-  document.querySelector("#connectionStatus").textContent = state.bootloaderConnected ? (state.transport?.connected ? "Recovery mode · select firmware" : "Recovery keyboard disconnected") : connected()
-    ? `Connected · FW ${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}`
+  document.querySelector("#connectionStatus").textContent = state.bootloaderConnected ? (state.transport?.connected ? "⟦pages.RecoveryModeSelectFirmware⟧" : "⟦pages.RecoveryKeyboardDisconnected⟧") : connected()
+    ? `⟦pages.ConnectedFw¦${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}⟧`
     : t("offline");
   document.querySelector("#connectionDot").className = connected() || state.bootloaderConnected && state.transport?.connected
     ? ""
     : "offline";
   document.querySelector("#dirtyStatus").textContent = state.profileSyncInFlight
-    ? "Reading onboard profile…"
+    ? "⟦pages.ReadingOnboardProfile⟧"
     : state.profileNeedsReload && connected()
-      ? "Waiting for the onboard profile to finish loading…"
+      ? "⟦pages.WaitingForTheOnboardProfileToFinishLoading⟧"
       : writing
-    ? "Writing to keyboard…"
+    ? "⟦pages.WritingToKeyboard⟧"
     : count
-      ? `${count} ${queued ? "queued" : "staged"} change${count === 1 ? "" : "s"}`
+      ? `⟦pages.Change¦${count}¦${queued ? "queued" : "staged"}¦${count === 1 ? "" : "s"}⟧`
       : autoApply
         ? t("autoApplyActive")
         : t("noPendingChanges");
@@ -981,8 +981,8 @@ function renderStatus() {
   document.querySelector("#stagedEditsBody").textContent = autoApply
     ? t("autoApplyHint")
     : t("stagedEditsBody");
-  document.querySelector("#connectionLabel").textContent = state.bootloaderConnected ? (state.transport?.connected ? "Recovery mode · firmware required" : "Recovery keyboard disconnected") : connected()
-    ? `Connected · FW ${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}`
+  document.querySelector("#connectionLabel").textContent = state.bootloaderConnected ? (state.transport?.connected ? "⟦pages.RecoveryModeFirmwareRequired⟧" : "⟦pages.RecoveryKeyboardDisconnected⟧") : connected()
+    ? `⟦pages.ConnectedFw¦${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}⟧`
     : t("offlineWorkspace");
   updateToolShell();
   scheduleAutoApply();

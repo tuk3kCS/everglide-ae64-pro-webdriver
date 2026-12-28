@@ -1,5 +1,6 @@
 "use strict";
 
+const { englishError } = require("../english.cjs");
 // Exercise the real single-slot migration reader. Only the keyboard and UI shell are simulated.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -187,7 +188,7 @@ test("malformed cloud reads name the failed block instead of saving defaults", a
   for (const [message,fail] of cases) {
     const {capture,board,run} = simulate(true);
     fail(board,run);
-    await assert.rejects(capture(),message,String(fail));
+    await assert.rejects(capture(),englishError(message),String(fail));
     assert.deepEqual(board.switches,[2,0]);
     assert.equal(run("state.profileRestoreInFlight"),false);
   }
@@ -209,7 +210,7 @@ test("restore aborts before staging on cancellation, destination change, or fail
     browser.backup = () => { backups++; throw new Error("local quota exhausted"); };
     const pending = run("visitMigrationSlots(migrationSession(),[entry],true,{review,backup})");
     if (reason === "cancel") assert.equal(await pending,null);
-    else await assert.rejects(pending,reason === "changed" ? /changed/ : reason === "backup" ? /quota/ : /cannot return/);
+    else await assert.rejects(pending,englishError(reason === "changed" ? /changed/ : reason === "backup" ? /quota/ : /cannot return/));
     assert.equal(backups,reason === "backup" ? 1 : 0);
     assert.equal(stages,0);
     assert.equal(writes,0);

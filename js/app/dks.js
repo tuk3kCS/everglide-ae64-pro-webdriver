@@ -34,10 +34,10 @@ function dksFirmwareAtLeast(target) {
 function dksSupportsExpandedOutputs() { return dksFirmwareAtLeast("1.1.3.0"); }
 function dksKeyGroups() {
   const expanded = dksSupportsExpandedOutputs(), groups = [
-    { id: "basic", label: "Basic keys", codes: MPT_CAPTURED_BASIC_CODES },
-    { id: "extended", label: "Extended keys", codes: expanded ? MPT_CAPTURED_EXTENDED_CODES : DKS_CAPTURED_LEGACY_EXTENDED_CODES },
+    { id: "basic", label: "⟦basicKeys⟧", codes: MPT_CAPTURED_BASIC_CODES },
+    { id: "extended", label: "⟦dks.ExtendedKeys⟧", codes: expanded ? MPT_CAPTURED_EXTENDED_CODES : DKS_CAPTURED_LEGACY_EXTENDED_CODES },
   ];
-  if (expanded) groups.push({ id: "mouse", label: "Mouse", codes: DKS_CAPTURED_MOUSE_CODES });
+  if (expanded) groups.push({ id: "mouse", label: "⟦mouse⟧", codes: DKS_CAPTURED_MOUSE_CODES });
   return groups;
 }
 function dksOutputAllowed(code) { return dksKeyGroups().some((group) => group.codes.includes(Number(code))); }
@@ -68,7 +68,7 @@ function normalizeDksMask(mask) {
   return DKS_TIMELINE_POINTS.reduce((normalized, point, index) => dksPointActive(mask, index) ? normalized | point.mask : normalized, 0);
 }
 function dksMaskSummary(mask) {
-  return DKS_TIMELINE_POINTS.filter((_, point) => dksPointActive(mask, point)).map(({ label, detail }) => `${label} ${detail}`).join(", ") || "No lifecycle points";
+  return DKS_TIMELINE_POINTS.filter((_, point) => dksPointActive(mask, point)).map(({ label, detail }) => `${label} ${detail}`).join(", ") || "⟦dks.NoLifecyclePoints⟧";
 }
 function dksDraftDetails(draft = state.advancedDraft) {
   const normalized = normalizeDksDraft(draft);
@@ -76,31 +76,31 @@ function dksDraftDetails(draft = state.advancedDraft) {
 }
 function dksHostKeyboardHtml() {
   return advancedKeyboard({
-    attribute: "dks-host", label: "Dynamic Keystroke activation key",
+    attribute: "dks-host", label: "⟦dks.DynamicKeystrokeActivationKey⟧",
     selected: [Number(state.advancedDraft.hostId)], eligible: dksHostEligible,
   });
 }
 function dksTimelineHeader(draft) {
   const [shallow, deep] = draft.dbs;
-  return `<div class="dks-timeline-head"><span></span>${DKS_TIMELINE_POINTS.map((point, index) => `<div class="${point.phase}"><b>${point.label}</b><small>${index === 0 || index === 6 ? `${shallow.toFixed(1)} mm` : index === 2 || index === 4 ? `${deep.toFixed(1)} mm` : point.detail}</small></div>`).join("")}<span></span></div>`;
+  return `<div class="dks-timeline-head"><span></span>${DKS_TIMELINE_POINTS.map((point, index) => `<div class="${point.phase}"><b>${point.label}</b><small>${index === 0 || index === 6 ? `⟦diagnostics.Mm¦${shallow.toFixed(1)}⟧` : index === 2 || index === 4 ? `⟦diagnostics.Mm¦${deep.toFixed(1)}⟧` : point.detail}</small></div>`).join("")}<span></span></div>`;
 }
 function dksActionRow(draft, row) {
   const code = Number(draft.keycodes[row]), mask = Number(draft.travels[row]), color = DKS_ACTION_COLORS[row];
-  return `<article class="dks-action-row ${code ? "assigned" : "empty"}" style="--dks-action:${color}"><button type="button" class="dks-action-key" data-dks-bind="${row}"><span>ACTION ${row + 1}</span><b>${esc(code ? keycodeLabel(code) : "Choose key")}</b><small>${code ? `0x${code.toString(16).padStart(4, "0").toUpperCase()}` : "Choose an output value"}</small></button><div class="dks-timeline" role="group" aria-label="Action ${row + 1} lifecycle">${DKS_TIMELINE_POINTS.map((point, index) => `${index ? `<i data-dks-link="${row}:${index - 1}" class="${dksPointActive(mask, index - 1) && dksPointActive(mask, index) ? "active" : ""}"></i>` : ""}<button type="button" data-dks-point="${row}:${index}" class="${point.shape} ${dksPointActive(mask, index) ? "active" : ""}" aria-pressed="${dksPointActive(mask, index)}" aria-label="Action ${row + 1}: ${point.label} ${point.detail}" title="${point.label} ${point.detail}" ${code ? "" : "disabled"}><span></span></button>`).join("")}</div><button class="dks-clear-action" type="button" data-dks-clear="${row}" ${code ? "" : "disabled"}>Clear</button></article>`;
+  return `<article class="dks-action-row ${code ? "assigned" : "empty"}" style="--dks-action:${color}"><button type="button" class="dks-action-key" data-dks-bind="${row}"><span>⟦dks.Action¦${row + 1}⟧</span><b>${esc(code ? keycodeLabel(code) : "⟦chooseKey⟧")}</b><small>${code ? `0x${code.toString(16).padStart(4, "0").toUpperCase()}` : "⟦chooseOutputValue⟧"}</small></button><div class="dks-timeline" role="group" aria-label="⟦dks.ActionLifecycle¦${row + 1}⟧">${DKS_TIMELINE_POINTS.map((point, index) => `${index ? `<i data-dks-link="${row}:${index - 1}" class="${dksPointActive(mask, index - 1) && dksPointActive(mask, index) ? "active" : ""}"></i>` : ""}<button type="button" data-dks-point="${row}:${index}" class="${point.shape} ${dksPointActive(mask, index) ? "active" : ""}" aria-pressed="${dksPointActive(mask, index)}" aria-label="⟦dks.Action2¦${row + 1}¦${point.label}¦${point.detail}⟧" title="${point.label} ${point.detail}" ${code ? "" : "disabled"}><span></span></button>`).join("")}</div><button class="dks-clear-action" type="button" data-dks-clear="${row}" ${code ? "" : "disabled"}>⟦clear⟧</button></article>`;
 }
 function dksEditor() {
   const draft = state.advancedDraft = normalizeDksDraft(state.advancedDraft), host = keys[Number(draft.hostId)] || keys[0], max = dksTravelLimit(host), active = draft.keycodes.filter(Number).length;
-  return `<div class="dks-editor"><div class="advanced-intro"><p>Choose up to four outputs and set when each activates as you press and release the key.</p><span class="badge ${active ? "ready" : "experimental"}">${active}/4 ACTIONS</span></div><div class="mpt-host-heading"><h3>Activation key</h3><strong>${esc(host.n)}</strong></div>${dksHostKeyboardHtml()}<div class="dks-thresholds"><div><span>DOWNSTROKE</span><b>Press phase</b><small>Cross P1, then P2</small></div><label><span>Shallow point · db1</span><div class="input-with-unit"><input id="dksDb1" type="number" min="0.1" max="${Math.max(0.1, draft.dbs[1] - 0.1).toFixed(1)}" step="0.1" value="${draft.dbs[0].toFixed(1)}"><span>mm</span></div></label><label><span>Deep point · db2</span><div class="input-with-unit"><input id="dksDb2" type="number" min="${Math.min(max, draft.dbs[0] + 0.1).toFixed(1)}" max="${max.toFixed(1)}" step="0.1" value="${draft.dbs[1].toFixed(1)}"><span>mm</span></div></label><div class="release"><span>UPSTROKE</span><b>Release phase</b><small>Cross R2, then R1</small></div></div><div class="dks-sequence"><div class="dks-sequence-heading"><div><h3>Action lifecycle</h3><p>Click a point to toggle it, or drag across adjacent points.</p></div><div class="dks-legend"><span><i class="event"></i>P/R event</span><span><i class="span"></i>S span</span></div></div>${dksTimelineHeader(draft)}<div class="dks-action-stack">${Array.from({ length: 4 }, (_, row) => dksActionRow(draft, row)).join("")}</div></div><div class="dks-footer"><div><span>ORIGINAL FIRMWARE RANGE</span><strong>0.1–${max.toFixed(1)} mm · 0.1 mm steps</strong><small>Choose at least one output key.</small></div><div class="apply-row"><button class="button ghost" id="readDksAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageDks" type="button" ${active ? "" : "disabled"}>Stage DKS</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">This DKS record is staged. Apply changes to write and verify it.</p>' : ""}</div>`;
+  return `<div class="dks-editor"><div class="advanced-intro"><p>⟦dks.ChooseUpToFourOutputsAndSetWhen⟧</p><span class="badge ${active ? "ready" : "experimental"}">⟦actionCount¦${active}⟧</span></div><div class="mpt-host-heading"><h3>⟦activationKey⟧</h3><strong>${esc(host.n)}</strong></div>${dksHostKeyboardHtml()}<div class="dks-thresholds"><div><span>⟦downstroke⟧</span><b>⟦pressPhase⟧</b><small>⟦crossP1P2⟧</small></div><label><span>⟦shallowPoint⟧</span><div class="input-with-unit"><input id="dksDb1" type="number" min="0.1" max="${Math.max(0.1, draft.dbs[1] - 0.1).toFixed(1)}" step="0.1" value="${draft.dbs[0].toFixed(1)}"><span>mm</span></div></label><label><span>⟦deepPoint⟧</span><div class="input-with-unit"><input id="dksDb2" type="number" min="${Math.min(max, draft.dbs[0] + 0.1).toFixed(1)}" max="${max.toFixed(1)}" step="0.1" value="${draft.dbs[1].toFixed(1)}"><span>mm</span></div></label><div class="release"><span>⟦upstroke⟧</span><b>⟦releasePhase⟧</b><small>⟦crossR2R1⟧</small></div></div><div class="dks-sequence"><div class="dks-sequence-heading"><div><h3>⟦actionLifecycle⟧</h3><p>⟦dks.ClickAPointToToggleItOrDrag⟧</p></div><div class="dks-legend"><span><i class="event"></i>⟦pressReleaseEvent⟧</span><span><i class="span"></i>⟦sSpan⟧</span></div></div>${dksTimelineHeader(draft)}<div class="dks-action-stack">${Array.from({ length: 4 }, (_, row) => dksActionRow(draft, row)).join("")}</div></div><div class="dks-footer"><div><span>⟦originalFirmwareRange⟧</span><strong>⟦dks.MmMmSteps¦${max.toFixed(1)}⟧</strong><small>⟦dks.ChooseAtLeastOneOutputKey⟧</small></div><div class="apply-row"><button class="button ghost" id="readDksAdvanced" type="button" ${connected() ? "" : "disabled"}>⟦readSelectedRecord⟧</button><button class="button primary" id="stageDks" type="button" ${active ? "" : "disabled"}>⟦stageDks⟧</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">⟦dks.ThisDksRecordIsStagedApplyChangesTo⟧</p>' : ""}</div>`;
 }
 function renderDksConfiguration() {
   const body = document.querySelector("#socdConfigBody"), title = document.querySelector("#socdConfigTitle");
   if (!body) return;
-  if (title) title.textContent = "Configure Dynamic Keystroke";
+  if (title) title.textContent = "⟦dks.ConfigureDynamicKeystroke⟧";
   renderAdvancedEditor(body, dksEditor()); bindDksConfiguration();
 }
 function selectDksHost(id) {
   const host = keys[Number(id)];
-  if (!dksHostEligible(host)) return showToast("The original driver only allows a basic keyboard mapping as a DKS host.", true);
+  if (!dksHostEligible(host)) return showToast("⟦dks.TheOriginalDriverOnlyAllowsABasicKeyboard⟧", true);
   const record = state.hardware.advancedByKey.get(host.id);
   state.advancedDraft = Number(record?.mode) === ADVANCED_MODE.DKS ? dksDraftFromRecord(host, record) : defaultDksDraft(host.id);
   state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); renderDksConfiguration();
@@ -136,8 +136,8 @@ function setDksTimelinePoint(row, point, active) {
 function renderDksKeyPicker() {
   const body = document.querySelector("#mptKeyPickerBody"), title = document.querySelector("#mptKeyPickerTitle"), slot = Number(state.dksKeyPickerSlot), current = Number(state.advancedDraft.keycodes[slot]), groups = dksKeyGroups(), group = groups.find((entry) => entry.id === state.dksKeyPickerGroup) || groups[0];
   if (!body) return;
-  if (title) title.textContent = `Choose DKS action ${slot + 1}`;
-  body.innerHTML = `<div class="mpt-picker-summary dks-picker-summary"><span>ACTION ${slot + 1}</span><b>${esc(current ? keycodeLabel(current) : "Not assigned")}</b><small>Choose an output for this point in the key travel.</small></div><input class="search-input" aria-label="Search DKS outputs" id="dksKeySearch" type="search" placeholder="Search compatible key values" autocomplete="off"><div class="mpt-picker-tabs" role="tablist" aria-label="DKS output group">${groups.map((entry) => `<button type="button" role="tab" data-dks-key-group="${entry.id}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}">${entry.label}<span>${entry.codes.length}</span></button>`).join("")}</div><div class="mpt-key-grid dks-key-grid">${group.codes.map((code) => { const label = keycodeLabel(code); return `<button type="button" data-dks-keycode="${code}" data-dks-key-label="${esc(label.toLowerCase())}" class="${code === current ? "active" : ""}"><b>${esc(label)}</b><small>0x${code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`; }).join("")}</div><p class="mpt-picker-exclusion">The original DKS palette excludes Empty, Transparent, media, lighting, firmware-control, macro, gamepad, and combination actions.</p>${current ? '<button class="button ghost dks-picker-clear" id="clearDksPickerAction" type="button">Remove this action</button>' : ""}`;
+  if (title) title.textContent = `⟦dks.ChooseDksAction¦${slot + 1}⟧`;
+  body.innerHTML = `<div class="mpt-picker-summary dks-picker-summary"><span>⟦dks.Action¦${slot + 1}⟧</span><b>${esc(current ? keycodeLabel(current) : "⟦dks.NotAssigned⟧")}</b><small>⟦dks.ChooseAnOutputForThisPointInThe⟧</small></div><input class="search-input" aria-label="⟦dks.SearchDksOutputs⟧" id="dksKeySearch" type="search" placeholder="⟦dks.SearchCompatibleKeyValues⟧" autocomplete="off"><div class="mpt-picker-tabs" role="tablist" aria-label="⟦dks.DksOutputGroup⟧">${groups.map((entry) => `<button type="button" role="tab" data-dks-key-group="${entry.id}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}">${entry.label}<span>${entry.codes.length}</span></button>`).join("")}</div><div class="mpt-key-grid dks-key-grid">${group.codes.map((code) => { const label = keycodeLabel(code); return `<button type="button" data-dks-keycode="${code}" data-dks-key-label="${esc(displayText(label).toLowerCase())}" class="${code === current ? "active" : ""}"><b>${esc(label)}</b><small>0x${code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`; }).join("")}</div><p class="mpt-picker-exclusion">⟦dks.TheOriginalDksPaletteExcludesEmptyTransparentMedia⟧</p>${current ? '<button class="button ghost dks-picker-clear" id="clearDksPickerAction" type="button">⟦removeAction⟧</button>' : ""}`;
   bindDksKeyPicker();
 }
 function openDksKeyPicker(slot) {
@@ -169,34 +169,34 @@ function bindDksConfiguration() {
 }
 function stageDks() {
   const draft = state.advancedDraft = normalizeDksDraft(state.advancedDraft), host = keys[Number(draft.hostId)], assigned = draft.keycodes.map((code, index) => ({ code, mask: draft.travels[index] })).filter(({ code }) => code);
-  if (!dksHostEligible(host)) return showToast("Choose a physical key with a basic keyboard mapping.", true);
-  if (!assigned.length) return showToast("Assign at least one DKS action.", true);
-  if (assigned.some(({ code }) => !dksOutputAllowed(code))) return showToast("One or more DKS outputs are unavailable on this firmware.", true);
-  if (draft.dbs[0] >= draft.dbs[1]) return showToast("The shallow point must be above the deep point.", true);
+  if (!dksHostEligible(host)) return showToast("⟦dks.ChooseAPhysicalKeyWithABasicKeyboard⟧", true);
+  if (!assigned.length) return showToast("⟦dks.AssignAtLeastOneDksAction⟧", true);
+  if (assigned.some(({ code }) => !dksOutputAllowed(code))) return showToast("⟦dks.OneOrMoreDksOutputsAreUnavailableOn⟧", true);
+  if (draft.dbs[0] >= draft.dbs[1]) return showToast("⟦dks.TheShallowPointMustBeAboveTheDeep⟧", true);
   draft.keycodes.forEach((code, index) => { if (!code) draft.travels[index] = 0; });
   if (Number(state.hardware.advancedByKey.get(host.id)?.mode) === ADVANCED_MODE.DKS) state.dirty.advancedRemovals.delete(host.id);
-  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`DKS staged on ${host.n} with ${assigned.length} action${assigned.length === 1 ? "" : "s"}.`);
+  stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]); render(); renderDksConfiguration(); showToast(`⟦dks.DksStagedOnWithAction¦${host.n}¦${assigned.length}¦${assigned.length === 1 ? "" : "s"}⟧`);
 }
 async function applyDynamicKeystrokeDraft(draft, performanceNormalizations) {
   const normalized = normalizeDksDraft(draft), host = keys[Number(normalized.hostId)], address = position(host);
-  document.querySelector("#progressDetail").textContent = `DKS: checking ${host.n}`;
+  document.querySelector("#progressDetail").textContent = `⟦dks.DksChecking¦${host.n}⟧`;
   const [currentRecord, tuning] = await Promise.all([state.transport.getAdvancedKey(address), state.transport.getPerformance(address)]);
-  if (![ADVANCED_MODE.NONE, ADVANCED_MODE.DKS].includes(Number(currentRecord.mode))) throw new Error(`${host.n} already has another advanced assignment. Clear it before creating DKS.`);
+  if (![ADVANCED_MODE.NONE, ADVANCED_MODE.DKS].includes(Number(currentRecord.mode))) throw new Error(`⟦dks.AlreadyHasAnotherAdvancedAssignmentClearItBefore¦${host.n}⟧`);
   await state.transport.setDynamicKeystroke({ position: address, keycodes: normalized.keycodes, travels: normalized.travels, dbs: normalized.dbs }); await state.transport.saveParameters(SAVE_GROUP.ADVANCED);
   const verified = await state.transport.getAdvancedKey(address), valid = Number(verified.mode) === ADVANCED_MODE.DKS && normalized.keycodes.every((code, index) => Number(verified.keycodes[index]) === code) && normalized.travels.every((travel, index) => Number(verified.travels[index]) === travel) && normalized.dbs.every((value, index) => closeEnough(verified.deadzones[index], value));
-  if (!valid) throw new Error("DKS read-back verification failed.");
+  if (!valid) throw new Error("⟦dks.DksReadBackVerificationFailed⟧");
   state.hardware.advanced = verified; state.hardware.advancedByKey.set(host.id, verified); state.advancedDraft = { ...normalized };
-  document.querySelector("#progressDetail").textContent = `DKS: restoring Hall tuning for ${host.n}`;
+  document.querySelector("#progressDetail").textContent = `⟦dks.DksRestoringHallTuningFor¦${host.n}⟧`;
   const current = await state.transport.getPerformance(address), desired = { ...current, ...tuning, axis: current.axis, calibrate: current.calibrate };
   await state.transport.setPerformance(address, desired);
   const restored = await state.transport.getPerformance(address), comparison = performanceReadbackComparison(desired, restored, true);
-  if (!comparison.valid) throw new Error(`DKS was saved but ${host.n} tuning could not be restored: ${comparison.hard.join(", ")}.`);
+  if (!comparison.valid) throw new Error(`⟦dks.DksWasSavedButTuningCouldNotBe¦${host.n}¦${comparison.hard.join(", ")}⟧`);
   if (comparison.normalized.length) { const warning = `${host.n}: ${comparison.normalized.join(", ")}`; performanceNormalizations.push(warning); log("Firmware normalized DKS Hall read-back", warning); }
   state.profile.performance[host.id] = restored; state.hardware.performance.set(host.id, restored); await state.transport.saveParameters(SAVE_GROUP.PERFORMANCE);
 }
 function dksFeatureInfo() {
   return {
-    title: "Dynamic Keystroke (DKS)",
-    body: `<div class="feature-info-lead"><p>AE64 DKS follows one physical press from its shallow threshold to its deep threshold and back again. Up to four key values can be triggered once or held across connected parts of that lifecycle.</p><ul><li><b>Press:</b> trigger on the way down at db1 or db2.</li><li><b>Bottom:</b> keep an action active through the direction change.</li><li><b>Release:</b> change or release actions as the switch rises through db2 and db1.</li><li><b>Connected cells:</b> keep the selected key value held between events.</li></ul><p>The captured manufacturer examples describe shooting or jumping on press, tactical commands at bottom-out, a finisher on release, and movement on lift. Competitive rules differ by game and event.</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/dynamic_keystroke.webm" aria-label="Manufacturer Dynamic Keystroke tutorial"></video><div><strong>Original AE64 tutorial</strong><p>Choose a physical host, assign action keys, set shallow/deep travel, then paint each action across the downstroke and upstroke timeline.</p></div></article></div>`,
+    title: "⟦dks.DynamicKeystrokeDks⟧",
+    body: `<div class="feature-info-lead"><p>⟦dks.Ae64DksFollowsOnePhysicalPressFromIts⟧</p><ul><li><b>⟦dks.Press⟧</b> ⟦dks.TriggerOnTheWayDownAtDb1Or⟧</li><li><b>⟦dks.Bottom⟧</b> ⟦dks.KeepAnActionActiveThroughTheDirectionChange⟧</li><li><b>⟦dks.Release⟧</b> ⟦dks.ChangeOrReleaseActionsAsTheSwitchRises⟧</li><li><b>⟦dks.ConnectedCells⟧</b> ⟦dks.KeepTheSelectedKeyValueHeldBetweenEvents⟧</li></ul><p>⟦dks.TheCapturedManufacturerExamplesDescribeShootingOrJumping⟧</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/dynamic_keystroke.webm" aria-label="⟦dks.ManufacturerDynamicKeystrokeTutorial⟧"></video><div><strong>⟦dks.OriginalAe64Tutorial⟧</strong><p>⟦dks.ChooseAPhysicalHostAssignActionKeysSet⟧</p></div></article></div>`,
   };
 }

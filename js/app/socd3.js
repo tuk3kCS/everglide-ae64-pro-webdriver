@@ -1,13 +1,13 @@
 "use strict";
 
 // Match manufacturer SOCDV2 records. Never infer a group from a lone record.
-const tripleFeature = {code:"SOCD3", title:"Three-key SOCD", mode:10, color:"#15b59a", ready:true,
-  body:"Choose one output from three keys, or cancel overlapping presses."};
+const tripleFeature = {code:"SOCD3", title:"⟦firmware-page.ThreeKeySocd⟧", mode:10, color:"#15b59a", ready:true,
+  body:"⟦socd3.ChooseOneOutputFromThreeKeysOrCancel⟧"};
 const tripleRules = [
-  "The newest press wins. Same-scan ties use the firmware’s matrix order.",
-  "A wins while held. Otherwise the newest press wins.",
-  "B wins while held. Otherwise the newest press wins.",
-  "Only a single held key produces output."
+  "⟦socd3.TheNewestPressWinsSameScanTiesUse⟧",
+  "⟦socd3.AWinsWhileHeldOtherwiseTheNewestPress⟧",
+  "⟦socd3.BWinsWhileHeldOtherwiseTheNewestPress⟧",
+  "⟦socd3.OnlyASingleHeldKeyProducesOutput⟧"
 ];
 function canReadTriple() {
   const info=state.hardware.info;
@@ -19,8 +19,8 @@ function supportsTriple() {
 function continuousRtControl(mode) {
   const info=state.hardware.info;
   if (!connected() || !["0.1.0.0","0.1.3.0"].includes(info?.firmware)) return "";
-  return `<label class="switch-row independent-rt-toggle"><span><b>Continuous Rapid Trigger</b>
-    <small>Stay armed until full release. When off, moving above the actuation point resets Rapid Trigger.</small></span>
+  return `<label class="switch-row independent-rt-toggle"><span><b>⟦firmware-page.ContinuousRapidTrigger⟧</b>
+    <small>⟦socd3.StayArmedUntilFullReleaseWhenOffMoving⟧</small></span>
     <input class="toggle" id="continuousRt" type="checkbox" ${Number(mode)===1?"checked":""}></label>`;
 }
 function tripleIds(anchor,record) {
@@ -56,11 +56,11 @@ function appendTriple(id,seen,entries) {
   const group=tripleGroup(id,state.hardware.advancedByKey), ids=group?.ids || [id];
   ids.forEach(i=>seen.add(i));
   entries.push({feature:tripleFeature,ids,keys:ids.map(i=>keys[i]),staged:false,
-    details:group?(supportsTriple()?tripleDetails(group):"Inactive on this firmware · remove to reassign"):"Incomplete group · remove before editing",editable:Boolean(group) && supportsTriple(),
+    details:group?(supportsTriple()?tripleDetails(group):"⟦socd3.InactiveOnThisFirmwareRemoveToReassign⟧"):"⟦socd3.IncompleteGroupRemoveBeforeEditing⟧",editable:Boolean(group) && supportsTriple(),
     removing:ids.some(i=>state.dirty.advancedRemovals.has(i))});
 }
 function tripleDetails(record) {
-  return (SOCD_MODES[record.socdMode]?.name || "Unknown strategy") + " · " +
+  return (SOCD_MODES[record.socdMode]?.name || "⟦socd3.UnknownStrategy⟧") + " · " +
     record.keycodes.map(c=>keycodeLabel(c)).join(" / ") + " · " + record.extra + " ms";
 }
 function tripleDraft(anchor,record) {
@@ -68,19 +68,19 @@ function tripleDraft(anchor,record) {
     socdMode:record.socdMode,extra:record.extra,anchor};
 }
 function tripleConflict(draft,table) {
-  if (!supportsTriple()) return "This firmware does not support three-key SOCD.";
-  if (draft.ids.some(id=>!keys[id]) || new Set(draft.ids).size!==3) return "Choose three different keys.";
+  if (!supportsTriple()) return "⟦socd3.ThisFirmwareDoesNotSupportThreeKeySocd⟧";
+  if (draft.ids.some(id=>!keys[id]) || new Set(draft.ids).size!==3) return "⟦socd3.ChooseThreeDifferentKeys⟧";
   const current=draft.anchor===null?null:tripleGroup(draft.anchor,table);
-  if (draft.anchor!==null && !current) return "The original group changed. Reload the keyboard.";
-  if ([...draft.ids,...(current?.ids||[])].some(id=>state.dirty.advancedRemovals.has(id))) return "Undo the pending removal first.";
-  if (!Number.isInteger(draft.extra) || draft.extra<0 || draft.extra>50) return "Delay must be 0 to 50 ms.";
+  if (draft.anchor!==null && !current) return "⟦socd3.TheOriginalGroupChangedReloadTheKeyboard⟧";
+  if ([...draft.ids,...(current?.ids||[])].some(id=>state.dirty.advancedRemovals.has(id))) return "⟦socd3.UndoThePendingRemovalFirst⟧";
+  if (!Number.isInteger(draft.extra) || draft.extra<0 || draft.extra>50) return "⟦socd3.DelayMustBeToMs⟧";
   for (const [id,r] of table) {
     if (current?.ids.includes(id)) continue;
     const occupied=r.mode===10 ? tripleIds(id,r) : [id];
-    if (occupied.some(i=>draft.ids.includes(i))) return "One of these keys already has an advanced assignment. Remove it and apply first.";
+    if (occupied.some(i=>draft.ids.includes(i))) return "⟦socd3.OneOfTheseKeysAlreadyHasAnAdvanced⟧";
   }
   if (draft.keycodes.some(c=>!Number.isInteger(c)||c<=0||c>4095) || !tripleRules[draft.socdMode])
-    return "Select valid keyboard actions and a strategy.";
+    return "⟦socd3.SelectValidKeyboardActionsAndAStrategy⟧";
   return "";
 }
 function openTriple(anchor=null) {
@@ -92,7 +92,7 @@ function openTriple(anchor=null) {
       defaultKeycode(k)>1 && defaultKeycode(k)<256);
     const preferred=["A","S","D"].map(n=>available.find(k=>k.n===n)).filter(Boolean);
     const members=[...new Set([...preferred,...available])].slice(0,3);
-    if (members.length!==3) return showToast("Free three keys first.",true);
+    if (members.length!==3) return showToast("⟦socd3.FreeThreeKeysFirst⟧",true);
     state.advancedDraft={feature:"SOCD3",ids:members.map(k=>k.id),keycodes:members.map(k=>defaultKeycode(k)),
       extra:0,socdMode:0,anchor:null};
   }
@@ -103,7 +103,7 @@ function openTriple(anchor=null) {
 function renderTriple() {
   const d=state.advancedDraft, slot=state.socdPickerSlot;
   const body=document.querySelector("#socdConfigBody");
-  document.querySelector("#socdConfigTitle").textContent="Three-key SOCD";
+  document.querySelector("#socdConfigTitle").textContent="⟦firmware-page.ThreeKeySocd⟧";
   const group=d.anchor===null?null:tripleGroup(d.anchor,state.hardware.advancedByKey);
   const eligible=k=> {
     const owner=tripleOwner(k.id);
@@ -116,18 +116,18 @@ function renderTriple() {
       `<option value="${c}" ${c===code?"selected":""}>${esc(keycodeLabel(c))}</option>`).join("");
     return `<div class="triple-slot"><button type="button" data-triple-slot="${i}" class="button ghost"
       aria-pressed="${i===slot}" ${locked?"disabled":""}>${"ABC"[i]} · ${esc(keys[id]?.n || "?")}</button>
-      <label class="field"><span>Output ${"ABC"[i]}</span><select data-triple-output="${i}">${actions}</select></label></div>`;
+      <label class="field"><span>⟦socd3.Output¦${"ABC"[i]}⟧</span><select data-triple-output="${i}">${actions}</select></label></div>`;
   }).join("");
   const rules=SOCD_MODES.map((rule,i)=>`<button type="button" class="socd-mode ${i===d.socdMode?"active":""}"
     data-triple-rule="${i}" aria-pressed="${i===d.socdMode}"><b>${rule.name}</b><small>${tripleRules[i]}</small></button>`).join("");
   renderAdvancedEditor(body,`<div class="socd-editor"><p>${d.anchor===null?
-    "Select a slot, then a physical key. Each key can send a different output.":
-    "Key A identifies this group. Remove this group first to change A."}</p>
+    "⟦socd3.SelectASlotThenAPhysicalKeyEach⟧":
+    "⟦socd3.KeyAIdentifiesThisGroupRemoveThisGroup⟧"}</p>
     <div class="triple-slots">${slots}</div>
-    ${advancedKeyboard({attribute:"triple-key",label:"Three-key SOCD",selected:d.ids,eligible})}
+    ${advancedKeyboard({attribute:"triple-key",label:"⟦firmware-page.ThreeKeySocd⟧",selected:d.ids,eligible})}
     <div class="socd-mode-grid">${rules}</div>
-    <label class="field"><span>Delay (0–50 ms)</span><input id="tripleDelay" type="number" min="0" max="50" step="1" value="${d.extra}"></label>
-    <div class="apply-row"><button class="button primary" type="button" id="stageTriple">Stage three-key SOCD</button></div></div>`);
+    <label class="field"><span>⟦socd3.DelayMs⟧</span><input id="tripleDelay" type="number" min="0" max="50" step="1" value="${d.extra}"></label>
+    <div class="apply-row"><button class="button primary" type="button" id="stageTriple">⟦socd3.StageThreeKeySocd⟧</button></div></div>`);
   body.querySelectorAll("[data-triple-slot]").forEach(b=>b.onclick=()=>{
     state.socdPickerSlot=Number(b.dataset.tripleSlot);renderTriple();
   });
@@ -156,7 +156,7 @@ function renderTriple() {
     stageAdvancedDraft();
     document.querySelector("#socdConfigDialog").close();
     render();
-    showToast("Three-key SOCD staged. Apply changes to save.");
+    showToast("⟦socd3.ThreeKeySocdStagedApplyChangesToSave⟧");
   };
 }
 function bindTripleEditor() {
@@ -171,11 +171,11 @@ async function guardTripleEdits(transport,slot) {
   const cached=state.hardware.advancedByKey, current=new Map();
   for (const key of keys) {
     const p=position(key), r=await transport.getAdvancedKey(p);
-    if (r.row!==p.row || r.col!==p.col || r.mode===255) throw new Error("Invalid advanced key response.");
+    if (r.row!==p.row || r.col!==p.col || r.mode===255) throw new Error("⟦socd3.InvalidAdvancedKeyResponse⟧");
     if (r.mode) current.set(key.id,r);
     if ((r.mode===10 || cached.get(key.id)?.mode===10) &&
         JSON.stringify(current.get(key.id))!==JSON.stringify(cached.get(key.id)))
-      throw new Error("The onboard SOCD settings changed. Reload the profile before editing.");
+      throw new Error("⟦socd3.TheOnboardSocdSettingsChangedReloadTheProfile⟧");
   }
   await assertProfileTransferTarget(transport,slot);
   if (!state.dirty.advanced) return;
@@ -184,12 +184,12 @@ async function guardTripleEdits(transport,slot) {
     const error=tripleConflict(d,current);
     if(error) throw new Error(error);
   } else if(advancedDraftKeyIds(d).some(id=>tripleOwner(id)!==null)) {
-    throw new Error("Remove the existing three-key SOCD group and apply first.");
+    throw new Error("⟦socd3.RemoveTheExistingThreeKeySocdGroupAnd⟧");
   }
 }
 
 async function applyTriple(d,transport,slot) {
-  if (!supportsTriple()) throw new Error("This firmware does not support three-key SOCD.");
+  if (!supportsTriple()) throw new Error("⟦socd3.ThisFirmwareDoesNotSupportThreeKeySocd⟧");
   const previous=d.anchor===null?[]:tripleGroup(d.anchor,state.hardware.advancedByKey).ids;
   const removed=previous.filter(id=>!d.ids.includes(id));
   const all=[...d.ids,...removed], saved=new Map();
@@ -206,13 +206,13 @@ async function applyTriple(d,transport,slot) {
     for(const id of all) {
       const p=position(keys[id]), r=await transport.getAdvancedKey(p);
       if (r.row!==p.row || r.col!==p.col || (removed.includes(id) && r.mode!==0))
-        throw new Error("Three-key SOCD member readback mismatch. Reload before editing.");
+        throw new Error("⟦socd3.ThreeKeySocdMemberReadbackMismatchReloadBefore⟧");
       if(r.mode===10) result.set(id,r);
     }
     const first=result.get(d.ids[0]);
     if(!tripleGroup(d.ids[0],result) || first.extra!==d.extra || first.socdMode!==d.socdMode ||
       !first.keycodes.every((c,i)=>c===d.keycodes[i]) || !tripleIds(d.ids[0],first).every((id,i)=>id===d.ids[i]))
-      throw new Error("Three-key SOCD readback mismatch. Reload before editing.");
+      throw new Error("⟦socd3.ThreeKeySocdReadbackMismatchReloadBeforeEditing⟧");
     return result;
   }
   await checkGroup();
@@ -236,7 +236,7 @@ async function verifyNativePerformance(transport,slot,ids,saved=state.hardware.p
   for(const id of ids) {
     const current=await transport.getPerformance(position(keys[id]));
     if(!performanceReadbackComparison(saved.get(id),current,true).valid)
-      throw new Error("Hall settings changed after the save interval on "+keys[id].n+".");
+      throw new Error("⟦socd3.HallSettingsChangedAfterTheSaveIntervalOn⟧ "+keys[id].n+".");
   }
   await assertProfileTransferTarget(transport,slot);
 }

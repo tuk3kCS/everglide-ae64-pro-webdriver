@@ -43,7 +43,7 @@ function prepareRappySnappyDraft() {
 function rappySnappyPickerKeyboardHtml() {
   const draft = state.advancedDraft;
   return advancedKeyboard({
-    attribute: "rs-picker-key", label: "Rappy Snappy key pair",
+    attribute: "rs-picker-key", label: "⟦rappy.RappySnappyKeyPair⟧",
     selected: [Number(draft.keyAId), Number(draft.keyBId)],
   });
 }
@@ -55,7 +55,7 @@ function rappySnappyEditor() {
     keycodes = Array.isArray(draft.keycodes) ? draft.keycodes : [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)],
     activeSlot = Number(state.socdPickerSlot) === 1 ? 1 : 0,
     staged = advancedEditorStaged(draft);
-  return `<div class="socd-editor rs-editor"><div class="advanced-intro"><p>Rappy Snappy keeps the deeper key active. Both keys can register at full bottom-out.</p><span class="badge ready">TRAVEL PRIORITY</span></div><div class="socd-picker-heading"><div><h3>Physical key pair</h3><p>Select A, then B. Select a slot to change it.</p></div><div class="socd-pair-slots" role="tablist" aria-label="Rappy Snappy pair position"><button type="button" role="tab" data-rs-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>Key A</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-rs-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>Key B</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${rappySnappyPickerKeyboardHtml()}<div class="socd-footer"><label class="field socd-delay"><span>RS delay</span><div class="input-with-unit"><input id="rsDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readRsAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageRs" type="button">Stage RS pair</button></div></div>${staged ? '<p class="socd-stage-note">This complete Rappy Snappy pair is staged. Use Apply changes, or let experimental Auto apply write and verify it.</p>' : ""}</div>`;
+  return `<div class="socd-editor rs-editor"><div class="advanced-intro"><p>⟦rappy.RappySnappyKeepsTheDeeperKeyActiveBoth⟧</p><span class="badge ready">⟦rappy.TravelPriority⟧</span></div><div class="socd-picker-heading"><div><h3>⟦physicalKeyPair⟧</h3><p>⟦pages.SelectAThenBSelectASlotTo⟧</p></div><div class="socd-pair-slots" role="tablist" aria-label="⟦rappy.RappySnappyPairPosition⟧"><button type="button" role="tab" data-rs-picker-slot="0" class="${activeSlot === 0 ? "active" : ""}" aria-selected="${activeSlot === 0}"><i>A</i><span><b>⟦keyA⟧</b><strong>${esc(keyA.n)}</strong>${pairSlotOutput(keyA, keycodes[0])}</span></button><button type="button" role="tab" data-rs-picker-slot="1" class="${activeSlot === 1 ? "active" : ""}" aria-selected="${activeSlot === 1}"><i>B</i><span><b>⟦keyB⟧</b><strong>${esc(keyB.n)}</strong>${pairSlotOutput(keyB, keycodes[1])}</span></button></div></div>${rappySnappyPickerKeyboardHtml()}<div class="socd-footer"><label class="field socd-delay"><span>⟦rsDelay⟧</span><div class="input-with-unit"><input id="rsDelay" type="number" min="0" max="50" step="1" value="${clamp(draft.delay, 0, 50)}"><span>ms</span></div></label><div class="apply-row"><button class="button ghost" id="readRsAdvanced" type="button" ${connected() ? "" : "disabled"}>⟦readSelectedRecord⟧</button><button class="button primary" id="stageRs" type="button">⟦stageRs⟧</button></div></div>${staged ? '<p class="socd-stage-note">⟦rappy.ThisCompleteRappySnappyPairIsStagedUse⟧</p>' : ""}</div>`;
 }
 
 function renderRappySnappyConfiguration() {
@@ -91,8 +91,8 @@ function stageRappySnappyPair() {
   const draft = state.advancedDraft,
     keyA = keys[Number(draft.keyAId)],
     keyB = keys[Number(draft.keyBId)];
-  if (!keyA || !keyB) return showToast("Choose two valid physical keys for Rappy Snappy.", true);
-  if (keyA.id === keyB.id) return showToast("RS Key A and Key B must be different.", true);
+  if (!keyA || !keyB) return showToast("⟦rappy.ChooseTwoValidPhysicalKeysForRappySnappy⟧", true);
+  if (keyA.id === keyB.id) return showToast("⟦rappy.RsKeyAAndKeyBMustBe⟧", true);
   draft.feature = "RS";
   draft.delay = Math.round(clamp(draft.delay, 0, 50));
   draft.keycodes = [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)];
@@ -105,7 +105,7 @@ function stageRappySnappyPair() {
   stageAdvancedDraft();
   render();
   renderRappySnappyConfiguration();
-  showToast(`Rappy Snappy staged for ${keyA.n} + ${keyB.n}.`);
+  showToast(`⟦rappy.RappySnappyStagedFor¦${keyA.n}¦${keyB.n}⟧`);
 }
 
 function bindRappySnappyConfiguration() {
@@ -132,7 +132,7 @@ function bindRappySnappyConfiguration() {
 
 function rappySnappyFeatureInfo() {
   return {
-    title: "Rappy Snappy (RS)",
-    body: `<div class="feature-info-lead"><p>The captured manufacturer driver calls this feature “迅洁 (RS)” and describes it as a way to trigger commands quickly through switch pressure.</p><ul><li>Monitor two selected keys and trigger the key pressed farther.</li><li>If both keys are pressed completely to the bottom, trigger both.</li><li>The manufacturer’s example is counter-strafing in Valorant.</li></ul><p>RS compares live Hall travel rather than press order. The two keys, their Main-layer outputs, and one delay value are written as reciprocal mode-7 records.</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/rs-Ck_H-6K8.webm" aria-label="Manufacturer Rappy Snappy tutorial"></video><div><strong>Deeper key wins</strong><p>Watch the original demonstration: priority follows the farther-travelled switch until both keys reach full bottom-out.</p></div></article></div>`,
+    title: "⟦rappy.RappySnappyRs⟧",
+    body: `<div class="feature-info-lead"><p>⟦rappy.TheCapturedManufacturerDriverCallsThisFeatureRs⟧</p><ul><li>⟦rsDescription⟧</li><li>⟦rappy.IfBothKeysArePressedCompletelyToThe⟧</li><li>⟦rappy.TheManufacturerSExampleIsCounterStrafingIn⟧</li></ul><p>⟦rappy.RsComparesLiveHallTravelRatherThanPress⟧</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/rs-Ck_H-6K8.webm" aria-label="⟦rappy.ManufacturerRappySnappyTutorial⟧"></video><div><strong>⟦deeperKeyWins⟧</strong><p>⟦rappy.WatchTheOriginalDemonstrationPriorityFollowsTheFarther⟧</p></div></article></div>`,
   };
 }

@@ -3,11 +3,11 @@
 // Reloaded composes the same device editors inside its own navigation shell.
 (() => {
   const titles = {
-    quick: "Quick Settings",
-    switches: "Magnetic Switches", keymap: "Remap", lighting: "RGB Settings",
-    advanced: "Advanced Keys", gamepad: "Gamepad", settings: "Device Settings", profiles: "My Profiles",
-    overview: "Device Overview", firmware: "Firmware", recovery: "Firmware recovery", diagnostics: "Diagnostics",
-    about: "Help",
+    quick: "⟦workspace.QuickSettings⟧",
+    switches: "⟦workspace.MagneticSwitches⟧", keymap: "⟦workspace.Remap⟧", lighting: "⟦panels.RgbSettings⟧",
+    advanced: "⟦workspace.AdvancedKeys⟧", gamepad: "⟦diagnostics.Gamepad⟧", settings: "⟦workspace.DeviceSettings⟧", profiles: "⟦workspace.MyProfiles⟧",
+    overview: "⟦workspace.DeviceOverview⟧", firmware: "⟦firmware⟧", recovery: "⟦pages.FirmwareRecovery⟧", diagnostics: "⟦diagnostics⟧",
+    about: "⟦workspace.Help⟧",
   };
   const navigation = document.querySelector("#sideNav");
   const content = document.querySelector("#pageContent");
@@ -15,7 +15,7 @@
   const sidebarPreference = globalThis.AE64_STORAGE_PREFIX + "compact-sidebar";
   function setSidebarCompact(compact) {
     document.documentElement.dataset.sidebar = compact ? "compact" : "expanded";
-    const label = compact ? "Expand sidebar" : "Collapse sidebar";
+    const label = compact ? "⟦workspace.ExpandSidebar⟧" : "⟦workspace.CollapseSidebar⟧";
     sidebarToggle.setAttribute("aria-label", label);
     sidebarToggle.setAttribute("aria-expanded", String(!compact));
     sidebarToggle.title = label;
@@ -92,9 +92,9 @@
     heading.querySelector("p").hidden = true;
     const selection = document.createElement("div");
     selection.className = "selection-toolbar";
-    selection.innerHTML = `<span>${state.selectedKeys.size ? `${state.selectedKeys.size} selected` : "Select one or more keys to adjust their settings."}</span>
-      <button type="button" class="button ghost small" data-select-all>Select all keys</button>
-      <button type="button" class="button ghost small" data-discard ${state.selectedKeys.size ? "" : "disabled"}>Discard selection</button>`;
+    selection.innerHTML = `<span>${state.selectedKeys.size ? `⟦live.Selected¦${state.selectedKeys.size}⟧` : "⟦workspace.SelectOneOrMoreKeysToAdjustTheir⟧"}</span>
+      <button type="button" class="button ghost small" data-select-all>⟦fn-lighting.SelectAllKeys⟧</button>
+      <button type="button" class="button ghost small" data-discard ${state.selectedKeys.size ? "" : "disabled"}>⟦workspace.DiscardSelection⟧</button>`;
     heading.after(selection);
     const board = content.querySelector(".performance-board");
     paintReloadedLivePress(content);
@@ -131,20 +131,20 @@
     top.append(layers, board);
     paintPreview(board);
     layers.querySelectorAll("[data-layer]").forEach((button) => {
-      button.textContent = Number(button.dataset.layer) === 0 ? "Main Layer" : `Fn Layer ${button.dataset.layer}`;
+      button.textContent = Number(button.dataset.layer) === 0 ? "⟦workspace.MainLayer⟧" : `⟦workspace.FnLayer¦${button.dataset.layer}⟧`;
     });
 
     const heading = document.createElement("h2");
     heading.className = "remap-title";
-    heading.textContent = "Remap";
+    heading.textContent = "⟦workspace.Remap⟧";
     const titleBar = document.createElement("div");
     titleBar.className = "remap-title-bar";
     titleBar.append(heading);
     intro.before(titleBar);
     const speed = intro.querySelector(".qol-mouse-controls");
     if (speed) titleBar.append(speed);
-    intro.querySelector(".mapping-launcher p").textContent = "Drag across keys to select a group. Ctrl or ⌘ + click toggles individual keys. Click an assignment or drop it on a selected key.";
-    intro.querySelector("#openMappingPicker").textContent = "Open full catalog";
+    intro.querySelector(".mapping-launcher p").textContent = "⟦workspace.DragAcrossKeysToSelectAGroupCtrl⟧";
+    intro.querySelector("#openMappingPicker").textContent = "⟦workspace.OpenFullCatalog⟧";
     paintReloadedRemapCatalog(intro, board);
   }
 

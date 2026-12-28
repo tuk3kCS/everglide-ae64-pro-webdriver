@@ -1,4 +1,5 @@
 "use strict";
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -60,7 +61,7 @@ context.record = (...args) => { finalized = args; };
 run("applySettingsRefresh = record;");
 
 (async () => {
-  assert.match(run("settingsRefreshControl()"), /value="30" selected/);
+  assert.match(english(run("settingsRefreshControl()")), /value="30" selected/);
   await run("maybeRefreshOnboardSettings()");
   assert.equal(sent.length, 0);
 
@@ -98,7 +99,7 @@ run("applySettingsRefresh = record;");
 
   for (const packet of [[2, 3, 2], [2, 5, 2], [2, 6, 0], [5, 4, 0], [8, 1], [0x10, 0x27], [0x10, 0x33]]) {
     context.packet = packet;
-    await assert.rejects(run("settingsRefreshReader(state.transport, () => {}).raw(packet)"), /only read/);
+    await assert.rejects(run("settingsRefreshReader(state.transport, () => {}).raw(packet)"), englishError(/only read/));
   }
   run("setSettingsRefreshInterval(0)");
   time += 120000;

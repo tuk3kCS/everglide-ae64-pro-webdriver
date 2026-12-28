@@ -2,8 +2,8 @@
 
 // State is held only for the current WebHID connection. The keyboard owns all
 // qualifications, thresholds and boot decisions, including after a page reload.
-const transportLabel = ["Not selected", "Factory USB", "Managed USB"];
-const recoveryStage = ["Unconfigured", "Configured · unverified", "Normal boot verified", "Configured and verified"];
+const transportLabel = ["⟦recovery-setup.NotSelected⟧", "⟦firmware-page.FactoryUsb⟧", "⟦firmware-page.ManagedUsb⟧"];
+const recoveryStage = ["⟦recovery-setup.Unconfigured⟧", "⟦recovery-setup.ConfiguredUnverified⟧", "⟦recovery-setup.NormalBootVerified⟧", "⟦recovery-setup.ConfiguredAndVerified⟧"];
 const preparingRecovery = () => state.hardware.info?.customFirmware === "0.16.2.0";
 
 const onboardRecoverySetup = () => AE64Protocol.ENDGAME_013.onboardSetup.includes(state.hardware.info?.customFirmware) &&
@@ -11,13 +11,13 @@ const onboardRecoverySetup = () => AE64Protocol.ENDGAME_013.onboardSetup.include
 const canConfirmRecovery = () => preparingRecovery() || onboardRecoverySetup();
 
 function recoveryReason(data) {
-  if (!data) return "Startup information unavailable";
-  if (data.reason === 2) return "Esc + Space at power-on";
-  if (data.reason === 3) return "Uncertain startup readings";
-  if (preparingRecovery()) return "Factory USB only on v0.16.2";
-  if (state.hardware.powerOnSafeMode?.safe) return "Factory fallback · recovery qualification unavailable at startup";
-  if (data.active === 2 || data.bootPreference === 1) return "Normal startup · saved preference";
-  return "Factory fallback · Managed USB was not authorized at startup";
+  if (!data) return "⟦recovery-setup.StartupInformationUnavailable⟧";
+  if (data.reason === 2) return "⟦recovery-setup.EscSpaceAtPowerOn⟧";
+  if (data.reason === 3) return "⟦recovery-setup.UncertainStartupReadings⟧";
+  if (preparingRecovery()) return "⟦recovery-setup.FactoryUsbOnlyOnV0⟧";
+  if (state.hardware.powerOnSafeMode?.safe) return "⟦recovery-setup.FactoryFallbackRecoveryQualificationUnavailableAtStartup⟧";
+  if (data.active === 2 || data.bootPreference === 1) return "⟦recovery-setup.NormalStartupSavedPreference⟧";
+  return "⟦recovery-setup.FactoryFallbackManagedUsbWasNotAuthorizedAt⟧";
 }
 
 function recoveryBanner() {
@@ -27,9 +27,9 @@ function recoveryBanner() {
   banner.hidden = !recoveryAvailable() || Boolean(snapshot?.qualified);
   if (banner.hidden) return;
   banner.querySelector("span").textContent = snapshot
-    ? canConfirmRecovery() ? "Verify Esc + Space in Diagnostics before using Managed USB."
-      : "Esc + Space is unverified. Open Diagnostics for compatible setup firmware."
-    : "Couldn't read recovery status. Reconnect or retry in Diagnostics.";
+    ? canConfirmRecovery() ? "⟦recovery-setup.VerifyEscSpaceInDiagnosticsBeforeUsingManaged⟧"
+      : "⟦recovery-setup.EscSpaceIsUnverifiedOpenDiagnosticsForCompatible⟧"
+    : "⟦recovery-setup.CouldnTReadRecoveryStatusReconnectOrRetry⟧";
   const open = banner.querySelector("button");
   open.disabled = toolOperationBusy();
   open.onclick = async () => {
@@ -49,92 +49,92 @@ function recoveryBanner() {
 
 function transportFacts(d) {
   const next = preparingRecovery() || !d.qualified ? 1 : d.preference;
-  const restart = !d.preference ? "Choose a preference" : next !== d.active ? "Yes · normal boot" :
-    d.reason ? "Reconnect with keys released" : "No";
+  const restart = !d.preference ? "⟦recovery-setup.ChooseAPreference⟧" : next !== d.active ? "⟦recovery-setup.YesNormalBoot⟧" :
+    d.reason ? "⟦recovery-setup.ReconnectWithKeysReleased⟧" : "⟦diagnostics.No⟧";
   const facts = [
-    ["Active this session", transportLabel[d.active]],
-    ["Saved preference", transportLabel[d.preference]],
-    ["Next normal startup", transportLabel[next]],
-    ["Restart required", restart],
-    ["Recovery thresholds", d.progress ? `≤ ${d.pressedMax} / ≥ ${d.releasedMin}` : "Unconfigured"],
-    ["Recovery verification", d.progress === 3 && !d.qualified ? "Check sensor validity" : recoveryStage[d.progress]],
+    ["⟦recovery-setup.ActiveThisSession⟧", transportLabel[d.active]],
+    ["⟦recovery-setup.SavedPreference⟧", transportLabel[d.preference]],
+    ["⟦recovery-setup.NextNormalStartup⟧", transportLabel[next]],
+    ["⟦recovery-setup.RestartRequired⟧", restart],
+    ["⟦recovery-setup.RecoveryThresholds⟧", d.progress ? `≤ ${d.pressedMax} / ≥ ${d.releasedMin}` : "⟦recovery-setup.Unconfigured⟧"],
+    ["⟦device.RecoveryVerification⟧", d.progress === 3 && !d.qualified ? "⟦recovery-setup.CheckSensorValidity⟧" : recoveryStage[d.progress]],
   ];
   return `<dl class="transport-facts">${facts.map(([label, value]) =>
     `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
-    <p>Startup reason · ${recoveryReason(d)}</p>
-    ${state.hardware.powerOnSafeMode?.safe ? "<p>Safe Mode hides Xbox until the next normal startup.</p>" :
-      d.active === 1 && state.hardware.powerOnSafeMode ? "<p>Factory USB during normal operation keeps your Xbox visibility preference.</p>" : ""}`;
+    <p>⟦recovery-setup.StartupReason¦${recoveryReason(d)}⟧</p>
+    ${state.hardware.powerOnSafeMode?.safe ? "<p>⟦recovery-setup.SafeModeHidesXboxUntilTheNextNormal⟧</p>" :
+      d.active === 1 && state.hardware.powerOnSafeMode ? "<p>⟦recovery-setup.FactoryUsbDuringNormalOperationKeepsYourXbox⟧</p>" : ""}`;
 }
 
 function recoveryProfileNotice(d) {
-  return d?.slot ? `<p class="recovery-caution" role="note"><strong>Select profile 1</strong> to edit device-wide recovery and transport settings.</p>` : "";
+  return d?.slot ? `<p class="recovery-caution" role="note"><strong>⟦recovery-setup.SelectProfile⟧</strong> ⟦recovery-setup.ToEditDeviceWideRecoveryAndTransportSettings⟧</p>` : "";
 }
 
 function transportForm(d) {
   const inactive = d.slot ? "disabled" : "";
   return `<form class="transport-form" data-keyboard-input="allow">
-    <label class="field"><span>Preferred USB transport</span>
+    <label class="field"><span>⟦recovery-setup.PreferredUsbTransport⟧</span>
       <select name="preference" required ${inactive}>
-        <option value="" disabled ${!d.preference ? "selected" : ""}>Choose a transport</option>
-        <option value="1" ${d.preference === 1 ? "selected" : ""}>Factory USB</option>
-        <option value="2" ${d.preference === 2 ? "selected" : ""}>Managed USB${preparingRecovery() ? " · for Endgame" : ""}</option>
+        <option value="" disabled ${!d.preference ? "selected" : ""}>⟦recovery-setup.ChooseATransport⟧</option>
+        <option value="1" ${d.preference === 1 ? "selected" : ""}>⟦firmware-page.FactoryUsb⟧</option>
+        <option value="2" ${d.preference === 2 ? "selected" : ""}>⟦recovery-setup.ManagedUsb¦${preparingRecovery() ? " ⟦recovery-setup.ForEndgame⟧" : ""}⟧</option>
       </select></label>
-    <button class="button primary" ${inactive}>Save preference</button>
-    <button class="button ghost" type="button" data-restart>Restart keyboard…</button>
+    <button class="button primary" ${inactive}>⟦recovery-setup.SavePreference⟧</button>
+    <button class="button ghost" type="button" data-restart>⟦recovery-setup.RestartKeyboard⟧</button>
   </form>
-  <p>${preparingRecovery() ? "v0.16.2 always runs Factory USB. A Managed USB preference takes effect only after upgrading to compatible Endgame firmware and completing verification." :
-      "The active transport is fixed until power-off. Managed USB requires verified recovery and both keys fully released at startup."}
-    Hold Esc + Space while reconnecting to use Factory USB for one boot.</p>`;
+  <p>${preparingRecovery() ? "⟦recovery-setup.V0AlwaysRunsFactoryUsbAManagedUsb⟧" :
+      "⟦recovery-setup.TheActiveTransportIsFixedUntilPowerOff⟧"}
+    ⟦recovery-setup.HoldEscSpaceWhileReconnectingToUseFactory⟧</p>`;
 }
 
 function transportPanel() {
   if (!recoveryAvailable()) return "";
   const d = state.hardware.recovery;
   const rows = [
-    ["Implementation", "Original keyboard firmware", "Custom Endgame transport"],
-    ["Compatibility", "Established compatibility and recovery path", "Depends on the keyboard and host"],
-    ["Validation", "Factory baseline", "Extensive software tests. Hardware qualification is incomplete."],
-    ["Transfer ownership", "Factory queues and buffers", "Explicit ownership fences before buffer reuse"],
-    ["Completion", "Native callbacks", "Counts confirmed transfers and classifies failures"],
-    ["Timeout recovery", "Factory handling", "Bounded wait for pending completion, then checked recovery"],
-    ["Diagnostics", "Native counters where available", "Additional transfer and fault counters"],
-    ["When to use", "Recovery, compatibility or troubleshooting", "After recovery setup on a tested system"],
+    ["⟦recovery-setup.Implementation⟧", "⟦recovery-setup.OriginalKeyboardFirmware⟧", "⟦recovery-setup.CustomEndgameTransport⟧"],
+    ["⟦recovery-setup.Compatibility⟧", "⟦recovery-setup.EstablishedCompatibilityAndRecoveryPath⟧", "⟦recovery-setup.DependsOnTheKeyboardAndHost⟧"],
+    ["⟦recovery-setup.Validation⟧", "⟦recovery-setup.FactoryBaseline⟧", "⟦recovery-setup.ExtensiveSoftwareTestsHardwareQualificationIsIncomplete⟧"],
+    ["⟦recovery-setup.TransferOwnership⟧", "⟦recovery-setup.FactoryQueuesAndBuffers⟧", "⟦recovery-setup.ExplicitOwnershipFencesBeforeBufferReuse⟧"],
+    ["⟦recovery-setup.Completion⟧", "⟦recovery-setup.NativeCallbacks⟧", "⟦recovery-setup.CountsConfirmedTransfersAndClassifiesFailures⟧"],
+    ["⟦recovery-setup.TimeoutRecovery⟧", "⟦recovery-setup.FactoryHandling⟧", "⟦recovery-setup.BoundedWaitForPendingCompletionThenCheckedRecovery⟧"],
+    ["⟦diagnostics⟧", "⟦recovery-setup.NativeCountersWhereAvailable⟧", "⟦recovery-setup.AdditionalTransferAndFaultCounters⟧"],
+    ["⟦recovery-setup.WhenToUse⟧", "⟦recovery-setup.RecoveryCompatibilityOrTroubleshooting⟧", "⟦recovery-setup.AfterRecoverySetupOnATestedSystem⟧"],
   ];
   return `<section class="panel transport-panel" data-recovery>
-    <h2>USB transport</h2>
+    <h2>⟦firmware-page.UsbTransport⟧</h2>
     ${recoveryProfileNotice(d)}
     ${d ? transportFacts(d) + transportForm(d) : recoveryRetry()}
     <p class="diagnostics-feedback" data-recovery-feedback role="status"></p>
-    <details><summary>Compare Factory USB and Managed USB</summary>
-      <div class="recovery-scroll"><table><thead><tr><th scope="col">Feature</th><th scope="col">Factory USB</th><th scope="col">Managed USB</th></tr></thead>
+    <details><summary>⟦recovery-setup.CompareFactoryUsbAndManagedUsb⟧</summary>
+      <div class="recovery-scroll"><table><thead><tr><th scope="col">⟦recovery-setup.Feature⟧</th><th scope="col">⟦firmware-page.FactoryUsb⟧</th><th scope="col">⟦firmware-page.ManagedUsb⟧</th></tr></thead>
         <tbody>${rows.map(([name, factory, managed]) => `<tr><th scope="row">${name}</th><td>${factory}</td><td>${managed}</td></tr>`).join("")}</tbody></table></div>
-      <p>Managed USB is experimental. No latency, polling or delivery advantage is guaranteed.</p>
+      <p>⟦recovery-setup.ManagedUsbIsExperimentalNoLatencyPollingOr⟧</p>
     </details>
   </section>`;
 }
 
 function recoveryRetry() {
-  return '<p>Recovery settings unavailable.</p><button type="button" class="button ghost" data-recovery-retry>Read settings again</button>';
+  return '<p>⟦recovery-setup.RecoverySettingsUnavailable⟧</p><button type="button" class="button ghost" data-recovery-retry>⟦recovery-setup.ReadSettingsAgain⟧</button>';
 }
 
 function recoverySetup() {
   const d = state.hardware.recovery;
-  const setupBuild = canConfirmRecovery() ? "On this build," :
-    state.hardware.info?.firmware === "0.1.3.0" ? "On builds with onboard recovery setup," : "On v0.16.2,";
+  const setupBuild = canConfirmRecovery() ? "⟦recovery-setup.OnThisBuild⟧" :
+    state.hardware.info?.firmware === "0.1.3.0" ? "⟦recovery-setup.OnBuildsWithOnboardRecoverySetup⟧" : "⟦recovery-setup.OnV0⟧";
   return `<section class="panel recovery-setup" id="recoverySetup" data-recovery data-keyboard-input="allow">
-    <h2>Esc + Space recovery</h2>
+    <h2>⟦firmware-page.EscSpaceRecovery⟧</h2>
     ${recoveryProfileNotice(d)}
-    <details ${d?.qualified ? "" : "open"}><summary>Set up your keyboard’s emergency recovery mode</summary>
-      <p>Managed USB gives Endgame more control over report transmission, buffer ownership and recovery. Software tests cannot establish compatibility with every keyboard and host. Hold Esc and Space fully down while reconnecting USB to start with Factory USB if you need to switch back or install another firmware.</p>
-      <p>Hall readings vary with the keyboard, switches and calibration. Use both keys’ readings to set one shared pair of thresholds.</p>
+    <details ${d?.qualified ? "" : "open"}><summary>⟦recovery-setup.SetUpYourKeyboardSEmergencyRecoveryMode⟧</summary>
+      <p>⟦recovery-setup.ManagedUsbGivesEndgameMoreControlOverReport⟧</p>
+      <p>⟦recovery-setup.HallReadingsVaryWithTheKeyboardSwitchesAnd⟧</p>
       <ol>
-        <li>Leave both keys untouched for several seconds and observe their resting ranges.</li>
-        <li>Reset the range, fully hold both keys and observe their pressed ranges.</li>
-        <li>Enter the highest raw value that counts as <b>pressed</b> and the lowest that counts as <b>released</b>. Allow for normal variation. Readings in between are <b>indeterminate</b> and prevent a normal Managed USB startup.</li>
-        <li>Press and release both repeatedly. Check the states below, save thresholds and select your preferred USB transport.</li>
-        <li>${setupBuild} unplug and reconnect with both keys untouched. Return here and confirm the normal boot.</li>
-        <li>Unplug again. Hold Esc + Space fully down as you reconnect, then release after startup. Return here to confirm the recovery boot. Live readings alone cannot verify a boot.</li>
-        ${onboardRecoverySetup() ? "<li>Reconnect once more with both keys released. Check Active this session to verify your USB preference.</li>" : ""}
+        <li>⟦recovery-setup.LeaveBothKeysUntouchedForSeveralSecondsAnd⟧</li>
+        <li>⟦recovery-setup.ResetTheRangeFullyHoldBothKeysAnd⟧</li>
+        <li>⟦recovery-setup.EnterTheHighestRawValueThatCountsAs⟧ <b>⟦recovery-setup.Pressed⟧</b> ⟦recovery-setup.AndTheLowestThatCountsAs⟧ <b>⟦recovery-setup.Released⟧</b>⟦recovery-setup.AllowForNormalVariationReadingsInBetweenAre⟧ <b>⟦recovery-setup.Indeterminate⟧</b> ⟦recovery-setup.AndPreventANormalManagedUsbStartup⟧</li>
+        <li>⟦recovery-setup.PressAndReleaseBothRepeatedlyCheckTheStates⟧</li>
+        <li>⟦recovery-setup.UnplugAndReconnectWithBothKeysUntouchedReturn¦${setupBuild}⟧</li>
+        <li>⟦recovery-setup.UnplugAgainHoldEscSpaceFullyDownAs⟧</li>
+        ${onboardRecoverySetup() ? "<li>⟦recovery-setup.ReconnectOnceMoreWithBothKeysReleasedCheck⟧</li>" : ""}
       </ol>
     </details>
     ${d ? recoveryEditor(d) : recoveryRetry()}
@@ -144,42 +144,48 @@ function recoverySetup() {
 
 function recoveryStep(d) {
   return !canConfirmRecovery() && !d.qualified ?
-    (state.hardware.info?.firmware === "0.1.3.0" ? "Use v0.19.4 - SOCDv2 in Custom firmware to verify Esc + Space on this firmware base." :
-      "Install v0.16.2 to complete physical verification.") :
-    onboardRecoverySetup() && (d.esc === null || d.space === null) ? "Check Esc and Space calibration before verifying startup." :
-    d.needsRearm ? "The previous verification no longer matches calibration. Restart verification, then reconnect with both keys released." :
+    (state.hardware.info?.firmware === "0.1.3.0" ? "⟦recovery-setup.UseV0Socdv2InCustomFirmwareToVerify⟧" :
+      "⟦recovery-setup.InstallV0ToCompletePhysicalVerification⟧") :
+    onboardRecoverySetup() && (d.esc === null || d.space === null) ? "⟦recovery-setup.CheckEscAndSpaceCalibrationBeforeVerifyingStartup⟧" :
+    d.needsRearm ? "⟦recovery-setup.ThePreviousVerificationNoLongerMatchesCalibrationRestart⟧" :
     onboardRecoverySetup() && d.qualified && (d.reason || d.active !== d.preference) ?
-      "Both cold boots are verified. Unplug and reconnect with both keys released to use your saved USB preference." :
-    !d.progress ? "Enter and save your thresholds." : !d.preference ? "Save a transport preference." :
-    d.qualified ? "Both cold boots are verified." : d.confirmable ? "Confirm the startup recorded by the keyboard." :
-    d.progress === 1 ? "Next, reconnect with both keys released." : "Next, reconnect while holding Esc + Space.";
+      "⟦recovery-setup.BothColdBootsAreVerifiedUnplugAndReconnect⟧" :
+    !d.progress ? "⟦recovery-setup.EnterAndSaveYourThresholds⟧" : !d.preference ? "⟦recovery-setup.SaveATransportPreference⟧" :
+    d.qualified ? "⟦recovery-setup.BothColdBootsAreVerified⟧" : d.confirmable ? "⟦recovery-setup.ConfirmTheStartupRecordedByTheKeyboard⟧" :
+    d.progress === 1 ? "⟦recovery-setup.NextReconnectWithBothKeysReleased⟧" : "⟦recovery-setup.NextReconnectWhileHoldingEscSpace⟧";
 }
 
 function recoveryEditor(d) {
   return `${transportFacts(d)}
     <div class="recovery-scroll">
-      <table aria-label="Live recovery sensors">
-        <thead><tr>${["Key", "Raw", "Min", "Max", "Pressed ≤", "Released ≥", "State", "Sensor"].map(s => `<th scope="col">${s}</th>`).join("")}</tr></thead>
+      <table aria-label="⟦recovery-setup.LiveRecoverySensors⟧">
+        <thead><tr>${["⟦sensorColumn.Key⟧", "⟦sensorColumn.Raw⟧", "⟦sensorColumn.Min⟧", "⟦sensorColumn.Max⟧", "⟦recovery-setup.Pressed2⟧", "⟦recovery-setup.Released2⟧", "⟦sensorColumn.State⟧", "⟦sensorColumn.Sensor⟧"].map(s => `<th scope="col">${s}</th>`).join("")}</tr></thead>
         <tbody>${["Esc", "Space"].map(key => `<tr data-sensor="${key.toLowerCase()}"><th scope="row">${key}</th>${"<td>—</td>".repeat(7)}</tr>`).join("")}</tbody>
       </table>
     </div>
-    <button class="button ghost small" type="button" data-clear-range>Reset observed range</button>
+    <button class="button ghost small" type="button" data-clear-range>⟦recovery-setup.ResetObservedRange⟧</button>
     <form class="recovery-form">
-      <p>Esc and Space share both thresholds. The table tests your entries as you type. Changing saved thresholds clears verification.</p>
+      <p>⟦recovery-setup.EscAndSpaceShareBothThresholdsTheTable⟧</p>
       <div class="qol-thresholds">
-        <label class="field"><span>Pressed maximum</span><input name="pressedMax" type="number" min="1" max="64510" required placeholder="Unconfigured" value="${d.progress ? d.pressedMax : ""}" ${d.slot ? "disabled" : ""}></label>
-        <label class="field"><span>Released minimum</span><input name="releasedMin" type="number" min="1025" max="65534" required placeholder="Unconfigured" value="${d.progress ? d.releasedMin : ""}" ${d.slot ? "disabled" : ""}></label>
+        <label class="field"><span>⟦recovery-setup.PressedMaximum⟧</span><input name="pressedMax" type="number" min="1" max="64510" required placeholder="⟦recovery-setup.Unconfigured⟧" value="${d.progress ? d.pressedMax : ""}" ${d.slot ? "disabled" : ""}></label>
+        <label class="field"><span>⟦recovery-setup.ReleasedMinimum⟧</span><input name="releasedMin" type="number" min="1025" max="65534" required placeholder="⟦recovery-setup.Unconfigured⟧" value="${d.progress ? d.releasedMin : ""}" ${d.slot ? "disabled" : ""}></label>
       </div>
-      <p>Keep the pressed value at least 1,024 below the released value.</p>
-      <button class="button primary" ${d.slot ? "disabled" : ""}>Save thresholds</button>
+      <p>⟦recovery-setup.KeepThePressedValueAtLeastBelowThe⟧</p>
+      <button class="button primary" ${d.slot ? "disabled" : ""}>⟦diagnostics.SaveThresholds⟧</button>
     </form>
     ${transportForm(d)}
     <div class="recovery-step"><strong>${recoveryStep(d)}</strong>
-      ${d.confirmable && canConfirmRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot || d.esc === null || d.space === null ? "disabled" : ""}>Confirm ${d.confirmable === 1 ? "normal" : "Esc + Space recovery"} boot</button>` : ""}
-      ${d.progress >= 2 || d.needsRearm ? `<button class="button ghost" type="button" data-clear-proof ${d.slot ? "disabled" : ""}>${d.needsRearm ? "Restart verification" : "Clear verification"}</button>` : ""}
+      ${d.confirmable && canConfirmRecovery() ? `<button class="button primary" type="button" data-confirm-boot ${d.slot || d.esc === null || d.space === null ? "disabled" : ""}>⟦recovery-setup.ConfirmBoot¦${d.confirmable === 1 ? "normal" : "⟦firmware-page.EscSpaceRecovery⟧"}⟧</button>` : ""}
+      ${d.progress >= 2 || d.needsRearm ? `<button class="button ghost" type="button" data-clear-proof ${d.slot ? "disabled" : ""}>${d.needsRearm ? "⟦recovery-setup.RestartVerification⟧" : "⟦recovery-setup.ClearVerification⟧"}</button>` : ""}
     </div>`;
 }
 
+const recoveryLabels = Object.freeze({
+  "Invalid or unavailable": "⟦recovery-setup.InvalidOrUnavailable⟧",
+  "Indeterminate": "⟦recovery-setup.Indeterminate2⟧",
+  "Pressed": "⟦recovery-setup.Pressed3⟧",
+  "Released": "⟦recovery-setup.Released3⟧"
+});
 function classifyRecoveryReading(value, pressed, released) {
   if (!Number.isInteger(value) || value <= 0 || value >= 65535) return "Invalid or unavailable";
   if (!Number.isInteger(pressed) || !Number.isInteger(released) || pressed < 1 || released > 65534 || released - pressed < 1024)
@@ -207,8 +213,8 @@ function recoverySensors(panel) {
       }
       const status = classifyRecoveryReading(raw, pressedMax.valueAsNumber, releasedMin.valueAsNumber);
       const [min, max] = ranges[name] || ["—", "—"];
-      const values = [valid ? raw : "—", min, max, pressedMax.value || "Unconfigured", releasedMin.value || "Unconfigured", status,
-        valid ? "Valid" : "Unavailable"];
+      const values = [valid ? raw : "—", min, max, pressedMax.value || "⟦recovery-setup.Unconfigured⟧", releasedMin.value || "⟦recovery-setup.Unconfigured⟧", recoveryLabels[status],
+        valid ? "⟦diagnostics.Valid⟧" : "⟦diagnostics.Unavailable⟧"];
       row.dataset.state = status;
       values.forEach((value, i) => { row.cells[i + 1].textContent = value; });
     }
@@ -228,7 +234,7 @@ async function refreshRecovery({ force = false, sensor = null } = {}) {
   recoveryRefresh.time = Date.now();
   try {
     const data = await window.AE64GamepadProtocol.readRecovery(transport, info, () => {
-      if (!current()) throw new Error("Recovery read interrupted.");
+      if (!current()) throw new Error("⟦recovery-setup.RecoveryReadInterrupted⟧");
     });
     if (!current()) return;
     const previous = state.hardware.recovery;
@@ -256,7 +262,7 @@ function bindRecovery() {
   if (!saved) {
     panel.querySelector("[data-recovery-retry]").onclick = async () => {
       await refreshRecovery({ force: true });
-      if (current()) feedback.textContent = "Unable to read recovery settings. Reconnect the keyboard.";
+      if (current()) feedback.textContent = "⟦recovery-setup.UnableToReadRecoverySettingsReconnectTheKeyboard⟧";
     };
     return;
   }
@@ -278,33 +284,33 @@ function bindRecovery() {
   }
   choice.onsubmit = e => {
     e.preventDefault();
-    if (thresholdsDirty()) feedback.textContent = "Save or discard the threshold edits first.";
+    if (thresholdsDirty()) feedback.textContent = "⟦recovery-setup.SaveOrDiscardTheThresholdEditsFirst⟧";
     else save({ preference: Number(choice.elements.preference.value) });
   };
   const confirm = panel.querySelector("[data-confirm-boot]"), clear = panel.querySelector("[data-clear-proof]");
   if (confirm) confirm.onclick = () => save({ op: saved.confirmable });
   if (clear) clear.onclick = () => save({ op: 3 });
   panel.querySelector("[data-restart]").onclick = () => {
-    if (thresholdsDirty() || preferenceDirty()) feedback.textContent = "Save your edits before restarting.";
+    if (thresholdsDirty() || preferenceDirty()) feedback.textContent = "⟦recovery-setup.SaveYourEditsBeforeRestarting⟧";
     else guideRecoveryRestart(saved, feedback);
   };
 
   async function save(changes) {
     if (!current() || toolOperationBusy() || state.calibrationBusy || state.calibrationActive) return;
     if (changes.op && (thresholdsDirty() || preferenceDirty())) {
-      feedback.textContent = "Save your edits before updating verification.";
+      feedback.textContent = "⟦recovery-setup.SaveYourEditsBeforeUpdatingVerification⟧";
       return;
     }
     state.writeInFlight = true;
     renderStatus();
     try {
       const data = await window.AE64GamepadProtocol.saveRecovery(transport, info, saved, changes, () => {
-        if (!current()) throw new Error("The keyboard changed.");
+        if (!current()) throw new Error("⟦recovery-setup.TheKeyboardChanged⟧");
       });
       if (!current()) return;
       state.hardware.recovery = data;
       render();
-      showToast(data.revision === saved.revision ? "Settings already match the keyboard." : "Saved and read back from the keyboard.");
+      showToast(data.revision === saved.revision ? "⟦recovery-setup.SettingsAlreadyMatchTheKeyboard⟧" : "⟦recovery-setup.SavedAndReadBackFromTheKeyboard⟧");
     } catch (error) {
       if (current()) feedback.textContent = error.message;
     } finally {
@@ -321,12 +327,12 @@ function restartDialog(automatic, device) {
   dialog.className = "app-dialog compact-dialog";
   dialog.setAttribute("aria-labelledby", "restartGuideTitle");
   dialog.innerHTML = `<form method="dialog"><div class="dialog-copy">
-    <h2 id="restartGuideTitle">Restart keyboard</h2>
-    <p>${automatic ? "Release all keys. Restarting briefly disconnects the keyboard and applies your saved preference if startup checks pass." :
-      "Recovery verification requires a physical power cycle. Follow the current step in Diagnostics before reconnecting USB."}</p>
-    <p>For one Factory USB recovery boot, unplug USB and hold Esc + Space fully down while reconnecting. The driver will check the active transport after reconnection.</p>
-  </div><div class="dialog-actions"><button value="cancel" class="button ghost" autofocus>Cancel</button>
-    ${automatic ? '<button value="restart" class="button primary">Restart keyboard</button>' : ""}</div></form>`;
+    <h2 id="restartGuideTitle">⟦recovery-setup.RestartKeyboard2⟧</h2>
+    <p>${automatic ? "⟦recovery-setup.ReleaseAllKeysRestartingBrieflyDisconnectsTheKeyboard⟧" :
+      "⟦recovery-setup.RecoveryVerificationRequiresAPhysicalPowerCycleFollow⟧"}</p>
+    <p>⟦recovery-setup.ForOneFactoryUsbRecoveryBootUnplugUsb⟧</p>
+  </div><div class="dialog-actions"><button value="cancel" class="button ghost" autofocus>⟦cancel⟧</button>
+    ${automatic ? '<button value="restart" class="button primary">⟦recovery-setup.RestartKeyboard2⟧</button>' : ""}</div></form>`;
   document.body.append(dialog);
   return new Promise(resolve => {
     const unplug = event => {
@@ -353,7 +359,7 @@ async function resetAndWait(connection, info, saved, original) {
     const id = await window.AE64Firmware.identity(lease);
     window.AE64Firmware.checkIdentity(id, 0, original);
     if (id.serial !== original.serial || id.customFirmware !== info.customFirmware)
-      throw new Error("Keyboard identity changed before restart.");
+      throw new Error("⟦recovery-setup.KeyboardIdentityChangedBeforeRestart⟧");
     const transport = { raw: (p, options) => lease.request(p, { ...options, beforeSend: () => {
       options.beforeSend();
       if (p[9] === 12 && p[21] === 4) sent = true;
@@ -363,13 +369,13 @@ async function resetAndWait(connection, info, saved, original) {
         if (connection !== state.transport || !connection.connected || state.writeInFlight || state.firmwareBusy ||
             state.profileRestoreInFlight || state.profileSyncInFlight || state.calibrationBusy || state.calibrationActive ||
             state.gamepadBusy || state.usbSwitchBusy || state.fnLightingBusy || pendingChangeCount())
-          throw new Error("Keyboard unavailable or busy. Restart canceled.");
+          throw new Error("⟦recovery-setup.KeyboardUnavailableOrBusyRestartCanceled⟧");
       });
     } catch (error) {
       if (!sent || error.rejected || error.name === "UnsupportedFirmwareError") throw error;
     }
     if (!await Promise.race([unplugged, new Promise(resolve => { timer = setTimeout(resolve, 3500, false); })]))
-      throw new Error("No USB disconnect observed. Restart unconfirmed. Reconnect manually and check Device Settings.");
+      throw new Error("⟦recovery-setup.NoUsbDisconnectObservedRestartUnconfirmedReconnectManually⟧");
   } finally {
     clearTimeout(timer);
     navigator.hid.removeEventListener("disconnect", onUnplug);
@@ -380,7 +386,7 @@ async function resetAndWait(connection, info, saved, original) {
 async function guideRecoveryRestart(saved, feedback) {
   const connection = state.transport, info = state.hardware.info;
   if (!recoveryAvailable() || toolOperationBusy() || pendingChangeCount() || state.calibrationActive || state.calibrationBusy || state.profileNeedsReload) {
-    feedback.textContent = "Finish current operations and apply or discard pending edits before restarting.";
+    feedback.textContent = "⟦recovery-setup.FinishCurrentOperationsAndApplyOrDiscardPending⟧";
     return;
   }
   state.recoveryBusy = true;
@@ -389,17 +395,17 @@ async function guideRecoveryRestart(saved, feedback) {
   try {
     const original = window.AE64Firmware.decodeInfo(await connection.raw([1, 2]));
     window.AE64Firmware.checkIdentity(original, 0);
-    if (!original.serial || original.customFirmware !== info.customFirmware) throw new Error("Cannot verify this keyboard’s identity.");
+    if (!original.serial || original.customFirmware !== info.customFirmware) throw new Error("⟦recovery-setup.CannotVerifyThisKeyboardSIdentity⟧");
     const current = await window.AE64GamepadProtocol.readRecovery(connection, info);
     if (connection !== state.transport || current.revision !== saved.revision || current.preference !== saved.preference)
-      throw new Error("Settings changed. Check the saved preference before restarting.");
+      throw new Error("⟦recovery-setup.SettingsChangedCheckTheSavedPreferenceBeforeRestarting⟧");
     const action = await restartDialog(current.qualified, connection.device);
     if (action === "restart" && current.qualified) {
-      showProgress("Restarting keyboard", "Waiting for the keyboard to disconnect.");
+      showProgress("⟦recovery-setup.RestartingKeyboard⟧", "⟦recovery-setup.WaitingForTheKeyboardToDisconnect⟧");
       await resetAndWait(connection, info, saved, original);
     } else if (action !== "disconnected") return;
     disconnected = true;
-    showProgress("Waiting for the keyboard", "Reconnect USB to check the active transport.");
+    showProgress("⟦recovery-setup.WaitingForTheKeyboard⟧", "⟦recovery-setup.ReconnectUsbToCheckTheActiveTransport⟧");
     const reconnect = new window.AE64FirmwareReconnect.Reconnector({
       getDevices: () => navigator.hid.getDevices(), inspect: inspectFirmwareDevice,
       checkIdentity: window.AE64Firmware.checkIdentity, timeout: 15000,
@@ -407,17 +413,17 @@ async function guideRecoveryRestart(saved, feedback) {
     const found = await reconnect.wait({ mode: 0, original });
     const device = found.transport.device;
     await found.transport.close();
-    if (!await connectKeyboard(device, { silent: true })) throw new Error("Reconnect to verify the active transport.");
+    if (!await connectKeyboard(device, { silent: true })) throw new Error("⟦recovery-setup.ReconnectToVerifyTheActiveTransport⟧");
     const data = state.hardware.recovery;
     const reconnected = window.AE64Firmware.decodeInfo(await state.transport.raw([1, 2]));
     if (!data || !recoveryAvailable() || original.serial !== reconnected.serial ||
         original.customFirmware !== reconnected.customFirmware || data.preference !== saved.preference ||
         data.revision !== saved.revision)
-      throw new Error("Startup could not be verified. Check Device Settings.");
+      throw new Error("⟦recovery-setup.StartupCouldNotBeVerifiedCheckDeviceSettings⟧");
     const applied = data.active === saved.preference && data.bootPreference === saved.preference && data.reason === 0;
-    showToast(`${transportLabel[data.active]} active. ${applied ? "Saved preference confirmed." : recoveryReason(data)}`);
+    showToast(`⟦recovery-setup.Active¦${transportLabel[data.active]}¦${applied ? "⟦recovery-setup.SavedPreferenceConfirmed⟧" : recoveryReason(data)}⟧`);
   } catch (error) {
-    const message = disconnected ? "Automatic verification failed. Click Connect keyboard and check USB transport in Device Settings." : error.message;
+    const message = disconnected ? "⟦recovery-setup.AutomaticVerificationFailedClickConnectKeyboardAndCheck⟧" : error.message;
     if (feedback.isConnected) feedback.textContent = message;
     showToast(message, true);
   } finally {

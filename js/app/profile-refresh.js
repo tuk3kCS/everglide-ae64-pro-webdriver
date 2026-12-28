@@ -2,7 +2,7 @@
 
 const settingsRefreshOptions = new Map([[0, "Off"], [15, "15 seconds"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"]]);
 const settingsRefreshKey = (globalThis.AE64_STORAGE_PREFIX || "") + "settings-refresh-seconds";
-const pausedSettingsRefresh = new Error("Settings refresh paused");
+const pausedSettingsRefresh = new Error("⟦profile-refresh.SettingsRefreshPaused⟧");
 let settingsRefreshSeconds = 30;
 let settingsRefreshDue = 0;
 let settingsRefreshRunning = false;
@@ -33,8 +33,8 @@ window.addEventListener("blur", noteSettingsInteraction);
 function settingsRefreshControl() {
   const options = [...settingsRefreshOptions].map(([seconds, label]) =>
     '<option value="' + seconds + '"' + (settingsRefreshSeconds === seconds ? ' selected' : '') + '>' + label + '</option>');
-  return '<label class="field"><span>Settings refresh interval</span><select id="settingsRefreshInterval" data-keyboard-input="allow">' +
-    options.join("") + '</select><small>Checks onboard settings while this tab is focused and idle.</small></label>';
+  return '<label class="field"><span>⟦profile-refresh.SettingsRefreshInterval⟧</span><select id="settingsRefreshInterval" data-keyboard-input="allow">' +
+    options.join("") + '</select><small>⟦profile-refresh.ChecksOnboardSettingsWhileThisTabIsFocused⟧</small></label>';
 }
 
 function setSettingsRefreshInterval(value) {
@@ -44,7 +44,7 @@ function setSettingsRefreshInterval(value) {
   noteSettingsInteraction();
   resetSettingsRefreshClock();
   try { localStorage.setItem(settingsRefreshKey, String(seconds)); }
-  catch { showToast("Refresh interval changed for this session. Browser storage is unavailable.", true); }
+  catch { showToast("⟦profile-refresh.RefreshIntervalChangedForThisSessionBrowserStorage⟧", true); }
 }
 
 function settingsWindowFocused() {
@@ -76,7 +76,7 @@ function settingsRefreshReader(transport, requireIdle) {
   const reader = Object.create(AE64HidTransport.prototype);
   reader.device = transport.device;
   reader.transact = async (packet, options) => {
-    if (!settingsReadPacket(packet)) throw new Error("The settings refresh may only read onboard data.");
+    if (!settingsReadPacket(packet)) throw new Error("⟦profile-refresh.TheSettingsRefreshMayOnlyReadOnboardData⟧");
     requireIdle();
     // Yield between individual reports so other WebHID work can run, and stop
     // even inside multi-packet Fn, macro, lighting, or gamepad reads.

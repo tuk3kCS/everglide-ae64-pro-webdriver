@@ -45,7 +45,7 @@ async function syncPhysicalProfile() {
   try {
     await reloadProfileFromDevice(index);
     log("Physical profile switch detected", index);
-    showToast(`Profile ${index + 1} loaded from keyboard.`);
+    showToast(`⟦device.ProfileLoadedFromKeyboard¦${index + 1}⟧`);
     return true;
   } finally {
     state.profileSyncInFlight = false;
@@ -125,10 +125,10 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
   const targetDevice = choose ? null : device || state.knownDevice;
   if (!silent)
     showProgress(
-      targetDevice ? "Opening AE64 Pro" : "Connecting to AE64 Pro",
+      targetDevice ? "⟦device.OpeningAe64Pro⟧" : "⟦device.ConnectingToAe64Pro⟧",
       targetDevice
-        ? "Opening your previously authorized keyboard."
-        : "Choose the 1CA6:300A configuration interface.",
+        ? "⟦device.OpeningYourPreviouslyAuthorizedKeyboard⟧"
+        : "⟦device.ChooseTheCa6AConfigurationInterface⟧",
     );
   try {
     stopProfilePolling();
@@ -144,7 +144,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     state.hardware.powerOnSafeMode = null;
     state.hardware.powerOnSafeModeCapture = null;
     if (connectionInfo.boardId !== window.AE64Firmware.BOARD || ![0, 255].includes(connectionInfo.runMode))
-      throw new Error("This device is not a supported AE64 Pro application or recovery keyboard.");
+      throw new Error("⟦device.ThisDeviceIsNotASupportedAe64Pro⟧");
     if (connectionInfo.runMode === 255) {
       enterFirmwareRecovery(state.transport, connectionInfo); return true;
     }
@@ -153,8 +153,8 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     );
     if (powerOnSafeModeAvailable(connectionInfo)) {
       const transport = state.transport;
-      const boot = await optional("Power-on Safe Mode", () => window.AE64GamepadProtocol.readPowerOnSafeMode(transport));
-      const capture = boot && await optional("Safe Mode acquisition", () => window.AE64GamepadProtocol.readSafeModeCapture(transport));
+      const boot = await optional("⟦device.PowerOnSafeMode⟧", () => window.AE64GamepadProtocol.readPowerOnSafeMode(transport));
+      const capture = boot && await optional("⟦device.SafeModeAcquisition⟧", () => window.AE64GamepadProtocol.readSafeModeCapture(transport));
       if (transport === state.transport) {
         state.hardware.powerOnSafeMode = boot;
         state.hardware.powerOnSafeModeCapture = capture;
@@ -162,7 +162,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     }
     if (window.AE64GamepadProtocol?.supportsRecovery?.(connectionInfo)) {
       const transport = state.transport;
-      state.hardware.recovery = await optional("Recovery verification", () =>
+      state.hardware.recovery = await optional("⟦device.RecoveryVerification⟧", () =>
         window.AE64GamepadProtocol.readRecovery(transport, connectionInfo));
     }
     const [
@@ -187,38 +187,38 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       state.transport.getDeviceFeature(),
       state.transport.getRtPrecision(),
       optional(
-        "config list",
+        "⟦device.ConfigList⟧",
         () => state.transport.getConfigList(),
         [0, 1, 2, 3],
       ),
       state.transport.getCurrentConfig(),
-      optional("system modes", () => state.transport.getSystemModes(), []),
-      optional("system mode", () => state.transport.getSystemMode(), 0),
-      optional("report rates", () => state.transport.getReportRates(), []),
-      optional("report rate", () => state.transport.getReportRate(), 0),
+      optional("⟦device.SystemModes⟧", () => state.transport.getSystemModes(), []),
+      optional("⟦device.SystemMode⟧", () => state.transport.getSystemMode(), 0),
+      optional("⟦device.ReportRates⟧", () => state.transport.getReportRates(), []),
+      optional("⟦device.ReportRate⟧", () => state.transport.getReportRate(), 0),
       optional(
-        "lighting sleep",
+        "⟦device.LightingSleep⟧",
         () => state.transport.getLightingSleepTime(),
         10,
       ),
       optional(
-        "shake optimization",
+        "⟦device.ShakeOptimization⟧",
         () => state.transport.getShakeOptimization(),
         false,
       ),
-      optional("axis library", () => state.transport.getAxisLibrary(), []),
-      optional("lighting areas", () => state.transport.getLightingAreas(), []),
+      optional("⟦device.AxisLibrary⟧", () => state.transport.getAxisLibrary(), []),
+      optional("⟦device.LightingAreas⟧", () => state.transport.getLightingAreas(), []),
       optional(
-        "double lighting",
+        "⟦device.DoubleLighting⟧",
         () => state.transport.getDoubleLighting(),
         false,
       ),
     ]);
     if (info.boardIdHex.toUpperCase() !== "0030000A")
       throw new Error(
-        `Unexpected board ID ${info.boardIdHex}; writes refused.`,
+        `⟦device.UnexpectedBoardIdWritesRefused¦${info.boardIdHex}⟧`,
       );
-    const layoutStyle = await optional("key layout style", () =>
+    const layoutStyle = await optional("⟦device.KeyLayoutStyle⟧", () =>
       Promise.all(
         [0, 1, 2, 3, 4, 5].map((row) => state.transport.getKeyLayoutStyle(row)),
       ),
@@ -249,7 +249,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       keyPositions: firmwareKeyPositions(layoutStyle),
     });
     if (!state.hardware.configIndexes.includes(currentConfig))
-      throw new Error("The keyboard reported an invalid onboard profile.");
+      throw new Error("⟦device.TheKeyboardReportedAnInvalidOnboardProfile⟧");
     state.profile.profileIndex = currentConfig;
     state.profileNeedsReload = false;
     state.profileTransfer = null;
@@ -263,23 +263,23 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     state.hardware.configNames = await Promise.all(
       state.hardware.configIndexes.map((index) =>
         optional(
-          `profile ${index + 1} name`,
+          `⟦device.ProfileName¦${index + 1}⟧`,
           () => state.transport.getConfigName(index),
           `Profile ${index + 1}`,
         ),
       ),
     );
     if (await readKeymapLayer(state.profile.layer) !== keys.length)
-      throw new Error("The full keymap could not be read. Reconnect to retry.");
-    await optional("Fn layer target", readFnLayerTarget);
+      throw new Error("⟦device.TheFullKeymapCouldNotBeReadReconnect⟧");
+    await optional("⟦device.FnLayerTarget⟧", readFnLayerTarget);
     await readSelectedKey();
     await optional(
-      "calibration status",
+      "⟦device.CalibrationStatus⟧",
       () => readAllPerformanceRecords({ renderDuringLoad: false }),
       0,
     );
     await optional(
-      "advanced key assignments",
+      "⟦device.AdvancedKeyAssignments⟧",
       () => readAllAdvancedRecords({ renderDuringLoad: false }),
       0,
     );
@@ -287,7 +287,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     if (typeof readLightingProfiles === "function") await readLightingProfiles({ force: true, renderAfter: false });
     if (connectionInfo.nsLed) await loadNsLed();
     if (await state.transport?.getCurrentConfig() !== currentConfig)
-      throw new Error("The onboard profile changed while connecting. Reconnect to load it.");
+      throw new Error("⟦device.TheOnboardProfileChangedWhileConnectingReconnectTo⟧");
     state.original = clone(state.profile);
     clearDirty();
     log("Connected", {
@@ -301,7 +301,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       remappedPositions: state.hardware.keyPositions.size,
     });
     firmwareView.recoveryRequired = false; firmwareView.recoveryMessage = "";
-    if (recovering && firmwareView.phase === "error") firmwareProgress({ phase: "idle", percent: 0, detail: "Keyboard application reconnected." });
+    if (recovering && firmwareView.phase === "error") firmwareProgress({ phase: "idle", percent: 0, detail: "⟦device.KeyboardApplicationReconnected⟧" });
     openWorkspace();
     if (typeof resetSettingsRefreshClock === "function") resetSettingsRefreshClock();
     startProfilePolling();
@@ -309,7 +309,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       refreshGamepadOverview(true);
     globalThis.AE64Cloud?.open();
     showConnectionRecommendations();
-    showToast(`AE64 Pro connected · firmware ${info.firmwareDisplay || info.firmware}`);
+    showToast(`⟦device.Ae64ProConnectedFirmware¦${info.firmwareDisplay || info.firmware}⟧`);
     return true;
   } catch (error) {
     log("Connection failed", error.message);
@@ -318,7 +318,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     state.bootloaderConnected = Boolean(recovering);
     stopProfilePolling();
     if (targetDevice === state.knownDevice) state.knownDevice = null;
-    if (!silent) showToast(`Could not connect: ${error.message}`, true);
+    if (!silent) showToast(`⟦device.CouldNotConnect¦${error.message}⟧`, true);
     renderStatus();
     return false;
   } finally {
@@ -346,8 +346,8 @@ async function detectKnownKeyboard() {
 }
 async function reconnectAfterPollingRateChange(original, preferred, expectedRate) {
   showProgress(
-    "Reconnecting AE64 Pro",
-    "Waiting for the keyboard to restart after the polling-rate change.",
+    "⟦device.ReconnectingAe64Pro⟧",
+    "⟦device.WaitingForTheKeyboardToRestartAfterThe⟧",
   );
   try {
     const reconnector = new window.AE64FirmwareReconnect.Reconnector({
@@ -360,15 +360,15 @@ async function reconnectAfterPollingRateChange(original, preferred, expectedRate
     const device = transport.device;
     await transport.close();
     if (!await connectKeyboard(device, { silent: true }))
-      throw new Error("The original keyboard could not finish reconnecting.");
+      throw new Error("⟦device.TheOriginalKeyboardCouldNotFinishReconnecting⟧");
     if (await state.transport.getReportRate() !== expectedRate)
-      throw new Error("The keyboard reconnected with a different polling rate than requested.");
-    showToast("Polling rate changed and verified on the keyboard.");
+      throw new Error("⟦device.TheKeyboardReconnectedWithADifferentPollingRate⟧");
+    showToast("⟦device.PollingRateChangedAndVerifiedOnTheKeyboard⟧");
     return true;
   } catch (error) {
     log("Automatic polling-rate reconnect failed", error.message);
     render();
-    showToast(connected() ? error.message : "Polling rate could not be verified. Reconnect the original keyboard to check its state.", true);
+    showToast(connected() ? error.message : "⟦device.PollingRateCouldNotBeVerifiedReconnectThe⟧", true);
     return false;
   } finally {
     hideProgress();
@@ -436,7 +436,7 @@ async function readAllPerformanceRecords({ renderDuringLoad = true } = {}) {
     });
     if (failed.length)
       throw new Error(
-        `Could not read switch assignments for ${failed.length} key${failed.length === 1 ? "" : "s"}.`,
+        `⟦device.CouldNotReadSwitchAssignmentsForKey¦${failed.length}¦${failed.length === 1 ? "" : "s"}⟧`,
       );
     state.switchAssignmentsStatus = "ready";
     log("All switch assignments read", { keys: loaded });
@@ -473,7 +473,7 @@ async function readKeymapLayer(layer = state.profile.layer) {
       loaded += 1;
     });
   });
-  if (!loaded) throw new Error(`Could not read layer ${resolvedLayer + 1}.`);
+  if (!loaded) throw new Error(`⟦device.CouldNotReadLayer¦${resolvedLayer + 1}⟧`);
   log("Keymap layer read", { layer: resolvedLayer, keys: loaded });
   return loaded;
 }
@@ -501,17 +501,17 @@ function performanceReadbackComparison(expected, actual, verifyAxis = false) {
     normalized = [],
     rapidTrigger = [1,2].includes(Number(expected.mode)),
     labels = {
-      mode: "mode",
-      normalPress: "actuation",
-      normalRelease: "experimental normal release",
-      rtFirstTouch: "RT first touch",
-      rtPress: "RT press",
-      rtRelease: "RT release",
-      pressDeadStroke: "top dead zone",
-      releaseDeadStroke: "bottom dead zone",
-      axisV2Id: "switch axis ID",
-      axisRangeMax: "switch range",
-      axisCoefficient: "switch coefficient",
+      mode: "⟦comparison.mode⟧",
+      normalPress: "⟦comparison.normalPress⟧",
+      normalRelease: "⟦comparison.normalRelease⟧",
+      rtFirstTouch: "⟦device.RtFirstTouch⟧",
+      rtPress: "⟦device.RtPress⟧",
+      rtRelease: "⟦device.RtRelease⟧",
+      pressDeadStroke: "⟦comparison.pressDeadStroke⟧",
+      releaseDeadStroke: "⟦comparison.releaseDeadStroke⟧",
+      axisV2Id: "⟦device.SwitchAxisId⟧",
+      axisRangeMax: "⟦comparison.axisRangeMax⟧",
+      axisCoefficient: "⟦comparison.axisCoefficient⟧",
     },
     integerFields = new Set([
       "mode",

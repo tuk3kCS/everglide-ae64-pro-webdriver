@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-locale-loading data-locale-title="title.about" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="v2/about/desktop.css?v=contacts-2">
   <script src="v2/about/desktop.js?v=contacts-2" defer></script>
+  <style>html[data-locale-loading] body {visibility:hidden}</style>
+  <noscript><style>body > :not(noscript) { display:none } html[data-locale-loading] body { visibility:visible }</style></noscript>
 </head>
 <body>
   <!-- This file owns the About Us page. The desktop's content is directly editable here. -->
@@ -26,74 +28,83 @@
       <symbol id="user" viewBox="0 0 80 80"><rect x="2" y="2" width="76" height="76" rx="5" fill="url(#tile)" stroke="#fff" stroke-width="3"/><circle cx="40" cy="30" r="14" fill="#f1f8fd"/><path d="M14 70c0-20 12-26 26-26s26 6 26 26" fill="#f1f8fd"/><path d="M7 7h66L7 59z" fill="#fff" opacity=".14"/></symbol>
     </defs>
   </svg>
-  <main class="desktop" aria-label="Windows XP inspired About desktop">
+  <main class="desktop" aria-label="⟦about.WindowsXpInspiredAboutDesktop⟧">
     <div class="desktop-stage">
-      <nav class="desktop-icons" aria-label="Desktop shortcuts">
-        <button class="desktop-icon" type="button" data-open="profile"><svg aria-hidden="true"><use href="#computer"/></svg><span>About me</span></button>
-        <button class="desktop-icon" type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg><span>My contacts</span></button>
-        <button class="desktop-icon" type="button" data-open="negev"><svg aria-hidden="true"><use href="#documents"/></svg><span>Tier 1.5 Negev Operator</span></button>
-        <button class="desktop-icon" type="button" data-open="readme"><svg aria-hidden="true"><use href="#notepad"/></svg><span>Read me.txt</span></button>
-        <a class="desktop-icon" href="https://steamcommunity.com/profiles/76561198317725930/" target="_blank" rel="noopener noreferrer"><img src="v2/about/steam.ico" alt="" width="39" height="39"><span>Steam</span></a>
-        <a class="desktop-icon" href="https://github.com/z750sasr" target="_blank" rel="noopener noreferrer"><img src="v2/about/github.svg" alt="" width="39" height="39"><span>GitHub</span></a>
+      <nav class="desktop-icons" aria-label="⟦about.DesktopShortcuts⟧">
+        <button class="desktop-icon" type="button" data-open="profile"><svg aria-hidden="true"><use href="#computer"/></svg><span>⟦about.AboutMe⟧</span></button>
+        <button class="desktop-icon" type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg><span>⟦about.MyContacts⟧</span></button>
+        <button class="desktop-icon" type="button" data-open="negev"><svg aria-hidden="true"><use href="#documents"/></svg><span>⟦about.TierNegevOperator⟧</span></button>
+        <button class="desktop-icon" type="button" data-open="readme"><svg aria-hidden="true"><use href="#notepad"/></svg><span>⟦about.ReadMeTxt⟧</span></button>
+        <a class="desktop-icon" href="https://steamcommunity.com/profiles/76561198317725930/" target="_blank" rel="noopener noreferrer"><img src="v2/about/steam.ico" alt="" width="39" height="39"><span>⟦about.Steam⟧</span></a>
+        <a class="desktop-icon" href="https://github.com/z750sasr" target="_blank" rel="noopener noreferrer"><img src="v2/about/github.svg" alt="" width="39" height="39"><span>⟦about.Github⟧</span></a>
       </nav>
-      <div class="desktop-caption"><span>PERSONAL DESKTOP</span><strong>make yourself at home.</strong></div>
+      <div class="desktop-caption"><span>⟦about.PersonalDesktop⟧</span><strong>⟦about.MakeYourselfAtHome⟧</strong></div>
       <div class="windows" id="desktopWindows">
         <section class="xp-window profile-window active" id="profile" aria-labelledby="profileTitle" data-window data-task-label="About me">
-          <header class="titlebar" data-drag><h1 id="profileTitle"><svg aria-hidden="true"><use href="#computer"/></svg>About me</h1><div class="window-controls"><button type="button" data-minimize aria-label="Minimize About me"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="Maximize About me"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="Close About me">×</button></div></header>
-          <div class="explorer-toolbar"><span>Address</span><div><svg aria-hidden="true"><use href="#computer"/></svg>My Computer<span class="breadcrumb-arrow">›</span>fat dog</div><span class="go-arrow" aria-hidden="true">➜</span></div>
-          <div class="profile-banner"><span>WELCOME TO MY CORNER OF THE INTERNET</span><svg aria-hidden="true"><use href="#flag"/></svg></div>
+          <header class="titlebar" data-drag><h1 id="profileTitle"><svg aria-hidden="true"><use href="#computer"/></svg>⟦about.AboutMe⟧</h1><div class="window-controls"><button type="button" data-minimize aria-label="⟦about.MinimizeAboutMe⟧"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="⟦about.MaximizeAboutMe⟧"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="⟦about.CloseAboutMe⟧">×</button></div></header>
+          <div class="explorer-toolbar"><span>⟦flash-inventory.Address⟧</span><div><svg aria-hidden="true"><use href="#computer"/></svg>⟦about.MyComputer⟧<span class="breadcrumb-arrow">›</span>fat dog</div><span class="go-arrow" aria-hidden="true">➜</span></div>
+          <div class="profile-banner"><span>⟦about.WelcomeToMyCornerOfTheInternet⟧</span><svg aria-hidden="true"><use href="#flag"/></svg></div>
           <div class="profile-body">
             <div class="profile-identity"><svg class="user-tile" aria-hidden="true"><use href="#user"/></svg><h2>fat dog<span>.</span></h2></div>
-            <p class="profile-story">I really love this AE64 Pro. For me, its hardware is miles ahead of my Wooting 60 (now broken). But its stock software and features felt underwhelming compared to Wooting.</p>
-            <p class="profile-story">That’s why I started building Reloaded — to give this keyboard the software and features I wanted it to have.</p>
+            <p class="profile-story">⟦about.IReallyLoveThisAe64ProForMe⟧</p>
+            <p class="profile-story">⟦about.ThatSWhyIStartedBuildingReloadedTo⟧</p>
             <section class="cs2-rating" aria-labelledby="premier-rating-label">
               <div>
-                <h3 class="little-label" id="premier-rating-label">CS2 Premier Rating</h3>
-                <strong id="premier-rating" role="status">Rating unavailable</strong>
-                <a class="cs2-profile-link" id="leetify-profile" href="https://leetify.com/public/profile/76561198800275537" target="_blank" rel="noopener noreferrer">View on Leetify</a>
+                <h3 class="little-label" id="premier-rating-label">⟦about.Cs2PremierRating⟧</h3>
+                <strong id="premier-rating" role="status">⟦desktop.RatingUnavailable⟧</strong>
+                <a class="cs2-profile-link" id="leetify-profile" href="https://leetify.com/public/profile/76561198800275537" target="_blank" rel="noopener noreferrer">⟦about.ViewOnLeetify⟧</a>
               </div>
-              <a class="cs2-attribution" href="https://leetify.com/" target="_blank" rel="noopener noreferrer"><img src="v2/about/leetify-badge.png" alt="Data provided by Leetify" width="108" height="45"></a>
+              <a class="cs2-attribution" href="https://leetify.com/" target="_blank" rel="noopener noreferrer"><img src="v2/about/leetify-badge.png" alt="⟦about.DataProvidedByLeetify⟧" width="108" height="45"></a>
             </section>
-            <div class="profile-actions"><button class="xp-button primary-button" type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg>Find me online<span aria-hidden="true">→</span></button><button class="text-button" type="button" data-open="readme">About this project <span aria-hidden="true">↗</span></button></div>
+            <div class="profile-actions"><button class="xp-button primary-button" type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg>⟦about.FindMeOnline⟧<span aria-hidden="true">→</span></button><button class="text-button" type="button" data-open="readme">⟦about.AboutThisProject⟧ <span aria-hidden="true">↗</span></button></div>
           </div>
-          <footer class="window-status"><span>1 person, a lot of key presses</span><span>AE64 Pro Reloaded</span></footer>
+          <footer class="window-status"><span>⟦about.PersonALotOfKeyPresses⟧</span><span>⟦about.Ae64ProReloaded⟧</span></footer>
         </section>
         <section class="xp-window contacts-window" id="contacts" aria-labelledby="contactsTitle" data-window data-task-label="My contacts">
-          <header class="titlebar" data-drag><h2 id="contactsTitle"><svg aria-hidden="true"><use href="#documents"/></svg>My contacts</h2><div class="window-controls"><button type="button" data-minimize aria-label="Minimize My contacts"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="Maximize My contacts"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="Close My contacts">×</button></div></header>
-          <div class="contacts-body"><div class="contacts-heading"><svg aria-hidden="true"><use href="#documents"/></svg><div><h3>Let's connect.</h3><p>Good conversations start with a hello.</p></div></div>
-            <div class="contact-entry"><img class="contact-icon" src="v2/about/discord.svg" alt="" width="36" height="36"><div><span class="little-label">DISCORD</span><strong>hmtchokeking</strong><span class="contact-hint" id="copyHint">Click to copy my username</span></div><button class="copy-button" id="copyDiscord" type="button" aria-label="Copy Discord username hmtchokeking" title="Copy Discord username"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 8V3H3v13h5"/></svg></button></div>
-            <a class="contact-entry steam-entry" href="https://steamcommunity.com/profiles/76561198317725930/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/steam.ico" alt="" width="36" height="36"><div><span class="little-label">STEAM</span><strong>My Steam profile</strong><span class="contact-hint">76561198317725930</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
-            <a class="contact-entry github-entry" href="https://github.com/z750sasr" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/github.svg" alt="" width="36" height="36"><div><span class="little-label">GITHUB</span><strong>z750sasr</strong><span class="contact-hint">Code, projects &amp; experiments</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
-            <p class="contacts-note">See you on the other side of the screen.</p>
+          <header class="titlebar" data-drag><h2 id="contactsTitle"><svg aria-hidden="true"><use href="#documents"/></svg>⟦about.MyContacts⟧</h2><div class="window-controls"><button type="button" data-minimize aria-label="⟦about.MinimizeMyContacts⟧"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="⟦about.MaximizeMyContacts⟧"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="⟦about.CloseMyContacts⟧">×</button></div></header>
+          <div class="contacts-body"><div class="contacts-heading"><svg aria-hidden="true"><use href="#documents"/></svg><div><h3>⟦about.LetSConnect⟧</h3><p>⟦about.GoodConversationsStartWithAHello⟧</p></div></div>
+            <div class="contact-entry"><img class="contact-icon" src="v2/about/discord.svg" alt="" width="36" height="36"><div><span class="little-label">⟦about.Discord⟧</span><strong>hmtchokeking</strong><span class="contact-hint" id="copyHint">⟦about.ClickToCopyMyUsername⟧</span></div><button class="copy-button" id="copyDiscord" type="button" aria-label="⟦about.CopyDiscordUsernameHmtchokeking⟧" title="⟦about.CopyDiscordUsername⟧"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 8V3H3v13h5"/></svg></button></div>
+            <a class="contact-entry steam-entry" href="https://steamcommunity.com/profiles/76561198317725930/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/steam.ico" alt="" width="36" height="36"><div><span class="little-label">⟦about.Steam2⟧</span><strong>⟦about.MySteamProfile⟧</strong><span class="contact-hint">76561198317725930</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
+            <a class="contact-entry github-entry" href="https://github.com/z750sasr" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/github.svg" alt="" width="36" height="36"><div><span class="little-label">⟦about.Github2⟧</span><strong>⟦about.Z750sasr⟧</strong><span class="contact-hint">⟦about.CodeProjectsExperiments⟧</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
+            <p class="contacts-note">⟦about.SeeYouOnTheOtherSideOfThe⟧</p>
           </div>
-          <footer class="window-status"><span>3 contacts</span><span>Ready</span></footer>
+          <footer class="window-status"><span>⟦about.Contacts⟧</span><span>⟦about.Ready⟧</span></footer>
         </section>
         <section class="xp-window contacts-window negev-window" id="negev" aria-labelledby="negevTitle" data-window data-task-label="Tier 1.5 Negev Operator">
-          <header class="titlebar" data-drag><h2 id="negevTitle"><svg aria-hidden="true"><use href="#documents"/></svg>Tier 1.5 Negev Operator</h2><div class="window-controls"><button type="button" data-minimize aria-label="Minimize Tier 1.5 Negev Operator"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="Maximize Tier 1.5 Negev Operator"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="Close Tier 1.5 Negev Operator">×</button></div></header>
-          <div class="contacts-body"><div class="contacts-heading"><svg aria-hidden="true"><use href="#documents"/></svg><div><h3>Let's connect.</h3><p>Good conversations start with a hello.</p></div></div>
-            <div class="contact-entry"><img class="contact-icon" src="v2/about/discord.svg" alt="" width="36" height="36"><div><span class="little-label">DISCORD</span><strong>tuktuktuktuktuk_</strong><span class="contact-hint" id="negevCopyHint">Click to copy my username</span></div><button class="copy-button" id="negevCopyDiscord" type="button" aria-label="Copy Discord username tuktuktuktuktuk_" title="Copy Discord username"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 8V3H3v13h5"/></svg></button></div>
-            <a class="contact-entry steam-entry" href="https://steamcommunity.com/id/tuk3k/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/steam.ico" alt="" width="36" height="36"><div><span class="little-label">STEAM</span><strong>My Steam profile</strong><span class="contact-hint">tuk3k</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
-            <a class="contact-entry github-entry" href="https://github.com/tuk3kCS/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/github.svg" alt="" width="36" height="36"><div><span class="little-label">GITHUB</span><strong>tuk3kCS</strong><span class="contact-hint">Code, projects &amp; experiments</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
-            <p class="contacts-note">See you on the other side of the screen.</p>
+          <header class="titlebar" data-drag><h2 id="negevTitle"><svg aria-hidden="true"><use href="#documents"/></svg>⟦about.TierNegevOperator⟧</h2><div class="window-controls"><button type="button" data-minimize aria-label="⟦about.MinimizeTierNegevOperator⟧"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="⟦about.MaximizeTierNegevOperator⟧"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="⟦about.CloseTierNegevOperator⟧">×</button></div></header>
+          <div class="contacts-body"><div class="contacts-heading"><svg aria-hidden="true"><use href="#documents"/></svg><div><h3>⟦about.LetSConnect⟧</h3><p>⟦about.GoodConversationsStartWithAHello⟧</p></div></div>
+            <div class="contact-entry"><img class="contact-icon" src="v2/about/discord.svg" alt="" width="36" height="36"><div><span class="little-label">⟦about.Discord⟧</span><strong>tuktuktuktuktuk_</strong><span class="contact-hint" id="negevCopyHint">⟦about.ClickToCopyMyUsername⟧</span></div><button class="copy-button" id="negevCopyDiscord" type="button" aria-label="⟦about.CopyDiscordUsernameTuktuktuktuktuk⟧" title="⟦about.CopyDiscordUsername⟧"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 8V3H3v13h5"/></svg></button></div>
+            <a class="contact-entry steam-entry" href="https://steamcommunity.com/id/tuk3k/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/steam.ico" alt="" width="36" height="36"><div><span class="little-label">⟦about.Steam2⟧</span><strong>⟦about.MySteamProfile⟧</strong><span class="contact-hint">tuk3k</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
+            <a class="contact-entry github-entry" href="https://github.com/tuk3kCS/" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="v2/about/github.svg" alt="" width="36" height="36"><div><span class="little-label">⟦about.Github2⟧</span><strong>tuk3kCS</strong><span class="contact-hint">⟦about.CodeProjectsExperiments⟧</span></div><span class="contact-arrow" aria-hidden="true">↗</span></a>
+            <p class="contacts-note">⟦about.SeeYouOnTheOtherSideOfThe⟧</p>
           </div>
-          <footer class="window-status"><span>3 contacts</span><span>Ready</span></footer>
+          <footer class="window-status"><span>⟦about.Contacts⟧</span><span>⟦about.Ready⟧</span></footer>
         </section>
         <section class="xp-window readme-window" id="readme" aria-labelledby="readmeTitle" data-window data-task-label="Read me.txt">
-          <header class="titlebar" data-drag><h2 id="readmeTitle"><svg aria-hidden="true"><use href="#notepad"/></svg>Read me.txt — Notepad</h2><div class="window-controls"><button type="button" data-minimize aria-label="Minimize Read me.txt"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="Maximize Read me.txt"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="Close Read me.txt">×</button></div></header>
-          <div class="notepad-menu"><span>AE64 Pro</span><span>Reloaded</span><span>README.txt</span></div>
-          <div class="notepad-body"><p class="notepad-heading">A little project for a better keyboard.</p><p>An independent WebHID driver for the Everglide AE64 Pro.<br>Made to give every key a little more possibility.</p><ul><li>Dial in actuation &amp; Rapid Trigger</li><li>Remap keys, tune RGB, make it yours</li><li>Explore gamepad controls with custom firmware</li></ul><p class="notepad-signoff">Thanks for stopping by. Happy tinkering! <span aria-hidden="true">:)</span></p><button class="xp-button" type="button" id="backToKeyboard"><svg aria-hidden="true"><use href="#keyboard"/></svg>Back to the keyboard <span aria-hidden="true">→</span></button></div>
-          <footer class="window-status"><span>Plain text, good intentions.</span><span>UTF-8</span></footer>
+          <header class="titlebar" data-drag><h2 id="readmeTitle"><svg aria-hidden="true"><use href="#notepad"/></svg>⟦about.ReadMeTxtNotepad⟧</h2><div class="window-controls"><button type="button" data-minimize aria-label="⟦about.MinimizeReadMeTxt⟧"><span class="minimize-symbol"></span></button><button type="button" data-maximize aria-label="⟦about.MaximizeReadMeTxt⟧"><span class="maximize-symbol"></span></button><button class="close-control" type="button" data-close aria-label="⟦about.CloseReadMeTxt⟧">×</button></div></header>
+          <div class="notepad-menu"><span>AE64 Pro</span><span>⟦about.Reloaded⟧</span><span>⟦about.ReadmeTxt⟧</span></div>
+          <div class="notepad-body"><p class="notepad-heading">⟦about.ALittleProjectForABetterKeyboard⟧</p><p>⟦about.AnIndependentWebhidDriverForTheEverglideAe64⟧<br>⟦about.MadeToGiveEveryKeyALittleMore⟧</p><ul><li>⟦about.DialInActuationRapidTrigger⟧</li><li>⟦about.RemapKeysTuneRgbMakeItYours⟧</li><li>⟦about.ExploreGamepadControlsWithCustomFirmware⟧</li></ul><p class="notepad-signoff">⟦about.ThanksForStoppingByHappyTinkering⟧ <span aria-hidden="true">:)</span></p><button class="xp-button" type="button" id="backToKeyboard"><svg aria-hidden="true"><use href="#keyboard"/></svg>⟦about.BackToTheKeyboard⟧ <span aria-hidden="true">→</span></button></div>
+          <footer class="window-status"><span>⟦about.PlainTextGoodIntentions⟧</span><span>⟦about.Utf⟧</span></footer>
         </section>
       </div>
     </div>
-    <aside class="start-menu" id="startMenu" aria-label="Start menu" hidden>
+    <aside class="start-menu" id="startMenu" aria-label="⟦about.StartMenu⟧" hidden>
       <div class="start-user"><svg aria-hidden="true"><use href="#user"/></svg><strong>fat dog</strong></div>
-      <div class="start-apps"><button type="button" data-open="profile"><svg aria-hidden="true"><use href="#computer"/></svg><span><strong>About me</strong><small>A little introduction</small></span></button><button type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg><span><strong>My contacts</strong><small>Discord, Steam &amp; GitHub</small></span></button><button type="button" data-open="negev"><svg aria-hidden="true"><use href="#documents"/></svg><span><strong>Tier 1.5 Negev Operator</strong><small>Discord, Steam &amp; GitHub</small></span></button><button type="button" data-open="readme"><svg aria-hidden="true"><use href="#notepad"/></svg><span><strong>Read me.txt</strong><small>About AE64 Pro Reloaded</small></span></button></div>
-      <div class="start-footer"><button type="button" id="restoreDesktop">Restore desktop <span aria-hidden="true">↗</span></button></div>
+      <div class="start-apps"><button type="button" data-open="profile"><svg aria-hidden="true"><use href="#computer"/></svg><span><strong>⟦about.AboutMe⟧</strong><small>⟦about.ALittleIntroduction⟧</small></span></button><button type="button" data-open="contacts"><svg aria-hidden="true"><use href="#documents"/></svg><span><strong>⟦about.MyContacts⟧</strong><small>⟦about.DiscordSteamGithub⟧</small></span></button><button type="button" data-open="negev"><svg aria-hidden="true"><use href="#documents"/></svg><span><strong>⟦about.TierNegevOperator⟧</strong><small>⟦about.DiscordSteamGithub⟧</small></span></button><button type="button" data-open="readme"><svg aria-hidden="true"><use href="#notepad"/></svg><span><strong>⟦about.ReadMeTxt⟧</strong><small>⟦about.AboutAe64ProReloaded⟧</small></span></button></div>
+      <div class="start-footer"><button type="button" id="restoreDesktop">⟦about.RestoreDesktop⟧ <span aria-hidden="true">↗</span></button></div>
     </aside>
-    <footer class="taskbar" aria-label="Desktop taskbar"><button class="start-button" id="startButton" type="button" aria-controls="startMenu" aria-expanded="false"><svg aria-hidden="true"><use href="#flag"/></svg><span>start</span></button><button class="show-desktop" id="showDesktop" type="button" aria-label="Show desktop" title="Show desktop"><svg aria-hidden="true"><use href="#computer"/></svg></button><div class="task-buttons" aria-label="Open windows"><button class="task-button active" type="button" data-task="profile" aria-pressed="true"><svg aria-hidden="true"><use href="#computer"/></svg><span>About me</span></button><button class="task-button" type="button" data-task="contacts" aria-pressed="false"><svg aria-hidden="true"><use href="#documents"/></svg><span>My contacts</span></button><button class="task-button" type="button" data-task="negev" aria-label="Tier 1.5 Negev Operator" aria-pressed="false"><svg aria-hidden="true"><use href="#documents"/></svg><span>Tier 1.5 Negev Operator</span></button><button class="task-button" type="button" data-task="readme" aria-pressed="false"><svg aria-hidden="true"><use href="#notepad"/></svg><span>Read me.txt</span></button></div><div class="system-tray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#f4f6e7" stroke="#1f648e"/><path d="M15 8q5 4 0 8m3-11q8 7 0 14" fill="none" stroke="#f4f6e7" stroke-width="1.6"/></svg><time id="desktopClock"></time></div></footer>
+    <footer class="taskbar" aria-label="⟦about.DesktopTaskbar⟧"><button class="start-button" id="startButton" type="button" aria-controls="startMenu" aria-expanded="false"><svg aria-hidden="true"><use href="#flag"/></svg><span>⟦about.Start⟧</span></button><button class="show-desktop" id="showDesktop" type="button" aria-label="⟦about.ShowDesktop⟧" title="⟦about.ShowDesktop⟧"><svg aria-hidden="true"><use href="#computer"/></svg></button><div class="task-buttons" aria-label="⟦about.OpenWindows⟧"><button class="task-button active" type="button" data-task="profile" aria-pressed="true"><svg aria-hidden="true"><use href="#computer"/></svg><span>⟦about.AboutMe⟧</span></button><button class="task-button" type="button" data-task="contacts" aria-pressed="false"><svg aria-hidden="true"><use href="#documents"/></svg><span>⟦about.MyContacts⟧</span></button><button class="task-button" type="button" data-task="negev" aria-label="⟦about.TierNegevOperator⟧" aria-pressed="false"><svg aria-hidden="true"><use href="#documents"/></svg><span>⟦about.TierNegevOperator⟧</span></button><button class="task-button" type="button" data-task="readme" aria-pressed="false"><svg aria-hidden="true"><use href="#notepad"/></svg><span>⟦about.ReadMeTxt⟧</span></button></div><div class="system-tray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#f4f6e7" stroke="#1f648e"/><path d="M15 8q5 4 0 8m3-11q8 7 0 14" fill="none" stroke="#f4f6e7" stroke-width="1.6"/></svg><time id="desktopClock"></time></div></footer>
     <p class="sr-only" id="desktopAnnouncement" role="status" aria-live="polite"></p>
   </main>
   <noscript><p class="noscript-note">Find me on Discord as <strong>hmtchokeking</strong> or <a href="https://steamcommunity.com/profiles/76561198317725930/" target="_blank" rel="noopener noreferrer">visit my Steam profile</a>. Enable JavaScript to move and reopen windows.</p></noscript>
+  <script src="js/app/i18n.js"></script>
+  <script>
+    AE64Locale.load().then(() => {
+      const parentPage = window.frameElement?.ownerDocument;
+      const useLanguage = () => AE64Locale.select(parentPage?.documentElement.lang || localStorage.getItem("ae64-reloaded:ae64-control-language") || "en");
+      useLanguage();
+      if (parentPage) new MutationObserver(useLanguage).observe(parentPage.documentElement, {attributes:true,attributeFilter:["lang"]});
+    });
+  </script>
 </body>
 </html>

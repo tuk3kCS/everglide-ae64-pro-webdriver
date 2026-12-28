@@ -45,7 +45,7 @@
   function notify(message, error = false) { if (!disposed) options.notify?.(message, error); }
   function setBusy(value) { busy = value; if (!disposed) options.onBusy?.(value); }
 
-  function persist() { try { storage.setItem(STORAGE, JSON.stringify({ ...config, keyboardFingerprint: hardwareProfile ? profileFingerprint(hardwareProfile) : null, automaticTravel: config.bindings.filter((b) => automaticTravel.has(b.control)).map((b) => ({ control: b.control, values: signature(b) })), automaticMaximum: config.bindings.filter((b) => automaticMaximum.has(b.control)).map((b) => ({ control: b.control, key: b.key, maxTravelMm: b.maxTravelMm })) })); } catch (_) { notify("This browser could not save the gamepad draft.", true); } }
+  function persist() { try { storage.setItem(STORAGE, JSON.stringify({ ...config, keyboardFingerprint: hardwareProfile ? profileFingerprint(hardwareProfile) : null, automaticTravel: config.bindings.filter((b) => automaticTravel.has(b.control)).map((b) => ({ control: b.control, values: signature(b) })), automaticMaximum: config.bindings.filter((b) => automaticMaximum.has(b.control)).map((b) => ({ control: b.control, key: b.key, maxTravelMm: b.maxTravelMm })) })); } catch (_) { notify("⟦studio.ThisBrowserCouldNotSaveTheGamepadDraft⟧", true); } }
   function keyTravel(key) {
     if (key === null) return null;
     const selected = options.getKeyTravel?.(M.KEYS[key]), known = deviceLimits.find((item) => item.key === key) || selected;
@@ -59,7 +59,7 @@
       if (automaticTravel.has(b.control) && known) Object.assign(b, M.defaultTravel(known.maxTravelUm / 1000));
       else if (known) {
         const maximum = known.maxTravelUm / 1000;
-        if (b.startMm >= maximum) throw new Error(`${M.KEYS[b.key].label}: lower Start below the keyboard's ${maximum.toFixed(2)} mm travel limit.`);
+        if (b.startMm >= maximum) throw new Error(`⟦studio.LowerStartBelowTheKeyboardSMmTravel¦${M.KEYS[b.key].label}¦${maximum.toFixed(2)}⟧`);
         if (automaticMaximum.has(b.control) || b.maxTravelMm > maximum) b.maxTravelMm = maximum;
         b.endMm = Math.min(b.endMm, b.maxTravelMm);
       }
@@ -76,11 +76,11 @@
     const connection = getTransport(), token = ++travelGeneration;
     const canRead = connection?.connected && (options.readKeyTravel || connection.getPerformance);
     if (canRead) {
-      $("travelSyncStatus").textContent = "Reading keyboard travel limits automatically…";
+      $("travelSyncStatus").textContent = "⟦studio.ReadingKeyboardTravelLimitsAutomatically⟧";
       const missing = M.KEYS.filter((key) => !deviceLimits.some((item) => item.key === key.id));
       const results = await Promise.allSettled(missing.map(async (key) => {
         const value = options.readKeyTravel ? await options.readKeyTravel(key, connection) : { key: key.id, maxTravelUm: (await connection.getPerformance(key)).axisRangeMax };
-        if (!Number.isInteger(value?.maxTravelUm) || value.maxTravelUm < 10 || value.maxTravelUm > 10000) throw new Error(`${key.label}: switch travel is unavailable.`);
+        if (!Number.isInteger(value?.maxTravelUm) || value.maxTravelUm < 10 || value.maxTravelUm > 10000) throw new Error(`⟦studio.SwitchTravelIsUnavailable¦${key.label}⟧`);
         return value;
       }));
       if (disposed || token !== travelGeneration || connection !== getTransport() || !connection.connected) return;
@@ -93,21 +93,26 @@
     try { useAutomaticTravel(); } catch (error) { travelError = error.message; }
     if (options.sharedApply && hardwareProfile && draftDiffersFromKeyboard()) hasLocalDraft = true;
     persist(); render();
-    $("travelSyncStatus").textContent = travelError ? `Some travel limits need attention: ${travelError}`
-      : canRead ? `Travel limits read automatically · ${deviceLimits.length} keys. Adjusted ranges are a local draft until Apply.`
-      : connection?.connected ? "Using available switch settings; this connection cannot read travel limits." : "Travel limits will be read automatically when the keyboard connects.";
+    $("travelSyncStatus").textContent = travelError ? `⟦studio.SomeTravelLimitsNeedAttention¦${travelError}⟧`
+      : canRead ? `⟦studio.TravelLimitsReadAutomaticallyKeysAdjustedRangesAre¦${deviceLimits.length}⟧`
+      : connection?.connected ? "⟦studio.UsingAvailableSwitchSettingsThisConnectionCannotRead⟧" : "⟦studio.TravelLimitsWillBeReadAutomaticallyWhenThe⟧";
   }
   const binding = () => config.bindings.find((b) => b.control === selectedControl);
   function compatible() { return Boolean(!usbSwitchPending && transport?.connected && capabilities?.verified === true && capabilities.curvePoints === true && capabilities.protocolVersion === 1 && capabilities.boardId === 0x0030000A && (config.mode === "off" || capabilities.transports?.[config.transport] === true)); }
   function usbSwitchSupported() { return Boolean(transport?.connected && capabilities?.verified === true && capabilities.protocolVersion === 1 && capabilities.boardId === 0x0030000a && capabilities.usbDeviceSwitch === true); }
   function draftDiffersFromKeyboard() { return Boolean(hardwareProfile && profileFingerprint(config) !== profileFingerprint(hardwareProfile)); }
+  // This module also runs without the full driver in the standalone fixtures.
+  function updateLabel(node, text) {
+    const visible = typeof displayText === "function" ? displayText(text) : text;
+    if (node.textContent !== visible) node.textContent = text;
+  }
   function updateUsbSwitch() {
     const supported = usbSwitchSupported(), toggle = $("usbDeviceEnabled"), restriction = options.usbSwitchRestriction?.();
     const hint = $("usbDeviceHint");
     hint.hidden = !supported || Boolean(restriction || usbSwitchPending || usbSwitchError || !usbState);
     hint.textContent = capabilities?.usbDevicePersistent
-      ? "A change reconnects USB briefly. The keyboard saves this choice across power loss."
-      : "A change reconnects USB briefly and lasts until power is removed.";
+      ? "⟦studio.AChangeReconnectsUsbBrieflyTheKeyboardSaves⟧"
+      : "⟦studio.AChangeReconnectsUsbBrieflyAndLastsUntil⟧";
     toggle.checked = Boolean(usbState && (usbSwitchPending ? usbState.targetEnabled : usbState.enabled));
     toggle.disabled = busy || usbSwitchPending || Boolean(restriction) || !supported || !usbState || usbState.phase !== 0;
     const diagnostics = $("readControllerDiagnostics"), diagnosticStatus = $("controllerDiagnosticsStatus");
@@ -123,11 +128,11 @@
       if (diagnostics.hidden && diagnosticStatus) diagnosticStatus.hidden = true;
     }
     const status = $("usbDeviceStatus");
-    const message = restriction || (usbSwitchPending ? "Reconnecting USB…"
-      : usbSwitchError ? `Xbox device state unavailable: ${usbSwitchError}`
-      : !supported ? transport?.connected ? "Requires compatible custom firmware." : ""
-      : !usbState ? "Reading device state…" : "");
-    if (status.textContent !== message) status.textContent = message;
+    const message = restriction || (usbSwitchPending ? "⟦studio.ReconnectingUsb⟧"
+      : usbSwitchError ? `⟦studio.XboxDeviceStateUnavailable¦${usbSwitchError}⟧`
+      : !supported ? transport?.connected ? "⟦studio.RequiresCompatibleCustomFirmware⟧" : ""
+      : !usbState ? "⟦studio.ReadingDeviceState⟧" : "");
+    updateLabel(status, message);
     status.hidden = !message;
   }
   function updateCompatibility() {
@@ -136,22 +141,22 @@
     $("deviceStatus").hidden = !profileLoaded || !transport?.connected;
     if (!options.sharedApply) $("apply").disabled = !compatible() || busy;
     const banner = $("compatibility"); banner.classList.remove("warning");
-    let title = "Keyboard disconnected", text = "";
-    if (transport?.connected && !capabilities?.verified) { title = "Custom gamepad firmware required"; banner.classList.add("warning"); }
-    else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "Four-point curves require custom firmware v0.10 or later"; banner.classList.add("warning"); }
-    else if (capabilities?.verified && !compatible()) { title = "This controller type is unavailable on the connected firmware"; text = config.transport === "xinput" ? "Native Xbox / XInput support is required for this profile. A USB HID gamepad is a separate fallback." : "The connected firmware does not advertise a USB HID gamepad output."; banner.classList.add("warning"); }
+    let title = "⟦studio.KeyboardDisconnected⟧", text = "";
+    if (transport?.connected && !capabilities?.verified) { title = "⟦studio.CustomGamepadFirmwareRequired⟧"; banner.classList.add("warning"); }
+    else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "⟦studio.FourPointCurvesRequireCustomFirmwareV0Or⟧"; banner.classList.add("warning"); }
+    else if (capabilities?.verified && !compatible()) { title = "⟦studio.ThisControllerTypeIsUnavailableOnTheConnected⟧"; text = config.transport === "xinput" ? "⟦studio.NativeXboxXinputSupportIsRequiredForThis⟧" : "⟦studio.TheConnectedFirmwareDoesNotAdvertiseAUsb⟧"; banner.classList.add("warning"); }
     else if (compatible()) {
-      title = "Keyboard connected";
-      text = capabilities.persistent ? "" : "Mappings save for this powered session.";
+      title = "⟦studio.KeyboardConnected⟧";
+      text = capabilities.persistent ? "" : "⟦studio.MappingsSaveForThisPoweredSession⟧";
       if (draftDiffersFromKeyboard()) {
-        title = "Local draft differs from keyboard";
-        text = options.sharedApply ? "Use Apply changes to save this draft or Revert to restore the onboard assignments." : "Apply to keyboard to save this draft.";
+        title = "⟦studio.LocalDraftDiffersFromKeyboard⟧";
+        text = options.sharedApply ? "⟦studio.UseApplyChangesToSaveThisDraftOr⟧" : "⟦studio.ApplyToKeyboardToSaveThisDraft⟧";
         banner.classList.add("warning");
       }
     }
     const heading = banner.querySelector("strong"), detail = banner.querySelector("p");
-    if (heading.textContent !== title) heading.textContent = title;
-    if (detail.textContent !== text) detail.textContent = text;
+    updateLabel(heading, title);
+    updateLabel(detail, text);
     detail.hidden = !text;
   }
   function renderKeyboard() {
@@ -160,22 +165,22 @@
     const assignments = new Map(config.bindings.filter((b) => b.key !== null).map((b) => [b.key, b.control]));
     keyboard.innerHTML = M.ROWS.map((_, row) => `<div class="keyboard-row">${M.KEYS.filter((k) => k.uiRow === row).map((k) => {
       const control = assignments.get(k.id);
-      const name = control ? M.CONTROL.get(control).label : "unassigned";
+      const name = control ? M.CONTROL.get(control).label : "⟦controller.unassigned⟧";
       return `<button type="button" class="key${control ? " bound" : ""}${selectedKey === k.id ? " selected" : ""}" style="--u:${k.width}" data-key="${k.id}" data-keyboard-input="allow" aria-label="${escape(k.label)}, ${escape(name)}" aria-pressed="${selectedKey === k.id}"><span>${escape(k.label)}</span><small>${control ? icon(control) : " "}</small></button>`;
     }).join("")}</div>`).join("");
     if (focused !== undefined) keyboard.querySelector(`[data-key="${Number(focused)}"]`)?.focus({ preventScroll: true });
-    if (count.textContent !== `${assignments.size} assigned`) count.textContent = `${assignments.size} assigned`;
+    updateLabel(count, `⟦pages.Assigned¦${assignments.size}⟧`);
   }
   function renderControls() {
     const focused = M.CONTROL.get(document.activeElement?.closest?.("#controlPicker [data-control]")?.dataset.control);
     const picker = $("controlPicker");
-    const groups = [["Triggers", "trigger"], ["Thumbsticks", "stick"], ["Buttons and D-pad", "button"]];
+    const groups = [["⟦studio.Triggers⟧", "trigger"], ["⟦studio.Thumbsticks⟧", "stick"], ["⟦studio.ButtonsAndDPad⟧", "button"]];
     picker.innerHTML = groups.map(([title, kind]) => `<div class="control-group" role="group" aria-label="${title}">
       <span>${title}</span>
       <div class="control-actions">${M.CONTROLS.filter((entry) => entry.kind === kind).map((entry) => {
         const binding = config.bindings.find((item) => item.control === entry.id);
         const key = binding.key === null ? null : M.KEYS[binding.key];
-        return `<button type="button" data-control="${entry.id}" data-keyboard-input="allow" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `, assigned to ${escape(key.label)}` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}<span>${escape(entry.label)}</span>${key ? `<kbd>${escape(key.label)}</kbd>` : ""}</button>`;
+        return `<button type="button" data-control="${entry.id}" data-keyboard-input="allow" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `⟦studio.AssignedTo¦${escape(key.label)}⟧` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}<span>${escape(entry.label)}</span>${key ? `<kbd>${escape(key.label)}</kbd>` : ""}</button>`;
       }).join("")}</div>
     </div>`).join("");
     if (focused) picker.querySelector(`[data-control="${focused.id}"]`)?.focus({ preventScroll: true });
@@ -185,41 +190,41 @@
     $("selectedKeyName").textContent = key.label;
     $("clearBinding").disabled = !config.bindings.some((item) => item.key === selectedKey);
     const limit = keyTravel(selectedKey);
-    $("deviceTravel").textContent = limit ? limit.switchName ? `${limit.switchName} · using ${(limit.maxTravelUm / 1000).toFixed(2)} mm available switch travel.` : `Keyboard reports ${(limit.maxTravelUm / 1000).toFixed(2)} mm for ${key.label}.` : "Choose a switch in Performance or connect the keyboard to detect its travel.";
+    $("deviceTravel").textContent = limit ? limit.switchName ? `⟦studio.UsingMmAvailableSwitchTravel¦${limit.switchName}¦${(limit.maxTravelUm / 1000).toFixed(2)}⟧` : `⟦studio.KeyboardReportsMmFor¦${(limit.maxTravelUm / 1000).toFixed(2)}¦${key.label}⟧` : "⟦studio.ChooseASwitchInPerformanceOrConnectThe⟧";
     $("editorError").textContent = travelError;
     if (!b || !control) {
-      $("selectedAction").textContent = "Unassigned key";
-      $("selectedHint").textContent = `Choose a controller action for ${key.label}.`;
+      $("selectedAction").textContent = "⟦studio.UnassignedKey⟧";
+      $("selectedHint").textContent = `⟦studio.ChooseAControllerActionFor¦${key.label}⟧`;
       $("analogEditor").hidden = $("digitalEditor").hidden = true;
       $("tuningControl").textContent = "—";
-      $("tuningLead").textContent = "Select an assigned key or choose a controller action to edit its travel window.";
+      $("tuningLead").textContent = "⟦studio.SelectAnAssignedKeyOrChooseAController⟧";
       for (const id of rangeFields) $(id).value = "";
       return;
     }
     const digital = control.kind === "button";
-    $("selectedAction").textContent = b.key === selectedKey ? control.label : `Assign ${control.label}`;
-    $("selectedHint").textContent = b.key === selectedKey ? (digital ? "Uses the key’s actuation and Rapid Trigger." : "Uses the key’s analog travel.") : `Choose a controller action for ${key.label}.`;
+    $("selectedAction").textContent = b.key === selectedKey ? control.label : `⟦studio.Assign¦${control.label}⟧`;
+    $("selectedHint").textContent = b.key === selectedKey ? (digital ? "⟦studio.UsesTheKeySActuationAndRapidTrigger⟧" : "⟦studio.UsesTheKeySAnalogTravel⟧") : `⟦studio.ChooseAControllerActionFor¦${key.label}⟧`;
     $("analogEditor").hidden = digital; $("digitalEditor").hidden = !digital;
     $("tuningControl").textContent = selectedControl;
-    $("tuningLead").textContent = digital ? "A digital controller button follows the keyboard’s own press and release state." : "Set the travel window and shape its controller output.";
+    $("tuningLead").textContent = digital ? "⟦studio.ADigitalControllerButtonFollowsTheKeyboardS⟧" : "⟦studio.SetTheTravelWindowAndShapeItsController⟧";
     if (digital) return;
     rangeFields.forEach((id) => { $(id).value = formatTravel(b[id]); });
     const maximum = limit ? Math.min(b.maxTravelMm, limit.maxTravelUm / 1000) : b.maxTravelMm;
     $("startMm").max = $("endMm").max = String(maximum);
-    if (b.endMm > maximum) $("editorError").textContent = `Lower full output to ${formatTravel(maximum)} mm or less to fit this switch.`;
+    if (b.endMm > maximum) $("editorError").textContent = `⟦studio.LowerFullOutputToMmOrLessTo¦${formatTravel(maximum)}⟧`;
     drawCurve(b, curveDrag?.control === b.control ? curveDrag.points : b.curve);
   }
   function renderSticks() {
     const focused = document.activeElement?.closest?.("#stickSettings :is(input, select)")?.id;
     $("stickSettings").innerHTML = config.sticks.map((s, i) => `<div class="stick-setting">
-      <strong>${i ? "Right" : "Left"} stick</strong>
-      <label><input id="stickCircle${i}" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>Circular gate</label>
-      <label class="setting-policy">Opposing directions<select id="stickPolicy${i}" data-stick-policy="${i}" data-keyboard-input="allow">
-        <option value="difference" ${s.opposition === "difference" ? "selected" : ""}>Subtract travel levels</option>
-        <option value="neutral" ${s.opposition === "neutral" ? "selected" : ""}>Neutral when both pressed</option>
-        <option value="deeper" ${s.opposition === "deeper" ? "selected" : ""}>Higher output wins</option>
+      <strong>⟦studio.Stick¦${i ? "Right" : "Left"}⟧</strong>
+      <label><input id="stickCircle${i}" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>⟦studio.CircularGate⟧</label>
+      <label class="setting-policy">⟦studio.OpposingDirections⟧<select id="stickPolicy${i}" data-stick-policy="${i}" data-keyboard-input="allow">
+        <option value="difference" ${s.opposition === "difference" ? "selected" : ""}>⟦studio.SubtractTravelLevels⟧</option>
+        <option value="neutral" ${s.opposition === "neutral" ? "selected" : ""}>⟦studio.NeutralWhenBothPressed⟧</option>
+        <option value="deeper" ${s.opposition === "deeper" ? "selected" : ""}>⟦studio.HigherOutputWins⟧</option>
       </select></label>
-      <div class="setting-deadzone"><label for="stickDeadzone${i}">Radial dead zone</label>
+      <div class="setting-deadzone"><label for="stickDeadzone${i}">⟦studio.RadialDeadZone⟧</label>
         <input id="stickDeadzone${i}" type="range" data-stick-deadzone="${i}" data-keyboard-input="allow" min="0" max="0.94" step="0.01" value="${s.deadzone}" ${!s.circular ? "disabled" : ""}><output for="stickDeadzone${i}">${Math.round(s.deadzone * 100)}%</output>
       </div>
     </div>`).join("");
@@ -227,11 +232,11 @@
   }
   function drawCurve(b, points) {
     const preset = M.curvePreset(points), plot = plotPoints(points).map(coordinates);
-    $("curveDescription").textContent = preset?.label || "Custom";
+    $("curveDescription").textContent = preset?.label || "⟦gamepad-overview.Custom⟧";
     $("curveLine").setAttribute("points", plot.join(" "));
     $("curveArea").setAttribute("d", `M${plot.join(" L")} L312 145 Z`);
-    $("curveMin").textContent = `${formatTravel(b.startMm)} mm`;
-    $("curveMax").textContent = `${formatTravel(b.endMm)} mm`;
+    $("curveMin").textContent = `⟦diagnostics.Mm¦${formatTravel(b.startMm)}⟧`;
+    $("curveMax").textContent = `⟦diagnostics.Mm¦${formatTravel(b.endMm)}⟧`;
     for (const button of root.querySelectorAll("[data-curve]")) {
       const active = button.dataset.curve === preset?.id;
       button.classList.toggle("active", active);
@@ -240,7 +245,7 @@
     for (const handle of root.querySelectorAll("[data-curve-point]")) {
       const i = Number(handle.dataset.curvePoint), [x, y] = coordinates(points[i]);
       const depth = formatTravel(pointTravel(b, points[i][0]));
-      const label = `Point ${i + 1}, ${depth} mm, output ${points[i][1]} of ${M.CURVE_MAX}`;
+      const label = `⟦studio.PointMmOutputOf¦${i + 1}¦${depth}¦${points[i][1]}¦${M.CURVE_MAX}⟧`;
       handle.setAttribute("cx", x);
       handle.setAttribute("cy", y);
       handle.setAttribute("aria-label", label);
@@ -269,7 +274,7 @@
     renderKeyboard(); renderControls(); renderEditor(); renderSticks(); updateCompatibility();
   }
   function change(mutator, fullRender = false) {
-    if (options.canEdit?.() === false) { notify("Revert the draft for the previous keyboard or profile before editing this one.", true); render(); return false; }
+    if (options.canEdit?.() === false) { notify("⟦studio.RevertTheDraftForThePreviousKeyboardOr⟧", true); render(); return false; }
     const previous = config, next = JSON.parse(JSON.stringify(config)); mutator(next);
     try { config = M.validate(next); hasLocalDraft = true; persist(); options.onDraft?.(config, previous); if (fullRender) render(); else { renderKeyboard(); renderControls(); renderEditor(); updateCompatibility(); } return true; }
     catch (error) { $("editorError").textContent = error.message; return false; }
@@ -292,7 +297,7 @@
           usbState = found; usbSwitchPending = found.phase !== 0;
         } catch (error) { if (disposed || connection !== getTransport()) return; usbSwitchError = error.message; }
       }
-      options.onCapabilities?.(capabilities); $("deviceStatus").textContent = "Shared AE64 Pro connection"; updateCompatibility();
+      options.onCapabilities?.(capabilities); $("deviceStatus").textContent = "⟦studio.SharedAe64ProConnection⟧"; updateCompatibility();
       if (!usbSwitchPending && capabilities?.verified && capabilities.curvePoints === true && capabilities.protocolVersion === 1 && capabilities.boardId === 0x0030000a && capabilities.transports?.xinput) await readKeyboardProfile();
     }
   }
@@ -312,11 +317,11 @@
       if (typeof options.onUsbDeviceChange === "function") {
         const result = await options.onUsbDeviceChange(enabled);
         if (disposed) return;
-        if (result?.verified !== true || result.enabled !== enabled || !getTransport()?.connected) throw new Error("USB reconnect did not confirm the requested Xbox device state. Reconnect and read it again.");
+        if (result?.verified !== true || result.enabled !== enabled || !getTransport()?.connected) throw new Error("⟦studio.UsbReconnectDidNotConfirmTheRequestedXbox⟧");
         transport = getTransport(); capabilities = previousCaps;
         usbState = { enabled, targetEnabled: enabled, phase: 0, revision: Number.isInteger(result.revision) ? result.revision : revision };
         usbSwitchPending = false;
-        notify(`Xbox controller device ${enabled ? "enabled" : "disabled"} and verified after USB reconnect.${capabilities?.usbDevicePersistent ? " The preference is saved." : " This setting lasts until power is disconnected."}`);
+        notify(`⟦studio.XboxControllerDeviceAndVerifiedAfterUsbReconnect¦${enabled ? "enabled" : "disabled"}¦${capabilities?.usbDevicePersistent ? " ⟦studio.ThePreferenceIsSaved⟧" : " ⟦studio.ThisSettingLastsUntilPowerIsDisconnected⟧"}⟧`);
       } else {
         const result = await window.AE64GamepadProtocol.setUsbEnabled(connection, enabled, revision);
         if (disposed) return;
@@ -324,16 +329,16 @@
         if (result.phase === 0 && result.enabled === enabled && connection === getTransport() && connection.connected) {
           const verified = await window.AE64GamepadProtocol.readUsbState(connection);
           if (disposed) return;
-          if (connection !== getTransport() || !connection.connected || verified.phase !== 0 || verified.enabled !== enabled) throw new Error("Xbox device state could not be verified.");
+          if (connection !== getTransport() || !connection.connected || verified.phase !== 0 || verified.enabled !== enabled) throw new Error("⟦studio.XboxDeviceStateCouldNotBeVerified⟧");
           usbState = verified; usbSwitchPending = false;
-          notify(`Xbox controller device is already ${enabled ? "enabled" : "disabled"}.`);
-        } else notify("Xbox device change accepted. Waiting for USB reconnect; the new state has not been verified.");
+          notify(`⟦studio.XboxControllerDeviceIsAlready¦${enabled ? "enabled" : "disabled"}⟧`);
+        } else notify("⟦studio.XboxDeviceChangeAcceptedWaitingForUsbReconnect⟧");
       }
     } catch (error) {
       if (!disposed) {
         usbState = null; usbSwitchPending = false; usbSwitchError = error.message;
         transport = getTransport(); capabilities = transport?.connected ? previousCaps : null;
-        notify(`Xbox device change was not confirmed: ${error.message}`, true);
+        notify(`⟦studio.XboxDeviceChangeWasNotConfirmed¦${error.message}⟧`, true);
       }
     } finally { setBusy(false); if (!disposed) updateCompatibility(); }
   }
@@ -362,12 +367,12 @@
         } catch (error) { if (disposed || connection !== getTransport()) return; usbState = null; usbSwitchError = error.message; }
       }
       const original = JSON.stringify(config); await refreshTravelDefaults(); if (disposed || connection !== getTransport() || !connection.connected) return;
-      profileLoaded = true; $("deviceStatus").textContent = preserveDraft ? "Keyboard profile read · local draft preserved" : "Keyboard gamepad profile loaded";
-      if (preserveDraft && draftDiffersFromKeyboard()) notify("Keyboard profile read. Your local draft was preserved.");
-      else if (original !== JSON.stringify(config)) notify("Default travel windows now match your switches. Apply to activate the adjusted draft.");
+      profileLoaded = true; $("deviceStatus").textContent = preserveDraft ? "⟦studio.KeyboardProfileReadLocalDraftPreserved⟧" : "⟦studio.KeyboardGamepadProfileLoaded⟧";
+      if (preserveDraft && draftDiffersFromKeyboard()) notify("⟦studio.KeyboardProfileReadYourLocalDraftWasPreserved⟧");
+      else if (original !== JSON.stringify(config)) notify("⟦studio.DefaultTravelWindowsNowMatchYourSwitchesApply⟧");
       if (options.sharedApply && draftDiffersFromKeyboard() && !preserveDraft)
         options.onDraft?.(config, hardwareProfile, { automatic: false });
-    } catch (error) { if (!disposed && connection === getTransport()) notify(`Could not read the onboard gamepad profile. The next settings refresh can retry. ${error.message}`, true); }
+    } catch (error) { if (!disposed && connection === getTransport()) notify(`⟦studio.CouldNotReadTheOnboardGamepadProfileThe¦${error.message}⟧`, true); }
     finally { setBusy(false); if (!disposed) updateCompatibility(); }
   }
   $("keyboard").addEventListener("click", (event) => { const key = event.target.closest("[data-key]"); if (!key) return; selectedKey = Number(key.dataset.key); const current = config.bindings.find((b) => b.key === selectedKey); selectedControl = current?.control || null; renderKeyboard(); renderControls(); renderEditor(); });
@@ -482,7 +487,7 @@
   $("readControllerDiagnostics")?.addEventListener("click", async () => {
     if (!capabilities?.diagnostics || busy || usbSwitchPending || !transport?.connected) return;
     const connection = transport, status = $("controllerDiagnosticsStatus");
-    status.hidden = false;status.textContent = "Reading controller diagnostics…";
+    status.hidden = false;status.textContent = "⟦studio.ReadingControllerDiagnostics⟧";
     try {
       const d = await window.AE64GamepadProtocol.readDiagnostics(connection);
       if (disposed || transport !== connection) return;
@@ -495,15 +500,16 @@
           facts.append(term, detail);
         }
       };
-      status.textContent = `Profile ${d.profile + 1} · ${d.outcomeLabel}${d.needsRelease ? " · Waiting for release" : ""}`;
+      const outcomes = ["⟦protocol.Idle⟧", "⟦diagnostics.Pending⟧", "⟦protocol.UsbConfigured⟧", "⟦protocol.AckTimedOut⟧", "⟦protocol.EndpointFlushFailed⟧", "⟦protocol.UsbConfigurationTimedOut⟧", "⟦protocol.StorageFailed⟧"];
+      status.textContent = `⟦studio.Profile¦${d.profile + 1}¦${outcomes[d.outcome] || d.outcomeLabel}¦${d.needsRelease ? " ⟦studio.WaitingForRelease⟧" : ""}⟧`;
       addFacts([
-        ["Xbox device", `${d.enabled ? "On" : "Off"} now · ${d.savedEnabled ? "On" : "Off"} next boot`],
-        ["Submitted / completed", `${d.submissions} / ${d.completions}`],
-        ["Busy checks", d.busy],
-        ["Rejected submissions", d.rejections],
-        ["Unexpected callbacks", d.unexpectedCompletions],
-        ["Invalid frames / evaluations", `${d.invalidFrames} / ${d.evaluations}`],
-        ["Watchdog resets", d.watchdogs],
+        ["⟦studio.XboxDevice⟧", `⟦studio.NowNextBoot¦${d.enabled ? "⟦pages.On⟧" : "⟦pages.Off⟧"}¦${d.savedEnabled ? "⟦pages.On⟧" : "⟦pages.Off⟧"}⟧`],
+        ["⟦studio.SubmittedCompleted⟧", `${d.submissions} / ${d.completions}`],
+        ["⟦studio.BusyChecks⟧", d.busy],
+        ["⟦studio.RejectedSubmissions⟧", d.rejections],
+        ["⟦studio.UnexpectedCallbacks⟧", d.unexpectedCompletions],
+        ["⟦studio.InvalidFramesEvaluations⟧", `${d.invalidFrames} / ${d.evaluations}`],
+        ["⟦studio.WatchdogResets⟧", d.watchdogs],
       ]);
       status.append(facts);
       if (capabilities.reportTuning) {
@@ -517,12 +523,12 @@
         $("controllerReportRate").value = String(later.rate);
         updateUsbSwitch();
         addFacts([
-          ["Report target", `${later.rate} Hz`],
-          ["Sampled completion callbacks", rate === null ? "Unavailable" : `${rate}/s`],
-          ["Queue depth / peak", `${later.depth}/8 · ${later.highWater}`],
-          ["Queue overflows", later.overflows],
-          ["Discarded reports", later.discarded],
-          ["Expiry resets", later.expirations],
+          ["⟦studio.ReportTarget⟧", `⟦max-led.Hz¦${later.rate}⟧`],
+          ["⟦studio.SampledCompletionCallbacks⟧", rate === null ? "⟦diagnostics.Unavailable⟧" : `${rate}/s`],
+          ["⟦runtime-diagnostics.QueueDepthPeak⟧", `${later.depth}/8 · ${later.highWater}`],
+          ["⟦studio.QueueOverflows⟧", later.overflows],
+          ["⟦studio.DiscardedReports⟧", later.discarded],
+          ["⟦studio.ExpiryResets⟧", later.expirations],
         ]);
       }
     } catch (error) {
@@ -536,7 +542,7 @@
     stopLive(true);setBusy(true);updateCompatibility();
     try {
       const confirmed = await window.AE64GamepadProtocol.reportTuning(transport, rate);
-      if (!disposed) notify(`Controller report target set to ${confirmed.rate} Hz for this session.`);
+      if (!disposed) notify(`⟦studio.ControllerReportTargetSetToHzForThis¦${confirmed.rate}⟧`);
     } catch (error) {
       if (!disposed) notify(error.message, true);
     } finally {
@@ -548,14 +554,14 @@
     if (!compatible() || busy || !window.AE64GamepadProtocol?.upload) return;
     stopLive(true); setBusy(true); updateCompatibility();
     const snapshot = M.validate(config), fingerprint = JSON.stringify(snapshot);
-    try { const result = await window.AE64GamepadProtocol.upload(transport, snapshot, options.getUploadOptions?.()); if (result?.verified === true) { hardwareProfile = M.validate(snapshot); hasLocalDraft = draftDiffersFromKeyboard(); persist(); options.onApplied?.(snapshot, transport); } notify(JSON.stringify(config) !== fingerprint ? "The earlier profile was applied. Your newer edits remain a local draft." : (result?.persistent === true ? "Profile applied and saved to the keyboard." : "Profile applied for this session. Keep an exported copy.")); }
-    catch (error) { $("editorError").textContent = error.message; notify(error.rejected ? error.message : `Profile not applied or confirmed: ${error.message}`, true); }
+    try { const result = await window.AE64GamepadProtocol.upload(transport, snapshot, options.getUploadOptions?.()); if (result?.verified === true) { hardwareProfile = M.validate(snapshot); hasLocalDraft = draftDiffersFromKeyboard(); persist(); options.onApplied?.(snapshot, transport); } notify(JSON.stringify(config) !== fingerprint ? "⟦studio.TheEarlierProfileWasAppliedYourNewerEdits⟧" : (result?.persistent === true ? "⟦studio.ProfileAppliedAndSavedToTheKeyboard⟧" : "⟦studio.ProfileAppliedForThisSessionKeepAnExported⟧")); }
+    catch (error) { $("editorError").textContent = error.message; notify(error.rejected ? error.message : `⟦studio.ProfileNotAppliedOrConfirmed¦${error.message}⟧`, true); }
     finally { setBusy(false); if (!disposed) updateCompatibility(); }
   });
   const onDisconnect = (event) => {
     if (disposed || event.device !== transport?.device) return;
     stopLive(true); transport = null; capabilities = null; profileLoaded = false; deviceLimits = []; travelGeneration++; usbState = null; options.onCapabilities?.(null); updateCompatibility();
-    if (!usbSwitchPending) notify("Keyboard disconnected. Profile and travel limits will be read after reconnecting.");
+    if (!usbSwitchPending) notify("⟦studio.KeyboardDisconnectedProfileAndTravelLimitsWillBe⟧");
   };
   navigator.hid?.addEventListener("disconnect", onDisconnect);
   root.querySelectorAll("[data-gamepad-performance]").forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); options.onNavigate?.("performance"); }));
@@ -575,8 +581,8 @@
         travelGeneration++;
         deviceLimits = M.KEYS.map((key) => options.getKeyTravel(key)).filter((limit) =>
           Number.isInteger(limit?.maxTravelUm) && limit.maxTravelUm >= 10 && limit.maxTravelUm <= 10000);
-        travelError = deviceLimits.length === M.KEYS.length ? "" : "Some switch travel limits are unavailable.";
-        $("travelSyncStatus").textContent = travelError || `Travel limits read automatically · ${deviceLimits.length} keys.`;
+        travelError = deviceLimits.length === M.KEYS.length ? "" : "⟦studio.SomeSwitchTravelLimitsAreUnavailable⟧";
+        $("travelSyncStatus").textContent = travelError || `⟦studio.TravelLimitsReadAutomaticallyKeys¦${deviceLimits.length}⟧`;
       }
       if (result) {
         const observed = M.validate(result.config);
@@ -592,7 +598,7 @@
         profileLoaded = true;
         hasLocalDraft = draftDiffersFromKeyboard();
         options.onCapabilities?.(capabilities);
-        $("deviceStatus").textContent = hasLocalDraft ? "Keyboard profile read · local draft preserved" : "Keyboard gamepad profile loaded";
+        $("deviceStatus").textContent = hasLocalDraft ? "⟦studio.KeyboardProfileReadLocalDraftPreserved⟧" : "⟦studio.KeyboardGamepadProfileLoaded⟧";
       }
       if (usb) { usbState = usb; usbSwitchPending = usb.phase !== 0; usbSwitchError = ""; }
       const profileChanged = result && (before !== profileFingerprint(config) || previousHardware !== profileFingerprint(hardwareProfile));

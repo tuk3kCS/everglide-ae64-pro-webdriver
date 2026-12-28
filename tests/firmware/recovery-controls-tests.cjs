@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), api = require("../../js/gamepad/protocol.js");
 const info = { boardId: 0x0030000a, runMode: 0, customFirmware: "0.16.2.0" };
 
@@ -37,27 +38,27 @@ async function main() {
   const read = () => api.readRecovery(transport, info);
   const save = (snapshot, changes) => api.saveRecovery(transport, info, snapshot, changes);
   for (const patch of [{boardId:0}, {runMode:255}, {customFirmware:null}, {customFirmware:"0.16.1.1"}, {customFirmware:"0.17.5.1"}])
-    await assert.rejects(api.readRecovery(transport, {...info, ...patch}), /compatible firmware/);
+    await assert.rejects(api.readRecovery(transport, {...info, ...patch}), englishError(/compatible firmware/));
   assert.equal(requests, 0);
   let a = await read();
-  await assert.rejects(api.requestRecoveryRestart(transport, info, a), /Verify recovery/);
+  await assert.rejects(api.requestRecoveryRestart(transport, info, a), englishError(/Verify recovery/));
   assert.equal(a.progress, 0); assert.equal(a.qualified, false); assert.equal(a.space, 53021);
   for (const [pressedMax, releasedMin] of [[0, 1025], [20000,20000], [20000,20999], [50000, 10000], [60000, 65535]])
-    await assert.rejects(save(a, { pressedMax, releasedMin }), /thresholds/);
+    await assert.rejects(save(a, { pressedMax, releasedMin }), englishError(/thresholds/));
   await save(a, { mouseSpeed: 500 }); assert.equal(d.writes, 0);
   a = await save(a, { mouseSpeed: 750 }); assert.equal(a.progress, 0); assert.equal(a.mouseSpeed, 750);
   const stale = a;
   a = await save(a, { pressedMax:27000, releasedMin:50000 });
-  await assert.rejects(save(stale, {preference:2}), /settings changed/);
-  d.slot = 1; await assert.rejects(save(a, {preference:2}), /profile 1/);
+  await assert.rejects(save(stale, {preference:2}), englishError(/settings changed/));
+  d.slot = 1; await assert.rejects(save(a, {preference:2}), englishError(/profile 1/));
   a = await save(a, {mouseSpeed:1300}); assert.equal(a.mouseSpeed, 1300);
   d.slot = 0;
   a = await save(a, {preference:2});
   assert.equal(a.active, 1); assert.equal(a.preference, 2);
-  await assert.rejects(save(a, {op:1}), /cold boot/);
+  await assert.rejects(save(a, {op:1}), englishError(/cold boot/));
   d.boot = 2; d.reason = 0; d.confirmable = 1;
   a = await save(await read(), {op:1}); assert.equal(a.progress, 2);
-  await assert.rejects(save(a, {op:2}), /cold boot/);
+  await assert.rejects(save(a, {op:2}), englishError(/cold boot/));
   d.reason = 2; d.confirmable = 2;
   a = await save(await read(), {op:2}); assert.equal(a.qualified, true);
   d.valid = 1; a = await read(); assert.equal(a.qualified, false); assert.equal(a.space, null);
@@ -72,13 +73,13 @@ async function main() {
   }
   for (const [offset, byte] of [[9, 16], [10, 1], [11, 1], [26, 0], [27, 2], [28, 0], [29, 4], [30, 3], [31, 4], [32, 4], [33, 3]]) {
     corrupt = out => out[offset] = byte;
-    await assert.rejects(read(), /recovery/);
+    await assert.rejects(read(), englishError(/recovery/));
   }
   corrupt = () => {};
   a = await save(await read(), {op:3}); assert.equal(a.progress, 1);
   const before = requests;
   corrupt = out => { if (requests === before + 3) out[16] ^= 1; };
-  await assert.rejects(save(a, {mouseSpeed:1400}), /did not confirm/);
+  await assert.rejects(save(a, {mouseSpeed:1400}), englishError(/did not confirm/));
   console.log("PASS: v2 read and verified save, unsupported builds, sentinel, speed, conflicts, profile isolation, boot proofs, route and corruption.");
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

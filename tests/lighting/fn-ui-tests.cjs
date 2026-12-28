@@ -1,4 +1,5 @@
 "use strict";
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "../../js/app/fn-lighting.js"), "utf8");
 const transport = {}, state = { transport, hardware: { configNames: [] }, profile: { profileIndex: 2 }, lightingTab: "main" },
@@ -13,6 +14,7 @@ const context = vm.createContext({
   recentColorSwatches: () => "",
   window: { AE64FnRgb: { Client: class { capabilities() { return pending || Promise.resolve(caps); } } } },
 });
+context.localeLiteral = require("../../js/app/i18n.js").localeLiteral;
 vm.runInContext(source, context);
 const run = (code) => vm.runInContext(code, context);
 (async () => {
@@ -22,7 +24,7 @@ const run = (code) => vm.runInContext(code, context);
   assert.equal(run("fnLightingAvailable()"), true);
   assert.equal(run("fnLightingProfile()"), 2);
   context.esc = String;
-  assert.match(run("fnLightingTabButton()"), /Fn 1/);
+  assert.match(english(run("fnLightingTabButton()")), /Fn 1/);
   assert.equal((run("fnLightingTabButton()").match(/data-lighting-tab=/g)||[]).length,3);
   caps = { ...caps, verified: false };
   assert.equal(await run("probeFnLighting(state.transport)"), false);
@@ -57,8 +59,8 @@ const run = (code) => vm.runInContext(code, context);
   assert.equal(run("fnLightingDraft().colors[109]"), "#000000");
   run("state.profile.profileIndex=1");
   assert.equal(run("fnLightingDraft()"), undefined);
-  assert.throws(() => run("fnLightingNormalizeProfile({enabled:true,colors:Array(64).fill('#ffffff')})"), /126/);
-  assert.throws(() => run("fnLightingNormalizeProfile({enabled:true,colors:Array(126).fill('#xyzxyz')})"), /HEX/);
+  assert.throws(() => run("fnLightingNormalizeProfile({enabled:true,colors:Array(64).fill('#ffffff')})"), englishError(/126/));
+  assert.throws(() => run("fnLightingNormalizeProfile({enabled:true,colors:Array(126).fill('#xyzxyz')})"), englishError(/HEX/));
   run("state.lightingTab='fn3'; resetFnLightingCapability()");
   assert.equal(state.lightingTab, "main");
   assert.equal(run("fnLightingView.drafts.size"), 0);

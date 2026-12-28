@@ -27,7 +27,7 @@
         for (const device of candidates) {
           let found;
           try {
-            if (!eligible(device)) throw new Error("The selected device does not expose a supported AE64 configuration interface.");
+            if (!eligible(device)) throw new Error("⟦reconnect.TheSelectedDeviceDoesNotExposeASupported⟧");
             found = await this.inspect(device);
             const explicit = device === selected;
             const sameSerial = Boolean(original.serial && found.info.serial === original.serial);
@@ -45,12 +45,12 @@
         }
         if (matches.length === 1) return { ...matches[0], explicit: false };
         for (const found of matches) await found.transport.close().catch(() => {});
-        if (matches.length > 1) lastError = new Error("More than one keyboard reported the same identity.");
+        if (matches.length > 1) lastError = new Error("⟦reconnect.MoreThanOneKeyboardReportedTheSameIdentity⟧");
         await this.delay(this.interval);
       }
       const error = new Error(mode === 255
-        ? "The keyboard bootloader could not reconnect automatically. Unplug and reconnect the keyboard, then use Reconnect keyboard to finish recovery."
-        : "The firmware validated, but the keyboard application could not reconnect automatically. Reconnect the keyboard to check its state.");
+        ? "⟦reconnect.TheKeyboardBootloaderCouldNotReconnectAutomaticallyUnplug⟧"
+        : "⟦reconnect.TheFirmwareValidatedButTheKeyboardApplicationCould⟧");
       error.name = "FirmwareReconnectError"; error.mode = mode;
       if (lastError) error.cause = lastError;
       throw error;

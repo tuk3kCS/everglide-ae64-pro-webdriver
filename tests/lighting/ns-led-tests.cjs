@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const { AE64HidTransport } = require("../../protocol.js");
 require("../../js/lighting/ns-led.js");
@@ -32,15 +33,15 @@ async function main() {
   let sent=0;
   const rejected={transact:async()=>{sent++;return new Uint8Array(64)}};
   for (const old of [client(rejected,0,()=>{}),client(rejected,0,()=>{},true)]) {
-    await assert.rejects(old.readRate(0),/unavailable/);
-    await assert.rejects(old.setRate(0,90),/unavailable/);
+    await assert.rejects(old.readRate(0),englishError(/unavailable/));
+    await assert.rejects(old.setRate(0,90),englishError(/unavailable/));
   }
   const ratesClient=client(rejected,0,()=>{},true,true);
-  for(const bad of [0,59,61,119,121,255,"90",NaN])await assert.rejects(ratesClient.setRate(0,bad),/Invalid/);
-  await assert.rejects(ratesClient.readRate(4),/unavailable/);
+  for(const bad of [0,59,61,119,121,255,"90",NaN])await assert.rejects(ratesClient.setRate(0,bad),englishError(/Invalid/));
+  await assert.rejects(ratesClient.readRate(4),englishError(/unavailable/));
   assert.equal(sent,0);
-  await assert.rejects(ratesClient.readRate(0),/Unexpected/);
-  assert.throws(()=>client({},4,()=>{}),/Invalid LED profile/);
+  await assert.rejects(ratesClient.readRate(0),englishError(/Unexpected/));
+  assert.throws(()=>client({},4,()=>{}),englishError(/Invalid LED profile/));
   // Reject incompatible protocols, settings or mixed journal generations.
   const sample={enabled:true,colors:Array(136).fill("#cd2240"),effect:5,brightness:20,speed:50,paint:false};
   const journalPackets=[];
@@ -53,10 +54,10 @@ async function main() {
     else r.fill(0x7a,9,60);
     return r;
   }},0,()=>{},true,true);
-  await assert.rejects(recovery.read(),/read-only/);
+  await assert.rejects(recovery.read(),englishError(/read-only/));
   const salvage=await recovery.read({backup:true});
   assert.ok(salvage.recovered && !salvage.enabled && salvage.colors.length===136 && salvage.colors.every(c=>c==="#7a7a7a"));
-  await assert.rejects(recovery.save(sample),/read-only/);
+  await assert.rejects(recovery.save(sample),englishError(/read-only/));
   hasHead=0;
   assert.deepEqual(await recovery.read({backup:true}),{unavailable:true});
   assert.ok(journalPackets.every(n=>n===0||n===1));
@@ -69,10 +70,10 @@ async function main() {
     return r;
   }},0,()=>{},true);
   for(const bad of [{effect:10},{effect:256},{speed:-1},{brightness:101},{paint:1}])
-    await assert.rejects(max.save({...sample,...bad}),/effect settings/);
-  await assert.rejects(max.read(),/profile changed/);
+    await assert.rejects(max.save({...sample,...bad}),englishError(/effect settings/));
+  await assert.rejects(max.read(),englishError(/profile changed/));
   version=1;
-  await assert.rejects(max.read(),/Unexpected NS-LED reply/);
+  await assert.rejects(max.read(),englishError(/Unexpected NS-LED reply/));
   for(let profile=0;profile<4;profile++){
     const calls=[];
     let saved=null, staged=[], mode=0, fail="", stale=false;
@@ -108,14 +109,14 @@ async function main() {
     const c=client(port,profile,()=>{if(stale)throw Error("stale session");});
     assert.deepEqual(await c.read(),{enabled:false,colors:[]});
     const data={enabled:true,colors:Array.from({length:136},(_,i)=>"#"+(i*83321+profile).toString(16).padStart(6,"0"))};
-    await assert.rejects(c.save({...data,colors:[]}),/136/);
+    await assert.rejects(c.save({...data,colors:[]}),englishError(/136/));
     assert.deepEqual(await c.save(data),data);
     fail="foreign";
-    await assert.rejects(c.save(data),/read-only/); assert.equal(calls.at(-1),0);
+    await assert.rejects(c.save(data),englishError(/read-only/)); assert.equal(calls.at(-1),0);
     fail="reject";
-    await assert.rejects(c.save(data),/out of order/); assert.equal(calls.at(-1),4);
-    fail="wrong";await assert.rejects(c.read(),/profile or chunk/);
-    fail="corrupt";await assert.rejects(c.save(data),/readback failed/);
+    await assert.rejects(c.save(data),englishError(/out of order/)); assert.equal(calls.at(-1),4);
+    fail="wrong";await assert.rejects(c.read(),englishError(/profile or chunk/));
+    fail="corrupt";await assert.rejects(c.save(data),englishError(/readback failed/));
     fail="late";await assert.rejects(c.save(data),/stale session/); assert.equal(calls.at(-1),2);
   }
   console.log("PASS: NS-LED identity, four profiles, guards, chunks, CRC, conflicts, stale transport and readback.");

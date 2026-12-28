@@ -1,0 +1,112 @@
+"use strict";
+// Offline browser exercise for the main, legacy and About documents.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+const root = path.resolve(__dirname, "..");
+const xml = fs.readFileSync(path.join(root, "languages.xml"), "utf8");
+const sample = xml.replace("</translations>", [
+  '<language code="fr-CA" name="Français">',
+  '<string key="index.TryOutReloaded">Essayer &lt;b&gt; &amp; tester</string>',
+  '<string key="language">Langue</string>',
+  '<string key="profileNumber">Wrong {1}</string>',
+  '<string key="panels.SwappedAndInMyProfiles">{1} puis {0}</string>',
+  '</language></translations>'
+].join(""));
+async function main() {
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge" });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 920 } });
+    page.setDefaultTimeout(6500);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    let source = sample;
+    await page.addInitScript(() => Object.defineProperty(navigator, "hid", { value: undefined }));
+    await page.route("**/*", route => {
+      const u = new URL(route.request().url());
+      if (u.origin !== "http://localhost") return route.abort();
+      if (u.pathname === "/languages.xml") return route.fulfill({ body: source, contentType: "application/xml" });
+      const file = path.resolve(root, "." + decodeURIComponent(u.pathname));
+      return file.startsWith(root + path.sep) && fs.statSync(file, { throwIfNoEntry: false })?.isFile()
+        ? route.fulfill({ path: file }) : route.abort();
+    });
+    const open = async file => {
+      await page.goto("http://localhost/" + file);
+      await page.waitForFunction(() => !document.documentElement.hasAttribute("data-locale-loading"));
+    };
+    const choose = code => page.locator(".language-select").first().selectOption(code, { force: true });
+    const noLeaks = async () => {
+      const leaks = await page.evaluate(() => {
+        const html = document.body.cloneNode(true);
+        html.querySelectorAll("script,style,pre,code,textarea").forEach(el => el.remove());
+        return html.innerHTML.match(/.{0,15}⟦.{0,58}/g)?.slice(0, 6) || [];
+      });
+      assert.deepEqual(leaks, []);
+    };
+    await open("index.html");
+    assert.equal(await page.locator("#tryWorkspace").textContent(), "Try out Reloaded");
+    const keys = new Set(await page.evaluate(() => Object.keys(state.translations.en)));
+    const sources = ["app.js", "protocol.js", "index.html", "legacy/index.html", "about.html"];
+    for (const dir of ["js", "v2"]) {
+      for (const name of fs.readdirSync(path.join(root, dir), { recursive: true }))
+        if (name.endsWith(".js")) sources.push(path.join(dir, name));
+    }
+    for (const file of sources) {
+      const code = fs.readFileSync(path.join(root, file), "utf8");
+      for (const match of code.matchAll(/⟦([\w.-]+)(?=[⟧¦])|\bt\("([\w.-]+)"\)|data-locale-title="([\w.-]+)"/g)) {
+        const key = match[1] || match[2] || match[3];
+        if (key !== ".literal") assert.ok(keys.has(key), file + " references missing " + key);
+      }
+    }
+    const releases = JSON.parse(fs.readFileSync(path.join(root, "firmware/catalog.json"), "utf8"));
+    for (const entry of releases.firmwares.concat(releases.factoryReleases)) {
+      const prefix = "release." + entry.id + ".";
+      if (entry.description) assert.ok(keys.has(prefix + "description"), entry.id);
+      entry.changelog?.forEach((_, i) => assert.ok(keys.has(prefix + "change" + i), entry.id));
+    }
+    await choose("fr-CA");
+    assert.equal(await page.locator("#tryWorkspace").textContent(), "Essayer <b> & tester");
+    assert.equal(await page.locator("#tryWorkspace b").count(), 0);
+    assert.equal(await page.locator("#legacyModeLink").textContent(), "Legacy mode");
+    assert.equal(await page.evaluate(() => AE64Locale.format("profileNumber", 2)), "Profile 2");
+    assert.equal(await page.evaluate(() => AE64Locale.resolve("⟦panels.SwappedAndInMyProfiles¦A¦B⟧")), "B puis A");
+    await page.reload();
+    await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
+    await page.locator("#tryWorkspace").click();
+    const name = "Settings ¦ ⟦cancel⟧";
+    await page.evaluate(value => {
+      state.hardware.configNames[0] = value;
+      renderToolbar();
+      document.querySelector("#quickProfileName").value = value;
+    }, name);
+    for (const lang of ["vi", "en", "fr-CA"]) {
+      await choose(lang);
+      assert.equal(await page.locator("#quickProfileName").inputValue(), name);
+      assert.equal(await page.locator('#quickProfileSelect option[value="0"]').textContent(), name);
+      assert.equal(await page.evaluate(() => state.hardware.configNames[0]), name);
+    }
+    await page.evaluate(() => { state.hardware.configNames[0] = "Settings"; renderToolbar(); });
+    for (const file of ["index.html", "legacy/index.html"]) {
+      await open(file);
+      if (file === "index.html") await page.locator("#tryWorkspace").click();
+      for (const lang of ["vi", "en"]) {
+        await choose(lang);
+        assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+        for (const name of ["overview", "performance", "lighting", "keymap", "advanced", "gamepad", "firmware", "diagnostics", "settings"]) {
+          await page.evaluate(tab => { state.page = tab; render(); }, name);
+          await noLeaks();
+        }
+      }
+    }
+    await open("about.html");
+    await noLeaks();
+    // A bad refresh must not corrupt the last valid session catalog.
+    source = "<broken>";
+    await open("index.html");
+    assert.equal(await page.locator("#tryWorkspace").textContent(), "Try out Reloaded");
+    assert.deepEqual(errors, []);
+    console.log("PASS localization, partial locale, placeholders, safe HTML, literal names, draft and language persistence, both layouts and cached recovery.");
+  } finally { await browser.close(); }
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });

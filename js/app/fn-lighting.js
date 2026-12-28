@@ -57,7 +57,7 @@ function profileMainRgbAvailable() {
   return Boolean(connected() && fnLightingView.transport === state.transport && fnLightingView.mainCaps?.verified);
 }
 function requireProfileMainRgb() {
-  if (!profileMainRgbAvailable()) throw new Error("Per-profile RGB support could not be verified. Reconnect before applying per-key colors.");
+  if (!profileMainRgbAvailable()) throw new Error("⟦fn-lighting.PerProfileRgbSupportCouldNotBeVerified⟧");
   return fnLightingView.client;
 }
 async function readMainRgbMatrix(transport) {
@@ -107,10 +107,10 @@ function canonicalFnColors(colors) {
 }
 function fnLightingNormalizeProfile(value) {
   if (!value || typeof value.enabled !== "boolean" || !Array.isArray(value.colors) || value.colors.length !== 126)
-    throw new Error("This Fn profile must contain an enabled setting and 126 RGB cells.");
+    throw new Error("⟦fn-lighting.ThisFnProfileMustContainAnEnabledSetting⟧");
   const colors = value.colors.map((color) => {
     const normalized = normalizeHex(color);
-    if (!normalized) throw new Error("Every Fn color must use a six-digit HEX value.");
+    if (!normalized) throw new Error("⟦fn-lighting.EveryFnColorMustUseASixDigit⟧");
     return normalized;
   });
   return { enabled: value.enabled, originalEnabled: value.enabled, colors, originalColors: [...colors], revision: Number(value.revision) >>> 0, dirty: false };
@@ -154,10 +154,10 @@ function acceptFnLightingSave(profile, layer, value, previous) {
 async function applyFnLighting(transport, profile, layers) {
   if (!layers.length) return;
   if (!fnLightingAvailable() || transport !== fnLightingView.transport)
-    throw new Error("Reconnect a keyboard with compatible Fn lighting firmware before applying Fn colors.");
+    throw new Error("⟦fn-lighting.ReconnectAKeyboardWithCompatibleFnLightingFirmware⟧");
   for (const layer of layers) {
     if (transport !== state.transport || await transport.getCurrentConfig() !== profile)
-      throw new Error("The onboard profile changed before saving Fn colors.");
+      throw new Error("⟦fn-lighting.TheOnboardProfileChangedBeforeSavingFnColors⟧");
     const draft = fnLightingView.drafts.get(`${profile}:${layer}`);
     if (draft.needsRecheck) {
       const observed = fnLightingNormalizeProfile(await fnLightingView.client.read(profile, layer));
@@ -166,25 +166,25 @@ async function applyFnLighting(transport, profile, layers) {
         continue;
       }
       if (observed.enabled !== draft.originalEnabled || !observed.colors.every((color, index) => color === draft.originalColors[index]))
-        throw new Error(`Fn ${layer} colors changed on the keyboard. Revert the draft and read the layer again.`);
+        throw new Error(`⟦fn-lighting.FnColorsChangedOnTheKeyboardRevertThe¦${layer}⟧`);
       draft.revision = observed.revision;
       draft.needsRecheck = false;
     }
     draft.needsRecheck = true;
     const saved = await fnLightingView.client.write(profile, layer, draft);
-    if (transport !== state.transport) throw new Error("The keyboard disconnected while saving Fn colors.");
+    if (transport !== state.transport) throw new Error("⟦fn-lighting.TheKeyboardDisconnectedWhileSavingFnColors⟧");
     acceptFnLightingSave(profile, layer, saved, draft);
   }
 }
 function fnLightingTabButton() {
-  return fnLightingAvailable() ? [1, 2, 3].map((layer) => `<button type="button" role="tab" data-lighting-tab="fn${layer}" aria-selected="${state.lightingTab === `fn${layer}`}" class="${state.lightingTab === `fn${layer}` ? "active" : ""}"><span>0${layer + 3}</span>Fn ${layer}</button>`).join("") : "";
+  return fnLightingAvailable() ? [1, 2, 3].map((layer) => `<button type="button" role="tab" data-lighting-tab="fn${layer}" aria-selected="${state.lightingTab === `fn${layer}`}" class="${state.lightingTab === `fn${layer}` ? "active" : ""}"><span>0${layer + 3}</span>⟦fn-lighting.Fn¦${layer}⟧</button>`).join("") : "";
 }
 function fnLightingCellIndexes(key) {
   return lightingMatrixIndexes(key).filter((index) => Number.isInteger(index) && index >= 0 && index < 126);
 }
 function fnLightingPreview() {
   const draft = fnLightingDraft();
-  return `<div class="keyboard fn-lighting-keyboard" aria-label="Fn ${fnLightingLayer()} static color preview">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => {
+  return `<div class="keyboard fn-lighting-keyboard" aria-label="⟦fn-lighting.FnStaticColorPreview¦${fnLightingLayer()}⟧">${layout.map((row, uiRow) => `<div class="keyboard-row">${row.map((_, col) => {
     const key = keys.find((candidate) => candidate.uiRow === uiRow && candidate.col === col),
       cells = fnLightingCellIndexes(key), colors = cells.map((index) => draft?.colors[index] || "#000000"),
       color = colors[0] || "#000000", selected = fnLightingView.selected.has(key.id),
@@ -193,11 +193,11 @@ function fnLightingPreview() {
   }).join("")}</div>`).join("")}</div>`;
 }
 function fnLightingUnifiedPreview() {
-  return `<section class="panel unified-lighting-preview fn-unified-preview"><div class="panel-head"><div><h2>Fn ${fnLightingLayer()} lighting preview</h2><p>Drag over keys to select them. Ctrl/⌘+drag or click toggles keys. The light strip keeps its normal settings.</p></div><span class="badge">FN ${fnLightingLayer()} COLOR DRAFT</span></div><div class="unified-preview-scroll"><i class="lighting-selection-marquee" aria-hidden="true"></i>${stripHtml(fnLightingPreview())}</div><div class="board-footer"><span>Space sets all five LEDs. Preview changes stay local until Apply.</span><span id="lightingSelectionSummary">Selected: <b>${fnLightingView.selected.size}</b> key${fnLightingView.selected.size === 1 ? "" : "s"}</span></div></section>`;
+  return `<section class="panel unified-lighting-preview fn-unified-preview"><div class="panel-head"><div><h2>⟦fn-lighting.FnLightingPreview¦${fnLightingLayer()}⟧</h2><p>⟦fn-lighting.DragOverKeysToSelectThemCtrlDrag⟧</p></div><span class="badge">⟦fn-lighting.FnColorDraft¦${fnLightingLayer()}⟧</span></div><div class="unified-preview-scroll"><i class="lighting-selection-marquee" aria-hidden="true"></i>${stripHtml(fnLightingPreview())}</div><div class="board-footer"><span>⟦fn-lighting.SpaceSetsAllFiveLedsPreviewChangesStay⟧</span><span id="lightingSelectionSummary">⟦fn-lighting.Selected⟧ <b>${fnLightingView.selected.size}</b> ⟦fn-lighting.Key¦${fnLightingView.selected.size === 1 ? "" : "s"}⟧</span></div></section>`;
 }
 function fnLightingLayout() {
   if (fnLightingView.selectionScope !== fnLightingDraftKey()) { fnLightingView.selectionScope = fnLightingDraftKey(); commitFnLightingSelection(fnLightingView.selected, [...fnLightingView.selected].at(-1)); }
-  return `<div class="lighting-page lighting-context-${state.lightingTab} fn-lighting-context ${state.profile.lighting?.decorative?.base?.open === false ? "strip-off" : ""}"><section class="panel lighting-command"><div class="lighting-command-copy"><span class="eyebrow">FN LAYER COLORS</span><h2>Fn ${fnLightingLayer()} · static key lighting</h2><p>Editing ${esc(state.hardware.configNames[fnLightingProfile()] || `Profile ${fnLightingProfile() + 1}`)}, the active onboard profile.</p></div><span class="badge ready">CUSTOM FIRMWARE</span></section>${typeof nsLedCurrent === "function" && (nsLedCurrent()?.draft?.lightingFlags & 1) ? '<p class="fn-keep-note">Keep effect on Fn is on. Turn it off in Per-key RGB to show these colors while holding Fn.</p>' : ""}${fnLightingUnifiedPreview()}<section class="panel lighting-section-nav">${lightingTabs()}${lightingReadStatus()}</section>${fnLightingPage()}</div>`;
+  return `<div class="lighting-page lighting-context-${state.lightingTab} fn-lighting-context ${state.profile.lighting?.decorative?.base?.open === false ? "strip-off" : ""}"><section class="panel lighting-command"><div class="lighting-command-copy"><span class="eyebrow">⟦fn-lighting.FnLayerColors⟧</span><h2>⟦fn-lighting.FnStaticKeyLighting¦${fnLightingLayer()}⟧</h2><p>⟦fn-lighting.EditingTheActiveOnboardProfile¦${esc(localeLiteral(state.hardware.configNames[fnLightingProfile()]) || `⟦profileNumber¦${fnLightingProfile() + 1}⟧`)}⟧</p></div><span class="badge ready">⟦firmware-page.CustomFirmware2⟧</span></section>${typeof nsLedCurrent === "function" && (nsLedCurrent()?.draft?.lightingFlags & 1) ? '<p class="fn-keep-note">⟦fn-lighting.KeepEffectOnFnIsOnTurnIt⟧</p>' : ""}${fnLightingUnifiedPreview()}<section class="panel lighting-section-nav">${lightingTabs()}${lightingReadStatus()}</section>${fnLightingPage()}</div>`;
 }
 function commitFnLightingSelection(selection, primary) {
   fnLightingView.selected = new Set([...selection].filter((id) => keys.some((key) => key.id === id)));
@@ -209,18 +209,18 @@ function fnLightingPage() {
   const draft = fnLightingDraft(), error = fnLightingView.errors.get(fnLightingDraftKey()),
     disabled = !draft || fnLightingView.busy, selected = fnLightingView.selected.size,
     persistent = Boolean(fnLightingView.caps.persistent), layer = fnLightingLayer(),
-    profileName = state.hardware.configNames[fnLightingProfile()] || `Profile ${fnLightingProfile() + 1}`,
+    profileName = localeLiteral(state.hardware.configNames[fnLightingProfile()]) || `⟦profileNumber¦${fnLightingProfile() + 1}⟧`,
     standaloneBackup = !persistent || !state.hardware.info?.customFirmware;
   return `<div class="fn-lighting-editor"><section class="panel">
-    <div class="panel-head"><div><h2>Fn ${layer} colors · ${esc(profileName)}</h2><p>Select keys in the keyboard preview above, then set their color here.</p></div><span class="badge ${draft?.dirty ? "experimental" : ""}">${fnLightingView.busy ? "WORKING…" : draft?.dirty ? "UNSAVED CHANGES" : draft ? "READ FROM KEYBOARD" : "NOT READ"}</span></div>
-    <p class="fn-lighting-storage">${persistent ? "Applied colors are saved on the keyboard and survive unplugging." : "Applied colors last for the current powered session. Export a backup to keep them."} Use the sidebar to switch the active profile.</p>
-    <p class="fn-lighting-storage">Fn lighting: ${fnLightingView.caps?.encoding === 1 ? "RGB565 · 16-bit color" : "RGB888 · 24-bit color"}</p>
+    <div class="panel-head"><div><h2>⟦fn-lighting.FnColors¦${layer}¦${esc(profileName)}⟧</h2><p>⟦fn-lighting.SelectKeysInTheKeyboardPreviewAboveThen⟧</p></div><span class="badge ${draft?.dirty ? "experimental" : ""}">${fnLightingView.busy ? "⟦fn-lighting.Working⟧" : draft?.dirty ? "⟦fn-lighting.UnsavedChanges⟧" : draft ? "⟦fn-lighting.ReadFromKeyboard⟧" : "⟦fn-lighting.NotRead⟧"}</span></div>
+    <p class="fn-lighting-storage">⟦fn-lighting.UseTheSidebarToSwitchTheActiveProfile¦${persistent ? "⟦fn-lighting.AppliedColorsAreSavedOnTheKeyboardAnd⟧" : "⟦fn-lighting.AppliedColorsLastForTheCurrentPoweredSession⟧"}⟧</p>
+    <p class="fn-lighting-storage">⟦fn-lighting.FnLighting¦${fnLightingView.caps?.encoding === 1 ? "⟦fn-lighting.Rgb565BitColor⟧" : "⟦fn-lighting.Rgb888BitColor⟧"}⟧</p>
     ${error ? `<p class="fn-lighting-error" role="alert">${esc(error)}</p>` : ""}
-    <label class="switch-row"><span><b>Use custom colors for Fn ${layer}</b><small>When disabled, this layer uses the factory action-group colors. Black turns an individual key off.</small></span><input id="fnLightingEnabled" class="toggle" type="checkbox" ${draft?.enabled ? "checked" : ""} ${disabled ? "disabled" : ""}></label>
-    <div class="panel-head"><div><h2>Selected key colors</h2><p>${selected} key${selected === 1 ? "" : "s"} selected in the preview. Apply writes this Fn layer to the active profile.</p></div><div class="apply-row"><button class="button ghost" id="fnLightingSelectAll" ${disabled ? "disabled" : ""}>Select all keys</button><button class="button ghost" id="fnLightingClearSelection" ${disabled ? "disabled" : ""}>Clear selection</button></div></div>
-    <div class="fn-lighting-color-row"><label class="field"><span>Color</span><input id="fnLightingColor" type="color" value="${fnLightingView.color}" ${disabled || !selected ? "disabled" : ""}></label><label class="field"><span>HEX</span><input id="fnLightingHex" type="text" value="${fnLightingView.color.toUpperCase()}" maxlength="7" data-keyboard-input="allow" ${disabled || !selected ? "disabled" : ""}></label><button class="button ghost" id="fnLightingBlack" ${disabled || !selected ? "disabled" : ""}>Turn selected keys off</button></div>
+    <label class="switch-row"><span><b>⟦fn-lighting.UseCustomColorsForFn¦${layer}⟧</b><small>⟦fn-lighting.WhenDisabledThisLayerUsesTheFactoryAction⟧</small></span><input id="fnLightingEnabled" class="toggle" type="checkbox" ${draft?.enabled ? "checked" : ""} ${disabled ? "disabled" : ""}></label>
+    <div class="panel-head"><div><h2>⟦fn-lighting.SelectedKeyColors⟧</h2><p>⟦fn-lighting.KeySelectedInThePreviewApplyWritesThis¦${selected}¦${selected === 1 ? "" : "s"}⟧</p></div><div class="apply-row"><button class="button ghost" id="fnLightingSelectAll" ${disabled ? "disabled" : ""}>⟦fn-lighting.SelectAllKeys⟧</button><button class="button ghost" id="fnLightingClearSelection" ${disabled ? "disabled" : ""}>⟦fn-lighting.ClearSelection⟧</button></div></div>
+    <div class="fn-lighting-color-row"><label class="field"><span>⟦fn-lighting.Color⟧</span><input id="fnLightingColor" type="color" value="${fnLightingView.color}" ${disabled || !selected ? "disabled" : ""}></label><label class="field"><span>⟦fn-lighting.Hex⟧</span><input id="fnLightingHex" type="text" value="${fnLightingView.color.toUpperCase()}" maxlength="7" data-keyboard-input="allow" ${disabled || !selected ? "disabled" : ""}></label><button class="button ghost" id="fnLightingBlack" ${disabled || !selected ? "disabled" : ""}>⟦fn-lighting.TurnSelectedKeysOff⟧</button></div>
     ${recentColorSwatches("data-fn-lighting-color", disabled || !selected)}
-    ${standaloneBackup ? `<div class="apply-row fn-lighting-actions"><button class="button ghost" id="fnLightingExport" ${disabled ? "disabled" : ""}>Export Fn ${layer} colors</button><button class="button ghost" id="fnLightingImport" ${disabled ? "disabled" : ""}>Import Fn colors</button><input type="file" id="fnLightingImportFile" accept=".json,application/json" hidden></div>` : ""}
+    ${standaloneBackup ? `<div class="apply-row fn-lighting-actions"><button class="button ghost" id="fnLightingExport" ${disabled ? "disabled" : ""}>⟦fn-lighting.ExportFnColors¦${layer}⟧</button><button class="button ghost" id="fnLightingImport" ${disabled ? "disabled" : ""}>⟦fn-lighting.ImportFnColors⟧</button><input type="file" id="fnLightingImportFile" accept=".json,application/json" hidden></div>` : ""}
   </section></div>`;
 }
 function fnLightingStageColor(value) {
@@ -237,11 +237,11 @@ function fnLightingStageColor(value) {
   return true;
 }
 function stageFnLightingBackup(value, layer) {
-  if (!fnLightingAvailable() || fnLightingView.busy) throw new Error("Connect a keyboard with custom Fn lighting first.");
+  if (!fnLightingAvailable() || fnLightingView.busy) throw new Error("⟦fn-lighting.ConnectAKeyboardWithCustomFnLightingFirst⟧");
   if (value.format !== "ae64-fn-rgb" || value.version !== 1 || value.rows !== 6 || value.cols !== 21 || ![1, 2, 3].includes(layer))
-    throw new Error("Choose an AE64 Fn color profile exported by the Fn editor.");
+    throw new Error("⟦fn-lighting.ChooseAnAe64FnColorProfileExportedBy⟧");
   const key = `${fnLightingProfile()}:${layer}`, previous = fnLightingView.drafts.get(key);
-  if (!previous) throw new Error(`Wait for Fn ${layer} colors to load from the keyboard before importing.`);
+  if (!previous) throw new Error(`⟦fn-lighting.WaitForFnColorsToLoadFromThe¦${layer}⟧`);
   const draft = fnLightingNormalizeProfile(value);
   draft.colors = canonicalFnColors(draft.colors);
   draft.originalColors = previous.originalColors;
@@ -263,7 +263,7 @@ function bindFnLightingPage() {
   on("#fnLightingClearSelection", "click", () => { fnLightingView.selected.clear(); render(); });
   on("#fnLightingColor", "change", (event) => { fnLightingStageColor(event.target.value); render(); });
   on("#fnLightingHex", "change", (event) => {
-    if (!fnLightingStageColor(event.target.value)) showToast("Use a six-digit HEX color, for example #73F0C0.", true);
+    if (!fnLightingStageColor(event.target.value)) showToast("⟦fn-lighting.UseASixDigitHexColorForExample⟧", true);
     render();
   });
   on("#fnLightingBlack", "click", () => { fnLightingStageColor("#000000"); render(); });
@@ -281,7 +281,7 @@ function bindFnLightingPage() {
     const file = event.target.files?.[0], generation = fnLightingView.generation, key = fnLightingDraftKey();
     if (!file) return;
     try {
-      if (file.size > 32768) throw new Error("This file is too large for an Fn color profile.");
+      if (file.size > 32768) throw new Error("⟦fn-lighting.ThisFileIsTooLargeForAnFn⟧");
       const value = JSON.parse(await file.text());
       if (generation !== fnLightingView.generation || key !== fnLightingDraftKey() || state.writeInFlight || fnLightingView.busy) return;
       stageFnLightingBackup(value, fnLightingLayer());

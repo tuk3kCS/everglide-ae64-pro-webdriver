@@ -1,5 +1,6 @@
 "use strict";
 
+const { englishError } = require("../english.cjs");
 // Offline WebHID replay for the native GETs used during profile transfers.
 // Each stale report matches the family and command of the pending request.
 const assert = require("node:assert/strict");
@@ -37,7 +38,7 @@ async function run() {
   }
 
   // Reproduce a delayed key A reply arriving in the window for key B.
-  await assert.rejects(transport.transact([4, 1, 1, 1], { timeout: 10 }), /did not answer/);
+  await assert.rejects(transport.transact([4, 1, 1, 1], { timeout: 10 }), englishError(/did not answer/));
   await check([4, 1, 1, 2], [[4, 1, 1, 1, 2, 232, 3], [4, 1, 2, 2]], [4, 1, 1, 2, 2, 208, 7],
     async () => (await transport.getPerformance({ row: 1, col: 2 })).normalPress, 2);
   await check([2, 3, 1], [[2, 3, 3, 0], [2, 3, 2, 1]], [2, 3, 1, 3],
@@ -67,7 +68,7 @@ async function run() {
   pendingReplies.push(Uint8Array.from([2, 3, 1, 0]));
   reply([2, 3, 1, 3]);
   const before = sent.length;
-  await assert.rejects(transport.setKeyCode({ row: 1, col: 1 }, 4), /profile changed/);
+  await assert.rejects(transport.setKeyCode({ row: 1, col: 1 }, 4), englishError(/profile changed/));
   assert.equal(sent.length, before + 1);
   assert.deepEqual(sent.at(-1).slice(0, 3), [2, 3, 1]);
   console.log("PASS: delayed and truncated profile replies, native slot guard, no hardware.");

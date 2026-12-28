@@ -108,7 +108,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
             return read(...args);
           };
           applyChanges = async () => { calls.push(keyboard.currentConfig); return false; };
-          await visitMigrationSlots(session, profiles, true).catch(e => result.push(e.message));
+          await visitMigrationSlots(session, profiles, true).catch(e => result.push(AE64Locale.resolve(e.message)));
           result.push(calls.length);
           readOnboardProfileBundle = read;
           for (const row of profiles) row.bundle.name = "Slot " + row.slot;
@@ -119,7 +119,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
             state.profileTransfer = null;
             return true;
           };
-          await visitMigrationSlots(session, profiles, true).catch(e => result.push(e.message));
+          await visitMigrationSlots(session, profiles, true).catch(e => result.push(AE64Locale.resolve(e.message)));
           return [...result, calls, keyboard.currentConfig, state.profileRestoreInFlight, pendingChangeCount()];
         } finally { readOnboardProfileBundle = read; applyChanges = apply; }
       }, data);

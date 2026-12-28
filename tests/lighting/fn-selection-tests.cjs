@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../.."), listeners = new Map(), transport = {},
   state = { transport, page: "lighting", lightingTab: "fn1", profile: { profileIndex: 2 }, hardware: { configNames: [] }, timers: {}, selectedKeys: new Set([0]), lightingSelectedKeys: new Set([0]), stripSelection: new Set(), selectionDrag: null };
@@ -28,6 +29,7 @@ const c = { state, keys, layout: [[{}, {}], [{}]], console, clearTimeout, esc: S
   lightingReadStatus: () => "",
   window: { AE64FnRgb: { Client: class { async capabilities() { return { verified: true, profiles: 4, layers: 3, rows: 6, cols: 21, persistent: true }; } } } },
 };
+c.localeLiteral = require("../../js/app/i18n.js").localeLiteral;
 vm.createContext(c);
 for (const file of ["js/app/fn-lighting.js", "js/app/interactions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), c);
 const run = (code) => vm.runInContext(code, c), selection = () => [...run("fnLightingView.selected")];
@@ -37,7 +39,7 @@ async function main() {
   state.lightingTab = "fn1";
   run("fnLightingView.drafts.set('2:1',fnLightingNormalizeProfile({enabled:true,colors:Array(126).fill('#000000'),revision:8}));fnLightingView.selected=new Set()");
   down(0);c.event = { clientX: 70, clientY: 35 };run("updateLightingMarquee(event)");assert.deepEqual(selection(), [0, 1]);
-  assert.deepEqual([...state.lightingSelectedKeys], [0]);assert.match(summary.innerHTML, /2<\/b> keys/);assert.equal(run("fnLightingDraft().dirty"), false);
+  assert.deepEqual([...state.lightingSelectedKeys], [0]);assert.match(english(summary.innerHTML), /2<\/b> keys/);assert.equal(run("fnLightingDraft().dirty"), false);
   run("stopLightingSelection()");assert.equal(listeners.size, 0);assert.equal(state.selectionDrag, null);
   down(0, { ctrlKey: true });run("stopLightingSelection()");assert.deepEqual(selection(), [1]);
   down(0, { metaKey: true });run("stopLightingSelection()");assert.deepEqual(selection(), [1, 0]);
@@ -46,7 +48,7 @@ async function main() {
   for (const cell of [109, 110, 111, 112, 113]) assert.equal(run(`fnLightingDraft().colors[${cell}]`), "#123456");
   assert.equal(run("fnLightingDraft().colors[0]"), "#000000");
   const markup = run("fnLightingUnifiedPreview()");
-  assert.equal((markup.match(/class="keyboard fn-lighting-keyboard"/g) || []).length, 1);assert.match(markup, /Fn 1 lighting preview/);
+  assert.equal((markup.match(/class="keyboard fn-lighting-keyboard"/g) || []).length, 1);assert.match(english(markup), /Fn 1 lighting preview/);
   down(0);state.lightingTab = "fn2";c.event = { clientX: 70, clientY: 35 };run("updateLightingMarquee(event)");assert.equal(state.selectionDrag, null);assert.equal(listeners.size, 0);
   run("fnLightingView.drafts.set('2:2',fnLightingNormalizeProfile({enabled:true,colors:Array(126).fill('#ffffff'),revision:8}))");
   state.profile.profileIndex = 1;assert.equal(run("fnLightingDraft()"), undefined);state.profile.profileIndex = 2;

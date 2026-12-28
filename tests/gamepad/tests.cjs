@@ -1,4 +1,5 @@
 "use strict";
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const M = require("../../js/gamepad/model.js");
 let checks = 0;
@@ -10,7 +11,7 @@ const actual = layout.flatMap((row, uiRow) => row.map((key, col) => ({ label: ke
 assert.deepEqual(M.KEYS.map(({ label, width, row, col }) => ({ label, width, row, col })), JSON.parse(JSON.stringify(actual))); checks += 1;
 check(M.KEYS.length === 64 && M.CONTROLS.length === 24, "Exact physical layout and controller slots");
 const d = M.validate(M.defaults());
-assert.deepEqual(M.CURVE_PRESETS.map((preset) => preset.label), ["Linear", "Aggressive", "Slow", "Smooth", "Steep", "Instant", "Turbo", "Precision", "Progressive"]); checks++;
+assert.deepEqual(english(M.CURVE_PRESETS.map((preset) => preset.label)), ["Linear", "Aggressive", "Slow", "Smooth", "Steep", "Instant", "Turbo", "Precision", "Progressive"]); checks++;
 const custom = structuredClone(d);
 custom.bindings[0].curve = [[25, 75], [100, 200], [150, 10], [200, 120]];
 const shape = { ...M.validate(custom).bindings[0], startMm: 1, endMm: 3.55 };
@@ -31,7 +32,7 @@ for (const curve of ["linear", "smooth"]) {
   const b = { key: 15, startMm: 0.5, endMm: 3.5, curve }; let previous = 0;
   for (let n = 0; n <= 4000; n += 1) { const value = M.level(b, n / 1000); check(value >= previous && value >= 0 && value <= 10000, `${curve}: monotonic bounded output`); previous = value; }
 }
-assert.throws(() => M.validate({ ...d, bindings: d.bindings.map((b) => ({ ...b, key: 1 })) }), /One physical key/); checks += 1;
+assert.throws(() => M.validate({ ...d, bindings: d.bindings.map((b) => ({ ...b, key: 1 })) }), englishError(/One physical key/)); checks += 1;
 for (const value of [NaN, Infinity, -1]) { const bad = structuredClone(d); bad.bindings[0].startMm = value; assert.throws(() => M.validate(bad)); checks += 1; }
 for (const [start, end, max] of [[3, 1, 4], [1, 5, 4], [1, 1, 4], [0, 4, 0.001]]) { const bad = structuredClone(d); Object.assign(bad.bindings[0], { startMm: start, endMm: end, maxTravelMm: max }); assert.throws(() => M.validate(bad)); checks += 1; }
 const travel = Array(64).fill(0), pressed = Array(64).fill(false);
@@ -52,7 +53,7 @@ const { fixture } = require("./fixture.cjs");
 const f = fixture();
 check(f.nodes.get("keyboard").innerHTML.match(/data-key=/g).length === 64, "Integrated hardware editor renders all 64 keys");
 check(!f.nodes.get("keyboard").innerHTML.includes(" bound"), "Fresh previews have no controller assignments");
-check(f.nodes.get("mappedCount").textContent === "0 assigned", "Fresh previews report zero assignments");
+check(english(f.nodes.get("mappedCount").textContent) === "0 assigned", "Fresh previews report zero assignments");
 check(!f.nodes.get("controlPicker").innerHTML.includes('aria-pressed="true"'), "Opening the editor selects no controller action");
 check(f.nodes.get("analogEditor").hidden && f.nodes.get("digitalEditor").hidden, "Tuning waits for a controller selection");
 const empty = M.validate(M.emptyProfile());

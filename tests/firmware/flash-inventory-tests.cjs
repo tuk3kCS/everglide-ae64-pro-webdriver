@@ -1,5 +1,6 @@
 "use strict";
 
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -122,8 +123,8 @@ async function main() {
   await start.handlers.click();
   assert.equal(requests.length, 65);
   assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 64 }, (_, i) => i));
-  assert.match(status.textContent, /64 pages checked/);
-  assert.match(node("#flashInventoryResults").innerHTML, /0x800445D0/);
+  assert.match(english(status.textContent), /64 pages checked/);
+  assert.match(english(node("#flashInventoryResults").innerHTML), /0x800445D0/);
   save.handlers.click();
   let report = downloads.at(-1).report;
   assert.equal(report.complete, true);
@@ -132,20 +133,20 @@ async function main() {
   assert.equal(report.pages[36].nonblankTailBytes, 1);
   onPage = (page) => { if (page === 2) stop.handlers.click(); };
   await start.handlers.click();
-  assert.match(status.textContent, /stopped/);
+  assert.match(english(status.textContent), /stopped/);
   save.handlers.click();
   report = downloads.at(-1).report;
   assert.equal(report.complete, false);
   assert.equal(report.pages.length, 2);
   onPage = (page, reply) => { if (page === 1) reply[9] = 12; };
   await start.handlers.click();
-  assert.match(status.textContent, /unexpected flash report/);
+  assert.match(english(status.textContent), /unexpected flash report/);
   assert.equal(run("flashInventoryView.report.pages.length"), 1);
   onPage = (page) => { if (page === 1) state.transport = null; };
   await start.handlers.click();
   assert.equal(save.disabled, true);
   assert.equal(run("flashInventoryView.report.pages.length"), 1);
-  assert.match(run("flashInventoryView.report.status"), /connection change/);
+  assert.match(english(run("flashInventoryView.report.status")), /connection change/);
 
   state.transport = transport;
   state.hardware.info.customFirmware = "0.12.0.2";
@@ -174,7 +175,7 @@ async function main() {
   requests.length = 0;
   await start.handlers.click();
   assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 12 }, (_, i) => 132 + i));
-  assert.match(node("#flashInventoryResults").innerHTML, /0x800A4000–0x800AFFFF/);
+  assert.match(english(node("#flashInventoryResults").innerHTML), /0x800A4000–0x800AFFFF/);
   save.handlers.click();
   report = downloads.at(-1).report;
   assert.equal(report.regions.length, 1);
@@ -185,7 +186,7 @@ async function main() {
   onPage = (page) => { if (page === 160) state.transport = null; };
   await start.handlers.click();
   assert.equal(save.disabled, false);
-  assert.match(status.textContent, /Previous connection.*0x800C0000/);
+  assert.match(english(status.textContent), /Previous connection.*0x800C0000/);
   save.handlers.click();
   report = downloads.at(-1).report;
   assert.equal(report.complete, false);
@@ -209,18 +210,18 @@ async function main() {
   assert.equal(file, "ae64-pro-flash-80020000-800fffff.bin");
   assert.equal(blob.type, "application/octet-stream");
   assert.deepEqual(Buffer.from(await blob.arrayBuffer()), readbackBytes);
-  assert.throws(() => AE64Firmware.inspect(readbackBytes), /outside the supported AE64 Pro application region/);
+  assert.throws(() => AE64Firmware.inspect(readbackBytes), englishError(/outside the supported AE64 Pro application region/));
   save.handlers.click();
   report = downloads.at(-1).report;
   assert.equal(report.complete, true);
   assert.equal(report.readback.bytesVerified, 917504);
   assert.equal(report.readback.start, 0x80020000);
   assert.equal(report.readback.endExclusive, 0x80100000);
-  assert.match(status.textContent, /917,504 bytes verified/);
+  assert.match(english(status.textContent), /917,504 bytes verified/);
 
   onBlock = (page, block, reply) => { if (page === 1 && block === 78) reply[12] ^= 1; };
   await readAll.handlers.click();
-  assert.match(status.textContent, /did not match its checksum.*0x80021000/);
+  assert.match(english(status.textContent), /did not match its checksum.*0x80021000/);
   assert.equal(saveBinary.disabled, true);
   save.handlers.click();
   report = downloads.at(-1).report;
@@ -228,7 +229,7 @@ async function main() {
   assert.equal(report.readback.bytesVerified, 4096);
   onBlock = (page, block, reply) => { if (page === 0 && block === 2) reply[11] = 1; };
   await readAll.handlers.click();
-  assert.match(status.textContent, /different flash block/);
+  assert.match(english(status.textContent), /different flash block/);
   assert.equal(saveBinary.disabled, true);
   assert.equal(scanLow.disabled, true);
   state.hardware.info.customFirmware = "0.12.0.4";
@@ -241,8 +242,8 @@ async function main() {
   assert.equal(requests.length, 33);
   assert.ok(requests.every((request) => request[2] === 4 && request[9] <= 1));
   assert.deepEqual(requests.slice(1).map((request) => request[10]), Array.from({ length: 32 }, (_, index) => index));
-  assert.match(node("#flashInventoryResults").innerHTML, /HPM NOR configuration at 0x80000400/);
-  assert.match(node("#flashInventoryResults").innerHTML, /HPM boot header at 0x80001000/);
+  assert.match(english(node("#flashInventoryResults").innerHTML), /HPM NOR configuration at 0x80000400/);
+  assert.match(english(node("#flashInventoryResults").innerHTML), /HPM boot header at 0x80001000/);
   assert.equal(saveBinary.disabled, true);
   save.handlers.click();
   report = downloads.at(-1).report;
@@ -254,7 +255,7 @@ async function main() {
 
   onPage = (page) => { if (page === 5) throw new Error("The keyboard did not answer."); };
   await scanLow.handlers.click();
-  assert.match(status.textContent, /did not answer.*0x80005000/);
+  assert.match(english(status.textContent), /did not answer.*0x80005000/);
   save.handlers.click();
   report = downloads.at(-1).report;
   assert.equal(report.complete, false);
@@ -289,7 +290,7 @@ async function main() {
 
   onBlock = (page, block, reply) => { if (page === 31 && block === 78) reply[51] ^= 1; };
   await readLow.handlers.click();
-  assert.match(status.textContent, /did not match its checksum.*0x8001F000/);
+  assert.match(english(status.textContent), /did not match its checksum.*0x8001F000/);
   assert.equal(saveLow.disabled, true);
   save.handlers.click();
   report = downloads.at(-1).report;

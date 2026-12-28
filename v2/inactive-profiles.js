@@ -7,7 +7,7 @@ function inactiveProfiles() {
   const encoded = localStorage.getItem(inactiveProfileStorageKey);
   const entries = encoded === null ? [] : JSON.parse(encoded);
   if (!Array.isArray(entries) || entries.some((entry) => typeof entry?.id !== "string" || !entry.bundle?.firmware))
-    throw new Error("The inactive profile library could not be read.");
+    throw new Error("⟦inactive-profiles.TheInactiveProfileLibraryCouldNotBeRead⟧");
   return entries;
 }
 
@@ -41,8 +41,8 @@ async function saveInactiveProfile(slot) {
     if (bundle.exportWarning) throw new Error(bundle.exportWarning);
     addInactiveProfile(bundle);
     render();
-    showToast(bundle.name + " saved in this browser.");
-  } catch (error) { showToast("Could not save the inactive profile. " + error.message, true); }
+    showToast(bundle.name + " ⟦inactive-profiles.SavedInThisBrowser⟧");
+  } catch (error) { showToast("⟦inactive-profiles.CouldNotSaveTheInactiveProfile⟧ " + error.message, true); }
 }
 
 async function importInactiveProfile(file) {
@@ -50,7 +50,7 @@ async function importInactiveProfile(file) {
     const bundle = parseProfileBundle(await readProfileFile(file));
     addInactiveProfile(bundle);
     render();
-    showToast(bundle.name + " saved in Inactive profiles.");
+    showToast(bundle.name + " ⟦inactive-profiles.SavedInInactiveProfiles⟧");
   } catch (error) { showToast(error.message, true); }
 }
 
@@ -59,21 +59,21 @@ async function swapInactiveProfile(id, slot) {
   let backup;
   try {
     const record = inactiveProfiles().find((entry) => entry.id === id);
-    if (!record) throw new Error("That inactive profile is no longer in the library.");
+    if (!record) throw new Error("⟦inactive-profiles.ThatInactiveProfileIsNoLongerInThe⟧");
     const incoming = parseProfileBundle(record.bundle);
-    if (!inactiveProfileCanSwap(incoming)) throw new Error("This profile cannot swap onto the connected firmware in its current system mode.");
-    await withOnboardProfileRead("Preparing profile swap", slot, async (transport) => {
+    if (!inactiveProfileCanSwap(incoming)) throw new Error("⟦inactive-profiles.ThisProfileCannotSwapOntoTheConnectedFirmware⟧");
+    await withOnboardProfileRead("⟦inactive-profiles.PreparingProfileSwap⟧", slot, async (transport) => {
       const target = await readOnboardProfileBundle(transport, slot);
       await stageProfileBundle(incoming, target, transport, slot, { swap: true, beforeStage: () => {
-        if (!inactiveProfiles().some((entry) => entry.id === id)) throw new Error("That inactive profile was removed in another tab.");
+        if (!inactiveProfiles().some((entry) => entry.id === id)) throw new Error("⟦inactive-profiles.ThatInactiveProfileWasRemovedInAnotherTab⟧");
         backup = addInactiveProfile(target.bundle);
       } });
     }, { switchSlot: true });
     if (pendingChangeCount() && !await applyChanges())
-      throw new Error("The keyboard did not verify the swap. Both profiles are saved in the library.");
+      throw new Error("⟦inactive-profiles.TheKeyboardDidNotVerifyTheSwapBoth⟧");
     // Slot swaps don't apply device-wide fields. Retain full cloud restore backups.
     if (!record.bundle.reference) removeInactiveProfile(id);
-    showToast(incoming.name + " loaded in slot " + (slot + 1) + ". " + backup.bundle.name + " is now inactive.");
+    showToast(incoming.name + " ⟦inactive-profiles.LoadedInSlot⟧ " + (slot + 1) + ". " + backup.bundle.name + " ⟦inactive-profiles.IsNowInactive⟧");
   } catch (error) {
     showToast(error.message, true);
   } finally { render(); }
@@ -82,15 +82,15 @@ async function swapInactiveProfile(id, slot) {
 function paintInactiveProfiles(panel, dragged) {
   const section = document.createElement("section");
   section.className = "panel reloaded-inactive-profiles";
-  section.innerHTML = '<div class="panel-head"><div><h2>Inactive profiles</h2><p>Keep spare profiles in this browser only. Drag an onboard profile here to save a copy, or drag a saved profile onto a slot to swap.</p></div>' +
-    '<div class="inactive-profile-actions"><button class="button ghost small" type="button" data-save-inactive data-keyboard-input="allow">Save active profile</button>' +
-    '<button class="button ghost small" type="button" data-import-inactive data-keyboard-input="allow">Add JSON</button>' +
+  section.innerHTML = '<div class="panel-head"><div><h2>⟦inactive-profiles.InactiveProfiles⟧</h2><p>⟦inactive-profiles.KeepSpareProfilesInThisBrowserOnlyDrag⟧</p></div>' +
+    '<div class="inactive-profile-actions"><button class="button ghost small" type="button" data-save-inactive data-keyboard-input="allow">⟦inactive-profiles.SaveActiveProfile⟧</button>' +
+    '<button class="button ghost small" type="button" data-import-inactive data-keyboard-input="allow">⟦inactive-profiles.AddJson⟧</button>' +
     '<input type="file" accept=".json,application/json" data-inactive-file hidden></div></div>' +
     '<div class="inactive-profile-list"></div>';
   panel.after(section);
   const list = section.querySelector(".inactive-profile-list"), save = section.querySelector("[data-save-inactive]"), file = section.querySelector("[data-inactive-file]");
   save.disabled = !connected() || toolOperationBusy() || Boolean(pendingChangeCount());
-  if (connected() && pendingChangeCount()) save.title = "Apply or revert your changes first.";
+  if (connected() && pendingChangeCount()) save.title = "⟦inactive-profiles.ApplyOrRevertYourChangesFirst⟧";
   save.addEventListener("click", () => saveInactiveProfile(Number(state.profile.profileIndex)));
 
   // Only accept a drag that started on this page's onboard list. Recheck
@@ -130,7 +130,7 @@ function paintInactiveProfiles(panel, dragged) {
     return;
   }
   if (!entries.length) {
-    list.innerHTML = '<p class="inactive-profile-empty">Drop a profile here or add a JSON file.</p>';
+    list.innerHTML = '<p class="inactive-profile-empty">⟦inactive-profiles.DropAProfileHereOrAddAJson⟧</p>';
     return;
   }
   const slots = reloadedProfileSlots(), names = state.hardware.configNames;
@@ -142,20 +142,20 @@ function paintInactiveProfiles(panel, dragged) {
     card.dataset.inactiveProfile = id;
     card.draggable = enabled;
     card.innerHTML = '<span class="reloaded-profile-icon" aria-hidden="true">⌨</span>' +
-      '<span class="reloaded-profile-label"><b>' + esc(bundle.name) + '</b><small class="profile-firmware">' + esc(profileFirmwareLabel(bundle.firmware)) + '</small></span>' +
+      '<span class="reloaded-profile-label"><b>' + esc(localeLiteral(bundle.name)) + '</b><small class="profile-firmware">' + esc(profileFirmwareLabel(bundle.firmware)) + '</small></span>' +
       '<div class="inactive-profile-actions">' +
-      (eligible ? '<select data-inactive-slot data-keyboard-input="allow" aria-label="Destination for ' + esc(bundle.name) + '" ' + (enabled ? '' : 'disabled') + '>' +
-        slots.map((slot) => '<option value="' + slot + '"' + (slot === Number(state.profile.profileIndex) ? ' selected' : '') + '>Slot ' + (slot + 1) +
-          ' · ' + esc(names[slot] || 'Profile ' + (slot + 1)) + '</option>').join("") +
-        '</select><button class="button ghost small" type="button" data-inactive-swap data-keyboard-input="allow" ' + (enabled ? '' : 'disabled') + '>Swap</button>'
-        : '<small class="inactive-profile-compat">' + (connected() ? "Unavailable for this firmware or system mode" : "Connect a compatible keyboard to swap") + '</small>') +
-      '<button class="button ghost small" type="button" data-inactive-download data-keyboard-input="allow" aria-label="Download ' + esc(bundle.name) + ' as JSON">Download JSON</button>' +
-      '<button class="button ghost small inactive-profile-delete" type="button" data-inactive-delete data-keyboard-input="allow" aria-label="Delete ' + esc(bundle.name) + '">Delete</button></div>' +
+      (eligible ? '<select data-inactive-slot data-keyboard-input="allow" aria-label="⟦inactive-profiles.destination¦' + esc(localeLiteral(bundle.name)) + '⟧" ' + (enabled ? '' : 'disabled') + '>' +
+        slots.map((slot) => '<option value="' + slot + '"' + (slot === Number(state.profile.profileIndex) ? ' selected' : '') + '>⟦profile-migration.Slot⟧ ' + (slot + 1) +
+          ' · ' + esc(localeLiteral(names[slot]) || '⟦profile⟧ ' + (slot + 1)) + '</option>').join("") +
+        '</select><button class="button ghost small" type="button" data-inactive-swap data-keyboard-input="allow" ' + (enabled ? '' : 'disabled') + '>⟦inactive-profiles.swap⟧</button>'
+        : '<small class="inactive-profile-compat">' + (connected() ? "⟦inactive-profiles.UnavailableForThisFirmwareOrSystemMode⟧" : "⟦inactive-profiles.ConnectACompatibleKeyboardToSwap⟧") + '</small>') +
+      '<button class="button ghost small" type="button" data-inactive-download data-keyboard-input="allow" aria-label="⟦inactive-profiles.download¦' + esc(localeLiteral(bundle.name)) + '⟧">⟦pages.DownloadJson⟧</button>' +
+      '<button class="button ghost small inactive-profile-delete" type="button" data-inactive-delete data-keyboard-input="allow" aria-label="⟦inactive-profiles.delete¦' + esc(localeLiteral(bundle.name)) + '⟧">⟦cloud-configs.Delete2⟧</button></div>' +
       (enabled ? '<span class="reloaded-profile-grip" aria-hidden="true">⠿</span>' : "");
     card.querySelector("[data-inactive-download]").addEventListener("click", () => downloadJson(profileFileName(bundle.name), bundle));
     card.querySelector("[data-inactive-delete]").addEventListener("click", () => {
       if (toolOperationBusy()) return;
-      try { removeInactiveProfile(id); render(); showToast(bundle.name + " removed from Inactive profiles."); }
+      try { removeInactiveProfile(id); render(); showToast(bundle.name + " ⟦inactive-profiles.RemovedFromInactiveProfiles⟧"); }
       catch (error) { showToast(error.message, true); }
     });
     card.querySelector("[data-inactive-swap]")?.addEventListener("click", () => swapInactiveProfile(id, Number(card.querySelector("[data-inactive-slot]").value)));

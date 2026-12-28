@@ -2,12 +2,12 @@
 
 /** Capture-backed AE64 family-0x07 macro editor, recorder and writer. */
 const MACRO_PLAYBACK_MODES = Object.freeze([
-  { value: 0, label: "Click repeat", detail: "Re-click is ignored" },
-  { value: 1, label: "Click repeat", detail: "Re-click restarts playback" },
-  { value: 2, label: "Click repeat", detail: "Re-click stops immediately" },
-  { value: 3, label: "Click repeat", detail: "Re-click stops after this run" },
-  { value: 4, label: "Hold repeat", detail: "Release stops immediately", hold: true },
-  { value: 5, label: "Hold repeat", detail: "Release stops after this run", hold: true },
+  { value: 0, label: "⟦macro.ClickRepeat⟧", detail: "⟦macro.ReClickIsIgnored⟧" },
+  { value: 1, label: "⟦macro.ClickRepeat⟧", detail: "⟦macro.ReClickRestartsPlayback⟧" },
+  { value: 2, label: "⟦macro.ClickRepeat⟧", detail: "⟦macro.ReClickStopsImmediately⟧" },
+  { value: 3, label: "⟦macro.ClickRepeat⟧", detail: "⟦macro.ReClickStopsAfterThisRun⟧" },
+  { value: 4, label: "⟦macro.HoldRepeat⟧", detail: "⟦macro.ReleaseStopsImmediately⟧", hold: true },
+  { value: 5, label: "⟦macro.HoldRepeat⟧", detail: "⟦macro.ReleaseStopsAfterThisRun⟧", hold: true },
 ]);
 const MACRO_PAGE_SIZE = Number(window.AE64Protocol.MACRO_ACTIONS_PER_PAGE) || 15;
 const MACRO_PROTOCOL_EVENT_LIMIT = MACRO_PAGE_SIZE * (Number(window.AE64Protocol.MACRO_MAX_PAGES) || 256);
@@ -79,9 +79,9 @@ function defaultMacroDraft(hostId = state.profile.selected) {
 }
 function macroDraftDetails(draft = state.macroDraft) {
   if (!draft) return "";
-  if (draft.removeSlot) return `Macro ${Number(draft.slot)} · clear slot`;
+  if (draft.removeSlot) return `⟦macro.MacroClearSlot¦${Number(draft.slot)}⟧`;
   const count = Number(draft.actions?.length) || 0, mode = macroPlaybackMode(draft.mode);
-  return `Macro ${Number(draft.slot)} · ${count} event${count === 1 ? "" : "s"} · ${mode.label}, ${mode.detail.toLowerCase()}`;
+  return `⟦macro.MacroEvent¦${Number(draft.slot)}¦${count}¦${count === 1 ? "" : "s"}¦${mode.label}¦${mode.detail}⟧`;
 }
 function macroAdvancedMeta(key) {
   const slot = macroSlotFromKeycode(displayedKeycode(key, state.profile.layer));
@@ -90,7 +90,7 @@ function macroAdvancedMeta(key) {
     feature: ADVANCED_FEATURES.find((item) => item.code === "MACRO"),
     staged: state.dirty.mapping.has(`${state.profile.layer}:${key.id}`) || Boolean(state.dirty.macro && state.macroDraft?.slot === slot),
     removing: false,
-    partner: `Macro ${slot}`,
+    partner: `⟦macro.Macro¦${slot}⟧`,
   };
 }
 function macroAssignmentEntries() {
@@ -105,7 +105,7 @@ function macroAssignmentEntries() {
         ids: [key.id],
         keys: [key],
         layer,
-        details: `${COMBINATION_LAYER_NAMES[layer]} · Macro ${slot}${slotEdit ? state.macroDraft.removeSlot ? " · slot clear staged" : " · sequence staged" : record?.valid ? ` · ${record.actionCount} events` : ""}`,
+        details: `⟦macro.Macro2¦${COMBINATION_LAYER_NAMES[layer]}¦${slot}¦${slotEdit ? state.macroDraft.removeSlot ? " ⟦macro.SlotClearStaged⟧" : " ⟦macro.SequenceStaged⟧" : record?.valid ? ` ⟦macro.Events¦${record.actionCount}⟧` : ""}⟧`,
         staged: state.dirty.mapping.has(`${layer}:${key.id}`) || Boolean(slotEdit),
         removing: false,
         macro: true,
@@ -117,17 +117,17 @@ function macroAssignmentEntries() {
 function macroHostKeyboardHtml() {
   const draft = state.macroDraft || defaultMacroDraft();
   return advancedKeyboard({
-    attribute: "macro-host", label: "Macro activation key",
+    attribute: "macro-host", label: "⟦macro.MacroActivationKey⟧",
     selected: [Number(draft.hostId)], layer: draft.layer, eligible: () => !state.macroRecording,
   });
 }
 function macroKeyPickerGroups() {
   const allowed = KEYCODE_GROUPS.keyboard.filter(({ code }) => Number(code) > 1), groups = [
-    { id: "basic", label: "Basic keys", test: (code) => code >= 4 && code <= 57 },
+    { id: "basic", label: "⟦basicKeys⟧", test: (code) => code >= 4 && code <= 57 },
     { id: "function", label: "F1–F24", test: (code) => (code >= 58 && code <= 69) || (code >= 104 && code <= 115) },
-    { id: "navigation", label: "Navigation", test: (code) => code >= 70 && code <= 82 },
-    { id: "numpad", label: "Numpad", test: (code) => code >= 83 && code <= 101 },
-    { id: "modifier", label: "Modifiers", test: (code) => code >= 224 && code <= 231 },
+    { id: "navigation", label: "⟦navigationKeys⟧", test: (code) => code >= 70 && code <= 82 },
+    { id: "numpad", label: "⟦numpadKeys⟧", test: (code) => code >= 83 && code <= 101 },
+    { id: "modifier", label: "⟦modifiers⟧", test: (code) => code >= 224 && code <= 231 },
   ];
   return groups.map((group) => ({ ...group, entries: allowed.filter((entry) => group.test(Number(entry.code))) })).filter((group) => group.entries.length);
 }
@@ -135,14 +135,14 @@ function openMacroActionPicker(index) {
   const draft = collectMacroDraftFromForm(), action = draft.actions[Number(index)];
   if (!action) return;
   openAdvancedKeyPicker({
-    title: `Choose event ${Number(index) + 1} key`,
-    eyebrow: "MACRO KEY RECORD",
-    context: `MACRO ${draft.slot} · EVENT ${String(Number(index) + 1).padStart(2, "0")}`,
-    description: "Choose the keyboard usage emitted by this down/up record.",
+    title: `⟦macro.ChooseEventKey¦${Number(index) + 1}⟧`,
+    eyebrow: "⟦macro.MacroKeyRecord⟧",
+    context: `⟦macro.MacroEvent2¦${draft.slot}¦${String(Number(index) + 1).padStart(2, "0")}⟧`,
+    description: "⟦macro.ChooseTheKeyboardUsageEmittedByThisDown⟧",
     groups: macroKeyPickerGroups(),
     current: Number(action.keycode),
     accent: "#d49a62",
-    exclusion: "The captured macro recorder accepts keyboard operations. Firmware controls, lighting, macro recursion, media, mouse and gamepad values are excluded.",
+    exclusion: "⟦macro.TheCapturedMacroRecorderAcceptsKeyboardOperationsFirmware⟧",
     onSelect: (code) => {
       state.macroDraft.actions[Number(index)].keycode = Number(code);
       renderMacroConfiguration();
@@ -154,29 +154,29 @@ function macroBalanceWarnings(actions) {
   actions.forEach((action, index) => {
     const code = Number(action.keycode), count = held.get(code) || 0;
     if (action.pressed) held.set(code, count + 1);
-    else if (!count) warnings.push(`Event ${index + 1} releases ${keycodeLabel(code)} before a matching press.`);
+    else if (!count) warnings.push(`⟦macro.EventReleasesBeforeAMatchingPress¦${index + 1}¦${keycodeLabel(code)}⟧`);
     else held.set(code, count - 1);
   });
   const stuck = [...held].filter(([, count]) => count > 0).map(([code]) => keycodeLabel(code));
-  if (stuck.length) warnings.push(`No final release for ${stuck.join(", ")}.`);
+  if (stuck.length) warnings.push(`⟦macro.NoFinalReleaseFor¦${stuck.join(", ")}⟧`);
   return warnings;
 }
 function macroRow(action, index, total) {
-  return `<article class="macro-row" data-macro-row="${index}" draggable="true"><button class="macro-drag-handle" type="button" data-macro-drag-handle="${index}" title="Drag to reorder" aria-label="Drag event ${index + 1} to reorder">⋮⋮</button><span class="macro-event-index">${String(index + 1).padStart(2, "0")}</span><button type="button" class="advanced-key-value assigned macro-key-value" data-macro-key-picker="${index}"><small>KEY VALUE</small><b>${esc(keycodeLabel(action.keycode))}</b><i aria-hidden="true">›</i></button><div class="macro-direction" role="group" aria-label="Event ${index + 1} direction"><button type="button" data-macro-direction="${index}:1" class="${action.pressed ? "active" : ""}" aria-pressed="${action.pressed}">↓ Down</button><button type="button" data-macro-direction="${index}:0" class="${!action.pressed ? "active" : ""}" aria-pressed="${!action.pressed}">↑ Up</button></div><label class="field macro-delay"><span>Delay</span><div class="input-with-unit"><input data-macro-delay="${index}" type="number" min="${MACRO_DELAY_MIN}" max="${MACRO_DELAY_MAX}" step="1" value="${Math.round(clamp(action.delay, MACRO_DELAY_MIN, MACRO_DELAY_MAX))}"><span>ms</span></div></label><div class="macro-row-actions"><button class="button ghost small" data-move-macro-row="${index}:-1" type="button" ${index ? "" : "disabled"} aria-label="Move event up">↑</button><button class="button ghost small" data-move-macro-row="${index}:1" type="button" ${index + 1 < total ? "" : "disabled"} aria-label="Move event down">↓</button><button class="button danger small" data-remove-macro-row="${index}" type="button" aria-label="Delete event">×</button></div></article>`;
+  return `<article class="macro-row" data-macro-row="${index}" draggable="true"><button class="macro-drag-handle" type="button" data-macro-drag-handle="${index}" title="⟦macro.DragToReorder⟧" aria-label="⟦macro.DragEventToReorder¦${index + 1}⟧">⋮⋮</button><span class="macro-event-index">${String(index + 1).padStart(2, "0")}</span><button type="button" class="advanced-key-value assigned macro-key-value" data-macro-key-picker="${index}"><small>⟦keyValue⟧</small><b>${esc(keycodeLabel(action.keycode))}</b><i aria-hidden="true">›</i></button><div class="macro-direction" role="group" aria-label="⟦macro.EventDirection¦${index + 1}⟧"><button type="button" data-macro-direction="${index}:1" class="${action.pressed ? "active" : ""}" aria-pressed="${action.pressed}">⟦macro.Down⟧</button><button type="button" data-macro-direction="${index}:0" class="${!action.pressed ? "active" : ""}" aria-pressed="${!action.pressed}">⟦macro.Up⟧</button></div><label class="field macro-delay"><span>⟦delay⟧</span><div class="input-with-unit"><input data-macro-delay="${index}" type="number" min="${MACRO_DELAY_MIN}" max="${MACRO_DELAY_MAX}" step="1" value="${Math.round(clamp(action.delay, MACRO_DELAY_MIN, MACRO_DELAY_MAX))}"><span>ms</span></div></label><div class="macro-row-actions"><button class="button ghost small" data-move-macro-row="${index}:-1" type="button" ${index ? "" : "disabled"} aria-label="⟦macro.MoveEventUp⟧">↑</button><button class="button ghost small" data-move-macro-row="${index}:1" type="button" ${index + 1 < total ? "" : "disabled"} aria-label="⟦macro.MoveEventDown⟧">↓</button><button class="button danger small" data-remove-macro-row="${index}" type="button" aria-label="⟦macro.DeleteEvent⟧">×</button></div></article>`;
 }
 function macroSlotBrowser() {
   const draft = state.macroDraft, count = macroSlotCount();
-  return `<div class="macro-slot-browser" role="tablist" aria-label="Macro slots">${Array.from({ length: count }, (_, slot) => {
+  return `<div class="macro-slot-browser" role="tablist" aria-label="⟦macro.MacroSlots⟧">${Array.from({ length: count }, (_, slot) => {
     const record = macroCachedSlot(slot), selected = Number(draft.slot) === slot, staged = state.dirty.macro && selected;
     const eventCount = staged ? draft.actions.length : Number(record?.actionCount) || 0;
-    return `<button type="button" role="tab" data-macro-slot="${slot}" class="${selected ? "active" : ""} ${record?.valid ? "used" : ""} ${staged ? "staged" : ""}" aria-selected="${selected}" ${state.macroRecording ? "disabled" : ""}><span>M${String(slot).padStart(2, "0")}</span><strong>${eventCount ? `${eventCount} event${eventCount === 1 ? "" : "s"}` : "Empty"}</strong><small>${staged ? draft.removeSlot ? "CLEAR STAGED" : "EDIT STAGED" : record?.valid ? "ONBOARD" : "AVAILABLE"}</small></button>`;
+    return `<button type="button" role="tab" data-macro-slot="${slot}" class="${selected ? "active" : ""} ${record?.valid ? "used" : ""} ${staged ? "staged" : ""}" aria-selected="${selected}" ${state.macroRecording ? "disabled" : ""}><span>M${String(slot).padStart(2, "0")}</span><strong>${eventCount ? `⟦macro.Event¦${eventCount}¦${eventCount === 1 ? "" : "s"}⟧` : "⟦macro.Empty⟧"}</strong><small>${staged ? draft.removeSlot ? "⟦macro.ClearStaged⟧" : "⟦macro.EditStaged⟧" : record?.valid ? "ONBOARD" : "AVAILABLE"}</small></button>`;
   }).join("")}</div>`;
 }
 function macroEditor() {
   const draft = state.macroDraft || (state.macroDraft = defaultMacroDraft()), host = keys[Number(draft.hostId)] || keys[0],
     layer = clamp(draft.layer, 0, 3), actions = draft.actions || [], limit = macroActionLimit(), mode = macroPlaybackMode(draft.mode),
     warnings = macroBalanceWarnings(actions), pages = Math.ceil(actions.length / MACRO_PAGE_SIZE), slotUsers = keys.reduce((count, key) => count + Array.from({ length: 4 }, (_, itemLayer) => macroSlotFromKeycode(displayedKeycode(key, itemLayer)) === Number(draft.slot)).filter(Boolean).length, 0);
-  return `<div class="socd-editor macro-editor"><div class="advanced-intro"><p>Choose a slot, bind its activation key, then record or add events.</p><span class="badge ${state.macroRecording ? "experimental" : "ready"}">${state.macroRecording ? "RECORDING" : `${actions.length} EVENTS · ${pages} PAGE${pages === 1 ? "" : "S"}`}</span></div><section class="macro-library"><div class="macro-section-heading"><div><h3>Onboard macro library</h3><p>${state.macroCatalogLoading ? "Reading slot metadata…" : `${macroSlotCount()} slots · ${Number(state.hardware.macroSpace?.capacity) || 960} reported capacity units · captured limit ${limit} events for the edited slot`}</p></div><button class="button ghost small" id="refreshMacroLibrary" type="button" ${connected() && !state.macroCatalogLoading && !state.macroRecording ? "" : "disabled"}>Refresh</button></div>${macroSlotBrowser()}</section><section class="macro-binding"><div class="socd-picker-heading"><div><h3>Activation key</h3><p>${slotUsers ? `Macro ${draft.slot} is currently referenced by ${slotUsers} layer mapping${slotUsers === 1 ? "" : "s"}. Editing the slot changes every reference.` : `Bind Macro ${draft.slot} to one physical key on the selected layer.`}</p></div><strong>${esc(COMBINATION_LAYER_NAMES[layer])} · ${esc(host.n)}</strong></div><div class="combination-layer-tabs" role="tablist" aria-label="Macro layer">${COMBINATION_LAYER_NAMES.map((name, index) => `<button type="button" role="tab" data-macro-layer="${index}" class="${layer === index ? "active" : ""}" aria-selected="${layer === index}" ${state.macroRecording ? "disabled" : ""}><span>0${index + 1}</span>${name}</button>`).join("")}</div>${macroHostKeyboardHtml()}</section><section class="macro-playback"><div class="macro-section-heading"><div><h3>Playback behavior</h3><p>Choose how the sequence starts and repeats.</p></div><span>${mode.hold ? "∞ WHILE HELD" : `${Math.round(clamp(draft.repeatCount || 1, 1, MACRO_CLICK_REPEAT_MAX))}×`}</span></div><div class="macro-mode-grid">${MACRO_PLAYBACK_MODES.map((item) => `<button type="button" data-macro-mode="${item.value}" class="${Number(draft.mode) === item.value ? "active" : ""}" aria-pressed="${Number(draft.mode) === item.value}" ${state.macroRecording ? "disabled" : ""}><span>${item.hold ? "HOLD" : "CLICK"} · MODE ${item.value}</span><b>${item.label}</b><small>${item.detail}</small></button>`).join("")}</div><label class="field macro-repeat ${mode.hold || state.macroRecording ? "disabled-field" : ""}"><span>Repeat count</span><input id="macroRepeat" type="number" min="1" max="${MACRO_CLICK_REPEAT_MAX}" step="1" value="${Math.round(clamp(draft.repeatCount || 1, 1, MACRO_CLICK_REPEAT_MAX))}" ${mode.hold || state.macroRecording ? "disabled" : ""}><small>${mode.hold ? "Repeats while held." : `Click modes accept 1–${MACRO_CLICK_REPEAT_MAX.toLocaleString()}.`}</small></label></section><section class="macro-sequence"><div class="macro-section-heading"><div><h3>Event sequence</h3><p>Each delay runs before its event.</p></div><div class="macro-record-actions"><button class="button ${state.macroRecording ? "danger" : "primary"}" id="toggleMacroRecording" type="button">${state.macroRecording ? "Stop recording" : "Start recording"}</button><button class="button ghost" id="addMacroRow" type="button" ${actions.length >= limit || state.macroRecording ? "disabled" : ""}>Add event</button></div></div>${state.macroRecording ? '<div class="macro-recording-banner"><i></i><div><b>Recording keyboard operations</b><span>Press keys now. Browser shortcuts and page actions are blocked; stopping releases any keys still held in the recording.</span></div></div>' : ""}<div class="macro-rows" id="macroRows">${actions.length ? actions.map((action, index) => macroRow(action, index, actions.length)).join("") : `<div class="macro-empty"><strong>No events in Macro ${draft.slot}</strong><p>Start recording or insert the first key record manually.</p></div>`}</div><div class="macro-sequence-tools"><label class="field"><span>Set every delay</span><div class="input-with-unit"><input id="macroBatchDelay" type="number" min="${MACRO_DELAY_MIN}" max="${MACRO_DELAY_MAX}" step="1" value="10"><span>ms</span></div></label><button class="button ghost" id="applyMacroBatchDelay" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>Apply to all</button><button class="button ghost" id="clearMacroEvents" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>Clear events</button></div>${warnings.length ? `<div class="macro-warning"><b>Sequence check</b><p>${esc(warnings.join(" "))} The firmware permits this, but it may leave a key logically held until another report releases it.</p></div>` : ""}</section><footer class="macro-footer"><div><b>${draft.loaded ? draft.valid ? "Loaded from keyboard" : "Empty onboard slot" : connected() ? "Select Read slot to load onboard data" : "Connect to read this slot"}</b><p>Use Apply changes to save the staged macro.</p></div><div class="apply-row"><button class="button ghost" id="readMacroSlot" type="button" ${connected() && !state.macroRecording && !state.dirty.macro ? "" : "disabled"}>Read slot</button><button class="button danger" id="clearMacroSlot" type="button" ${!state.macroRecording && (draft.valid || actions.length) ? "" : "disabled"}>Clear slot</button><button class="button primary" id="stageMacro" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>Stage macro</button></div></footer>${state.dirty.macro && Number(state.macroDraft?.slot) === Number(draft.slot) ? `<p class="socd-stage-note">${draft.removeSlot ? `Macro ${draft.slot} will be invalidated when changes are applied.` : `Macro ${draft.slot} and its ${actions.length} events are staged for verified write-back.`}</p>` : ""}</div>`;
+  return `<div class="socd-editor macro-editor"><div class="advanced-intro"><p>⟦macro.ChooseASlotBindItsActivationKeyThen⟧</p><span class="badge ${state.macroRecording ? "experimental" : "ready"}">${state.macroRecording ? "RECORDING" : `⟦macro.EventsPage¦${actions.length}¦${pages}¦${pages === 1 ? "" : "S"}⟧`}</span></div><section class="macro-library"><div class="macro-section-heading"><div><h3>⟦onboardMacroLibrary⟧</h3><p>${state.macroCatalogLoading ? "⟦macro.ReadingSlotMetadata⟧" : `⟦macro.SlotsReportedCapacityUnitsCapturedLimitEventsFor¦${macroSlotCount()}¦${Number(state.hardware.macroSpace?.capacity) || 960}¦${limit}⟧`}</p></div><button class="button ghost small" id="refreshMacroLibrary" type="button" ${connected() && !state.macroCatalogLoading && !state.macroRecording ? "" : "disabled"}>⟦refresh⟧</button></div>${macroSlotBrowser()}</section><section class="macro-binding"><div class="socd-picker-heading"><div><h3>⟦activationKey⟧</h3><p>${slotUsers ? `⟦macro.MacroIsCurrentlyReferencedByLayerMappingEditing¦${draft.slot}¦${slotUsers}¦${slotUsers === 1 ? "" : "s"}⟧` : `⟦macro.BindMacroToOnePhysicalKeyOnThe¦${draft.slot}⟧`}</p></div><strong>${esc(COMBINATION_LAYER_NAMES[layer])} · ${esc(host.n)}</strong></div><div class="combination-layer-tabs" role="tablist" aria-label="⟦macro.MacroLayer⟧">${COMBINATION_LAYER_NAMES.map((name, index) => `<button type="button" role="tab" data-macro-layer="${index}" class="${layer === index ? "active" : ""}" aria-selected="${layer === index}" ${state.macroRecording ? "disabled" : ""}><span>0${index + 1}</span>${name}</button>`).join("")}</div>${macroHostKeyboardHtml()}</section><section class="macro-playback"><div class="macro-section-heading"><div><h3>⟦playbackBehavior⟧</h3><p>⟦macro.ChooseHowTheSequenceStartsAndRepeats⟧</p></div><span>${mode.hold ? "⟦macro.WhileHeld⟧" : `${Math.round(clamp(draft.repeatCount || 1, 1, MACRO_CLICK_REPEAT_MAX))}×`}</span></div><div class="macro-mode-grid">${MACRO_PLAYBACK_MODES.map((item) => `<button type="button" data-macro-mode="${item.value}" class="${Number(draft.mode) === item.value ? "active" : ""}" aria-pressed="${Number(draft.mode) === item.value}" ${state.macroRecording ? "disabled" : ""}><span>⟦macro.Mode¦${item.hold ? "HOLD" : "CLICK"}¦${item.value}⟧</span><b>${item.label}</b><small>${item.detail}</small></button>`).join("")}</div><label class="field macro-repeat ${mode.hold || state.macroRecording ? "disabled-field" : ""}"><span>⟦repeatCount⟧</span><input id="macroRepeat" type="number" min="1" max="${MACRO_CLICK_REPEAT_MAX}" step="1" value="${Math.round(clamp(draft.repeatCount || 1, 1, MACRO_CLICK_REPEAT_MAX))}" ${mode.hold || state.macroRecording ? "disabled" : ""}><small>${mode.hold ? "⟦macro.RepeatsWhileHeld⟧" : `⟦macro.ClickModesAccept¦${MACRO_CLICK_REPEAT_MAX.toLocaleString()}⟧`}</small></label></section><section class="macro-sequence"><div class="macro-section-heading"><div><h3>⟦eventSequence⟧</h3><p>⟦macro.EachDelayRunsBeforeItsEvent⟧</p></div><div class="macro-record-actions"><button class="button ${state.macroRecording ? "danger" : "primary"}" id="toggleMacroRecording" type="button">${state.macroRecording ? "⟦stopRecording⟧" : "⟦startRecording⟧"}</button><button class="button ghost" id="addMacroRow" type="button" ${actions.length >= limit || state.macroRecording ? "disabled" : ""}>⟦addEvent⟧</button></div></div>${state.macroRecording ? '<div class="macro-recording-banner"><i></i><div><b>⟦recordingKeyboard⟧</b><span>⟦macro.PressKeysNowBrowserShortcutsAndPageActions⟧</span></div></div>' : ""}<div class="macro-rows" id="macroRows">${actions.length ? actions.map((action, index) => macroRow(action, index, actions.length)).join("") : `<div class="macro-empty"><strong>⟦macro.NoEventsInMacro¦${draft.slot}⟧</strong><p>⟦macro.StartRecordingOrInsertTheFirstKeyRecord⟧</p></div>`}</div><div class="macro-sequence-tools"><label class="field"><span>⟦setEveryDelay⟧</span><div class="input-with-unit"><input id="macroBatchDelay" type="number" min="${MACRO_DELAY_MIN}" max="${MACRO_DELAY_MAX}" step="1" value="10"><span>ms</span></div></label><button class="button ghost" id="applyMacroBatchDelay" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>⟦applyToAll⟧</button><button class="button ghost" id="clearMacroEvents" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>⟦clearEvents⟧</button></div>${warnings.length ? `<div class="macro-warning"><b>⟦sequenceCheck⟧</b><p>⟦macro.TheFirmwarePermitsThisButItMayLeave¦${esc(warnings.join(" "))}⟧</p></div>` : ""}</section><footer class="macro-footer"><div><b>${draft.loaded ? draft.valid ? "⟦macro.LoadedFromKeyboard⟧" : "⟦macro.EmptyOnboardSlot⟧" : connected() ? "⟦macro.SelectReadSlotToLoadOnboardData⟧" : "⟦macro.ConnectToReadThisSlot⟧"}</b><p>⟦macro.UseApplyChangesToSaveTheStagedMacro⟧</p></div><div class="apply-row"><button class="button ghost" id="readMacroSlot" type="button" ${connected() && !state.macroRecording && !state.dirty.macro ? "" : "disabled"}>⟦readSlot⟧</button><button class="button danger" id="clearMacroSlot" type="button" ${!state.macroRecording && (draft.valid || actions.length) ? "" : "disabled"}>⟦clearSlot⟧</button><button class="button primary" id="stageMacro" type="button" ${actions.length && !state.macroRecording ? "" : "disabled"}>⟦stageMacro⟧</button></div></footer>${state.dirty.macro && Number(state.macroDraft?.slot) === Number(draft.slot) ? `<p class="socd-stage-note">${draft.removeSlot ? `⟦macro.MacroWillBeInvalidatedWhenChangesAreApplied¦${draft.slot}⟧` : `⟦macro.MacroAndItsEventsAreStagedForVerified¦${draft.slot}¦${actions.length}⟧`}</p>` : ""}</div>`;
 }
 
 function collectMacroDraftFromForm() {
@@ -195,11 +195,11 @@ function collectMacroDraftFromForm() {
 function renderMacroConfiguration() {
   const body = document.querySelector("#socdConfigBody"), title = document.querySelector("#socdConfigTitle");
   if (!body) return;
-  if (title) title.textContent = "Configure Macro";
+  if (title) title.textContent = "⟦macro.ConfigureMacro⟧";
   renderAdvancedEditor(body, macroEditor());
   const stageNote = body.querySelector?.(".socd-stage-note");
   if (stageNote && state.macroDraft?.removeSlot)
-    stageNote.textContent = `Macro ${state.macroDraft.slot} event data will be cleared when changes are applied; activation-key mappings remain.`;
+    stageNote.textContent = `⟦macro.MacroEventDataWillBeClearedWhenChanges¦${state.macroDraft.slot}⟧`;
   bindMacroConfiguration();
 }
 function openMacroConfiguration() {
@@ -221,14 +221,14 @@ async function loadMacroWorkspace() {
     });
     await readMacroDraftFromDevice(state.macroDraft?.slot, { quiet: true });
   } catch (error) {
-    showToast(`Could not read macro library: ${error.message}`, true);
+    showToast(`⟦macro.CouldNotReadMacroLibrary¦${error.message}⟧`, true);
   } finally {
     state.macroCatalogLoading = false;
     renderMacroConfiguration();
   }
 }
 async function readMacroDraftFromDevice(slot = state.macroDraft?.slot, { quiet = false } = {}) {
-  if (!connected()) return showToast("Connect to read a macro slot.", true);
+  if (!connected()) return showToast("⟦macro.ConnectToReadAMacroSlot⟧", true);
   const selectedSlot = Math.round(clamp(slot, 0, macroSlotCount() - 1)), previous = state.macroDraft || defaultMacroDraft(),
     mode = await state.transport.getMacroMode(selectedSlot), actions = await state.transport.getMacroActions(selectedSlot, mode.actionCount);
   const record = { ...mode, actions: actions.filter((action) => Number(action.keycode) > 0) };
@@ -245,20 +245,20 @@ async function readMacroDraftFromDevice(slot = state.macroDraft?.slot, { quiet =
       actions: clone(record.actions),
     };
   renderMacroConfiguration();
-  if (!quiet) showToast(`Macro ${selectedSlot} read from keyboard (${record.actions.length} events).`);
+  if (!quiet) showToast(`⟦macro.MacroReadFromKeyboardEvents¦${selectedSlot}¦${record.actions.length}⟧`);
   return record;
 }
 async function selectMacroSlot(slot) {
   const next = Math.round(clamp(slot, 0, macroSlotCount() - 1)), current = Number(state.macroDraft?.slot);
-  if (state.macroRecording) return showToast("Stop macro recording before changing slots.", true);
-  if (state.dirty.macro && current !== next) return showToast("Apply or revert the staged macro before opening another slot.", true);
+  if (state.macroRecording) return showToast("⟦macro.StopMacroRecordingBeforeChangingSlots⟧", true);
+  if (state.dirty.macro && current !== next) return showToast("⟦macro.ApplyOrRevertTheStagedMacroBeforeOpening⟧", true);
   stopMacroRecording({ render: false });
   const previous = collectMacroDraftFromForm();
   state.macroDraft = macroDraftForSlot(next, { hostId: previous.hostId, layer: previous.layer });
   renderMacroConfiguration();
   if (connected()) {
     try { await readMacroDraftFromDevice(next); }
-    catch (error) { showToast(`Could not read Macro ${next}: ${error.message}`, true); }
+    catch (error) { showToast(`⟦macro.CouldNotReadMacro¦${next}¦${error.message}⟧`, true); }
   }
 }
 
@@ -296,7 +296,7 @@ function recordMacroKeyboardEvent(event) {
   const now = performance.now(), delay = state.macroLastEventAt ? Math.round(clamp(now - state.macroLastEventAt, MACRO_DELAY_MIN, MACRO_DELAY_MAX)) : MACRO_DELAY_MIN;
   if (state.macroDraft.actions.length >= macroActionLimit()) {
     stopMacroRecording();
-    return showToast(`Macro event limit reached (${macroActionLimit()}).`, true);
+    return showToast(`⟦macro.MacroEventLimitReached¦${macroActionLimit()}⟧`, true);
   }
   state.macroDraft.actions.push({ keycode, pressed, delay });
   if (pressed) state.macroPressed.set(pressToken, keycode); else state.macroPressed.delete(pressToken);
@@ -394,7 +394,7 @@ function bindMacroConfiguration() {
     state.macroDraft.actions.forEach((action) => { action.delay = value; }); renderMacroConfiguration();
   });
   document.querySelector("#refreshMacroLibrary")?.addEventListener("click", () => state.dirty.macro
-    ? showToast("Apply or revert the staged macro before refreshing the library.", true)
+    ? showToast("⟦macro.ApplyOrRevertTheStagedMacroBeforeRefreshing⟧", true)
     : void loadMacroWorkspace());
   document.querySelector("#stageMacro")?.addEventListener("click", stageMacro);
   document.querySelector("#clearMacroSlot")?.addEventListener("click", stageMacroSlotClear);
@@ -403,13 +403,13 @@ function bindMacroConfiguration() {
 }
 
 function validateMacroDraft(draft) {
-  if (!draft.actions.length) throw new Error("Record or add at least one macro event.");
-  if (draft.actions.length > macroActionLimit()) throw new Error(`Macro ${draft.slot} exceeds the captured ${macroActionLimit()}-event capacity guard.`);
+  if (!draft.actions.length) throw new Error("⟦macro.RecordOrAddAtLeastOneMacroEvent⟧");
+  if (draft.actions.length > macroActionLimit()) throw new Error(`⟦macro.MacroExceedsTheCapturedEventCapacityGuard¦${draft.slot}¦${macroActionLimit()}⟧`);
   const allowed = new Set(KEYCODE_GROUPS.keyboard.filter(({ code }) => Number(code) > 1).map(({ code }) => Number(code)));
   draft.actions.forEach((action, index) => {
-    if (!allowed.has(Number(action.keycode))) throw new Error(`Event ${index + 1} uses an unsupported key value.`);
+    if (!allowed.has(Number(action.keycode))) throw new Error(`⟦macro.EventUsesAnUnsupportedKeyValue¦${index + 1}⟧`);
     if (!Number.isInteger(Number(action.delay)) || Number(action.delay) < MACRO_DELAY_MIN || Number(action.delay) > MACRO_DELAY_MAX)
-      throw new Error(`Event ${index + 1} delay must be ${MACRO_DELAY_MIN}–${MACRO_DELAY_MAX} ms.`);
+      throw new Error(`⟦macro.EventDelayMustBeMs¦${index + 1}¦${MACRO_DELAY_MIN}¦${MACRO_DELAY_MAX}⟧`);
   });
 }
 function stageMacro() {
@@ -417,7 +417,7 @@ function stageMacro() {
   const draft = collectMacroDraftFromForm(), host = keys[Number(draft.hostId)];
   try { validateMacroDraft(draft); }
   catch (error) { renderMacroConfiguration(); return showToast(error.message, true); }
-  if (!host) return showToast("Choose a valid macro activation key.", true);
+  if (!host) return showToast("⟦macro.ChooseAValidMacroActivationKey⟧", true);
   const token = `${draft.layer}:${host.id}`, baseToken = macroBaseToken(draft.layer, host.id), previous = displayedKeycode(host, draft.layer);
   if (macroSlotFromKeycode(previous) === null) state.profile.macroBases[baseToken] = previous;
   state.profile.keycodes[draft.layer][host.id] = macroKeycode(draft.slot);
@@ -426,7 +426,7 @@ function stageMacro() {
   state.dirty.macro = true;
   state.profile.layer = draft.layer; state.profile.selected = host.id; state.selectedKeys = new Set([host.id]);
   render(); renderMacroConfiguration();
-  showToast(`Macro ${draft.slot} staged on ${COMBINATION_LAYER_NAMES[draft.layer]} ${host.n} (${draft.actions.length} events across ${Math.ceil(draft.actions.length / MACRO_PAGE_SIZE)} pages).`);
+  showToast(`⟦macro.MacroStagedOnEventsAcrossPages¦${draft.slot}¦${COMBINATION_LAYER_NAMES[draft.layer]}¦${host.n}¦${draft.actions.length}¦${Math.ceil(draft.actions.length / MACRO_PAGE_SIZE)}⟧`);
 }
 function stageMacroSlotClear() {
   stopMacroRecording({ render: false });
@@ -434,7 +434,7 @@ function stageMacroSlotClear() {
   draft.actions = []; draft.valid = true; draft.removeSlot = true;
   state.dirty.macro = true;
   render(); renderMacroConfiguration();
-  showToast(`Macro ${draft.slot} data clear staged. Existing key mappings to this slot are not removed.`);
+  showToast(`⟦macro.MacroDataClearStagedExistingKeyMappingsTo¦${draft.slot}⟧`);
 }
 function removeMacroAssignment(value) {
   const [layerValue, idValue] = String(value).split(":"), layer = clamp(layerValue, 0, 3), host = keys[Number(idValue)];
@@ -445,47 +445,47 @@ function removeMacroAssignment(value) {
     state.profile.keycodes[layer][host.id] = Number.isInteger(original) ? original : defaultKeycode(host);
     if (originalBase === undefined) delete state.profile.macroBases[baseToken]; else state.profile.macroBases[baseToken] = originalBase;
     state.dirty.mapping.delete(token);
-    render(); showToast(`Staged macro binding discarded for ${COMBINATION_LAYER_NAMES[layer]} ${host.n}.`); return;
+    render(); showToast(`⟦macro.StagedMacroBindingDiscardedFor¦${COMBINATION_LAYER_NAMES[layer]}¦${host.n}⟧`); return;
   }
   const fallback = Number(state.profile.macroBases[baseToken]);
   state.profile.keycodes[layer][host.id] = Number.isInteger(fallback) ? fallback : defaultKeycode(host);
   delete state.profile.macroBases[baseToken];
   state.dirty.mapping.add(token); state.profile.layer = layer; state.profile.selected = host.id; state.selectedKeys = new Set([host.id]);
-  render(); showToast(`Macro binding removal staged for ${COMBINATION_LAYER_NAMES[layer]} ${host.n}.`);
+  render(); showToast(`⟦macro.MacroBindingRemovalStagedFor¦${COMBINATION_LAYER_NAMES[layer]}¦${host.n}⟧`);
 }
 async function applyMacroDraft(draft = state.macroDraft) {
   if (!draft || !state.dirty.macro) return;
   const slot = Math.round(clamp(draft.slot, 0, macroSlotCount() - 1));
   if (draft.removeSlot) {
     const repeatCount = macroStoredRepeat(draft);
-    document.querySelector("#progressDetail").textContent = `Macro ${slot}: clearing event data`;
+    document.querySelector("#progressDetail").textContent = `⟦macro.MacroClearingEventData¦${slot}⟧`;
     await state.transport.setMacroMode({ macroId: slot, valid: true, actionCount: 0, repeatCount, mode: draft.mode });
     await state.transport.saveParameters(SAVE_GROUP.MACRO);
     const verified = await state.transport.getMacroMode(slot);
     if (!verified.valid || Number(verified.actionCount) !== 0 || Number(verified.repeatCount) !== repeatCount || Number(verified.mode) !== Number(draft.mode))
-      throw new Error(`Macro ${slot} clear verification failed.`);
+      throw new Error(`⟦macro.MacroClearVerificationFailed¦${slot}⟧`);
     state.hardware.macros.set(slot, { ...verified, actions: [] });
     return;
   }
   validateMacroDraft(draft);
   const actions = clone(draft.actions), repeatCount = macroStoredRepeat(draft), pageCount = Math.ceil(actions.length / MACRO_PAGE_SIZE);
-  document.querySelector("#progressDetail").textContent = `Macro ${slot}: allocating ${actions.length} events`;
+  document.querySelector("#progressDetail").textContent = `⟦macro.MacroAllocatingEvents¦${slot}¦${actions.length}⟧`;
   await state.transport.setMacroMode({ macroId: slot, valid: true, actionCount: actions.length, repeatCount, mode: draft.mode });
   for (let page = 0; page < pageCount; page += 1) {
-    document.querySelector("#progressDetail").textContent = `Macro ${slot}: writing page ${page + 1} of ${pageCount}`;
+    document.querySelector("#progressDetail").textContent = `⟦macro.MacroWritingPageOf¦${slot}¦${page + 1}¦${pageCount}⟧`;
     await state.transport.setMacroData({ macroId: slot, offset: page, actions: actions.slice(page * MACRO_PAGE_SIZE, (page + 1) * MACRO_PAGE_SIZE) });
   }
   await state.transport.saveParameters(SAVE_GROUP.MACRO);
   const readMode = await state.transport.getMacroMode(slot), readActions = await state.transport.getMacroActions(slot, readMode.actionCount),
     modeOk = readMode.valid && Number(readMode.actionCount) === actions.length && Number(readMode.repeatCount) === repeatCount && Number(readMode.mode) === Number(draft.mode),
     dataOk = actions.every((action, index) => Number(readActions[index]?.keycode) === Number(action.keycode) && Boolean(readActions[index]?.pressed) === Boolean(action.pressed) && Number(readActions[index]?.delay) === Number(action.delay));
-  if (!modeOk || !dataOk) throw new Error(`Macro ${slot} full-sequence read-back verification failed.`);
+  if (!modeOk || !dataOk) throw new Error(`⟦macro.MacroFullSequenceReadBackVerificationFailed¦${slot}⟧`);
   state.hardware.macros.set(slot, { ...readMode, actions: readActions });
 }
 function macroFeatureInfo() {
   return {
-    title: "Macros",
-    body: `<div class="feature-info-lead"><p>The captured AE64 driver stores each macro in one of 16 family-0x07 slots. The physical activation key is a normal layer mapping to <code>F500–F50F</code>; the timed sequence lives separately in the slot.</p><ul><li><b>Record or insert:</b> capture keyboard operations, or add a key record manually and choose its key, Down/Up direction, and delay.</li><li><b>Arrange:</b> drag records or use the arrow buttons. Each HID page carries 15 records and this driver writes every required page.</li><li><b>Choose playback:</b> four click-repeat modes define what a second click does; two hold-repeat modes define whether releasing stops now or after the current run.</li><li><b>Repeat:</b> click modes accept 1–9999. Hold modes store the original driver’s <code>65535</code> infinite-repeat sentinel.</li><li><b>Apply safely:</b> mode metadata, all event pages, commit group 6, and the complete read-back are verified before the edit is accepted.</li></ul><p>The original UI allows 32768 ms while its packet encoder rejects values above 32767. This driver uses the protocol-safe 1–32767 ms range. The captured tutorial asset inventory contains no separate Macro WebM.</p></div><div class="combination-tutorial"><section><span>01</span><div><b>Select a slot</b><p>Read an existing slot before editing it. A slot may be referenced by more than one layer mapping.</p></div></section><section><span>02</span><div><b>Build the sequence</b><p>Keep Down and Up records paired unless you intentionally want a key to remain held.</p></div></section><section><span>03</span><div><b>Set playback</b><p>Use click modes for a finite repeat count or hold modes for playback that follows the physical host key.</p></div></section><section><span>04</span><div><b>Stage and apply</b><p>Staging updates the workspace; Apply changes writes the slot and activation-key mapping to the active onboard profile.</p></div></section></div>`,
+    title: "⟦macros⟧",
+    body: `<div class="feature-info-lead"><p>⟦macro.TheCapturedAe64DriverStoresEachMacroIn⟧ <code>F500–F50F</code>⟦macro.TheTimedSequenceLivesSeparatelyInTheSlot⟧</p><ul><li><b>⟦macro.RecordOrInsert⟧</b> ⟦macro.CaptureKeyboardOperationsOrAddAKeyRecord⟧</li><li><b>⟦macro.Arrange⟧</b> ⟦macro.DragRecordsOrUseTheArrowButtonsEach⟧</li><li><b>⟦macro.ChoosePlayback⟧</b> ⟦macro.FourClickRepeatModesDefineWhatASecond⟧</li><li><b>⟦macro.Repeat⟧</b> ⟦macro.ClickModesAcceptHoldModesStoreTheOriginal⟧ <code>65535</code> ⟦macro.InfiniteRepeatSentinel⟧</li><li><b>⟦macro.ApplySafely⟧</b> ⟦macro.ModeMetadataAllEventPagesCommitGroupAnd⟧</li></ul><p>⟦macro.TheOriginalUiAllowsMsWhileItsPacket⟧</p></div><div class="combination-tutorial"><section><span>01</span><div><b>⟦macro.SelectASlot⟧</b><p>⟦macro.ReadAnExistingSlotBeforeEditingItA⟧</p></div></section><section><span>02</span><div><b>⟦macro.BuildTheSequence⟧</b><p>⟦macro.KeepDownAndUpRecordsPairedUnlessYou⟧</p></div></section><section><span>03</span><div><b>⟦macro.SetPlayback⟧</b><p>⟦macro.UseClickModesForAFiniteRepeatCount⟧</p></div></section><section><span>04</span><div><b>⟦macro.StageAndApply⟧</b><p>⟦macro.StagingUpdatesTheWorkspaceApplyChangesWritesThe⟧</p></div></section></div>`,
   };
 }
 

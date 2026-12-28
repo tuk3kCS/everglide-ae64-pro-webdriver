@@ -19,13 +19,13 @@ function nsLedPending() {
   const s = nsLedCurrent();
   return nsPalettePending() || (!!s?.draft && (s.draft.fps !== s.saved.fps || s.draft.lightingFlags !== s.saved.lightingFlags));
 }
-const pcOffLightingLabel = "Keep lights on when PC is off";
+const pcOffLightingLabel = "⟦firmware-page.KeepLightsOnWhenPcIsOff⟧";
 function describeLedChanges(changes) {
   const s = nsLedCurrent();
-  if (nsPalettePending() || s.draft.fps !== s.saved.fps) changes.push("Per LED RGB · colors, effects or refresh rate");
+  if (nsPalettePending() || s.draft.fps !== s.saved.fps) changes.push("⟦ns-led.PerLedRgbColorsEffectsOrRefreshRate⟧");
   if (s.draft.lightingFlags !== s.saved.lightingFlags) {
-    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 1) changes.push("Keep effect on Fn " + (s.draft.lightingFlags & 1 ? "on" : "off"));
-    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 2) changes.push(pcOffLightingLabel + (s.draft.lightingFlags & 2 ? " · Enabled" : " · Disabled"));
+    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 1) changes.push("⟦firmware-page.KeepEffectOnFn⟧ " + (s.draft.lightingFlags & 1 ? "on" : "off"));
+    if ((s.draft.lightingFlags ^ s.saved.lightingFlags) & 2) changes.push(pcOffLightingLabel + (s.draft.lightingFlags & 2 ? " ⟦ns-led.Enabled⟧" : " ⟦ns-led.Disabled⟧"));
   }
 }
 function nsRateKey(info) {
@@ -54,7 +54,7 @@ function createNsLedSession(transport, profile) {
   const session = { rates, rateKey:rates ? nsRateKey(info) : "", profile, transport,
     max: !!state.hardware.info.nsLedMax, selection: new Set(), error: "", draft: null };
   session.client = AE64NSLed.client(transport, profile, () => {
-    if (session !== nsLedCurrent()) throw new Error("LED session changed. Reconnect or reload the onboard profile.");
+    if (session !== nsLedCurrent()) throw new Error("⟦ns-led.LedSessionChangedReconnectOrReloadTheOnboard⟧");
   }, session.max, rates, info.customFirmware);
   return session;
 }
@@ -76,7 +76,7 @@ async function loadNsLed() {
       catch (error) {
         if (session !== nsLedCurrent()) return;
         session.rates = false;
-        session.error = "Refresh rate unavailable. Reconnect to retry.";
+        session.error = "⟦ns-led.RefreshRateUnavailableReconnectToRetry⟧";
         log("Per LED refresh unavailable", error.message);
       }
     }
@@ -94,7 +94,7 @@ async function loadNsLed() {
 async function applyNsLed(transport, profile) {
   const s = nsLedCurrent();
   if (!s?.draft || transport !== s.transport || profile !== s.profile)
-    throw new Error("Reload the active LED profile first.");
+    throw new Error("⟦ns-led.ReloadTheActiveLedProfileFirst⟧");
   const target = clone(s.draft);
   const verified = nsPalettePending() ? await s.client.save(target) : clone(s.saved);
   if (target.lightingFlags !== s.saved.lightingFlags) {
@@ -112,7 +112,7 @@ async function applyNsLed(transport, profile) {
     verified.fps = target.fps;
   }
   if (nsLedCurrent() !== s || await transport.getCurrentConfig() !== profile || nsLedCurrent() !== s)
-    throw new Error("Profile changed during LED verification. Reconnect to check the saved colors.");
+    throw new Error("⟦ns-led.ProfileChangedDuringLedVerificationReconnectToCheck⟧");
   s.saved = verified;
   rememberAppliedColors([...new Set(target.colors)].slice(0, 8));
 }
@@ -126,20 +126,20 @@ function lightingBehaviorControls() {
   const s = nsLedCurrent();
   if (s?.saved?.lightingFlags === undefined) return "";
   const sleep = Number(state.profile.settings.sleepTime);
-  const timing = sleep ? "Sleeps after " + sleep + (sleep === 1 ? " minute" : " minutes") : "Sleep timer off";
+  const timing = sleep ? "⟦ns-led.SleepsAfter⟧ " + sleep + (sleep === 1 ? " ⟦time.minute⟧" : " ⟦time.minutes⟧") : "⟦ns-led.SleepTimerOff⟧";
   const toggle = (bit, name, hint) => `<label class="lighting-power" title="${esc(hint)}">
     <span><b>${name}</b><small>${esc(hint)}</small></span>
     <input class="toggle" type="checkbox" data-light-option="${bit}" aria-label="${name}"
       ${s.draft.lightingFlags & bit ? "checked" : ""} ${state.writeInFlight ? "disabled" : ""}></label>`;
-  return toggle(1, "Keep effect on Fn", "Keep the main effect while Fn 1–3 are held. Saved Fn colors stay intact.") +
-    toggle(2, pcOffLightingLabel, "The USB port must stay powered after shutdown. " + timing + ". Change the RGB sleep timer in Settings.") +
-    (s.draft.lightingFlags & 2 ? `<small class="lamp-note">Requires USB power after shutdown. ${timing}. Adjust the RGB sleep timer in Settings. Lights turn off during USB suspend.</small>` : "");
+  return toggle(1, "⟦firmware-page.KeepEffectOnFn⟧", "⟦ns-led.KeepTheMainEffectWhileFnAreHeld⟧") +
+    toggle(2, pcOffLightingLabel, "⟦ns-led.TheUsbPortMustStayPoweredAfterShutdown⟧ " + timing + "⟦ns-led.ChangeTheRgbSleepTimerInSettings⟧") +
+    (s.draft.lightingFlags & 2 ? `<small class="lamp-note">⟦ns-led.RequiresUsbPowerAfterShutdownAdjustTheRgb¦${timing}⟧</small>` : "");
 }
 function nsLedToggle() {
   const s = nsLedCurrent();
   if (!s) return "";
-  return `<label class="lighting-power" title="${esc(s.error || "Configure separate north and south colors")}">
-    <span><b>Per LED RGB</b><small>Experimental · 136 LEDs</small></span>
+  return `<label class="lighting-power" title="${esc(s.error || "⟦ns-led.ConfigureSeparateNorthAndSouthColors⟧")}">
+    <span><b>⟦app.PerLedRgb⟧</b><small>⟦ns-led.ExperimentalLeds⟧</small></span>
     <input type="checkbox" id="nsLedEnabled" class="toggle" ${s.draft?.enabled ? "checked" : ""} ${s.draft ? "" : "disabled"}></label>
     ${lightingBehaviorControls()}${s.error ? `<small role="alert">${esc(s.error)}</small>` : ""}`;
 }
@@ -154,14 +154,14 @@ function nsLedInk(hex) {
 function nsLedBoard() {
   const s = nsLedCurrent();
   let cursor = 0;
-  return `<div class="keyboard ns-led-board" aria-label="North above south · individual LEDs">${layout.map((row, r) =>
+  return `<div class="keyboard ns-led-board" aria-label="⟦ns-led.NorthAboveSouthIndividualLeds⟧">${layout.map((row, r) =>
     `<div class="keyboard-row">${keys.filter(k => k.uiRow === r).map(key => {
       const width = key.n === "Space" ? 5 : 1, start = cursor;
       cursor += width;
       const cells = [0,1].map(bank => Array.from({length:width}, (_, part) => {
         const i = bank*68 + start + part, color = s.draft.colors[i];
         const name = width === 5 ? "Space " + (part+1) : key.n;
-        const label = (bank ? "South" : "North") + " · " + name;
+        const label = (bank ? "⟦ns-led.South⟧" : "⟦ns-led.North⟧") + " · " + name;
         return `<button type="button" data-ns-led="${i}" aria-label="${esc(label)}" title="${esc(label)}"
           aria-pressed="${!s.draft.effect && s.selection.has(i)}" style="background:${color};color:${nsLedInk(color)}"
           ${nsLedEditing() && (!s.draft.effect || s.draft.effect === 20) ? "" : "disabled"}>${esc(name)}</button>`;
@@ -173,13 +173,13 @@ function nsLedEditor() {
   const s = nsLedCurrent(), count = s.selection.size;
   if (s.max) return maxLedEditor(s);
   return `<div class="lighting-layout reloaded-rgb-editors ns-led-editor">
-    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>LED color</h2><span class="badge ready">RGB888</span></div>
+    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>⟦max-led.LedColor⟧</h2><span class="badge ready">⟦max-led.Rgb888⟧</span></div>
       ${perKeyColorPicker(nsLedColor(), !count)}</section>
-    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>North &amp; south</h2><span class="badge">PROFILE ${s.profile+1}</span></div>
-      <p>Choose the top half for north and the bottom half for south. Each side of Space has five LEDs.</p>
-      <div class="apply-row">${["North","South","Both","None"].map(name=>`<button type="button" class="button ghost" data-ns-select="${name}">${name}</button>`).join("")}</div>
-      <p>Use Apply changes to save this profile. Auto apply skips these LEDs. The strip keeps its own settings.</p>
-      <p class="capture-note">Test with dim colors first. Per LED RGB bypasses Main brightness, bank controls and status overlays. Switching targets 60 Hz per side and may flicker. Turn it off and apply to restore Main effects.</p>
+    <section class="panel rgb-editor-panel"><div class="panel-head"><h2>⟦ns-led.NorthSouth⟧</h2><span class="badge">⟦max-led.Profile¦${s.profile+1}⟧</span></div>
+      <p>⟦ns-led.ChooseTheTopHalfForNorthAndThe⟧</p>
+      <div class="apply-row">${["North","South","Both","None"].map(name=>`<button type="button" class="button ghost" data-ns-select="${name}">⟦ledSide.${name}⟧</button>`).join("")}</div>
+      <p>⟦ns-led.UseApplyChangesToSaveThisProfileAuto⟧</p>
+      <p class="capture-note">⟦ns-led.TestWithDimColorsFirstPerLedRgb⟧</p>
     </section></div>`;
 }
 function stageNsLed(color) {
@@ -201,7 +201,7 @@ function markNsLed(selection) {
   document.querySelectorAll("[data-ns-led]").forEach(node =>
     node.setAttribute("aria-pressed",String(selection.has(Number(node.dataset.nsLed)))));
   const summary = document.querySelector("#lightingSelectionSummary");
-  if (summary) summary.textContent = selection.size + " of 136 LEDs selected";
+  if (summary) summary.textContent = selection.size + " ⟦ns-led.OfLedsSelected⟧";
 }
 function bindNsLed() {
   document.querySelectorAll("[data-light-option]").forEach(input => input.addEventListener("change", () => {

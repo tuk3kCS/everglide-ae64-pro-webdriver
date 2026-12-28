@@ -24,13 +24,13 @@ function updateToolShell() {
 }
 function gamepadPage() {
   return `<div class="gamepad-mode-page">
-    <section class="solution-intro"><span class="eyebrow">PLAY YOUR WAY</span><h2>Choose how your keyboard becomes a controller</h2><p>Use native controller output from custom firmware, or keep factory firmware and run a Windows mapper.</p></section>
+    <section class="solution-intro"><span class="eyebrow">⟦gamepad-page.PlayYourWay⟧</span><h2>⟦gamepad-page.ChooseHowYourKeyboardBecomesAController⟧</h2><p>⟦gamepad-page.UseNativeControllerOutputFromCustomFirmwareOr⟧</p></section>
     <div class="solution-grid">
-      <button type="button" class="solution-card selected" data-gamepad-hardware aria-pressed="true"><span class="solution-icon">⌨</span><span class="badge experimental">CUSTOM FIRMWARE</span><h3 data-i18n="hardwareSolution">Hardware Solution</h3><p>Native Xbox / XInput from the keyboard. Configure analog travel and controller assignments below.</p><strong>Configure hardware →</strong></button>
-      <a class="solution-card" href="https://github.com/z750sasr/he-kb-analog-mapper" target="_blank" rel="noopener noreferrer"><span class="solution-icon">◈</span><span class="badge">WINDOWS APP</span><h3 data-i18n="softwareSolution">Software Solution</h3><p>Use Hall Analog Mapper to turn keyboard travel into a virtual Xbox 360 controller while keeping factory firmware.</p><strong>Open the GitHub project ↗</strong></a>
+      <button type="button" class="solution-card selected" data-gamepad-hardware aria-pressed="true"><span class="solution-icon">⌨</span><span class="badge experimental">⟦firmware-page.CustomFirmware2⟧</span><h3 data-i18n="hardwareSolution">⟦hardwareSolution⟧</h3><p>⟦gamepad-page.NativeXboxXinputFromTheKeyboardConfigureAnalog⟧</p><strong>⟦gamepad-page.ConfigureHardware⟧</strong></button>
+      <a class="solution-card" href="https://github.com/z750sasr/he-kb-analog-mapper" target="_blank" rel="noopener noreferrer"><span class="solution-icon">◈</span><span class="badge">⟦gamepad-page.WindowsApp⟧</span><h3 data-i18n="softwareSolution">⟦softwareSolution⟧</h3><p>⟦gamepad-page.UseHallAnalogMapperToTurnKeyboardTravel⟧</p><strong>⟦gamepad-page.OpenTheGithubProject⟧</strong></a>
     </div>
-    <section class="panel hardware-solution-info"><div><h2>Hardware Solution</h2><p>Four-point curves require custom firmware v0.10. Gamepad changes save to the active onboard profile. Export earlier onboard mappings using the previous driver before upgrading.</p></div><button class="button ghost" type="button" id="openHardwareFirmware">Choose hardware firmware</button></section>
-    <section class="gamepad-studio" id="gamepadHardware" aria-label="Hardware Solution controller configuration">${window.AE64GamepadTemplate}</section>
+    <section class="panel hardware-solution-info"><div><h2>⟦hardwareSolution⟧</h2><p>⟦gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad⟧</p></div><button class="button ghost" type="button" id="openHardwareFirmware">⟦gamepad-page.ChooseHardwareFirmware⟧</button></section>
+    <section class="gamepad-studio" id="gamepadHardware" aria-label="⟦gamepad-page.HardwareSolutionControllerConfiguration⟧">${window.AE64GamepadTemplate}</section>
   </div>`;
 }
 function gamepadPhysicalKey(key) {

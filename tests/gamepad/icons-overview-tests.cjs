@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const M = require("../../js/gamepad/model.js"), Icons = require("../../js/gamepad/icons.js"), { fixture } = require("./fixture.cjs");
 const root = path.resolve(__dirname, "../..");
@@ -21,22 +22,22 @@ c.window = c;c.driverStorage = c.localStorage;vm.createContext(c);vm.runInContex
 const run = (code) => vm.runInContext(code, c);
 async function main() {
   assert.equal(run("gamepadOverviewSnapshot().source"), "draft");
-  assert.match(run("gamepadOverviewPanel()"), /LOCAL DRAFT/);
-  assert.match(run("gamepadOverviewPanel()"), /gamepad-overview hidden/);
-  c.physicalQ = { uiRow: 1, col: 1 };assert.match(run("overviewGamepadKeyBadge(physicalQ)"), /23_left_trigger/);
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /Left trigger/);
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /0.50–3.50 mm/);
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /Local draft/);
+  assert.match(english(run("gamepadOverviewPanel()")), /LOCAL DRAFT/);
+  assert.match(english(run("gamepadOverviewPanel()")), /gamepad-overview hidden/);
+  c.physicalQ = { uiRow: 1, col: 1 };assert.match(english(run("overviewGamepadKeyBadge(physicalQ)")), /23_left_trigger/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Left trigger/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /0.50–3.50 mm/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Local draft/);
   run("rememberGamepadProfile(gamepadDraft(),state.transport)");assert.equal(run("gamepadOverviewSnapshot().source"), "active");
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /Read from keyboard/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Read from keyboard/);
   c.state.profile = { profileIndex: 1 };assert.equal(run("gamepadOverviewSnapshot().source"), "draft", "Another onboard profile cannot inherit a confirmed mapping badge");
   c.state.profile.profileIndex = 0;assert.equal(run("gamepadOverviewSnapshot().source"), "active");
   saved.name = "Local name only";assert.equal(run("gamepadOverviewSnapshot().source"), "active");
-  saved.mode = "off";assert.equal(run("gamepadOverviewSnapshot().source"), "draft");assert.match(run("gamepadOverviewPanel()"), /output disabled/);assert.match(run("overviewGamepadKeyBadge(physicalQ)"), /inactive/);
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /output disabled/);
+  saved.mode = "off";assert.equal(run("gamepadOverviewSnapshot().source"), "draft");assert.match(english(run("gamepadOverviewPanel()")), /output disabled/);assert.match(english(run("overviewGamepadKeyBadge(physicalQ)")), /inactive/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /output disabled/);
   const clean = M.emptyProfile();saved = { ...clean, keyboardFingerprint: JSON.stringify([clean.mode, clean.transport, clean.bindings, clean.sticks]) };
   assert.equal(run("gamepadOverviewSnapshot().source"), "active", "A confirmed old profile does not override the newly read keyboard profile");
-  assert.match(run("overviewGamepadSelectedKey(physicalQ)"), /Left trigger/);
+  assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Left trigger/);
   c.unassigned = { uiRow: 0, col: 0 };assert.equal(run("overviewGamepadSelectedKey(unassigned)"), "");
   const read = run("refreshGamepadOverview(true)");c.state.transport = { connected: true };resolveRead({ config: M.defaults() });await read;
   assert.notEqual(run("gamepadOverviewSnapshot().source"), "active", "Old session replies cannot mark the new connection active");

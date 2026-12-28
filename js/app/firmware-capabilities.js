@@ -28,20 +28,20 @@ function powerOnSafeModeKeymapError(keycodes) {
   for (const [layer, mappings] of Object.entries(keycodes)) {
     for (const [id, code] of Object.entries(mappings)) {
       if (Number(code) !== POWER_ON_SAFE_MODE_KEYCODE) continue;
-      if (layer !== "0" || !keys[id] || String(keys[id].id) !== id) return "Power-on Safe Mode requires a physical key on Main.";
-      if (assigned) return "Assign Power-on Safe Mode to one key per profile and OS layout. Clear the existing assignment before moving it.";
+      if (layer !== "0" || !keys[id] || String(keys[id].id) !== id) return "⟦firmware-capabilities.PowerOnSafeModeRequiresAPhysicalKey⟧";
+      if (assigned) return "⟦firmware-capabilities.AssignPowerOnSafeModeToOneKey⟧";
       assigned = true;
     }
   }
   return "";
 }
 
-const powerOnSafeModeAssignmentHelp = "Assign one key on Main for the current profile and OS layout. Fully hold it while reconnecting USB to request Safe Mode. The action sends no keyboard input during normal use.";
+const powerOnSafeModeAssignmentHelp = "⟦firmware-capabilities.AssignOneKeyOnMainForTheCurrent⟧";
 
 async function prepareSafeModeKeymapWrites(mappingTokens, mappingCode, assertSafeModeOsBank) {
-  if (state.dirty.settings.has("systemMode")) throw new Error("Apply the OS layout change before editing the Power-on Safe Mode assignment.");
+  if (state.dirty.settings.has("systemMode")) throw new Error("⟦firmware-capabilities.ApplyTheOsLayoutChangeBeforeEditingThe⟧");
   await assertSafeModeOsBank();
-  if (await readKeymapLayer(0) !== keys.length) throw new Error("The complete Main keymap is needed to set the Power-on Safe Mode key.");
+  if (await readKeymapLayer(0) !== keys.length) throw new Error("⟦firmware-capabilities.TheCompleteMainKeymapIsNeededToSet⟧");
   await assertSafeModeOsBank();
   const error = powerOnSafeModeKeymapError(state.profile.keycodes);
   if (error) throw new Error(error);
@@ -55,6 +55,6 @@ async function readSelectedOsKeymap() {
   state.dirty.mapping.clear();
   for (const layer of new Set([0, Number(state.profile.layer)])) {
     if (await readKeymapLayer(layer) !== keys.length)
-      throw new Error("Reconnect to read the newly selected OS keymap.");
+      throw new Error("⟦firmware-capabilities.ReconnectToReadTheNewlySelectedOsKeymap⟧");
   }
 }

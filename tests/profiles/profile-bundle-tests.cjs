@@ -1,5 +1,6 @@
 "use strict";
 
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -26,6 +27,8 @@ const browser = {
   render() {}, closeDialog() {},
   showToast(message) { notices.push(message); },
 };
+browser.AE64Locale = { resolve: english };
+browser.localeLiteral = require("../../js/app/i18n.js").localeLiteral;
 browser.window = browser;
 vm.createContext(browser);
 function run(source) { return vm.runInContext(source, browser); }
@@ -66,12 +69,12 @@ for (const file of [
   const portable = run("profileImportPolicy(custom, factory)");
   assert.deepEqual(Object.keys(portable.custom), []);
   assert.equal(portable.sharedMain, undefined);
-  assert.deepEqual(Array.from(portable.skipped), ["Fn RGB", "per-profile Main RGB", "gamepad"]);
+  assert.deepEqual(english(Array.from(portable.skipped)), ["Fn RGB", "per-profile Main RGB", "gamepad"]);
   assert.deepEqual(Object.keys(portable.native), ["advanced", "macros"]);
   assert.deepEqual(Object.keys(run("profileImportPolicy(custom, custom).custom")), ["fnLighting", "mainRgb", "gamepad"]);
-  assert.throws(() => run("profileImportPolicy(custom, factory, { swap: true })"), /same firmware family/);
-  assert.throws(() => run("parseProfileBundle({ ...bundleData, device: { ...bundleData.device, productId: 'FFFF' } })"), /AE64 Pro/);
-  assert.throws(() => run("parseProfileBundle({ ...bundleData, custom: { fnLighting: [{ enabled: true, colors: ['#fff'] }] } })"), /incomplete/);
+  assert.throws(() => run("profileImportPolicy(custom, factory, { swap: true })"), englishError(/same firmware family/));
+  assert.throws(() => run("parseProfileBundle({ ...bundleData, device: { ...bundleData.device, productId: 'FFFF' } })"), englishError(/AE64 Pro/));
+  assert.throws(() => run("parseProfileBundle({ ...bundleData, custom: { fnLighting: [{ enabled: true, colors: ['#fff'] }] } })"), englishError(/incomplete/));
   run(`
     const cycleProfile = { ...custom, firmware: { ...custom.firmware, version: "0.16.0.0" },
       profile: { ...custom.profile, keycodes: { ...custom.profile.keycodes,
@@ -97,10 +100,10 @@ for (const file of [
   assert.deepEqual(Object.keys(run("portable191.custom")), ["fnLighting","mainRgb","gamepad"]);
   assert.equal(run("profileImportPolicy(factory, v191, {migration:true}).custom.mainRgb[1].g"), 34);
   assert.equal(run("profileImportPolicy(factory, newStock, {migration:true}).sharedMain[0].b"), 56);
-  assert.deepEqual(Array.from(run("profileImportPolicy(previous, newStock, {migration:true}).skipped")),
+  assert.deepEqual(english(Array.from(run("profileImportPolicy(previous, newStock, {migration:true}).skipped"))),
     ["Profile Cycle key assignments", "Fn RGB", "per-profile Main RGB", "gamepad"]);
   assert.equal(run("profileImportPolicy(previous, v191).native.macros"), undefined);
-  assert.throws(() => run("profileImportPolicy(previous,v191,{swap:true})"), /inactive profile/i);
+  assert.throws(() => run("profileImportPolicy(previous,v191,{swap:true})"), englishError(/inactive profile/i));
   assert.deepEqual(Object.keys(run("parseMigration(v191, {first:0,bank:0,firmware:factory.firmware})[0].bundle.custom")), []);
   run(`
     const fullCustom = parseProfileBundle({...v191,custom:{...v191.custom,perLedRgb:led}});
@@ -143,8 +146,8 @@ for (const file of [
   `);
   assert.equal(run("parseMigration(dense,session020)[0].bundle.native.advanced.length"),63);
   assert.equal(run("parseMigration(denseBackup,session020).every(p=>p.bundle.native.advanced.length===63)"),true);
-  assert.throws(()=>run("parseMigration(dense,session191)"),/three-key SOCD/);
-  assert.throws(()=>run("parseMigration({...dense,native:{...dense.native,advanced:denseRecords.slice(1)}},session020)"),/incomplete three-key/);
+  assert.throws(()=>run("parseMigration(dense,session191)"),englishError(/three-key SOCD/));
+  assert.throws(()=>run("parseMigration({...dense,native:{...dense.native,advanced:denseRecords.slice(1)}},session020)"),englishError(/incomplete three-key/));
   run(`
     const session020Non = {...session020,firmware:v020Non.firmware};
     const oneTriple = {...dense,native:{...dense.native,advanced:denseRecords.slice(0,3)}};
@@ -152,19 +155,19 @@ for (const file of [
   `);
   assert.equal(run("parseMigration(dormantBackup,session020)[0].bundle.native.advanced.length"),63);
   run("Object.assign(state.hardware.info,{customFirmware:v020Non.firmware.version,nsLed:true,nsLedMax:true});");
-  assert.throws(()=>run("parseMigration(oneTriple,session020Non)"),/three-key SOCD/);
-  assert.throws(()=>run("parseMigration(denseBackup,session020Non)"),/three-key SOCD/);
+  assert.throws(()=>run("parseMigration(oneTriple,session020Non)"),englishError(/three-key SOCD/));
+  assert.throws(()=>run("parseMigration(denseBackup,session020Non)"),englishError(/three-key SOCD/));
   assert.equal(run("parseMigration(v020,session020Non)[0].bundle.custom.perLedRgb.fps"),90);
-  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non)"),/three-key SOCD/);
-  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non,{swap:true})"),/three-key SOCD/);
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non)"),englishError(/three-key SOCD/));
+  assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non,{swap:true})"),englishError(/three-key SOCD/));
   assert.equal(run("profileImportPolicy(v020,v020Non,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(dormantBackup,v020).native.advanced.length"),63);
   run("state.transport=priorTransport;state.hardware.info=priorInfo;");
   assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
   assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(withTriple,v020).native.advanced[0].mode"),10);
-  assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples)"), /three-key SOCD/);
-  assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples,{swap:true})"), /three-key SOCD/);
+  assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples)"), englishError(/three-key SOCD/));
+  assert.throws(() => run("profileImportPolicy(withTriple,withoutTriples,{swap:true})"), englishError(/three-key SOCD/));
   assert.equal(run("profileImportPolicy(v194,withoutTriples,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(v192,v193,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(v193,v194,{swap:true}).custom.perLedRgb.fps"),90);
@@ -177,13 +180,13 @@ for (const file of [
   assert.equal(run("profileImportPolicy(fullCustom,fullCustom).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(fullCustom,{...fullCustom,custom:{perLedRgb:{}}}).custom.perLedRgb.fps"),undefined);
   run("state.hardware.info=null");
-  assert.throws(() => run("parseMigration(backup,{...session191,bank:1})"), /Windows/);
-  assert.throws(() => run("parseMigration({...backup,board:'other'},session191)"), /AE64/);
-  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice().reverse()},session191)"), /slots/);
-  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice(1)},session191)"), /incomplete/);
-  assert.throws(() => run("profileLed({...led,fps:240})"), /Per LED/);
-  assert.throws(() => run("profileLed({...led,colors:led.colors.slice(1)})"), /incomplete/);
-  await assert.rejects(run("validateProfileTransfer(portable191,{macroSpace:{count:16,capacity:16}}, {})"), /macro space/);
+  assert.throws(() => run("parseMigration(backup,{...session191,bank:1})"), englishError(/Windows/));
+  assert.throws(() => run("parseMigration({...backup,board:'other'},session191)"), englishError(/AE64/));
+  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice().reverse()},session191)"), englishError(/slots/));
+  assert.throws(() => run("parseMigration({...backup,profiles:backup.profiles.slice(1)},session191)"), englishError(/incomplete/));
+  assert.throws(() => run("profileLed({...led,fps:240})"), englishError(/Per LED/));
+  assert.throws(() => run("profileLed({...led,colors:led.colors.slice(1)})"), englishError(/incomplete/));
+  await assert.rejects(run("validateProfileTransfer(portable191,{macroSpace:{count:16,capacity:16}}, {})"), englishError(/macro space/));
   run(`
     const travelPolicy = {native:{},custom:{gamepad:{...AE64GamepadModel.defaults(), mode:"controller", transport:"xinput"}}};
     const forecast = {gamepad:{transports:{xinput:true}}, performance:{0:{axisRangeMax:3000}},
@@ -192,11 +195,11 @@ for (const file of [
   `);
   await run("validateProfileTransfer(travelPolicy,forecast,{})");
   run("forecast.switchChanges.set(0,{axisRangeMax:1000})");
-  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), /travel|limit|range|exceed/i);
+  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), englishError(/travel|limit|range|exceed/i));
   run("forecast.gamepad.transports.xinput=false");
-  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), /controller type/);
+  await assert.rejects(run("validateProfileTransfer(travelPolicy,forecast,{})"), englishError(/controller type/));
   assert.equal(run("profileImportPolicy(cycleProfile, factory).profileCycle"), false);
-  assert.ok(run("profileImportPolicy(cycleProfile, factory).skipped.includes('Profile Cycle key assignments')"));
+  assert.ok(english(run("profileImportPolicy(cycleProfile, factory).skipped")).includes('Profile Cycle key assignments'));
   assert.equal(run("profileImportPolicy(cycleProfile, cycleProfile).profileCycle"), true);
   assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.0" } }).profileCycle'), true);
   assert.equal(run('profileImportPolicy(cycleProfile, { ...cycleProfile, firmware: { ...cycleProfile.firmware, version: "0.17.0.132" } }).profileCycle'), false);
@@ -210,12 +213,12 @@ for (const file of [
   assert.equal(run("recoveryBundle.profile.keycodes[0][63]"), 0xf20b);
   assert.equal(run("profileImportPolicy(recoveryBundle, recoveryBundle).powerOnSafeMode"), true);
   assert.equal(run("profileImportPolicy(recoveryBundle, cycleProfile).powerOnSafeMode"), false);
-  assert.ok(run("profileImportPolicy(recoveryBundle, factory).skipped.includes('Power-on Safe Mode key assignment')"));
-  assert.throws(() => run("profileImportPolicy(recoveryBundle, { ...recoveryBundle, systemMode: 0 }, { swap: true })"), /Windows or macOS/);
-  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 1: { 0: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), /physical key on Main/);
-  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 0: { 0: POWER_ON_SAFE_MODE_KEYCODE, 63: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), /one key per profile and OS layout/);
+  assert.ok(english(run("profileImportPolicy(recoveryBundle, factory).skipped")).includes('Power-on Safe Mode key assignment'));
+  assert.throws(() => run("profileImportPolicy(recoveryBundle, { ...recoveryBundle, systemMode: 0 }, { swap: true })"), englishError(/Windows or macOS/));
+  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 1: { 0: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), englishError(/physical key on Main/));
+  assert.throws(() => run(`profileImportPolicy({ ...recoveryBundle, profile: { keycodes: { 0: { 0: POWER_ON_SAFE_MODE_KEYCODE, 63: POWER_ON_SAFE_MODE_KEYCODE } } } }, recoveryBundle)`), englishError(/one key per profile and OS layout/));
   assert.equal(run("keys.every(({ id }) => powerOnSafeModeKeymapError({ 0: { [id]: POWER_ON_SAFE_MODE_KEYCODE } }) === '')"), true);
-  assert.match(run("powerOnSafeModeKeymapError({ 0: { 64: POWER_ON_SAFE_MODE_KEYCODE } })"), /physical key on Main/);
+  assert.match(english(run("powerOnSafeModeKeymapError({ 0: { 64: POWER_ON_SAFE_MODE_KEYCODE } })")), /physical key on Main/);
   assert.equal(run("reloadedRemapGroups.find(({ id }) => id === 'firmware').keys[0].code"), 0xf20b);
   run(`
     state.transport = { connected: true };
@@ -228,15 +231,15 @@ for (const file of [
     state.selectedKeys = new Set([3]);
     applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);
   `);
-  assert.match(notices.at(-1), /physical key on Main/);
+  assert.match(english(notices.at(-1)), /physical key on Main/);
   assert.equal(run("mappingPickerEntries('firmware', 'safe mode')[0].code"), 0xf20b);
   run(`state.profile.layer = 0; state.selectedKeys = new Set([3, 4]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
-  assert.match(notices.at(-1), /one key per profile and OS layout/);
+  assert.match(english(notices.at(-1)), /one key per profile and OS layout/);
   assert.equal(run("state.dirty.mapping.size"), 0);
   run(`state.selectedKeys = new Set([3]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
   assert.equal(run("state.profile.keycodes[0][3]"), 0xf20b);
   run(`state.selectedKeys = new Set([4]); applyMappingPickerKeycode(POWER_ON_SAFE_MODE_KEYCODE);`);
-  assert.match(notices.at(-1), /Clear the existing assignment/);
+  assert.match(english(notices.at(-1)), /Clear the existing assignment/);
   assert.equal(run("state.dirty.mapping.size"), 1);
   run(`state.profile = defaultProfile(); state.dirty.mapping.clear();`);
 
@@ -262,7 +265,7 @@ for (const file of [
   await run("swapInactiveProfile(incoming.id, 1)");
   assert.equal(run("attempts"), 1);
   assert.deepEqual(Array.from(run("inactiveProfiles().map(({ bundle }) => bundle.name)")), ["Typing", "Outgoing"]);
-  assert.match(notices.at(-1), /Both profiles are saved/);
+  assert.match(english(notices.at(-1)), /Both profiles are saved/);
   run("removeInactiveProfile(inactiveProfiles().at(-1).id); succeeded = true;");
   await run("swapInactiveProfile(incoming.id, 1)");
   assert.deepEqual(Array.from(run("inactiveProfiles().map(({ bundle }) => bundle.name)")), ["Outgoing"]);
@@ -307,7 +310,7 @@ for (const file of [
   assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, false)"), true);
   assert.equal(run("JSON.stringify(restored)"), '[{"slot":2,"name":"Typing"}]');
   assert.equal(run("switched.length"), 0, "Current-only restore does not switch profile slots");
-  assert.match(notices.at(-1), /Skipped Profile Cycle key assignments, Fn RGB, per-profile Main RGB, gamepad/);
+  assert.match(english(notices.at(-1)), /Skipped Profile Cycle key assignments, Fn RGB, per-profile Main RGB, gamepad/);
   run("restored.length = 0;");
   assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, true)"), true);
   assert.equal(run("restored.map(x => x.slot).join()"), "2,0,1,3");
@@ -318,7 +321,7 @@ for (const file of [
   assert.equal(run("slot"), 2);
   assert.equal(run("draft"), null);
   assert.equal(run("state.profileRestoreInFlight"), false);
-  assert.match(notices.at(-1), /did not verify slot 2/);
+  assert.match(english(notices.at(-1)), /did not verify slot 2/);
   run("restored.length = 0; bank = 1;");
   assert.equal(await run("restoreTypingProfiles(state.transport, 2, 0, false)"), false);
   assert.equal(run("restored.length"), 0);

@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../.."), nodes = [], painted = [];
 const state = { dirty: { lightingBase: true, customLighting: new Set(), decorativeLighting: new Set() },
@@ -30,7 +31,7 @@ nodes.push({ dataset: { key: "0", stripLed: "0" }, style: { setProperty: (...arg
 const paint = () => { context.updateLiveKeyboard([{}]); context.updateLiveStrip([{}]); };
 paint();
 assert.equal(painted.length, 0);
-assert.equal(context.lightingEffectPreviewLabel(), "Static color layout");
+assert.equal(english(context.lightingEffectPreviewLabel()), "Static color layout");
 state.dirty.lightingBase = false;
 state.liveLighting = false;
 paint();

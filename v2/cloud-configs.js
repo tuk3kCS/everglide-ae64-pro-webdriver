@@ -6,9 +6,9 @@ globalThis.AE64Cloud = (() => {
     location.origin === "https://ae64pro.pages.dev" && globalThis.AE64_CLOUD_API;
   const slots = Array.from({length: 8}, (_, i) => i + 1);
   const type = "application/x-ae64-cloud";
-  const warning = "Anyone who knows this serial, including a future owner, can read, replace or delete these profiles and macros. Keep a separate JSON backup.";
+  const warning = "⟦cloud-configs.AnyoneWhoKnowsThisSerialIncludingAFuture⟧";
   const bySlot = (ctx, slot) => ctx.cards.find(c => c.slot === slot);
-  const label = slot => "Slot " + (slot + 1) + " · " + (state.hardware.configNames[slot] || "Profile " + (slot + 1));
+  const label = slot => "⟦profile-migration.Slot⟧ " + (slot + 1) + " · " + (localeLiteral(state.hardware.configNames[slot]) || "⟦profile⟧ " + (slot + 1));
   let current, activeDialog;
 
   function firmwareLabel() {
@@ -22,11 +22,11 @@ globalThis.AE64Cloud = (() => {
       ctx.serial === state.hardware.info?.serialHex;
   }
   function guard(ctx) {
-    if (!valid(ctx)) throw new Error("Keyboard changed. Reconnect and try again.");
+    if (!valid(ctx)) throw new Error("⟦cloud-configs.KeyboardChangedReconnectAndTryAgain⟧");
   }
   function disconnect() {
     const slot = current?.writing;
-    if (slot) setTimeout(() => showToast("Onboard slot " + slot + " may be partially written. The local backup and cloud copy remain available.",true),0);
+    if (slot) setTimeout(() => showToast("⟦cloud-configs.OnboardSlot⟧ " + slot + " ⟦cloud-configs.MayBePartiallyWrittenTheLocalBackupAnd⟧",true),0);
     current?.abort.abort();
     current = null;
     activeDialog?.close();
@@ -60,7 +60,7 @@ globalThis.AE64Cloud = (() => {
       data = await res.json();
     } catch {
       ctx.ready = false;
-      throw new Error("Cloud Configs unavailable · Retry");
+      throw new Error("⟦cloud-configs.CloudConfigsUnavailableRetry⟧");
     } finally {
       clearTimeout(timeout);
       ctx.abort.signal.removeEventListener("abort", abort);
@@ -69,7 +69,7 @@ globalThis.AE64Cloud = (() => {
     if (!res.ok) {
       if (res.status === 409 || res.status === 404 && path.startsWith("cloud-slots/")) return conflict(ctx);
       if (res.status >= 500 || res.status === 429) ctx.ready = false;
-      throw new Error(data.error || "Cloud Configs unavailable · Retry");
+      throw new Error(data.error || "⟦cloud-configs.CloudConfigsUnavailableRetry⟧");
     }
     return data;
   }
@@ -77,13 +77,13 @@ globalThis.AE64Cloud = (() => {
     const {cards} = await api(ctx, register ? "open" : "cloud-slots", register ? "POST" : "GET");
     guard(ctx);
     if (!Array.isArray(cards) || cards.some(c => !slots.includes(c?.slot) || !c.revision))
-      throw new Error("Invalid cloud response.");
+      throw new Error("⟦cloud-configs.InvalidCloudResponse⟧");
     ctx.cards = cards;
     ctx.ready = true;
   }
   async function conflict(ctx) {
     await list(ctx);
-    throw new Error("Cloud slot changed. Check the refreshed cards and try again.");
+    throw new Error("⟦cloud-configs.CloudSlotChangedCheckTheRefreshedCardsAnd⟧");
   }
   async function run(action) {
     const ctx = current;
@@ -105,7 +105,7 @@ globalThis.AE64Cloud = (() => {
       el.dataset.keyboardInput = "allow";
       el.setAttribute("aria-label",title);
       el.innerHTML = '<form><h2>' + esc(title) + '</h2><p>' + esc(details) + '</p>' + fields +
-        '<div role="alert"></div><footer><button class="button ghost" type="button" autofocus>Cancel</button>' +
+        '<div role="alert"></div><footer><button class="button ghost" type="button" autofocus>⟦cancel⟧</button>' +
         '<button type="submit" class="button primary">' + esc(submit) + '</button></footer></form>';
       let value;
       el.querySelector("button").onclick = () => el.close();
@@ -126,26 +126,26 @@ globalThis.AE64Cloud = (() => {
 
   function pick(ctx, toCloud) {
     const options = (toCloud ? slots : state.hardware.configIndexes).map(slot => {
-      const text = toCloud ? "Cloud " + slot + " · " + (bySlot(ctx,slot)?.name || "Empty") : label(slot);
+      const text = toCloud ? "⟦cloud-configs.Cloud⟧ " + slot + " · " + (localeLiteral(bySlot(ctx,slot)?.name) || "⟦macro.Empty⟧") : label(slot);
       return '<option value="' + slot + '">' + esc(text) + '</option>';
     });
-    return dialog(toCloud ? "Save to Cloud" : "Load to Keyboard", toCloud ? warning : "Review the replacement before writing.",
-      "Continue", '<label>Destination<select>' + options.join("") + '</select></label>', el => Number(el.querySelector("select").value));
+    return dialog(toCloud ? "⟦cloud-configs.SaveToCloud⟧" : "⟦cloud-configs.LoadToKeyboard⟧", toCloud ? warning : "⟦cloud-configs.ReviewTheReplacementBeforeWriting⟧",
+      "⟦cloud-configs.Continue⟧", '<label>⟦cloud-configs.Destination⟧<select>' + options.join("") + '</select></label>', el => Number(el.querySelector("select").value));
   }
 
   async function put(ctx, slot, card, bundle) {
     const saved = await api(ctx,"cloud-slots/" + slot,"PUT",card,bundle);
     guard(ctx);
     ctx.cards = [...ctx.cards.filter(c => c.slot !== slot), saved];
-    showToast("Saved to cloud slot " + slot + ".");
+    showToast("⟦cloud-configs.SavedToCloudSlot⟧ " + slot + ".");
   }
 
   async function save(ctx, onboard, slot) {
-    if (pendingChangeCount()) throw new Error("Apply or revert onboard edits before saving to cloud.");
+    if (pendingChangeCount()) throw new Error("⟦cloud-configs.ApplyOrRevertOnboardEditsBeforeSavingTo⟧");
     if (slot === undefined) slot = await pick(ctx,true);
     if (!slots.includes(slot)) return;
     const card = bySlot(ctx,slot);
-    if (card && !await dialog("Replace cloud slot " + slot + "?", card.name + " will be replaced by " + label(onboard) + ".\n\n" + warning,"Replace cloud profile")) return;
+    if (card && !await dialog("⟦cloud-configs.ReplaceCloudSlot⟧ " + slot + "?", localeLiteral(card.name) + " ⟦cloud-configs.willReplace⟧ " + label(onboard) + ".\n\n" + warning,"⟦cloud-configs.ReplaceCloudProfile⟧")) return;
     guard(ctx);
     const session = migrationSession();
     const sourceLabel = firmwareLabel();
@@ -167,27 +167,27 @@ globalThis.AE64Cloud = (() => {
   async function edit(ctx,card) {
     const draft = await get(ctx,card);
     const lights = draft.profile.lighting;
-    const fields = '<label>Profile name<input name="name" required maxlength="32" value="' + esc(draft.name) + '"></label>' +
+    const fields = '<label>⟦profileName⟧<input name="name" required maxlength="32" value="' + esc(draft.name) + '"></label>' +
       '<div class="cloud-colors">' + lights.palette.map((color,i) =>
         '<input aria-label="Main color ' + (i+1) + '" type="color" value="' + esc(color) + '">').join("") + '</div>' +
-      '<label>Main brightness<input name="brightness" type="range" min="0" max="' + Math.max(100, lights.base.brightness) +
+      '<label>⟦cloud-configs.mainBrightness⟧<input name="brightness" type="range" min="0" max="' + Math.max(100, lights.base.brightness) +
       '" value="' + lights.base.brightness + '"></label>';
     const sections = [
-      ["Keymaps and combinations",draft.profile,"keycodes"],["Travel, Rapid Trigger and dead zones",draft.profile,"performance"],
-      ["Advanced keys",draft.native,"advanced"],["Macros and delays",draft.native,"macros"],
-      ["Main effect",lights,"base"],["Light strip",lights,"decorative"],
-      ["Gamepad",draft.custom,"gamepad"],["Fn lighting",draft.custom,"fnLighting"],
-      ["Per-key RGB",draft.custom,"mainRgb"],["Per LED RGB",draft.custom,"perLedRgb"],
-      ["Shared main RGB",draft,"sharedMain"],["Shared strip colors",draft,"sharedStrip"],["Shared switches",draft,"switches"]
+      ["⟦cloud-configs.KeymapsAndCombinations⟧",draft.profile,"keycodes"],["⟦cloud-configs.TravelRapidTriggerAndDeadZones⟧",draft.profile,"performance"],
+      ["⟦cloud-configs.AdvancedKeys⟧",draft.native,"advanced"],["⟦cloud-configs.MacrosAndDelays⟧",draft.native,"macros"],
+      ["⟦cloud-configs.MainEffect⟧",lights,"base"],["⟦lightingDecorative⟧",lights,"decorative"],
+      ["Gamepad",draft.custom,"gamepad"],["⟦cloud-configs.FnLighting⟧",draft.custom,"fnLighting"],
+      ["⟦cloud-configs.PerKeyRgb⟧",draft.custom,"mainRgb"],["⟦app.PerLedRgb⟧",draft.custom,"perLedRgb"],
+      ["⟦cloud-configs.SharedMainRgb⟧",draft,"sharedMain"],["⟦cloud-configs.SharedStripColors⟧",draft,"sharedStrip"],["⟦cloud-configs.SharedSwitches⟧",draft,"switches"]
     ].filter(([,obj,key]) => obj[key] !== undefined);
     const editors = sections.map(([title,obj,key]) =>
       '<details><summary>' + esc(title) + '</summary><textarea spellcheck="false" aria-label="' + esc(title) + '">' +
       esc(JSON.stringify(obj[key],null,2)) + '</textarea></details>').join("");
-    const result = await dialog("Editing cloud slot " + card.slot,card.sourceFirmware + "\nOnly the cloud copy will change.",
-      "Save cloud changes", fields + '<small>Advanced settings · JSON</small>' + editors, el => {
+    const result = await dialog("⟦cloud-configs.EditingCloudSlot⟧ " + card.slot,card.sourceFirmware + "\n⟦cloud-configs.onlyCopy⟧",
+      "⟦cloud-configs.SaveCloudChanges⟧", fields + '<small>⟦cloud-configs.AdvancedSettingsJson⟧</small>' + editors, el => {
         const copy = structuredClone(draft);
         const values = [...el.querySelectorAll("textarea")].map((node,i) => {
-          try { return JSON.parse(node.value); } catch { throw new Error("Invalid JSON in " + sections[i][0]); }
+          try { return JSON.parse(node.value); } catch { throw new Error("⟦cloud-configs.InvalidJsonIn⟧ " + sections[i][0]); }
         });
         sections.forEach(([,obj,key],i) => {
           const group = obj === draft ? copy : obj === draft.profile ? copy.profile : obj === draft.native ?
@@ -208,7 +208,7 @@ globalThis.AE64Cloud = (() => {
   }
 
   async function remove(ctx,card) {
-    if (!await dialog("Delete cloud slot " + card.slot + "?", "Delete “" + card.name + "” from the shared cloud collection? Onboard and local profiles will stay intact.","Delete")) return;
+    if (!await dialog("⟦cloud-configs.DeleteCloudSlot⟧ " + card.slot + "?", "⟦cloud-configs.Delete⟧" + localeLiteral(card.name) + "⟦cloud-configs.FromTheSharedCloudCollectionOnboardAndLocal⟧","⟦cloud-configs.Delete2⟧")) return;
     await api(ctx,"cloud-slots/" + card.slot,"DELETE",card);
     guard(ctx);
     ctx.cards = ctx.cards.filter(c => c.slot !== card.slot);
@@ -222,7 +222,7 @@ globalThis.AE64Cloud = (() => {
     const source = await get(ctx,card);
     guard(ctx);
     const now = migrationSession();
-    if (now.first !== session.first || now.bank !== session.bank) throw new Error("Onboard profile changed. Try again.");
+    if (now.first !== session.first || now.bank !== session.bank) throw new Error("⟦cloud-configs.OnboardProfileChangedTryAgain⟧");
     const [entry] = parseMigration(source,session);
     entry.slot = slot;
     entry.switches = source.switches;
@@ -236,40 +236,40 @@ globalThis.AE64Cloud = (() => {
         guard(ctx);
         reviewed = describe(target);
         const changes = [];
-        if (target.switchChanges?.size) changes.push("switch assignments");
-        if (policy.sharedMain) changes.push("Main RGB");
-        if (policy.sharedStrip) changes.push("strip colors");
+        if (target.switchChanges?.size) changes.push("⟦cloud-configs.switchAssignments⟧");
+        if (policy.sharedMain) changes.push("⟦diagnostics.MainRgb⟧");
+        if (policy.sharedStrip) changes.push("⟦cloud-configs.stripColors⟧");
         const omit = new Set([...skipped,...policy.skipped]);
         const l = source.profile.lighting;
         if (l.base.mode >= lightingModeCount(0,AE64_MAIN_MODE_COUNT) ||
-            l.decorative.base.mode >= lightingModeCount(1,AE64_DECORATIVE_MODE_COUNT)) omit.add("unsupported RGB effects");
-        if (!policy.native.macros) omit.add("macro bindings");
+            l.decorative.base.mode >= lightingModeCount(1,AE64_DECORATIVE_MODE_COUNT)) omit.add("⟦cloud-configs.unsupportedEffects⟧");
+        if (!policy.native.macros) omit.add("⟦cloud-configs.macroBindings⟧");
         const conversion = [];
-        if (source.firmware.baseVersion !== session.firmware.baseVersion) conversion.push("logical key and lighting records for the new base");
-        if (policy.custom.fnLighting && fnLightingView.caps?.encoding === 1) conversion.push("Fn palette to supported colors");
-        if (source.sharedMain && policy.custom.mainRgb) conversion.push("shared Main RGB to per-profile colors");
+        if (source.firmware.baseVersion !== session.firmware.baseVersion) conversion.push("⟦cloud-configs.LogicalKeyAndLightingRecordsForTheNew⟧");
+        if (policy.custom.fnLighting && fnLightingView.caps?.encoding === 1) conversion.push("⟦cloud-configs.FnPaletteToSupportedColors⟧");
+        if (source.sharedMain && policy.custom.mainRgb) conversion.push("⟦cloud-configs.SharedMainRgbToPerProfileColors⟧");
         const lines = [
-          "Replace “" + target.bundle.name + "” with “" + source.name + "” from cloud slot " + card.slot + "?",
-          "Source · " + card.sourceFirmware + " · " + card.osLayout,
-          "Keyboard · " + firmwareLabel(),
-          "Shared across onboard slots · " + (changes.join(", ") || "none"),
-          "Converted · " + (conversion.join(", ") || "none"),
-          "Skipped · " + ([...omit].join(", ") || "none"),
-          "Reference only · " + migrationReferenceText(source.reference),
-          "The outgoing profile will be saved in Inactive profiles before writing. This can replace macros and advanced actions."
+          "⟦cloud-configs.Replace⟧" + localeLiteral(target.bundle.name) + "⟦cloud-configs.With⟧" + localeLiteral(source.name) + "⟦cloud-configs.FromCloudSlot⟧ " + card.slot + "?",
+          "⟦cloud-configs.Source⟧ " + card.sourceFirmware + " · " + card.osLayout,
+          "⟦cloud-configs.Keyboard⟧ " + firmwareLabel(),
+          "⟦cloud-configs.SharedAcrossOnboardSlots⟧ " + (changes.join(", ") || "none"),
+          "⟦cloud-configs.Converted⟧ " + (conversion.join(", ") || "none"),
+          "⟦cloud-configs.Skipped⟧ " + ([...omit].join(", ") || "none"),
+          "⟦cloud-configs.ReferenceOnly⟧ " + migrationReferenceText(source.reference),
+          "⟦cloud-configs.TheOutgoingProfileWillBeSavedInInactive⟧"
         ];
         hideProgress();
-        const ok = await dialog("Replace onboard slot " + (slot + 1) + "?",lines.join("\n\n"),"Back up and replace");
+        const ok = await dialog("⟦cloud-configs.ReplaceOnboardSlot⟧ " + (slot + 1) + "?",lines.join("\n\n"),"⟦cloud-configs.BackUpAndReplace⟧");
         guard(ctx);
         return ok;
       },
       backup(target, reference) {
         guard(ctx);
-        if (describe(target) !== reviewed || pendingChangeCount()) throw new Error("Destination changed. Review it again.");
+        if (describe(target) !== reviewed || pendingChangeCount()) throw new Error("⟦cloud-configs.DestinationChangedReviewItAgain⟧");
         const backup = addInactiveProfile({...target.bundle,sourceLabel:firmwareLabel(),reference,
           switches:keys.map(({id})=>migrationSwitch(target.performance[id]))});
         if (!inactiveProfiles().some(r=>r.id===backup.id && profileCoreEqual(r.bundle,backup.bundle)))
-          throw new Error("Local backup could not be verified. Restore stopped.");
+          throw new Error("⟦cloud-configs.LocalBackupCouldNotBeVerifiedRestoreStopped⟧");
         ctx.writing = slot + 1;
       }
     }).finally(() => { ctx.writing = null; });
@@ -283,20 +283,20 @@ globalThis.AE64Cloud = (() => {
   function cards(panel) {
     const ctx = valid(current) ? current : null;
     const enabled = ctx?.ready && !ctx.busy;
-    const status = !ctx ? "Connect a keyboard to open its cloud slots." :
-      ctx.busy ? (ctx.ready ? "Working…" : "Opening cloud slots…") :
-      ctx.ready ? ctx.cards.length + " of 8 saved" : "Cloud Configs unavailable · Retry";
-    panel.innerHTML = '<div class="panel-head"><div><h2>Cloud Configs</h2><p>Keep spare profiles online for this keyboard. Connect it in another browser to access them.</p><p role="status">' + esc(status) +
+    const status = !ctx ? "⟦cloud-configs.ConnectAKeyboardToOpenItsCloudSlots⟧" :
+      ctx.busy ? (ctx.ready ? "⟦working⟧" : "⟦cloud-configs.OpeningCloudSlots⟧") :
+      ctx.ready ? ctx.cards.length + " of 8 saved" : "⟦cloud-configs.CloudConfigsUnavailableRetry⟧";
+    panel.innerHTML = '<div class="panel-head"><div><h2>⟦cloud-configs.CloudConfigs⟧</h2><p>⟦cloud-configs.KeepSpareProfilesOnlineForThisKeyboardConnect⟧</p><p role="status">' + esc(status) +
       '</p></div><div class="cloud-actions"><button class="button ghost small" data-refresh>' +
-      (ctx?.ready ? "Refresh" : "Retry") + '</button><button class="button primary small" data-save>Save to Cloud</button></div></div>' +
+      (ctx?.ready ? "⟦refresh⟧" : "⟦cloud-configs.Retry⟧") + '</button><button class="button primary small" data-save>⟦cloud-configs.SaveToCloud⟧</button></div></div>' +
       '<p class="cloud-warning">' + esc(warning) + '</p><div class="cloud-grid"></div>';
     const reload = panel.querySelector("[data-refresh]"), upload = panel.querySelector("[data-save]");
     reload.disabled = !ctx || ctx.busy;
     reload.onclick = () => run(c => list(c,!c.ready));
     upload.disabled = !enabled;
     upload.onclick = () => run(async c => {
-      const slot = await dialog("Save to Cloud",warning,"Choose cloud slot",
-        '<label>Onboard profile<select>' + state.hardware.configIndexes.map(i =>
+      const slot = await dialog("⟦cloud-configs.SaveToCloud⟧",warning,"⟦cloud-configs.ChooseCloudSlot⟧",
+        '<label>⟦onboardProfile⟧<select>' + state.hardware.configIndexes.map(i =>
           '<option value="'+i+'" '+(i===Number(state.profile.profileIndex)?"selected":"")+'>'+esc(label(i))+'</option>').join("") +
           '</select></label>', el=>Number(el.querySelector("select").value));
       if (slot !== undefined) await save(c,slot);
@@ -306,11 +306,11 @@ globalThis.AE64Cloud = (() => {
       const node = document.createElement("article");
       node.dataset.cloudSlot = String(slot);
       node.className = "cloud-card" + (card ? " saved" : "");
-      node.innerHTML = '<small>Cloud ' + String(slot).padStart(2,"0") + '</small>' + (card ?
-        '<b>' + esc(card.name) + '</b><span>' + esc(card.sourceFirmware) + '</span><span>' +
+      node.innerHTML = '<small>⟦cloud-configs.Cloud⟧ ' + String(slot).padStart(2,"0") + '</small>' + (card ?
+        '<b>' + esc(localeLiteral(card.name)) + '</b><span>' + esc(card.sourceFirmware) + '</span><span>' +
         esc(card.osLayout) + ' · ' + esc(new Date(card.updatedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})) +
-        '</span><div class="cloud-actions"><button data-load>Load to Keyboard</button><button data-edit>Edit</button><button data-delete>Delete</button></div>' :
-        '<span>' + (ctx?.ready ? "Drop an onboard profile here" : "—") + '</span>');
+        '</span><div class="cloud-actions"><button data-load>⟦cloud-configs.LoadToKeyboard⟧</button><button data-edit>⟦pages.Edit⟧</button><button data-delete>⟦cloud-configs.Delete2⟧</button></div>' :
+        '<span>' + (ctx?.ready ? "⟦cloud-configs.DropAnOnboardProfileHere⟧" : "—") + '</span>');
       panel.querySelector(".cloud-grid").append(node);
       if (!card) continue;
       node.draggable = Boolean(enabled);

@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const { fixture, Model: M } = require("./fixture.cjs");
 const caps = { verified: true, curvePoints: true, protocolVersion: 1, boardId: 0x0030000a, transports: { xinput: true } };
@@ -14,7 +15,7 @@ async function main() {
   assert.equal(clean.nodes.get("profileName").value, onboard.name, "A previously confirmed local copy cannot hide a different active keyboard profile");
   assert.equal(reads, 64, "Read every key even when selected-switch values are cached");
   assert.equal(clean.nodes.get("maxTravelMm").value, "3.310");assert.equal(clean.nodes.get("endMm").value, "3.310");
-  assert.match(clean.nodes.get("travelSyncStatus").textContent, /automatically.*64 keys/);
+  assert.match(english(clean.nodes.get("travelSyncStatus").textContent), /automatically.*64 keys/);
   assert.ok(!clean.nodes.has("previewButtons") && !clean.nodes.has("simulateTravel") && !clean.nodes.has("liveTravel"));
   const saved = clean.saved();clean.component.dispose();
   const edited = { ...saved, name: "Unsaved local work", mode: "off" };
@@ -24,9 +25,9 @@ async function main() {
     if (key.id === 40) throw Error("Enter read timed out");
     return { key: key.id, maxTravelUm: 3310 };
   } });
-  await retry.component.ready;assert.match(retry.nodes.get("travelSyncStatus").textContent, /Enter read timed out/);
+  await retry.component.ready;assert.match(english(retry.nodes.get("travelSyncStatus").textContent), /Enter read timed out/);
   retry.component.acceptSettingsRefresh({ ...caps, config: onboard }, null, transport);
-  assert.match(retry.nodes.get("travelSyncStatus").textContent, /automatically.*64 keys/);retry.component.dispose();
+  assert.match(english(retry.nodes.get("travelSyncStatus").textContent), /automatically.*64 keys/);retry.component.dispose();
   let release, pendingReads = 0;
   const pending = fixture({ transport, protocol, readKeyTravel: (key) => key.id === 40 ? new Promise((resolve) => { release = resolve; }) : Promise.resolve({ key: key.id, maxTravelUm: 3310 }) });
   for (let i = 0; i < 30 && !release; i++) await Promise.resolve();

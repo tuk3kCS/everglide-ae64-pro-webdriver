@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { AE64HidTransport, SOCD_MODE } = require("../../protocol.js");
 function fixture(firmware) {
@@ -35,12 +36,12 @@ async function main() {
     assert.deepEqual(f.packets.map((p) => p[3]), [0, 1, 2, 3, 4, 5]);
     assert.equal(f.nodes.get("livePressKey").textContent, "W", "A selected idle Q must not freeze the gauge for W");
     assert.match(f.nodes.get("livePressValue").innerHTML, /^2.500/);assert.equal(f.nodes.get("livePressPanel").props.get("--press-distance"), "62.50%");
-    assert.equal(f.nodes.get("livePressScope").textContent, "All keys");assert.match(f.nodes.get("pressedKeyList").innerHTML, /W.*2.500/);
+    assert.equal(english(f.nodes.get("livePressScope").textContent), "All keys");assert.match(english(f.nodes.get("pressedKeyList").innerHTML), /W.*2.500/);
     f.state.livePressSelectionOnly = true;f.run("updateTravelVisuals()");assert.equal(f.nodes.get("livePressKey").textContent, "Q");assert.match(f.nodes.get("livePressValue").innerHTML, /^0.000/);
-    f.routes.set("2:1", 1500);await f.run("startTravel()");assert.match(f.nodes.get("livePressValue").innerHTML, /^1.500/);assert.equal(f.nodes.get("livePressScope").textContent, "1 selected");
+    f.routes.set("2:1", 1500);await f.run("startTravel()");assert.match(english(f.nodes.get("livePressValue").innerHTML), /^1.500/);assert.equal(english(f.nodes.get("livePressScope").textContent), "1 selected");
     f.state.livePressSelectionOnly = false;f.routes.set("3:13", 4000);await f.run("startTravel()");assert.equal(f.nodes.get("livePressKey").textContent, "Enter");
     assert.equal(f.nodes.get("livePressPanel").props.get("--press-distance"), "100.00%");assert.match(f.nodes.get("livePressValue").innerHTML, /^3.310/);
-    f.routes.clear();await f.run("startTravel()");assert.match(f.nodes.get("livePressValue").innerHTML, /^0.000/);assert.equal(f.nodes.get("livePressKey").textContent, "Q");assert.match(f.nodes.get("pressedKeyList").innerHTML, /Press any key/);
+    f.routes.clear();await f.run("startTravel()");assert.match(english(f.nodes.get("livePressValue").innerHTML), /^0.000/);assert.equal(f.nodes.get("livePressKey").textContent, "Q");assert.match(english(f.nodes.get("pressedKeyList").innerHTML), /Press any key/);
     f.state.selectedKeys.clear();f.state.livePressSelectionOnly = true;assert.equal(f.run("liveTravelTarget().selectedCount"), 0, "Empty selection falls back to all keys");
     f.run("stopTravelPolling(true)");assert.equal(f.state.hardware.travelValues.size, 0);
   }

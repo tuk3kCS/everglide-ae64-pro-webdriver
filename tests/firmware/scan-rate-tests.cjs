@@ -1,5 +1,6 @@
 "use strict";
 
+const { english, englishError } = require("../english.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -85,7 +86,7 @@ function fixture() {
   return {
     state, document, flashInventoryView, calls, writes, samples, timers, advance, sync, run, connection,
     times: () => writes.map(({ time }) => time),
-    text: (id) => document.querySelector(id).textContent,
+    text: (id) => english(document.querySelector(id).textContent),
     node: (id) => document.querySelector(id),
     hide: (hidden) => { document.hidden = hidden; events.get("visibilitychange")(); },
     home: (hidden) => { workspaceHidden = hidden; sync(); },
@@ -117,7 +118,7 @@ async function wire() {
     assert.equal(await Protocol.readNativeWatchdog(verify(unavailable, 0x37), beforeSend), null);
   }
   for (const malformed of [{ flags: 2 }, { version: 2 }, { length: 11 }, { reserved: 1 }])
-    await assert.rejects(Protocol.readScanRate(verify(malformed, 0x36), beforeSend), /Invalid diagnostic snapshot/);
+    await assert.rejects(Protocol.readScanRate(verify(malformed, 0x36), beforeSend), englishError(/Invalid diagnostic snapshot/));
   assert.equal(claimed, 10);
   const nativeRuntime = await Protocol.readRuntimeDiagnostics(verify({ length: 54, flags: 0 }, 0x2f), {
     basePerformance: true, beforeSend,
@@ -146,7 +147,7 @@ async function wire() {
     machineTimer: 9007199254740993n, freshAcquisitions: null,
   });
   assert.equal((await Protocol.readAdcPipeline(adcTransport(0x1f), beforeSend)).machineTimer, null);
-  await assert.rejects(Protocol.readAdcPipeline(adcTransport(0x7f), beforeSend), /Invalid ADC/);
+  await assert.rejects(Protocol.readAdcPipeline(adcTransport(0x7f), beforeSend), englishError(/Invalid ADC/));
 }
 
 async function developmentDiagnostics() {
@@ -192,7 +193,7 @@ async function developmentDiagnostics() {
   }};
   const guard = () => reads++;
   const read = id => Protocol.readKeySnapshot(transport, id, guard);
-  for (const id of [-1, 64, 1.5, "1"]) await assert.rejects(read(id), /Invalid physical/);
+  for (const id of [-1, 64, 1.5, "1"]) await assert.rejects(read(id), englishError(/Invalid physical/));
   assert.equal(reads, 0);
   for (let id = 0; id < 64; id++) {
     const s = await read(id);
@@ -212,16 +213,16 @@ async function developmentDiagnostics() {
   assert.deepEqual(empty.usages, []);
   for (const [i, v] of [[0, 0], [1, 22], [3, 21], [4, 4], [6, 2], [31, 8], [33, 5], [38, 3], [53, 255]]) {
     corrupt = p => p[i] = v;
-    await assert.rejects(read(23), /Invalid physical/);
+    await assert.rejects(read(23), englishError(/Invalid physical/));
   }
   corrupt = () => {};
   for (let i = 0; i <= 10; i++) {
     const result = await Protocol.readScanIntervals(transport, guard, i);
     assert.deepEqual(result, { count: 5000000, last: 1100, min: 1000, max: 2000, total: 8589934597n, overhead: 12 });
   }
-  await assert.rejects(Protocol.readScanIntervals(transport, guard, 11), /Invalid timing/);
+  await assert.rejects(Protocol.readScanIntervals(transport, guard, 11), englishError(/Invalid timing/));
   corrupt = p => p[15] = 1;
-  await assert.rejects(Protocol.readScanIntervals(transport, guard), /Invalid scan interval range/);
+  await assert.rejects(Protocol.readScanIntervals(transport, guard), englishError(/Invalid scan interval range/));
 }
 
 async function measurements() {
@@ -249,7 +250,7 @@ async function measurements() {
   assert.equal(f.run("scanRateMonitor.session.max"), 2000);
   assert.equal(f.run("scanRateMonitor.session.invocations"), 6960);
   assert.equal(f.run("scanRateMonitor.session.elapsed"), 3980);
-  assert.equal(f.node("#scanRateGraph")["aria-label"], "Native scan rate over the last 2 samples");
+  assert.equal(english(f.node("#scanRateGraph")["aria-label"]), "Native scan rate over the last 2 samples");
   await f.advance(6000);
   assert.equal(f.text("#scanRateFrequency"), "—", "reboot starts a new session measurement");
   assert.match(f.text("#scanRateStatus"), /counters restarted/);

@@ -2,25 +2,25 @@
 (function (root) {
   "use strict";
   const MAGIC = [70, 78, 82, 49], BYTES = 378, MAIN_BYTES = 360, BOARD = 0x0030000a;
-  const STATUS = ["ok", "unsupported operation", "invalid packet", "configuration changed; read again", "invalid configuration", "incomplete transfer", "checksum mismatch", "backend unavailable", "storage failure"];
+  const STATUS = ["ok", "unsupported operation", "invalid packet", "⟦fn-rgb.ConfigurationChangedReadAgain⟧", "invalid configuration", "incomplete transfer", "checksum mismatch", "backend unavailable", "storage failure"];
   let sequence = 0;
   const locks = new WeakSet();
   const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
-  class UnsupportedFirmwareError extends Error { constructor() { super("This firmware does not support custom Fn lighting."); this.name = "UnsupportedFirmwareError"; } }
+  class UnsupportedFirmwareError extends Error { constructor() { super("⟦fn-rgb.ThisFirmwareDoesNotSupportCustomFnLighting⟧"); this.name = "UnsupportedFirmwareError"; } }
   function crc32(bytes) {
     let crc = 0xffffffff;
     for (const value of bytes) { crc ^= value; for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0); }
     return (crc ^ 0xffffffff) >>> 0;
   }
   function selector(profile, layer) {
-    if (!Number.isInteger(profile) || profile < 0 || profile > 3 || !Number.isInteger(layer) || layer < 0 || layer > 3) throw new RangeError("Choose profile 1–4 and Main or Fn layer 1–3.");
+    if (!Number.isInteger(profile) || profile < 0 || profile > 3 || !Number.isInteger(layer) || layer < 0 || layer > 3) throw new RangeError("⟦fn-rgb.ChooseProfileAndMainOrFnLayer⟧");
   }
   function encode(colors) {
-    if (!Array.isArray(colors) || colors.length !== 126 || colors.some((c) => !/^#[0-9a-f]{6}$/i.test(c))) throw new RangeError("Fn lighting requires 126 RGB matrix colors.");
+    if (!Array.isArray(colors) || colors.length !== 126 || colors.some((c) => !/^#[0-9a-f]{6}$/i.test(c))) throw new RangeError("⟦fn-rgb.FnLightingRequiresRgbMatrixColors⟧");
     return Uint8Array.from(colors.flatMap((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))));
   }
   function decode(bytes) {
-    if (bytes.length !== BYTES) throw new RangeError("Invalid Fn lighting size.");
+    if (bytes.length !== BYTES) throw new RangeError("⟦fn-rgb.InvalidFnLightingSize⟧");
     return Array.from({ length: 126 }, (_, i) => "#" + Array.from(bytes.slice(i * 3, i * 3 + 3), (v) => v.toString(16).padStart(2, "0")).join(""));
   }
   function pack565(r, g, b) {
@@ -32,7 +32,7 @@
       .map((channel) => channel.toString(16).padStart(2, "0")).join("");
   }
   function quantizeFn565Color(color) {
-    if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) throw new RangeError("Fn lighting requires six-digit HEX colors.");
+    if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) throw new RangeError("⟦fn-rgb.FnLightingRequiresSixDigitHexColors⟧");
     return unpack565(pack565(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))));
   }
   function encodeFn565(colors) {
@@ -44,18 +44,18 @@
     return bytes;
   }
   function decodeFn565(bytes) {
-    if (bytes.length !== 180) throw new RangeError("Invalid RGB565 Fn lighting size.");
+    if (bytes.length !== 180) throw new RangeError("⟦fn-rgb.InvalidRgb565FnLightingSize⟧");
     const data = view(bytes);
     return Array.from({ length: 126 }, (_, i) => i % 21 < 15
       ? unpack565(data.getUint16((Math.floor(i / 21) * 15 + i % 21) * 2, true)) : "#000000");
   }
   function encodeMain(matrix) {
-    if (!Array.isArray(matrix) || matrix.length !== 126) throw new RangeError("Main lighting requires a 6 × 21 matrix.");
+    if (!Array.isArray(matrix) || matrix.length !== 126) throw new RangeError("⟦fn-rgb.MainLightingRequiresAMatrix⟧");
     const bytes = new Uint8Array(MAIN_BYTES);
     for (let row = 0; row < 6; row++) for (let col = 0; col < 15; col++) {
       const { b, g, r, custom } = matrix[row * 21 + col] || {};
       if (![b, g, r].every((v) => Number.isInteger(v) && v >= 0 && v <= 255) || typeof custom !== "boolean")
-        throw new RangeError("Main lighting requires a color and override flag for each native LED.");
+        throw new RangeError("⟦fn-rgb.MainLightingRequiresAColorAndOverrideFlag⟧");
       bytes.set([b, g, r, custom ? 255 : 0], (row * 15 + col) * 4);
     }
     return bytes;
@@ -65,18 +65,18 @@
       const col = index % 21, offset = (Math.floor(index / 21) * 15 + col) * 4;
       if (col >= 15) return { r: 0, g: 0, b: 0, custom: false };
       const [b, g, r, flag] = bytes.subarray(offset, offset + 4);
-      if (flag !== 0 && flag !== 255) throw new Error("Invalid Main lighting override flag.");
+      if (flag !== 0 && flag !== 255) throw new Error("⟦fn-rgb.InvalidMainLightingOverrideFlag⟧");
       return { b, g, r, custom: flag === 255 };
     });
   }
   async function request(transport, command, payload = []) {
-    if (!transport?.raw) throw new Error("Connect the keyboard first.");
-    if (payload.length > 54) throw new RangeError("Fn lighting packet too large.");
+    if (!transport?.raw) throw new Error("⟦profile-files.ConnectTheKeyboardFirst⟧");
+    if (payload.length > 54) throw new RangeError("⟦fn-rgb.FnLightingPacketTooLarge⟧");
     const outgoing = new Uint8Array(64); outgoing.set([0x10, command, 1, ++sequence & 255, ...MAGIC, 0, payload.length]); outgoing.set(payload, 10);
     const reply = await transport.raw(outgoing, { timeout: 2500, matcher: (b) => b[0] === 0x10 && (b[1] === 255 || b[1] === command && b[3] === outgoing[3] && MAGIC.every((v, i) => b[4 + i] === v)) });
     if (reply[0] === 0x10 && reply[1] === 255) throw new UnsupportedFirmwareError();
-    if (reply.length !== 64 || reply[0] !== 0x10 || reply[1] !== command || reply[2] !== 1 || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("Invalid Fn lighting response.");
-    if (reply[8]) throw new Error(`Fn lighting: ${STATUS[reply[8]] || "unknown keyboard error"}.`);
+    if (reply.length !== 64 || reply[0] !== 0x10 || reply[1] !== command || reply[2] !== 1 || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("⟦fn-rgb.InvalidFnLightingResponse⟧");
+    if (reply[8]) throw new Error(`⟦fn-rgb.FnLighting¦${STATUS[reply[8]] || "⟦fn-rgb.UnknownKeyboardError⟧"}⟧`);
     return reply.slice(10, 10 + reply[9]);
   }
   class Client {
@@ -94,22 +94,22 @@
       for (let offset = 0; offset < bytes.length; offset += 48) {
         const count = Math.min(48, bytes.length - offset), p = new Uint8Array(9); p.set([profile, layer]); view(p).setUint32(2, caps.revision, true); view(p).setUint16(6, offset, true); p[8] = count;
         const b = await request(this.transport, 0x35, p);
-        if (b.length !== count + 6 || view(b).getUint32(0, true) !== caps.revision || view(b).getUint16(4, true) !== offset) throw new Error("Fn lighting changed while reading. Read again.");
+        if (b.length !== count + 6 || view(b).getUint32(0, true) !== caps.revision || view(b).getUint16(4, true) !== offset) throw new Error("⟦fn-rgb.FnLightingChangedWhileReadingReadAgain⟧");
         bytes.set(b.slice(6), offset);
       }
-      if (crc32(bytes) !== caps.crc32) throw new Error("Fn lighting read-back checksum mismatch.");
+      if (crc32(bytes) !== caps.crc32) throw new Error("⟦fn-rgb.FnLightingReadBackChecksumMismatch⟧");
       return layer ? { ...caps, colors: caps.encoding ? decodeFn565(bytes) : decode(bytes) } : { ...caps, matrix: decodeMain(bytes) };
     }
     async write(profile, layer, input) {
       selector(profile, layer);
-      if (typeof input.enabled !== "boolean" || !layer && !input.enabled || !Number.isInteger(input.revision) || input.revision < 0 || input.revision > 0xffffffff) throw new RangeError("Read this lighting profile before applying it.");
-      if (locks.has(this.transport)) throw new Error("A Fn lighting transfer is already running.");
+      if (typeof input.enabled !== "boolean" || !layer && !input.enabled || !Number.isInteger(input.revision) || input.revision < 0 || input.revision > 0xffffffff) throw new RangeError("⟦fn-rgb.ReadThisLightingProfileBeforeApplyingIt⟧");
+      if (locks.has(this.transport)) throw new Error("⟦fn-rgb.AFnLightingTransferIsAlreadyRunning⟧");
       locks.add(this.transport); let begun = false, committed = false;
       const token = new Uint8Array(8);
       try {
-        if (!root.crypto?.getRandomValues) throw new Error("Secure transaction identifiers are unavailable.");
+        if (!root.crypto?.getRandomValues) throw new Error("⟦fn-rgb.SecureTransactionIdentifiersAreUnavailable⟧");
         do { root.crypto.getRandomValues(token); } while (!token.some(Boolean));
-        if (typeof this.transport.getCurrentConfig !== "function" || await this.transport.getCurrentConfig() !== profile) throw new Error("Switch the onboard keyboard profile to this profile before applying colors.");
+        if (typeof this.transport.getCurrentConfig !== "function" || await this.transport.getCurrentConfig() !== profile) throw new Error("⟦fn-rgb.SwitchTheOnboardKeyboardProfileToThisProfile⟧");
         const caps = await this.capabilities(profile, layer);
         const encodeColors = layer ? caps.encoding ? encodeFn565 : encode : encodeMain;
         const encoded = encodeColors(layer ? input.colors : input.matrix);
@@ -119,10 +119,10 @@
           const chunk = encoded.slice(offset, offset + 44), p = new Uint8Array(10 + chunk.length); p.set(token); view(p).setUint16(8, offset, true); p.set(chunk, 10); await request(this.transport, 0x32, p);
         }
         const reply = await request(this.transport, 0x33, token); committed = true;
-        if (reply.length !== 4) throw new Error("Fn lighting save response was invalid. Read the keyboard before retrying.");
+        if (reply.length !== 4) throw new Error("⟦fn-rgb.FnLightingSaveResponseWasInvalidReadThe⟧");
         const result = await this.read(profile, layer);
         const verified = encodeColors(layer ? result.colors : result.matrix);
-        if (result.encoding !== caps.encoding || result.revision !== view(reply).getUint32(0, true) || result.enabled !== input.enabled || verified.some((value, index) => value !== encoded[index])) throw new Error("Lighting save read-back did not match. Read the keyboard before retrying.");
+        if (result.encoding !== caps.encoding || result.revision !== view(reply).getUint32(0, true) || result.enabled !== input.enabled || verified.some((value, index) => value !== encoded[index])) throw new Error("⟦fn-rgb.LightingSaveReadBackDidNotMatchRead⟧");
         return result;
       } catch (error) {
         if (begun && !committed) { try { await request(this.transport, 0x34, token); } catch (_) { /* Original error stays actionable. */ } }

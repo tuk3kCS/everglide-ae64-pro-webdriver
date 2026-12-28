@@ -16,8 +16,8 @@ const MPT_CAPTURED_EXTENDED_CODES = Object.freeze([
   ...Array.from({ length: 7 }, (_, index) => index + 224),
 ]);
 const MPT_KEY_GROUPS = Object.freeze([
-  { id: "basic", label: "Basic keys", codes: MPT_CAPTURED_BASIC_CODES },
-  { id: "extended", label: "Extended keys", codes: MPT_CAPTURED_EXTENDED_CODES },
+  { id: "basic", label: "⟦basicKeys⟧", codes: MPT_CAPTURED_BASIC_CODES },
+  { id: "extended", label: "⟦dks.ExtendedKeys⟧", codes: MPT_CAPTURED_EXTENDED_CODES },
 ]);
 const MPT_ALLOWED_CODES = new Set(MPT_KEY_GROUPS.flatMap(({ codes }) => codes));
 Object.assign(state, { mptKeyPickerStage: 0, mptKeyPickerGroup: "basic" });
@@ -72,17 +72,17 @@ function multipointDepthBounds(index, draft = state.advancedDraft) {
   return { min: Number((depths[1] + 0.1).toFixed(1)), max: maxTravel };
 }
 function multipointKeyLabel(code) {
-  return Number(code) ? keycodeLabel(Number(code)) : "Not assigned";
+  return Number(code) ? keycodeLabel(Number(code)) : "⟦dks.NotAssigned⟧";
 }
 function multipointRecordDetails(record) {
-  return record.keycodes.map((code, index) => Number(code) ? `${multipointKeyLabel(code)} @ ${Number(record.depths[index]).toFixed(1)} mm` : "").filter(Boolean).join(" · ");
+  return record.keycodes.map((code, index) => Number(code) ? `⟦mpt.Mm¦${multipointKeyLabel(code)}¦${Number(record.depths[index]).toFixed(1)}⟧` : "").filter(Boolean).join(" · ");
 }
 function multipointDraftDetails(draft = state.advancedDraft) {
   return multipointRecordDetails({ keycodes: draft.keycodes, depths: draft.depths });
 }
 function multipointHostKeyboardHtml() {
   return advancedKeyboard({
-    attribute: "mpt-host", label: "Multi-Point Trigger activation key",
+    attribute: "mpt-host", label: "⟦mpt.MultiPointTriggerActivationKey⟧",
     selected: [Number(state.advancedDraft.hostId)], eligible: multipointHostEligible,
   });
 }
@@ -92,10 +92,10 @@ function multipointEditor() {
     keycodes = Array.from({ length: 3 }, (_, index) => Number(draft.keycodes?.[index]) || 0),
     activeStages = keycodes.filter((code) => code > 0).length;
   draft.depths = depths; draft.keycodes = keycodes;
-  return `<div class="mpt-editor"><div class="advanced-intro"><p>Assign two or three outputs at increasing depths. The selected switch sets the maximum travel.</p><span class="badge ${activeStages >= 2 ? "ready" : "experimental"}">${activeStages}/3 OUTPUTS</span></div><div class="mpt-host-heading"><h3>Activation key</h3><strong>${esc(host.n)} · ${maxTravel.toFixed(1)} mm</strong></div>${multipointHostKeyboardHtml()}<div class="mpt-stage-stack">${depths.map((depth, index) => {
+  return `<div class="mpt-editor"><div class="advanced-intro"><p>⟦mpt.AssignTwoOrThreeOutputsAtIncreasingDepths⟧</p><span class="badge ${activeStages >= 2 ? "ready" : "experimental"}">⟦mpt.Outputs¦${activeStages}⟧</span></div><div class="mpt-host-heading"><h3>⟦activationKey⟧</h3><strong>⟦mpt.Mm2¦${esc(host.n)}¦${maxTravel.toFixed(1)}⟧</strong></div>${multipointHostKeyboardHtml()}<div class="mpt-stage-stack">${depths.map((depth, index) => {
     const bounds = multipointDepthBounds(index, draft), assigned = keycodes[index] > 0, optional = index === 2;
-    return `<article class="mpt-stage ${assigned ? "assigned" : "empty"}" style="--mpt-stage:${index + 1}"><div class="mpt-stage-index"><span>0${index + 1}</span><i></i></div><div class="mpt-stage-copy"><small>${optional ? "Optional" : "Required"}</small><button type="button" data-mpt-bind-stage="${index}" class="mpt-key-value ${assigned ? "assigned" : ""}"><span>${assigned ? "Output" : "Choose key"}</span><b>${esc(multipointKeyLabel(keycodes[index]))}</b></button>${optional && assigned ? `<button class="mpt-clear-stage" type="button" data-mpt-clear-stage="2">Clear optional stage</button>` : ""}</div><label class="mpt-depth-control"><span><b>Actuation point</b><output data-mpt-depth-output="${index}">${depth.toFixed(1)} mm</output></span><input type="range" data-mpt-depth="${index}" min="${bounds.min.toFixed(1)}" max="${bounds.max.toFixed(1)}" step="0.1" value="${depth.toFixed(1)}"><small><i>${bounds.min.toFixed(1)}</i><i>${bounds.max.toFixed(1)} mm</i></small></label></article>`;
-  }).join("")}</div><div class="mpt-order-note"><p>Each depth must exceed the one before it. Move the deeper stage first to make more room.</p></div><div class="mpt-footer"><div><span>SWITCH-LIMITED RANGE</span><strong>0.1–${maxTravel.toFixed(1)} mm · 0.1 mm steps</strong><small>${esc(state.switchCatalog.find((entry) => Number(entry.axisV2Id) === Number(state.profile.performance[host.id]?.axisV2Id))?.name || `Axis ${Number(state.profile.performance[host.id]?.axisV2Id) || 0}`)}</small></div><div class="apply-row"><button class="button ghost" id="readMptAdvanced" type="button" ${connected() ? "" : "disabled"}>Read selected record</button><button class="button primary" id="stageMpt" type="button" ${activeStages >= 2 ? "" : "disabled"}>Stage MPT</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">This Multi-Point Trigger record is staged. Apply changes to write and verify it.</p>' : ""}</div>`;
+    return `<article class="mpt-stage ${assigned ? "assigned" : "empty"}" style="--mpt-stage:${index + 1}"><div class="mpt-stage-index"><span>0${index + 1}</span><i></i></div><div class="mpt-stage-copy"><small>${optional ? "⟦mpt.Optional⟧" : "⟦mpt.Required⟧"}</small><button type="button" data-mpt-bind-stage="${index}" class="mpt-key-value ${assigned ? "assigned" : ""}"><span>${assigned ? "⟦mpt.Output⟧" : "⟦chooseKey⟧"}</span><b>${esc(multipointKeyLabel(keycodes[index]))}</b></button>${optional && assigned ? `<button class="mpt-clear-stage" type="button" data-mpt-clear-stage="2">⟦mpt.ClearOptionalStage⟧</button>` : ""}</div><label class="mpt-depth-control"><span><b>⟦mpt.ActuationPoint⟧</b><output data-mpt-depth-output="${index}">⟦diagnostics.Mm¦${depth.toFixed(1)}⟧</output></span><input type="range" data-mpt-depth="${index}" min="${bounds.min.toFixed(1)}" max="${bounds.max.toFixed(1)}" step="0.1" value="${depth.toFixed(1)}"><small><i>${bounds.min.toFixed(1)}</i><i>⟦diagnostics.Mm¦${bounds.max.toFixed(1)}⟧</i></small></label></article>`;
+  }).join("")}</div><div class="mpt-order-note"><p>⟦mpt.EachDepthMustExceedTheOneBeforeIt⟧</p></div><div class="mpt-footer"><div><span>⟦mpt.SwitchLimitedRange⟧</span><strong>⟦dks.MmMmSteps¦${maxTravel.toFixed(1)}⟧</strong><small>${esc(state.switchCatalog.find((entry) => Number(entry.axisV2Id) === Number(state.profile.performance[host.id]?.axisV2Id))?.name || `⟦mpt.Axis¦${Number(state.profile.performance[host.id]?.axisV2Id) || 0}⟧`)}</small></div><div class="apply-row"><button class="button ghost" id="readMptAdvanced" type="button" ${connected() ? "" : "disabled"}>⟦readSelectedRecord⟧</button><button class="button primary" id="stageMpt" type="button" ${activeStages >= 2 ? "" : "disabled"}>⟦stageMpt⟧</button></div></div>${advancedEditorStaged(draft) ? '<p class="socd-stage-note">⟦mpt.ThisMultiPointTriggerRecordIsStagedApply⟧</p>' : ""}</div>`;
 }
 function renderMultipointConfiguration() {
   const body = document.querySelector("#mptConfigBody");
@@ -105,7 +105,7 @@ function renderMultipointConfiguration() {
 }
 function selectMultipointHost(id) {
   const host = keys[Number(id)];
-  if (!multipointHostEligible(host)) return showToast("The original driver only allows a basic keyboard mapping as an MPT host.", true);
+  if (!multipointHostEligible(host)) return showToast("⟦mpt.TheOriginalDriverOnlyAllowsABasicKeyboard⟧", true);
   const record = state.hardware.advancedByKey.get(host.id);
   state.advancedDraft = Number(record?.mode) === ADVANCED_MODE.MPT ? multipointDraftFromRecord(host, record) : defaultMultipointDraft(host.id);
   state.profile.selected = host.id; state.selectedKeys = new Set([host.id]);
@@ -125,10 +125,10 @@ function syncMultipointDepthControls() {
     input.min = bounds.min.toFixed(1); input.max = bounds.max.toFixed(1);
     input.value = Number(state.advancedDraft.depths[index]).toFixed(1);
     const output = document.querySelector(`[data-mpt-depth-output="${index}"]`);
-    if (output) output.textContent = `${input.value} mm`;
+    if (output) output.textContent = `⟦diagnostics.Mm¦${input.value}⟧`;
     const labels = input.parentElement?.querySelectorAll("small i") || [];
     if (labels[0]) labels[0].textContent = input.min;
-    if (labels[1]) labels[1].textContent = `${input.max} mm`;
+    if (labels[1]) labels[1].textContent = `⟦diagnostics.Mm¦${input.max}⟧`;
   });
 }
 function setMultipointDepth(index, value) {
@@ -141,17 +141,17 @@ function openMultipointKeyPicker(stage) {
   const current = Number(state.advancedDraft.keycodes[state.mptKeyPickerStage]) || 0,
     used = state.advancedDraft.keycodes.map(Number).filter((code, index) => code > 0 && index !== state.mptKeyPickerStage);
   openAdvancedKeyPicker({
-    title: `Choose MPT stage ${state.mptKeyPickerStage + 1}`,
-    eyebrow: "MULTI-POINT TRIGGER OUTPUT",
-    context: `MPT · STAGE 0${state.mptKeyPickerStage + 1}`,
-    description: "Choose one output from the exact palette exposed by the original MPT editor.",
+    title: `⟦mpt.ChooseMptStage¦${state.mptKeyPickerStage + 1}⟧`,
+    eyebrow: "⟦mpt.MultiPointTriggerOutput⟧",
+    context: `⟦mpt.MptStage¦${state.mptKeyPickerStage + 1}⟧`,
+    description: "⟦mpt.ChooseOneOutputFromTheExactPaletteExposed⟧",
     groups: MPT_KEY_GROUPS,
     current,
     disabledCodes: used,
     allowClear: state.mptKeyPickerStage === 2,
-    clearLabel: "Clear optional stage",
+    clearLabel: "⟦mpt.ClearOptionalStage⟧",
     accent: "#ffb454",
-    exclusion: "Empty, Transparent, media, mouse, lighting, firmware-control, macro, gamepad and combination values are excluded.",
+    exclusion: "⟦mpt.EmptyTransparentMediaMouseLightingFirmwareControlMacro⟧",
     onSelect: (code) => {
       state.advancedDraft.keycodes[state.mptKeyPickerStage] = code;
       renderMultipointConfiguration();
@@ -165,15 +165,15 @@ function openMultipointKeyPicker(stage) {
 function stageMultipointTrigger() {
   const draft = state.advancedDraft, host = keys[Number(draft.hostId)], keycodes = draft.keycodes.map(Number),
     maxTravel = host ? multipointTravelLimit(host) : 0, depths = normalizeMultipointDepths(draft.depths, maxTravel), active = keycodes.filter((code) => code > 0);
-  if (!multipointHostEligible(host)) return showToast("Choose a physical key with a basic keyboard mapping.", true);
-  if (keycodes[0] <= 0 || keycodes[1] <= 0 || active.length < 2) return showToast("Assign key values to at least stages 1 and 2.", true);
-  if (new Set(active).size !== active.length) return showToast("Each MPT stage must use a different key value.", true);
-  if (keycodes.some((code) => code > 0 && !MPT_ALLOWED_CODES.has(code))) return showToast("One or more MPT key values are not supported by the original driver.", true);
-  if (!(depths[0] < depths[1] && depths[1] < depths[2]) || depths[2] > maxTravel) return showToast("MPT depths must increase in 0.1 mm steps inside the switch travel range.", true);
+  if (!multipointHostEligible(host)) return showToast("⟦dks.ChooseAPhysicalKeyWithABasicKeyboard⟧", true);
+  if (keycodes[0] <= 0 || keycodes[1] <= 0 || active.length < 2) return showToast("⟦mpt.AssignKeyValuesToAtLeastStagesAnd⟧", true);
+  if (new Set(active).size !== active.length) return showToast("⟦mpt.EachMptStageMustUseADifferentKey⟧", true);
+  if (keycodes.some((code) => code > 0 && !MPT_ALLOWED_CODES.has(code))) return showToast("⟦mpt.OneOrMoreMptKeyValuesAreNot⟧", true);
+  if (!(depths[0] < depths[1] && depths[1] < depths[2]) || depths[2] > maxTravel) return showToast("⟦mpt.MptDepthsMustIncreaseInMmStepsInside⟧", true);
   draft.feature = "MPT"; draft.keycodes = keycodes; draft.depths = depths;
   if (Number(state.hardware.advancedByKey.get(host.id)?.mode) === ADVANCED_MODE.MPT) state.dirty.advancedRemovals.delete(host.id);
   stageAdvancedDraft(); state.profile.selected = host.id; state.selectedKeys = new Set([host.id]);
-  render(); renderMultipointConfiguration(); showToast(`MPT staged on ${host.n} with ${active.length} outputs.`);
+  render(); renderMultipointConfiguration(); showToast(`⟦mpt.MptStagedOnWithOutputs¦${host.n}¦${active.length}⟧`);
 }
 function bindMultipointConfiguration() {
   document.querySelectorAll("[data-mpt-host]").forEach((button) => button.addEventListener("click", () => selectMultipointHost(button.dataset.mptHost)));
@@ -185,28 +185,28 @@ function bindMultipointConfiguration() {
 }
 async function applyMultipointDraft(draft, performanceNormalizations) {
   const host = keys[Number(draft.hostId)];
-  if (!multipointHostEligible(host)) throw new Error("MPT requires a physical key with a basic keyboard mapping.");
+  if (!multipointHostEligible(host)) throw new Error("⟦mpt.MptRequiresAPhysicalKeyWithABasic⟧");
   const maxTravel = multipointTravelLimit(host), depths = normalizeMultipointDepths(draft.depths, maxTravel), keycodes = draft.keycodes.map(Number), address = position(host);
-  document.querySelector("#progressDetail").textContent = `MPT: checking ${host.n}`;
+  document.querySelector("#progressDetail").textContent = `⟦mpt.MptChecking¦${host.n}⟧`;
   const [currentRecord, tuning] = await Promise.all([state.transport.getAdvancedKey(address), state.transport.getPerformance(address)]);
-  if (![ADVANCED_MODE.NONE, ADVANCED_MODE.MPT].includes(Number(currentRecord.mode))) throw new Error(`${host.n} already has another advanced assignment. Clear it before creating MPT.`);
+  if (![ADVANCED_MODE.NONE, ADVANCED_MODE.MPT].includes(Number(currentRecord.mode))) throw new Error(`⟦mpt.AlreadyHasAnotherAdvancedAssignmentClearItBefore¦${host.n}⟧`);
   await state.transport.setMultipointTrigger({ position: address, keycodes, depths });
   await state.transport.saveParameters(SAVE_GROUP.ADVANCED);
   const verified = await state.transport.getAdvancedKey(address), valid = Number(verified.mode) === ADVANCED_MODE.MPT && keycodes.every((code, index) => Number(verified.keycodes[index]) === code) && depths.every((depth, index) => closeEnough(verified.depths[index], depth));
-  if (!valid) throw new Error("MPT read-back verification failed.");
+  if (!valid) throw new Error("⟦mpt.MptReadBackVerificationFailed⟧");
   state.hardware.advanced = verified; state.hardware.advancedByKey.set(host.id, verified); state.advancedDraft = { feature: "MPT", hostId: host.id, keycodes: [...keycodes], depths: [...depths] };
-  document.querySelector("#progressDetail").textContent = `MPT: restoring Hall tuning for ${host.n}`;
+  document.querySelector("#progressDetail").textContent = `⟦mpt.MptRestoringHallTuningFor¦${host.n}⟧`;
   const current = await state.transport.getPerformance(address), desired = { ...current, ...tuning, axis: current.axis, calibrate: current.calibrate };
   await state.transport.setPerformance(address, desired);
   const restored = await state.transport.getPerformance(address), comparison = performanceReadbackComparison(desired, restored, true);
-  if (!comparison.valid) throw new Error(`MPT was saved but ${host.n} tuning could not be restored: ${comparison.hard.join(", ")}.`);
+  if (!comparison.valid) throw new Error(`⟦mpt.MptWasSavedButTuningCouldNotBe¦${host.n}¦${comparison.hard.join(", ")}⟧`);
   if (comparison.normalized.length) { const warning = `${host.n}: ${comparison.normalized.join(", ")}`; performanceNormalizations.push(warning); log("Firmware normalized MPT Hall read-back", warning); }
   state.profile.performance[host.id] = restored; state.hardware.performance.set(host.id, restored);
   await state.transport.saveParameters(SAVE_GROUP.PERFORMANCE);
 }
 function multipointFeatureInfo() {
   return {
-    title: "Multi-Point Trigger (MPT)",
-    body: `<div class="feature-info-lead"><p>The captured manufacturer driver describes MPT as triggering different commands in stages during one press.</p><ul><li>Three independent trigger depths.</li><li>Each stage can bind a different key value.</li><li>Manufacturer claim: stage-switching latency below 1 ms.</li></ul><p>Its example is Project CARS: a light press for fine steering, a medium press for normal steering, and a heavy press for a sharp turn.</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/multipoint_trigger.webm" aria-label="Manufacturer Multi-Point Trigger tutorial"></video><div><strong>One press, up to three stages</strong><p>Watch the original demonstration, then choose two required outputs and an optional third output at strictly increasing depths.</p></div></article></div>`,
+    title: "⟦mpt.MultiPointTriggerMpt⟧",
+    body: `<div class="feature-info-lead"><p>⟦mpt.TheCapturedManufacturerDriverDescribesMptAsTriggering⟧</p><ul><li>⟦mpt.ThreeIndependentTriggerDepths⟧</li><li>⟦mpt.EachStageCanBindADifferentKeyValue⟧</li><li>⟦mpt.ManufacturerClaimStageSwitchingLatencyBelowMs⟧</li></ul><p>⟦mpt.ItsExampleIsProjectCarsALightPress⟧</p></div><div class="socd-tutorial-grid"><article><video controls preload="metadata" playsinline src="assets/tutorial-videos/multipoint_trigger.webm" aria-label="⟦mpt.ManufacturerMultiPointTriggerTutorial⟧"></video><div><strong>⟦mpt.OnePressUpToThreeStages⟧</strong><p>⟦mpt.WatchTheOriginalDemonstrationThenChooseTwoRequired⟧</p></div></article></div>`,
   };
 }

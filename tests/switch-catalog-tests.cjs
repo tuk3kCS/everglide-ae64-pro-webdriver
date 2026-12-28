@@ -1,5 +1,6 @@
 "use strict";
 
+const { english, englishError } = require("./english.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -25,7 +26,7 @@ assert.equal(byId.get(8208).display.image, "assets/images/he_switch_images/8208.
 assert.equal(byId.get(8208).image, "assets/images/he_switch_images/8208.png");
 assert.equal(byId.get(13088).display.image, "assets/images/he_switch_images/13088.webp");
 assert.equal(byId.get(13088).image, "assets/images/he_switch_images/13088.webp");
-assert.throws(() => validateSwitchCatalog({ ...catalog, switches: [...catalog.switches, catalog.switches[0]] }), /duplicate/);
+assert.throws(() => validateSwitchCatalog({ ...catalog, switches: [...catalog.switches, catalog.switches[0]] }), englishError(/duplicate/));
 
 const tempRoot = fs.realpathSync(os.tmpdir());
 const workspace = fs.mkdtempSync(path.join(tempRoot, "ae64-switch-test-"));
@@ -65,27 +66,27 @@ try {
   write("upstream.har", har(upstream));
   const check = run("--check", "--from-har", "upstream.har");
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /New profiles: 1/);
-  assert.match(check.stdout, /Retained 1 local profiles omitted upstream: 12432/);
-  assert.match(check.stdout, /Review switch 4352/);
+  assert.match(english(check.stdout), /New profiles: 1/);
+  assert.match(english(check.stdout), /Retained 1 local profiles omitted upstream: 12432/);
+  assert.match(english(check.stdout), /Review switch 4352/);
   assert.equal(fs.readFileSync(destination, "utf8"), initial);
   const apply = run("--from-har", "upstream.har");
   assert.equal(apply.status, 0, apply.stderr);
-  assert.match(apply.stdout, /Additional detail records: 1/);
+  assert.match(english(apply.stdout), /Additional detail records: 1/);
   const updated = fs.readFileSync(destination, "utf8");
   assert.deepEqual(JSON.parse(updated).switches.slice(0, 2), local.switches);
   assert.deepEqual(JSON.parse(updated).switches[2], {
     axisV2Id: 20000, axisRangeMax: 3600, axisCoefficient: 22001, vendor: { id: 9000, name: "New switch", brand: "Test" },
   });
-  assert.match(run("--from-har", "upstream.har").stdout, /up to date/);
+  assert.match(english(run("--from-har", "upstream.har").stdout), /up to date/);
 
   const wrongBoard = new URL(request);
   wrongBoard.searchParams.set("board_id", "0030000d");
   write("upstream.har", har(upstream, wrongBoard.href));
-  assert.match(run("--from-har", "upstream.har").stderr, /no successful AE64 Pro/);
+  assert.match(english(run("--from-har", "upstream.har").stderr), /no successful AE64 Pro/);
   upstream.data[0].list[1].aixsDetail[0].axis_coefficient = 65536;
   write("upstream.har", har(upstream));
-  assert.match(run("--from-har", "upstream.har").stderr, /Invalid or duplicate firmware values/);
+  assert.match(english(run("--from-har", "upstream.har").stderr), /Invalid or duplicate firmware values/);
   assert.equal(fs.readFileSync(destination, "utf8"), updated);
   assert.equal(run("--validate").status, 0);
 } finally {

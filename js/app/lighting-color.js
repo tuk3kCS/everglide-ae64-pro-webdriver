@@ -28,10 +28,10 @@ function rememberAppliedColors(colors) {
 
 function recentColorSwatches(attribute, disabled = false, target = "") {
   const colors = readRecentLightingColors();
-  return `<div class="recent-lighting-colors"><h3>Recently Used</h3>${colors.length
-    ? `<div class="preset-color-row" role="group" aria-label="Recently used colors">${colors.map((color) =>
-        `<button type="button" ${attribute}="${color}" ${target ? `data-lighting-target="${target}"` : ""} style="--preset:${color}" title="Use ${color.toUpperCase()}" aria-label="Use ${color.toUpperCase()}" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></button>`).join("")}</div>`
-    : '<p>Colors appear here after you apply them to the keyboard.</p>'}</div>`;
+  return `<div class="recent-lighting-colors"><h3>⟦lighting-color.RecentlyUsed⟧</h3>${colors.length
+    ? `<div class="preset-color-row" role="group" aria-label="⟦lighting-color.RecentlyUsedColors⟧">${colors.map((color) =>
+        `<button type="button" ${attribute}="${color}" ${target ? `data-lighting-target="${target}"` : ""} style="--preset:${color}" title="⟦lighting-color.Use¦${color.toUpperCase()}⟧" aria-label="⟦lighting-color.Use¦${color.toUpperCase()}⟧" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></button>`).join("")}</div>`
+    : '<p>⟦lighting-color.ColorsAppearHereAfterYouApplyThemTo⟧</p>'}</div>`;
 }
 
 async function verifyLightingOverrides(transport, area, cells, matrix) {
@@ -42,7 +42,7 @@ async function verifyLightingOverrides(transport, area, cells, matrix) {
     const actual = packets.get(packet)[cell % 15], expected = matrix[cell];
     if (!actual || Boolean(actual.custom) !== Boolean(expected.custom) ||
         (expected.custom && rgbToHex(actual) !== rgbToHex(expected)))
-      throw new Error(`Lighting verification failed for area ${area}, LED ${cell}.`);
+      throw new Error(`⟦lighting-color.LightingVerificationFailedForAreaLed¦${area}¦${cell}⟧`);
   }
 }
 
@@ -60,7 +60,7 @@ async function rememberAppliedPalette(transport, area, target, original, palette
   const colors = [...changed].map((index) => {
     if (!verified[index] || rgbToHex(verified[index]) !== normalizeHex(target.palette[index]) ||
         hues && verified[index].hue !== hues[index])
-      throw new Error(`Palette read-back verification failed for area ${area}, color ${index}.`);
+      throw new Error(`⟦lighting-color.PaletteReadBackVerificationFailedForAreaColor¦${area}¦${index}⟧`);
     return rgbToHex(verified[index]);
   });
   rememberAppliedColors(colors);
@@ -94,7 +94,7 @@ function hsvToHex(hue, saturation, value) {
 
 function colorChannelInputs(prefix, color, disabled = false) {
   const rgb = hexToRgb(color);
-  return `<div class="color-channel-grid editable-color-channels" aria-label="RGB channels">${[["R", rgb.r], ["G", rgb.g], ["B", rgb.b]].map(([channel, value]) => `<label><b>${channel}</b><input id="${prefix}${channel}" type="number" inputmode="numeric" min="0" max="255" step="1" value="${value}" aria-label="${channel} channel, 0 to 255" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></label>`).join("")}</div>`;
+  return `<div class="color-channel-grid editable-color-channels" aria-label="⟦rgbChannels⟧">${[["R", rgb.r], ["G", rgb.g], ["B", rgb.b]].map(([channel, value]) => `<label><b>${channel}</b><input id="${prefix}${channel}" type="number" inputmode="numeric" min="0" max="255" step="1" value="${value}" aria-label="⟦lighting-color.ChannelTo¦${channel}⟧" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></label>`).join("")}</div>`;
 }
 
 function updateColorChannelInputs(prefix, color) {
@@ -114,7 +114,7 @@ function bindRgbColorInputs(prefix, onColor, currentColor) {
     const values = inputs.map((input) => Number(input.value)), valid = inputs.every((input, index) => input.value !== "" && Number.isInteger(values[index]) && values[index] >= 0 && values[index] <= 255);
     if (valid) return onColor(rgbToHex({ r: values[0], g: values[1], b: values[2] }));
     updateColorChannelInputs(prefix, currentColor());
-    showToast("RGB channels must be whole numbers from 0 to 255.", true);
+    showToast("⟦lighting-color.RgbChannelsMustBeWholeNumbersFromTo⟧", true);
   };
   inputs.forEach((input) => {
     input.addEventListener("change", apply);
@@ -124,7 +124,7 @@ function bindRgbColorInputs(prefix, onColor, currentColor) {
 
 function perKeyColorPicker(color, disabled = false) {
   const rgb = hexToRgb(color), hsv = rgbToHsv(rgb);
-  return `<div class="custom-color-picker ${disabled ? "disabled" : ""}" id="perKeyColorPicker" style="--picker-color:${esc(color)};--picker-hue:${hsv.h.toFixed(1)}"><div class="custom-color-stage"><div class="custom-color-sv" id="keyColorSurface" role="slider" tabindex="${disabled ? "-1" : "0"}" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(hsv.v * 100)}" style="--picker-s:${(hsv.s * 100).toFixed(2)}%;--picker-v:${(hsv.v * 100).toFixed(2)}%"><i aria-hidden="true"></i></div><label class="custom-hue-row"><span>Hue</span><input id="keyColorHue" type="range" min="0" max="360" step="1" value="${Math.round(hsv.h)}" ${disabled ? "disabled" : ""}></label></div><div class="custom-color-details"><div class="custom-color-swatch" aria-hidden="true"></div><label class="field"><span>HEX</span><input id="keyColorHex" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${esc(color.toUpperCase())}" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></label>${colorChannelInputs("keyColor", color, disabled)}${recentColorSwatches("data-key-color-preset", disabled)}<small>Drag in the color field or type a HEX/RGB value. Selected keys update in the keyboard preview immediately.</small></div></div>`;
+  return `<div class="custom-color-picker ${disabled ? "disabled" : ""}" id="perKeyColorPicker" style="--picker-color:${esc(color)};--picker-hue:${hsv.h.toFixed(1)}"><div class="custom-color-stage"><div class="custom-color-sv" id="keyColorSurface" role="slider" tabindex="${disabled ? "-1" : "0"}" aria-label="⟦lighting-color.ColorSaturationAndBrightness⟧" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(hsv.v * 100)}" style="--picker-s:${(hsv.s * 100).toFixed(2)}%;--picker-v:${(hsv.v * 100).toFixed(2)}%"><i aria-hidden="true"></i></div><label class="custom-hue-row"><span>⟦hue⟧</span><input id="keyColorHue" type="range" min="0" max="360" step="1" value="${Math.round(hsv.h)}" ${disabled ? "disabled" : ""}></label></div><div class="custom-color-details"><div class="custom-color-swatch" aria-hidden="true"></div><label class="field"><span>⟦fn-lighting.Hex⟧</span><input id="keyColorHex" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${esc(color.toUpperCase())}" data-keyboard-input="allow" ${disabled ? "disabled" : ""}></label>${colorChannelInputs("keyColor", color, disabled)}${recentColorSwatches("data-key-color-preset", disabled)}<small>⟦lighting-color.DragInTheColorFieldOrTypeA⟧</small></div></div>`;
 }
 
 function updatePerKeyColorPicker(color) {
@@ -205,7 +205,7 @@ function bindPerKeyColorPicker() {
   hex?.addEventListener("change", (event) => {
     if (!stagePerKeyPreviewColor(event.target.value)) {
       updatePerKeyColorPicker(currentKeyColor());
-      showToast("Use a six-digit HEX color, for example #73F0C0.", true);
+      showToast("⟦fn-lighting.UseASixDigitHexColorForExample⟧", true);
     }
   });
   bindRgbColorInputs("keyColor", stagePerKeyPreviewColor, () => currentKeyColor());
@@ -241,7 +241,7 @@ function bindStripColorInputs() {
   const current = () => state.profile.lighting.decorative.perLed[state.stripSelected] || "#73f0c0", reject = () => {
     const color = current(), hex = document.querySelector("#stripColorHex");
     if (hex) hex.value = color.toUpperCase();
-    showToast("Use a six-digit HEX color, for example #73F0C0.", true);
+    showToast("⟦fn-lighting.UseASixDigitHexColorForExample⟧", true);
   };
   document.querySelector("#stripColor")?.addEventListener("input", (event) => stageStripPreviewColor(event.target.value));
   document.querySelector("#stripColorHex")?.addEventListener("change", (event) => { if (!stageStripPreviewColor(event.target.value)) reject(); });

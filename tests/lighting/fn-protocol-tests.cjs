@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 const assert = require("node:assert/strict"), { spawn } = require("node:child_process");
 const F = require("../../js/lighting/fn-rgb.js");
 async function main() {
@@ -15,8 +16,8 @@ async function main() {
     for (let i = 0; i < 90; i++) view.setUint16(i * 2, (base + i) & 65535, true);
     assert.deepEqual(F.encodeFn565(F.decodeFn565(bytes)), bytes);
   }
-  assert.throws(() => F.encode(Array(64).fill("#ff0000")), /126/);
-  assert.throws(() => F.encode(Array(126).fill("#12345z")), /126/);
+  assert.throws(() => F.encode(Array(64).fill("#ff0000")), englishError(/126/));
+  assert.throws(() => F.encode(Array(126).fill("#12345z")), englishError(/126/));
   await assert.rejects(new F.Client({ raw: async (q) => Uint8Array.from([16, 255, ...Array(62).fill(0)]) }).capabilities(), F.UnsupportedFirmwareError);
   const forged = { raw: async (q) => { const b = q.slice();b[9] = 20;new DataView(b.buffer).setUint32(10, 123, true);return b; } };
   await assert.rejects(new F.Client(forged).capabilities(), F.UnsupportedFirmwareError);
@@ -30,7 +31,7 @@ async function main() {
   await assert.rejects(old.write(0, 0, { matrix, enabled: true, revision: 0 }), F.UnsupportedFirmwareError);
   let sends = 0;
   const wrongProfile = new F.Client({ getCurrentConfig: async () => 2, raw: async () => { sends++;throw new Error("Must not send"); } });
-  await assert.rejects(wrongProfile.write(0, 1, { enabled: true, colors, revision: 0 }), /Switch the onboard/);assert.equal(sends, 0);
+  await assert.rejects(wrongProfile.write(0, 1, { enabled: true, colors, revision: 0 }), englishError(/Switch the onboard/));assert.equal(sends, 0);
   const harness = process.argv[process.argv.indexOf("--harness") + 1];
   if (!process.argv.includes("--harness")) { console.log("PASS: Fn RGB client validation and factory/forged capability rejection. C cross-protocol harness runs in firmware verify.py.");return; }
   const wasi = harness.endsWith(".wasm");
@@ -55,7 +56,7 @@ async function main() {
       const next = await client.write(profile, layer, { ...before, enabled: true, colors: nextColors });
       assert.equal(next.enabled, true);
       assert.deepEqual(next.colors, caps.encoding ? F.decodeFn565(F.encodeFn565(nextColors)) : nextColors);
-      const stale = sent.length;await assert.rejects(client.write(profile, layer, { ...before, enabled: true, colors }), /configuration changed/);
+      const stale = sent.length;await assert.rejects(client.write(profile, layer, { ...before, enabled: true, colors }), englishError(/configuration changed/));
       assert.deepEqual(sent.slice(stale).map((q) => q[1]), [0x30, 0x31]);
     }
     activeProfile = 0;const original = await client.read(0, 1), off = await client.write(0, 1, { ...original, enabled: false });assert.equal(off.enabled, false);assert.deepEqual(off.colors, original.colors);
@@ -71,7 +72,7 @@ async function main() {
       assert.equal(saved.revision, 1);
       assert.deepEqual(saved.matrix, changed);
       main.push(changed);
-      await assert.rejects(client.write(profile, 0, { ...before, matrix: changed }), /configuration changed/);
+      await assert.rejects(client.write(profile, 0, { ...before, matrix: changed }), englishError(/configuration changed/));
     }
     for (let profile = 0; profile < 4; profile++) assert.deepEqual((await client.read(profile, 0)).matrix, main[profile]);
     assert.ok(sent.every((q) => q.length === 64 && q[0] === 0x10 && q[1] >= 0x30 && q[1] <= 0x35));

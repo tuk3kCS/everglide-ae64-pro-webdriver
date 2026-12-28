@@ -18,7 +18,7 @@ function showInitialization(active) {
 document.querySelector("#startInitialization").addEventListener("click", () => showInitialization(true));
 document.querySelector("#cancelInitialization").addEventListener("click", () => showInitialization(false));
 if (!navigator.hid) {
-  initializeStatus.textContent = "WebHID is unavailable here. Open Reloaded in Chrome or Edge on localhost or HTTPS.";
+  initializeStatus.textContent = "⟦start.WebhidIsUnavailableHereOpenReloadedInChrome⟧";
   initializeButton.disabled = true;
 }
 
@@ -29,13 +29,13 @@ connectKeyboard = async (...args) => {
   const [setupStep, connectStep] = initializeDevice.querySelectorAll(".initialize-steps li");
   setupStep.removeAttribute("aria-current");
   connectStep.setAttribute("aria-current", "step");
-  initializeStatus.textContent = "Select your keyboard in the browser’s device chooser.";
+  initializeStatus.textContent = "⟦start.SelectYourKeyboardInTheBrowserSDevice⟧";
   const connectedDevice = await connectFromDriver(...args);
   connectStep.removeAttribute("aria-current");
   setupStep.setAttribute("aria-current", "step");
   initializeStatus.textContent = connectedDevice
-    ? "Keyboard connected."
-    : "Connection wasn’t completed. Check the USB cable and try again.";
+    ? "⟦start.KeyboardConnected⟧"
+    : "⟦start.ConnectionWasnTCompletedCheckTheUsbCable⟧";
   return connectedDevice;
 };
 

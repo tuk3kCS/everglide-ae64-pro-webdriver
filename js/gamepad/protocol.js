@@ -19,9 +19,9 @@
       QOL_FIRMWARE.includes(info?.customFirmware);
   }
   let sequence = 0;
-  class UnsupportedFirmwareError extends Error { constructor(message = "This keyboard is running firmware without the verified custom gamepad protocol.") { super(message); this.name = "UnsupportedFirmwareError"; } }
+  class UnsupportedFirmwareError extends Error { constructor(message = "⟦protocol.ThisKeyboardIsRunningFirmwareWithoutTheVerified⟧") { super(message); this.name = "UnsupportedFirmwareError"; } }
   class KeyboardRejectedError extends Error {
-    constructor(status, command) { super(`Keyboard rejected ${command === CMD.COMMIT ? "profile" : "request"}: ${STATUS[status] || "unknown error"}.`); this.name = "KeyboardRejectedError"; this.status = status; this.command = command; this.rejected = true; }
+    constructor(status, command) { super(`⟦protocol.KeyboardRejected¦${command === CMD.COMMIT ? "profile" : "request"}¦${STATUS[status] || "⟦protocol.UnknownError⟧"}⟧`); this.name = "KeyboardRejectedError"; this.status = status; this.command = command; this.rejected = true; }
   }
   function crc32(bytes) {
     let crc = 0xffffffff;
@@ -45,15 +45,15 @@
     return bytes;
   }
   function decode(bytes, name = "Keyboard gamepad profile") {
-    if (!(bytes instanceof Uint8Array) || bytes.length !== CONFIG_BYTES || !CONFIG_MAGIC.every((v, i) => bytes[i] === v) || bytes[4] !== CONFIG_VERSION || bytes[9] !== 0 || view(bytes).getUint16(14, true) !== 24 || bytes.slice(DIGITAL_OFFSET + 14).some(Boolean)) throw new Error("Unsupported or damaged gamepad configuration.");
-    if (bytes[5] > 2 || ![1, 2].includes(bytes[6]) || [bytes[7], bytes[8]].some((v) => (v & ~7) || (v >> 1) > 2)) throw new Error("Invalid gamepad mode settings.");
+    if (!(bytes instanceof Uint8Array) || bytes.length !== CONFIG_BYTES || !CONFIG_MAGIC.every((v, i) => bytes[i] === v) || bytes[4] !== CONFIG_VERSION || bytes[9] !== 0 || view(bytes).getUint16(14, true) !== 24 || bytes.slice(DIGITAL_OFFSET + 14).some(Boolean)) throw new Error("⟦protocol.UnsupportedOrDamagedGamepadConfiguration⟧");
+    if (bytes[5] > 2 || ![1, 2].includes(bytes[6]) || [bytes[7], bytes[8]].some((v) => (v & ~7) || (v >> 1) > 2)) throw new Error("⟦protocol.InvalidGamepadModeSettings⟧");
     const data = view(bytes), config = Model.defaults(); config.name = name; config.mode = MODES[bytes[5]]; config.transport = bytes[6] === 1 ? "hid" : "xinput";
     config.sticks = [0, 1].map((i) => ({ circular: Boolean(bytes[7 + i] & 1), opposition: OPPOSITION[bytes[7 + i] >> 1], deadzone: data.getUint16(10 + i * 2, true) / 10000 }));
     config.bindings = Model.CONTROLS.map(({ id }, i) => {
       const o = 16 + i * BINDING_BYTES, key = bytes[i < ANALOG_COUNT ? o : DIGITAL_OFFSET + i - ANALOG_COUNT];
       const binding = { control: id, key: key === 255 ? null : key };
       if (i >= ANALOG_COUNT) return binding;
-      if (bytes[o + 1]) throw new Error("Invalid analog binding.");
+      if (bytes[o + 1]) throw new Error("⟦protocol.InvalidAnalogBinding⟧");
       const points = POINTS_OFFSET + i * BINDING_BYTES;
       return { ...binding, curve: Array.from({ length: 4 }, (_, j) => [bytes[points + 2 * j], bytes[points + 2 * j + 1]]),
         startMm: data.getUint16(o + 2, true) / 1000, endMm: data.getUint16(o + 4, true) / 1000, maxTravelMm: data.getUint16(o + 6, true) / 1000 };
@@ -61,37 +61,37 @@
     return Model.validate(config);
   }
   function packet(command, payload = [], seq = (++sequence & 255)) {
-    if (payload.length > 54) throw new RangeError("AGP1 payload exceeds 54 bytes.");
+    if (payload.length > 54) throw new RangeError("⟦protocol.Agp1PayloadExceedsBytes⟧");
     const bytes = new Uint8Array(64); bytes.set([FAMILY, command, VERSION, seq, ...MAGIC, 0, payload.length]); bytes.set(payload, 10); return bytes;
   }
   async function request(transport, command, payload = [], beforeSend, operation = 0) {
-    if (!transport?.raw) throw new Error("A connected AE64 transport is required.");
+    if (!transport?.raw) throw new Error("⟦protocol.AConnectedAe64TransportIsRequired⟧");
     const outgoing = packet(command, payload);
     outgoing[8] = operation;
     const reply = await transport.raw(outgoing, { beforeSend, timeout: 1500, matcher: (b) => (b[0] === FAMILY && b[1] === 255) || (b[0] === FAMILY && b[1] === command && b[3] === outgoing[3] && MAGIC.every((v, i) => b[4 + i] === v)) });
     if (reply[0] === FAMILY && reply[1] === 255) throw new UnsupportedFirmwareError();
-    if (reply.length !== 64 || reply[0] !== FAMILY || reply[1] !== command || reply[2] !== VERSION || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("Invalid custom-firmware reply.");
+    if (reply.length !== 64 || reply[0] !== FAMILY || reply[1] !== command || reply[2] !== VERSION || reply[3] !== outgoing[3] || !MAGIC.every((v, i) => reply[4 + i] === v) || reply[9] > 54) throw new Error("⟦protocol.InvalidCustomFirmwareReply⟧");
     if (reply[8] !== 0) throw new KeyboardRejectedError(reply[8], command);
     return reply.slice(10, 10 + reply[9]);
   }
   async function probe(transport) {
     const bytes = await request(transport, CMD.INFO);
-    if (bytes.length !== 20 || view(bytes).getUint32(0, true) !== BOARD || bytes[5] !== 24 || bytes[6] !== VERSION || bytes[7] !== 0 || view(bytes).getUint16(14, true) !== CONFIG_BYTES) throw new UnsupportedFirmwareError("The keyboard did not identify the supported AE64 gamepad firmware.");
+    if (bytes.length !== 20 || view(bytes).getUint32(0, true) !== BOARD || bytes[5] !== 24 || bytes[6] !== VERSION || bytes[7] !== 0 || view(bytes).getUint16(14, true) !== CONFIG_BYTES) throw new UnsupportedFirmwareError("⟦protocol.TheKeyboardDidNotIdentifyTheSupportedAe64⟧");
     const data = view(bytes);
     return { verified: true, protocolVersion: VERSION, boardId: BOARD, transports: { hid: Boolean(bytes[4] & 1), xinput: Boolean(bytes[4] & 2) }, persistent: Boolean(bytes[4] & 4), usbDeviceSwitch: Boolean(bytes[4] & 8), usbDevicePersistent: Boolean(bytes[4] & 16), curvePoints: Boolean(bytes[4] & 32), diagnostics: Boolean(bytes[4] & 64), reportTuning: Boolean(bytes[4] & 128), revision: data.getUint32(8, true), maxTravelUm: data.getUint16(12, true), configBytes: CONFIG_BYTES, crc32: data.getUint32(16, true) };
   }
   function requireCurvePoints(caps) {
-    if (!caps.curvePoints) throw new UnsupportedFirmwareError("Install AE64 Pro custom firmware v0.10 to read or write four-point gamepad profiles.");
+    if (!caps.curvePoints) throw new UnsupportedFirmwareError("⟦protocol.InstallAe64ProCustomFirmwareV0ToRead⟧");
   }
   const locks = new WeakSet();
   function decodeUsbState(bytes) {
-    if (bytes.length !== 12 || view(bytes).getUint32(0, true) !== BOARD || bytes[4] !== VERSION || bytes[5] > 1 || bytes[6] > 1 || bytes[7] > 2 || (bytes[7] === 0 && bytes[5] !== bytes[6])) throw new Error("Invalid Xbox USB device state reply.");
+    if (bytes.length !== 12 || view(bytes).getUint32(0, true) !== BOARD || bytes[4] !== VERSION || bytes[5] > 1 || bytes[6] > 1 || bytes[7] > 2 || (bytes[7] === 0 && bytes[5] !== bytes[6])) throw new Error("⟦protocol.InvalidXboxUsbDeviceStateReply⟧");
     return { boardId: BOARD, protocolVersion: VERSION, enabled: Boolean(bytes[5]), targetEnabled: Boolean(bytes[6]), phase: bytes[7], revision: view(bytes).getUint32(8, true) };
   }
   async function requireUsbSwitch(transport) {
-    if (!transport?.raw || transport.connected === false) throw new Error("A connected AE64 transport is required.");
+    if (!transport?.raw || transport.connected === false) throw new Error("⟦protocol.AConnectedAe64TransportIsRequired⟧");
     const caps = await probe(transport);
-    if (!caps.usbDeviceSwitch) throw new UnsupportedFirmwareError("This firmware cannot show or hide the Xbox USB device. Install firmware with USB device switching support.");
+    if (!caps.usbDeviceSwitch) throw new UnsupportedFirmwareError("⟦protocol.ThisFirmwareCannotShowOrHideTheXbox⟧");
     return caps;
   }
   async function readUsbState(transport) {
@@ -100,10 +100,10 @@
   }
   async function readDiagnostics(transport) {
     const caps = await probe(transport);
-    if (!caps.diagnostics) throw new UnsupportedFirmwareError("Controller diagnostics require v0.11 firmware.");
+    if (!caps.diagnostics) throw new UnsupportedFirmwareError("⟦protocol.ControllerDiagnosticsRequireV0Firmware⟧");
     const p = await request(transport, CMD.DIAGNOSTICS), data = view(p);
     if (p.length !== 45 || p[0] !== 1 || p[2] > 2 || p.slice(3, 6).some((v) => v > 1) ||
-        p[6] > 4 || p[7] > 6 || p[8] > 1) throw new Error("Invalid controller diagnostics reply.");
+        p[6] > 4 || p[7] > 6 || p[8] > 1) throw new Error("⟦protocol.InvalidControllerDiagnosticsReply⟧");
     const outcomes = ["Idle", "Pending", "USB configured", "ACK timed out", "Endpoint flush failed", "USB configuration timed out", "Storage failed"];
     const names = ["evaluations", "invalidFrames", "submissions", "completions", "busy", "rejections", "unexpectedCompletions", "watchdogs", "revision"];
     const counters = Object.fromEntries(names.map((name, index) => [name, data.getUint32(9 + index * 4, true)]));
@@ -115,7 +115,7 @@
       if (!(await probe(transport)).diagnostics) return null;
       const reply = await request(transport, CMD.STORAGE_STATUS);
       if (reply.length !== 2 || reply[0] !== 1 || reply[1] !== 0)
-        throw new Error("Unsupported transactional storage status reply.");
+        throw new Error("⟦protocol.UnsupportedTransactionalStorageStatusReply⟧");
       return { schema: 1, available: false };
     } catch (error) {
       if (error instanceof UnsupportedFirmwareError ||
@@ -136,14 +136,14 @@
       throw error;
     }
     const availability = reply[1];
-    if (reply.length !== 54 || reply[0] !== 1) throw new Error("Invalid runtime diagnostics reply.");
+    if (reply.length !== 54 || reply[0] !== 1) throw new Error("⟦protocol.InvalidRuntimeDiagnosticsReply⟧");
     const data = view(reply);
     const counter = (offset) => data.getUint32(offset, true);
     const value16 = (offset) => data.getUint16(offset, true);
     function queue(offset) {
       const depth = reply[offset], highWater = reply[offset + 1];
       if (depth === 255 || highWater === 255) return null;
-      if (depth > highWater) throw new Error("Invalid runtime diagnostics queue.");
+      if (depth > highWater) throw new Error("⟦protocol.InvalidRuntimeDiagnosticsQueue⟧");
       return { depth, highWater };
     }
     return {
@@ -162,7 +162,7 @@
     try {
       const reply = await request(transport, command, [], beforeSend);
       if (reply.length !== 12 || reply[0] !== 1 || (reply[1] & ~1) || reply[2] || reply[3])
-        throw new Error("Invalid diagnostic snapshot.");
+        throw new Error("⟦protocol.InvalidDiagnosticSnapshot⟧");
       if (!(reply[1] & 1)) return null;
       const data = view(reply);
       return [data.getUint32(4, true), data.getUint32(8, true)];
@@ -184,7 +184,7 @@
   async function readAdcPipeline(transport, beforeSend) {
     const reply = await request(transport, CMD.ADC_PIPELINE, [], beforeSend);
     if (reply.length !== 36 || reply[0] !== 1 || (reply[1] & ~0x40) !== 0x1f || reply[2] || reply[3])
-      throw new Error("Invalid ADC pipeline snapshot.");
+      throw new Error("⟦protocol.InvalidAdcPipelineSnapshot⟧");
     const data = view(reply);
     return {
       helperInvocations: data.getUint32(4, true), filterPublications: data.getUint32(8, true),
@@ -195,12 +195,12 @@
     };
   }
   async function readKeySnapshot(transport, id, beforeSend) {
-    if (!Number.isInteger(id) || id < 0 || id >= 64) throw new RangeError("Invalid physical key ID.");
+    if (!Number.isInteger(id) || id < 0 || id >= 64) throw new RangeError("⟦protocol.InvalidPhysicalKeyId⟧");
     const p = await request(transport, CMD.KEY_SNAPSHOT, [id], beforeSend);
     if (p.length !== 54 || p[0] !== 1 || p[1] !== id || p[2] >= 6 || p[3] >= 21 || p[4] >= 4 ||
         p[6] > 1 || (p[31] & 0xf8) || ![0, 1, 255].includes(p[38]) ||
         (p[53] === 255 ? p[33] !== 255 : p[53] > 128 || p[33] > p[53]))
-      throw new Error("Invalid physical key snapshot.");
+      throw new Error("⟦protocol.InvalidPhysicalKeySnapshot⟧");
     const data = view(p), word = offset => data.getUint16(offset, true);
     const flags = word(30), flagNames = ["held", "nativeSocd", "socdPressed", "socdOutput", "tripleOutput",
       "fnOriginKey", "controllerSuppression", "keyboardRearm", "cycleHeld", "cycleReleased", "tripleOwner"];
@@ -221,24 +221,24 @@
     };
   }
   async function readScanIntervals(transport, beforeSend, stage = 0) {
-    if (!Number.isInteger(stage) || stage < 0 || stage > 10) throw new RangeError("Invalid timing stage.");
+    if (!Number.isInteger(stage) || stage < 0 || stage > 10) throw new RangeError("⟦protocol.InvalidTimingStage⟧");
     const p = await request(transport, CMD.SCAN_INTERVALS, [stage], beforeSend);
-    if (p.length !== 32 || p[0] !== 1 || p[1] || p[2] || p[3]) throw new Error("Invalid scan intervals.");
+    if (p.length !== 32 || p[0] !== 1 || p[1] || p[2] || p[3]) throw new Error("⟦protocol.InvalidScanIntervals⟧");
     const data = view(p), ticks = offset => data.getUint32(offset, true);
     const count = ticks(4), last = ticks(8), min = ticks(12), max = ticks(16);
-    if (count && (min > last || last > max)) throw new Error("Invalid scan interval range.");
+    if (count && (min > last || last > max)) throw new Error("⟦protocol.InvalidScanIntervalRange⟧");
     return { count, last, min, max, total: data.getBigUint64(20, true), overhead: ticks(28) };
   }
   async function readKeyboardTransport(transport, beforeSend) {
     const reply = await request(transport, CMD.KEYBOARD_TRANSPORT, [], beforeSend);
     const schemas = { 1: 52, 2: 54 };
-    if (reply.length !== schemas[reply[0]]) throw new Error("Invalid keyboard transport snapshot.");
+    if (reply.length !== schemas[reply[0]]) throw new Error("⟦protocol.InvalidKeyboardTransportSnapshot⟧");
     const data = view(reply), word = (offset) => data.getUint16(offset, true);
     const names = ["attempts", "accepted", "rejected", "completed", "errors", "stale",
       "timeouts", "flushes", "recoveries", "queueFull"];
     function endpoint(index, capacity) {
       const depth = word(2 + 4 * index), peak = word(4 + 4 * index), flags = reply[1] >> index;
-      if (depth > capacity || peak > capacity) throw new Error("Invalid transport queue occupancy.");
+      if (depth > capacity || peak > capacity) throw new Error("⟦protocol.InvalidTransportQueueOccupancy⟧");
       return { depth, peak, quarantined: Boolean(flags & 1), reconcile: Boolean(flags & 4),
         owned: Boolean(flags & 16), recovering: Boolean(flags & 64),
         ...Object.fromEntries(names.map((name, i) => [name, word(10 + 20 * index + 2 * i)])) };
@@ -249,7 +249,7 @@
   async function readStageTiming(transport, beforeSend) {
     const reply = await request(transport, CMD.STAGE_TIMING, [], beforeSend);
     if (reply.length !== 44 || reply[0] !== 1 || reply[1] & 0xf0 || reply[2] || reply[3])
-      throw new Error("Invalid stage timing snapshot.");
+      throw new Error("⟦protocol.InvalidStageTimingSnapshot⟧");
     const data = view(reply), word = (offset) => data.getUint32(offset, true);
     const stages = ["Scan", "Composition", "Scheduling"].map((name, i) => {
       const offset = 4 + 12 * i;
@@ -266,7 +266,7 @@
     const read = async (page) => {
       const bytes = await request(transport, CMD.EP2_TRACE, [page], beforeSend);
       if (bytes.length !== 44 || ![1, 2].includes(bytes[0]) || bytes[1] !== page || bytes[2] > 2 || bytes[3] & ~31)
-        throw new Error("Invalid EP2 diagnostic page.");
+        throw new Error("⟦protocol.InvalidEp2DiagnosticPage⟧");
       return bytes;
     };
     const header = await read(0);
@@ -275,7 +275,7 @@
     if (mask >> (schema === 1 ? 11 : predicates.length) || header[6] > 1 ||
         (schema === 2 && (header[7] & ~3 || header[11] & ~3 ||
           (successCount ? ![3, 5, 17].includes(header[10]) : header[7] || header[10]))))
-      throw new Error("Invalid EP2 diagnostic header.");
+      throw new Error("⟦protocol.InvalidEp2DiagnosticHeader⟧");
     const stages = {};
     for (const [index, label] of labels.entries()) {
       if (!frozen || !(available & (1 << index))) continue;
@@ -283,7 +283,7 @@
       for (const page of [1 + index * 2, 2 + index * 2]) {
         const bytes = await read(page);
         if (bytes[0] !== schema || bytes[2] !== header[2] || bytes[3] !== available)
-          throw new Error("EP2 capture changed during readback.");
+          throw new Error("⟦protocol.Ep2CaptureChangedDuringReadback⟧");
         const data = view(bytes);
         for (let i = 0; i < 10; i++) words.push(data.getUint32(4 + i * 4, true));
       }
@@ -313,7 +313,7 @@
     const [schema, safe, reason, profile, bank, ordinal, flags, reserved] = reply;
     if (reply.length !== 8 || schema !== 1 || safe > 1 || reason > 3 ||
         (profile > 3 && profile !== 255) || (bank > 1 && bank !== 255) || ordinal > 64 || reserved)
-      throw new Error("Invalid Power-on Safe Mode snapshot.");
+      throw new Error("⟦protocol.InvalidPowerOnSafeModeSnapshot⟧");
     return { safe: Boolean(safe), reason: ["normal", "assigned-key", "esc-space", "indeterminate"][reason],
       profile: profile === 255 ? null : profile, bank: bank === 255 ? null : bank,
       ordinal: ordinal || null, flags };
@@ -326,7 +326,7 @@
     let payload = [];
     if (changes) {
       if (!validQolControls(changes) || !Number.isInteger(changes.revision) || changes.revision < 0 || changes.revision > 0xffffffff)
-        throw new RangeError("Use a pressed threshold below the released threshold and a mouse speed of 50–3000 counts/s.");
+        throw new RangeError("⟦protocol.UseAPressedThresholdBelowTheReleasedThreshold⟧");
       payload = new Uint8Array(10);
       const data = view(payload);
       data.setUint32(0, changes.revision, true);
@@ -335,16 +335,16 @@
       data.setUint16(8, changes.mouseSpeed, true);
     }
     const reply = await request(transport, CMD.QOL_CONTROLS, payload, beforeSend);
-    if (reply.length !== 16 || reply[0] !== 1 || reply[1]) throw new Error("Invalid keyboard controls reply.");
+    if (reply.length !== 16 || reply[0] !== 1 || reply[1]) throw new Error("⟦protocol.InvalidKeyboardControlsReply⟧");
     const data = view(reply), raw = (offset) => {
       const value = data.getUint16(offset, true);
       return value > 0 && value < 65535 ? value : null;
     };
     const result = { pressedMax: data.getUint16(2, true), releasedMin: data.getUint16(4, true),
       mouseSpeed: data.getUint16(6, true), revision: data.getUint32(8, true), esc: raw(12), space: raw(14) };
-    if (!validQolControls(result)) throw new Error("Invalid keyboard threshold or mouse speed.");
+    if (!validQolControls(result)) throw new Error("⟦protocol.InvalidKeyboardThresholdOrMouseSpeed⟧");
     if (changes && ["pressedMax", "releasedMin", "mouseSpeed"].some((key) => result[key] !== changes[key]))
-      throw new Error("The keyboard returned different settings after saving.");
+      throw new Error("⟦protocol.TheKeyboardReturnedDifferentSettingsAfterSaving⟧");
     return result;
   }
   function supportsRecovery(info) {
@@ -353,7 +353,7 @@
   }
   function decodeRecovery(reply, info) {
     const onboardSetup = ENDGAME_013.onboardSetup.includes(info.customFirmware);
-    if (reply.length !== 24 || reply[0] !== 2 || reply[1] > (onboardSetup ? 1 : 0)) throw new Error("Invalid recovery schema.");
+    if (reply.length !== 24 || reply[0] !== 2 || reply[1] > (onboardSetup ? 1 : 0)) throw new Error("⟦protocol.InvalidRecoverySchema⟧");
     const data = view(reply), [preference, active, progress, reason, confirmable, validMask, slot, bootPreference] = reply.slice(16);
     const pressedMax = data.getUint16(2, true), releasedMin = data.getUint16(4, true);
     const mouseSpeed = data.getUint16(6, true), revision = data.getUint32(8, true);
@@ -369,7 +369,7 @@
         (confirmable && ((!preparation && !onboardSetup) || !preference || confirmable !== progress ||
           (onboardSetup && (active !== 1 || !revision || bootPreference !== preference || releasedMin - pressedMax < 1024)) ||
           reason !== (confirmable === 1 ? 0 : 2))))
-      throw new Error("Inconsistent recovery settings. Reconnect to retry.");
+      throw new Error("⟦protocol.InconsistentRecoverySettingsReconnectToRetry⟧");
     const reading = (offset, bit) => {
       const value = data.getUint16(offset, true);
       return validMask & bit && value > 0 && value < 65535 ? value : null;
@@ -381,7 +381,7 @@
       qualified: progress === 3 && esc !== null && space !== null };
   }
   async function readRecovery(transport, info, beforeSend) {
-    if (!supportsRecovery(info)) throw new UnsupportedFirmwareError("Recovery setup requires compatible firmware.");
+    if (!supportsRecovery(info)) throw new UnsupportedFirmwareError("⟦protocol.RecoverySetupRequiresCompatibleFirmware⟧");
     return decodeRecovery(await request(transport, CMD.QOL_CONTROLS, [], beforeSend), info);
   }
   function recoveryPayload(next, op) {
@@ -397,7 +397,7 @@
   // revision or another user's settings cannot be overwritten silently.
   async function resetRecoveryForInstall(transport, info, saved) {
     if (!supportsRecovery(info) || info.customFirmware !== "0.16.2.0" || saved.slot !== 0)
-      throw new Error("Installation reset requires v0.16.2 and profile 1.");
+      throw new Error("⟦protocol.InstallationResetRequiresV0AndProfile⟧");
     const reply = await request(transport, CMD.QOL_CONTROLS, recoveryPayload(saved, 5));
     const ack = decodeRecovery(reply, info);
     const revision = ((saved.revision + 1) >>> 0) || 1;
@@ -405,7 +405,7 @@
       if (result.slot || result.revision !== revision || result.progress || result.confirmable ||
           result.pressedMax !== 65535 || result.releasedMin !== 65535 ||
           result.mouseSpeed !== saved.mouseSpeed || result.preference !== saved.preference)
-        throw new Error("The keyboard did not confirm the recovery reset.");
+        throw new Error("⟦protocol.TheKeyboardDidNotConfirmTheRecoveryReset⟧");
     }
     return revision;
   }
@@ -415,31 +415,31 @@
     const current = await readRecovery(transport, info, beforeSend);
     if (!saved?.qualified || !current.qualified ||
         ["revision", "preference", "pressedMax", "releasedMin", "mouseSpeed"].some(k => saved[k] !== current[k]))
-      throw new Error("Verify recovery and save your settings before restarting.");
+      throw new Error("⟦protocol.VerifyRecoveryAndSaveYourSettingsBeforeRestarting⟧");
     await request(transport, CMD.QOL_CONTROLS, recoveryPayload(current, 4), beforeSend);
-    throw new Error("Unexpected reply to restart. Check the keyboard before trying again.");
+    throw new Error("⟦protocol.UnexpectedReplyToRestartCheckTheKeyboardBefore⟧");
   }
   // Compare against a freshly read revision, then verify persistence with a separate GET.
   async function saveRecovery(transport, info, saved, changes, beforeSend) {
     const current = await readRecovery(transport, info, beforeSend);
     const fields = ["pressedMax", "releasedMin", "preference", "mouseSpeed"];
     if (current.revision !== saved.revision || [...fields, "progress"].some(k => saved[k] !== current[k]))
-      throw new Error("Keyboard settings changed. Read them again before saving.");
+      throw new Error("⟦protocol.KeyboardSettingsChangedReadThemAgainBeforeSaving⟧");
     const op = changes.op ?? 0;
     const next = { ...current, ...changes };
     const thresholds = next.pressedMax !== current.pressedMax || next.releasedMin !== current.releasedMin;
     const changed = fields.some(k => next[k] !== current[k]);
     if (current.slot && (thresholds || next.preference !== current.preference || op))
-      throw new Error("Switch to profile 1 before changing recovery or USB settings.");
+      throw new Error("⟦protocol.SwitchToProfileBeforeChangingRecoveryOrUsb⟧");
     if (![0, 1, 2, 3].includes(op) || (op && changed) ||
         (op && op < 3 && (current.confirmable !== op || current.esc === null || current.space === null)))
       throw new Error(ENDGAME_013.onboardSetup.includes(info.customFirmware)
-        ? "Reconnect with the requested keys held or released before confirming." : "Complete the required cold boot on v0.16.2 first.");
+        ? "⟦protocol.ReconnectWithTheRequestedKeysHeldOrReleased⟧" : "⟦protocol.CompleteTheRequiredColdBootOnV0First⟧");
     if (thresholds && (!validQolControls(next) || next.releasedMin - next.pressedMax < 1024))
-      throw new RangeError("Enter thresholds from 1 to 65534 with the pressed value at least 1024 below the released value.");
+      throw new RangeError("⟦protocol.EnterThresholdsFromToWithThePressedValue⟧");
     if (!Number.isInteger(next.mouseSpeed) || next.mouseSpeed < 50 || next.mouseSpeed > 3000 ||
         ![0, 1, 2].includes(next.preference) || (!next.preference && current.preference))
-      throw new RangeError("Invalid USB preference or mouse speed.");
+      throw new RangeError("⟦protocol.InvalidUsbPreferenceOrMouseSpeed⟧");
     if (!op && !changed) return current;
     const payload = recoveryPayload(next, op);
     const ack = decodeRecovery(await request(transport, CMD.QOL_CONTROLS, payload, beforeSend), info);
@@ -448,19 +448,19 @@
         fields.some(k => result[k] !== next[k] || ack[k] !== next[k]) ||
         (op === 1 && result.progress !== 2) || (op === 2 && !result.qualified) || (op === 3 && result.needsRearm) ||
         ((thresholds || op === 3) && result.progress > 1))
-      throw new Error("The keyboard did not confirm the saved recovery settings.");
+      throw new Error("⟦protocol.TheKeyboardDidNotConfirmTheSavedRecovery⟧");
     return result;
   }
   async function readSafeModeCapture(transport, beforeSend) {
     const reply = await request(transport, CMD.SAFE_MODE_CAPTURE, [], beforeSend);
     if (reply.length !== 28 || reply[0] !== 1 || reply[1] & 0x80 || reply[3])
-      throw new Error("Invalid Safe Mode acquisition snapshot.");
+      throw new Error("⟦protocol.InvalidSafeModeAcquisitionSnapshot⟧");
     const flags = reply[1], data = view(reply);
     const records = ["Esc", "Space", "Assigned key"].map((key, i) => {
       const offset = 4 + 8 * i, slot = reply[offset + 7];
       const min = data.getUint16(offset, true), max = data.getUint16(offset + 2, true);
       const available = slot !== 255 && min !== 65535;
-      if (available && min > max) throw new Error("Invalid Safe Mode sensor range.");
+      if (available && min > max) throw new Error("⟦protocol.InvalidSafeModeSensorRange⟧");
       return { key, slot: slot === 255 ? null : slot, min: available ? min : null,
         max: available ? max : null, nativeBottom: slot === 255 ? null : data.getUint16(offset + 4, true),
         calibrationStatus: slot === 255 ? null : reply[offset + 6] };
@@ -472,27 +472,27 @@
   async function updateProfileWriteLease(transport, slot, token, acquire) {
     if (!Number.isInteger(slot) || slot < 0 || slot > 3 ||
         !Number.isInteger(token) || token <= 0 || token > 0xffffffff)
-      throw new RangeError("Invalid profile write lease.");
+      throw new RangeError("⟦protocol.InvalidProfileWriteLease⟧");
     const payload = new Uint8Array(5);
     payload[0] = slot;
     view(payload).setUint32(1, token, true);
     const reply = await request(transport, CMD.PROFILE_WRITE_LEASE, payload, undefined, Number(Boolean(acquire)));
-    if (reply.length) throw new Error("Invalid profile write lease reply.");
+    if (reply.length) throw new Error("⟦protocol.InvalidProfileWriteLeaseReply⟧");
   }
   async function reportTuning(transport, rate) {
-    if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("Choose 250, 500, or 1000 Hz.");
-    if (!(await probe(transport)).reportTuning) throw new UnsupportedFirmwareError("This firmware does not provide controller report tuning.");
+    if (rate !== undefined && ![250, 500, 1000].includes(rate)) throw new RangeError("⟦protocol.ChooseOrHz⟧");
+    if (!(await probe(transport)).reportTuning) throw new UnsupportedFirmwareError("⟦protocol.ThisFirmwareDoesNotProvideControllerReportTuning⟧");
     const p = await request(transport, CMD.REPORT_TUNING, rate === undefined ? [] : [1000 / rate]), data = view(p);
     if (p.length !== 24 || p[0] !== 1 || ![1, 2, 4].includes(p[1]) || p[2] > p[3] || p[3] > 8 ||
-        (rate !== undefined && 1000 / p[1] !== rate)) throw new Error("Invalid controller report tuning reply.");
+        (rate !== undefined && 1000 / p[1] !== rate)) throw new Error("⟦protocol.InvalidControllerReportTuningReply⟧");
     return { rate: 1000 / p[1], depth: p[2], highWater: p[3], overflows: data.getUint32(4, true),
       discarded: data.getUint32(8, true), expirations: data.getUint32(12, true),
       completions: data.getUint32(16, true), tick: data.getUint32(20, true) };
   }
   async function setUsbEnabled(transport, enabled, expectedRevision) {
-    if (typeof enabled !== "boolean") throw new TypeError("Choose whether the Xbox USB device is enabled.");
-    if (!Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 0xffffffff) throw new RangeError("Read the Xbox USB device state before changing it.");
-    if (locks.has(transport)) throw new Error("A gamepad transfer or USB device change is already running.");
+    if (typeof enabled !== "boolean") throw new TypeError("⟦protocol.ChooseWhetherTheXboxUsbDeviceIsEnabled⟧");
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 0xffffffff) throw new RangeError("⟦protocol.ReadTheXboxUsbDeviceStateBeforeChanging⟧");
+    if (locks.has(transport)) throw new Error("⟦protocol.AGamepadTransferOrUsbDeviceChangeIs⟧");
     locks.add(transport);
     try {
       await requireUsbSwitch(transport);
@@ -500,18 +500,18 @@
       data.setUint32(0, BOARD, true); payload[4] = Number(enabled); data.setUint32(6, expectedRevision, true);
       const result = decodeUsbState(await request(transport, CMD.USB_SET, payload));
       const noChange = result.phase === 0 && result.enabled === enabled && result.revision === expectedRevision;
-      if (result.targetEnabled !== enabled || (!noChange && (result.phase !== 1 || result.revision !== ((expectedRevision + 1) >>> 0)))) throw new Error("Xbox USB device change was not confirmed. Re-read its state before retrying.");
+      if (result.targetEnabled !== enabled || (!noChange && (result.phase !== 1 || result.revision !== ((expectedRevision + 1) >>> 0)))) throw new Error("⟦protocol.XboxUsbDeviceChangeWasNotConfirmedRe⟧");
       return { ...result, accepted: true };
     } finally { locks.delete(transport); }
   }
   async function readTravelLimits(transport, input, resolvePosition = (key) => key) {
     const config = Model.validate(input);
-    if (typeof transport?.getPerformance !== "function") throw new Error("This connection cannot read switch travel limits.");
+    if (typeof transport?.getPerformance !== "function") throw new Error("⟦protocol.ThisConnectionCannotReadSwitchTravelLimits⟧");
     const limits = [];
     for (const key of new Set(config.bindings.filter((b) => b.key !== null).map((b) => b.key))) {
       const physical = Model.KEYS[key], info = await transport.getPerformance(resolvePosition(physical));
       const maximum = Number(info.axisRangeMax);
-      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`${physical.label}: the keyboard did not report a usable switch travel range. Check its switch settings and calibration.`);
+      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`⟦protocol.TheKeyboardDidNotReportAUsableSwitch¦${physical.label}⟧`);
       limits.push({ key, maxTravelUm: maximum, calibration: info.calibrate });
     }
     return limits;
@@ -522,11 +522,11 @@
     for (const b of config.bindings) {
       if (b.key === null) continue;
       const maximum = byKey.get(b.key)?.maxTravelUm;
-      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`${Model.KEYS[b.key].label}: switch travel range is unavailable. Read keyboard travel limits again.`);
+      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`⟦protocol.SwitchTravelRangeIsUnavailableReadKeyboardTravel¦${Model.KEYS[b.key].label}⟧`);
       if (Model.CONTROL.get(b.control).kind !== "button" && Model.um(b.endMm) > maximum)
-        problems.push(`${Model.KEYS[b.key].label} (${b.control}): full output ${b.endMm.toFixed(2)} mm exceeds the keyboard's ${(maximum / 1000).toFixed(2)} mm range.`);
+        problems.push(`⟦protocol.FullOutputMmExceedsTheKeyboardSMm¦${Model.KEYS[b.key].label}¦${b.control}¦${b.endMm.toFixed(2)}¦${(maximum / 1000).toFixed(2)}⟧`);
     }
-    if (problems.length) throw new RangeError(problems.join("\n") + "\nUse keyboard travel limits, or lower full output for every affected assignment.");
+    if (problems.length) throw new RangeError(problems.join("\n") + "\n⟦protocol.useTravelLimits⟧");
     return config;
   }
   function fitTravelLimits(input, limits) {
@@ -534,8 +534,8 @@
     const next = { ...config, bindings: config.bindings.map((b) => {
       if (b.key === null || !b.curve) return { ...b };
       const maximum = byKey.get(b.key)?.maxTravelUm;
-      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`${Model.KEYS[b.key].label}: switch travel range is unavailable.`);
-      if (Model.um(b.startMm) >= maximum) throw new RangeError(`${Model.KEYS[b.key].label} (${b.control}): lower Start below the keyboard's ${(maximum / 1000).toFixed(2)} mm range first.`);
+      if (!Number.isInteger(maximum) || maximum < 10 || maximum > 10000) throw new Error(`⟦protocol.SwitchTravelRangeIsUnavailable¦${Model.KEYS[b.key].label}⟧`);
+      if (Model.um(b.startMm) >= maximum) throw new RangeError(`⟦protocol.LowerStartBelowTheKeyboardSMmRange¦${Model.KEYS[b.key].label}¦${b.control}¦${(maximum / 1000).toFixed(2)}⟧`);
       return { ...b, maxTravelMm: maximum / 1000, endMm: Math.min(b.endMm, maximum / 1000) };
     }) };
     return Model.validate(next);
@@ -547,40 +547,40 @@
       const length = Math.min(48, CONFIG_BYTES - offset), payload = new Uint8Array(7), data = view(payload);
       data.setUint32(0, caps.revision, true); data.setUint16(4, offset, true); payload[6] = length;
       const reply = await request(transport, CMD.READ, payload);
-      if (reply.length !== length + 6 || view(reply).getUint32(0, true) !== caps.revision || view(reply).getUint16(4, true) !== offset) throw new Error("Gamepad configuration changed while reading. Read again.");
+      if (reply.length !== length + 6 || view(reply).getUint32(0, true) !== caps.revision || view(reply).getUint16(4, true) !== offset) throw new Error("⟦protocol.GamepadConfigurationChangedWhileReadingReadAgain⟧");
       bytes.set(reply.slice(6), offset);
     }
-    if (crc32(bytes) !== caps.crc32) throw new Error("Gamepad configuration read-back checksum mismatch.");
+    if (crc32(bytes) !== caps.crc32) throw new Error("⟦protocol.GamepadConfigurationReadBackChecksumMismatch⟧");
     return { config: decode(bytes), ...caps, bytes };
   }
   async function upload(transport, input, { resolvePosition, profileIndex } = {}) {
     const config = Model.validate(input), encoded = encode(config);
-    if (locks.has(transport)) throw new Error("A gamepad transfer is already running.");
+    if (locks.has(transport)) throw new Error("⟦protocol.AGamepadTransferIsAlreadyRunning⟧");
     locks.add(transport); let staging = false, committed = false, commitStarted = false;
     const token = new Uint8Array(8);
-    if (!root.crypto?.getRandomValues) { locks.delete(transport); throw new Error("Secure random transaction identifiers are unavailable."); }
+    if (!root.crypto?.getRandomValues) { locks.delete(transport); throw new Error("⟦protocol.SecureRandomTransactionIdentifiersAreUnavailable⟧"); }
     do { root.crypto.getRandomValues(token); } while (!token.some(Boolean));
     try {
       const caps = await probe(transport);
       requireCurvePoints(caps);
-      if (config.mode !== "off" && !caps.transports[config.transport]) throw new Error(`The connected firmware does not provide ${config.transport === "xinput" ? "native Xbox/XInput" : "USB HID gamepad"} output.`);
+      if (config.mode !== "off" && !caps.transports[config.transport]) throw new Error(`⟦protocol.TheConnectedFirmwareDoesNotProvideOutput¦${config.transport === "xinput" ? "⟦protocol.NativeXboxXinput⟧" : "⟦protocol.UsbHidGamepad⟧"}⟧`);
       // The native firmware validates against keyboard settings, not the draft's
       // editable switch-travel field. Check before staging any configuration.
       if (config.mode !== "off" && typeof transport.getPerformance === "function") validateTravelLimits(config, await readTravelLimits(transport, config, resolvePosition));
       if (profileIndex !== undefined && await transport.getCurrentConfig() !== profileIndex)
-        throw new Error("The onboard profile changed. Read the current profile before applying mappings.");
+        throw new Error("⟦protocol.TheOnboardProfileChangedReadTheCurrentProfile⟧");
       const begin = new Uint8Array(18); view(begin).setUint32(0, caps.revision, true); view(begin).setUint32(4, crc32(encoded), true); view(begin).setUint16(8, CONFIG_BYTES, true); begin.set(token, 10);
       await request(transport, CMD.BEGIN, begin); staging = true;
       for (let offset = 0; offset < CONFIG_BYTES; offset += 40) { const payload = new Uint8Array(10 + Math.min(40, CONFIG_BYTES - offset)); payload.set(token); view(payload).setUint16(8, offset, true); payload.set(encoded.slice(offset, offset + 40), 10); await request(transport, CMD.WRITE, payload); }
       const commit = new Uint8Array(16); commit.set(token); view(commit).setUint32(8, crc32(encoded), true); view(commit).setUint32(12, caps.revision, true); commitStarted = true;
       const result = await request(transport, CMD.COMMIT, commit); committed = true;
-      if (result.length !== 5 || view(result).getUint32(0, true) !== ((caps.revision + 1) >>> 0)) throw new Error("Gamepad commit reply was not confirmed. Re-read the keyboard before retrying.");
+      if (result.length !== 5 || view(result).getUint32(0, true) !== ((caps.revision + 1) >>> 0)) throw new Error("⟦protocol.GamepadCommitReplyWasNotConfirmedReRead⟧");
       const verified = await read(transport);
-      if (verified.revision !== view(result).getUint32(0, true) || verified.bytes.some((b, i) => b !== encoded[i])) throw new Error("The keyboard's gamepad configuration differs from the upload.");
+      if (verified.revision !== view(result).getUint32(0, true) || verified.bytes.some((b, i) => b !== encoded[i])) throw new Error("⟦protocol.TheKeyboardSGamepadConfigurationDiffersFromThe⟧");
       return { revision: verified.revision, persistent: Boolean(result[4]), verified: true };
     } catch (error) {
       if (staging && !committed) { try { await request(transport, CMD.ABORT, token); } catch (_) { /* Original error remains; abandoned transfers expire on the keyboard. */ } }
-      if (commitStarted && !committed && !error.rejected) throw new Error(`Profile commit could not be confirmed. Read the keyboard before retrying. ${error.message}`);
+      if (commitStarted && !committed && !error.rejected) throw new Error(`⟦protocol.ProfileCommitCouldNotBeConfirmedReadThe¦${error.message}⟧`);
       throw error;
     } finally { locks.delete(transport); }
   }

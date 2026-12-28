@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { fixture, Model: M } = require("./fixture.cjs");
 const caps = { verified: true, curvePoints: true, protocolVersion: 1, boardId: 0x0030000a, transports: { xinput: true }, persistent: false };
@@ -24,10 +25,10 @@ async function main() {
   await stock.component.ready;assert.equal(unsupportedReads, 0);assert.equal(stock.nodes.get("apply").disabled, true);stock.component.dispose();
   const older = fixture({ transport, getKeyTravel: limits, protocol: { ...api, probe: async () => ({ ...caps, curvePoints: false }), read: async () => { unsupportedReads++; } } });
   await older.component.ready;assert.equal(unsupportedReads, 0);assert.ok(older.nodes.get("apply").disabled);
-  assert.match(older.nodes.get("compatibility").querySelector("strong").textContent, /v0\.10/);older.component.dispose();
+  assert.match(english(older.nodes.get("compatibility").querySelector("strong").textContent), /v0\.10/);older.component.dispose();
   const draft = M.defaults();draft.name = "Keep my draft";
   const retry = fixture({ transport, savedProfile: draft, getKeyTravel: limits, protocol: { probe: async () => caps, read: async () => { throw new Error("Read timeout"); } } });
-  await retry.component.ready;assert.equal(retry.nodes.get("profileName").value, draft.name);assert.match(retry.notices.at(-1).text, /settings refresh can retry/i);
+  await retry.component.ready;assert.equal(retry.nodes.get("profileName").value, draft.name);assert.match(english(retry.notices.at(-1).text), /settings refresh can retry/i);
   retry.component.acceptSettingsRefresh(await api.read(), null, transport);
   assert.equal(retry.nodes.get("profileName").value, draft.name);retry.component.dispose();
   // Automatic discovery observes the keyboard without replacing a saved draft.
@@ -45,13 +46,13 @@ async function main() {
     assert.equal(preserved.saved().bindings[0].key, 1);assert.equal(preserved.saved().bindings[0].startMm, 0.7);assert.equal(preserved.saved().bindings[0].endMm, 2.8);
     assert.equal(observed.length, 1);assert.equal(observed[0].mode, "off");assert.ok(observed[0].bindings.every((b) => b.key === null));
     assert.equal(capabilities.at(-1).persistent, persistent);assert.equal(uploads, 0, "Automatic reads never upload the preserved draft");
-    assert.match(preserved.nodes.get("deviceStatus").textContent, /local draft preserved/);
-    assert.equal(preserved.nodes.get("compatibility").querySelector("strong").textContent, "Local draft differs from keyboard");
-    assert.match(preserved.nodes.get("compatibility").querySelector("p").textContent, /Apply to keyboard to save this draft/);
+    assert.match(english(preserved.nodes.get("deviceStatus").textContent), /local draft preserved/);
+    assert.equal(english(preserved.nodes.get("compatibility").querySelector("strong").textContent), "Local draft differs from keyboard");
+    assert.match(english(preserved.nodes.get("compatibility").querySelector("p").textContent), /Apply to keyboard to save this draft/);
     preserved.component.acceptSettingsRefresh({ ...caps, config: resetHardware }, null, transport);
     assert.equal(preserved.saved().bindings[0].key, 1, "Periodic reads preserve local drafts");
     await preserved.nodes.get("apply").listeners.click();assert.equal(uploads, 1);
-    assert.equal(preserved.nodes.get("compatibility").querySelector("strong").textContent, "Keyboard connected");
+    assert.equal(english(preserved.nodes.get("compatibility").querySelector("strong").textContent), "Keyboard connected");
     preserved.component.acceptSettingsRefresh({ ...caps, config: resetHardware }, null, transport);
     assert.equal(preserved.nodes.get("profileName").value, resetHardware.name);
     assert.equal(preserved.nodes.get("outputMode").value, "off");assert.ok(preserved.saved().bindings.every((b) => b.key === null));assert.equal(uploads, 1);
@@ -60,8 +61,8 @@ async function main() {
   const sameMappings = M.validate(profile);sameMappings.name = "Local name is retained";
   const matching = fixture({ transport, savedProfile: sameMappings, getKeyTravel: limits, protocol: api });await matching.component.ready;
   assert.equal(matching.nodes.get("profileName").value, sameMappings.name);
-  assert.equal(matching.nodes.get("compatibility").querySelector("strong").textContent, "Keyboard connected");
-  assert.match(matching.nodes.get("compatibility").querySelector("p").textContent, /powered session/);
+  assert.equal(english(matching.nodes.get("compatibility").querySelector("strong").textContent), "Keyboard connected");
+  assert.match(english(matching.nodes.get("compatibility").querySelector("p").textContent), /powered session/);
   matching.component.dispose();
   const invalidSaved = fixture({ transport, savedProfile: { schema: "old-invalid-format" }, getKeyTravel: limits, protocol: api });await invalidSaved.component.ready;
   assert.equal(invalidSaved.nodes.get("profileName").value, profile.name, "An invalid saved profile cannot block discovery");invalidSaved.component.dispose();

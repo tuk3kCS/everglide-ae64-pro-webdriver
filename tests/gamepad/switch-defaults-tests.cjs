@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { fixture, Model: M } = require("./fixture.cjs");
 const root = path.resolve(__dirname, "../..");
@@ -11,7 +12,7 @@ const provider = (key) => ({ key: key.id, maxTravelUm: key.id === 17 ? 3600 : ur
 async function main() {
   const f = fixture({ savedProfile: M.defaults(), getKeyTravel: provider });await f.component.ready;
   f.selectKey(15);
-  assert.equal(f.nodes.get("maxTravelMm").value, "3.310");assert.equal(f.nodes.get("endMm").value, "3.310");assert.match(f.nodes.get("deviceTravel").textContent, /UR Ice Magnetic/);
+  assert.equal(f.nodes.get("maxTravelMm").value, "3.310");assert.equal(f.nodes.get("endMm").value, "3.310");assert.match(english(f.nodes.get("deviceTravel").textContent), /UR Ice Magnetic/);
   const rt = f.saved().bindings.find((b) => b.control === "RT");assert.equal(rt.maxTravelMm, 3.6);assert.equal(rt.endMm, 3.5);
   // Newly assigned controls use the physical key's switch, not an unassigned 4mm default.
   f.nodes.get("controlPicker").listeners.click({ target: { closest: () => ({ dataset: { control: "RX+" } }) } });
@@ -31,7 +32,7 @@ async function main() {
   const overridden = fixture({ savedProfile: explicit, getKeyTravel: provider });await overridden.component.ready;assert.equal(overridden.saved().bindings[0].maxTravelMm, 3.2);overridden.component.dispose();
   const caps = { verified: true, curvePoints: true, protocolVersion: 1, boardId: 0x0030000a, transports: { xinput: true } };
   const readDefault = fixture({ transport: { connected: true }, getKeyTravel: provider, protocol: { probe: async () => caps, read: async () => ({ ...caps, config: M.defaults() }) } });
-  await readDefault.component.ready;readDefault.selectKey(15);assert.equal(readDefault.nodes.get("maxTravelMm").value, "3.310");assert.match(readDefault.notices.at(-1).text, /Apply to activate/);readDefault.component.dispose();
+  await readDefault.component.ready;readDefault.selectKey(15);assert.equal(readDefault.nodes.get("maxTravelMm").value, "3.310");assert.match(english(readDefault.notices.at(-1).text), /Apply to activate/);readDefault.component.dispose();
   // Integration resolves each visual key to its selector record and caps against actual firmware.
   const physical = { id: 99, uiRow: 1, col: 1 }, context = { keys: [physical], state: { profile: { performance: { 99: { axisV2Id: 12432, axisRangeMax: 4000 } } }, hardware: { performance: new Map([[99, { axisRangeMax: 3200 }]]) }, switchCatalog: [{ axisV2Id: 12432, axisRangeMax: 3310, name: "UR Ice Magnetic" }] } };
   vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root, "js/app/gamepad-page.js"), "utf8"), context);context.key = M.KEYS[15];

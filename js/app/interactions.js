@@ -30,8 +30,8 @@ function stageSocdPair() {
   const draft = state.advancedDraft,
     keyA = keys[Number(draft.keyAId)],
     keyB = keys[Number(draft.keyBId)];
-  if (!keyA || !keyB) return showToast("Choose two valid physical keys for SOCD.", true);
-  if (keyA.id === keyB.id) return showToast("SOCD Key A and Key B must be different.", true);
+  if (!keyA || !keyB) return showToast("⟦interactions.ChooseTwoValidPhysicalKeysForSocd⟧", true);
+  if (keyA.id === keyB.id) return showToast("⟦interactions.SocdKeyAAndKeyBMustBe⟧", true);
   draft.feature = "SOCD";
   draft.delay = Math.round(clamp(draft.delay, 0, 50));
   draft.socdMode = clamp(draft.socdMode, SOCD_MODE.LAST_OVERRIDE, SOCD_MODE.NEUTRAL);
@@ -47,7 +47,7 @@ function stageSocdPair() {
   stageAdvancedDraft();
   render();
   renderSocdConfiguration();
-  showToast(`${SOCD_MODES[draft.socdMode].name} staged for ${keyA.n} + ${keyB.n}.`);
+  showToast(`⟦interactions.StagedFor¦${SOCD_MODES[draft.socdMode].name}¦${keyA.n}¦${keyB.n}⟧`);
 }
 function openAdvancedFeatureInfo(code) {
   const content = advancedFeatureInfoMarkup(code),
@@ -61,7 +61,7 @@ function openAdvancedFeatureInfo(code) {
 function renderSocdConfiguration() {
   const body = document.querySelector("#socdConfigBody");
   if (!body) return;
-  document.querySelector("#socdConfigTitle").textContent = "Configure SOCD";
+  document.querySelector("#socdConfigTitle").textContent = "⟦configureSocd⟧";
   renderAdvancedEditor(body, socdEditor());
   bindSocdConfiguration();
 }
@@ -182,7 +182,7 @@ function setDeadZonesForSelection(enabled) {
 }
 function assignSwitchProfile(axisV2Id) {
   const profile = switchCatalogEntry(axisV2Id);
-  if (!profile) return showToast("That switch profile is no longer available.", true);
+  if (!profile) return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
   selectedKeyIds().forEach((id) => {
     Object.assign(state.profile.performance[id], {
       axisV2Id: profile.axisV2Id,
@@ -194,7 +194,7 @@ function assignSwitchProfile(axisV2Id) {
   });
   render();
   showToast(
-    `${profile.name} staged for ${selectedKeyIds().length} key${selectedKeyIds().length === 1 ? "" : "s"}. Recalibrate after applying.`,
+    `⟦interactions.StagedForKeyRecalibrateAfterApplying¦${profile.name}¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "s"}⟧`,
   );
 }
 async function selectMappingLayer(layer) {
@@ -204,8 +204,8 @@ async function selectMappingLayer(layer) {
   state.profile.layer = resolvedLayer;
   if (connected()) {
     showProgress(
-      `Reading ${resolvedLayer ? `Fn${resolvedLayer}` : "Main"}`,
-      "Loading all 64 physical key assignments from the keyboard.",
+      `⟦interactions.Reading¦${resolvedLayer ? `⟦interactions.Fn¦${resolvedLayer}⟧` : "⟦mainLayer⟧"}⟧`,
+      "⟦interactions.LoadingAllPhysicalKeyAssignmentsFromTheKeyboard⟧",
     );
     try {
       await readKeymapLayer(resolvedLayer);
@@ -247,8 +247,8 @@ function refreshLightingSelection() {
       label =
         fnLightingEditing() || state.lightingTab === "perKey"
           ? `key${count === 1 ? "" : "s"}`
-          : `LED${count === 1 ? "" : "s"}`;
-    summary.innerHTML = fnLightingEditing() ? `Selected: <b>${count}</b> ${label}` : `Selected: <b>${count} ${label}</b>`;
+          : `⟦interactions.Led¦${count === 1 ? "" : "s"}⟧`;
+    summary.innerHTML = fnLightingEditing() ? `⟦fn-lighting.Selected⟧ <b>${count}</b> ${label}` : `⟦fn-lighting.Selected⟧ <b>${count} ${label}</b>`;
   }
 }
 function stageLightingMode(mode, target) {
@@ -609,7 +609,7 @@ function bindPage() {
           state.dirty.performance.add(key.id);
         });
         render();
-        showToast("Performance settings staged for all 64 keys.");
+        showToast("⟦interactions.PerformanceSettingsStagedForAllKeys⟧");
       });
     document
       .querySelector("#switchSearch")
@@ -787,14 +787,14 @@ function bindPage() {
       const color = normalizeHex(value);
       if (!color)
         return showToast(
-          "Use a six-digit HEX color, for example #73F0C0.",
+          "⟦fn-lighting.UseASixDigitHexColorForExample⟧",
           true,
         );
       const strip = target === "strip",
         base = strip ? stripLighting.base : lighting.base,
         palette = strip ? stripLighting.palette : lighting.palette;
       if (Number(base.paletteIndex) === 0)
-        return showToast("Rainbow is firmware palette index 0 and is not an editable RGB slot.", true);
+        return showToast("⟦interactions.RainbowIsFirmwarePaletteIndexAndIsNot⟧", true);
       palette[Number(base.paletteIndex)] = color;
       if (strip) state.dirty.decorativePalette = true;
       else state.dirty.lightingPalette = true;
@@ -843,7 +843,7 @@ function bindPage() {
         state.dirty.customLighting.add(key.id);
       });
       render();
-      showToast("Custom color staged for all 64 keys.");
+      showToast("⟦interactions.CustomColorStagedForAllKeys⟧");
     });
     document.querySelector("#clearKeyColor")?.addEventListener("click", () => {
       for (const id of lightingKeyIds()) {
@@ -860,7 +860,7 @@ function bindPage() {
           state.dirty.customLighting.add(key.id);
         });
         render();
-        showToast("All custom overrides staged for clearing.");
+        showToast("⟦interactions.AllCustomOverridesStagedForClearing⟧");
       });
     document
       .querySelector("#stripCustomEnabled")
@@ -883,7 +883,7 @@ function bindPage() {
         state.dirty.decorativeLighting.add(index);
       }
       render();
-      showToast("Custom color staged for all 38 strip LEDs.");
+      showToast("⟦interactions.CustomColorStagedForAllStripLeds⟧");
     });
     document
       .querySelector("#clearStripColor")
@@ -902,7 +902,7 @@ function bindPage() {
           state.dirty.decorativeLighting.add(index);
         }
         render();
-        showToast("All Decorative1 overrides staged for clearing.");
+        showToast("⟦interactions.AllDecorative1OverridesStagedForClearing⟧");
       });
     if (state.liveLighting && connected() && !isFnLightingTab() && !state.fnLightingBusy) startLightingLive();
     bindFnLightingPage();

@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../..");
 function fixture() {
@@ -11,7 +12,7 @@ function fixture() {
     switchAssignmentKeys: new Set(), dirty: { performance: new Set(), mapping: new Set(), customLighting: new Set(), decorativeLighting: new Set(), advancedRemovals: new Set(), settings: new Set() } },
     writes = [], stored = new Map(), nodes = new Map(), notices = [];
   let isConnected = false;
-  const context = { state, keys, KEYCODE_GROUPS: { keyboard: [{ code: 4, label: "A" }], media: [], mouse: [], lighting: [],
+  const context = { displayText: english, state, keys, KEYCODE_GROUPS: { keyboard: [{ code: 4, label: "A" }], media: [], mouse: [], lighting: [],
     firmware: [{ code: 0xf204, label: "Profile Cycle" }] },
     POWER_ON_SAFE_MODE_KEYCODE: 0xf20b, powerOnSafeModeAvailable: () => false, powerOnSafeModeKeymapError: () => "",
     KEYCODE_LABELS: new Map([[0xf204, "Profile Cycle"]]),

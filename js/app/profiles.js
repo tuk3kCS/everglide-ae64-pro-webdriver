@@ -46,7 +46,7 @@ function toggleAdvancedRemoval(value) {
     if (state.dirty.advanced && resolved.every((id) => stagedKeys.includes(id)) && stagedKeys.every((id) => resolved.includes(id))) {
       clearStagedAdvanced();
       render();
-      showToast("Staged advanced assignment discarded.");
+      showToast("⟦profiles.StagedAdvancedAssignmentDiscarded⟧");
       return;
     }
     resolved.forEach((id) => {
@@ -55,10 +55,10 @@ function toggleAdvancedRemoval(value) {
   }
   render();
   showToast(undo
-    ? "Advanced assignment removal canceled."
+    ? "⟦profiles.AdvancedAssignmentRemovalCanceled⟧"
     : state.dirty.advancedRemovals.size
-      ? "Advanced assignment removal staged. Apply changes to write it."
-      : "Staged advanced assignment discarded.");
+      ? "⟦profiles.AdvancedAssignmentRemovalStagedApplyChangesToWrite⟧"
+      : "⟦profiles.StagedAdvancedAssignmentDiscarded⟧");
 }
 
 function scheduleAutoApply() {
@@ -83,9 +83,9 @@ function setAutoApply(enabled) {
   showToast(
     state.autoApply
       ? connected()
-        ? "Auto apply enabled. Completed edits are saved automatically."
-        : "Auto apply enabled. Connect the keyboard to save edits."
-      : "Auto apply disabled. Changes will remain staged until Apply.",
+        ? "⟦profiles.AutoApplyEnabledCompletedEditsAreSavedAutomatically⟧"
+        : "⟦profiles.AutoApplyEnabledConnectTheKeyboardToSave⟧"
+      : "⟦profiles.AutoApplyDisabledChangesWillRemainStagedUntil⟧",
   );
 }
 
@@ -97,102 +97,102 @@ function summarizeChanges() {
         .filter(Boolean);
       return labels.length <= 5
         ? labels.join(", ")
-        : `${labels.slice(0, 5).join(", ")} +${labels.length - 5} more`;
+        : `⟦profiles.More¦${labels.slice(0, 5).join(", ")}¦${labels.length - 5}⟧`;
     };
   if (state.dirty.performance.size)
     changes.push(
-      `Performance settings: ${state.dirty.performance.size} key${state.dirty.performance.size === 1 ? "" : "s"} (${names(state.dirty.performance)})`,
+      `⟦profiles.PerformanceSettingsKey¦${state.dirty.performance.size}¦${state.dirty.performance.size === 1 ? "" : "s"}¦${names(state.dirty.performance)}⟧`,
     );
   if (state.switchAssignmentKeys.size) {
     const assignments = new Map();
     [...state.switchAssignmentKeys].forEach((id) => {
       const performance = state.profile.performance[id],
         profile = switchCatalogEntry(performance.axisV2Id),
-        label = profile?.name || `Axis ${performance.axisV2Id}`;
+        label = profile?.name || `⟦mpt.Axis¦${performance.axisV2Id}⟧`;
       assignments.set(label, (assignments.get(label) || 0) + 1);
     });
     changes.push(
-      `Magnetic switch: ${[...assignments].map(([label, count]) => `${label} (${count} key${count === 1 ? "" : "s"})`).join(", ")}`,
+      `⟦profiles.MagneticSwitch¦${[...assignments].map(([label, count]) => `⟦profiles.Key¦${label}¦${count}¦${count === 1 ? "" : "s"}⟧`).join(", ")}⟧`,
     );
   }
   if (state.dirty.mapping.size)
     changes.push(
-      `Key assignments: ${state.dirty.mapping.size} mapping${state.dirty.mapping.size === 1 ? "" : "s"} (${names(state.dirty.mapping)})`,
+      `⟦profiles.KeyAssignmentsMapping¦${state.dirty.mapping.size}¦${state.dirty.mapping.size === 1 ? "" : "s"}¦${names(state.dirty.mapping)}⟧`,
     );
   if (state.dirty.lightingBase) {
     const base = state.profile.lighting.base,
       reported = lightingModeCount(0, AE64_MAIN_MODE_COUNT),
-      experimental = Number(base.mode) >= reported ? " · experimental" : "";
+      experimental = Number(base.mode) >= reported ? " ⟦profiles.Experimental⟧" : "";
     changes.push(
-      `Main RGB: L${Number(base.mode) + 1}${experimental}, ${base.brightness}% brightness, ${base.speed}% speed, north ${Number(base.openMode) & LIGHTING_OPEN_MODE.UPPER ? "on" : "off"}, south ${Number(base.openMode) & LIGHTING_OPEN_MODE.LOWER ? "on" : "off"}`,
+      `⟦profiles.MainRgbLBrightnessSpeedNorthSouth¦${Number(base.mode) + 1}¦${experimental}¦${base.brightness}¦${base.speed}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.UPPER ? "on" : "off"}¦${Number(base.openMode) & LIGHTING_OPEN_MODE.LOWER ? "on" : "off"}⟧`,
     );
   }
   if (state.dirty.lightingPalette)
-    changes.push("Main RGB: eight-color palette");
+    changes.push("⟦profiles.MainRgbEightColorPalette⟧");
   if (state.dirty.customLighting.size)
     changes.push(
-      `Per-key RGB: ${state.dirty.customLighting.size} LED override${state.dirty.customLighting.size === 1 ? "" : "s"}`,
+      `⟦profiles.PerKeyRgbLedOverride¦${state.dirty.customLighting.size}¦${state.dirty.customLighting.size === 1 ? "" : "s"}⟧`,
     );
   if (state.dirty.decorativeBase) {
     const base = state.profile.lighting.decorative.base;
     changes.push(
-      `Decorative1: L${Number(base.mode) + 1}, ${base.brightness}% brightness, ${base.speed}% speed`,
+      `⟦profiles.Decorative1LBrightnessSpeed¦${Number(base.mode) + 1}¦${base.brightness}¦${base.speed}⟧`,
     );
   }
   if (state.dirty.decorativePalette)
-    changes.push("Decorative1: eight-color palette");
+    changes.push("⟦profiles.Decorative1EightColorPalette⟧");
   if (state.dirty.decorativeLighting.size)
     changes.push(
-      `Decorative1: ${state.dirty.decorativeLighting.size} perimeter LED override${state.dirty.decorativeLighting.size === 1 ? "" : "s"}`,
+      `⟦profiles.Decorative1PerimeterLedOverride¦${state.dirty.decorativeLighting.size}¦${state.dirty.decorativeLighting.size === 1 ? "" : "s"}⟧`,
     );
   if (state.dirty.advanced) {
     const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
-    if (draft.feature === "SOCD3") changes.push("Three-key SOCD · "+tripleDetails(draft));
-    else if (draft.feature === "MPT") changes.push(`MPT: ${keys[Number(draft.hostId)]?.n || "host key"}, ${multipointDraftDetails(draft)}`);
-    else if (draft.feature === "DKS") changes.push(`DKS: ${keys[Number(draft.hostId)]?.n || "host key"}, ${dksDraftDetails(draft)}`);
-    else if (["MT", "TGL", "END"].includes(draft.feature)) changes.push(`${simpleAdvancedSpec(draft.feature).title}: ${keys[Number(draft.hostId)]?.n || "host key"}, ${simpleAdvancedDraftDetails(draft)}`);
+    if (draft.feature === "SOCD3") changes.push("⟦profiles.ThreeKeySocd⟧ "+tripleDetails(draft));
+    else if (draft.feature === "MPT") changes.push(`⟦profiles.Mpt¦${keys[Number(draft.hostId)]?.n || "⟦profiles.HostKey⟧"}¦${multipointDraftDetails(draft)}⟧`);
+    else if (draft.feature === "DKS") changes.push(`⟦profiles.Dks¦${keys[Number(draft.hostId)]?.n || "⟦profiles.HostKey⟧"}¦${dksDraftDetails(draft)}⟧`);
+    else if (["MT", "TGL", "END"].includes(draft.feature)) changes.push(`${simpleAdvancedSpec(draft.feature).title}: ${keys[Number(draft.hostId)]?.n || "⟦profiles.HostKey⟧"}, ${simpleAdvancedDraftDetails(draft)}`);
     else {
       const keyA = keys[draft.keyAId],
       keyB = keys[draft.keyBId],
       feature = draft.feature === "RS" ? "RS" : "SOCD",
-      behavior = feature === "RS" ? "deeper key wins" : SOCD_MODES[Number(draft.socdMode)]?.name || `mode ${draft.socdMode}`;
-      changes.push(`${feature}: ${keyA?.n || "Key A"} + ${keyB?.n || "Key B"}, ${behavior}, ${Number(draft.delay) || 0} ms delay`);
+      behavior = feature === "RS" ? "⟦profiles.deeperKeyWins⟧" : SOCD_MODES[Number(draft.socdMode)]?.name || `⟦profiles.Mode¦${draft.socdMode}⟧`;
+      changes.push(`⟦profiles.MsDelay¦${feature}¦${keyA?.n || "⟦keyA⟧"}¦${keyB?.n || "⟦keyB⟧"}¦${behavior}¦${Number(draft.delay) || 0}⟧`);
     }
   }
   if (state.dirty.macro && state.macroDraft)
     changes.push(state.macroDraft.removeSlot
-      ? `Macro ${Number(state.macroDraft.slot)}: clear onboard sequence (bindings remain)`
-      : `Macro: ${keys[Number(state.macroDraft.hostId)]?.n || "host key"}, ${macroDraftDetails(state.macroDraft)}`);
+      ? `⟦profiles.MacroClearOnboardSequenceBindingsRemain¦${Number(state.macroDraft.slot)}⟧`
+      : `⟦profiles.Macro¦${keys[Number(state.macroDraft.hostId)]?.n || "⟦profiles.HostKey⟧"}¦${macroDraftDetails(state.macroDraft)}⟧`);
   if (state.dirty.advancedRemovals.size)
     changes.push(
-      `Remove advanced assignments from ${state.dirty.advancedRemovals.size} key${state.dirty.advancedRemovals.size === 1 ? "" : "s"} (${names(state.dirty.advancedRemovals)})`,
+      `⟦profiles.RemoveAdvancedAssignmentsFromKey¦${state.dirty.advancedRemovals.size}¦${state.dirty.advancedRemovals.size === 1 ? "" : "s"}¦${names(state.dirty.advancedRemovals)}⟧`,
     );
   for (const field of state.dirty.settings) {
     const value = state.profile.settings[field];
     if (field === "systemMode")
       changes.push(
-        `System mode: ${SYSTEM_MODE_OPTIONS.find((option) => option.value === Number(value))?.label || `value ${value}`}`,
+        `⟦profiles.SystemMode¦${SYSTEM_MODE_OPTIONS.find((option) => option.value === Number(value))?.label || `⟦profiles.Value¦${value}⟧`}⟧`,
       );
     if (field === "reportRate")
       changes.push(
-        `Polling rate: ${(POLLING_RATE_OPTIONS.find((option) => option.value === Number(value))?.hz || value).toLocaleString()} Hz (keyboard reconnect required)`,
+        `⟦profiles.PollingRateHzKeyboardReconnectRequired¦${(POLLING_RATE_OPTIONS.find((option) => option.value === Number(value))?.hz || value).toLocaleString()}⟧`,
       );
     if (field === "sleepTime")
       changes.push(
-        `RGB sleep: ${value} minute${Number(value) === 1 ? "" : "s"}`,
+        `⟦profiles.RgbSleepMinute¦${value}¦${Number(value) === 1 ? "" : "s"}⟧`,
       );
     if (field === "shake")
-      changes.push(`Shake optimization: ${value ? "on" : "off"}`);
+      changes.push(`⟦profiles.ShakeOptimization¦${value ? "on" : "off"}⟧`);
   }
   if (typeof nsLedPending === "function" && nsLedPending()) describeLedChanges(changes);
   if (typeof pendingFnLighting === "function")
-    for (const layer of pendingFnLighting()) changes.push(`Fn ${layer} per-key RGB`);
-  if (typeof canApplyGamepadChange === "function" && canApplyGamepadChange()) changes.push("Gamepad assignments and tuning");
+    for (const layer of pendingFnLighting()) changes.push(`⟦profiles.FnPerKeyRgb¦${layer}⟧`);
+  if (typeof canApplyGamepadChange === "function" && canApplyGamepadChange()) changes.push("⟦profiles.GamepadAssignmentsAndTuning⟧");
   const transfer = state.profileTransfer;
-  if (transfer?.advanced) changes.push("Restore onboard advanced keys");
-  if (transfer?.macros) changes.push("Restore onboard macro sequences");
-  if (transfer?.mainRgb || transfer?.sharedMain) changes.push("Restore Main per-key RGB");
-  if (transfer?.name) changes.push(`Rename the onboard profile to ${transfer.name}`);
+  if (transfer?.advanced) changes.push("⟦profiles.RestoreOnboardAdvancedKeys⟧");
+  if (transfer?.macros) changes.push("⟦profiles.RestoreOnboardMacroSequences⟧");
+  if (transfer?.mainRgb || transfer?.sharedMain) changes.push("⟦profiles.RestoreMainPerKeyRgb⟧");
+  if (transfer?.name) changes.push(`⟦profiles.RenameTheOnboardProfileTo¦${localeLiteral(transfer.name)}⟧`);
   return changes;
 }
 function openDialog(dialog) {
@@ -209,7 +209,7 @@ function requestApplyChanges() {
   if (!pendingChangeCount({ writable: true })) return;
   if (!connected())
     return showToast(
-      "Connect the AE64 Pro before applying changes. Staged changes have not been cleared.",
+      "⟦profiles.ConnectTheAe64ProBeforeApplyingChangesStaged⟧",
       true,
     );
   const dialog = document.querySelector("#applyReviewDialog"),
@@ -251,7 +251,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
   if (!pendingChangeCount({ writable: true, automatic })) return false;
   if (!connected()) {
     showToast(
-      "The keyboard disconnected before writing. Staged changes are still available.",
+      "⟦profiles.TheKeyboardDisconnectedBeforeWritingStagedChangesAre⟧",
       true,
     );
     return false;
@@ -261,8 +261,8 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
   stopPolling();
   stopProfilePolling();
   showProgress(
-    automatic ? "Auto applying changes" : "Applying staged changes",
-    "Reading existing records and preserving firmware-owned fields.",
+    automatic ? "⟦profiles.AutoApplyingChanges⟧" : "⟦profiles.ApplyingStagedChanges⟧",
+    "⟦profiles.ReadingExistingRecordsAndPreservingFirmwareOwnedFields⟧",
   );
   let profileWriteLease = null, nativeWriter;
   try {
@@ -273,21 +273,21 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     };
     const mappingTokens = [...state.dirty.mapping];
     const unsupported = mappingTokens.find((token) => !keymapCodeSupported(mappingCode(token)));
-    if (unsupported) throw new Error(`${keycodeLabel(mappingCode(unsupported))} requires compatible AE64 Pro firmware. Remove the staged assignment to continue.`);
+    if (unsupported) throw new Error(`⟦profiles.RequiresCompatibleAe64ProFirmwareRemoveTheStaged¦${keycodeLabel(mappingCode(unsupported))}⟧`);
     const isSafeModeMapping = (token) => Number(mappingCode(token)) === POWER_ON_SAFE_MODE_KEYCODE ||
       state.hardware.keycodes.get(token) === POWER_ON_SAFE_MODE_KEYCODE;
     const safeModeMappingChanged = powerOnSafeModeAvailable() && mappingTokens.some(isSafeModeMapping);
     const assertSafeModeOsBank = async () => {
       if (Number(await transport.getSystemMode()) !== Number(state.profile.settings.systemMode))
-        throw new Error("The keyboard OS layout changed. Reconnect before applying the Power-on Safe Mode assignment.");
+        throw new Error("⟦profiles.TheKeyboardOsLayoutChangedReconnectBeforeApplying⟧");
     };
     if (transfer && (transfer.transport !== transport || transfer.slot !== profileIndex))
-      throw new Error("The imported settings belong to a different keyboard session or onboard slot. Revert and import them again.");
+      throw new Error("⟦profiles.TheImportedSettingsBelongToADifferentKeyboard⟧");
     if (transfer && typeof pendingGamepad !== "undefined" && pendingGamepad && !canApplyGamepadChange())
-      throw new Error("The keyboard's gamepad settings must be read again before applying this profile.");
+      throw new Error("⟦profiles.TheKeyboardSGamepadSettingsMustBeRead⟧");
     if (state.dirty.customLighting.size && expectsProfileMainRgb()) requireProfileMainRgb();
     if (await transport.getCurrentConfig() !== profileIndex || transport !== state.transport)
-      throw new Error("The onboard profile changed. Return to the staged profile on the keyboard or revert the edits.");
+      throw new Error("⟦profiles.TheOnboardProfileChangedReturnToTheStaged⟧");
     if (transport.nativeAutosave) { nativeWriter=transport; transport.nativeWriteSlot=profileIndex; }
     if (typeof guardTripleEdits==="function") await guardTripleEdits(transport,profileIndex);
     if (profileCycleAvailable()) {
@@ -299,7 +299,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         if (request[0] === 0x10 && request[1] === window.AE64GamepadProtocol.CMD.PROFILE_WRITE_LEASE) return;
         if (!profileWriteLease.active || profileWriteLease.error || performance.now() >= profileWriteLease.safeUntil ||
             transport !== state.transport || Number(state.profile.profileIndex) !== profileIndex) {
-          throw new Error("The active profile write reservation expired or the keyboard changed. Check the onboard slot before retrying.");
+          throw new Error("⟦profiles.TheActiveProfileWriteReservationExpiredOrThe⟧");
         }
       };
       maintainProfileWriteLease(profileWriteLease);
@@ -312,7 +312,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       const id = performanceIds[index],
         key = keys[id];
       document.querySelector("#progressDetail").textContent =
-        `Performance ${index + 1} of ${performanceIds.length}: ${key.n}`;
+        `⟦profiles.PerformanceOf¦${index + 1}¦${performanceIds.length}¦${key.n}⟧`;
       if (transfer || profileWriteLease) await assertProfileTransferTarget(transport, profileIndex);
       const current =
         state.hardware.performance.get(id) ||
@@ -339,7 +339,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         );
       if (!comparison.valid)
         throw new Error(
-          `Performance verification failed for ${key.n}: ${comparison.hard.join(", ")}.`,
+          `⟦profiles.PerformanceVerificationFailedFor¦${key.n}¦${comparison.hard.join(", ")}⟧`,
         );
       if (comparison.normalized.length) {
         const warning = `${key.n}: ${comparison.normalized.join(", ")}`;
@@ -360,13 +360,13 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         key = keys[id],
         expected = state.profile.keycodes[layer][id];
       document.querySelector("#progressDetail").textContent =
-        `Key mapping ${index + 1} of ${mappingTokens.length}: ${key.n}`;
+        `⟦profiles.KeyMappingOf¦${index + 1}¦${mappingTokens.length}¦${key.n}⟧`;
       if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
       if (safeModeMappingChanged && isSafeModeMapping(mappingTokens[index])) await assertSafeModeOsBank();
       await state.transport.setKeyCode(position(key), expected, layer);
       const verified = await state.transport.getKeyCode(position(key), layer);
       if (verified.keycode !== expected)
-        throw new Error(`Mapping verification failed for ${key.n}.`);
+        throw new Error(`⟦profiles.MappingVerificationFailedFor¦${key.n}⟧`);
       state.hardware.keycodes.set(`${layer}:${id}`, expected);
     }
     if (mappingTokens.length) {
@@ -382,13 +382,13 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       for (let index = 0; index < advancedRemovalKeys.length; index += 1) {
         const key = advancedRemovalKeys[index];
         document.querySelector("#progressDetail").textContent =
-          `Removing advanced assignment ${index + 1} of ${advancedRemovalKeys.length}: ${key.n}`;
+          `⟦profiles.RemovingAdvancedAssignmentOf¦${index + 1}¦${advancedRemovalKeys.length}¦${key.n}⟧`;
         tuningSnapshots.set(key.id,await state.transport.getPerformance(position(key)));
         if (transport.nativeAutosave) await assertProfileTransferTarget(transport, profileIndex);
         await state.transport.clearAdvancedKey(position(key));
         const verified = await state.transport.getAdvancedKey(position(key));
         if (Number(verified.mode) !== ADVANCED_MODE.NONE)
-          throw new Error(`Advanced removal verification failed for ${key.n}.`);
+          throw new Error(`⟦profiles.AdvancedRemovalVerificationFailedFor¦${key.n}⟧`);
         state.hardware.advancedByKey.delete(key.id);
       }
       await state.transport.saveParameters(SAVE_GROUP.ADVANCED);
@@ -406,7 +406,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           comparison = performanceReadbackComparison(desired, restored, true);
         if (!comparison.valid)
           throw new Error(
-            `Advanced assignment was removed but ${key.n} tuning could not be restored: ${comparison.hard.join(", ")}.`,
+            `⟦profiles.AdvancedAssignmentWasRemovedButTuningCouldNot¦${key.n}¦${comparison.hard.join(", ")}⟧`,
           );
         if (comparison.normalized.length) {
           const warning = `${key.n}: ${comparison.normalized.join(", ")}`;
@@ -439,9 +439,9 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         feature = draft.feature === "RS" ? "RS" : "SOCD",
         advancedMode = feature === "RS" ? ADVANCED_MODE.RS : ADVANCED_MODE.SOCD;
       if (!keyA || !keyB || keyA.id === keyB.id)
-        throw new Error(`${feature} requires two different physical keys.`);
+        throw new Error(`⟦profiles.RequiresTwoDifferentPhysicalKeys¦${feature}⟧`);
       document.querySelector("#progressDetail").textContent =
-        `${feature}: checking ${keyA.n} and ${keyB.n}`;
+        `⟦profiles.CheckingAnd¦${feature}¦${keyA.n}¦${keyB.n}⟧`;
       const firstPosition = position(keyA),
         secondPosition = position(keyB),
         [currentA, currentB, tuningA, tuningB] = await Promise.all([
@@ -457,9 +457,9 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           Number(record.mode) === ADVANCED_MODE.NONE ||
           (Number(record.mode) === advancedMode && pairedWith(record, target));
       if (!compatible(currentA, secondPosition))
-        throw new Error(`${keyA.n} already has another advanced assignment. Clear it before creating this ${feature} pair.`);
+        throw new Error(`⟦profiles.AlreadyHasAnotherAdvancedAssignmentClearItBefore¦${keyA.n}¦${feature}⟧`);
       if (!compatible(currentB, firstPosition))
-        throw new Error(`${keyB.n} already has another advanced assignment. Clear it before creating this ${feature} pair.`);
+        throw new Error(`⟦profiles.AlreadyHasAnotherAdvancedAssignmentClearItBefore¦${keyB.n}¦${feature}⟧`);
       const keycodes = Array.isArray(draft.keycodes)
           ? draft.keycodes
           : [displayedKeycode(keyA, 0), displayedKeycode(keyB, 0)],
@@ -487,13 +487,13 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           verifiedA.keycodes[1] === keycodes[1] &&
           verifiedB.keycodes[0] === keycodes[1] &&
           verifiedB.keycodes[1] === keycodes[0];
-      if (!verified) throw new Error(`${feature} read-back verification failed.`);
+      if (!verified) throw new Error(`⟦mt-end-toggle.ReadBackVerificationFailed¦${feature}⟧`);
       state.hardware.advanced = verifiedA;
       state.hardware.advancedByKey.set(keyA.id, verifiedA);
       state.hardware.advancedByKey.set(keyB.id, verifiedB);
       state.advancedDraft = { ...draft, feature, delay, socdMode, keycodes: [...keycodes] };
       document.querySelector("#progressDetail").textContent =
-        `${feature}: restoring Hall tuning for ${keyA.n} and ${keyB.n}`;
+        `⟦profiles.RestoringHallTuningForAnd¦${feature}¦${keyA.n}¦${keyB.n}⟧`;
       for (const key of [keyA, keyB]) {
         const expected = key.id === keyA.id ? tuningA : tuningB,
           current = await state.transport.getPerformance(position(key)),
@@ -508,7 +508,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           comparison = performanceReadbackComparison(desired, restored, true);
         if (!comparison.valid)
           throw new Error(
-            `${feature} preserved the pair but could not restore ${key.n} tuning: ${comparison.hard.join(", ")}.`,
+            `⟦profiles.PreservedThePairButCouldNotRestoreTuning¦${feature}¦${key.n}¦${comparison.hard.join(", ")}⟧`,
           );
         if (comparison.normalized.length) {
           const warning = `${key.n}: ${comparison.normalized.join(", ")}`;
@@ -534,9 +534,9 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
             Number(verified.mode) !== expectedMode
           )
             throw new Error(
-              `Firmware rejected experimental L${expectedMode + 1}; it read back L${Number(verified.mode) + 1}.`,
+              `⟦profiles.FirmwareRejectedExperimentalLItReadBackL¦${expectedMode + 1}¦${Number(verified.mode) + 1}⟧`,
             );
-          throw new Error("Main lighting read-back verification failed.");
+          throw new Error("⟦profiles.MainLightingReadBackVerificationFailed⟧");
         }
         state.profile.lighting.base = {
           ...state.profile.lighting.base,
@@ -560,9 +560,9 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           matrixIndexes = lightingMatrixIndexes(key),
           color = hexToRgb(state.profile.lighting.perKey[id]);
         if (!matrixIndexes.length)
-          throw new Error(`Custom lighting matrix position is unavailable for ${key.n}.`);
+          throw new Error(`⟦profiles.CustomLightingMatrixPositionIsUnavailableFor¦${key.n}⟧`);
         if (scoped && matrixIndexes.some((index) => index % MATRIX_COLS >= scoped.cols))
-          throw new Error(`This firmware has no Main RGB cell for ${key.n}.`);
+          throw new Error(`⟦profiles.ThisFirmwareHasNoMainRgbCellFor¦${key.n}⟧`);
         color.custom = Boolean(state.profile.lighting.customEnabled[id]);
         matrixIndexes.forEach((matrixIndex) => {
           cells.add(matrixIndex);
@@ -587,7 +587,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         await state.transport.setLightingBase(decorative.base, 1);
         const verified = await state.transport.getLightingBase(1);
         if (!verifyLightingBase(decorative.base, verified))
-          throw new Error("Decorative1 base read-back verification failed.");
+          throw new Error("⟦profiles.Decorative1BaseReadBackVerificationFailed⟧");
         decorative.base = { ...decorative.base, ...verified };
       }
       if (state.dirty.decorativePalette)
@@ -635,7 +635,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       const [write, read, normalize] = commands, value = normalize(state.profile.settings[field]);
       await transport[write](value);
       if (normalize(await transport[read]()) !== value)
-        throw new Error(`${field} did not match the keyboard's read-back.`);
+        throw new Error(`⟦profiles.DidNotMatchTheKeyboardSReadBack¦${field}⟧`);
     }
     if (settingsToWrite.includes("systemMode") && powerOnSafeModeAvailable()) await readSelectedOsKeymap();
     // The controller restarts its HID interface immediately after this write.
@@ -662,7 +662,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       if (transfer.name) {
         await transport.setConfigName(profileIndex, transfer.name);
         const verified = await transport.getConfigName(profileIndex);
-        if (verified !== transfer.name) throw new Error("The imported profile name could not be verified.");
+        if (verified !== transfer.name) throw new Error("⟦profiles.TheImportedProfileNameCouldNotBeVerified⟧");
         state.hardware.configNames[profileIndex] = verified;
       }
       state.profileTransfer = null;
@@ -676,15 +676,15 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       );
       log("Polling rate changed; reconnect required");
       const reconnected = await reconnectAfterPollingRateChange(restartIdentity, transport.device, requestedRate);
-      if (!reconnected) throw new Error("The requested polling rate could not be verified after reconnecting.");
+      if (!reconnected) throw new Error("⟦profiles.TheRequestedPollingRateCouldNotBeVerified⟧");
       return true;
     }
     log("Staged changes applied and verified");
     const normalizationNote = performanceNormalizations.length
-      ? ` Firmware normalized ${performanceNormalizations.length} key${performanceNormalizations.length === 1 ? "" : "s"}: ${performanceNormalizations.slice(0, 2).join("; ")}${performanceNormalizations.length > 2 ? `; +${performanceNormalizations.length - 2} more` : ""}.`
+      ? ` ⟦profiles.FirmwareNormalizedKey¦${performanceNormalizations.length}¦${performanceNormalizations.length === 1 ? "" : "s"}¦${performanceNormalizations.slice(0, 2).join("; ")}¦${performanceNormalizations.length > 2 ? `⟦profiles.More2¦${performanceNormalizations.length - 2}⟧` : ""}⟧`
       : "";
     showToast(
-      `${transport.nativeAutosave ? "Settings read back. The keyboard saves automatically." : automatic ? "Auto apply wrote and verified the completed edit." : "Changes written, committed, and verified on the AE64 Pro."}${normalizationNote}`,
+      `${transport.nativeAutosave ? "⟦profiles.SettingsReadBackTheKeyboardSavesAutomatically⟧" : automatic ? "⟦profiles.AutoApplyWroteAndVerifiedTheCompletedEdit⟧" : "⟦profiles.ChangesWrittenCommittedAndVerifiedOnTheAe64⟧"}${normalizationNote}`,
     );
     return true;
   } catch (error) {
@@ -694,7 +694,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       driverStorage.setItem(AUTO_APPLY_KEY, "false");
     }
     showToast(
-      `${automatic ? "Auto apply was disabled" : "Apply stopped"}: ${error.message}`,
+      `${automatic ? "⟦profiles.AutoApplyWasDisabled⟧" : "⟦profiles.ApplyStopped⟧"}: ${error.message}`,
       true,
     );
     return false;
@@ -762,7 +762,7 @@ function revertChanges() {
   if (typeof revertGamepadChange === "function") revertGamepadChange();
   render();
   if (refreshFn && connected()) readLightingProfiles({ force: true });
-  showToast("Staged changes reverted.");
+  showToast("⟦profiles.StagedChangesReverted⟧");
 }
 async function reloadProfileFromDevice(index) {
   const transport = state.transport;
@@ -784,15 +784,15 @@ async function reloadProfileFromDevice(index) {
     customMatrix: null, decorativeMatrix: null, liveMatrix: null, liveStrip: null,
   });
   if (await readKeymapLayer(state.profile.layer) !== keys.length)
-    throw new Error("The full keymap could not be read. Retrying the onboard profile.");
-  await optional("Fn layer target", readFnLayerTarget);
+    throw new Error("⟦profiles.TheFullKeymapCouldNotBeReadRetrying⟧");
+  await optional("⟦device.FnLayerTarget⟧", readFnLayerTarget);
   await readSelectedKey();
-  await optional("calibration status", () => readAllPerformanceRecords({ renderDuringLoad: false }), 0);
-  await optional("advanced key assignments", () => readAllAdvancedRecords({ renderDuringLoad: false }), 0);
+  await optional("⟦device.CalibrationStatus⟧", () => readAllPerformanceRecords({ renderDuringLoad: false }), 0);
+  await optional("⟦device.AdvancedKeyAssignments⟧", () => readAllAdvancedRecords({ renderDuringLoad: false }), 0);
   if (typeof readLightingProfiles === "function") await readLightingProfiles({ force: true, renderAfter: false });
   if (state.hardware.info?.nsLed) await loadNsLed();
   if (transport !== state.transport || await transport.getCurrentConfig() !== index || transport !== state.transport)
-    throw new Error("The onboard profile changed while it was being read.");
+    throw new Error("⟦profiles.TheOnboardProfileChangedWhileItWasBeing⟧");
   state.original = clone(state.profile);
   state.profileNeedsReload = false;
   clearDirty();
@@ -802,7 +802,7 @@ async function switchProfile(index) {
   if (toolOperationBusy()) return;
   if (state.calibrationActive || state.calibrationBusy) await stopCalibration(true);
   if (pendingChangeCount()) {
-    showToast("Apply or revert changes before switching profiles.", true);
+    showToast("⟦profiles.ApplyOrRevertChangesBeforeSwitchingProfiles⟧", true);
     renderToolbar();
     return;
   }
@@ -812,18 +812,18 @@ async function switchProfile(index) {
     stopPolling();
     stopProfilePolling();
     renderStatus();
-    showProgress("Switching profile", `Loading profile ${index + 1}.`);
+    showProgress("⟦profiles.SwitchingProfile⟧", `⟦profiles.LoadingProfile¦${index + 1}⟧`);
     try {
       const transport = state.transport;
       await transport.switchConfig(index);
       const activeIndex = await transport.getCurrentConfig();
-      if (transport !== state.transport) throw new Error("The keyboard disconnected while switching profiles.");
-      if (!state.hardware.configIndexes.includes(activeIndex)) throw new Error("The keyboard reported an invalid profile.");
+      if (transport !== state.transport) throw new Error("⟦profiles.TheKeyboardDisconnectedWhileSwitchingProfiles⟧");
+      if (!state.hardware.configIndexes.includes(activeIndex)) throw new Error("⟦profiles.TheKeyboardReportedAnInvalidProfile⟧");
       if (activeIndex !== Number(state.profile.profileIndex) || state.profileNeedsReload) await reloadProfileFromDevice(activeIndex);
-      if (activeIndex !== index) throw new Error(`The keyboard stayed on profile ${activeIndex + 1}.`);
+      if (activeIndex !== index) throw new Error(`⟦profiles.TheKeyboardStayedOnProfile¦${activeIndex + 1}⟧`);
       log("Profile switched", index);
       showToast(
-        `Profile ${index + 1} loaded. Live RGB readback has restarted.`,
+        `⟦profiles.ProfileLoadedLiveRgbReadbackHasRestarted¦${index + 1}⟧`,
       );
     } catch (error) {
       showToast(error.message, true);
@@ -842,11 +842,11 @@ async function switchProfile(index) {
 async function renameProfile(name) {
   name = String(name || "").trim();
   if (!name) {
-    showToast("Profile name cannot be empty.", true);
+    showToast("⟦profiles.ProfileNameCannotBeEmpty⟧", true);
     return false;
   }
   if (!connected()) {
-    showToast("Connect to rename an onboard profile.", true);
+    showToast("⟦profiles.ConnectToRenameAnOnboardProfile⟧", true);
     return false;
   }
   try {
@@ -856,7 +856,7 @@ async function renameProfile(name) {
     );
     state.hardware.configNames[state.profile.profileIndex] = verified;
     render();
-    showToast(`Profile renamed to ${verified}.`);
+    showToast(`⟦profiles.ProfileRenamedTo¦${localeLiteral(verified)}⟧`);
     return true;
   } catch (error) {
     showToast(error.message, true);
@@ -868,7 +868,7 @@ async function saveProfileName() {
 }
 function openProfileRename() {
   if (!connected())
-    return showToast("Connect to rename an onboard profile.", true);
+    return showToast("⟦profiles.ConnectToRenameAnOnboardProfile⟧", true);
   const input = document.querySelector("#quickProfileName");
   input.value =
     state.hardware.configNames[state.profile.profileIndex] ||
@@ -896,14 +896,14 @@ function exportProfile() {
     exportedAt: new Date().toISOString(),
     profile: state.profile,
   });
-  showToast("Profile exported.");
+  showToast("⟦profiles.ProfileExported⟧");
 }
 function exportLog() {
   downloadJson("ae64-pro-session-log.json", {
     device: state.hardware.info,
     logs: state.hardware.logs,
   });
-  showToast("Session log exported.");
+  showToast("⟦profiles.SessionLogExported⟧");
 }
 async function importProfile(file) {
   if (toolOperationBusy()) return;
@@ -914,7 +914,7 @@ async function importProfile(file) {
     if (data?.format === "ae64-profile-backup") return reviewFirmwareBackup(file, data);
     if (data?.format === "ae64-fn-rgb") {
       stageFnLightingBackup(data, data.layer);
-      showToast(`Fn ${data.layer} colors staged for the active profile.`);
+      showToast(`⟦profiles.FnColorsStagedForTheActiveProfile¦${data.layer}⟧`);
       return;
     }
     if (data?.schema === "ae64-gamepad") {
@@ -922,19 +922,19 @@ async function importProfile(file) {
       return;
     }
     if (data?.format === "ae64-control-profile" && data.version !== 1) {
-      if (typeof importProfileBundle !== "function") throw new Error("This profile version needs the newer driver.");
+      if (typeof importProfileBundle !== "function") throw new Error("⟦profiles.ThisProfileVersionNeedsTheNewerDriver⟧");
       await importProfileBundle(data);
       return;
     }
-    if (pendingChangeCount()) throw new Error("Apply or revert changes before importing another profile.");
+    if (pendingChangeCount()) throw new Error("⟦profiles.ApplyOrRevertChangesBeforeImportingAnotherProfile⟧");
     const imported = data.profile || data;
     if (!imported.performance || !imported.keycodes || !imported.lighting)
-      throw new Error("Not an AE64 Control profile.");
+      throw new Error("⟦profiles.NotAnAe64ControlProfile⟧");
     const safeModeError = powerOnSafeModeKeymapError(imported.keycodes);
     if (safeModeError) throw new Error(safeModeError);
     if (!keymapCodeSupported(POWER_ON_SAFE_MODE_KEYCODE) && Object.values(imported.keycodes).some((mappings) =>
       Object.values(mappings).some((code) => Number(code) === POWER_ON_SAFE_MODE_KEYCODE)))
-      throw new Error("Power-on Safe Mode requires compatible AE64 Pro firmware.");
+      throw new Error("⟦profiles.PowerOnSafeModeRequiresCompatibleAe64Pro⟧");
     const base = defaultProfile();
     state.profile = {
       ...base,
@@ -984,10 +984,10 @@ async function importProfile(file) {
     render();
     showToast(
       state.autoApply
-        ? "Profile imported. Auto apply will save it when the keyboard is ready."
-        : "Profile imported and staged. Review before applying.",
+        ? "⟦profiles.ProfileImportedAutoApplyWillSaveItWhen⟧"
+        : "⟦profiles.ProfileImportedAndStagedReviewBeforeApplying⟧",
     );
   } catch (error) {
-    showToast(`Import failed: ${error.message}`, true);
+    showToast(`⟦profiles.ImportFailed¦${error.message}⟧`, true);
   }
 }

@@ -4,13 +4,13 @@
 const reloadedRemapIsExtended = ({ code }) => code === 50 || code === 100;
 const reloadedRemapIsProfile = ({ code }) => code >= PROFILE_CYCLE_KEYCODE && code <= 0xf208;
 const reloadedRemapGroups = [
-  { id: "basic", label: "Basic Characters", keys: KEYCODE_GROUPS.keyboard.filter((key) => !reloadedRemapIsExtended(key)) },
-  { id: "extended", label: "Extended Characters", keys: KEYCODE_GROUPS.keyboard.filter(reloadedRemapIsExtended) },
-  { id: "functions", label: "Functions", keys: [...KEYCODE_GROUPS.firmware.filter((key) => key.code !== POWER_ON_SAFE_MODE_KEYCODE && !reloadedRemapIsProfile(key)), ...KEYCODE_GROUPS.lighting] },
-  { id: "firmware", label: "Firmware", keys: KEYCODE_GROUPS.firmware.filter(({ code }) => code === POWER_ON_SAFE_MODE_KEYCODE) },
-  { id: "profiles", label: "Profiles", keys: KEYCODE_GROUPS.firmware.filter(reloadedRemapIsProfile) },
-  { id: "media", label: "Media and Audio Control", keys: KEYCODE_GROUPS.media },
-  { id: "mouse", label: "Mouse", keys: KEYCODE_GROUPS.mouse },
+  { id: "basic", label: "⟦remap-catalog.BasicCharacters⟧", keys: KEYCODE_GROUPS.keyboard.filter((key) => !reloadedRemapIsExtended(key)) },
+  { id: "extended", label: "⟦remap-catalog.ExtendedCharacters⟧", keys: KEYCODE_GROUPS.keyboard.filter(reloadedRemapIsExtended) },
+  { id: "functions", label: "⟦remap-catalog.Functions⟧", keys: [...KEYCODE_GROUPS.firmware.filter((key) => key.code !== POWER_ON_SAFE_MODE_KEYCODE && !reloadedRemapIsProfile(key)), ...KEYCODE_GROUPS.lighting] },
+  { id: "firmware", label: "⟦firmware⟧", keys: KEYCODE_GROUPS.firmware.filter(({ code }) => code === POWER_ON_SAFE_MODE_KEYCODE) },
+  { id: "profiles", label: "⟦diagnostics.Profiles⟧", keys: KEYCODE_GROUPS.firmware.filter(reloadedRemapIsProfile) },
+  { id: "media", label: "⟦remap-catalog.MediaAndAudioControl⟧", keys: KEYCODE_GROUPS.media },
+  { id: "mouse", label: "⟦mouse⟧", keys: KEYCODE_GROUPS.mouse },
 ];
 const reloadedRemapCodes = new Set(reloadedRemapGroups.flatMap(({ keys }) => keys.map(({ code }) => code)));
 const reloadedRemapGlyphs = new Map([
@@ -48,8 +48,8 @@ function paintReloadedRemapCatalog(intro, board) {
   catalog.className = "panel reloaded-key-catalog";
   catalog.innerHTML = `
     <div class="reloaded-remap-search">
-      <input type="search" id="reloadedRemapSearch" placeholder="Search for a character" aria-label="Search keybinds" autocomplete="off">
-      <button type="button" class="button ghost small" data-clear-catalog aria-label="Clear search" data-keyboard-input="allow">×</button>
+      <input type="search" id="reloadedRemapSearch" placeholder="⟦remap-catalog.SearchForACharacter⟧" aria-label="⟦remap-catalog.SearchKeybinds⟧" autocomplete="off">
+      <button type="button" class="button ghost small" data-clear-catalog aria-label="⟦remap-catalog.ClearSearch⟧" data-keyboard-input="allow">×</button>
     </div>
     <div class="reloaded-catalog-entries">
       ${reloadedRemapGroups.map(({ id, label, keys: bindings }) => `
@@ -65,7 +65,7 @@ function paintReloadedRemapCatalog(intro, board) {
             ${id === "firmware" ? `<p class="capture-note"><span>${powerOnSafeModeAssignmentHelp}</span></p>` : ""}
           </div></div>
         </section>`).join("")}
-      <p class="reloaded-catalog-empty" role="status" hidden>No matching keys.</p>
+      <p class="reloaded-catalog-empty" role="status" hidden>⟦remap-catalog.NoMatchingKeys⟧</p>
     </div>`;
   intro.after(catalog);
   const input = catalog.querySelector("input");

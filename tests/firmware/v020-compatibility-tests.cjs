@@ -1,4 +1,5 @@
 "use strict";
+const { englishError } = require("../english.cjs");
 // Offline only. No HID device, update command or network connection.
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
@@ -60,7 +61,7 @@ async function oemSettings(version, triples = true) {
     rtPress:0.1, rtRelease:0.2, pressDeadStroke:0.1, releaseDeadStroke:0.3});
   await device.setLightingBase({open:true, openMode:3, mode:1, brightness:2, speed:3});
   if (triples) await device.setSocdTriple(triple);
-  else await assert.rejects(device.setSocdTriple(triple), /unavailable/);
+  else await assert.rejects(device.setSocdTriple(triple), englishError(/unavailable/));
   const macro = { macroId:2, valid:true, actionCount:3, repeatCount:4, mode:1 };
   assert.deepEqual(await device.setMacroMode(macro), macro);
   await device.saveParameters(protocol.SAVE_GROUP.LAYOUT); // Native autosave sends no global save.
@@ -106,7 +107,7 @@ async function oemSettings(version, triples = true) {
   // Re-reading identity on the same transport must reset the write gate.
   const reply = deviceInfo("0.20.0.1");
   const {device, packets} = await fixture(reply);
-  await assert.rejects(device.setSocdTriple(triple), /unavailable/);
+  await assert.rejects(device.setSocdTriple(triple), englishError(/unavailable/));
   assert.deepEqual(packets, ["0102"]);
   reply.set(deviceInfo("0.20.0.0"));
   await device.getDeviceInfo();

@@ -6,7 +6,7 @@
   const startButton = document.querySelector("#startButton");
   const startMenu = document.querySelector("#startMenu");
   const announcement = document.querySelector("#desktopAnnouncement");
-  const compact = matchMedia("(max-width: 640px)");
+  const compact = matchMedia("⟦desktop.MaxWidthPx⟧");
   let topLayer = 10;
   let activeWindow = document.querySelector(".xp-window.active");
 
@@ -57,7 +57,7 @@
 
   function maximizeWindow(window) {
     const maximized = window.classList.toggle("maximized");
-    window.querySelector("[data-maximize]").setAttribute("aria-label", `${maximized ? "Restore" : "Maximize"} ${window.dataset.taskLabel}`);
+    window.querySelector("[data-maximize]").setAttribute("aria-label", `${maximized ? "⟦desktop.Restore⟧" : "⟦desktop.Maximize⟧"} ${window.dataset.taskLabel}`);
     focusWindow(window);
   }
 
@@ -153,15 +153,15 @@
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(username.textContent);
-        hint.textContent = "Username copied. Say hello!";
-        announcement.textContent = `Discord username ${username.textContent} copied to clipboard.`;
+        hint.textContent = "⟦desktop.UsernameCopiedSayHello⟧";
+        announcement.textContent = `⟦desktop.DiscordUsernameCopiedToClipboard¦${username.textContent}⟧`;
       } catch {
         const selection = getSelection();
         const range = document.createRange();
         range.selectNodeContents(username);
         selection.removeAllRanges();
         selection.addRange(range);
-        hint.textContent = "Username selected. Press Ctrl/Cmd+C to copy.";
+        hint.textContent = "⟦desktop.UsernameSelectedPressCtrlCmdCToCopy⟧";
         announcement.textContent = hint.textContent;
       }
     });
@@ -186,16 +186,16 @@
     const steamId = new URL(profile.href).pathname.split("/").pop();
     const url = new URL("https://api-public.cs-prod.leetify.com/v3/profile");
     url.searchParams.set("steam64_id", steamId);
-    element.textContent = "Loading…";
+    element.textContent = "⟦desktop.Loading⟧";
 
     try {
       const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`⟦desktop.Http¦${response.status}⟧`);
       const data = await response.json();
       const rating = data?.ranks?.premier;
-      element.textContent = Number.isFinite(rating) ? rating.toLocaleString("en-US") : "Unranked / unavailable";
+      element.textContent = Number.isFinite(rating) ? rating.toLocaleString("en-US") : "⟦desktop.UnrankedUnavailable⟧";
     } catch {
-      element.textContent = "Rating unavailable";
+      element.textContent = "⟦desktop.RatingUnavailable⟧";
     }
   }
 

@@ -55,12 +55,12 @@ function gamepadDraftCanBeEdited() {
 async function applyGamepadChange(transport, profile) {
   if (!canApplyGamepadChange()) return;
   const config = gamepadDraft();
-  if (!config) throw new Error("The staged gamepad profile is unavailable.");
+  if (!config) throw new Error("⟦gamepad-overview.TheStagedGamepadProfileIsUnavailable⟧");
   const result = await window.AE64GamepadProtocol.upload(transport, config, {
     profileIndex: profile, resolvePosition: (key) => position(gamepadPhysicalKey(key)),
   });
-  if (!result?.verified || transport !== state.transport) throw new Error("The gamepad save could not be verified.");
-  if (state.profileTransfer && !result.persistent) throw new Error("The imported gamepad profile could not be verified in persistent storage.");
+  if (!result?.verified || transport !== state.transport) throw new Error("⟦gamepad-overview.TheGamepadSaveCouldNotBeVerified⟧");
+  if (state.profileTransfer && !result.persistent) throw new Error("⟦gamepad-overview.TheImportedGamepadProfileCouldNotBeVerified⟧");
   rememberGamepadProfile(config, transport);
   saveGamepadBaseline(config);
 }
@@ -129,7 +129,7 @@ function overviewGamepadKeyBadge(key) {
     physical = model.KEYS.find((item) => item.uiRow === key.uiRow && item.col === key.col),
     binding = snapshot.config?.bindings.find((item) => item.key === physical?.id);
   if (!binding) return "";
-  const label = `${model.CONTROL.get(binding.control).label} · ${snapshot.disabled ? "gamepad off" : snapshot.source === "active" ? "active controller assignment" : "local controller draft"}`;
+  const label = `${model.CONTROL.get(binding.control).label} · ${snapshot.disabled ? "⟦gamepad-overview.GamepadOff⟧" : snapshot.source === "active" ? "⟦gamepad-overview.ActiveControllerAssignment⟧" : "⟦gamepad-overview.LocalControllerDraft⟧"}`;
   return `<span class="overview-controller-badge ${snapshot.disabled ? "inactive" : ""}" title="${esc(label)}">${window.AE64ControllerIcons.html(binding.control)}<span class="sr-only">${esc(label)}</span></span>`;
 }
 function overviewGamepadSelectedKey(key) {
@@ -137,22 +137,22 @@ function overviewGamepadSelectedKey(key) {
     physical = model.KEYS.find((item) => item.uiRow === key.uiRow && item.col === key.col),
     bindings = snapshot.config?.bindings.filter((item) => item.key === physical?.id) || [];
   if (!bindings.length) return "";
-  const mode = { controller: "Controller assignments only", mixed: "Keyboard + controller", off: "Gamepad off" }[snapshot.config.mode],
-    source = snapshot.source === "active" ? "Read from keyboard" : "Local draft · Apply to activate";
-  return `<div class="selected-controller-info ${snapshot.disabled ? "inactive" : ""}"><span class="eyebrow">CONTROLLER ASSIGNMENT</span>${bindings.map((binding) => {
+  const mode = { controller: "⟦gamepad-overview.ControllerAssignmentsOnly⟧", mixed: "⟦gamepad-overview.KeyboardController⟧", off: "⟦gamepad-overview.GamepadOff2⟧" }[snapshot.config.mode],
+    source = snapshot.source === "active" ? "⟦gamepad-overview.ReadFromKeyboard⟧" : "⟦gamepad-overview.LocalDraftApplyToActivate⟧";
+  return `<div class="selected-controller-info ${snapshot.disabled ? "inactive" : ""}"><span class="eyebrow">⟦gamepad-overview.ControllerAssignment⟧</span>${bindings.map((binding) => {
     const control = model.CONTROL.get(binding.control), details = control.kind === "button"
-      ? "Follows keyboard actuation and Rapid Trigger"
-      : `${binding.startMm.toFixed(2)}–${binding.endMm.toFixed(2)} mm · ${model.curvePreset(binding.curve)?.label || "Custom"} response · ${binding.maxTravelMm.toFixed(2)} mm switch travel`;
+      ? "⟦gamepad-overview.FollowsKeyboardActuationAndRapidTrigger⟧"
+      : `⟦gamepad-overview.MmResponseMmSwitchTravel¦${binding.startMm.toFixed(2)}¦${binding.endMm.toFixed(2)}¦${model.curvePreset(binding.curve)?.label || "⟦gamepad-overview.Custom⟧"}¦${binding.maxTravelMm.toFixed(2)}⟧`;
     return `<div class="selected-controller-action">${window.AE64ControllerIcons.html(binding.control)}<div><strong>${esc(control.label)}</strong><small>${esc(details)}</small></div></div>`;
-  }).join("")}<p>${esc(mode)} · ${esc(source)}${snapshot.disabled ? " · output disabled" : ""}</p></div>`;
+  }).join("")}<p>${esc(mode)} · ${esc(source)}${snapshot.disabled ? " ⟦gamepad-overview.OutputDisabled⟧" : ""}</p></div>`;
 }
 function gamepadOverviewPanel() {
   const snapshot = gamepadOverviewSnapshot(), config = snapshot.config,
-    modes = { controller: "Controller assignment only", mixed: "Keyboard + Controller", off: "Gamepad off" },
-    label = snapshot.source === "active" ? "READ FROM KEYBOARD" : snapshot.source === "draft" ? "LOCAL DRAFT" : gamepadOverview.pending ? "READING KEYBOARD" : "NO CONTROLLER PROFILE",
-    explanation = snapshot.source === "active" ? "These controller assignments were read or confirmed on the connected keyboard." : snapshot.source === "draft" ? "Icons show your saved local draft. Open Gamepad mode and Apply to activate it on the keyboard." : "Connect compatible custom firmware or create a controller profile in Gamepad mode.",
+    modes = { controller: "⟦gamepad-overview.ControllerAssignmentOnly⟧", mixed: "⟦gamepad-overview.KeyboardController2⟧", off: "⟦gamepad-overview.GamepadOff2⟧" },
+    label = snapshot.source === "active" ? "⟦fn-lighting.ReadFromKeyboard⟧" : snapshot.source === "draft" ? "⟦gamepad-overview.LocalDraft⟧" : gamepadOverview.pending ? "⟦gamepad-overview.ReadingKeyboard⟧" : "⟦gamepad-overview.NoControllerProfile⟧",
+    explanation = snapshot.source === "active" ? "⟦gamepad-overview.TheseControllerAssignmentsWereReadOrConfirmedOn⟧" : snapshot.source === "draft" ? "⟦gamepad-overview.IconsShowYourSavedLocalDraftOpenGamepad⟧" : "⟦gamepad-overview.ConnectCompatibleCustomFirmwareOrCreateAController⟧",
     assigned = config?.bindings.filter((b) => b.key !== null) || [];
-  return `<section class="panel full-span gamepad-overview hidden"><div class="panel-head"><div><h2>Controller keymaps</h2><p>${explanation}</p></div><span class="badge ${snapshot.source === "active" ? "ready" : ""}">${label}</span></div>${config ? `<div class="gamepad-overview-mode"><strong>${modes[config.mode]}</strong><span>${assigned.length} assignments${snapshot.disabled ? " · output disabled" : ""}</span></div><div class="gamepad-overview-assignments ${snapshot.disabled ? "inactive" : ""}">${assigned.map((binding) => `<span title="${esc(window.AE64GamepadModel.CONTROL.get(binding.control).label)}">${window.AE64ControllerIcons.html(binding.control)}<b>${esc(window.AE64GamepadModel.KEYS[binding.key].label)}</b><small>${esc(binding.control)}</small></span>`).join("") || '<span>No keys assigned</span>'}</div>` : ""}<div class="apply-row"><button class="button ghost" data-goto="gamepad" type="button">Configure gamepad</button>${connected() ? `<button class="button ghost" data-gamepad-overview-refresh type="button" ${gamepadOverview.pending ? "disabled" : ""}>Read controller assignments</button>` : ""}</div></section>`;
+  return `<section class="panel full-span gamepad-overview hidden"><div class="panel-head"><div><h2>⟦gamepad-overview.ControllerKeymaps⟧</h2><p>${explanation}</p></div><span class="badge ${snapshot.source === "active" ? "ready" : ""}">${label}</span></div>${config ? `<div class="gamepad-overview-mode"><strong>${modes[config.mode]}</strong><span>⟦gamepad-overview.Assignments¦${assigned.length}¦${snapshot.disabled ? " ⟦gamepad-overview.OutputDisabled⟧" : ""}⟧</span></div><div class="gamepad-overview-assignments ${snapshot.disabled ? "inactive" : ""}">${assigned.map((binding) => `<span title="${esc(window.AE64GamepadModel.CONTROL.get(binding.control).label)}">${window.AE64ControllerIcons.html(binding.control)}<b>${esc(window.AE64GamepadModel.KEYS[binding.key].label)}</b><small>${esc(binding.control)}</small></span>`).join("") || '<span>⟦gamepad-overview.NoKeysAssigned⟧</span>'}</div>` : ""}<div class="apply-row"><button class="button ghost" data-goto="gamepad" type="button">⟦gamepad-overview.ConfigureGamepad⟧</button>${connected() ? `<button class="button ghost" data-gamepad-overview-refresh type="button" ${gamepadOverview.pending ? "disabled" : ""}>⟦gamepad-overview.ReadControllerAssignments⟧</button>` : ""}</div></section>`;
 }
 function bindGamepadOverview() {
   if (state.page !== "overview") return;

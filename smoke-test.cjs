@@ -6,6 +6,7 @@ const vm = require("vm");
 const API = require("./protocol.js");
 
 const root = __dirname;
+const { english } = require("./tests/english.cjs");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const APP_FILES = [
   "js/gamepad/model.js",
@@ -53,7 +54,8 @@ const APP_FILES = [
   "app.js",
 ];
 const equal = (actual, expected, message) => {
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${message}\nExpected ${JSON.stringify(expected)}\nActual   ${JSON.stringify(actual)}`);
+  const rendered = JSON.stringify(actual, (_, value) => typeof value === "string" ? english(value) : value);
+  if (rendered !== JSON.stringify(expected)) throw new Error(`${message}\nExpected ${JSON.stringify(expected)}\nActual   ${JSON.stringify(actual)}`);
 };
 
 class FakeDevice {
@@ -312,6 +314,7 @@ async function main() {
   const reloaded = read("index.html");
   const html = read("legacy/index.html");
   const app = APP_FILES.map(read).join("\n");
+  const displaySource = english(app);
   const xml = read("languages.xml");
   const gitignore = read(".gitignore");
   const pagesWorkflow = read(path.join(".github", "workflows", "pages.yml"));
@@ -378,7 +381,7 @@ async function main() {
   if (html.indexOf('class="sidebar-profile"') > html.indexOf('id="sideNav"')) throw new Error("Quick profiles must appear above Overview in the sidebar.");
   if (html.indexOf('sidebar-preferences') < html.indexOf('class="sidebar-note"')) throw new Error("Language and theme selection must remain at the bottom of the sidebar.");
   for (const removedId of ['id="demoButton"', 'id="heroDemo"', 'id="features"', 'id="protocol"']) if (html.includes(removedId)) throw new Error(`Removed landing-page section remains: ${removedId}.`);
-  if (!app.includes("navigator.hid.getDevices") || !app.includes("detectKnownKeyboard") || !app.includes("state.knownDevice")) throw new Error("Known WebHID devices are not detected for direct connection.");
+  if (!displaySource.includes("navigator.hid.getDevices") || !displaySource.includes("detectKnownKeyboard") || !displaySource.includes("state.knownDevice")) throw new Error("Known WebHID devices are not detected for direct connection.");
   if (!xml.includes('<language code="en"') || !xml.includes('<language code="vi"')) throw new Error("English and Vietnamese XML languages are required.");
   const languageBlocks = Object.fromEntries(
     [...xml.matchAll(/<language code="([^"]+)"[^>]*>([\s\S]*?)<\/language>/g)].map((match) => [
@@ -392,10 +395,10 @@ async function main() {
   if (!html.includes('data-page="about"') || html.indexOf('data-page="about"') < html.indexOf('data-page="diagnostics"')) throw new Error("About Us must appear below Diagnostics.");
   if (!read("about.html").includes("This file owns the About Us page")) throw new Error("About Us must remain a directly authorable HTML document.");
   for (const key of ["autoApply", "experimental", "autoApplyHint", "autoApplyActive"]) if (!xml.includes(`key="${key}"`)) throw new Error(`Language XML omitted ${key}.`);
-  for (const feature of ["DKS", "MPT", "MT", "TGL", "END", "SOCD", "RS", "MACRO", "COMBO"]) if (!app.includes(`\"${feature}\"`)) throw new Error(`Advanced feature ${feature} is not visible.`);
+  for (const feature of ["DKS", "MPT", "MT", "TGL", "END", "SOCD", "RS", "MACRO", "COMBO"]) if (!displaySource.includes(`\"${feature}\"`)) throw new Error(`Advanced feature ${feature} is not visible.`);
   for (const page of ["gamepad", "firmware"]) if (!html.includes(`data-page="${page}"`)) throw new Error(`Missing integrated ${page} tab.`);
   if (fs.existsSync(path.join(root, "gamepad/index.html")) || html.includes('href="gamepad/"')) throw new Error("The retired standalone gamepad page remains.");
-  if (!app.includes("Hardware Solution") || !app.includes("Software Solution") || !app.includes("https://github.com/z750sasr/he-kb-analog-mapper")) throw new Error("Gamepad solution choices are missing.");
+  if (!displaySource.includes("Hardware Solution") || !displaySource.includes("Software Solution") || !displaySource.includes("https://github.com/z750sasr/he-kb-analog-mapper")) throw new Error("Gamepad solution choices are missing.");
   if (!pagesWorkflow.includes("package-firmware.cjs") || !pagesWorkflow.includes("js/gamepad/*.js")) throw new Error("Pages deployment omits gamepad assets or firmware files.");
 
   const elements = new Map();
@@ -403,7 +406,9 @@ async function main() {
   const windowListeners = new Map();
   const makeElement = (selector) => {
     if (elements.has(selector)) return elements.get(selector);
-    const node = { innerHTML: "", textContent: "", value: "", disabled: false, dataset: {}, files: [],
+    const node = {
+      get innerHTML() { return this._html || ""; }, set innerHTML(value) { this._html = english(value); },
+      get textContent() { return this._text || ""; }, set textContent(value) { this._text = english(value); }, value: "", disabled: false, dataset: {}, files: [],
       classList: { add() {}, remove() {}, toggle() {}, contains() { return true; } },
       style: { setProperty() {} }, addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }, click() {}, focus() {} };
     elements.set(selector, node);
@@ -441,8 +446,10 @@ async function main() {
   };
   browser.window = browser;
   browser.AE64Protocol = API;
+  browser.english = english;
   vm.createContext(browser);
   vm.runInContext(app, browser, { filename: "app.js" });
+  browser.displayText = english; // No DOMParser or network in this VM.
   equal(vm.runInContext("translatePatternValue('Layer 2')", browser), "Layer 2", "A slow language request must not expose the layerNumber translation key.");
   // A connection must reset staged edits even with an older cached key picker.
   const resetState = vm.runInContext("state", browser);
@@ -488,7 +495,7 @@ async function main() {
   const autoToggleState = vm.runInContext(`(state.dirty.lightingBase = true, setAutoApply(true), [state.autoApply, document.querySelector("#autoApplyToggle").checked, document.querySelector("#applyButton").disabled])`, browser);
   equal(autoToggleState, [true, true, true], "Enabling experimental auto apply must update its state and disable manual Apply.");
   vm.runInContext("clearDirty(); setAutoApply(false)", browser);
-  const advancedMarkup = vm.runInContext("advancedPage()", browser);
+  const advancedMarkup = english(vm.runInContext("advancedPage()", browser));
   if ((advancedMarkup.match(/data-feature-info=/g) || []).length !== 9)
     throw new Error("Every advanced feature and placeholder must expose an information button.");
   for (const required of ["Macros", "Key Combination", 'data-advanced-config="DKS"', 'data-advanced-config="MPT"', 'data-advanced-config="SOCD"', 'data-advanced-config="RS"', 'data-advanced-config="MACRO"', 'data-advanced-config="COMBO"'])
@@ -512,7 +519,7 @@ async function main() {
   const macroUi = vm.runInContext(`(() => {
     state.macroDraft = macroDraftForSlot(2, { hostId: 0, layer: 0 });
     state.macroDraft.actions = [{ pressed: true, keycode: 4, delay: 10 }, { pressed: false, keycode: 4, delay: 25 }];
-    const markup = macroEditor(), guide = macroFeatureInfo().body;
+    const markup = macroEditor(), guide = english(macroFeatureInfo().body);
     return {
       slots: (markup.match(/data-macro-slot=/g) || []).length,
       hosts: (markup.match(/data-macro-host=/g) || []).length,
@@ -600,6 +607,7 @@ async function main() {
   equal(dksCaptureRules, { hostChecks: [true, 120, true, true], legacyGroups: [["basic", 49], ["extended", 50]], expandedGroups: [["basic", 49], ["extended", 57], ["mouse", 12]], mouseOptions: 12, masks: [0, 0, 0x18, 0xff], limit: 3.3 }, "DKS must mirror the original host/output palettes, firmware gate, fixed threshold range, and paired turnaround bits.");
   if (read("js/app/dks.js").includes("if (!state.advancedDraft.travels[slot])")) throw new Error("Choosing a DKS output must not silently enable P1; original lifecycle cells start independently off.");
   const mptTutorial = vm.runInContext("multipointFeatureInfo()", browser);
+  mptTutorial.body = english(mptTutorial.body);
   for (const excerpt of ["three independent trigger depths", "stage-switching latency below 1 ms", "project cars", "multipoint_trigger.webm"])
     if (!mptTutorial.body.toLowerCase().includes(excerpt)) throw new Error(`MPT manufacturer tutorial omitted ${excerpt}.`);
   const combinationCodec = vm.runInContext(`(() => {
@@ -614,7 +622,7 @@ async function main() {
     };
   })()`, browser);
   equal(combinationCodec, { captured: 0x0f04, capturedCount: 4, extended: 0xff04, guardedExtended: null, explicitExtendedCount: 8 }, "AE64 combinations must encode one modifier byte plus one trigger while guarding ambiguous extended masks.");
-  const combinationMarkup = vm.runInContext(`(syncCombinationDraft(0, 0), combinationEditor())`, browser);
+  const combinationMarkup = english(vm.runInContext(`(syncCombinationDraft(0, 0), combinationEditor())`, browser));
   if ((combinationMarkup.match(/data-combination-host=/g) || []).length !== 64 || (combinationMarkup.match(/style="--u:/g) || []).length !== 64)
     throw new Error("Key Combination must render all 64 physical host keys with correct widths.");
   if ((combinationMarkup.match(/data-combination-modifier=/g) || []).length !== 8 || (combinationMarkup.match(/data-combination-layer=/g) || []).length !== 4)
@@ -622,7 +630,7 @@ async function main() {
   for (const required of ['id="openCombinationTriggerPicker"', 'class="advanced-key-value assigned"', 'id="stageCombination"', "Simultaneous, not sequenced"])
     if (!combinationMarkup.includes(required)) throw new Error(`Key Combination editor omitted ${required}.`);
   if (combinationMarkup.includes('<select')) throw new Error("Key Combination must use the shared key picker rather than a native select.");
-  const simplePickerMarkup = vm.runInContext(`(() => {
+  const simplePickerMarkup = english(vm.runInContext(`(() => {
     const result = {};
     for (const feature of ["MT", "TGL", "END"]) {
       state.advancedDraft = simpleAdvancedDefaultDraft(feature, 0);
@@ -630,7 +638,7 @@ async function main() {
       result[feature] = [(editor.match(/data-simple-output-picker=/g) || []).length, editor.includes("<select"), editor.includes("advanced-key-value")];
     }
     return result;
-  })()`, browser);
+  })()`, browser));
   equal(simplePickerMarkup, { MT: [2, false, true], TGL: [1, false, true], END: [2, false, true] }, "Mod-Tap, Toggle and End Trigger must share the popup key-value workflow.");
   const combinationRoundTrip = vm.runInContext(`(() => {
     const savedProfile = clone(state.profile), savedOriginal = clone(state.original), savedSelected = new Set(state.selectedKeys), savedLayer = state.profile.layer;
@@ -648,7 +656,7 @@ async function main() {
     return { original, staged, base, entries: entries.length, otherProfileEntries, details: entries[0]?.details, restored, remaining };
   })()`, browser);
   equal(combinationRoundTrip, { original: 41, staged: 0xff04, base: 41, entries: 1, otherProfileEntries: 0, details: "Main · L Ctrl + L Shift + L Alt + L GUI + R Ctrl + R Shift + R Alt + R GUI + A", restored: 41, remaining: 0 }, "Extended Key Combination staging/removal must preserve the replaced mapping locally and isolate its metadata by profile.");
-  const combinationGuide = vm.runInContext("combinationFeatureInfo().body", browser);
+  const combinationGuide = english(vm.runInContext("combinationFeatureInfo().body", browser));
   for (const required of ["Pick the host", "Build the report", "Understand timing", "Test safely", "same report"])
     if (!combinationGuide.includes(required)) throw new Error(`Generated Key Combination tutorial omitted ${required}.`);
   vm.runInContext("openSocdConfiguration()", browser);
@@ -711,7 +719,7 @@ async function main() {
   })()`, browser);
   equal(rsPickerBehavior.afterFirst, [rsPickerBehavior.replacement, rsPickerBehavior.originalB, 1], "Choosing RS Key A must advance the keyboard picker to Key B.");
   equal(rsPickerBehavior.afterSwap, [rsPickerBehavior.originalB, rsPickerBehavior.replacement, 1], "Choosing the other RS slot's key must swap the pair instead of duplicating it.");
-  const rsGuide = vm.runInContext("rappySnappyFeatureInfo().body", browser);
+  const rsGuide = english(vm.runInContext("rappySnappyFeatureInfo().body", browser));
   for (const required of ["迅洁 (RS)", "pressed farther", "pressed completely", "Valorant", "rs-Ck_H-6K8.webm"])
     if (!rsGuide.includes(required)) throw new Error(`Manufacturer-derived RS tutorial omitted ${required}.`);
   const pairColors = vm.runInContext(`(() => {
@@ -754,7 +762,7 @@ async function main() {
   if (advancedIndicatorCoverage.some(([, badge, color]) => !badge || !color))
     throw new Error(`Firmware-backed Advanced key indicators are incomplete: ${JSON.stringify(advancedIndicatorCoverage)}.`);
   for (const video of ["socd_last-override.webm", "socd_a-priority.webm", "socd_b-priority.webm", "socd_neutral.webm"])
-    if (!app.includes(video)) throw new Error(`SOCD information dialog omitted ${video}.`);
+    if (!displaySource.includes(video)) throw new Error(`SOCD information dialog omitted ${video}.`);
   const calibrationNeed = vm.runInContext(`(() => {
     state.hardware.performance.clear();
     keys.forEach((key) => state.hardware.performance.set(key.id, { calibrate: 1 }));
@@ -764,7 +772,7 @@ async function main() {
     return [result.needed, result.checked, result.uncalibrated.map((key) => key.n)];
   })()`, browser);
   equal(calibrationNeed, [true, 64, ["3"]], "Calibration recommendation must follow the per-key performance calibrate byte.");
-  if (!app.includes("selectMappingLayer") || app.includes("#layerSelect")) throw new Error("Layer selection must use the Key Mapping page's layer row.");
+  if (!displaySource.includes("selectMappingLayer") || displaySource.includes("#layerSelect")) throw new Error("Layer selection must use the Key Mapping page's layer row.");
   const settingsEnums = vm.runInContext(`({
     systems: SYSTEM_MODE_OPTIONS.map(({ value, label }) => [value, label]),
     polling: POLLING_RATE_OPTIONS.map(({ value, hz }) => [value, hz]),
@@ -863,7 +871,7 @@ async function main() {
     const defaults = keyboardHtml();
     state.profile.keycodes[0][0] = 0xf205;
     state.profile.keycodes[0][1] = 225;
-    const remapped = keyboardHtml();
+    const remapped = english(keyboardHtml());
     const result = {
       labels: [virtualKeycodeLabel(34), virtualKeycodeLabel(225), virtualKeycodeLabel(0xf205)],
       mediaLabels: [virtualKeycodeLabel(0x20e9), virtualKeycodeLabel(0x20ea), virtualKeycodeLabel(0x20cd), virtualKeycodeLabel(0x20b5), virtualKeycodeLabel(0x2192)],
@@ -921,7 +929,7 @@ async function main() {
   ], "Firmware layout metadata must correct leading blank slots without moving the visible keys.");
   equal(settingsEnums.shiftedLightingIndexes, [77, 89, 90, 93], "Custom RGB matrix writes must use firmware layout positions, not visual key columns.");
   equal(settingsEnums.spacebarLightingIndexes, [109, 110, 111, 112, 113], "Space must use the five RGB cells around the factory sensor column.");
-  const settingsMarkup = vm.runInContext("settingsPage()", browser);
+  const settingsMarkup = english(vm.runInContext("settingsPage()", browser));
   if (!/<input\b[^>]*id="profileName"[^>]*data-keyboard-input="allow"/.test(settingsMarkup))
     throw new Error("The Settings profile name field must allow typing.");
   if (!settingsMarkup.includes('id="reconnectKeyboard"')) throw new Error("Offline device settings must provide an in-workspace reconnect action.");
@@ -931,11 +939,11 @@ async function main() {
   const themeState = vm.runInContext(`(setTheme("light"), [state.theme, document.documentElement.dataset.theme, document.documentElement.style.colorScheme])`, browser);
   equal(themeState, ["light", "light", "light"], "Appearance switching must update state and the document immediately.");
   vm.runInContext('applyTheme("mint")', browser);
-  const overviewMarkup = vm.runInContext("overviewPage()", browser);
+  const overviewMarkup = english(vm.runInContext("overviewPage()", browser));
   for (const required of ['class="layer-bar full-span"', 'data-layer="0"', 'data-layer="1"', 'data-layer="2"', 'data-layer="3"', '>Main</button>', '>Fn3</button>'])
     if (!overviewMarkup.includes(required)) throw new Error(`Overview layer row omitted ${required}.`);
   if ((overviewMarkup.match(/data-layer=/g) || []).length !== 4) throw new Error("Overview must render exactly four in-page layer choices.");
-  const keymapMarkup = vm.runInContext(`(state.mappingGroup = "combination", keymapPage())`, browser);
+  const keymapMarkup = english(vm.runInContext(`(state.mappingGroup = "combination", keymapPage())`, browser));
   if (!keymapMarkup.includes('class="keymap-assignment-workspace"')) throw new Error("Key Mapping assignment controls must use the panel-free workspace layout.");
   for (const removedGroup of ["macro", "connection", "gamepad", "combination"])
     if (keymapMarkup.includes(`data-mapping-group="${removedGroup}"`)) throw new Error(`Unsupported keymap group remains selectable: ${removedGroup}.`);
@@ -948,8 +956,8 @@ async function main() {
     if (!keymapMarkup.includes(required)) throw new Error(`Key Mapping layer row omitted ${required}.`);
   if ((keymapMarkup.match(/data-layer=/g) || []).length !== 4) throw new Error("Key Mapping must render exactly four in-page layer choices.");
   for (const group of ["Basic keys", "F1–F24", "Navigation", "Numpad", "Modifiers"])
-    if (!app.includes(group)) throw new Error(`Grouped keyboard keymap picker omitted ${group}.`);
-  const mappingPickerMarkup = vm.runInContext(`(() => { state.mappingPickerGroup = "keyboard"; state.mappingKeyboardGroup = "function"; state.mappingSearch = ""; renderMappingPicker(); return document.querySelector("#mappingPickerBody").innerHTML; })()`, browser);
+    if (!displaySource.includes(group)) throw new Error(`Grouped keyboard keymap picker omitted ${group}.`);
+  const mappingPickerMarkup = english(vm.runInContext(`(() => { state.mappingPickerGroup = "keyboard"; state.mappingKeyboardGroup = "function"; state.mappingSearch = ""; renderMappingPicker(); return document.querySelector("#mappingPickerBody").innerHTML; })()`, browser));
   if (!mappingPickerMarkup.includes('data-mapping-keyboard-group="function"') || !mappingPickerMarkup.includes("F1")) throw new Error("Keyboard mapping popup did not render its grouped function-key list.");
   const crossCategorySearch = vm.runInContext(`(() => {
     const queries = [" Numpad Enter ", "volume up", "mouse wheel back", "switch fn2 layer", "lighting direction", "macro", "unassigned", "empty key", "transparent"];
@@ -961,12 +969,12 @@ async function main() {
     state.profile.selected = 2;
     state.selectedKeys = new Set([1, 2]);
     stagePerformance("normalPress", 1.25);
-    const performanceMulti = performancePage().includes("2 keys selected");
+    const performanceMulti = english(performancePage()).includes("2 keys selected");
     state.remapProfile = null; // entering Remap from Performance
     keymapPage();
     const isolated = state.selectedKeys.size === 1 && state.selectedKeys.has(2);
     state.selectedKeys = new Set([1, 2]);
-    const keymapMulti = keymapPage().includes("2 keys selected");
+    const keymapMulti = english(keymapPage()).includes("2 keys selected");
     state.remapProfile = null;
     const result = [performanceMulti, isolated, keymapMulti, [...state.selectedKeys], state.profile.performance[1].normalPress, state.profile.performance[2].normalPress];
     clearDirty();
@@ -983,16 +991,16 @@ async function main() {
       mode: 0, normalPress: 1.25, normalRelease: 0.75,
       rtFirstTouch: 1.8, rtPress: 0.12, rtRelease: 0.12,
     });
-    const standard = performanceControls();
+    const standard = english(performanceControls());
     state.showNormalReleaseExperimental = true;
-    const experimentalRelease = performanceControls();
+    const experimentalRelease = english(performanceControls());
     setRapidTriggerForSelection(true);
-    const rapid = performanceControls();
+    const rapid = english(performanceControls());
     state.profile.performance[0].rtRelease = 0.28;
     state.rtIndependentKeys.add(rtIndependenceToken(0));
-    const independent = performanceControls();
+    const independent = english(performanceControls());
     setRtIndependenceForSelection(false);
-    const linked = performanceControls();
+    const linked = english(performanceControls());
     const result = {
       standard: standard.includes('id="actuationDistance"') && standard.includes('value="1.25"') && standard.includes('id="normalReleaseExperiment"') && !standard.includes('id="rtPress"') && !standard.includes('id="normalRelease"'),
       experimentalRelease: experimentalRelease.includes('id="normalRelease"') && experimentalRelease.includes('value="0.75"') && experimentalRelease.includes("Experimental fixed-mode release value"),
@@ -1057,7 +1065,7 @@ async function main() {
     state.selectedKeys = new Set([0]);
     Object.assign(state.profile.performance[0], { pressDeadStroke: 0.22, releaseDeadStroke: 0.31 });
     setDeadZonesForSelection(false);
-    const off = performanceControls();
+    const off = english(performanceControls());
     const zeroed = [state.profile.performance[0].pressDeadStroke, state.profile.performance[0].releaseDeadStroke];
     setDeadZonesForSelection(true);
     const restored = [state.profile.performance[0].pressDeadStroke, state.profile.performance[0].releaseDeadStroke];
@@ -1112,9 +1120,9 @@ async function main() {
   })()`, browser);
   equal(switchKeyboard, { names: 64, named: true, actuation: false, rtOrDz: false, travel: false }, "Switch Selector mode must replace every virtual-key tuning indicator with its assigned switch name.");
   for (const label of ["Windows", "macOS", "250 Hz", "500 Hz", "1,000 Hz", "2,000 Hz", "4,000 Hz", "8,000 Hz"]) if (!settingsMarkup.includes(label)) throw new Error(`Device settings omitted mapped label ${label}.`);
-  const limitedSystemMarkup = vm.runInContext(`(state.hardware.systemModes = [0], settingsPage())`, browser);
+  const limitedSystemMarkup = english(vm.runInContext(`(state.hardware.systemModes = [0], settingsPage())`, browser));
   if (!limitedSystemMarkup.includes("macOS")) throw new Error("macOS must remain selectable even when the device capability reply lists only Windows.");
-  const livePressMarkup = vm.runInContext(`(() => {
+  const livePressMarkup = english(vm.runInContext(`(() => {
     state.page = "performance";
     state.performanceWorkspace = "tuning";
     state.livePressDistance = true;
@@ -1122,7 +1130,7 @@ async function main() {
     state.switchCatalog = [];
     state.profile.performance[0].axisRangeMax = 3310;
     return performancePage();
-  })()`, browser);
+  })()`, browser));
   for (const required of ['id="livePressDistanceToggle"', 'id="livePressPanel"', 'assets/images/axis.png', 'id="livePressValue"', 'id="pressedKeyList"', 'class="axis-actuation-marker"', 'id="livePressActuation"', 'Actuation tuning', 'Magnetic Switch Selector'])
     if (!livePressMarkup.includes(required)) throw new Error(`Live press distance omitted ${required}.`);
   equal(
@@ -1150,13 +1158,13 @@ async function main() {
     return [[all.key.id, all.raw, all.travelMax, all.selectedCount], [selected.key.id, selected.raw, selected.travelMax, selected.selectedCount]];
   })()`, browser);
   equal(focusRules, [[1, 2400, 4, 0], [2, 1800, 4, 2]], "The live gauge must follow the furthest key globally or within a multi-key selection.");
-  const calibrationMarkup = vm.runInContext(`(() => {
+  const calibrationMarkup = english(vm.runInContext(`(() => {
     state.calibrationActive = true;
     state.hardware.calibrationAdc.set(0, 913);
     state.hardware.calibrationRoute.set(0, 2000);
     state.hardware.calibrationStatus.set(0, 2);
     return performancePage();
-  })()`, browser);
+  })()`, browser));
   for (const required of ['id="calibrationToggle"', 'class="calibration-fill"', 'class="calibration-adc"', '>913</span>', 'Live calibration matrix', 'Calibration status colors'])
     if (!calibrationMarkup.includes(required)) throw new Error(`Firmware calibration view omitted ${required}.`);
   if (calibrationMarkup.includes('class="calibration-state"')) throw new Error("Calibration keys must use status color instead of status text.");
@@ -1192,7 +1200,7 @@ async function main() {
       importedPhoto: markup.includes("assets/images/he_switch_images/8208.webp"),
       automaticImage: markup.includes("assets/images/he_switch_images/13184.webp"),
       unionwell: state.switchCatalog.filter((entry) => entry.brand === "Unionwell / Greetech").length,
-      review: summarizeChanges().some((entry) => entry.includes("Magnetic switch: Gateron Qilin HE (2 keys)")),
+      review: english(summarizeChanges()).some((entry) => entry.includes("Magnetic switch: Gateron Qilin HE (2 keys)")),
       assigned,
     };
     state.performanceWorkspace = "tuning";
@@ -1260,7 +1268,7 @@ async function main() {
   equal(completeSwitchRead, { loaded: 64, cached: 64, ready: "ready", named: true, colored: true }, "Switch Selector must read and color all 64 assigned switch records without requiring individual key clicks.");
   if (!vm.runInContext("aboutPage()", browser).includes('src="about.html"')) throw new Error("About Us must render the author-owned HTML document.");
   vm.runInContext("state.livePressDistance = false; state.page = 'overview'", browser);
-  const lightingMarkup = vm.runInContext(`(state.page = "lighting", state.lightingTab = "main", lightingPage())`, browser);
+  const lightingMarkup = english(vm.runInContext(`(state.page = "lighting", state.lightingTab = "main", lightingPage())`, browser));
   for (const required of ['data-lighting-tab="main"', 'data-lighting-tab="perKey"', 'data-lighting-tab="strip"', '>Keyboard</button>', '>Per-key</button>', '>Light strip</button>', 'Unified live lighting', 'Keyboard + light strip', 'data-lighting-mode="19"', 'data-lighting-mode="20"', 'data-lighting-mode="21"', 'data-lighting-mode="22"', 'id="lightingBrightness"', 'id="lightingSpeed"', 'data-lighting-direction="0"', 'data-lighting-direction="1"', 'id="paletteColor"', 'id="upperLighting"', 'id="lowerLighting"', 'id="lightingLive"', 'class="rainbow'])
     if (!lightingMarkup.includes(required)) throw new Error(`Lighting overhaul omitted ${required}.`);
   if ((lightingMarkup.match(/data-spacebar-led-index=/g) || []).length !== 5 || !lightingMarkup.includes('class="spacebar-lighting-leds"'))
@@ -1282,7 +1290,7 @@ async function main() {
   for (const removedLightingPanel of ['dual-lighting-card', 'fn-lighting-card', 'fnLightingStatus', 'class="panel full-span capture-note experimental-note"'])
     if (lightingMarkup.includes(removedLightingPanel)) throw new Error(`Removed Lighting panel remains: ${removedLightingPanel}.`);
   if (!lightingMarkup.includes("UNADVERTISED") || lightingMarkup.includes("L21–L23 are experimental")) throw new Error("Unadvertised modes must remain labeled without an always-visible warning.");
-  const experimentalLightingMarkup = vm.runInContext(`(state.profile.lighting.base.mode = 20, lightingPage())`, browser);
+  const experimentalLightingMarkup = english(vm.runInContext(`(state.profile.lighting.base.mode = 20, lightingPage())`, browser));
   if (!experimentalLightingMarkup.includes('class="capture-note experimental-note lighting-mode-warning"') || !experimentalLightingMarkup.includes("L21–L23 are experimental")) throw new Error("Selecting L21–L23 must reveal the contextual warning inside Lighting mode.");
   if (experimentalLightingMarkup.indexOf("lighting-mode-grid") > experimentalLightingMarkup.indexOf("lighting-mode-warning")) throw new Error("The experimental warning must appear below the Lighting mode grid.");
   vm.runInContext("state.profile.lighting.base.mode = 1", browser);
@@ -1312,13 +1320,13 @@ async function main() {
   ], "Fn lighting must inherit transparent keys and identify only changed non-empty mappings as overrides.");
   for (const invalid of ["Effect 0", ">Left<", ">Right<"])
     if (lightingMarkup.includes(invalid)) throw new Error(`Lighting UI still exposes an invalid mapping: ${invalid}.`);
-  const perKeyMarkup = vm.runInContext(`(state.lightingTab = "perKey", lightingPage())`, browser);
+  const perKeyMarkup = english(vm.runInContext(`(state.lightingTab = "perKey", lightingPage())`, browser));
   for (const required of ['id="keyCustomEnabled"', 'id="keyColorSurface"', 'id="keyColorHue"', 'id="keyColorHex"', 'id="keyColorR" type="number"', 'id="keyColorG" type="number"', 'id="keyColorB" type="number"', 'data-key-color-preset=', 'id="loadCustomLighting"', 'id="clearKeyColor"', 'id="clearAllKeyColors"'])
     if (!perKeyMarkup.includes(required)) throw new Error(`Per-key lighting editor omitted ${required}.`);
   if ((perKeyMarkup.match(/data-keyboard-input="allow"/g) || []).length < 4) throw new Error("Per-key HEX/RGB fields must remain typable while keyboard-test suppression is active.");
   if (perKeyMarkup.includes('id="keyColor" type="color"')) throw new Error("Per-key lighting must not invoke the operating system's native color popup.");
   if ((perKeyMarkup.match(/class="decorative-frame"/g) || []).length !== 1 || !perKeyMarkup.includes("rectangular marquee") || !perKeyMarkup.includes('class="lighting-selection-marquee"')) throw new Error("Per-key must reuse the unified preview and explain rectangular marquee selection.");
-  const perKeyMultiMarkup = vm.runInContext(`(state.lightingSelectedKeys = new Set([0, 1, 2]), lightingPage())`, browser);
+  const perKeyMultiMarkup = english(vm.runInContext(`(state.lightingSelectedKeys = new Set([0, 1, 2]), lightingPage())`, browser));
   if (!perKeyMultiMarkup.includes("3 keys") || !perKeyMultiMarkup.includes("3 SELECTED")) throw new Error("Per-key multi-selection is not reflected in its editor.");
   const perKeyImmediatePreview = vm.runInContext(`(() => {
     state.lightingSelectedKeys = new Set([0, 1]);
@@ -1328,7 +1336,7 @@ async function main() {
     return result;
   })()`, browser);
   equal(perKeyImmediatePreview, [true, "#ff3300", "#ff3300", true, true, true], "Per-key color changes must stage and preview all selected keys immediately.");
-  const stripMarkup = vm.runInContext(`(state.lightingTab = "strip", state.profile.lighting.decorative.base.mode = 1, lightingPage())`, browser);
+  const stripMarkup = english(vm.runInContext(`(state.lightingTab = "strip", state.profile.lighting.decorative.base.mode = 1, lightingPage())`, browser));
   for (const required of ['id="stripBrightness"', 'id="stripSpeed"', 'id="stripPaletteColor"', 'id="stripPaletteRgbR" type="number"', 'id="stripPaletteRgbG" type="number"', 'id="stripPaletteRgbB" type="number"', 'id="stripCustomEnabled"', 'id="stripColorHex"', 'id="stripColorChannelR" type="number"', 'id="stripColorChannelG" type="number"', 'id="stripColorChannelB" type="number"', 'id="loadStripLighting"', 'data-lighting-mode="4"'])
     if (!stripMarkup.includes(required)) throw new Error(`Decorative1 editor omitted ${required}.`);
   if ((stripMarkup.match(/data-keyboard-input="allow"/g) || []).length < 8) throw new Error("Light-strip palette and selected-LED HEX/RGB fields must remain typable while keyboard-test suppression is active.");
@@ -1336,7 +1344,7 @@ async function main() {
   if ((stripMarkup.match(/class="decorative-frame"/g) || []).length !== 1 || !stripMarkup.includes("rectangular marquee over any of the four sides")) throw new Error("Light strip must reuse the unified preview and scope marquee selection to its four sides.");
   for (const side of ["top", "right", "bottom", "left"]) if (!stripMarkup.includes(`data-strip-side="${side}"`)) throw new Error(`Decorative1 omitted its ${side} physical side.`);
   if ((stripMarkup.match(/class="key /g) || []).length !== 64) throw new Error("Decorative1 perimeter must surround the live 64-key preview.");
-  const stripMultiMarkup = vm.runInContext(`(state.stripSelection = new Set([2, 3, 4, 5]), lightingPage())`, browser);
+  const stripMultiMarkup = english(vm.runInContext(`(state.stripSelection = new Set([2, 3, 4, 5]), lightingPage())`, browser));
   if (!stripMultiMarkup.includes("4 light strip LEDs selected") || !stripMultiMarkup.includes("4 SELECTED")) throw new Error("Light-strip multi-selection is not reflected in its editor.");
   const stripTypedColor = vm.runInContext(`(() => {
     const staged = stageStripPreviewColor("#123abc"), result = [staged, state.profile.lighting.decorative.perLed[2], state.profile.lighting.decorative.perLed[5], state.profile.lighting.decorative.customEnabled[2], state.dirty.decorativeLighting.has(5)];
@@ -1344,19 +1352,19 @@ async function main() {
   })()`, browser);
   equal(stripTypedColor, [true, "#123abc", "#123abc", true, true], "Typed strip HEX/RGB colors must stage every selected perimeter LED immediately.");
   for (const selectionFeature of ["beginLightingSelection", "updateLightingMarquee", "marqueeSelection", "event.ctrlKey", "bindLightingSelection"])
-    if (!app.includes(selectionFeature)) throw new Error(`Lighting selection omitted ${selectionFeature}.`);
+    if (!displaySource.includes(selectionFeature)) throw new Error(`Lighting selection omitted ${selectionFeature}.`);
   const marqueeSets = vm.runInContext(`([
     [...marqueeSelection(new Set([1, 2]), [2, 3], true)].sort((a, b) => a - b),
     [...marqueeSelection(new Set([1, 2]), [4, 5], false)].sort((a, b) => a - b),
   ])`, browser);
   equal(marqueeSets, [[1, 3], [4, 5]], "Lighting marquee must replace normally and toggle with Ctrl.");
-  const changeSummary = vm.runInContext(`(state.dirty.lightingBase = true, state.profile.lighting.base.mode = 20, summarizeChanges())`, browser);
+  const changeSummary = english(vm.runInContext(`(state.dirty.lightingBase = true, state.profile.lighting.base.mode = 20, summarizeChanges())`, browser));
   if (!changeSummary.some((entry) => entry.includes("L21") && entry.includes("experimental"))) throw new Error("Apply review must identify experimental lighting changes.");
   vm.runInContext("clearDirty()", browser);
-  if (app.includes("Workspace saved in this browser. Connect to write it to the keyboard.")) throw new Error("Disconnected Apply must not masquerade as an onboard save.");
-  if (!app.includes("requestApplyChanges") || !app.includes("summarizeChanges")) throw new Error("Apply review-confirm-write workflow is missing.");
+  if (displaySource.includes("Workspace saved in this browser. Connect to write it to the keyboard.")) throw new Error("Disconnected Apply must not masquerade as an onboard save.");
+  if (!displaySource.includes("requestApplyChanges") || !displaySource.includes("summarizeChanges")) throw new Error("Apply review-confirm-write workflow is missing.");
   for (const autoApplyFeature of ["scheduleAutoApply", "flushAutoApply", "setAutoApply", "automatic = false"])
-    if (!app.includes(autoApplyFeature)) throw new Error(`Experimental auto apply omitted ${autoApplyFeature}.`);
+    if (!displaySource.includes(autoApplyFeature)) throw new Error(`Experimental auto apply omitted ${autoApplyFeature}.`);
   const css = read("styles.css");
   if (!css.includes("calc((var(--unit) + var(--key-gap)) * var(--u) - var(--key-gap))")) throw new Error("Wide keys do not compensate for the grid gaps they span.");
   for (const layoutRule of ['grid-template-areas: ". top ." "left keyboard right" ". bottom ."', ".lighting-context-perKey .unified-lighting-preview [data-strip-led]", ".lighting-context-strip .unified-lighting-preview [data-key]", ".lighting-selection-marquee"])
@@ -1415,7 +1423,7 @@ async function main() {
   equal(device.sent.at(-1).packet.slice(0, 12), [7, 4, 2, 0, 4, 0, 1, 0x80, 4, 0, 25, 0], "Macro action-packet packing changed.");
   let macroDelayRejected = false;
   try { await transport.setMacroData({ macroId: 2, actions: [{ pressed: true, keycode: 4, delay: 32768 }] }); }
-  catch (error) { macroDelayRejected = /32767/.test(error.message); }
+  catch (error) { macroDelayRejected = /32767/.test(english(error.message)); }
   if (!macroDelayRejected) throw new Error("Macro protocol must reject the original UI's off-by-one 32768 ms value instead of wrapping it.");
   const macroMode = await transport.setMacroMode({ macroId: 2, valid: true, actionCount: 2, repeatCount: 3, mode: 1 });
   equal([macroMode.macroId, macroMode.valid, macroMode.actionCount, macroMode.repeatCount, macroMode.mode], [2, true, 2, 3, 1], "Macro mode packet decode failed.");
@@ -1591,10 +1599,10 @@ async function main() {
   const socdIndicators = vm.runInContext(`(() => {
     state.page = "advanced";
     const markup = keyboardHtml();
-    return [(markup.match(/class="advanced-indicator"/g) || []).length, state.hardware.advancedByKey.size, markup.includes('data-advanced-indicator="SOCD"'), markup.includes("SOCD Resolution enabled with")];
+    return [(markup.match(/class="advanced-indicator"/g) || []).length, state.hardware.advancedByKey.size, markup.includes('data-advanced-indicator="SOCD"'), english(markup).includes("SOCD Resolution enabled with")];
   })()`, browser);
   equal(socdIndicators, [2, 2, true, true], "Both keys in a verified SOCD pair must show its color-coded keyboard indicator.");
-  const assignmentMarkup = vm.runInContext("advancedAssignmentsPanel()", browser);
+  const assignmentMarkup = english(vm.runInContext("advancedAssignmentsPanel()", browser));
   if ((assignmentMarkup.match(/data-advanced-assignment="SOCD"/g) || []).length !== 1 || !assignmentMarkup.includes('data-remove-advanced="0,1"'))
     throw new Error("A reciprocal SOCD pair must appear once in the assigned-feature list with a removal option.");
   if (!device.sent.some(({ packet }) => packet[0] === 2 && packet[1] === 2 && packet[2] === API.SAVE_GROUP.ADVANCED))
@@ -1602,7 +1610,7 @@ async function main() {
   const removalStaged = vm.runInContext(`(() => {
     toggleAdvancedRemoval("0,1");
     const markup = advancedAssignmentsPanel();
-    return [dirtyCount(), state.dirty.advancedRemovals.size, markup.includes("Removal staged"), markup.includes("Undo removal"), summarizeChanges().some((item) => item.includes("Remove advanced assignments"))];
+    return [dirtyCount(), state.dirty.advancedRemovals.size, english(markup).includes("Removal staged"), english(markup).includes("Undo removal"), english(summarizeChanges()).some((item) => item.includes("Remove advanced assignments"))];
   })()`, browser);
   equal(removalStaged, [2, 2, true, true, true], "Advanced assignment removal must remain staged and visible until Apply.");
   const removedSocd = await vm.runInContext("applyChanges().then((ok) => [ok, dirtyCount(), state.hardware.advancedByKey.size])", browser);
@@ -1622,7 +1630,7 @@ async function main() {
   const rsPositions = vm.runInContext("[position(keys[2]), position(keys[3])]", browser);
   await transport.setPerformance(rsPositions[0], vm.runInContext("state.profile.performance[2]", browser));
   await transport.setPerformance(rsPositions[1], vm.runInContext("state.profile.performance[3]", browser));
-  const rsSummary = vm.runInContext("summarizeChanges()", browser);
+  const rsSummary = english(vm.runInContext("summarizeChanges()", browser));
   if (!rsSummary.some((item) => item.includes("RS:") && item.includes("deeper key wins"))) throw new Error("Apply review must describe the staged RS pair.");
   const rsApplied = await vm.runInContext("applyChanges().then((ok) => [ok, dirtyCount(), state.hardware.advanced.type, state.hardware.advanced.delay])", browser);
   equal(rsApplied, [true, 0, "RS", 9], "Apply must write, commit, and verify a complete Rappy Snappy pair.");
@@ -1630,7 +1638,7 @@ async function main() {
   equal(preservedRsPerformance.map(({ mode, normalPress }) => [mode, normalPress]), [[0, .83], [0, 1.72]], "RS must restore both keys' existing Hall actuation tuning after the firmware resets the pair.");
   const rsIndicators = vm.runInContext(`(() => {
     state.page = "advanced";
-    const keyboard = keyboardHtml(), assignments = advancedAssignmentsPanel();
+    const keyboard = english(keyboardHtml()), assignments = english(advancedAssignmentsPanel());
     return [(keyboard.match(/data-advanced-indicator="RS"/g) || []).length, keyboard.includes("Rappy Snappy enabled with"), (assignments.match(/data-advanced-assignment="RS"/g) || []).length, assignments.includes('data-remove-advanced="2,3"'), assignments.includes("Deeper key wins")];
   })()`, browser);
   equal(rsIndicators, [2, true, 1, true, true], "A verified RS pair must show two colored indicators and one removable assignment entry.");
@@ -1648,7 +1656,7 @@ async function main() {
   })()`, browser);
   const mptPosition = vm.runInContext("position(keys[4])", browser);
   await transport.setPerformance(mptPosition, vm.runInContext("state.profile.performance[4]", browser));
-  const mptSummary = vm.runInContext("summarizeChanges()", browser);
+  const mptSummary = english(vm.runInContext("summarizeChanges()", browser));
   if (!mptSummary.some((item) => item.includes("MPT:") && item.includes("@ 0.5 mm") && item.includes("@ 1.2 mm"))) throw new Error("Apply review must describe the staged MPT outputs and depths.");
   const mptApplied = await vm.runInContext("applyChanges().then((ok) => [ok, dirtyCount(), state.hardware.advanced?.type || null, state.hardware.advanced?.depths || null])", browser);
   equal(mptApplied, [true, 0, "MPT", [.5, 1.2, 3.3]], "Apply must write, commit, and verify Multi-Point Trigger.");
@@ -1656,7 +1664,7 @@ async function main() {
   equal([preservedMptPerformance.mode, preservedMptPerformance.normalPress, preservedMptPerformance.axisRangeMax], [0, 1.23, 3331], "MPT must restore the host key's Hall and switch-selector tuning after firmware reset.");
   const mptIndicators = vm.runInContext(`(() => {
     state.page = "advanced";
-    const keyboard = keyboardHtml(), assignments = advancedAssignmentsPanel();
+    const keyboard = english(keyboardHtml()), assignments = english(advancedAssignmentsPanel());
     return [(keyboard.match(/data-advanced-indicator="MPT"/g) || []).length, (assignments.match(/data-advanced-assignment="MPT"/g) || []).length, assignments.includes('data-remove-advanced="4"'), assignments.includes("@ 0.5 mm"), !assignments.includes("@ 3.3 mm")];
   })()`, browser);
   equal(mptIndicators, [1, 1, true, true, true], "MPT must show one colored keyboard indicator and one removable two-stage assignment.");
@@ -1670,14 +1678,14 @@ async function main() {
     state.profile.performance[5] = { ...state.profile.performance[5], mode: 0, normalPress: .91, axisRangeMax: 3331 };
     state.hardware.performance.set(5, state.profile.performance[5]);
     state.advancedDraft = { feature: "DKS", hostId: 5, keycodes: [4, 5, 0, 0], travels: [0x83, 0x3c, 0, 0], dbs: [.8, 3.2] };
-    const markup = dksEditor();
+    const markup = english(dksEditor());
     return [(markup.match(/data-dks-point=/g) || []).length, markup.includes("Action lifecycle"), markup.includes("Shallow point · db1"), markup.includes("Deep point · db2"), DKS_TIMELINE_POINTS[3].mask, dksPointActive(0x18, 3)];
   })()`, browser);
   equal(dksUi, [28, true, true, true, 0x18, true], "DKS editor must expose four actions across the captured seven-cell lifecycle and merged bottom mask.");
   const dksPosition = vm.runInContext("position(keys[5])", browser);
   await transport.setPerformance(dksPosition, vm.runInContext("state.profile.performance[5]", browser));
   vm.runInContext("state.dirty.advanced = true", browser);
-  const dksSummary = vm.runInContext("summarizeChanges()", browser);
+  const dksSummary = english(vm.runInContext("summarizeChanges()", browser));
   if (!dksSummary.some((item) => item.includes("DKS:") && item.includes("A1") && item.includes("P1 shallow press"))) throw new Error("Apply review must describe DKS actions using the original lifecycle labels rather than raw trigger bytes.");
   const dksApplied = await vm.runInContext("applyChanges().then((ok) => [ok, dirtyCount(), state.hardware.advanced?.type || null, state.hardware.advanced?.travels || null, state.hardware.advanced?.deadzones || null])", browser);
   equal(dksApplied, [true, 0, "DKS", [0x83, 0x3c, 0, 0], [.8, 3.2]], "Apply must write and read back the complete DKS lifecycle record.");
@@ -1685,8 +1693,8 @@ async function main() {
   equal([preservedDksPerformance.normalPress, preservedDksPerformance.axisRangeMax], [.91, 3331], "DKS must restore the host key's Hall and switch-selector tuning after firmware reset.");
   const dksIndicators = vm.runInContext(`(() => {
     state.page = "advanced";
-    const keyboard = keyboardHtml(), assignments = advancedAssignmentsPanel();
-    return [(keyboard.match(/data-advanced-indicator="DKS"/g) || []).length, (assignments.match(/data-advanced-assignment="DKS"/g) || []).length, assignments.includes('data-remove-advanced="5"'), assignments.includes("P1 shallow press")];
+    const keyboard = english(keyboardHtml()), assignments = english(advancedAssignmentsPanel());
+    return [(keyboard.match(/data-advanced-indicator="DKS"/g) || []).length, (assignments.match(/data-advanced-assignment="DKS"/g) || []).length, assignments.includes('data-remove-advanced="5"'), english(assignments).includes("P1 shallow press")];
   })()`, browser);
   equal(dksIndicators, [1, 1, true, true], "Verified DKS must show one colored keyboard indicator and one removable lifecycle assignment.");
   vm.runInContext('toggleAdvancedRemoval("5")', browser);

@@ -89,10 +89,10 @@ function advancedKeyboard({ attribute, label, selected, layer = 0, eligible }) {
       const mapped = displayedKeycode(key, layer) !== defaultKeycode(key)
         ? combinationMappingLabel(key, layer) : "";
       const name = mapped ? `${key.n} · ${mapped}` : key.n;
-      const action = pair ? `Set key ${"ABC"[state.socdPickerSlot] || "A"} to ` : "Select ";
+      const action = pair ? `⟦key-picker.SetKeyTo¦${"ABC"[state.socdPickerSlot] || "A"}⟧ ` : "⟦key-picker.Select⟧ ";
       const disabled = eligible && !eligible(key);
       const assignedPair = byKey.get(key.id);
-      const prompt = disabled ? `${name} is unavailable for this action` : action + name;
+      const prompt = disabled ? `⟦key-picker.IsUnavailableForThisAction¦${name}⟧` : action + name;
       const title = assignedPair ? `${prompt} · ${assignedPair.title}` : prompt;
       return `<button class="key${slot >= 0 ? " selected" : ""}${marker ? " pair-" + marker : ""}"
           type="button" style="--u:${key.u}${assignedPair ? ";--pair-edge:" + assignedPair.color : ""}" data-${attribute}="${key.id}" data-physical-key="${key.id}"
@@ -156,17 +156,17 @@ function openAdvancedKeyPicker(options) {
     containing = groups.find((group) =>
       group.entries.some((entry) => entry.code === current),
     );
-  if (!groups.length) return showToast("No compatible key values are available.", true);
+  if (!groups.length) return showToast("⟦key-picker.NoCompatibleKeyValuesAreAvailable⟧", true);
   state.advancedKeyPicker = {
-    title: options.title || "Choose key value",
-    eyebrow: options.eyebrow || "SHARED ADVANCED KEY PICKER",
-    context: options.context || "Advanced feature",
-    description: options.description || "Choose one firmware-compatible key value.",
+    title: options.title || "⟦chooseKeyValue⟧",
+    eyebrow: options.eyebrow || "⟦sharedAdvancedPicker⟧",
+    context: options.context || "⟦key-picker.AdvancedFeature⟧",
+    description: options.description || "⟦chooseCompatibleKeyValue⟧",
     current,
     groups,
-    exclusion: options.exclusion || "Only values supported by this feature are shown.",
+    exclusion: options.exclusion || "⟦key-picker.OnlyValuesSupportedByThisFeatureAreShown⟧",
     allowClear: Boolean(options.allowClear),
-    clearLabel: options.clearLabel || "Clear value",
+    clearLabel: options.clearLabel || "⟦key-picker.ClearValue⟧",
     accent: options.accent || "var(--mint)",
     onSelect: options.onSelect,
     onClear: options.onClear,
@@ -187,12 +187,12 @@ function renderAdvancedKeyPicker() {
   if (!picker || !body) return;
   const group = picker.groups.find((entry) => entry.id === state.advancedKeyPickerGroup) || picker.groups[0],
     query = state.advancedKeyPickerSearch.trim().toLowerCase(),
-    entries = group.entries.filter((entry) => entry.label.toLowerCase().includes(query)),
-    currentLabel = picker.current ? keycodeLabel(picker.current) : "Not assigned";
+    entries = group.entries.filter((entry) => displayText(entry.label).toLowerCase().includes(query)),
+    currentLabel = picker.current ? keycodeLabel(picker.current) : "⟦dks.NotAssigned⟧";
   if (title) title.textContent = picker.title;
   if (eyebrow) eyebrow.textContent = picker.eyebrow;
   body.style.setProperty("--picker-accent", picker.accent);
-  body.innerHTML = `<div class="advanced-picker-shell"><aside class="advanced-picker-sidebar"><div class="advanced-picker-context"><span>${esc(picker.context)}</span><strong>${esc(currentLabel)}</strong><small>${esc(picker.description)}</small></div><div class="advanced-picker-tabs" role="tablist" aria-label="Compatible key groups">${picker.groups.map((entry) => `<button type="button" role="tab" data-advanced-picker-group="${esc(entry.id)}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}"><span>${esc(entry.label)}</span><b>${entry.entries.length}</b></button>`).join("")}</div>${picker.allowClear && picker.current ? `<button class="button ghost advanced-picker-clear" id="clearAdvancedPickerValue" type="button">${esc(picker.clearLabel)}</button>` : ""}</aside><section class="advanced-picker-catalog"><label class="advanced-picker-search"><span>Search compatible values</span><input class="search-input" id="advancedKeyPickerSearch" type="search" autocomplete="off" placeholder="Type a key name…" value="${esc(state.advancedKeyPickerSearch)}"></label><div class="advanced-picker-grid">${entries.length ? entries.map((entry) => `<button type="button" data-advanced-picker-code="${entry.code}" data-advanced-picker-label="${esc(entry.label.toLowerCase())}" class="${entry.code === picker.current ? "active" : ""}" ${entry.disabled ? "disabled" : ""}><span>${entry.code === picker.current ? "CURRENT" : entry.disabled ? "IN USE" : "KEY VALUE"}</span><b>${esc(entry.label)}</b><small>0x${entry.code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`).join("") : '<p class="advanced-picker-empty">No matching key values in this group.</p>'}</div><p class="advanced-picker-exclusion">${esc(picker.exclusion)}</p></section></div>`;
+  body.innerHTML = `<div class="advanced-picker-shell"><aside class="advanced-picker-sidebar"><div class="advanced-picker-context"><span>${esc(picker.context)}</span><strong>${esc(currentLabel)}</strong><small>${esc(picker.description)}</small></div><div class="advanced-picker-tabs" role="tablist" aria-label="⟦key-picker.CompatibleKeyGroups⟧">${picker.groups.map((entry) => `<button type="button" role="tab" data-advanced-picker-group="${esc(entry.id)}" class="${entry.id === group.id ? "active" : ""}" aria-selected="${entry.id === group.id}"><span>${esc(entry.label)}</span><b>${entry.entries.length}</b></button>`).join("")}</div>${picker.allowClear && picker.current ? `<button class="button ghost advanced-picker-clear" id="clearAdvancedPickerValue" type="button">${esc(picker.clearLabel)}</button>` : ""}</aside><section class="advanced-picker-catalog"><label class="advanced-picker-search"><span>⟦searchCompatibleValues⟧</span><input class="search-input" id="advancedKeyPickerSearch" type="search" autocomplete="off" placeholder="⟦typeKeyName⟧" value="${esc(state.advancedKeyPickerSearch)}"></label><div class="advanced-picker-grid">${entries.length ? entries.map((entry) => `<button type="button" data-advanced-picker-code="${entry.code}" data-advanced-picker-label="${esc(displayText(entry.label).toLowerCase())}" class="${entry.code === picker.current ? "active" : ""}" ${entry.disabled ? "disabled" : ""}><span>${entry.code === picker.current ? "CURRENT" : entry.disabled ? "⟦inUse⟧" : "⟦keyValue⟧"}</span><b>${esc(entry.label)}</b><small>0x${entry.code.toString(16).padStart(4, "0").toUpperCase()}</small></button>`).join("") : '<p class="advanced-picker-empty">⟦noMatchingKeyValues⟧</p>'}</div><p class="advanced-picker-exclusion">${esc(picker.exclusion)}</p></section></div>`;
   bindAdvancedKeyPicker();
 }
 

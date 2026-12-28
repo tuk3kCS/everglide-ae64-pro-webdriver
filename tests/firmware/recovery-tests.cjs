@@ -1,4 +1,5 @@
 "use strict";
+const { english, englishError } = require("../english.cjs");
 // Actual connection/bootstrap code against simulated HID only.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.resolve(__dirname, "../..");
@@ -77,11 +78,11 @@ async function main() {
     assert.equal(f.state.page, "firmware");assert.equal(f.state.bootloaderConnected, true);assert.equal(f.state.transport.connected, true);
     assert.equal(f.run("firmwareView.prepared"), null);assert.equal(f.run("firmwareView.selectedId"), "");assert.equal(f.run("firmwareView.recoveryRequired"), true);
     assert.equal(f.state.connecting, false);assert.equal(f.requests.length, 1);assert.ok(f.requests[0].filters.some((filter) => filter.usagePage === 0xff80));
-    assert.equal(boot.sent.length, 1);assert.match(f.run("firmwarePage()"), /Install firmware to finish recovering/);
+    assert.equal(boot.sent.length, 1);assert.match(english(f.run("firmwarePage()")), /Install firmware to finish recovering/);
     // An interrupted recovery session remains reconnectable and cannot claim completion.
     boot.opened = false;f.event("disconnect", boot);await Promise.resolve();
     assert.equal(f.state.transport, null);assert.equal(f.state.bootloaderConnected, true);assert.equal(f.state.page, "firmware");
-    assert.equal(f.run("firmwareView.phase"), "error");assert.match(f.node("#firmwareDetail").textContent, /recovery keyboard disconnected/i);
+    assert.equal(f.run("firmwareView.phase"), "error");assert.match(english(f.node("#firmwareDetail").textContent), /recovery keyboard disconnected/i);
     const replacement = new Device({ bootCollection: false });f.choose(replacement);
     assert.equal(await f.run("connectKeyboard()"), true);assert.equal(f.state.transport.device, replacement);assert.equal(f.state.page, "firmware");
     assert.equal(replacement.sent.length, 1);assert.equal(f.run("firmwareView.prepared"), null);
@@ -109,7 +110,7 @@ async function main() {
     assert.equal(f.state.transport.device, replugged);assert.equal(f.state.page, "firmware");assert.equal(f.requests.length, 2);
     // Disconnect rejects an unanswered request immediately instead of waiting for its timeout.
     replugged.dropReply = true;const pending = f.state.transport.getDeviceInfo();await Promise.resolve();await Promise.resolve();
-    f.event("disconnect", replugged);await assert.rejects(pending, /connection closed/i);
+    f.event("disconnect", replugged);await assert.rejects(pending, englishError(/connection closed/i));
     f.state.knownDevice = null;f.state.bootloaderConnected = false;f.run("firmwareView.recoveryRequired=false");
     const wrong = new Device({ board: 123 });f.choose(wrong);assert.equal(await f.run("connectKeyboard()"), false);assert.equal(wrong.opened, false);assert.equal(wrong.sent.length, 1);
     assert.equal(f.showcase(), undefined, "Failed and recovery connections leave the firmware showcase unseen.");
@@ -123,9 +124,9 @@ async function main() {
     assert.equal(f.state.bootloaderConnected, false);assert.ok(app.sent.length > 1);assert.deepEqual(app.sent[0].slice(0, 2), [1, 2]);
     const showcase = f.showcase();
     assert.ok(showcase?.open);
-    assert.match(showcase.innerHTML, /v0\.1\.0\.0-NS-LED.*v0\.1\.0\.0-NzySL-Max.*v0\.19\.1/);
+    assert.match(english(showcase.innerHTML), /v0\.1\.0\.0-NS-LED.*v0\.1\.0\.0-NzySL-Max.*v0\.19\.1/);
     for (const html of [showcase.innerHTML, f.run("firmwarePage()")]) {
-      assert.match(html, /stable releases are v0\.16, v0\.16\.1 and v0\.17\.5\.2\. The v0\.16\.1 release is archived/);
+      assert.match(english(html), /stable releases are v0\.16, v0\.16\.1 and v0\.17\.5\.2\. The v0\.16\.1 release is archived/);
     }
     assert.equal(f.run("localStorage.getItem(FIRMWARE_SHOWCASE_RELEASE_KEY)"), "release-a");
     assert.equal(await f.run("connectKeyboard()"), true);
@@ -134,7 +135,7 @@ async function main() {
     const qualification = new Device({ mode: 0, bootCollection: false, safeMode: true });
     f.choose(qualification);
     assert.equal(await f.run("connectKeyboard(null, { choose: true })"), true);
-    assert.equal(f.state.hardware.powerOnSafeMode.reason, "indeterminate");
+    assert.equal(english(f.state.hardware.powerOnSafeMode.reason), "indeterminate");
     assert.equal(f.state.hardware.powerOnSafeModeCapture.cycles, 0);
     assert.equal(qualification.sent.filter((bytes) => bytes[0] === 0x10 && bytes[1] === 0x3b).length, 1);
     assert.equal(qualification.sent.filter((bytes) => bytes[0] === 0x10 && bytes[1] === 0x3c).length, 1);
@@ -174,7 +175,7 @@ async function main() {
     assert.ok(!update().open && !calibration().open);
     f.c.closeDialog(f.showcase());
     assert.ok(update().open && !calibration().open);
-    assert.match(update().innerHTML, /v0\.15\.1/);
+    assert.match(english(update().innerHTML), /v0\.15\.1/);
     assert.equal(f.run("maybeShowCalibrationRecommendation()"), false);
     const link = f.node('#sideNav button[data-page="firmware"]');
     link.click = () => { f.state.page = "firmware"; };
@@ -182,7 +183,7 @@ async function main() {
     f.c.closeDialog(update());
     assert.equal(f.state.page, "firmware");
     assert.ok(calibration().open);
-    assert.match(f.node("#calibrationRecommendationDetail").textContent, /1 of 1/);
+    assert.match(english(f.node("#calibrationRecommendationDetail").textContent), /1 of 1/);
     f.c.closeDialog(calibration());
     assert.equal(f.run("maybeShowCalibrationRecommendation()"), false);
     for (const device of [app, new Device({ mode: 0, bootCollection: false, marker: marker(0, 16, 0, 0) }), qualification]) {
@@ -194,7 +195,7 @@ async function main() {
     const base = new Device({ mode: 0, bootCollection: false, marker: [65, 69, 80, 66, 1, 0, 1, 0, 0] });
     f.c.baseDevice = base;
     assert.equal(await f.run("connectKeyboard(baseDevice, { silent: true })"), true);
-    assert.match(update().innerHTML, /base-performance/);
+    assert.match(english(update().innerHTML), /base-performance/);
     f.c.closeDialog(update());
     assert.ok(!calibration().open, "A saved calibration skips the last prompt.");
     await connect(older);

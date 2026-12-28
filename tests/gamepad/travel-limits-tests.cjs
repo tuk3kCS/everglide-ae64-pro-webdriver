@@ -1,4 +1,5 @@
 "use strict";
+const { english } = require("../english.cjs");
 // Exercise the visible connect / fit-draft flow with the measured 3310um fixture.
 // No device or browser access; transport requests are recorded in memory.
 const assert = require("node:assert/strict");
@@ -33,10 +34,10 @@ async function main() {
   assert.equal(nodes.get("endMm").value, "3.310");
   assert.equal(nodes.get("maxTravelMm").value, "3.310");
   assert.equal(nodes.get("startMm").value, "0.500");
-  assert.match(nodes.get("deviceTravel").textContent, /3\.15 mm for Q/);
+  assert.match(english(nodes.get("deviceTravel").textContent), /3\.15 mm for Q/);
   assert.equal(nodes.get("endMm").max, "3.15");
-  assert.match(nodes.get("editorError").textContent, /3\.150 mm/);
-  assert.match(nodes.get("travelSyncStatus").textContent, /read automatically.*64 keys/);
+  assert.match(english(nodes.get("editorError").textContent), /3\.150 mm/);
+  assert.match(english(nodes.get("travelSyncStatus").textContent), /read automatically.*64 keys/);
   assert.ok(f.saved().bindings.filter((b) => b.key !== null).every((b) => b.endMm === 3.31));
   assert.equal(rawCommands.filter((command) => command === P.CMD.READ).length, 5);
   assert.ok(rawCommands.every((command) => [P.CMD.INFO, P.CMD.READ].includes(command)), "Automatic load is read-only.");

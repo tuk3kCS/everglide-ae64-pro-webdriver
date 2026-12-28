@@ -11,28 +11,28 @@
   let index = 0;
   const KEYS = ROWS.flatMap((row, uiRow) => row.map(([label, width = 1], col) => Object.freeze({ id: index++, label, width, uiRow, row: uiRow + 1, col })));
   const CONTROLS = Object.freeze([
-    ["LT", "Left trigger", "trigger"], ["RT", "Right trigger", "trigger"],
-    ["LX-", "Left stick · left", "stick"], ["LX+", "Left stick · right", "stick"], ["LY-", "Left stick · down", "stick"], ["LY+", "Left stick · up", "stick"],
-    ["RX-", "Right stick · left", "stick"], ["RX+", "Right stick · right", "stick"], ["RY-", "Right stick · down", "stick"], ["RY+", "Right stick · up", "stick"],
-    ["A", "A", "button"], ["B", "B", "button"], ["X", "X", "button"], ["Y", "Y", "button"],
-    ["LB", "Left bumper", "button"], ["RB", "Right bumper", "button"], ["BACK", "Back / View", "button"], ["START", "Start / Menu", "button"],
-    ["L3", "Left stick press", "button"], ["R3", "Right stick press", "button"],
-    ["DPAD_UP", "D-pad · up", "button"], ["DPAD_DOWN", "D-pad · down", "button"], ["DPAD_LEFT", "D-pad · left", "button"], ["DPAD_RIGHT", "D-pad · right", "button"],
+    ["LT", "⟦controller.LT⟧", "trigger"], ["RT", "⟦controller.RT⟧", "trigger"],
+    ["LX-", "⟦controller.LXMinus⟧", "stick"], ["LX+", "⟦controller.LXPlus⟧", "stick"], ["LY-", "⟦controller.LYMinus⟧", "stick"], ["LY+", "⟦controller.LYPlus⟧", "stick"],
+    ["RX-", "⟦controller.RXMinus⟧", "stick"], ["RX+", "⟦controller.RXPlus⟧", "stick"], ["RY-", "⟦controller.RYMinus⟧", "stick"], ["RY+", "⟦controller.RYPlus⟧", "stick"],
+    ["A", "⟦controller.A⟧", "button"], ["B", "⟦controller.B⟧", "button"], ["X", "⟦controller.X⟧", "button"], ["Y", "⟦controller.Y⟧", "button"],
+    ["LB", "⟦controller.LB⟧", "button"], ["RB", "⟦controller.RB⟧", "button"], ["BACK", "⟦controller.BACK⟧", "button"], ["START", "⟦controller.START⟧", "button"],
+    ["L3", "⟦controller.L3⟧", "button"], ["R3", "⟦controller.R3⟧", "button"],
+    ["DPAD_UP", "⟦controller.DPAD_UP⟧", "button"], ["DPAD_DOWN", "⟦controller.DPAD_DOWN⟧", "button"], ["DPAD_LEFT", "⟦controller.DPAD_LEFT⟧", "button"], ["DPAD_RIGHT", "⟦controller.DPAD_RIGHT⟧", "button"],
   ].map(([id, label, kind]) => Object.freeze({ id, label, kind })));
   const CONTROL = new Map(CONTROLS.map((entry) => [entry.id, entry]));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const um = (value) => Math.round(Number(value) * 1000);
   const CURVE_MAX = 255;
   const CURVE_PRESETS = Object.freeze([
-    ["linear", "Linear", [[0, 20], [60, 60], [194, 195], [253, 255]]],
-    ["aggro", "Aggressive", [[0, 33], [63, 114], [139, 231], [253, 255]]],
-    ["slow", "Slow", [[0, 23], [128, 63], [226, 145], [253, 255]]],
-    ["smooth", "Smooth", [[0, 26], [78, 84], [199, 174], [253, 255]]],
-    ["steep", "Steep", [[0, 26], [25, 132], [192, 135], [253, 255]]],
-    ["instant", "Instant", [[0, 255], [2, 255], [192, 255], [255, 255]]],
-    ["turbo", "Turbo", [[0, 255], [1, 255], [2, 255], [3, 255]]],
-    ["precision", "Precision", [[0, 0], [85, 45], [170, 130], [255, 255]]],
-    ["progressive", "Progressive", [[0, 0], [85, 28], [170, 113], [255, 255]]],
+    ["linear", "⟦controller.linear⟧", [[0, 20], [60, 60], [194, 195], [253, 255]]],
+    ["aggro", "⟦controller.aggro⟧", [[0, 33], [63, 114], [139, 231], [253, 255]]],
+    ["slow", "⟦controller.slow⟧", [[0, 23], [128, 63], [226, 145], [253, 255]]],
+    ["smooth", "⟦controller.smooth⟧", [[0, 26], [78, 84], [199, 174], [253, 255]]],
+    ["steep", "⟦controller.steep⟧", [[0, 26], [25, 132], [192, 135], [253, 255]]],
+    ["instant", "⟦controller.instant⟧", [[0, 255], [2, 255], [192, 255], [255, 255]]],
+    ["turbo", "⟦controller.turbo⟧", [[0, 255], [1, 255], [2, 255], [3, 255]]],
+    ["precision", "⟦controller.precision⟧", [[0, 0], [85, 45], [170, 130], [255, 255]]],
+    ["progressive", "⟦controller.progressive⟧", [[0, 0], [85, 28], [170, 113], [255, 255]]],
   ].map(([id, label, points]) => Object.freeze({ id, label, points: Object.freeze(points.map(Object.freeze)) })));
   const LEGACY_CURVES = {
     linear: [[0, 0], [85, 85], [170, 170], [255, 255]],
@@ -45,12 +45,12 @@
     if (!Array.isArray(points) || points.length !== 4 || Array.from(points).some((point, i) =>
       !Array.isArray(point) || point.length !== 2 || Array.from(point).some((v) => !Number.isInteger(v) || v < 0 || v > CURVE_MAX) ||
       (i > 0 && (!points[i - 1] || point[0] <= points[i - 1][0]))))
-      throw new Error("A curve needs four points with strictly increasing travel and output from 0 to 255.");
+      throw new Error("⟦model.ACurveNeedsFourPointsWithStrictlyIncreasing⟧");
     return points.map(([x, y]) => [x, y]);
   }
   function defaultTravel(maxTravelMm = 4) {
     const max = um(maxTravelMm);
-    if (!Number.isInteger(max) || max < 10 || max > 10000) throw new RangeError("Invalid switch travel limit.");
+    if (!Number.isInteger(max) || max < 10 || max > 10000) throw new RangeError("⟦model.InvalidSwitchTravelLimit⟧");
     const end = Math.min(3500, max);
     return { startMm: Math.min(500, end - 10) / 1000, endMm: end / 1000, maxTravelMm: max / 1000 };
   }
@@ -68,32 +68,32 @@
     return config;
   }
   function validate(config) {
-    if (!config || config.schema !== "ae64-gamepad" || ![1, 2].includes(config.version)) throw new Error("Choose an AE64 Gamepad profile, version 1 or 2.");
-    if (typeof config.name !== "string" || config.name.length < 1 || config.name.length > 64) throw new Error("Profile name must contain 1–64 characters.");
-    if (!["off", "controller", "mixed"].includes(config.mode)) throw new Error("Choose a valid output mode.");
-    if (!["xinput", "hid"].includes(config.transport)) throw new Error("Choose a valid controller connection.");
-    if (!Array.isArray(config.bindings) || config.bindings.length !== CONTROLS.length) throw new Error("A profile must contain all 24 controller assignments.");
+    if (!config || config.schema !== "ae64-gamepad" || ![1, 2].includes(config.version)) throw new Error("⟦model.ChooseAnAe64GamepadProfileVersionOr⟧");
+    if (typeof config.name !== "string" || config.name.length < 1 || config.name.length > 64) throw new Error("⟦model.ProfileNameMustContainCharacters⟧");
+    if (!["off", "controller", "mixed"].includes(config.mode)) throw new Error("⟦model.ChooseAValidOutputMode⟧");
+    if (!["xinput", "hid"].includes(config.transport)) throw new Error("⟦model.ChooseAValidControllerConnection⟧");
+    if (!Array.isArray(config.bindings) || config.bindings.length !== CONTROLS.length) throw new Error("⟦model.AProfileMustContainAllControllerAssignments⟧");
     const seen = new Set(), assigned = new Set();
     const bindings = config.bindings.map((b) => {
-      if (!b || !CONTROL.has(b.control) || seen.has(b.control)) throw new Error("Controller assignments must be unique and known.");
+      if (!b || !CONTROL.has(b.control) || seen.has(b.control)) throw new Error("⟦model.ControllerAssignmentsMustBeUniqueAndKnown⟧");
       seen.add(b.control);
-      if (b.key !== null && (!Number.isInteger(b.key) || b.key < 0 || b.key >= 64)) throw new Error("Choose a physical key from this keyboard.");
-      if (b.key !== null && assigned.has(b.key)) throw new Error("One physical key can have one controller assignment in this profile.");
+      if (b.key !== null && (!Number.isInteger(b.key) || b.key < 0 || b.key >= 64)) throw new Error("⟦model.ChooseAPhysicalKeyFromThisKeyboard⟧");
+      if (b.key !== null && assigned.has(b.key)) throw new Error("⟦model.OnePhysicalKeyCanHaveOneControllerAssignment⟧");
       if (b.key !== null) assigned.add(b.key);
       if (CONTROL.get(b.control).kind === "button") return { control: b.control, key: b.key };
-      if (![b.startMm, b.endMm, b.maxTravelMm].every((v) => typeof v === "number" && Number.isFinite(v))) throw new Error("Travel settings must be finite numbers.");
+      if (![b.startMm, b.endMm, b.maxTravelMm].every((v) => typeof v === "number" && Number.isFinite(v))) throw new Error("⟦model.TravelSettingsMustBeFiniteNumbers⟧");
       const start = um(b.startMm), end = um(b.endMm), max = um(b.maxTravelMm);
-      if (max < 10 || max > 10000) throw new Error("Switch travel must be between 0.01 and 10.00 mm.");
-      if (start < 0 || start >= end || end > max) throw new Error(`${b.control}: start must be below full output, inside the switch's travel.`);
+      if (max < 10 || max > 10000) throw new Error("⟦model.SwitchTravelMustBeBetweenAndMm⟧");
+      if (start < 0 || start >= end || end > max) throw new Error(`⟦model.StartMustBeBelowFullOutputInsideThe¦${b.control}⟧`);
       const curve = validateCurve(config.version === 1 && Object.hasOwn(LEGACY_CURVES, b.curve) ? LEGACY_CURVES[b.curve] : b.curve);
       return { control: b.control, key: b.key, startMm: start / 1000, endMm: end / 1000, maxTravelMm: max / 1000, curve };
     });
-    if (!Array.isArray(config.sticks) || config.sticks.length !== 2) throw new Error("Both stick settings are required.");
+    if (!Array.isArray(config.sticks) || config.sticks.length !== 2) throw new Error("⟦model.BothStickSettingsAreRequired⟧");
     const sticks = config.sticks.map((s) => {
-      if (!s || !["difference", "neutral", "deeper"].includes(s.opposition) || typeof s.circular !== "boolean" || typeof s.deadzone !== "number" || !Number.isFinite(s.deadzone) || s.deadzone < 0 || s.deadzone >= 0.95) throw new Error("Choose valid stick opposition and dead-zone settings.");
-      if (!s.circular && s.deadzone !== 0) throw new Error("Square sticks use zero radial dead zone.");
+      if (!s || !["difference", "neutral", "deeper"].includes(s.opposition) || typeof s.circular !== "boolean" || typeof s.deadzone !== "number" || !Number.isFinite(s.deadzone) || s.deadzone < 0 || s.deadzone >= 0.95) throw new Error("⟦model.ChooseValidStickOppositionAndDeadZoneSettings⟧");
+      if (!s.circular && s.deadzone !== 0) throw new Error("⟦model.SquareSticksUseZeroRadialDeadZone⟧");
       const deadzone = Math.round(s.deadzone * 10000);
-      if (deadzone >= 9500) throw new Error("Radial dead zone must remain below 95% after rounding.");
+      if (deadzone >= 9500) throw new Error("⟦model.RadialDeadZoneMustRemainBelowAfterRounding⟧");
       return { opposition: s.opposition, circular: s.circular, deadzone: deadzone / 10000 };
     });
     return { schema: "ae64-gamepad", version: 2, name: config.name, mode: config.mode, transport: config.transport,

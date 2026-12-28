@@ -109,7 +109,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      const t=state.transport, count=keyboard.sent.length;
      keyboard.currentConfig=1; t.nativeWriteSlot=0;
      try { await t.clearAdvancedKey({row:1,col:2});return false; }
-     catch(e) { return /profile changed/.test(e.message) && !keyboard.sent.slice(count).some(a=>a[0]===6 && a[1]===2); }
+     catch(e) { return /profile changed/.test(AE64Locale.resolve(e.message)) && !keyboard.sent.slice(count).some(a=>a[0]===6 && a[1]===2); }
      finally {keyboard.currentConfig=0;delete t.nativeWriteSlot;}
    }),true);
    assert.equal(await p.evaluate(data=>{
@@ -161,9 +161,9 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
    assert.equal(await p.evaluate(async records=>{
      const start=keyboard.sent.length, t=state.transport;
      try { await writeTransferredAdvanced(t,state.profile.profileIndex,records);return false; }
-     catch(e){if(!/cannot restore/.test(e.message))return false;}
+     catch(e){if(!/cannot restore/.test(AE64Locale.resolve(e.message)))return false;}
      try { await t.setSocdTriple({});return false; }
-     catch(e){return /unavailable/.test(e.message) && keyboard.sent.length===start;}
+     catch(e){return /unavailable/.test(AE64Locale.resolve(e.message)) && keyboard.sent.length===start;}
    },records),true);
    await p.click(group+" [data-remove-advanced]");
    await apply();

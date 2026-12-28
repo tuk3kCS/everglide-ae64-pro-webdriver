@@ -58,13 +58,13 @@
 
   function clampByte(value, field = "value") {
     const number = Number(value);
-    if (!Number.isInteger(number) || number < 0 || number > 0xff) throw new RangeError(`${field} must be an integer from 0 to 255.`);
+    if (!Number.isInteger(number) || number < 0 || number > 0xff) throw new RangeError(`⟦protocol.MustBeAnIntegerFromTo¦${field}⟧`);
     return number;
   }
 
   function uint16(value, field = "value") {
     const number = Math.round(Number(value));
-    if (!Number.isInteger(number) || number < 0 || number > 0xffff) throw new RangeError(`${field} must be an unsigned 16-bit integer.`);
+    if (!Number.isInteger(number) || number < 0 || number > 0xffff) throw new RangeError(`⟦protocol.MustBeAnUnsignedBitInteger¦${field}⟧`);
     return number;
   }
 
@@ -125,7 +125,7 @@
     if (mode === ADVANCED_MODE.TGL) return { ...base, keycode: read16(bytes, 5), time: read16(bytes, 7) };
     if (mode === ADVANCED_MODE.END) return { ...base, keycodes: [read16(bytes, 5), read16(bytes, 7)], delay: read16(bytes, 9) };
     if (mode === ADVANCED_MODE.SOCD3) {
-      if (bytes.length < 18) throw new Error("Incomplete three-key SOCD record.");
+      if (bytes.length < 18) throw new Error("⟦protocol.IncompleteThreeKeySocdRecord⟧");
       return { ...base, partners: [{row:bytes[5],col:bytes[6]}, {row:bytes[7],col:bytes[8]}],
         keycodes: [9,11,13].map(i => read16(bytes,i)), extra:read16(bytes,15), socdMode:bytes[17] };
     }
@@ -140,10 +140,10 @@
     static supported() { return Boolean(global.navigator?.hid); }
 
     static async request({ allowBootloader = false } = {}) {
-      if (!AE64HidTransport.supported()) throw new Error("WebHID is unavailable. Use desktop Chrome or Edge on HTTPS or localhost.");
+      if (!AE64HidTransport.supported()) throw new Error("⟦protocol.WebhidIsUnavailableUseDesktopChromeOrEdge⟧");
       const filters = allowBootloader ? [...DEVICE_FILTERS, { vendorId: 0x1ca6, usagePage: 0xff80 }] : DEVICE_FILTERS;
       const devices = await global.navigator.hid.requestDevice({ filters });
-      if (!devices.length) throw new Error("No AE64 Pro was selected.");
+      if (!devices.length) throw new Error("⟦protocol.NoAe64ProWasSelected⟧");
       const transport = new AE64HidTransport(devices[0], { allowBootloader });
       await transport.open();
       return transport;
@@ -162,10 +162,10 @@
     get connected() { return Boolean(this.device?.opened); }
 
     async open() {
-      if (!this.device) throw new Error("No HID device was selected.");
+      if (!this.device) throw new Error("⟦protocol.NoHidDeviceWasSelected⟧");
       const collection = this.device.collections?.some((item) => (item.usagePage === 0xffb0 && item.usage === 0x01) ||
         (this.allowBootloader && this.device.vendorId === 0x1ca6 && item.usagePage === 0xff80));
-      if (!collection) throw new Error("The selected device does not expose the AE64 FFB0:0001 configuration collection.");
+      if (!collection) throw new Error("⟦protocol.TheSelectedDeviceDoesNotExposeTheAe64⟧");
       if (!this.device.opened) await this.device.open();
       this.device.removeEventListener?.("inputreport", this.onInputReport);
       this.device.addEventListener("inputreport", this.onInputReport);
@@ -175,7 +175,7 @@
       this.device?.removeEventListener?.("inputreport", this.onInputReport);
       if (this.pending) {
         clearTimeout(this.pending.timer);
-        this.pending.reject(new Error("Keyboard connection closed."));
+        this.pending.reject(new Error("⟦protocol.KeyboardConnectionClosed⟧"));
         this.pending = null;
       }
       if (this.device?.opened) await this.device.close();
@@ -196,13 +196,13 @@
         return;
       }
       this.reportSubscribers.forEach((listener) => {
-        try { listener(bytes); } catch (error) { console.warn("AE64 report listener failed", error); }
+        try { listener(bytes); } catch (error) { console.warn("⟦protocol.Ae64ReportListenerFailed⟧", error); }
       });
     }
 
     frame(payload) {
       const values = Array.from(payload, (value, index) => clampByte(value ?? 0, `packet byte ${index}`));
-      if (values.length > REPORT_LENGTH) throw new RangeError(`HID packet exceeds ${REPORT_LENGTH} bytes.`);
+      if (values.length > REPORT_LENGTH) throw new RangeError(`⟦protocol.HidPacketExceedsBytes¦${REPORT_LENGTH}⟧`);
       const frame = new Uint8Array(REPORT_LENGTH);
       frame.set(values);
       return frame;
@@ -211,17 +211,17 @@
     transact(payload, options = {}) {
       const settings = typeof options === "number" ? { timeout: options } : options;
       if (this.exclusiveToken && settings.lease !== this.exclusiveToken)
-        return Promise.reject(new Error("This keyboard connection is reserved for a firmware update."));
+        return Promise.reject(new Error("⟦protocol.ThisKeyboardConnectionIsReservedForAFirmware⟧"));
       const timeout = settings.timeout || 1500;
       const request = Array.from(payload);
       const profileWriteGuard = this.profileWriteGuard;
       const matcher = settings.matcher || ((reply) => reply[0] === request[0] && reply[1] === request[1]);
       const exchange = (request,matcher) => {
-        if (!this.connected) throw new Error("AE64 Pro is not connected.");
+        if (!this.connected) throw new Error("⟦protocol.Ae64ProIsNotConnected⟧");
         return new Promise(async (resolve, reject) => {
           const timer = setTimeout(() => {
             if (this.pending?.timer === timer) this.pending = null;
-            reject(new Error(`AE64 Pro did not answer command ${request[0].toString(16).padStart(2, "0")}:${request[1].toString(16).padStart(2, "0")}.`));
+            reject(new Error(`⟦protocol.Ae64ProDidNotAnswerCommand¦${request[0].toString(16).padStart(2, "0")}¦${request[1].toString(16).padStart(2, "0")}⟧`));
           }, timeout);
           this.pending = { resolve, reject, timer, matcher };
           try {
@@ -244,7 +244,7 @@
           const selector = [FAMILY.GLOBAL, 3, 1];
           const current = await exchange(selector, readHeader(selector));
           if(this.nativeWriteSlot!==slot || current[3]!==slot)
-            throw new Error("The onboard profile changed. Reload before applying more changes.");
+            throw new Error("⟦protocol.TheOnboardProfileChangedReloadBeforeApplyingMore⟧");
         }
         settings.beforeSend?.();
         profileWriteGuard?.(request);
@@ -259,14 +259,14 @@
     raw(payload, options) { return this.transact(payload, options); }
 
     async acquireExclusive() {
-      if (this.exclusiveToken) throw new Error("A firmware update already owns this keyboard connection.");
+      if (this.exclusiveToken) throw new Error("⟦protocol.AFirmwareUpdateAlreadyOwnsThisKeyboardConnection⟧");
       const token = Symbol("firmware-update");
       this.exclusiveToken = token;
       await this.queue;
       let released = false;
       return {
         request: (payload, options = {}) => released
-          ? Promise.reject(new Error("Firmware connection lease was released."))
+          ? Promise.reject(new Error("⟦protocol.FirmwareConnectionLeaseWasReleased⟧"))
           : this.transact(payload, { ...options, lease: token }),
         release: async () => { await this.queue; if (this.exclusiveToken === token) this.exclusiveToken = null; released = true; },
       };
@@ -501,7 +501,7 @@
     }
 
     async setKeyLayout(layer, row, keycodes) {
-      if (!Array.isArray(keycodes) || keycodes.length > 30) throw new RangeError("A layout row may contain at most 30 keycodes.");
+      if (!Array.isArray(keycodes) || keycodes.length > 30) throw new RangeError("⟦protocol.ALayoutRowMayContainAtMostKeycodes⟧");
       await this.transact([FAMILY.LAYOUT, 2, clampByte(layer, "layer"), clampByte(row, "row"), ...keycodes.flatMap((code) => le16(code, "keycode"))]);
     }
 
@@ -546,7 +546,7 @@
 
     async getAxisData(type, row) {
       const kind = typeof type === "string" ? AXIS_DATA[type] : type;
-      if (!Number.isInteger(kind)) throw new RangeError("Unknown axis-data type.");
+      if (!Number.isInteger(kind)) throw new RangeError("⟦protocol.UnknownAxisDataType⟧");
       const data = await readEchoed(this, [FAMILY.PERFORMANCE, 3, kind, clampByte(row, "row")]);
       const values = [];
       for (let offset = 4; offset + 1 < data.length; offset += 2) values.push(read16(data, offset));
@@ -570,7 +570,7 @@
     }
 
     async setLightingPalette(colors, area = 0) {
-      if (!Array.isArray(colors) || colors.length !== 8) throw new RangeError("The lighting palette requires exactly eight colors.");
+      if (!Array.isArray(colors) || colors.length !== 8) throw new RangeError("⟦protocol.TheLightingPaletteRequiresExactlyEightColors⟧");
       const payload = colors.flatMap((color) => [clampByte(color.b, "blue"), clampByte(color.g, "green"), clampByte(color.r, "red"), clampByte(color.hue || 0, "hue")]);
       await this.transact([FAMILY.LIGHTING, 2, clampByte(area, "lighting area"), 1, ...payload]);
     }
@@ -612,17 +612,17 @@
 
     // Factory SOCDV2 requires three reciprocal records, including a special C order for B priority.
     async setSocdTriple({ positions, keycodes, extra = 0, socdMode = 0 }, verifySlot) {
-      if (this.socdV2Disabled) throw new Error("Three-key SOCD is unavailable on this firmware.");
+      if (this.socdV2Disabled) throw new Error("⟦protocol.ThreeKeySocdIsUnavailableOnThisFirmware⟧");
       if (!Array.isArray(positions) || positions.length !== 3 ||
           !positions.every(p => Number.isInteger(p?.row) && p.row >= 0 && p.row < 6 &&
            Number.isInteger(p.col) && p.col >= 0 && p.col < 21) ||
           new Set(positions.map(p => p.row * 21 + p.col)).size !== 3)
-        throw new RangeError("Choose three distinct physical keys.");
+        throw new RangeError("⟦protocol.ChooseThreeDistinctPhysicalKeys⟧");
       if (!Array.isArray(keycodes) || keycodes.length !== 3 ||
           !keycodes.every(c => Number.isInteger(c) && c > 0 && c <= 0xfff) ||
           !Number.isInteger(extra) || extra < 0 || extra > 50 ||
           !Number.isInteger(socdMode) || socdMode < 0 || socdMode > 3)
-        throw new RangeError("Invalid three-key SOCD settings.");
+        throw new RangeError("⟦protocol.InvalidThreeKeySocdSettings⟧");
       for (const {order,mode} of socdTripleRows(socdMode)) {
         if(verifySlot) await verifySlot();
         const [a,b,c] = order.map(i=>positions[i]);
@@ -636,12 +636,12 @@
     // record to each physical key, reverses the output keycodes in the second
     // record, and encodes A/B priority as complementary per-key mode bytes.
     async setSocdPair({ first, second, keycodes, delay = 0, mode = SOCD_MODE.LAST_OVERRIDE }) {
-      if (!first || !second) throw new TypeError("SOCD requires two physical key positions.");
-      if (first.row === second.row && first.col === second.col) throw new RangeError("SOCD keys must be different.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("SOCD requires exactly two output keycodes.");
+      if (!first || !second) throw new TypeError("⟦protocol.SocdRequiresTwoPhysicalKeyPositions⟧");
+      if (first.row === second.row && first.col === second.col) throw new RangeError("⟦protocol.SocdKeysMustBeDifferent⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("⟦protocol.SocdRequiresExactlyTwoOutputKeycodes⟧");
       const resolvedMode = clampByte(mode, "SOCD mode"),
         pairModes = SOCD_PAIR_MODES[resolvedMode];
-      if (!pairModes) throw new RangeError("SOCD mode must be 0, 1, 2, or 3.");
+      if (!pairModes) throw new RangeError("⟦protocol.SocdModeMustBeOr⟧");
       const shared = {
         first: [
           FAMILY.ADVANCED, 2,
@@ -667,9 +667,9 @@
     // has no priority byte. Firmware compares the two physical travel values;
     // the output keycodes are reversed in the partner record.
     async setRappySnappyPair({ first, second, keycodes, delay = 0 }) {
-      if (!first || !second) throw new TypeError("Rappy Snappy requires two physical key positions.");
-      if (first.row === second.row && first.col === second.col) throw new RangeError("Rappy Snappy keys must be different.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("Rappy Snappy requires exactly two output keycodes.");
+      if (!first || !second) throw new TypeError("⟦protocol.RappySnappyRequiresTwoPhysicalKeyPositions⟧");
+      if (first.row === second.row && first.col === second.col) throw new RangeError("⟦protocol.RappySnappyKeysMustBeDifferent⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("⟦protocol.RappySnappyRequiresExactlyTwoOutputKeycodes⟧");
       const packets = [
         [FAMILY.ADVANCED, 2, clampByte(first.row, "key A row"), clampByte(first.col, "key A column"), ADVANCED_MODE.RS, clampByte(second.row, "key B row"), clampByte(second.col, "key B column"), ...le16(keycodes[0], "key A output"), ...le16(keycodes[1], "key B output"), ...le16(delay, "RS delay")],
         [FAMILY.ADVANCED, 2, clampByte(second.row, "key B row"), clampByte(second.col, "key B column"), ADVANCED_MODE.RS, clampByte(first.row, "key A row"), clampByte(first.col, "key A column"), ...le16(keycodes[1], "key B output"), ...le16(keycodes[0], "key A output"), ...le16(delay, "RS delay")],
@@ -683,14 +683,14 @@
     // three output/depth slots; a two-stage setup uses keycode 0 in slot 3
     // while retaining three strictly ordered depth values.
     async setMultipointTrigger({ position, keycodes, depths }) {
-      if (!position) throw new TypeError("MPT requires one physical host key.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 3) throw new RangeError("MPT requires exactly three keycode slots.");
-      if (!Array.isArray(depths) || depths.length !== 3) throw new RangeError("MPT requires exactly three depth slots.");
+      if (!position) throw new TypeError("⟦protocol.MptRequiresOnePhysicalHostKey⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 3) throw new RangeError("⟦protocol.MptRequiresExactlyThreeKeycodeSlots⟧");
+      if (!Array.isArray(depths) || depths.length !== 3) throw new RangeError("⟦protocol.MptRequiresExactlyThreeDepthSlots⟧");
       const active = keycodes.map(Number).filter((keycode) => keycode > 0);
-      if (keycodes[0] <= 0 || keycodes[1] <= 0 || active.length < 2) throw new RangeError("MPT requires key values in its first two stages.");
-      if (new Set(active).size !== active.length) throw new RangeError("MPT stage key values must be different.");
+      if (keycodes[0] <= 0 || keycodes[1] <= 0 || active.length < 2) throw new RangeError("⟦protocol.MptRequiresKeyValuesInItsFirstTwo⟧");
+      if (new Set(active).size !== active.length) throw new RangeError("⟦protocol.MptStageKeyValuesMustBeDifferent⟧");
       const millimeters = depths.map(Number), encodedDepths = millimeters.map((depth) => Math.round(depth * 1000));
-      if (millimeters.some((depth) => !Number.isFinite(depth) || depth <= 0) || !(millimeters[0] < millimeters[1] && millimeters[1] < millimeters[2])) throw new RangeError("MPT depths must be positive and strictly increasing.");
+      if (millimeters.some((depth) => !Number.isFinite(depth) || depth <= 0) || !(millimeters[0] < millimeters[1] && millimeters[1] < millimeters[2])) throw new RangeError("⟦protocol.MptDepthsMustBePositiveAndStrictlyIncreasing⟧");
       const reply = await this.transact([
         FAMILY.ADVANCED, 2, clampByte(position.row, "host row"), clampByte(position.col, "host column"), ADVANCED_MODE.MPT,
         ...keycodes.flatMap((keycode, index) => le16(keycode, `stage ${index + 1} keycode`)),
@@ -700,10 +700,10 @@
     }
 
     async setDynamicKeystroke({ position, keycodes, travels, dbs = [0, 4] }) {
-      if (!position) throw new TypeError("DKS requires one physical host key.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 4) throw new RangeError("DKS requires exactly four keycode slots.");
-      if (!Array.isArray(travels) || travels.length !== 4) throw new RangeError("DKS requires exactly four trigger-point slots.");
-      if (!Array.isArray(dbs) || dbs.length !== 2) throw new RangeError("DKS requires min/max travel values.");
+      if (!position) throw new TypeError("⟦protocol.DksRequiresOnePhysicalHostKey⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 4) throw new RangeError("⟦protocol.DksRequiresExactlyFourKeycodeSlots⟧");
+      if (!Array.isArray(travels) || travels.length !== 4) throw new RangeError("⟦protocol.DksRequiresExactlyFourTriggerPointSlots⟧");
+      if (!Array.isArray(dbs) || dbs.length !== 2) throw new RangeError("⟦protocol.DksRequiresMinMaxTravelValues⟧");
       const reply = await this.transact([
         FAMILY.ADVANCED, 2, clampByte(position.row, "host row"), clampByte(position.col, "host column"), ADVANCED_MODE.DKS,
         ...keycodes.flatMap((keycode, index) => le16(keycode, `DKS keycode ${index + 1}`)),
@@ -717,8 +717,8 @@
     // record format.  MT uses two tap/hold outputs, TGL one latched output,
     // and END two outputs fired at the press/release edges.
     async setModTap({ position, keycodes, delay = 200 }) {
-      if (!position) throw new TypeError("Mod-Tap requires one physical host key.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("Mod-Tap requires tap and hold keycodes.");
+      if (!position) throw new TypeError("⟦protocol.ModTapRequiresOnePhysicalHostKey⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("⟦protocol.ModTapRequiresTapAndHoldKeycodes⟧");
       const reply = await this.transact([
         FAMILY.ADVANCED, 2, clampByte(position.row, "host row"), clampByte(position.col, "host column"), ADVANCED_MODE.MT,
         ...le16(keycodes[0], "Mod-Tap tap keycode"), ...le16(keycodes[1], "Mod-Tap hold keycode"), ...le16(delay, "Mod-Tap delay"),
@@ -727,7 +727,7 @@
     }
 
     async setToggleKey({ position, keycode, delay = 200 }) {
-      if (!position) throw new TypeError("Toggle Key requires one physical host key.");
+      if (!position) throw new TypeError("⟦protocol.ToggleKeyRequiresOnePhysicalHostKey⟧");
       const reply = await this.transact([
         FAMILY.ADVANCED, 2, clampByte(position.row, "host row"), clampByte(position.col, "host column"), ADVANCED_MODE.TGL,
         ...le16(keycode, "Toggle Key output"), ...le16(delay, "Toggle Key delay"),
@@ -736,8 +736,8 @@
     }
 
     async setEndKey({ position, keycodes, delay = 0 }) {
-      if (!position) throw new TypeError("End Key requires one physical host key.");
-      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("End Key requires press and release keycodes.");
+      if (!position) throw new TypeError("⟦protocol.EndKeyRequiresOnePhysicalHostKey⟧");
+      if (!Array.isArray(keycodes) || keycodes.length !== 2) throw new RangeError("⟦protocol.EndKeyRequiresPressAndReleaseKeycodes⟧");
       const reply = await this.transact([
         FAMILY.ADVANCED, 2, clampByte(position.row, "host row"), clampByte(position.col, "host column"), ADVANCED_MODE.END,
         ...le16(keycodes[0], "End Key press keycode"), ...le16(keycodes[1], "End Key release keycode"), ...le16(delay, "End Key delay"),
@@ -770,11 +770,11 @@
     }
 
     async setMacroData({ macroId, offset = 0, actions = [] }) {
-      if (!Array.isArray(actions)) throw new TypeError("Macro actions must be an array.");
+      if (!Array.isArray(actions)) throw new TypeError("⟦protocol.MacroActionsMustBeAnArray⟧");
       const bytes = actions.flatMap((action, index) => {
         const delay = Math.round(Number(action.delay)), keycode = Number(action.keycode);
-        if (!Number.isInteger(delay) || delay < 0 || delay > 0x7fff) throw new RangeError(`Macro action ${index + 1} delay must be an integer from 0 to 32767 ms.`);
-        if (!Number.isInteger(keycode) || keycode <= 0 || keycode > 0xffff) throw new RangeError(`Macro action ${index + 1} needs a 16-bit keycode.`);
+        if (!Number.isInteger(delay) || delay < 0 || delay > 0x7fff) throw new RangeError(`⟦protocol.MacroActionDelayMustBeAnIntegerFrom¦${index + 1}⟧`);
+        if (!Number.isInteger(keycode) || keycode <= 0 || keycode > 0xffff) throw new RangeError(`⟦protocol.MacroActionNeedsABitKeycode¦${index + 1}⟧`);
         const packed = ((action.pressed ? 0x80000000 : 0) | (delay << 16) | keycode) >>> 0;
         return [packed & 0xff, (packed >>> 8) & 0xff, (packed >>> 16) & 0xff, (packed >>> 24) & 0xff];
       });
@@ -784,7 +784,7 @@
     async getMacroActions(macroId, actionCount = 0) {
       const count = uint16(actionCount, "macro action count");
       const pageCount = Math.ceil(count / MACRO_ACTIONS_PER_PAGE);
-      if (pageCount > MACRO_MAX_PAGES) throw new RangeError(`Macro action count exceeds ${MACRO_ACTIONS_PER_PAGE * MACRO_MAX_PAGES} paged records.`);
+      if (pageCount > MACRO_MAX_PAGES) throw new RangeError(`⟦protocol.MacroActionCountExceedsPagedRecords¦${MACRO_ACTIONS_PER_PAGE * MACRO_MAX_PAGES}⟧`);
       const actions = [];
       for (let page = 0; page < pageCount; page += 1)
         actions.push(...await this.getMacroData(macroId, page));
@@ -792,9 +792,9 @@
     }
 
     async setMacroActions({ macroId, actions = [] }) {
-      if (!Array.isArray(actions)) throw new TypeError("Macro actions must be an array.");
+      if (!Array.isArray(actions)) throw new TypeError("⟦protocol.MacroActionsMustBeAnArray⟧");
       const pageCount = Math.ceil(actions.length / MACRO_ACTIONS_PER_PAGE);
-      if (pageCount > MACRO_MAX_PAGES) throw new RangeError(`Macros can contain at most ${MACRO_ACTIONS_PER_PAGE * MACRO_MAX_PAGES} paged records.`);
+      if (pageCount > MACRO_MAX_PAGES) throw new RangeError(`⟦protocol.MacrosCanContainAtMostPagedRecords¦${MACRO_ACTIONS_PER_PAGE * MACRO_MAX_PAGES}⟧`);
       for (let page = 0; page < pageCount; page += 1)
         await this.setMacroData({
           macroId,

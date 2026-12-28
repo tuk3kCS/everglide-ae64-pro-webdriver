@@ -5,16 +5,16 @@ window.AE64GamepadTemplate = `
     <div id="compatibility" class="compatibility" role="status" aria-atomic="true">
       <span class="compat-icon" aria-hidden="true"></span>
       <div>
-        <strong>Keyboard disconnected</strong>
+        <strong>⟦studio.KeyboardDisconnected⟧</strong>
         <p hidden></p>
       </div>
     </div>
     <p id="deviceStatus" class="sr-only" role="status" hidden></p>
-    <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">Connect keyboard</button>
+    <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">⟦connectKeyboard⟧</button>
   </div>
   <section class="usb-device-control" aria-labelledby="usbDeviceTitle">
     <label class="usb-device-label" for="usbDeviceEnabled">
-      <strong id="usbDeviceTitle">Xbox controller device</strong>
+      <strong id="usbDeviceTitle">⟦template.XboxControllerDevice⟧</strong>
       <input data-keyboard-input="allow" id="usbDeviceEnabled" type="checkbox" role="switch" aria-describedby="usbDeviceStatus usbDeviceHint" disabled>
     </label>
     <p id="usbDeviceStatus" role="status" hidden></p>
@@ -23,123 +23,123 @@ window.AE64GamepadTemplate = `
 </div>
 
 <details class="reloaded-gamepad-diagnostics">
-  <summary data-keyboard-input="allow">Controller tools</summary>
+  <summary data-keyboard-input="allow">⟦template.ControllerTools⟧</summary>
   <div class="controller-tools-body">
     <div id="controllerReportSettings" class="hidden" hidden>
-      <label for="controllerReportRate">Session report rate</label>
+      <label for="controllerReportRate">⟦template.SessionReportRate⟧</label>
       <div class="controller-rate-actions">
         <select id="controllerReportRate" data-keyboard-input="allow">
-          <option value="" disabled selected>Select a rate</option>
-          <option value="250">250 Hz</option>
-          <option value="500">500 Hz</option>
-          <option value="1000">1000 Hz</option>
+          <option value="" disabled selected>⟦template.SelectARate⟧</option>
+          <option value="250">⟦template.Hz⟧</option>
+          <option value="500">⟦template.Hz2⟧</option>
+          <option value="1000">⟦template.Hz3⟧</option>
         </select>
-        <button id="setControllerReportRate" class="button ghost small" type="button" data-keyboard-input="allow" disabled>Set rate</button>
+        <button id="setControllerReportRate" class="button ghost small" type="button" data-keyboard-input="allow" disabled>⟦template.SetRate⟧</button>
       </div>
     </div>
     <div class="controller-diagnostic-read">
-      <button id="readControllerDiagnostics" type="button" class="button ghost small" data-keyboard-input="allow" hidden>Read diagnostics</button>
+      <button id="readControllerDiagnostics" type="button" class="button ghost small" data-keyboard-input="allow" hidden>⟦template.ReadDiagnostics⟧</button>
       <div id="controllerDiagnosticsStatus" role="status" hidden></div>
     </div>
   </div>
 </details>
 
-<section class="profilebar" aria-label="Profile settings">
+<section class="profilebar" aria-label="⟦template.ProfileSettings⟧">
   <label class="profile-name">
-    <span>Profile name</span>
-    <input data-keyboard-input="allow" id="profileName" maxlength="64" value="Analog essentials" aria-label="Profile name">
+    <span>⟦profileName⟧</span>
+    <input data-keyboard-input="allow" id="profileName" maxlength="64" value="Analog essentials" aria-label="⟦profileName⟧">
   </label>
   <label>
-    <span>Output mode</span>
+    <span>⟦template.OutputMode⟧</span>
     <select data-keyboard-input="allow" id="outputMode">
-      <option value="controller">Controller assignments only</option>
-      <option value="mixed">Keyboard + controller</option>
-      <option value="off">Gamepad off</option>
+      <option value="controller">⟦gamepad-overview.ControllerAssignmentsOnly⟧</option>
+      <option value="mixed">⟦gamepad-overview.KeyboardController⟧</option>
+      <option value="off">⟦gamepad-overview.GamepadOff2⟧</option>
     </select>
   </label>
   <label>
-    <span>Controller type</span>
+    <span>⟦template.ControllerType⟧</span>
     <select data-keyboard-input="allow" id="transportMode">
-      <option value="xinput">Xbox / XInput</option>
-      <option value="hid">USB HID gamepad</option>
+      <option value="xinput">⟦firmware-page.XboxXinput⟧</option>
+      <option value="hid">⟦protocol.UsbHidGamepad⟧</option>
     </select>
   </label>
   <div class="profile-actions">
-    <button id="apply" class="button primary" disabled>Apply to keyboard <span>↗</span></button>
+    <button id="apply" class="button primary" disabled>⟦template.ApplyToKeyboard⟧ <span>↗</span></button>
   </div>
 </section>
 
 <div class="keyboard-travel-tools" style="display: none;">
-  <p id="travelSyncStatus" role="status">Profile and travel limits are read automatically after connecting.</p>
-  <p id="deviceTravel" role="status">Connect the keyboard to read its switch range.</p>
+  <p id="travelSyncStatus" role="status">⟦template.ProfileAndTravelLimitsAreReadAutomaticallyAfter⟧</p>
+  <p id="deviceTravel" role="status">⟦template.ConnectTheKeyboardToReadItsSwitchRange⟧</p>
 </div>
 
 <div class="workspace-grid">
   <section class="card mapping-card">
     <div class="card-head">
       <div>
-        <h2>Controller mapping</h2>
-        <p>Select a keyboard key, then choose its controller action.</p>
+        <h2>⟦template.ControllerMapping⟧</h2>
+        <p>⟦template.SelectAKeyboardKeyThenChooseItsController⟧</p>
       </div>
-      <span id="mappedCount" class="pill" role="status" aria-atomic="true">0 assigned</span>
+      <span id="mappedCount" class="pill" role="status" aria-atomic="true">⟦template.Assigned⟧</span>
     </div>
     <div class="keyboard-wrap">
-      <div id="keyboard" class="keyboard" aria-label="Physical AE64 Pro keyboard"></div>
+      <div id="keyboard" class="keyboard" aria-label="⟦template.PhysicalAe64ProKeyboard⟧"></div>
     </div>
     <div class="keyboard-legend">
-      <span><i class="legend-bound"></i>Assigned</span>
-      <span><i class="legend-selected"></i>Selected</span>
-      <small>Assignments refer to physical keys, independent of keyboard remaps.</small>
+      <span><i class="legend-bound"></i>⟦template.Assigned2⟧</span>
+      <span><i class="legend-selected"></i>⟦selected⟧</span>
+      <small>⟦template.AssignmentsReferToPhysicalKeysIndependentOfKeyboard⟧</small>
     </div>
     <div class="assignment-head">
       <kbd id="selectedKeyName">Q</kbd>
       <div>
-        <strong id="selectedAction">Unassigned key</strong>
-        <small id="selectedHint">Choose a controller action for Q.</small>
+        <strong id="selectedAction">⟦studio.UnassignedKey⟧</strong>
+        <small id="selectedHint">⟦template.ChooseAControllerActionForQ⟧</small>
       </div>
-      <button id="clearBinding" class="remove-assignment" type="button" data-keyboard-input="allow">Remove assignment</button>
+      <button id="clearBinding" class="remove-assignment" type="button" data-keyboard-input="allow">⟦template.RemoveAssignment⟧</button>
     </div>
-    <div id="controlPicker" class="control-picker" aria-label="Controller action"></div>
+    <div id="controlPicker" class="control-picker" aria-label="⟦template.ControllerAction⟧"></div>
   </section>
   <section class="card tuning-card">
     <div class="card-head">
       <div>
-        <h2>Analog tuning</h2>
-        <p id="tuningLead">Select an assigned key or choose a controller action to edit its travel window.</p>
+        <h2>⟦template.AnalogTuning⟧</h2>
+        <p id="tuningLead">⟦studio.SelectAnAssignedKeyOrChooseAController⟧</p>
       </div>
       <span id="tuningControl" class="pill">—</span>
     </div>
     <div id="analogEditor" hidden>
       <div class="range-inputs">
         <label>
-          <span>START</span>
+          <span>⟦template.Start⟧</span>
           <div class="unit-input">
             <input data-keyboard-input="allow" id="startMm" type="number" min="0" max="4" step="0.001" value="0.500">
             <b>mm</b>
           </div>
-          <small>Start of the curve’s travel window</small>
+          <small>⟦template.StartOfTheCurveSTravelWindow⟧</small>
         </label>
         <label>
-          <span>END</span>
+          <span>⟦template.End⟧</span>
           <div class="unit-input">
             <input data-keyboard-input="allow" id="endMm" type="number" min="0.001" max="4" step="0.001" value="3.500">
             <b>mm</b>
           </div>
-          <small>End of the curve’s travel window</small>
+          <small>⟦template.EndOfTheCurveSTravelWindow⟧</small>
         </label>
         <label>
-          <span>SWITCH TRAVEL</span>
+          <span>⟦template.SwitchTravel⟧</span>
           <div class="unit-input">
             <input data-keyboard-input="allow" id="maxTravelMm" type="number" min="0.01" max="10" step="0.001" value="4.000">
             <b>mm</b>
           </div>
-          <small>Match your switch</small>
+          <small>⟦template.MatchYourSwitch⟧</small>
         </label>
       </div>
       <div class="curve-section">
-        <div class="curve-header"><h3>Analog curve</h3><span id="curveDescription"></span></div>
+        <div class="curve-header"><h3>⟦template.AnalogCurve⟧</h3><span id="curveDescription"></span></div>
         <figure class="curve-figure">
-          <svg id="curveGraph" viewBox="0 0 336 176" role="group" aria-label="Key travel in millimeters versus controller output from 0 to 255">
+          <svg id="curveGraph" viewBox="0 0 336 176" role="group" aria-label="⟦template.KeyTravelInMillimetersVersusControllerOutputFrom⟧">
             <defs>
               <linearGradient id="curveShade" x2="0%" y2="100%">
                 <stop offset="0" stop-opacity=".28"/>
@@ -158,24 +158,24 @@ window.AE64GamepadTemplate = `
             <text x="25" y="148" text-anchor="end">0</text>
             <text id="curveMin" x="33" y="159"></text>
             <text id="curveMax" x="312" y="159" text-anchor="end"></text>
-            <text x="172.5" y="172" text-anchor="middle">Key travel</text>
+            <text x="172.5" y="172" text-anchor="middle">⟦template.KeyTravel⟧</text>
           </svg>
         </figure>
         <div class="curve-point-fields">
-          <label>Point<select id="curvePoint" data-keyboard-input="allow"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
-          <label>Travel (mm)<input id="curvePointTravel" type="number" inputmode="decimal" min="0" max="10" step="0.001" title="Snaps to the nearest supported position" data-keyboard-input="allow"></label>
-          <label>Output (0–255)<input id="curvePointOutput" type="number" inputmode="numeric" min="0" max="255" step="1" data-keyboard-input="allow"></label>
+          <label>⟦template.Point⟧<select id="curvePoint" data-keyboard-input="allow"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
+          <label>⟦template.TravelMm⟧<input id="curvePointTravel" type="number" inputmode="decimal" min="0" max="10" step="0.001" title="⟦template.SnapsToTheNearestSupportedPosition⟧" data-keyboard-input="allow"></label>
+          <label>⟦template.Output⟧<input id="curvePointOutput" type="number" inputmode="numeric" min="0" max="255" step="1" data-keyboard-input="allow"></label>
         </div>
-        <div class="curve-preset-header">Curve presets</div>
-        <div class="curve-presets" id="curveSelector" role="group" aria-label="Curve presets"></div>
+        <div class="curve-preset-header">⟦template.CurvePresets⟧</div>
+        <div class="curve-presets" id="curveSelector" role="group" aria-label="⟦template.CurvePresets⟧"></div>
       </div>
     </div>
     <div id="digitalEditor" class="digital-inheritance" hidden>
       <span>◎</span>
       <div>
-        <h3>Digital button timing</h3>
-        <p>Digital controller buttons follow this key’s normal actuation and Rapid Trigger state. Configure those settings in the keyboard driver; there is no separate gamepad threshold.</p>
-        <a href="#performance" data-gamepad-performance>Open keyboard settings →</a>
+        <h3>⟦template.DigitalButtonTiming⟧</h3>
+        <p>⟦template.DigitalControllerButtonsFollowThisKeySNormal⟧</p>
+        <a href="#performance" data-gamepad-performance>⟦template.OpenKeyboardSettings⟧</a>
       </div>
     </div>
     <p id="editorError" class="inline-error" role="alert"></p>
@@ -183,8 +183,8 @@ window.AE64GamepadTemplate = `
   <section class="card behavior-card">
     <div class="card-head">
       <div>
-        <h2>Stick response</h2>
-        <p>Choose how opposing directions and diagonals behave.</p>
+        <h2>⟦template.StickResponse⟧</h2>
+        <p>⟦template.ChooseHowOpposingDirectionsAndDiagonalsBehave⟧</p>
       </div>
     </div>
     <div id="stickSettings" class="stick-settings"></div>

@@ -44,35 +44,35 @@ function maybeShowFirmwareShowcase() {
     <form method="dialog">
       <div class="dialog-heading-row">
         <div class="dialog-copy">
-          <h2 id="firmwareShowcaseTitle">Unleashing AE64 Pro's full potential using custom firmware</h2>
+          <h2 id="firmwareShowcaseTitle">⟦app.UnleashingAe64ProSFullPotentialUsingCustom⟧</h2>
         </div>
-        <button class="dialog-close-button" type="submit" value="close" aria-label="Close firmware showcase" autofocus>×</button>
+        <button class="dialog-close-button" type="submit" value="close" aria-label="⟦app.CloseFirmwareShowcase⟧" autofocus>×</button>
       </div>
       <div class="firmware-showcase-content">
         <p class="form-hint">${STABLE_FIRMWARE_NOTE}</p>
         <section>
-          <h3>Per LED RGB</h3>
-          <p>Independent north and south colors debuted in v0.1.0.0-NS-LED. Animated effects followed in v0.1.0.0-NzySL-Max. Experimental v0.19.1 Endgame supports both.</p>
-          <img src="assets/showcase/per-led-rgb.svg" width="1025" height="335" alt="Esc and Tab each show two different LED colors in the editor and on the keyboard">
+          <h3>⟦app.PerLedRgb⟧</h3>
+          <p>⟦perLedShowcase⟧</p>
+          <img src="assets/showcase/per-led-rgb.svg" width="1025" height="335" alt="⟦app.EscAndTabEachShowTwoDifferentLed⟧">
         </section>
         <section>
-          <h3>Controller emulation mode</h3>
-          <img src="assets/showcase/gamepad.gif" width="664" height="412" alt="Assigning keyboard keys to controller inputs in the Gamepad editor">
+          <h3>⟦app.ControllerEmulationMode⟧</h3>
+          <img src="assets/showcase/gamepad.gif" width="664" height="412" alt="⟦app.AssigningKeyboardKeysToControllerInputsInThe⟧">
         </section>
         <section>
-          <h3>Per-key FN layer RGB effect (from Wooting)</h3>
-          <img src="assets/showcase/fn_rgb1.png" width="1909" height="643" loading="lazy" alt="The keyboard preview with custom colors assigned on an Fn layer">
-          <img src="assets/showcase/fn_rgb2.gif" width="800" height="349" loading="lazy" alt="Lighting changes when an Fn layer is active">
+          <h3>⟦app.PerKeyFnLayerRgbEffectFromWooting⟧</h3>
+          <img src="assets/showcase/fn_rgb1.png" width="1909" height="643" loading="lazy" alt="⟦app.TheKeyboardPreviewWithCustomColorsAssignedOn⟧">
+          <img src="assets/showcase/fn_rgb2.gif" width="800" height="349" loading="lazy" alt="⟦app.LightingChangesWhenAnFnLayerIsActive⟧">
         </section>
         <section>
-          <h3>Independent per-key LED effect for each profile</h3>
-          <img src="assets/showcase/profile_rgb.gif" width="600" height="447" loading="lazy" alt="Switching onboard profiles restores each profile's per-key colors">
+          <h3>⟦app.IndependentPerKeyLedEffectForEachProfile⟧</h3>
+          <img src="assets/showcase/profile_rgb.gif" width="600" height="447" loading="lazy" alt="⟦app.SwitchingOnboardProfilesRestoresEachProfileSPer⟧">
         </section>
       </div>
       <div class="dialog-actions">
-        <button class="button ghost" type="submit" value="opt-out">Understand and do not show again</button>
-        <button class="button ghost" type="submit" value="close">Continue to driver</button>
-        <button class="button primary" type="submit" value="firmware">View firmware</button>
+        <button class="button ghost" type="submit" value="opt-out">⟦app.UnderstandAndDoNotShowAgain⟧</button>
+        <button class="button ghost" type="submit" value="close">⟦app.ContinueToDriver⟧</button>
+        <button class="button primary" type="submit" value="firmware">⟦app.ViewFirmware⟧</button>
       </div>
     </form>`;
   dialog.addEventListener("close", () => {
@@ -81,7 +81,7 @@ function maybeShowFirmwareShowcase() {
       try {
         localStorage.setItem(FIRMWARE_SHOWCASE_OPT_OUT_KEY, "true");
       } catch {
-        showToast("This browser could not save your preference.", true);
+        showToast("⟦app.ThisBrowserCouldNotSaveYourPreference⟧", true);
       }
     }
     if (connected() && dialog.returnValue === "firmware")
@@ -116,12 +116,12 @@ function maybeShowFirmwareUpdateRecommendation() {
   dialog.innerHTML = `
     <form method="dialog">
       <div class="dialog-copy">
-        <h2 id="firmwareUpdateRecommendationTitle">Update recommended</h2>
-        <p id="firmwareUpdateRecommendationDetail">Your keyboard is running ${esc(info.firmwareDisplay || `custom firmware v${version}`)}. We recommend v0.16 or newer for the updated Hall input pipeline and Profile Cycle action.</p>
+        <h2 id="firmwareUpdateRecommendationTitle">⟦app.UpdateRecommended⟧</h2>
+        <p id="firmwareUpdateRecommendationDetail">⟦app.YourKeyboardIsRunningWeRecommendV0Or¦${esc(info.firmwareDisplay || `⟦app.CustomFirmwareV¦${version}⟧`)}⟧</p>
       </div>
       <div class="dialog-actions">
-        <button class="button ghost" type="submit" value="later" autofocus>Later</button>
-        <button class="button primary" type="submit" value="firmware">Choose firmware</button>
+        <button class="button ghost" type="submit" value="later" autofocus>⟦app.Later⟧</button>
+        <button class="button primary" type="submit" value="firmware">⟦app.ChooseFirmware⟧</button>
       </div>
     </form>`;
   dialog.addEventListener("close", () => {
@@ -280,7 +280,7 @@ if (navigator.hid) {
       if (state.bootloaderConnected) noteFirmwareRecoveryDisconnect();
       log("Keyboard disconnected");
       render();
-      if (!state.recoveryBusy) showToast(state.bootloaderConnected ? "Recovery keyboard disconnected. Reconnect it to finish the firmware update." : "AE64 Pro disconnected.", true);
+      if (!state.recoveryBusy) showToast(state.bootloaderConnected ? "⟦app.RecoveryKeyboardDisconnectedReconnectItToFinishThe⟧" : "⟦app.Ae64ProDisconnected⟧", true);
     }
   });
   navigator.hid.addEventListener("connect", (event) => {
@@ -318,7 +318,7 @@ function watchPagesRelease(current) {
       const hasDraft = pendingChangeCount();
       if (hasDraft || toolOperationBusy() || state.calibrationActive || state.calibrationBusy || document.querySelector("dialog[open]")) {
         if (hasDraft && !warnedAboutDraft) {
-          showToast("A driver update is ready. Apply or export your changes before refreshing.");
+          showToast("⟦app.ADriverUpdateIsReadyApplyOrExport⟧");
           warnedAboutDraft = true;
         }
         return;
