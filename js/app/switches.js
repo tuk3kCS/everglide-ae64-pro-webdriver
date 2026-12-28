@@ -404,8 +404,8 @@ function switchReferenceIndex(data, catalog) {
     seen.add(id);
     const extension = !linked && local.get(id)?.origin ? local.get(id) : null;
     const title = entry?.name || extension?.name || name;
-    const label = switchBrandLabel(brand, title);
-    const search = [title, name, brand, label, ...switchBrandAliases(label), entry?.brand, ...(entry?.aliases || []), id].join(" ").toLowerCase();
+    const label = switchBrandLabel(brand === "other" && extension ? extension.brand : brand, title);
+    const search = [title, name, brand, label, ...switchBrandAliases(label), entry?.brand, ...(entry?.aliases || extension?.aliases || []), id].join(" ").toLowerCase();
     return { id, name, title, brand: entry && entry.brand !== label && label !== "other" ? label + " / " + entry.brand : entry?.brand || label, group, travelUm, search,
       image: entry?.image || extension?.image || (image ? "assets/hall-effect-switches/images/" + image : "") };
   });

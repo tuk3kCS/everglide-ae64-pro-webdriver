@@ -185,7 +185,8 @@
       "image": "https://media.dpqp.jp/media/products/keyswitch/wooting-lekker-tikken-medium/2026/8fbbcd7ce619ea7f.webp",
       "page": "https://dpqp.jp/keyswitch/wooting-lekker-tikken-medium",
       "evidence": "DPQP product photo labeled Wooting Lekker Tikken Medium. Medium variant shown."
-    }
+    },
+    "brand": "Wooting"
   },
   "5552": {
     "name": "Horse Magnetic",
@@ -653,11 +654,31 @@
   },
   "14384": {
     "name": "Tikken 60",
-    "color": "#9836e4"
+    "color": "#9836e4",
+    "brand": "Wooting",
+    "aliases": [
+      "Lekker Tikken 60"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-14384.webp",
+    "source": {
+      "image": "https://wooting-website.ams3.cdn.digitaloceanspaces.com/products/switches/lekker-tikken/lekker-tikken-single-main.webp",
+      "page": "https://wooting.io/product/wooting-lekker-tikken-medium-switch",
+      "evidence": "Official Lekker Tikken Medium photo for illustration. Wooting does not confirm the mapping to the XSYD Tikken 60 label."
+    }
   },
   "14400": {
     "name": "Tikken 40",
-    "color": "#128b7f"
+    "color": "#128b7f",
+    "brand": "Wooting",
+    "aliases": [
+      "Lekker Tikken 40"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-14400.png",
+    "source": {
+      "image": "https://wooting-website.ams3.cdn.digitaloceanspaces.com/products/switches/lekker-tikken-light/lekker-tikken-light-1.png",
+      "page": "https://wooting.io/product/wooting-lekker-tikken-light-switch",
+      "evidence": "Official Lekker Tikken Light photo for illustration. Wooting does not confirm the mapping to the XSYD Tikken 40 label."
+    }
   },
   "14416": {
     "name": "ESU Magnetic",

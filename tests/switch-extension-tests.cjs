@@ -52,6 +52,18 @@ for (const entry of extension) {
   }
 }
 const get = id => all.find(row => row.axisV2Id === id);
+for (const [id, coefficient] of [[14400, 15584], [14384, 13696]]) {
+  const row = get(id);
+  assert.equal(row.brand, "Wooting");
+  assert.equal(row.scope, "shared");
+  assert.deepEqual(triple(row), [id, 4000, coefficient]);
+  assert.ok(row.image.includes("/profile-" + id + "."));
+  const refRow = index.rows.find(item => item.id === id);
+  assert.equal(refRow.brand, "Wooting");
+  assert.ok(refRow.search.includes("lekker tikken"));
+}
+assert.equal(get(5536).brand, "Wooting");
+assert.equal(get(39328).brand, "GATERON");
 assert.ok(get(18560).boards.some(b => b.usb === "1ca6:3009"));
 assert.equal(get(17264), undefined);
 assert.equal(get(4113), undefined);

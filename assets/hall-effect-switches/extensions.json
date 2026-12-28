@@ -2545,7 +2545,12 @@
         "color": "#9836e4"
       },
       "display": {
-        "name": "Tikken 60"
+        "name": "Tikken 60",
+        "brand": "Wooting",
+        "aliases": [
+          "Lekker Tikken 60"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-14384.webp"
       },
       "sources": [
         "1ca6:1508"
@@ -2563,7 +2568,12 @@
         "color": "#128b7f"
       },
       "display": {
-        "name": "Tikken 40"
+        "name": "Tikken 40",
+        "brand": "Wooting",
+        "aliases": [
+          "Lekker Tikken 40"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-14400.png"
       },
       "sources": [
         "1ca6:1508"
@@ -5225,6 +5235,7 @@
       },
       "display": {
         "name": "Wooting Lekker Tikken",
+        "brand": "Wooting",
         "image": "assets/hall-effect-switches/images/profile-5536.webp"
       },
       "sources": [

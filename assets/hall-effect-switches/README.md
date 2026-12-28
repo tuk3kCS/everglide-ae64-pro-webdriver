@@ -27,7 +27,9 @@ The AE64 Pro still lists 76 of 82 historical profiles. IDs 12336, 12352, 14240, 
 
 Back up your settings first. Try a single key, apply the change and recalibrate. Check that the key releases reliably and that measured travel makes sense. A switch selection may affect multiple onboard profiles.
 
-[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 108 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 110 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+
+The Wooting group includes Tikken 40, Tikken 60 and the separate Lekker Tikken profile. The [Light](https://wooting.io/product/wooting-lekker-tikken-light-switch) and [Medium](https://wooting.io/product/wooting-lekker-tikken-medium-switch) photos illustrate 40 and 60 respectively. Wooting does not document that numeric mapping. The XSYD names and calibration records remain unchanged.
 
 After updating the reference, review the [curve fixture](../../docs/firmware-research/tools/xsyd-switch-curves.csv) and labels together. Run the following from the repository root, then review changed source counts, model errors and test expectations.
 

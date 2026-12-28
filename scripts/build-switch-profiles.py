@@ -118,6 +118,8 @@ def build():
             raise ValueError("Out-of-range prediction " + str(key))
         label = labels[str(key)]
         display = {"name": label["name"]}
+        if label.get("brand"):
+            display["brand"] = label["brand"]
         if label.get("aliases"):
             display["aliases"] = label["aliases"]
         if "image" in label:
