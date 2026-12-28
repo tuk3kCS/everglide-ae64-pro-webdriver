@@ -168,6 +168,35 @@ async function main() {
         assert.equal(await row.locator(".switch-card-media").count(), 0);
         assert.equal(await page.locator(".switch-catalog-card.active").count(), 0);
         assert.match(await row.locator(".switch-selector-summary > b").innerText(), /2/);
+        if (lang === "en") {
+          // A mixed selection has no current switch. Inspect-only rows also have no assignable ID.
+          const allSources = page.locator('[data-switch-scope="all"]');
+          const cards = page.locator(".switch-catalog-card");
+          assert.equal(await allSources.textContent(), "All 383");
+          await allSources.click();
+          assert.equal(await cards.count(), 383);
+          assert.equal(await selectedScopes.count(), 6);
+          assert.equal(await page.locator(".switch-catalog-card.active").count(), 0);
+          await allSources.press("Space");
+          assert.equal(await selectedScopes.count(), 0);
+          assert.equal(await cards.count(), 0);
+          assert.ok(await page.locator(".switch-catalog-empty").isVisible());
+          assert.ok(await page.locator("#switchSearch").isHidden());
+          await allSources.click();
+          assert.equal(await cards.count(), 383);
+          for (const group of ["converted", "unsupported"]) await page.click(`[data-switch-scope="${group}"]`);
+          assert.equal(await cards.count(), 355);
+          const query = page.locator("#switchSearch");
+          await query.fill("aurora");
+          await query.press("Home");
+          await page.keyboard.type("ab");
+          assert.equal(await query.inputValue(), "abaurora");
+          await query.fill("");
+          await page.locator('[data-switch-brand="Huano"]').press("Enter");
+          assert.equal(await page.locator("[data-switch-brand]:focus").getAttribute("data-switch-brand"), "Huano");
+          await page.locator('[data-switch-brand="all"]').press("Enter");
+          assert.equal(await cards.count(), 355);
+        }
         await page.evaluate(() => { state.profile.performance[15].axisCoefficient--; render(); });
         const panel = page.locator("#switchReference");
         assert.ok(await panel.evaluate(el => el.matches(".switch-reference:last-child") &&
@@ -339,6 +368,10 @@ async function main() {
           assert.equal(await page.locator(".switch-catalog-card").count(), 6);
           await page.fill("#switchSearch", "ZLXQ");
           assert.equal(await page.locator(".switch-catalog-card").count(), 4);
+          assert.equal(await page.locator('[data-switch-scope="all"]').getAttribute("aria-pressed"), "false");
+          assert.equal(await page.locator('[data-switch-brand="GravaStar"] span').textContent(), "4");
+          await toggle("all", 422, all);
+          await toggle("all", 0, []);
           await toggle("all", 422, all);
           assert.equal(await page.locator(".switch-converted").count(), 1);
           assert.equal(await page.locator('.switch-warning[data-origin="shared"]').count(), 191);
@@ -401,6 +434,8 @@ async function main() {
           await toggle("unsupported", 422, all);
           await page.selectOption("#switchDonor", "1ca6:030f");
           assert.equal(await page.locator(".switch-catalog-card").count(), 305);
+          assert.equal(await page.locator('[data-switch-scope="all"]').textContent(), "All 422");
+          assert.equal(await page.locator('[data-switch-scope="all"]').getAttribute("aria-pressed"), "false");
           assert.equal(await page.locator("[data-axis-v2-id]").count(), 274);
           const alt = page.locator('[data-axis-v2-id="4736"]');
           assert.match(await alt.innerText(), /3\.200/);

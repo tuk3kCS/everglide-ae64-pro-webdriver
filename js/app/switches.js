@@ -169,7 +169,7 @@ function switchDonorPicker() {
       for (const board of row.boards) sources.set(board.usb, board);
   }
   const options = [...sources.values()].sort((a, b) => b.shared - a.shared || a.label.localeCompare(b.label));
-  return `<label class="switch-donor">⟦imports.board⟧ <select id="switchDonor">
+  return `<label class="switch-donor">⟦imports.board⟧ <select id="switchDonor" data-keyboard-input="allow">
     <option value="">⟦imports.best⟧</option>
     ${options.map(b => `<option value="${b.usb}" ${state.switchDonor === b.usb ? "selected" : ""}>${esc(b.label)} · ${b.usb} · ${b.matched}/${b.shared}</option>`).join("")}
   </select></label>`;
@@ -271,10 +271,10 @@ function uniqueSwitchRows(rows, groups, current = null) {
 
 // Resolve the source before counting or filtering. Only the resulting curve
 // determines whether the card is an estimate, an import, or view-only.
-function switchSourceRows() {
+function switchSourceRows(donor = state.switchDonor) {
   const rows = [];
   for (const item of state.switchCatalog) {
-    const entry = ambiguousSwitchIds.has(item.axisV2Id) ? item : switchForBoard(item, state.switchDonor);
+    const entry = ambiguousSwitchIds.has(item.axisV2Id) ? item : switchForBoard(item, donor);
     if (!entry) continue;
     if (entry.scope !== "unsupported") {
       rows.push(entry);
@@ -347,28 +347,26 @@ function switchSelectorControls() {
     sources = switchSourceRows(),
     candidates = switchScopeRows(sources),
     deduplicate = items => state.hideSwitchDuplicates ? uniqueSwitchRows(items, state.switchDuplicateGroups, current) : items,
-    rows = deduplicate(candidates),
-    brands = [...new Set(rows.map((entry) => entry.brandGroup))].sort(
+    brands = [...new Set(candidates.map((entry) => entry.brandGroup))].sort(
       (a, b) => Number(a === "other") - Number(b === "other") || a.localeCompare(b),
     ),
-    visible = deduplicate(candidates.filter((entry) => {
-      const inBrand = state.switchBrand === "all" || entry.brandGroup === state.switchBrand,
-        haystack = [entry.brand, entry.name, entry.originalName, ...entry.aliases,
+    matches = !query ? candidates : candidates.filter((entry) => {
+      const haystack = [entry.brand, entry.name, entry.originalName, ...entry.aliases,
           ...(entry.boards || []).flatMap(board => [board.label, board.usb])]
           .join(" ")
           .toLowerCase();
-      return inBrand && (/^#?\d{4,5}$/.test(query)
-        ? (entry.axisV2Id ?? entry.id) === Number(query.replace("#", "")) : !query || haystack.includes(query));
-    }));
+      return /^#?\d{4,5}$/.test(query)
+        ? (entry.axisV2Id ?? entry.id) === Number(query.replace("#", "")) : haystack.includes(query);
+    }),
+    rows = deduplicate(matches),
+    visible = state.switchBrand === "all" ? rows : deduplicate(matches.filter(entry => entry.brandGroup === state.switchBrand));
   if (state.switchCatalogStatus === "loading")
     return `${selectionContext()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
   if (state.switchCatalogStatus === "error")
     return `${selectionContext()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
   const cards = visible
     .map((entry) => {
-      const active = current?.axisV2Id === entry.axisV2Id && (!entry.origin ||
-        (current.axisRangeMax === entry.axisRangeMax && current.axisCoefficient === entry.axisCoefficient)),
-        media = `<span class="switch-card-media">${switchArtwork(entry, true)}</span>`,
+      const media = `<span class="switch-card-media">${switchArtwork(entry, true)}</span>`,
         coefficient = entry.axisCoefficient ?? entry.coefficient,
         brand = entry.brand === "other" ? "⟦reference.other⟧" : esc(entry.brand),
         travel = ((entry.axisRangeMax ?? entry.travelUm) / 1000).toFixed(3),
@@ -392,6 +390,8 @@ function switchSelectorControls() {
           <span class="switch-card-status">⟦pages.Id¦${entry.id}⟧</span>
         </button>`;
       }
+      const active = current !== null && current.axisV2Id === entry.axisV2Id && (!entry.origin ||
+        (current.axisRangeMax === entry.axisRangeMax && current.axisCoefficient === entry.axisCoefficient));
       const estimated = entry.scope === "converted";
       const high = entry.scope === "high";
       const notice = estimated ? "⟦imports.converted⟧\n⟦imports.estimateWarning⟧"
@@ -409,8 +409,19 @@ function switchSelectorControls() {
   return `<div class="switch-selection-row">
     <div class="switch-selector-summary" aria-label="⟦pages.CurrentSwitchProfile⟧">${summary}${selectionContext()}</div>
   </div>
-  ${readStatus}${switchSections(sources)}
-  <div class="switch-catalog-toolbar" ${state.switchScopes.size ? "" : "hidden"}><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${rows.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${brand === "other" ? "⟦reference.other⟧" : esc(brand)} <span>${rows.filter((entry) => entry.brandGroup === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${!state.switchScopes.size ? '<div class="switch-catalog-empty">⟦imports.empty⟧</div>' :
+  ${readStatus}${switchSections(sources, deduplicate)}
+  <div class="switch-catalog-toolbar" data-keyboard-input="allow" ${state.switchScopes.size ? "" : "hidden"}>
+    <input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}">
+    <div class="switch-brand-tabs" role="group" aria-label="⟦pages.MagneticSwitchBrand⟧">
+      ${["all", ...brands].map(brand => {
+        const label = brand === "all" ? "⟦pages.All⟧" : brand === "other" ? "⟦reference.other⟧" : esc(brand);
+        const active = state.switchBrand === brand;
+        const count = brand === "all" ? rows.length : rows.filter(entry => entry.brandGroup === brand).length;
+        return `<button type="button" data-switch-brand="${esc(brand)}" aria-pressed="${active}" class="${active ? "active" : ""}">${label} <span>${count}</span></button>`;
+      }).join("")}
+    </div>
+  </div>
+  <div class="switch-catalog-grid">${!state.switchScopes.size ? '<div class="switch-catalog-empty">⟦imports.empty⟧</div>' :
     cards || '<div class="switch-catalog-empty"><b>⟦switchNoMatches⟧</b><small>⟦tryBrandSearch⟧</small></div>'}</div><div id="switchOriginTip" role="tooltip" popover="auto"></div>
   <dialog id="switchInspection" data-keyboard-input="allow" class="app-dialog compact-dialog" aria-labelledby="switchInspectionName">
     <form method="dialog">
@@ -467,21 +478,23 @@ function bindSwitchSelector() {
     state.switchBrand = "all";
     state.switchSearch = "";
     render();
+    document.querySelector("#switchDonor")?.focus({ preventScroll: true });
   });
   document
     .querySelector("#switchSearch")
     ?.addEventListener("input", (event) => {
-      state.switchSearch = event.target.value;
+      const { value, selectionStart, selectionEnd } = event.target;
+      state.switchSearch = value;
       render();
       const search = document.querySelector("#switchSearch");
-      search?.focus();
-      search?.setSelectionRange(search.value.length, search.value.length);
+      search?.focus({ preventScroll: true });
+      search?.setSelectionRange(selectionStart, selectionEnd);
     });
   document.querySelectorAll("[data-switch-scope]").forEach(button =>
     button.addEventListener("click", () => {
       const group = button.dataset.switchScope;
       if (group === "all") {
-        state.switchScopes = new Set(SWITCH_GROUPS.map(([id]) => id));
+        state.switchScopes = allSwitchesShown() ? new Set() : new Set(SWITCH_GROUPS.map(([id]) => id));
         state.switchBrand = "all";
         state.switchSearch = "";
         state.switchDonor = "";
@@ -499,6 +512,7 @@ function bindSwitchSelector() {
     button.addEventListener("click", () => {
       state.switchBrand = button.dataset.switchBrand;
       render();
+      document.querySelector('[data-switch-brand][aria-pressed="true"]')?.focus({ preventScroll: true });
     }),
   );
   document.querySelectorAll("[data-inspect-id]").forEach(button =>
@@ -596,14 +610,25 @@ function bindSwitchWarnings() {
   }, true);
 }
 
-function switchSections(sources) {
+// All first clears narrower filters. Once the full list is shown, it clears the selection.
+function allSwitchesShown() {
+  return SWITCH_GROUPS.every(([id]) => state.switchScopes.has(id)) &&
+    state.switchBrand === "all" && !state.switchSearch.trim() && !state.switchDonor;
+}
+
+function switchSections(sources, deduplicate) {
   if (!state.switchCatalog.some(row => row.origin))
     return state.switchExtensionError ? '<p class="switch-source-warning">⟦imports.unavailable⟧</p>' : "";
   const groups = state.switchScopes;
-  const counts = { all: sources.length, ae64: 0, shared: 0, high: 0, converted: 0, unsupported: 0 };
-  for (const entry of sources) counts[entry.scope ?? "ae64"]++;
+  const counts = { all: deduplicate(state.switchDonor ? switchSourceRows("") : sources).length };
+  // Cross-category duplicates only compete within the selected categories.
+  const selected = deduplicate(sources.filter(entry => groups.has(entry.scope ?? "ae64")));
+  for (const [id] of SWITCH_GROUPS) {
+    const inGroup = entry => (entry.scope ?? "ae64") === id;
+    counts[id] = groups.has(id) ? selected.filter(inGroup).length : deduplicate(sources.filter(inGroup)).length;
+  }
   const buttons = [["all", "⟦pages.All⟧"], ...SWITCH_GROUPS].map(([id, label, help]) => {
-    const active = id === "all" ? groups.size === SWITCH_GROUPS.length : groups.has(id);
+    const active = id === "all" ? allSwitchesShown() : groups.has(id);
     return `<button type="button" class="button secondary" data-switch-scope="${id}"${help ? ` aria-description="${help}"` : ""} aria-pressed="${active}">${label} <span>${counts[id]}</span></button>`;
   }).join("");
   const showSources = showsSwitchSources(groups);
