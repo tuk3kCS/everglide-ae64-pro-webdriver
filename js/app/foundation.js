@@ -641,7 +641,7 @@ const state = {
   switchCatalog: [], unsupportedSwitches: [], switchCatalogStatus: "loading", switchCatalogError: "",
   switchAssignmentsStatus: "idle", switchAssignmentsError: "",
   switchDuplicateGroups: [], hideSwitchDuplicates: true,
-  switchBrand: "all", switchSearch: "", switchScopes: new Set(["ae64", "shared"]), switchDonor: "", switchExtensionError: false,
+  switchBrand: "all", switchSearch: "", switchScopes: new Set(["ae64", "shared", "high"]), switchDonor: "", switchExtensionError: false,
   referenceOpen: false, referenceRequest: null, referenceKeyboard: "", referenceSearch: "", referenceOffset: 0,
   lightingTab: "main",
   stripSelected: 0,

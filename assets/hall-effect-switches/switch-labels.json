@@ -43,20 +43,40 @@
   },
   "4736": {
     "name": "Qilin Max",
-    "color": "#b34b05"
+    "color": "#b34b05",
+    "brand": "GATERON",
+    "aliases": [
+      "Gateron Qilin Max"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://lomzsport.com/",
+      "crossCheck": "https://www.jd.com/xinghao/67065b6a5746aa9ad4a.html?brand=%E9%9B%B7%E9%AD%94%E4%BA%BA&electedExtAttrSet=&extAttrValue=expand_name%2C&sort_type=sort_totalsales15_desc",
+      "evidence": "LOMZ names Gateron (佳达隆) for its custom 麒麟 Max on the MVP. Qilin is a transliteration."
+    }
   },
   "4768": {
     "name": "Haimu Clicky HE",
     "brand": "Haimu"
   },
   "4784": {
-    "name": "Preflow QuickSilver Silent V2",
+    "name": "QuickSilver Silent V2",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-4784.jpg",
     "source": {
       "image": "https://ecimg.cafe24img.com/pg2672b13591662073/preflow/web/product/big/20260818/3cb952f39b83a1bdb760656953b25b81.jpg",
       "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%A0%80%EC%86%8C%EC%9D%8C-%ED%80%B5%EC%8B%A4%EB%B2%84-v2-quicksilver-silent-v2-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98/413/category/337/display/1/",
       "evidence": "Product page title 프리플로우 저소음 퀵실버 V2 (QuickSilver Silent V2) 자석축 스위치 (10개)"
+    },
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow QuickSilver Silent V2"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%A0%80%EC%86%8C%EC%9D%8C-%ED%80%B5%EC%8B%A4%EB%B2%84-v2-quicksilver-silent-v2-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98/413/category/337/display/1/",
+      "crossCheck": "https://quasarzone.com/bbs/qb_partnersaleinfo/views/272694?page=9",
+      "evidence": "Preflow identifies the silent V2 by its English name. V2S is a separate product."
     }
   },
   "4800": {
@@ -70,13 +90,23 @@
     }
   },
   "4848": {
-    "name": "GEON Raw HE",
+    "name": "Raw HE",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-4848.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/geon-raw-he-50g/2026/9e217685a8d0d5d8.webp",
       "page": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
       "evidence": "DPQP product photo labeled GEON Raw HE 50G. 50g variant shown. Profile does not specify force."
+    },
+    "brand": "GEONWORKS",
+    "aliases": [
+      "GEONWORKS Raw HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://geon.works/products/geon-raw-he-switch",
+      "crossCheck": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
+      "evidence": "GEON lists 40, 50 and 60 g at 3.4 mm. The 50 g photo illustrates one variant. Compare #16944."
     }
   },
   "4880": {
@@ -89,35 +119,84 @@
     }
   },
   "4896": {
-    "name": "Gateron Magnetic Jade Pro",
+    "name": "Magnetic Jade Pro HE",
     "color": "#777777",
-    "image": "assets/images/he_switch_images/4128.webp",
-    "illustrationFrom": 4128
+    "image": "assets/hall-effect-switches/images/profile-4896.webp",
+    "brand": "GATERON",
+    "aliases": [
+      "Gateron Magnetic Jade Pro",
+      "Gateron Magnetic Jade Pro HE"
+    ],
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-pro-switch-magnetic-hallsensor-switch-mechanical-keyboard-wooting.webp",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-pro-switch-set",
+      "evidence": "Product photo. Gateron lists Jade Pro at 3.50 ± 0.10 mm. This 3.30 mm calibration falls outside that range. Verify the revision."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-pro-switch-set",
+      "crossCheck": "https://www.gateron.com/blog/detail/gateron-magnetic-switches-series-for-the-ultimate-gaming-experience"
+    }
   },
   "4912": {
-    "name": "Gateron Magnetic Jade Max",
+    "name": "Magnetic Jade Max HE",
     "color": "#777777",
-    "image": "assets/images/he_switch_images/4224.webp",
-    "illustrationFrom": 4224
+    "image": "assets/hall-effect-switches/images/profile-4912.webp",
+    "brand": "GATERON",
+    "aliases": [
+      "Gateron Magnetic Jade Max",
+      "Gateron Magnetic Jade Max HE"
+    ],
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-mangeitc-jade-max-switch.webp",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-max-switch-set?VariantsId=10856",
+      "evidence": "Product photo. Gateron lists the Max at 3.5 ± 0.1 mm. The 3.41 mm profile falls within that range."
+    },
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-max-switch-set?VariantsId=10856",
+      "crossCheck": "https://www.gateron.com/blog/detail/gateron-magnetic-switches-series-for-the-ultimate-gaming-experience"
+    }
   },
   "4928": {
-    "name": "TTC KOM",
+    "name": "King of Magnetic (KOM)",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-4928.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-kom/2026/a0caf2d46f6d0129.webp",
       "page": "https://dpqp.jp/keyswitch/ttc-kom",
       "evidence": "DPQP product photo labeled TTC KOM"
+    },
+    "brand": "TTC",
+    "aliases": [
+      "TTC King of Magnetic (KOM)"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://ttcswitches.com/products/ttc-king-magnetic-keyswitch-linear-switches-factory-pre-lubed-switches-for-wooting-rakka-melgeek-apex-pro-15",
+      "crossCheck": "https://post.smzdm.com/p/a0xpq9l0/",
+      "evidence": "TTC markets the standard King/KOM HE Magneto as 万磁王. The label omits the Pro and Lite suffixes."
     }
   },
   "4944": {
-    "name": "TTC Uranus eSports",
+    "name": "Esports Uranus",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-4944.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-uranus-esports/2026/ca5b95fb9bc3e15c.webp",
       "page": "https://dpqp.jp/keyswitch/ttc-uranus-esports",
       "evidence": "DPQP product photo labeled TTC Uranus eSports"
+    },
+    "brand": "TTC",
+    "aliases": [
+      "TTC Uranus eSports",
+      "TTC Esports Uranus"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://milktooth.com/products/esports-uranus",
+      "crossCheck": "https://item.jd.com/product/3ytU9xyeAITrD8zCnzJm7w.html",
+      "evidence": "Milktooth identifies Esports Uranus. The Chinese listing distinguishes 天王电竞版 from standard and SE."
     }
   },
   "4976": {
@@ -128,13 +207,23 @@
     "name": "OEM Test Profile"
   },
   "5024": {
-    "name": "Owlab Ti HE",
+    "name": "Ti HE",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-5024.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/owlab-ti-he-40g/2026/dba03eb9d42f7c5b.webp",
       "page": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
       "evidence": "DPQP product photo labeled OwLab Ti HE 40G. 40g and 50g product pages show identical photos."
+    },
+    "brand": "Owlab",
+    "aliases": [
+      "Owlab Ti HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.ozokeyboards.com/products/owlab-ti-hall-effect-linear-magnetic-switches",
+      "crossCheck": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
+      "evidence": "Ti HE comes in 40 and 50 g versions. Force is unspecified. Compare #16832, which has a different flux value."
     }
   },
   "5040": {
@@ -148,13 +237,23 @@
     }
   },
   "5056": {
-    "name": "Preflow QuickSilver V2S",
+    "name": "QuickSilver V2S",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-5056.jpg",
     "source": {
       "image": "https://ecimg.cafe24img.com/pg2672b13591662073/preflow/web/product/big/20261021/25c2e3486a452c5cc1061974704b1a73.jpg",
       "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%ED%80%B5%EC%8B%A4%EB%B2%84-v2s-quicksilver-v2s-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98-35g/10852/category/337/display/1/",
       "evidence": "Product page title 프리플로우 퀵실버 V2S (QuickSilver V2S) 자석축 스위치 35g (10개)"
+    },
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow QuickSilver V2S"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%ED%80%B5%EC%8B%A4%EB%B2%84-v2s-quicksilver-v2s-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98-35g/10852/category/337/display/1/",
+      "crossCheck": "https://quasarzone.com/bbs/qc_qsz/views/2161290?page=5",
+      "evidence": "Preflow sells the V2S as a 35 g magnetic switch. Silent V2 is listed separately."
     }
   },
   "5072": {
@@ -176,8 +275,24 @@
     "color": "#fffbfb"
   },
   "5440": {
-    "name": "Polar Twilight",
-    "color": "#1505fe"
+    "name": "Polar Magnetic Dusk Light GT06",
+    "color": "#1505fe",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Polar Twilight",
+      "Unionwell Polar Magnetic Dusk Light GT06"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-5440.webp",
+    "source": {
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/05/dusk-light-1.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-dusk-light-gt06-series/",
+      "evidence": "Product photo. Unionwell uses 暮曜轴 in the Chinese article. GT06-C036-BD has 3.20 ± 0.10 mm travel, matching 3.22 mm."
+    },
+    "review": {
+      "confidence": "High",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-dusk-light-gt06-series/",
+      "crossCheck": "https://www.unionwellgroup.com/news_details/49.html"
+    }
   },
   "5536": {
     "name": "Wooting Lekker Tikken",
@@ -201,23 +316,40 @@
     }
   },
   "5568": {
-    "name": "DrunkDeer Qian",
+    "name": "Qian",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-5568.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/drunkdeer-qian-blue/2026/c035476864d2ba7d.webp",
       "page": "https://dpqp.jp/keyswitch/drunkdeer-qian-blue",
       "evidence": "DPQP product photo labeled DrunkDeer Qian Blue. Blue variant shown for generic Qian name."
+    },
+    "brand": "DrunkDeer",
+    "review": {
+      "confidence": "High",
+      "page": "https://drunkdeer.com/products/x60-he-magnetic-switch-keyboard-the-best-budget-gaming-gear",
+      "crossCheck": "https://dpqp.jp/keyswitch/drunkdeer-qian-blue",
+      "evidence": "DrunkDeer identifies Qian as its own switch. The image shows the Blue version. Color is unspecified."
     }
   },
   "5584": {
-    "name": "KeyTok NOVA",
+    "name": "NOVA",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-5584.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/keytok-nova/2026/c6974ef3ef63e00a.webp",
       "page": "https://dpqp.jp/keyswitch/keytok-nova",
       "evidence": "DPQP product photo labeled KeyTok NOVA"
+    },
+    "brand": "KeyTok",
+    "aliases": [
+      "KeyTok NOVA"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.keytok.com/products/nova-switch",
+      "crossCheck": "https://keybay.tech/zh/products/in-stock-keytok-nova-sakura-magnetic-he-switches",
+      "evidence": "KeyTok spells the model NOVA. The original driver spells the brand Keytock."
     }
   },
   "5616": {
@@ -231,7 +363,23 @@
     }
   },
   "5696": {
-    "name": "Qianyuan"
+    "name": "Qianyuan HE (Polar series)",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Qianyuan",
+      "Unionwell Qianyuan HE (Polar series)"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-5696.jpg",
+    "source": {
+      "image": "https://omo-oss-image1.thefastimg.com/portal-saas/pg2024091111134942883/cms/image/9e735eb4-645d-47fc-8268-4b466b344a10.jpg?vf=B7gH3s",
+      "page": "https://www.unionwellgroup.com/products_details01/810.html",
+      "evidence": "Candidate photo. Unionwell lists 极磁·乾元轴. ATK also uses 乾元 for a 3.30 mm switch. Check this 3.60 mm version."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.unionwellgroup.com/products_details01/810.html",
+      "crossCheck": "https://www.ithome.com/0/894/813.htm"
+    }
   },
   "5824": {
     "name": "Whirlwind V2"
@@ -281,7 +429,23 @@
     }
   },
   "8976": {
-    "name": "Misty Jade"
+    "name": "Longyu HE (Misty Jade)",
+    "brand": "Huano",
+    "aliases": [
+      "Misty Jade",
+      "Huano Longyu HE (Misty Jade)"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-8976.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2214907752879/O1CN015yXz4joEy1H2vH2e_!!2214907752879.jpg",
+      "page": "https://www.taouq.com/id-kOmX7bOHYtaYYRmvGkuG6RfPtJ-7QGWW2sOBopYwnvu0e/",
+      "evidence": "Listing photo. A Chinese listing and a launch roundup both name 环诺胧玉磁轴. Longyu is a transliteration. English branding is unconfirmed."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.taouq.com/id-kOmX7bOHYtaYYRmvGkuG6RfPtJ-7QGWW2sOBopYwnvu0e/",
+      "crossCheck": "https://weibo.com/ttarticle/p/show?id=2309405326108764799202&launchid=10000360-page_H5&lfid=5326108767813787&luicode=20000061"
+    }
   },
   "12304": {
     "name": "Mount Tai HE",
@@ -1402,31 +1566,81 @@
     ]
   },
   "16048": {
-    "name": "Quicksilver Ghost",
-    "color": "#777777"
+    "name": "QuickSilver Ghost",
+    "color": "#777777",
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow QuickSilver Ghost"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://preflow.co.kr/article/story/8/300/",
+      "crossCheck": "https://quasarzone.com/bbs/qn_partner/views/2228793",
+      "evidence": "Preflow names QuickSilver Ghost and lists 32 g with 2.8 mm travel, matching the profile."
+    }
   },
   "16064": {
-    "name": "Quicksilver Silent V3",
-    "color": "#777777"
+    "name": "QuickSilver Silent V3",
+    "color": "#777777",
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow QuickSilver Silent V3"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-archon-m3-600-max-44k-%ED%94%8C%EB%A1%9C%ED%8C%85%EB%A7%88%EC%9A%B4%ED%8A%B8-%EA%B2%8C%EC%9D%B4%EB%B0%8D-%EC%9E%90%EC%84%9D%EC%B6%95-%ED%82%A4%EB%B3%B4%EB%93%9C-%EB%B8%94%EB%9E%99/10769/category/339/display/1/",
+      "crossCheck": "https://quasarzone.com/bbs/qn_partner/views/2228793",
+      "evidence": "Preflow lists 저소음 퀵실버 V3 at 35 g and 3.3 mm travel, matching the profile."
+    }
   },
   "16080": {
     "name": "Talon",
-    "color": "#777777"
+    "color": "#777777",
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow Talon"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-archon-m3-600-max-44k-%ED%94%8C%EB%A1%9C%ED%8C%85%EB%A7%88%EC%9A%B4%ED%8A%B8-%EA%B2%8C%EC%9D%B4%EB%B0%8D-%EC%9E%90%EC%84%9D%EC%B6%95-%ED%82%A4%EB%B3%B4%EB%93%9C-%EB%B8%94%EB%9E%99/10769/category/339/display/1/",
+      "crossCheck": "https://quasarzone.com/bbs/qn_partner/views/2228793",
+      "evidence": "Preflow offers 탈론 on archon keyboards and lists 35 g and 3.4 mm travel, matching the profile."
+    }
   },
   "16096": {
-    "name": "KTT Cloud",
-    "color": "#e60b0b"
+    "name": "Cloud HE",
+    "color": "#e60b0b",
+    "brand": "KTT",
+    "aliases": [
+      "KTT Cloud",
+      "KTT Cloud HE"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.jd.com/brand/670e228a3d40a6eaa49.html",
+      "crossCheck": "https://www.jd.com/brand/131541dfcaf6c1a2a5ab.html",
+      "evidence": "JD lists KTT·云磁轴 on the 迅蛇 X68. Cloud is a translation. No verified photo of this magnetic version was found."
+    }
   },
   "16112": {
     "name": "Moon Amber"
   },
   "16128": {
-    "name": "Everglide YuHeng Magnetic",
+    "name": "YuHeng Magnetic",
     "image": "assets/hall-effect-switches/images/profile-16128.webp",
     "source": {
       "image": "https://keebforce.com/wp-content/uploads/2026/09/3-everglide-yuheng-magnetic-switch.webp",
       "page": "https://keebforce.com/everglide-yuheng-magnetic-switch/",
       "evidence": "Product page title Everglide YuHeng Magnetic Switch - KEEBFORCE. Matches 玉衡轴 3.2 mm."
+    },
+    "brand": "Everglide",
+    "aliases": [
+      "Everglide YuHeng Magnetic"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://keebforce.com/everglide-yuheng-magnetic-switch/",
+      "evidence": "KEEBFORCE lists Everglide YuHeng at 3.20 ± 0.10 mm, matching the SU75 Ultra listing. The reported flux differs."
     }
   },
   "16144": {
@@ -1513,7 +1727,17 @@
     "color": "#f20303"
   },
   "16544": {
-    "name": "Lucent"
+    "name": "Lucent Magnetic",
+    "brand": "BSUN",
+    "aliases": [
+      "BSUN Lucent Magnetic"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.elecfox.co/vi/products/polarstar-64-he-60-wired-hall-effect-rgb-aluminum-gaming-keyboard",
+      "crossCheck": "https://www.goodgamingshop.com/product/elecfox-polarstar-64-he-11e77288",
+      "evidence": "Elec Fox lists BSUN Lucent on the PolarStar 64 HE. The driver lists X60-H. The exact revision is unclear."
+    }
   },
   "16560": {
     "name": "Pulse Red",
@@ -1646,13 +1870,20 @@
     "illustrationFrom": 4128
   },
   "16832": {
-    "name": "Owlab Ti HE",
+    "name": "Ti HE",
     "color": "#ffffff",
     "image": "assets/hall-effect-switches/images/profile-5024.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/owlab-ti-he-40g/2026/dba03eb9d42f7c5b.webp",
       "page": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
       "evidence": "DPQP product photo labeled OwLab Ti HE 40G. 40g and 50g product pages show identical photos."
+    },
+    "brand": "Owlab",
+    "review": {
+      "confidence": "High",
+      "page": "https://mechanicalkeyboards.com/products/Owlab-Ti-HE-Linear-Switch?variant=50739573227820",
+      "crossCheck": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
+      "evidence": "The original name specifies Ti HE. The 40 g photo is illustrative. #5024 has a different flux value."
     }
   },
   "16848": {
@@ -1680,13 +1911,24 @@
     }
   },
   "16912": {
-    "name": "TTC KTEK Aquarius",
+    "name": "Aquarius HE",
     "color": "#ffffff",
     "image": "assets/hall-effect-switches/images/profile-16912.jpg",
     "source": {
       "image": "https://gamergear.net/content/product/2025/11/2498/KTEK-Aquarius-01.jpg",
       "page": "https://gamergear.net/product.php?a=INFO&prod=2498",
       "evidence": "Catalog lists TTC KTEK Aquarius 3.4 ± 0.2 mm. Brand unspecified in profile."
+    },
+    "brand": "KTEK",
+    "aliases": [
+      "TTC KTEK Aquarius",
+      "KTEK Aquarius HE"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://en.ttc9.com/productdetails/23.html",
+      "crossCheck": "https://gamergear.net/product.php?a=INFO&prod=2498",
+      "evidence": "TTC lists KTEK Aquarius HE at 3.40 ± 0.20 mm. This profile is at the upper limit and does not specify color."
     }
   },
   "16928": {
@@ -1700,13 +1942,23 @@
     }
   },
   "16944": {
-    "name": "GEON Raw HE",
+    "name": "Raw HE",
     "color": "#ffffff",
     "image": "assets/hall-effect-switches/images/profile-4848.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/geon-raw-he-50g/2026/9e217685a8d0d5d8.webp",
       "page": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
       "evidence": "DPQP product photo labeled GEON Raw HE 50G. 50g variant shown. Profile does not specify force."
+    },
+    "brand": "GEONWORKS",
+    "aliases": [
+      "GEONWORKS Raw HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://geon.works/products/geon-raw-he-switch",
+      "crossCheck": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
+      "evidence": "GEON lists 3.40 mm. The driver uses 3.50 mm as for #4848. The photo shows 50 g, but the driver omits force."
     }
   },
   "16960": {
@@ -1743,8 +1995,21 @@
   },
   "17024": {
     "name": "Yaoguang HE",
-    "image": "assets/images/he_switch_images/14608.webp",
-    "illustrationFrom": 14608
+    "image": "assets/hall-effect-switches/images/profile-17024.jpg",
+    "brand": "EWEADN",
+    "aliases": [
+      "EWEADN Yaoguang HE"
+    ],
+    "source": {
+      "image": "https://q1.itc.cn/q_70/images03/20261218/578a7d2967164f909dd236053061d4f3.jpeg",
+      "page": "https://www.sohu.com/a/1116761932_114822",
+      "evidence": "DK63 V2 family. The DK63 V2 review lists 曜光 at 3.40 ± 0.20 mm. The photo shows the keyboard family. Yaoguang is a transliteration."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.sohu.com/a/1116761932_114822",
+      "crossCheck": "https://www.geekfan.net/rgzn/1219446204.html"
+    }
   },
   "17040": {
     "name": "White Star"
@@ -1754,7 +2019,23 @@
     "color": "#ffffff"
   },
   "17072": {
-    "name": "Starlight"
+    "name": "Starlight HE",
+    "brand": "EWEADN",
+    "aliases": [
+      "Starlight",
+      "EWEADN Starlight HE"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-17072.jpg",
+    "source": {
+      "image": "https://pbs.twimg.com/media/HZqgJ0AbEAAsjBe.jpg",
+      "page": "https://detail.tmall.com/item.htm?id=1106181655265",
+      "evidence": "Brand render. EWEADN’s 星光 chart gives 3.40 ± 0.20 mm. Other Starlight variants exist. Check the 3.53 mm profile against the chart."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://detail.tmall.com/item.htm?id=1106181655265",
+      "crossCheck": "https://pbs.twimg.com/media/HZqgcQlbYAE2Zi0.png?name=small&format=webp"
+    }
   },
   "17280": {
     "name": "MP Transparent White"
@@ -1782,20 +2063,68 @@
     "color": "#c9c9c9"
   },
   "18688": {
-    "name": "Blue Porcelain",
-    "color": "#89eae3"
+    "name": "Custom Magnetic Blue-white",
+    "color": "#89eae3",
+    "brand": "Keydous",
+    "aliases": [
+      "Blue Porcelain",
+      "Keydous Custom Magnetic Blue-white"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-18688.jpg",
+    "source": {
+      "image": "https://keydous.store/cdn/shop/files/64c091f64499aaca864aa3226f25bfb7.png?v=1788014738&width=600",
+      "page": "https://keydous.store/pages/models-guide",
+      "evidence": "Product photo. Keydous lists Blue-white on the NJ81 MAX-CP as 青花磁 in China. Rated 3.65 ± 0.10 mm, matching 3.60 mm."
+    },
+    "review": {
+      "confidence": "High",
+      "page": "https://keydous.store/pages/models-guide",
+      "crossCheck": "https://detail.zol.com.cn/2185/2184590/param.shtml"
+    }
   },
   "18704": {
-    "name": "Silent Aurora",
-    "color": "#9cf1fb"
+    "name": "Magnetic Silent Aurora",
+    "color": "#9cf1fb",
+    "brand": "Kailh",
+    "aliases": [
+      "Silent Aurora",
+      "Kailh Magnetic Silent Aurora"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-18704.jpg",
+    "source": {
+      "image": "https://keydous.store/cdn/shop/files/722d61dbdf6e96418616a300d057d7e3.jpg?v=1787711274&width=600",
+      "page": "https://keydous.store/pages/models-guide",
+      "evidence": "Product photo. Keydous names Kailh on its NJ81 MAX-CP guide. The 3.40 mm profile fits the 3.5 ± 0.2 mm rating."
+    },
+    "review": {
+      "confidence": "High",
+      "page": "https://keydous.store/pages/models-guide",
+      "crossCheck": "https://detail.zol.com.cn/keyboard/index2184586.shtml"
+    }
   },
   "18800": {
     "name": "Green Jade",
     "color": "#f9f8f8"
   },
   "18832": {
-    "name": "Cloud Mist",
-    "color": "#ede360"
+    "name": "Smoky Magnetic",
+    "color": "#ede360",
+    "brand": "LEOBOG / AULA",
+    "aliases": [
+      "Cloud Mist",
+      "LEOBOG / AULA Smoky Magnetic"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-18832.jpg",
+    "source": {
+      "image": "https://am.zdmimg.com/202504/25/680ae6cf0719c3848.jpg_e1080.jpg",
+      "page": "https://post.smzdm.com/p/a24xzp92/",
+      "evidence": "Review photo. MINI60 HE Pro review shows 烟云. AULA names LEOBOG Smoky on the HERO75 HE. Same revision unconfirmed."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://post.smzdm.com/p/a24xzp92/",
+      "crossCheck": "https://aulathailand.com/product/aula-hero75-he-pink-smoky-switch-mnt/"
+    }
   },
   "18912": {
     "name": "Square Balance",
@@ -1833,11 +2162,38 @@
     ]
   },
   "20096": {
-    "name": "Purple Glass",
-    "color": "#e4aaaa"
+    "name": "Purple Glass HE",
+    "color": "#e4aaaa",
+    "brand": "Huano × Lenovo Legion",
+    "aliases": [
+      "Purple Glass",
+      "Huano × Lenovo Legion Purple Glass HE"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-20096.jpg",
+    "source": {
+      "image": "https://img.ithome.com/newsuploadfiles/2026/9/bb8ad04f-11b7-417c-8196-952a5fdbe4db.jpg",
+      "page": "https://www.ithome.com/1/008/910.htm",
+      "evidence": "Pro · top row. The chart shows 紫璃 Pro at the top. Its 3.50 ± 0.20 mm range fits, but the driver omits Pro. The English name is translated."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.ithome.com/1/008/910.htm",
+      "crossCheck": "https://post.smzdm.com/p/ad7opp9x/"
+    }
   },
   "20112": {
-    "name": "Infinity V3"
+    "name": "Wuji V3",
+    "brand": "EWEADN",
+    "aliases": [
+      "Infinity V3",
+      "EWEADN Wuji V3"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.sohu.com/a/1116761932_114822",
+      "crossCheck": "https://www.startech.com.bd/eweadn-dk63-v2-wired-mechanical-keyboard",
+      "evidence": "The DK63 V2 lists 无极磁轴 V3 as Wuji V3. Its 3.50 ± 0.20 mm rating fits. Also translated as Infinity V3."
+    }
   },
   "20128": {
     "name": "Daybreak",
@@ -1880,7 +2236,19 @@
     }
   },
   "20240": {
-    "name": "Silver Wing"
+    "name": "Silver Wing HE",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Silver Wing",
+      "Greetech / Unionwell Silver Wing HE",
+      "Greetech / Unionwell"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.ithome.com/1/006/729.htm",
+      "crossCheck": "https://xiaomitoday.com/golden-field-launches-wings-68-aluminum-magnetic-switch-keyboard/",
+      "evidence": "IT之家 names 冠泰 for Golden Field WINGS 68. The 3.50 ± 0.20 mm range fits. Check the board ID and English translation."
+    }
   },
   "20256": {
     "name": "EWEADN Storm Magnetic",
@@ -1902,25 +2270,81 @@
     "color": "#ffffff"
   },
   "20496": {
-    "name": "GEON Freya",
-    "color": "#777777"
+    "name": "Freya Silent HE",
+    "color": "#777777",
+    "brand": "NDIY / Geonworks",
+    "aliases": [
+      "NDIY / Geonworks Freya Silent HE"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-20496.webp",
+    "source": {
+      "image": "https://assets.mechalick.com/media/5c0dd5d763ba2d8e112a61b70152ea11c47da3bfca8bdcd70b0fff2d6767bd8b.webp",
+      "page": "https://mechalick.com/en/products/geonworks-ndiy-freya-silent-he-switches/",
+      "evidence": "Possible variant. Mechalick lists Geonworks NDIY Freya Silent HE. GMK lists NDIY. The driver omits Silent."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://mechalick.com/en/products/geonworks-ndiy-freya-silent-he-switches/",
+      "crossCheck": "https://www.gmk.net/shop/media/5d/41/f3/1789992685/TriggerKey_Compatibility_List.pdf?ts=1790864937#page=2"
+    }
   },
   "20512": {
-    "name": "Polaris 2 Silent",
-    "color": "#777777"
+    "name": "POLARIS2 Silent",
+    "color": "#777777",
+    "brand": "HANSUNG",
+    "aliases": [
+      "HANSUNG POLARIS2 Silent"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-20512.jpg",
+    "source": {
+      "image": "https://www.superstore.co.kr/data/upload/1782088313468.jpg",
+      "page": "https://www.superstore.co.kr/board/read.html?mcategory=&menu=tbl_comm_data&page=1&wr_id=220",
+      "evidence": "Chart · right. The pink Silent switch is on the right. HANSUNG lists 3.40 ± 0.10 mm. The 3.53 mm profile is just outside that range."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.superstore.co.kr/board/read.html?mcategory=&menu=tbl_comm_data&page=1&wr_id=220",
+      "crossCheck": "https://quasarzone.com/bbs/qb_partnersaleinfo/views/233935"
+    }
   },
   "20528": {
-    "name": "Tecsee EC HE",
-    "color": "#777777"
+    "name": "EC 2-in-1 Magnetic Silent",
+    "color": "#777777",
+    "brand": "TECSEE",
+    "aliases": [
+      "TECSEE EC 2-in-1 Magnetic Silent"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-20528.jpg",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAR/UPAR307/2609/09/products/TECSEE2.jpg",
+      "page": "https://tecseekeys.store/products/tecsee-gel-pad-noise-reduction-free-setting-pre-travel-electro-capacitive-ec-2-in-1-mechanical-keyboard-magnetic-mute-switches",
+      "evidence": "Family photo. TECSEE rates the EC magnetic switch at 3.5 mm. The listing does not resolve the dome weight."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://tecseekeys.store/products/tecsee-gel-pad-noise-reduction-free-setting-pre-travel-electro-capacitive-ec-2-in-1-mechanical-keyboard-magnetic-mute-switches",
+      "crossCheck": "https://quasarzone.com/bbs/qf_input/views/419014"
+    }
   },
   "20544": {
-    "name": "OFF Studio x TNT Six Realms",
+    "name": "Six Realms Silent HE",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-20544.jpg",
     "source": {
       "image": "https://keybay.tech/cdn/shop/files/DSC05472.jpg?v=1776055582&width=1500",
       "page": "https://keybay.tech/collections/he-switches/products/off-studio-x-tnt-six-realms-silent-he-switch",
       "evidence": "Product page title OFF Studio x TNT Six Realms Silent He Switch. Silent version shown."
+    },
+    "brand": "OFF Studio × TNT",
+    "aliases": [
+      "OFF Studio x TNT Six Realms",
+      "OFF Studio × TNT Six Realms Silent HE"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://keybay.tech/collections/he-switches/products/off-studio-x-tnt-six-realms-silent-he-switch",
+      "crossCheck": "https://keybay.tech/zh/products/off-studio-x-tnt-six-realms-silent-he-switch",
+      "evidence": "The Chinese listing calls it 六界静音黑轴. The driver omits Silent, so the exact version is uncertain."
     }
   },
   "20560": {
@@ -1931,16 +2355,34 @@
       "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2605/05/products/561b8f3325.png",
       "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
       "evidence": "The converted profile explicitly names Gateron Magnetic Jade Delta Pink. The pink product photo is from the Gateron gallery showing the three Delta colors."
+    },
+    "brand": "GATERON",
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "crossCheck": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch?VariantsId=11466",
+      "evidence": "Gateron lists Pink as a distinct Jade Delta option. The original profile specifies this color."
     }
   },
   "20576": {
-    "name": "Magnetic Black Lotus",
+    "name": "Magnetic Black Lotus HE",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-20576.webp",
     "source": {
       "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2609/09/products/gateron-magnetic-black-lotus-switch-set.webp",
       "page": "https://www.gateron.com/products/gateron-magnetic-black-lotus-he-switch-set",
       "evidence": "The input explicitly identifies Gateron Black Lotus. Gateron supplies the corresponding magnetic model photograph. The 3.8 mm device profile differs from the 4.0 mm nominal product travel."
+    },
+    "brand": "GATERON",
+    "aliases": [
+      "Magnetic Black Lotus",
+      "Gateron Magnetic Black Lotus HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-magnetic-black-lotus-he-switch-set",
+      "crossCheck": "https://www.gateron.com/blog/detail/gateron-magnetic-black-lotus-he-switch",
+      "evidence": "The profile names Black Lotus. Its 3.80 mm calibration differs from Gateron’s 4.00 mm nominal travel."
     }
   },
   "20592": {
@@ -1961,6 +2403,13 @@
       "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch2.webp?x-oss-process=image/quality,q_100",
       "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
       "evidence": "The converted profile specifies Gateron Magnetic Jade Delta Dark. Gateron displays the dark green stem under Dark Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    },
+    "brand": "GATERON",
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "crossCheck": "https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/",
+      "evidence": "Gateron lists Dark as a distinct Jade Delta option. The original profile specifies this color."
     }
   },
   "20624": {
@@ -1970,36 +2419,74 @@
       "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch.webp?x-oss-process=image/quality,q_100",
       "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
       "evidence": "The converted profile specifies Gateron Magnetic Jade Delta Light. Gateron displays the light green stem under Light Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    },
+    "brand": "GATERON",
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "crossCheck": "https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/",
+      "evidence": "Gateron lists Light as a distinct Jade Delta option. The original profile specifies this color."
     }
   },
   "20640": {
-    "name": "Everglide Cullinan Magnetic",
+    "name": "Cullinan Magnetic",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-20640.webp",
     "source": {
       "image": "https://keebforce.com/wp-content/uploads/2026/08/7-everglide-cullinan-magnetic-switch-1024x1024.webp",
       "page": "https://keebforce.com/everglide-cullinan-magnetic-switch/",
       "evidence": "Image labeled Everglide Cullinan Magnetic Switch"
+    },
+    "brand": "Everglide",
+    "aliases": [
+      "Everglide Cullinan Magnetic"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://keebforce.com/everglide-cullinan-magnetic-switch/",
+      "crossCheck": "https://fkaimports.com.br/produtos/switch-everglide-cullinan/",
+      "evidence": "Both sellers use Everglide Cullinan. Wuque Studio’s Diamond Series has a separate profile, #20656."
     }
   },
   "20656": {
-    "name": "Wuque Studio WS Flux Cullinan",
+    "name": "WS Flux Diamond Series – Cullinan",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-16720.webp",
     "source": {
       "image": "https://media.dpqp.jp/media/products/keyswitch/wuque-studio-ws-flux-cullinan/2026/d4a680691e79728a.webp",
       "page": "https://dpqp.jp/keyswitch/wuque-studio-ws-flux-cullinan",
       "evidence": "DPQP product photo labeled Wuque Studio WS Flux Cullinan"
+    },
+    "brand": "WuqueStudio",
+    "aliases": [
+      "Wuque Studio WS Flux Cullinan",
+      "Wuque Studio WS Flux Diamond Series – Cullinan",
+      "Wuque Studio"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://shop.wuquestudio.com/products/diamond-switches-ws-flux-series-babao-series",
+      "crossCheck": "https://dpqp.jp/keyswitch/wuque-studio-ws-flux-cullinan",
+      "evidence": "Wuque’s Diamond Series includes Cullinan. The 3.534 mm profile fits the listed 3.50 ± 0.10 mm range."
     }
   },
   "20672": {
-    "name": "Gateron KS-20 White",
+    "name": "KS-20 Magnetic White HE",
     "color": "#777777",
     "image": "assets/hall-effect-switches/images/profile-16464.webp",
     "source": {
       "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-ks20-magnetic-white-switch.webp",
       "page": "https://www.gateron.com/products/gateron-ks-20-magnetic-white-switch-set?VariantsId=10680",
       "evidence": "Gateron KS-20 Magnetic White. GWT KS-20 wo is an abbreviated listing with the same range and coefficient."
+    },
+    "brand": "GATERON",
+    "aliases": [
+      "Gateron KS-20 Magnetic White HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.gateron.com/products/gateron-ks-20-magnetic-white-switch-set?VariantsId=10680",
+      "evidence": "The KS-20 designation and White color match Gateron’s magnetic switch listing."
     }
   },
   "20688": {
@@ -2008,7 +2495,17 @@
   },
   "20720": {
     "name": "Silent Didimdol HE",
-    "color": "#777777"
+    "color": "#777777",
+    "brand": "Preflow",
+    "aliases": [
+      "Preflow Silent Didimdol HE"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.preflow.co.kr/article/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/1/613/",
+      "crossCheck": "https://quasarzone.com/bbs/qn_partner/views/2228793",
+      "evidence": "Preflow names Silent Didimdol HE in its driver update. Its 35 g semi-silent 디딤돌 is rated at 3.4 mm."
+    }
   },
   "20752": {
     "name": "OKT Transparent HE"
@@ -2031,7 +2528,22 @@
   },
   "22736": {
     "name": "White Flame HE",
-    "color": "#ffffff"
+    "color": "#ffffff",
+    "brand": "Arbiter Studio",
+    "aliases": [
+      "Arbiter Studio White Flame HE"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-22736.jpg",
+    "source": {
+      "image": "https://arbiterstudio.com/cdn/shop/t/28/assets/kg-fb-magnetic.webp?v=165719006603253197351792969596",
+      "page": "https://arbiterstudio.com/products/king_ghidorah",
+      "evidence": "Keyboard feature. Arbiter lists a 37 g White Flame HE on the TENKO Polar 75+ HE. The underlying switch maker is unspecified."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://arbiterstudio.com/products/king_ghidorah",
+      "crossCheck": "https://godzilla.com/collections/arbiter/products/godzilla-heat-ray-gaming-keyboard"
+    }
   },
   "22752": {
     "name": "Unionwell Ice Shine GT06",
@@ -2054,16 +2566,43 @@
     }
   },
   "22784": {
-    "name": "Babao"
+    "name": "WS Flux Babao (Eight Treasures)",
+    "brand": "WuqueStudio",
+    "aliases": [
+      "Babao",
+      "Wuque Studio WS Flux Babao (Eight Treasures)",
+      "Wuque Studio"
+    ],
+    "image": "assets/hall-effect-switches/images/profile-22784.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/wuque-studio-ws-flux-deep-clacky/2026/92d58dad23f6e681.webp",
+      "page": "https://item.jd.com/product/YxJtfkB_prkKfx-9k-UVdA.html",
+      "evidence": "Possible variant. 八宝 covers several variants. The photo shows Deep Clacky (鼓动版). The driver does not specify a variant."
+    },
+    "review": {
+      "confidence": "Medium",
+      "page": "https://item.jd.com/product/YxJtfkB_prkKfx-9k-UVdA.html",
+      "crossCheck": "https://hypeshop.jp/products/wuquestudio-ws-flux-switch-deep-clacky-%E5%85%AB%E5%AE%9D%E8%BB%B8%E9%BC%93%E5%8B%95%E7%89%88-%E7%A3%81%E6%B0%97%E5%BC%8F%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81"
+    }
   },
   "22800": {
-    "name": "Unionwell Primordial Unity GT06",
+    "name": "Polar Primordial Unity GT06",
     "color": "#fb4848",
     "image": "assets/hall-effect-switches/images/profile-22800.webp",
     "source": {
-      "image": "https://media.dpqp.jp/media/products/keyswitch/unionwell-primordial-unity-gt06/2026/90a195f79bba62be.webp",
-      "page": "https://dpqp.jp/keyswitch/unionwell-primordial-unity-gt06",
-      "evidence": "DPQP product photo labeled Unionwell Primordial Unity GT06. Unionwell 混元轴 https://www.unionwellgroup.com/products_details01/813.html"
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/04/primordial-unity-4.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-primordial-unity-gt06-series/",
+      "evidence": "Product photo. Unionwell lists 极磁·混元轴. The 3.42 mm profile is within the GT06-C006-BD rating of 3.50 ± 0.20 mm."
+    },
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Unionwell Primordial Unity GT06",
+      "Unionwell / Greetech Polar Primordial Unity GT06"
+    ],
+    "review": {
+      "confidence": "High",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-primordial-unity-gt06-series/",
+      "crossCheck": "https://www.unionwellgroup.com/products/386.html"
     }
   },
   "22816": {
@@ -2108,8 +2647,19 @@
     }
   },
   "39360": {
-    "name": "Unionwell Polar",
-    "color": "#777777"
+    "name": "Polar Magnetic Series",
+    "color": "#777777",
+    "brand": "Unionwell / Greetech",
+    "aliases": [
+      "Unionwell Polar",
+      "Unionwell / Greetech Polar Magnetic Series"
+    ],
+    "review": {
+      "confidence": "Medium",
+      "page": "https://www.unionwellkeyswitch.com/product-category/magnetic-keyboard-switch/",
+      "crossCheck": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-ice-shine-gt06-series-unionwell/",
+      "evidence": "Several Polar models have 3.20 mm travel. The profile does not identify a specific variant or photo."
+    }
   },
   "39376": {
     "name": "Magnetic King Pro"

@@ -355,7 +355,7 @@ button { color: inherit; }
 .reference-results article { border-top: 1px solid var(--line); align-items: center; padding: 10px 6px; overflow-wrap: anywhere; }
 .reference-results b { color: var(--text); }
 .reference-results small { display: block; font-size: .75rem; }
-.reference-results img { flex: none; object-fit: contain; border-radius: 6px; }
+.reference-results :is(img, .switch-placeholder) { flex: none; width: 44px; height: 44px; object-fit: contain; border-radius: 6px; }
 @media (max-width: 720px) {
   .reference-filters, .reference-results article { grid-template-columns: minmax(0, 1fr); }
 }
@@ -372,6 +372,7 @@ button { color: inherit; }
 .switch-catalog-card:has(.switch-warning) { padding-right: 36px; }
 .switch-warning { position: absolute; right: 4px; top: 50%; transform: translateY(-35%); display: grid; place-items: center; width: 30px; height: 32px; font-size: 15px; cursor: help; border-radius: 6px; }
 .switch-warning:hover { background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.switch-warning[data-origin="high"] { color: var(--amber); font: 700 21px/1 sans-serif; }
 .switch-warning[data-origin="converted"] { isolation: isolate; color: var(--panel); font: 900 13px/1 sans-serif; }
 .switch-warning[data-origin="converted"]::before { content: ""; position: absolute; z-index: -1; width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--danger); }
 .switch-warning[data-origin="converted"]:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); }
@@ -412,10 +413,18 @@ button { color: inherit; }
 .switch-card-media img { width: 100%; height: 100%; object-fit: contain; }
 /* Wooting supplies wide, centered photos with generous side margins. */
 .switch-card-media img:is([src$="/profile-14400.png"], [src$="/profile-14384.webp"]) { object-fit: cover; }
-.switch-card-media img[hidden], .switch-placeholder[hidden] { display: none; }
-.switch-placeholder { position: relative; display: block; width: 30px; height: 34px; border: 2px solid color-mix(in srgb, var(--switch-color) 60%, var(--text)); border-radius: 7px 7px 5px 5px; background: color-mix(in srgb, var(--switch-color) 22%, var(--panel)); box-shadow: inset 0 -7px color-mix(in srgb, var(--switch-color) 35%, transparent), 0 0 14px color-mix(in srgb, var(--switch-color) 18%, transparent); }
-.switch-placeholder::before { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 12px; border: 2px solid color-mix(in srgb, var(--switch-color) 64%, var(--text)); border-radius: 4px 4px 2px 2px; background: var(--switch-color); transform: translateX(-50%); }
-.switch-placeholder span { position: absolute; inset: 10px 7px 7px; border: 1px solid color-mix(in srgb, var(--switch-color) 72%, white); border-radius: 3px; }
+/* Frame the switch in the original product photos and comparison charts.
+   The purple Pro is above the orange version, and POLARIS2 Silent is on the right. */
+@supports (object-view-box: inset(0)) {
+  :is(.switch-card-media, .reference-results) img[src$="/profile-5696.jpg"] { object-view-box: inset(34% 21% 8% 21%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-8976.webp"] { object-view-box: inset(36% 22% 8% 22%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-17024.jpg"] { object-view-box: inset(48% 22% 10% 22%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-17072.jpg"] { object-view-box: inset(34% 21% 12% 20%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-18832.jpg"] { object-view-box: inset(26% 22% 22% 23%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-20096.jpg"] { object-view-box: inset(24% 23% 44% 63%); }
+  :is(.switch-card-media, .reference-results) img[src$="/profile-20512.jpg"] { object-view-box: inset(39% 28% 53% 53%); }
+}
+.switch-card-media .switch-placeholder { width: 86%; height: 86%; }
 .switch-card-copy { min-width: 0; display: grid; gap: 4px; }
 .switch-card-copy b, .switch-card-copy small, .switch-card-copy em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .switch-card-copy b { color: var(--switch-color, var(--text)); font-size: .8125rem; text-shadow: 0 1px 2px rgb(0 0 0 / 42%); }
@@ -423,7 +432,7 @@ button { color: inherit; }
 .switch-card-copy em { color: var(--muted); font: 750 .625rem/1.25 ui-monospace, SFMono-Regular, Consolas, monospace; font-style: normal; }
 .switch-catalog-card:has(.switch-warning) .switch-card-copy { padding-top: 8px; }
 .switch-catalog-card:has(.switch-warning) .switch-card-copy b { color: var(--text); white-space: normal; overflow-wrap: anywhere; line-height: 1.25; text-shadow: none; }
-.switch-catalog-card:has(.switch-warning) .switch-card-copy em { white-space: normal; }
+.switch-catalog-card .switch-card-copy em { white-space: normal; }
 .switch-card-status { position: absolute; right: 8px; top: 7px; color: color-mix(in srgb, var(--muted) 70%, transparent); font: 750 9px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .switch-catalog-card.active .switch-card-status { color: var(--mint); }
 .switch-selector-note { display: flex; align-items: start; gap: 11px; margin-top: 12px; padding: 11px 12px; border: 1px dashed var(--line); border-radius: 9px; }

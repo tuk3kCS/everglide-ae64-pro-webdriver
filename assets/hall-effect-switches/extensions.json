@@ -5,15 +5,29 @@
   "duplicateGroups": [
     [
       4112,
+      16624,
+      16848,
       4113
     ],
     [
       4128,
+      4896,
+      16448,
+      16816,
       4129
+    ],
+    [
+      4144,
+      16480
     ],
     [
       4192,
       4193
+    ],
+    [
+      4224,
+      4912,
+      16640
     ],
     [
       4256,
@@ -21,10 +35,14 @@
     ],
     [
       8208,
+      4928,
+      16656,
+      16896,
       8209
     ],
     [
       8224,
+      16672,
       8225
     ],
     [
@@ -49,11 +67,26 @@
     ],
     [
       8368,
+      4944,
       8369
+    ],
+    [
+      12352,
+      16704
     ],
     [
       12368,
       12369
+    ],
+    [
+      12400,
+      5024,
+      16832
+    ],
+    [
+      12432,
+      5040,
+      16960
     ],
     [
       12512,
@@ -76,7 +109,30 @@
       13680
     ],
     [
+      14656,
+      16752
+    ],
+    [
+      14672,
+      16720,
+      20656
+    ],
+    [
+      19504,
+      20640
+    ],
+    [
+      4640,
+      20608
+    ],
+    [
+      4656,
+      20624
+    ],
+    [
       4672,
+      5616,
+      16976,
       4673
     ],
     [
@@ -87,7 +143,8 @@
     ],
     [
       8576,
-      15344
+      15344,
+      5552
     ],
     [
       13392,
@@ -106,8 +163,20 @@
       14353
     ],
     [
+      14640,
+      16912
+    ],
+    [
+      14752,
+      16736
+    ],
+    [
       15168,
       15169
+    ],
+    [
+      15200,
+      20208
     ],
     [
       15248,
@@ -116,6 +185,10 @@
     [
       15520,
       15936
+    ],
+    [
+      15584,
+      20592
     ],
     [
       15664,
@@ -146,6 +219,15 @@
       17040
     ],
     [
+      20064,
+      5072,
+      16784
+    ],
+    [
+      20080,
+      16800
+    ],
+    [
       20224,
       4880
     ],
@@ -158,12 +240,8 @@
       16944
     ],
     [
-      5040,
-      16960
-    ],
-    [
-      5616,
-      16976
+      16464,
+      20672
     ]
   ],
   "unsupported": [
@@ -6140,7 +6218,11 @@
         "color": "#b34b05"
       },
       "display": {
-        "name": "Qilin Max"
+        "name": "Qilin Max",
+        "brand": "GATERON",
+        "aliases": [
+          "Gateron Qilin Max"
+        ]
       },
       "sources": [
         "1ca6:4507",
@@ -6188,7 +6270,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Preflow QuickSilver Silent V2",
+        "name": "QuickSilver Silent V2",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow QuickSilver Silent V2"
+        ],
         "image": "assets/hall-effect-switches/images/profile-4784.jpg"
       },
       "sources": [
@@ -6236,7 +6322,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "GEON Raw HE",
+        "name": "Raw HE",
+        "brand": "GEONWORKS",
+        "aliases": [
+          "GEONWORKS Raw HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-4848.webp"
       },
       "sources": [
@@ -6283,8 +6373,13 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Gateron Magnetic Jade Pro",
-        "image": "assets/images/he_switch_images/4128.webp"
+        "name": "Magnetic Jade Pro HE",
+        "brand": "GATERON",
+        "aliases": [
+          "Gateron Magnetic Jade Pro",
+          "Gateron Magnetic Jade Pro HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-4896.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -6307,8 +6402,13 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Gateron Magnetic Jade Max",
-        "image": "assets/images/he_switch_images/4224.webp"
+        "name": "Magnetic Jade Max HE",
+        "brand": "GATERON",
+        "aliases": [
+          "Gateron Magnetic Jade Max",
+          "Gateron Magnetic Jade Max HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-4912.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -6331,7 +6431,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "TTC KOM",
+        "name": "King of Magnetic (KOM)",
+        "brand": "TTC",
+        "aliases": [
+          "TTC King of Magnetic (KOM)"
+        ],
         "image": "assets/hall-effect-switches/images/profile-4928.webp"
       },
       "sources": [
@@ -6355,7 +6459,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "TTC Uranus eSports",
+        "name": "Esports Uranus",
+        "brand": "TTC",
+        "aliases": [
+          "TTC Uranus eSports",
+          "TTC Esports Uranus"
+        ],
         "image": "assets/hall-effect-switches/images/profile-4944.webp"
       },
       "sources": [
@@ -6424,7 +6533,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Owlab Ti HE",
+        "name": "Ti HE",
+        "brand": "Owlab",
+        "aliases": [
+          "Owlab Ti HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-5024.webp"
       },
       "sources": [
@@ -6472,7 +6585,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Preflow QuickSilver V2S",
+        "name": "QuickSilver V2S",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow QuickSilver V2S"
+        ],
         "image": "assets/hall-effect-switches/images/profile-5056.jpg"
       },
       "sources": [
@@ -6546,7 +6663,13 @@
         "color": "#1505fe"
       },
       "display": {
-        "name": "Polar Twilight"
+        "name": "Polar Magnetic Dusk Light GT06",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Polar Twilight",
+          "Unionwell Polar Magnetic Dusk Light GT06"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-5440.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -6618,7 +6741,8 @@
         "color": "#777777"
       },
       "display": {
-        "name": "DrunkDeer Qian",
+        "name": "Qian",
+        "brand": "DrunkDeer",
         "image": "assets/hall-effect-switches/images/profile-5568.webp"
       },
       "sources": [
@@ -6642,7 +6766,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "KeyTok NOVA",
+        "name": "NOVA",
+        "brand": "KeyTok",
+        "aliases": [
+          "KeyTok NOVA"
+        ],
         "image": "assets/hall-effect-switches/images/profile-5584.webp"
       },
       "sources": [
@@ -6689,7 +6817,13 @@
         "magneticFlux": 400
       },
       "display": {
-        "name": "Qianyuan"
+        "name": "Qianyuan HE (Polar series)",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Qianyuan",
+          "Unionwell Qianyuan HE (Polar series)"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-5696.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -6734,7 +6868,13 @@
         "magneticFlux": 400
       },
       "display": {
-        "name": "Misty Jade"
+        "name": "Longyu HE (Misty Jade)",
+        "brand": "Huano",
+        "aliases": [
+          "Misty Jade",
+          "Huano Longyu HE (Misty Jade)"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-8976.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -6759,7 +6899,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Quicksilver Ghost",
+        "name": "QuickSilver Ghost",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow QuickSilver Ghost"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-16048.png"
       },
       "sources": [
@@ -6784,7 +6928,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Quicksilver Silent V3",
+        "name": "QuickSilver Silent V3",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow QuickSilver Silent V3"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-16064.png"
       },
       "sources": [
@@ -6809,6 +6957,10 @@
       },
       "display": {
         "name": "Talon",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow Talon"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-16080.png"
       },
       "sources": [
@@ -6832,7 +6984,12 @@
         "color": "#e60b0b"
       },
       "display": {
-        "name": "KTT Cloud"
+        "name": "Cloud HE",
+        "brand": "KTT",
+        "aliases": [
+          "KTT Cloud",
+          "KTT Cloud HE"
+        ]
       },
       "sources": [
         "1ca6:4507",
@@ -6876,7 +7033,11 @@
         "magneticFlux": 360
       },
       "display": {
-        "name": "Everglide YuHeng Magnetic",
+        "name": "YuHeng Magnetic",
+        "brand": "Everglide",
+        "aliases": [
+          "Everglide YuHeng Magnetic"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16128.webp"
       },
       "sources": [
@@ -7156,7 +7317,11 @@
         "magneticFlux": 340
       },
       "display": {
-        "name": "Lucent"
+        "name": "Lucent Magnetic",
+        "brand": "BSUN",
+        "aliases": [
+          "BSUN Lucent Magnetic"
+        ]
       },
       "sources": [
         "1ca6:4507",
@@ -7590,7 +7755,8 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "Owlab Ti HE",
+        "name": "Ti HE",
+        "brand": "Owlab",
         "image": "assets/hall-effect-switches/images/profile-5024.webp"
       },
       "sources": [
@@ -7708,7 +7874,12 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "TTC KTEK Aquarius",
+        "name": "Aquarius HE",
+        "brand": "KTEK",
+        "aliases": [
+          "TTC KTEK Aquarius",
+          "KTEK Aquarius HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16912.jpg"
       },
       "sources": [
@@ -7756,7 +7927,11 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "GEON Raw HE",
+        "name": "Raw HE",
+        "brand": "GEONWORKS",
+        "aliases": [
+          "GEONWORKS Raw HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-4848.webp"
       },
       "sources": [
@@ -7851,7 +8026,11 @@
       },
       "display": {
         "name": "Yaoguang HE",
-        "image": "assets/images/he_switch_images/14608.webp"
+        "brand": "EWEADN",
+        "aliases": [
+          "EWEADN Yaoguang HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-17024.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -7895,7 +8074,13 @@
         "magneticFlux": 353
       },
       "display": {
-        "name": "Starlight"
+        "name": "Starlight HE",
+        "brand": "EWEADN",
+        "aliases": [
+          "Starlight",
+          "EWEADN Starlight HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-17072.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -7985,7 +8170,13 @@
         "color": "#89eae3"
       },
       "display": {
-        "name": "Blue Porcelain"
+        "name": "Custom Magnetic Blue-white",
+        "brand": "Keydous",
+        "aliases": [
+          "Blue Porcelain",
+          "Keydous Custom Magnetic Blue-white"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-18688.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8009,7 +8200,13 @@
         "color": "#9cf1fb"
       },
       "display": {
-        "name": "Silent Aurora"
+        "name": "Magnetic Silent Aurora",
+        "brand": "Kailh",
+        "aliases": [
+          "Silent Aurora",
+          "Kailh Magnetic Silent Aurora"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-18704.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8057,7 +8254,13 @@
         "color": "#ede360"
       },
       "display": {
-        "name": "Cloud Mist"
+        "name": "Smoky Magnetic",
+        "brand": "LEOBOG / AULA",
+        "aliases": [
+          "Cloud Mist",
+          "LEOBOG / AULA Smoky Magnetic"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-18832.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8126,7 +8329,13 @@
         "color": "#e4aaaa"
       },
       "display": {
-        "name": "Purple Glass"
+        "name": "Purple Glass HE",
+        "brand": "Huano × Lenovo Legion",
+        "aliases": [
+          "Purple Glass",
+          "Huano × Lenovo Legion Purple Glass HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-20096.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8148,7 +8357,12 @@
         "magneticFlux": 340
       },
       "display": {
-        "name": "Infinity V3"
+        "name": "Wuji V3",
+        "brand": "EWEADN",
+        "aliases": [
+          "Infinity V3",
+          "EWEADN Wuji V3"
+        ]
       },
       "sources": [
         "1ca6:4507",
@@ -8309,7 +8523,13 @@
         "magneticFlux": 365
       },
       "display": {
-        "name": "Silver Wing"
+        "name": "Silver Wing HE",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Silver Wing",
+          "Greetech / Unionwell Silver Wing HE",
+          "Greetech / Unionwell"
+        ]
       },
       "sources": [
         "1ca6:4507",
@@ -8356,7 +8576,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "GEON Freya"
+        "name": "Freya Silent HE",
+        "brand": "NDIY / Geonworks",
+        "aliases": [
+          "NDIY / Geonworks Freya Silent HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-20496.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -8379,7 +8604,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Polaris 2 Silent"
+        "name": "POLARIS2 Silent",
+        "brand": "HANSUNG",
+        "aliases": [
+          "HANSUNG POLARIS2 Silent"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-20512.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8402,7 +8632,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Tecsee EC HE"
+        "name": "EC 2-in-1 Magnetic Silent",
+        "brand": "TECSEE",
+        "aliases": [
+          "TECSEE EC 2-in-1 Magnetic Silent"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-20528.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8425,7 +8660,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "OFF Studio x TNT Six Realms",
+        "name": "Six Realms Silent HE",
+        "brand": "OFF Studio × TNT",
+        "aliases": [
+          "OFF Studio x TNT Six Realms",
+          "OFF Studio × TNT Six Realms Silent HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-20544.jpg"
       },
       "sources": [
@@ -8450,6 +8690,7 @@
       },
       "display": {
         "name": "Magnetic Jade Delta Pink",
+        "brand": "GATERON",
         "image": "assets/hall-effect-switches/images/profile-20560.png"
       },
       "sources": [
@@ -8473,7 +8714,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Magnetic Black Lotus",
+        "name": "Magnetic Black Lotus HE",
+        "brand": "GATERON",
+        "aliases": [
+          "Magnetic Black Lotus",
+          "Gateron Magnetic Black Lotus HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-20576.webp"
       },
       "sources": [
@@ -8522,6 +8768,7 @@
       },
       "display": {
         "name": "Magnetic Jade Delta Dark",
+        "brand": "GATERON",
         "image": "assets/hall-effect-switches/images/profile-4640.webp"
       },
       "sources": [
@@ -8545,6 +8792,7 @@
       },
       "display": {
         "name": "Magnetic Jade Delta Light",
+        "brand": "GATERON",
         "image": "assets/hall-effect-switches/images/profile-4656.webp"
       },
       "sources": [
@@ -8568,7 +8816,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Everglide Cullinan Magnetic",
+        "name": "Cullinan Magnetic",
+        "brand": "Everglide",
+        "aliases": [
+          "Everglide Cullinan Magnetic"
+        ],
         "image": "assets/hall-effect-switches/images/profile-20640.webp"
       },
       "sources": [
@@ -8592,7 +8844,13 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Wuque Studio WS Flux Cullinan",
+        "name": "WS Flux Diamond Series – Cullinan",
+        "brand": "WuqueStudio",
+        "aliases": [
+          "Wuque Studio WS Flux Cullinan",
+          "Wuque Studio WS Flux Diamond Series – Cullinan",
+          "Wuque Studio"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16720.webp"
       },
       "sources": [
@@ -8616,7 +8874,11 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Gateron KS-20 White",
+        "name": "KS-20 Magnetic White HE",
+        "brand": "GATERON",
+        "aliases": [
+          "Gateron KS-20 Magnetic White HE"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16464.webp"
       },
       "sources": [
@@ -8664,6 +8926,10 @@
       },
       "display": {
         "name": "Silent Didimdol HE",
+        "brand": "Preflow",
+        "aliases": [
+          "Preflow Silent Didimdol HE"
+        ],
         "image": "assets/hall-effect-switches/images/xsyd-20720.png"
       },
       "sources": [
@@ -8709,7 +8975,12 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "White Flame HE"
+        "name": "White Flame HE",
+        "brand": "Arbiter Studio",
+        "aliases": [
+          "Arbiter Studio White Flame HE"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-22736.jpg"
       },
       "sources": [
         "1ca6:4507",
@@ -8779,7 +9050,14 @@
         "magneticFlux": 474
       },
       "display": {
-        "name": "Babao"
+        "name": "WS Flux Babao (Eight Treasures)",
+        "brand": "WuqueStudio",
+        "aliases": [
+          "Babao",
+          "Wuque Studio WS Flux Babao (Eight Treasures)",
+          "Wuque Studio"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-22784.webp"
       },
       "sources": [
         "1ca6:4507",
@@ -8802,7 +9080,12 @@
         "color": "#fb4848"
       },
       "display": {
-        "name": "Unionwell Primordial Unity GT06",
+        "name": "Polar Primordial Unity GT06",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Unionwell Primordial Unity GT06",
+          "Unionwell / Greetech Polar Primordial Unity GT06"
+        ],
         "image": "assets/hall-effect-switches/images/profile-22800.webp"
       },
       "sources": [
@@ -8943,7 +9226,12 @@
         "color": "#777777"
       },
       "display": {
-        "name": "Unionwell Polar"
+        "name": "Polar Magnetic Series",
+        "brand": "Unionwell / Greetech",
+        "aliases": [
+          "Unionwell Polar",
+          "Unionwell / Greetech Polar Magnetic Series"
+        ]
       },
       "sources": [
         "1ca6:4507",

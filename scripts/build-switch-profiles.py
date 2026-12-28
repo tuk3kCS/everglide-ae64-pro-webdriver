@@ -12,6 +12,54 @@ ASSETS = ROOT / "assets/hall-effect-switches"
 CURVES = ROOT / "docs/firmware-research/tools/xsyd-switch-curves.csv"
 TARGET = "1ca6:300a"
 
+# Reviewed aliases across XSYD spellings. These identify candidate families
+# only. The selector compares the actual travel and coefficient after applying
+# the chosen source. Never infer a model from a shared curve or photo alone.
+MODEL_ALIASES = (
+    (4112, 16624, 16848),  # Gateron Magnetic Jade
+    (4128, 16448, 16816, 4896),  # Gateron Jade Pro
+    (4144, 16480),  # Gateron Jade Gaming
+    (4224, 4912, 16640),  # Gateron Jade Max
+    (4672, 5616, 16976),  # Gateron Jade Ultra
+    (4640, 20608),  # Gateron Jade Delta Dark
+    (4656, 20624),  # Gateron Jade Delta Light
+    (16464, 20672),  # Gateron KS-20 White
+    (8208, 16656, 16896, 4928),  # TTC King / KOM
+    (8224, 16672),  # TTC RGB King
+    (8368, 4944),  # TTC Uranus Esports
+    (8576, 5552),  # TTC Horse
+    (12352, 16704),  # Wuque Studio Babao L
+    (14656, 16752),  # Wuque Studio Heart of the Ocean
+    (14672, 16720, 20656),  # Wuque Studio Cullinan
+    (14752, 16736),  # Wuque Studio Poseidon
+    (19504, 20640),  # Everglide Cullinan
+    (12400, 5024, 16832),  # Owlab Ti HE
+    (12432, 5040, 16960),  # UR Studio Ice Extreme
+    (14640, 16912),  # KTEK Aquarius
+    (15200, 20208),  # Kailh Aurora
+    (15584, 20592),  # Huano Latte
+    (20064, 16784, 5072),  # GravaStar UFO Purple
+    (20080, 16800),  # GravaStar UFO Silver
+)
+
+
+def duplicate_groups(profiles, priority):
+    """Coalesce spelling variants with their original XSYD calibration families."""
+    identities = {key: (p["brand"], p["name"]) for key, p in profiles.items()}
+    aliases = {}
+    for family in MODEL_ALIASES:
+        for key in family:
+            if key not in profiles:
+                raise ValueError(f"Missing reviewed switch #{key}")
+            identity = identities[key]
+            if aliases.setdefault(identity, family) != family:
+                raise ValueError(f"Conflicting model aliases for {identity}")
+    matches = defaultdict(list)
+    for key in sorted(profiles, key=lambda k: (priority.get(k, 3), k)):
+        identity = identities[key]
+        matches[aliases.get(identity, identity)].append(key)
+    return [ids for ids in matches.values() if len(ids) > 1]
+
 
 def fit(pairs):
     # Travel in µm has an additive offset. Coefficient is positive, fit a ratio.
@@ -153,15 +201,10 @@ def build():
         unsupported.append(dict(id=key, vendorId=item["vendor"], originalName=item["name"],
                                 brand=item["brand"], travelUm=curves[key][0], coefficient=curves[key][1],
                                 flux=item["flux"], boards=boards))
-    # Display only. Match the unmodified XSYD strings, even when local
-    # branding differs. The first eligible ID wins, with ties by detail ID.
+    # Display only. Keep the assignment data and all detail IDs intact.
     priority = {row["axisV2Id"]: 0 for row in local}
     priority.update({row["axisV2Id"]: 2 if "inputCurve" in row else 1 for row in output})
-    matches = defaultdict(list)
-    for key in sorted(profiles, key=lambda k: (priority.get(k, 3), k)):
-        item = profiles[key]
-        matches[item["brand"], item["name"]].append(key)
-    duplicates = [ids for ids in matches.values() if len(ids) > 1]
+    duplicates = duplicate_groups(profiles, priority)
     return dict(schema=1, device=TARGET, captured=data["captured"], duplicateGroups=duplicates,
                 unsupported=unsupported,
                 sources={k: sources[k] for k in sorted(selected)}, switches=output)

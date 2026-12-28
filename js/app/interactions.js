@@ -185,8 +185,8 @@ function setDeadZonesForSelection(enabled) {
 function assignSwitchProfile(axisV2Id) {
   if (!state.selectedKeys.size) return showToast("⟦workspace.SelectOneOrMoreKeysToAdjustTheir⟧");
   const profile = switchForBoard(switchCatalogEntry(axisV2Id), state.switchDonor);
-  if (!profile) return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
-  if (profile.origin?.model) {
+  if (!profile || profile.scope === "unsupported") return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
+  if (profile.scope === "converted") {
     const message = `⟦imports.confirm¦${profile.name}¦${profile.axisV2Id}¦${switchSourceNote(profile)}⟧`;
     if (!window.confirm(translatePatternValue(message))) return;
   }

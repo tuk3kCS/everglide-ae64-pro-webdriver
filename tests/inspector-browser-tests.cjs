@@ -145,7 +145,7 @@ async function exercise(browser, file) {
     // is selected. Opening the warning does not stage a profile assignment.
     const original = await page.evaluate(() => {
       const prev = state.profile.performance[29];
-      const { axisV2Id, axisRangeMax, axisCoefficient } = state.switchCatalog.find(row => row.origin?.model);
+      const { axisV2Id, axisRangeMax, axisCoefficient } = state.switchCatalog.find(row => row.scope === "converted");
       state.profile.performance[29] = { ...prev, axisV2Id, axisRangeMax, axisCoefficient };
       render();
       return prev;

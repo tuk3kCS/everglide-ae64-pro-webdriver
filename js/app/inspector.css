@@ -65,7 +65,7 @@ html:not([data-edition="reloaded"]) .inspector-title { display: none; }
 .inspector-fact { margin-top: 4px; line-height: 1.35; color: var(--muted); }
 .inspector-fact strong { flex-shrink: 0; max-width: 62%; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
 .inspector-details [data-inspector-read] { margin-top: 10px; }
-.inspector-switch img { width: 42px; height: 42px; object-fit: contain; }
+.inspector-switch :is(img, .switch-placeholder) { flex: none; width: 42px; height: 42px; object-fit: contain; }
 .inspector-details .selected-controller-info { border: 0; background: none; padding: 0; margin: 0; }
 .inspector-details .selected-controller-info .eyebrow { display: none; }
 .inspector-details .selected-controller-action { margin: 0; }

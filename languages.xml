@@ -1655,7 +1655,7 @@
     <string key="pages.Tracking">TRACKING ·</string>
     <string key="pages.InsideTheCurrentSelection">inside the current selection</string>
     <string key="pages.AcrossTheWholeKeyboard">across the whole keyboard</string>
-    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Assign a switch profile to the selected keys. A yellow triangle marks imported settings. A red diamond marks estimates.</string>
+    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Assign a profile to the selected keys. ⚠ indicates an import, ≈ a high-confidence import and a red diamond an estimate.</string>
     <string key="pages.KeyboardLayer">Keyboard layer</string>
     <string key="pages.LightingSections">Lighting sections</string>
     <string key="pages.TurnOffPerLedRgbToEditMain">Turn off Per LED RGB to edit Main effects</string>
@@ -1923,7 +1923,7 @@
     <string key="profile-migration.ThisBackupExceedsMibExportIndividualProfilesInstead">This backup exceeds 8 MiB. Export individual profiles instead.</string>
     <string key="profile-migration.CheckDownloadsFor">Check Downloads for</string>
     <string key="profile-migration.BackupStopped">Backup stopped.</string>
-    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">switches outside the current catalog</string>
+    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">estimated, unverified or unknown switch settings</string>
     <string key="profile-migration.UnsupportedRgbEffects">unsupported RGB effects</string>
     <string key="profile-migration.Hz">Hz</string>
     <string key="profile-migration.RgbSleep">RGB sleep</string>
@@ -3337,7 +3337,7 @@
     <!-- pages -->
     <string key="pages.pairedKey">paired key</string>
     <!-- profile-migration -->
-    <string key="profile-migration.unknownSwitchSettings">unrecognized switch settings</string>
+    <string key="profile-migration.unknownSwitchSettings">estimated, unverified or unknown switch settings</string>
     <string key="profile-migration.conflictingSwitchSettings">conflicting device-wide switch settings</string>
     <!-- comparison -->
     <string key="comparison.mode">mode</string>
@@ -3445,32 +3445,37 @@
     <!-- imports -->
     <string key="imports.scope">Switch source</string>
     <string key="imports.hideDuplicates">Hide potential duplicates</string>
-    <string key="imports.duplicateHint">Keep one match per original XSYD name and brand. Priority goes to AE64 Pro, then Imported, Converted and Unsupported.</string>
+    <string key="imports.duplicateHint">Group matching models only when travel and coefficient (C) agree. Keep the selected profile visible. Search by ID to find another entry.</string>
     <string key="imports.catalogHelp">Original factory profiles for the AE64 Pro, including older profiles kept for existing setups.</string>
     <string key="imports.sharedHelp">Copied unchanged from keyboards whose shared switches all match the AE64 Pro settings. Recalibrate after applying.</string>
-    <string key="imports.convertedHelp">Estimated from other keyboards using shared switches. Test one key first and recalibrate.</string>
-    <string key="imports.unsupportedHelp">View only. These are alternate calibrations or profiles without enough data for conversion.</string>
+    <string key="imports.convertedHelp">Travel or coefficient was adjusted using shared profiles. Test one key and recalibrate.</string>
+    <string key="imports.unsupportedHelp">View only. Alternate calibrations, uncertain switch identities or insufficient matching data.</string>
+    <string key="imports.high">Imported · High confidence</string>
+    <string key="imports.highHelp">Unchanged settings. At least 95% of 30 or more shared switches match. Confidence refers to catalog agreement only.</string>
+    <string key="imports.highWarning">Original settings retained. Most shared switches match. Physical accuracy is untested. Recalibrate after applying.</string>
+    <string key="imports.ambiguous">View only. This 3.42 mm listing has an uncertain identity. Use the native 3.20 mm AE64 Pro profile for Ice Shine or Snow Shine.</string>
+    <string key="imports.weak">View only. Too few matching profiles for this source. Try the default source.</string>
     <string key="imports.shared">Imported</string>
-    <string key="imports.converted">Converted</string>
+    <string key="imports.converted">Estimated</string>
     <string key="imports.source">{0} · {1} of {2} shared switches match</string>
     <string key="imports.imported">Imported</string>
     <string key="imports.estimate">Estimate</string>
     <string key="imports.error">Cross-validation RMS {0} µm, worst error {1} µm</string>
     <string key="imports.uncertain">One shared switch. No independent validation.</string>
     <string key="imports.exactNote">Imported profiles. All shared switches on the source keyboard have identical settings. Physical compatibility is untested. Recalibrate after applying.</string>
-    <string key="imports.modelNote">Experimental estimates from keyboards with different settings. The median correction may be zero. The fraction shows exact matches among shared switches. Test one key first and recalibrate.</string>
+    <string key="imports.modelNote">The source affects high-confidence imports and estimates. Changing it can move a profile between groups. Estimates require confirmation.</string>
     <string key="imports.confirm">Use the estimated profile {0} (#{1})? {2}. Physical accuracy is unverified. Test one key and recalibrate.</string>
     <string key="imports.unavailable">Additional profiles could not be loaded. AE64 Pro profiles are still available.</string>
     <string key="imports.invalid">Switch parameters differ from the selected profile. Select the switch again.</string>
-    <string key="imports.unsupported">Unsupported</string>
+    <string key="imports.unsupported">Unverified</string>
     <string key="imports.flux">Magnetic flux {0}</string>
     <string key="imports.variant">View only. This calibration is for other keyboards. The same switch is listed separately as #{0} in the selectable catalog.</string>
     <string key="imports.unmatched">View only. No switches are shared with the AE64 Pro, so there’s no basis for converting this profile.</string>
     <string key="imports.empty">Select a group above to show switches.</string>
-    <string key="imports.catalog">AE64 Pro</string>
+    <string key="imports.catalog">Native</string>
     <string key="imports.estimateWarning">Experimental estimate based on shared switches. Some settings differ between keyboards, so trigger depth may be inaccurate. Test one key first and recalibrate.</string>
     <string key="imports.warning">Copied unchanged from another keyboard. All shared switches have matching settings. Trigger depth may still differ on the AE64 Pro. Recalibrate after applying.</string>
-    <string key="imports.board">Source for converted profiles</string>
+    <string key="imports.board">Source keyboard</string>
     <string key="imports.best">Most shared switches per profile</string>
     <!-- Keyboard Inspector -->
     <string key="selection.mixedTuning">Mixed settings</string>
@@ -5154,7 +5159,7 @@
     <string key="pages.Tracking">ĐANG THEO DÕI ·</string>
     <string key="pages.InsideTheCurrentSelection">trong nhóm phím đang chọn</string>
     <string key="pages.AcrossTheWholeKeyboard">trên toàn bộ bàn phím</string>
-    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Gán cấu hình switch cho các phím đã chọn. Tam giác vàng đánh dấu cấu hình từ bàn phím khác, hình thoi đỏ đánh dấu cấu hình ước tính.</string>
+    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Chọn cấu hình cho các phím đã chọn. ⚠ là cấu hình nhập, ≈ là cấu hình nhập có độ tin cậy cao, hình thoi đỏ là ước tính.</string>
     <string key="pages.KeyboardLayer">Lớp bàn phím</string>
     <string key="pages.LightingSections">Các mục cài đặt đèn</string>
     <string key="pages.TurnOffPerLedRgbToEditMain">Tắt RGB từng LED để chỉnh sửa hiệu ứng chính</string>
@@ -5422,7 +5427,7 @@
     <string key="profile-migration.ThisBackupExceedsMibExportIndividualProfilesInstead">Bản sao lưu này vượt quá 8 MiB. Hãy xuất từng hồ sơ riêng lẻ.</string>
     <string key="profile-migration.CheckDownloadsFor">Mở thư mục Tải xuống để tìm</string>
     <string key="profile-migration.BackupStopped">Đã dừng sao lưu.</string>
-    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">switch không có trong danh mục hiện tại</string>
+    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">cấu hình switch ước tính, chưa xác minh hoặc không xác định</string>
     <string key="profile-migration.UnsupportedRgbEffects">hiệu ứng RGB không được hỗ trợ</string>
     <string key="profile-migration.Hz">Hz</string>
     <string key="profile-migration.RgbSleep">Hẹn giờ tắt đèn RGB</string>
@@ -6836,7 +6841,7 @@
     <!-- pages -->
     <string key="pages.pairedKey">phím ghép cặp</string>
     <!-- profile-migration -->
-    <string key="profile-migration.unknownSwitchSettings">cài đặt switch không nhận diện được</string>
+    <string key="profile-migration.unknownSwitchSettings">cấu hình switch ước tính, chưa xác minh hoặc không xác định</string>
     <string key="profile-migration.conflictingSwitchSettings">cài đặt switch dùng chung cho thiết bị bị xung đột</string>
     <!-- comparison -->
     <string key="comparison.mode">chế độ</string>
@@ -6944,32 +6949,37 @@
     <!-- imports -->
     <string key="imports.scope">Nguồn switch</string>
     <string key="imports.hideDuplicates">Ẩn switch có thể trùng</string>
-    <string key="imports.duplicateHint">Giữ một switch cho mỗi cặp tên và hãng gốc trong XSYD. Ưu tiên AE64 Pro, rồi Từ bàn phím khác, Đã quy đổi và Chưa hỗ trợ.</string>
+    <string key="imports.duplicateHint">Chỉ gộp các mẫu switch tương ứng khi hành trình và hệ số (C) giống nhau. Luôn hiện cấu hình đang chọn. Tìm theo ID để xem mục khác.</string>
     <string key="imports.catalogHelp">Cấu hình gốc của AE64 Pro, bao gồm cả các cấu hình cũ để tương thích với thiết lập đã lưu.</string>
     <string key="imports.sharedHelp">Sao chép nguyên thông số từ bàn phím có tất cả switch chung khớp với AE64 Pro. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
-    <string key="imports.convertedHelp">Ước tính từ các switch chung với bàn phím khác. Hãy thử trên một phím trước rồi hiệu chuẩn lại.</string>
-    <string key="imports.unsupportedHelp">Chỉ để xem. Đây là các bản hiệu chuẩn khác hoặc cấu hình chưa đủ dữ liệu để quy đổi.</string>
+    <string key="imports.convertedHelp">Đã điều chỉnh hành trình hoặc hệ số dựa trên các cấu hình chung. Hãy thử một phím và hiệu chuẩn lại.</string>
+    <string key="imports.unsupportedHelp">Chỉ xem. Các biến thể hiệu chuẩn, switch chưa xác định hoặc dữ liệu trùng khớp chưa đủ.</string>
+    <string key="imports.high">Nhập · Độ tin cậy cao</string>
+    <string key="imports.highHelp">Giữ nguyên thông số. Ít nhất 95% trong số tối thiểu 30 switch chung trùng khớp. Độ tin cậy chỉ dựa trên dữ liệu danh mục.</string>
+    <string key="imports.highWarning">Giữ nguyên thông số gốc. Hầu hết switch chung đều trùng khớp. Chưa kiểm tra độ chính xác trên phần cứng. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
+    <string key="imports.ambiguous">Chỉ xem. Chưa xác minh được danh tính switch 3,42 mm này. Với Ice Shine hoặc Snow Shine, hãy dùng cấu hình gốc 3,20 mm của AE64 Pro.</string>
+    <string key="imports.weak">Chỉ xem. Nguồn này có quá ít cấu hình trùng khớp. Hãy thử nguồn mặc định.</string>
     <string key="imports.shared">Từ bàn phím khác</string>
-    <string key="imports.converted">Đã quy đổi</string>
+    <string key="imports.converted">Ước tính</string>
     <string key="imports.source">{0} · {1}/{2} switch chung có thông số trùng khớp</string>
     <string key="imports.imported">Nhập từ</string>
     <string key="imports.estimate">Ước tính</string>
     <string key="imports.error">Sai số RMS khi kiểm định chéo {0} µm, lớn nhất {1} µm</string>
     <string key="imports.uncertain">Chỉ có một switch chung. Chưa kiểm chứng độc lập.</string>
     <string key="imports.exactNote">Các switch chung với bàn phím nguồn đều có thông số trùng khớp. Chưa thử trên phần cứng. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
-    <string key="imports.modelNote">Ước tính thử nghiệm từ bàn phím có thông số khác. Mức hiệu chỉnh theo trung vị có thể bằng 0. Phân số cho biết số switch trùng thông số trên tổng số switch chung. Hãy thử một phím trước rồi hiệu chuẩn lại.</string>
+    <string key="imports.modelNote">Nguồn ảnh hưởng đến cấu hình nhập có độ tin cậy cao và cấu hình ước tính. Đổi nguồn có thể chuyển cấu hình sang nhóm khác. Cần xác nhận khi dùng cấu hình ước tính.</string>
     <string key="imports.confirm">Dùng cấu hình ước tính {0} (#{1})? {2}. Chưa kiểm chứng độ chính xác trên phần cứng. Hãy thử một phím rồi hiệu chuẩn lại.</string>
     <string key="imports.unavailable">Không tải được cấu hình bổ sung. Bạn vẫn có thể dùng cấu hình AE64 Pro.</string>
     <string key="imports.invalid">Thông số switch không khớp với cấu hình đã chọn. Hãy chọn lại switch.</string>
-    <string key="imports.unsupported">Chưa hỗ trợ</string>
+    <string key="imports.unsupported">Chưa xác minh</string>
     <string key="imports.flux">Từ thông {0}</string>
     <string key="imports.variant">Chỉ xem. Thông số hiệu chuẩn này dành cho bàn phím khác. Bạn có thể chọn cấu hình #{0} cho cùng loại switch.</string>
     <string key="imports.unmatched">Chỉ xem. Bàn phím nguồn không có switch nào chung với AE64 Pro nên chưa có cơ sở để quy đổi cấu hình này.</string>
     <string key="imports.empty">Chọn một nhóm ở trên để xem switch.</string>
-    <string key="imports.catalog">AE64 Pro</string>
+    <string key="imports.catalog">Gốc AE64</string>
     <string key="imports.estimateWarning">Thông số ước tính dựa trên các switch chung. Một số thông số khác nhau giữa hai bàn phím nên điểm kích hoạt có thể lệch. Hãy thử trên một phím trước và hiệu chuẩn lại.</string>
     <string key="imports.warning">Giữ nguyên thông số của bàn phím nguồn. Tất cả switch chung đều có thông số trùng khớp, nhưng điểm kích hoạt trên AE64 Pro vẫn có thể lệch. Hãy hiệu chuẩn lại sau khi áp dụng.</string>
-    <string key="imports.board">Nguồn cấu hình quy đổi</string>
+    <string key="imports.board">Bàn phím nguồn</string>
     <string key="imports.best">Ưu tiên bàn phím có nhiều switch chung nhất</string>
     <!-- Keyboard Inspector -->
     <string key="selection.mixedTuning">Thiết lập khác nhau</string>
@@ -8653,7 +8663,7 @@
     <string key="pages.Tracking">MONITORAMENTO ·</string>
     <string key="pages.InsideTheCurrentSelection">na seleção atual</string>
     <string key="pages.AcrossTheWholeKeyboard">em todo o teclado</string>
-    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Atribua um perfil de switch às teclas selecionadas. O triângulo amarelo indica um perfil importado e o losango vermelho indica uma estimativa.</string>
+    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Atribua um perfil às teclas selecionadas. ⚠ indica importação, ≈ indica alta confiança e o losango vermelho indica estimativa.</string>
     <string key="pages.KeyboardLayer">Camada do teclado</string>
     <string key="pages.LightingSections">Seções de iluminação</string>
     <string key="pages.TurnOffPerLedRgbToEditMain">Desative o RGB por LED para editar os efeitos principais</string>
@@ -8921,7 +8931,7 @@
     <string key="profile-migration.ThisBackupExceedsMibExportIndividualProfilesInstead">Este backup ultrapassa 8 MiB. Exporte os perfis individualmente.</string>
     <string key="profile-migration.CheckDownloadsFor">Procure na pasta Downloads por</string>
     <string key="profile-migration.BackupStopped">Backup interrompido.</string>
-    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">switches fora do catálogo atual</string>
+    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">configurações de switch estimadas, não verificadas ou desconhecidas</string>
     <string key="profile-migration.UnsupportedRgbEffects">efeitos RGB incompatíveis</string>
     <string key="profile-migration.Hz">Hz</string>
     <string key="profile-migration.RgbSleep">Suspensão do RGB</string>
@@ -10335,7 +10345,7 @@
     <!-- pages -->
     <string key="pages.pairedKey">tecla emparelhada</string>
     <!-- profile-migration -->
-    <string key="profile-migration.unknownSwitchSettings">ajustes de switch não reconhecidos</string>
+    <string key="profile-migration.unknownSwitchSettings">configurações de switch estimadas, não verificadas ou desconhecidas</string>
     <string key="profile-migration.conflictingSwitchSettings">conflito nas configurações gerais de switches do dispositivo</string>
     <!-- comparison -->
     <string key="comparison.mode">modo</string>
@@ -10443,32 +10453,37 @@
     <!-- imports -->
     <string key="imports.scope">Origem dos switches</string>
     <string key="imports.hideDuplicates">Ocultar possíveis duplicatas</string>
-    <string key="imports.duplicateHint">Mantém um perfil por nome e marca originais no XSYD. A prioridade é AE64 Pro, Importados, Convertidos e Sem suporte, nessa ordem.</string>
+    <string key="imports.duplicateHint">Agrupe modelos correspondentes apenas quando o curso e o coeficiente (C) coincidirem. Mantenha o perfil selecionado visível. Pesquise pelo ID para ver outra opção.</string>
     <string key="imports.catalogHelp">Perfis originais de fábrica do AE64 Pro, incluindo perfis antigos para manter configurações existentes.</string>
     <string key="imports.sharedHelp">Copiados sem alterações de teclados em que todos os switches em comum têm os mesmos parâmetros do AE64 Pro. Recalibre após aplicar.</string>
-    <string key="imports.convertedHelp">Estimativas baseadas em switches em comum com outros teclados. Teste primeiro em uma tecla e recalibre.</string>
-    <string key="imports.unsupportedHelp">Somente para consulta. São calibrações alternativas ou perfis sem dados suficientes para conversão.</string>
+    <string key="imports.convertedHelp">O curso ou coeficiente foi ajustado com base nos perfis em comum. Teste uma tecla e recalibre.</string>
+    <string key="imports.unsupportedHelp">Somente consulta. Calibrações alternativas, modelos incertos ou dados insuficientes.</string>
+    <string key="imports.high">Importados · Alta confiança</string>
+    <string key="imports.highHelp">Valores originais. Pelo menos 95% de 30 ou mais switches em comum coincidem. A confiança se refere apenas aos dados do catálogo.</string>
+    <string key="imports.highWarning">Valores originais mantidos. A maioria dos switches em comum coincide. A precisão física ainda não foi testada. Recalibre após aplicar.</string>
+    <string key="imports.ambiguous">Somente consulta. A identidade deste modelo de 3,42 mm é incerta. Para Ice Shine ou Snow Shine, use o perfil nativo de 3,20 mm do AE64 Pro.</string>
+    <string key="imports.weak">Somente consulta. Poucas correspondências nesta origem. Tente a origem padrão.</string>
     <string key="imports.shared">Importados</string>
-    <string key="imports.converted">Convertidos</string>
+    <string key="imports.converted">Estimados</string>
     <string key="imports.source">{0} · {1} de {2} switches em comum têm os mesmos parâmetros</string>
     <string key="imports.imported">Importado</string>
     <string key="imports.estimate">Estimativa</string>
     <string key="imports.error">Erro RMS na validação cruzada de {0} µm, máximo de {1} µm</string>
     <string key="imports.uncertain">Só há um switch em comum. Sem validação independente.</string>
     <string key="imports.exactNote">Todos os switches em comum com o teclado de origem têm parâmetros idênticos. A compatibilidade física ainda não foi testada. Recalibre após aplicar.</string>
-    <string key="imports.modelNote">Estimativas experimentais de teclados com parâmetros diferentes. A correção pela mediana pode ser zero. A fração indica quantos switches em comum têm parâmetros idênticos. Teste primeiro uma tecla e recalibre.</string>
+    <string key="imports.modelNote">A origem afeta importações de alta confiança e estimativas. Alterá-la pode mudar o grupo de um perfil. Estimativas exigem confirmação.</string>
     <string key="imports.confirm">Usar o perfil estimado {0} (#{1})? {2}. A precisão ainda não foi verificada no teclado. Teste uma tecla e recalibre.</string>
     <string key="imports.unavailable">Não foi possível carregar os perfis adicionais. Os perfis do AE64 Pro continuam disponíveis.</string>
     <string key="imports.invalid">Os parâmetros não correspondem ao perfil. Selecione o switch novamente.</string>
-    <string key="imports.unsupported">Sem suporte</string>
+    <string key="imports.unsupported">Não verificados</string>
     <string key="imports.flux">Fluxo magnético {0}</string>
     <string key="imports.variant">Somente consulta. Esta calibração é de outros teclados. O perfil #{0} do mesmo switch está disponível para seleção.</string>
     <string key="imports.unmatched">Somente consulta. O teclado de origem não tem switches em comum com o AE64 Pro, por isso não há base para converter este perfil.</string>
     <string key="imports.empty">Selecione um grupo acima para ver os switches.</string>
-    <string key="imports.catalog">AE64 Pro</string>
+    <string key="imports.catalog">Nativos</string>
     <string key="imports.estimateWarning">Estimativa experimental baseada nos switches em comum. Alguns ajustes diferem entre os teclados e o ponto de atuação pode ficar impreciso. Teste primeiro em uma tecla e recalibre.</string>
     <string key="imports.warning">Copiado de outro teclado sem alterações. Os ajustes coincidem em todos os switches em comum. O ponto de atuação ainda pode variar no AE64 Pro. Recalibre após aplicar.</string>
-    <string key="imports.board">Origem dos perfis convertidos</string>
+    <string key="imports.board">Teclado de origem</string>
     <string key="imports.best">Priorizar mais switches em comum</string>
     <!-- Keyboard Inspector -->
     <string key="selection.mixedTuning">Ajustes diferentes</string>
@@ -12152,7 +12167,7 @@
     <string key="pages.Tracking">ОТСЛЕЖИВАНИЕ ·</string>
     <string key="pages.InsideTheCurrentSelection">среди выбранных клавиш</string>
     <string key="pages.AcrossTheWholeKeyboard">на всей клавиатуре</string>
-    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Назначьте профиль свитча выбранным клавишам. Жёлтый треугольник отмечает импортированные настройки, красный ромб — расчётные.</string>
+    <string key="pages.AssignCapturedAe64ProMagneticSwitchCalibrationMetadata">Назначьте профиль выбранным клавишам. ⚠ означает импорт, ≈ — импорт с высокой уверенностью, красный ромб — расчётные значения.</string>
     <string key="pages.KeyboardLayer">Слой клавиатуры</string>
     <string key="pages.LightingSections">Разделы подсветки</string>
     <string key="pages.TurnOffPerLedRgbToEditMain">Выключите «RGB для каждого светодиода» для изменения основных эффектов</string>
@@ -12420,7 +12435,7 @@
     <string key="profile-migration.ThisBackupExceedsMibExportIndividualProfilesInstead">Размер резервной копии превышает 8 МиБ. Экспортируйте профили по отдельности.</string>
     <string key="profile-migration.CheckDownloadsFor">Проверьте папку «Загрузки». Файл:</string>
     <string key="profile-migration.BackupStopped">Резервное копирование остановлено.</string>
-    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">переключатели вне текущего каталога</string>
+    <string key="profile-migration.SwitchesOutsideTheCurrentCatalog">расчётные, непроверенные или неизвестные настройки свитчей</string>
     <string key="profile-migration.UnsupportedRgbEffects">неподдерживаемые эффекты RGB</string>
     <string key="profile-migration.Hz">Гц</string>
     <string key="profile-migration.RgbSleep">Отключение RGB</string>
@@ -13834,7 +13849,7 @@
     <!-- pages -->
     <string key="pages.pairedKey">парная клавиша</string>
     <!-- profile-migration -->
-    <string key="profile-migration.unknownSwitchSettings">нераспознанные настройки переключателей</string>
+    <string key="profile-migration.unknownSwitchSettings">расчётные, непроверенные или неизвестные настройки свитчей</string>
     <string key="profile-migration.conflictingSwitchSettings">конфликт общих настроек переключателей устройства</string>
     <!-- comparison -->
     <string key="comparison.mode">режим</string>
@@ -13942,32 +13957,37 @@
     <!-- imports -->
     <string key="imports.scope">Источник свитчей</string>
     <string key="imports.hideDuplicates">Скрыть возможные дубликаты</string>
-    <string key="imports.duplicateHint">Для каждой пары исходных названия и бренда XSYD остаётся один профиль. Приоритет получают AE64 Pro, затем импортированные, пересчитанные и без поддержки.</string>
+    <string key="imports.duplicateHint">Объединять совпадающие модели только при одинаковом ходе и коэффициенте (C). Выбранный профиль остаётся видимым. Другой профиль можно найти по ID.</string>
     <string key="imports.catalogHelp">Заводские профили AE64 Pro, включая старые профили для совместимости с сохранёнными настройками.</string>
     <string key="imports.sharedHelp">Скопированы без изменений с клавиатур, у которых параметры всех общих свитчей совпадают с AE64 Pro. После применения выполните калибровку.</string>
-    <string key="imports.convertedHelp">Оценки по общим свитчам с другими клавиатурами. Сначала проверьте на одной клавише и выполните калибровку.</string>
-    <string key="imports.unsupportedHelp">Только для просмотра. Это другие калибровки или профили, для пересчёта которых недостаточно данных.</string>
+    <string key="imports.convertedHelp">Ход или коэффициент скорректирован по общим профилям. Проверьте одну клавишу и выполните калибровку.</string>
+    <string key="imports.unsupportedHelp">Только просмотр. Другие калибровки, неуточнённые модели или нехватка данных для сравнения.</string>
+    <string key="imports.high">Импорт · Высокая уверенность</string>
+    <string key="imports.highHelp">Исходные параметры. Совпадение от 95% при 30 и более общих свитчах. Оценка относится только к данным каталога.</string>
+    <string key="imports.highWarning">Сохранены исходные параметры. Большинство общих свитчей совпадает. Точность на устройстве не проверена. После применения выполните калибровку.</string>
+    <string key="imports.ambiguous">Только просмотр. Не удалось подтвердить модель свитча с ходом 3,42 мм. Для Ice Shine и Snow Shine используйте штатный профиль AE64 Pro с ходом 3,20 мм.</string>
+    <string key="imports.weak">Только просмотр. У этого источника мало совпадений. Попробуйте источник по умолчанию.</string>
     <string key="imports.shared">Импортированные</string>
-    <string key="imports.converted">Пересчитанные</string>
+    <string key="imports.converted">Расчётные</string>
     <string key="imports.source">{0} · параметры совпали у {1} из {2} общих свитчей</string>
     <string key="imports.imported">Импорт</string>
     <string key="imports.estimate">Оценка</string>
     <string key="imports.error">Среднеквадратичная ошибка при перекрёстной проверке {0} мкм, максимальная {1} мкм</string>
     <string key="imports.uncertain">Всего один общий свитч. Независимая проверка невозможна.</string>
     <string key="imports.exactNote">У всех общих свитчей параметры совпадают. Физическая совместимость не проверена. После применения выполните калибровку.</string>
-    <string key="imports.modelNote">Экспериментальный пересчёт с клавиатур с другими настройками. Медианная поправка может быть нулевой. Дробь показывает число точных совпадений среди общих свитчей. Сначала проверьте одну клавишу и откалибруйте её заново.</string>
+    <string key="imports.modelNote">Источник влияет на импорт с высокой уверенностью и расчётные профили. При смене источника профиль может перейти в другую группу. Расчётные значения требуют подтверждения.</string>
     <string key="imports.confirm">Использовать расчётный профиль {0} (#{1})? {2}. Точность на клавиатуре не проверена. Проверьте одну клавишу и повторите калибровку.</string>
     <string key="imports.unavailable">Не удалось загрузить дополнительные профили. Профили AE64 Pro по-прежнему доступны.</string>
     <string key="imports.invalid">Параметры не совпадают с профилем. Выберите свитч заново.</string>
-    <string key="imports.unsupported">Без поддержки</string>
+    <string key="imports.unsupported">Непроверенные</string>
     <string key="imports.flux">Магнитный поток {0}</string>
     <string key="imports.variant">Только для просмотра. Эта калибровка предназначена для других клавиатур. Для того же свитча можно выбрать профиль №{0}.</string>
     <string key="imports.unmatched">Только для просмотра. У исходной клавиатуры нет общих свитчей с AE64 Pro, поэтому пересчитать профиль пока нельзя.</string>
     <string key="imports.empty">Выберите группу выше, чтобы увидеть свитчи.</string>
-    <string key="imports.catalog">AE64 Pro</string>
+    <string key="imports.catalog">Штатные</string>
     <string key="imports.estimateWarning">Экспериментальная оценка по общим свитчам. Часть параметров различается, поэтому глубина срабатывания может быть неточной. Сначала проверьте одну клавишу и выполните калибровку.</string>
     <string key="imports.warning">Настройки скопированы с другой клавиатуры без изменений. У всех общих свитчей параметры совпадают, но глубина срабатывания на AE64 Pro может отличаться. После применения выполните калибровку.</string>
-    <string key="imports.board">Источник пересчитанных профилей</string>
+    <string key="imports.board">Клавиатура-источник</string>
     <string key="imports.best">Максимум общих свитчей для каждого профиля</string>
     <!-- Keyboard Inspector -->
     <string key="selection.mixedTuning">Разные настройки</string>

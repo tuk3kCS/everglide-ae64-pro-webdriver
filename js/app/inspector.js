@@ -135,7 +135,8 @@ function inspectorWarnings(rows) {
   const entries = [
     ["pending","⟦pendingChanges⟧", r => r.pending],
     ["calibration","⟦uncalibrated⟧", r => r.calibration === 0],
-    ["converted","⟦inspector.estimates⟧", r => r.sw?.origin?.model],
+    ["converted","⟦inspector.estimates⟧", r => r.sw?.scope === "converted"],
+    ["unsupported","⟦imports.unsupported⟧", r => r.sw?.scope === "unsupported"],
     ["controller","⟦gamepad-overview.ControllerAssignmentsOnly⟧", r => r.controllerOnly],
     ["dormant","⟦inspector.dormant⟧", r => r.dormant]
   ];
@@ -187,8 +188,8 @@ function inspectorDetails(row) {
     <div class="inspector-key-heading"><kbd>${esc(key.n)}</kbd><div><span>⟦selectedKey⟧</span><strong>${esc(codes[state.profile.layer] == null ? inspectorUnknown : keycodeLabel(codes[state.profile.layer]))}</strong></div>
       ${row.pending ? '<i class="inspector-change" title="⟦pendingChanges⟧"></i>' : ""}</div>
     <section>${edit("switches","⟦workspace.MagneticSwitches⟧")}
-      <div class="inspector-switch">${sw?.image ? `<img src="${esc(sw.image)}" alt="">` : ""}<div><strong>${esc(inspectorName(row))}</strong>
-      <small>${sw ? `#${sw.axisV2Id} · ${sw.origin?.model ? "⟦imports.converted⟧" : sw.origin ? "⟦inspector.imported⟧" : "AE64 Pro"}` : ""}</small></div></div>
+      <div class="inspector-switch">${switchArtwork(sw)}<div><strong>${esc(inspectorName(row))}</strong>
+      <small>${sw ? `#${sw.axisV2Id} · ${switchScopeLabel(sw)}` : ""}</small></div></div>
       ${line("⟦diagnostics.Travel⟧",known && perf.axisRangeMax ? (perf.axisRangeMax/1000).toFixed(2)+" mm" : inspectorUnknown)}
       ${line("⟦inspector.calibration⟧",calibration == null ? inspectorUnknown : calibrationStatusMeta(calibration).label)}
     </section>
@@ -251,7 +252,7 @@ function bindInspector() {
         const warning = inspectorWarnings(inspectorRows()).find(item => item.id === id);
         const first = warning?.ids.values().next().value;
         if (first != null) commitKeySelection(new Set([first]), first);
-        inspectorUI.mode = ({calibration:"calibration", converted:"switches", controller:"gamepad", dormant:"advanced"})[id] || inspectorUI.mode;
+        inspectorUI.mode = ({calibration:"calibration", converted:"switches", unsupported:"switches", controller:"gamepad", dormant:"advanced"})[id] || inspectorUI.mode;
       }
       render();
     } else if (data.inspectorRead !== undefined) {

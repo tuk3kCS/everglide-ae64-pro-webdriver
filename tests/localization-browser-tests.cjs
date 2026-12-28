@@ -140,7 +140,7 @@ async function main() {
         });
         const selectedScopes = page.locator('[data-switch-scope][aria-pressed="true"]');
         assert.deepEqual(await selectedScopes.evaluateAll(buttons => buttons.map(b => b.dataset.switchScope)),
-          ["ae64", "shared"]);
+          ["ae64", "shared", "high"]);
         const row = page.locator(".switch-selection-row");
         await row.waitFor();
         await page.evaluate(() => {
@@ -186,23 +186,37 @@ async function main() {
         assert.equal(await panel.locator("article").count(), 24);
         await panel.locator("[data-prev]").click();
         await select.selectOption("");
+        await search.fill("#4240");
+        const greenStem = '[data-axis-v2-id="4240"] .switch-placeholder';
+        await page.waitForFunction(selector =>
+          document.querySelector(selector + " use")?.getBBox().width > 0, greenStem);
+        for (const icon of [page.locator(greenStem), panel.locator("article .switch-placeholder")]) {
+          assert.equal(await icon.evaluate(svg => svg.style.getPropertyValue("--switch-stem")), "#defccb");
+        }
+        assert.equal(await page.locator('[data-axis-v2-id="5152"] .switch-placeholder')
+          .evaluate(svg => svg.style.getPropertyValue("--switch-stem")), "");
         await search.fill("#4112");
         assert.equal(await panel.locator("article").count(), 1);
+        const refPhoto = panel.locator("article img");
+        const stem = await refPhoto.getAttribute("data-switch-image");
+        await refPhoto.dispatchEvent("error");
+        assert.equal(await panel.locator("article .switch-placeholder")
+          .evaluate(svg => svg.style.getPropertyValue("--switch-stem")), stem);
         await search.fill("0030000a");
         assert.match(await panel.locator(".reference-meta span").innerText(), /76/);
         await search.fill("Babao L");
         assert.match(await panel.locator(".reference-results").innerText(), /WS Babao L/);
         await search.fill("");
         assert.equal(await panel.locator("[data-axis-v2-id]").count(), 0);
-        assert.equal(await page.locator("[data-axis-v2-id]").count(), 266);
-        assert.equal(await page.locator(".switch-catalog-card .switch-warning").count(), 185);
+        assert.equal(await page.locator("[data-axis-v2-id]").count(), 355);
+        assert.equal(await page.locator(".switch-catalog-card .switch-warning").count(), 273);
         assert.equal(await page.locator('[data-axis-v2-id="4112"] .switch-warning').count(), 0);
         const hideDuplicates = page.locator("#hideSwitchDuplicates");
         const tip = page.locator("#switchOriginTip");
         assert.equal(await hideDuplicates.isChecked(), true);
         assert.ok(await page.locator(".switch-duplicates").evaluate(el =>
           Math.abs(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right) < 2));
-        for (const id of ["ae64", "shared", "converted", "unsupported"]) {
+        for (const id of ["ae64", "shared", "high", "converted", "unsupported"]) {
           const sourceButton = page.locator(`[data-switch-scope="${id}"]`);
           await sourceButton.hover();
           await tip.waitFor({state:"visible"});
@@ -226,27 +240,44 @@ async function main() {
             for (const id of ids) assert.equal(await page.locator('[data-axis-v2-id="' + id + '"]').count(), 1);
           }
           await page.click('[data-switch-brand="all"]');
+          for (const [query, expected] of [
+            ["Owlab Ti HE", [12400]], ["#16832", [16832]],
+            ["GravaStar UFO", [13232, 20064, 20080]],
+            ["Starry Pupil", [16400, 18560]], ["Aurora Magnetic", [15200, 15792]],
+          ]) {
+            await page.fill("#switchSearch", query);
+            assert.deepEqual(await page.locator("[data-axis-v2-id]").evaluateAll(cards =>
+              cards.map(card => Number(card.dataset.axisV2Id)).sort((a,b) => a-b)), expected);
+          }
+          assert.match(await page.locator('[data-axis-v2-id="15200"] em').innerText(), /C\s*22944/);
+          assert.match(await page.locator('[data-axis-v2-id="15792"] em').innerText(), /C\s*18688/);
           await page.fill("#switchSearch", "RX-0183 Magnetic");
           assert.equal(await page.locator('[data-axis-v2-id="15456"] b').innerText(), "Raesha RX-0183 Magnetic");
           const rxImage = page.locator('[data-axis-v2-id="15456"] img');
           await rxImage.scrollIntoViewIfNeeded();
           await rxImage.evaluate(img => img.decode());
           assert.ok(await rxImage.evaluate(img => img.naturalWidth > 0));
+          await page.fill("#switchSearch", "Blue Porcelain");
+          const blueWhite = page.locator('[data-axis-v2-id="18688"]');
+          assert.equal(await blueWhite.locator("b").innerText(), "Custom Magnetic Blue-white");
+          assert.match(await blueWhite.locator("em").innerText(), /Keydous/);
+          await blueWhite.locator("img").evaluate(img => img.decode());
           await page.fill("#switchSearch", "");
           await hideDuplicates.click();
-          assert.equal(await page.locator(".switch-catalog-card").count(), 273);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 390);
           const urTab = page.locator('[data-switch-brand="UR Studio"]');
-          assert.equal(await urTab.textContent(), "UR Studio 3");
+          assert.equal(await urTab.textContent(), "UR Studio 6");
           assert.equal(await page.locator('[data-switch-brand="UGAMING"]').textContent(), "UGAMING 2");
-          assert.equal(await page.locator('[data-switch-brand="Huano"]').textContent(), "Huano 6");
-          assert.equal(await page.locator('[data-switch-brand="Outemu"]').textContent(), "Outemu 5");
+          assert.equal(await page.locator('[data-switch-brand="Huano"]').textContent(), "Huano 9");
+          assert.equal(await page.locator('[data-switch-brand="Preflow"]').textContent(), "Preflow 6");
+          assert.equal(await page.locator('[data-switch-brand="Outemu"]').textContent(), "Outemu 8");
           await page.locator(".switch-warning").first().hover();
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
           assert.ok(await page.locator("#switchOriginTip").isVisible());
           assert.equal(await page.locator('[data-switch-brand="KaiHua"]').count(), 0);
           await page.click('[data-switch-brand="Kailh"]');
           await page.fill("#switchSearch", "kaihua");
-          assert.equal(await page.locator(".switch-catalog-card").count(), 11);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 16);
           await page.click('[data-switch-brand="all"]');
           await page.fill("#switchSearch", "#18560");
           const caution = page.locator(".switch-warning");
@@ -263,27 +294,32 @@ async function main() {
             assert.equal(ids.length, total);
             assert.equal(new Set(ids).size, total);
           };
-          const all = ["all", "ae64", "shared", "converted", "unsupported"];
+          const all = ["all", "ae64", "shared", "high", "converted", "unsupported"];
           assert.deepEqual(await page.locator(".switch-scopes button").allTextContents(),
-            ["All 422", "AE64 Pro 82", "Imported 191", "Converted 120", "Unsupported 29"]);
+            ["All 422", "Native 82", "Imported 191", "Imported · High confidence 117", "Estimated 1", "Unverified 31"]);
           await toggle("all", 422, all);
           await hideDuplicates.click();
-          assert.equal(await page.locator(".switch-catalog-card").count(), 380);
-          assert.equal(await page.locator("[data-inspect-id]").count(), 1);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 383);
+          assert.equal(await page.locator("[data-inspect-id]").count(), 27);
           assert.equal(await page.locator('[data-axis-v2-id="13665"]').count(), 1);
-          assert.equal(await page.locator('[data-inspect-id="13664"]').count(), 0);
+          // The alternate Ice Shine has a different coefficient. Preserve both.
+          assert.equal(await page.locator('[data-inspect-id="13664"]').count(), 1);
+          assert.equal(await page.locator('[data-inspect-id="4129"]').count(), 0);
+          await page.fill("#switchSearch", "#4129");
+          assert.equal(await page.locator('[data-inspect-id="4129"]').count(), 1);
           await page.fill("#switchSearch", "#13664");
           assert.equal(await page.locator('[data-inspect-id="13664"]').count(), 1);
           await page.fill("#switchSearch", "");
           await hideDuplicates.click();
           assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
-          assert.equal(await page.locator("[data-axis-v2-id]").count(), 393);
-          assert.equal(await page.locator("[data-inspect-id]").count(), 29);
+          assert.equal(await page.locator("[data-axis-v2-id]").count(), 391);
+          assert.equal(await page.locator("[data-inspect-id]").count(), 31);
           assert.equal(await page.locator("[data-inspect-id][data-axis-v2-id]").count(), 0);
           assert.equal(await page.locator('[data-switch-brand="AUSDOM"], [data-switch-brand="BGX"]').count(), 0);
           assert.equal(await page.locator('[data-switch-brand="Wooting"]').count(), 1);
           for (const [brand, total, unique, inspectId] of [
-            ["UR Studio", 7, 5, 13809], ["Huano", 9, 8, 16401], ["Outemu", 8, 6], ["LEOBOG", 6, 5], ["EWEADN", 5, 4], ["UGAMING", 2, 2], ["OKT", 3, 3],
+            ["UR Studio", 7, 5, 13809], ["Huano", 10, 9, 16401], ["Outemu", 8, 6], ["LEOBOG", 6, 6], ["EWEADN", 8, 8], ["UGAMING", 2, 2], ["OKT", 3, 3],
+            ["Preflow", 6, 6], ["Owlab", 3, 1], ["GravaStar", 6, 3],
             ["Haimu", 4, 4], ["Hejin", 3, 3],
           ]) {
             await page.locator('[data-switch-brand="' + brand + '"]').click();
@@ -304,15 +340,20 @@ async function main() {
           await page.fill("#switchSearch", "ZLXQ");
           assert.equal(await page.locator(".switch-catalog-card").count(), 4);
           await toggle("all", 422, all);
-          assert.equal(await page.locator(".switch-converted").count(), 120);
+          assert.equal(await page.locator(".switch-converted").count(), 1);
           assert.equal(await page.locator('.switch-warning[data-origin="shared"]').count(), 191);
-          assert.equal(await page.locator('.switch-warning[data-origin="converted"]').count(), 120);
-          await toggle("ae64", 340, ["shared","converted","unsupported"]);
-          await toggle("converted", 220, ["shared","unsupported"]);
-          await toggle("shared", 29, ["unsupported"]);
+          assert.equal(await page.locator('.switch-warning[data-origin="converted"]').count(), 1);
+          assert.equal(await page.locator('.switch-warning[data-origin="high"]').count(), 117);
+          const high = page.locator('[data-axis-v2-id="4736"] .switch-warning');
+          await high.hover();
+          assert.match(await tip.innerText(), /High confidence.*\s+Original settings retained.*\s+AGX61Ultra · 74 of 76/);
+          await toggle("ae64", 340, ["shared","high","converted","unsupported"]);
+          await toggle("converted", 339, ["shared","high","unsupported"]);
+          await toggle("high", 222, ["shared","unsupported"]);
+          await toggle("shared", 31, ["unsupported"]);
           const unsupported = require("../assets/hall-effect-switches/extensions.json").unsupported;
           const keyboardIcons = page.locator('.switch-inspect .switch-warning[data-origin="unsupported"]');
-          assert.equal(await keyboardIcons.count(), 29);
+          assert.equal(await keyboardIcons.count(), 31);
           for (const { id, boards } of unsupported) {
             const icon = page.locator(`[data-inspect-id="${id}"] [data-origin="unsupported"]`);
             const labels = boards.map(({ label, usb }) => label.includes(usb) ? label : `${label} · ${usb}`);
@@ -343,16 +384,23 @@ async function main() {
             await info.waitFor({state:"hidden"});
           }
           await page.fill("#switchSearch", "");
-          await toggle("shared", 220, ["shared","unsupported"]);
+          for (const id of [22752,22768]) {
+            await page.click('[data-inspect-id="' + id + '"]');
+            assert.match(await page.locator("#switchInspection").innerText(), /uncertain identity/);
+            await page.keyboard.press("Escape");
+            await page.evaluate(id => assignSwitchProfile(id), id);
+          }
+          await toggle("shared", 222, ["shared","unsupported"]);
           await toggle("unsupported", 191, ["shared"]);
           await toggle("shared", 0, []);
           assert.ok(await page.locator(".switch-catalog-empty").isVisible());
           await toggle("ae64", 82, ["ae64"]);
-          await toggle("converted", 202, ["ae64","converted"]);
-          await toggle("shared", 393, ["ae64","shared","converted"]);
+          await toggle("converted", 83, ["ae64","converted"]);
+          await toggle("high", 200, ["ae64","high","converted"]);
+          await toggle("shared", 391, ["ae64","shared","high","converted"]);
           await toggle("unsupported", 422, all);
           await page.selectOption("#switchDonor", "1ca6:030f");
-          assert.equal(await page.locator(".switch-catalog-card").count(), 303);
+          assert.equal(await page.locator(".switch-catalog-card").count(), 305);
           assert.equal(await page.locator("[data-axis-v2-id]").count(), 274);
           const alt = page.locator('[data-axis-v2-id="4736"]');
           assert.match(await alt.innerText(), /3\.200/);
@@ -364,13 +412,14 @@ async function main() {
           await alt.click();
           assert.match(await confirmation, /3200.*20926/);
           await toggle("all", 422, all);
-          await toggle("unsupported", 393, ["ae64","shared","converted"]);
-          await toggle("ae64", 311, ["shared","converted"]);
-          await toggle("shared", 120, ["converted"]);
+          await toggle("unsupported", 391, ["ae64","shared","high","converted"]);
+          await toggle("ae64", 309, ["shared","high","converted"]);
+          await toggle("shared", 118, ["high","converted"]);
+          await toggle("high", 1, ["converted"]);
           await page.selectOption("#switchDonor","1ca6:6003");
           assert.equal(await page.locator("[data-axis-v2-id]").count(), 1);
           await page.locator(".switch-warning").hover();
-          assert.match(await page.locator("#switchOriginTip").innerText(), /^Converted\s+Experimental estimate/);
+          assert.match(await page.locator("#switchOriginTip").innerText(), /^Estimated\s+Experimental estimate/);
           assert.match(await page.locator("#switchOriginTip").innerText(), /3600 → 3720.*One shared switch/);
           page.once("dialog", dialog => dialog.dismiss());
           await page.locator('[data-axis-v2-id="17280"]').click();
@@ -386,8 +435,35 @@ async function main() {
           assert.deepEqual(cases,[true,3720,false,false]);
           await page.selectOption("#switchDonor","");
           await toggle("all", 422, all);
-          await toggle("converted", 302, ["ae64", "shared", "unsupported"]);
-          await toggle("unsupported", 273, ["ae64", "shared"]);
+          await toggle("converted", 421, ["ae64", "shared", "high", "unsupported"]);
+          await toggle("unsupported", 390, ["ae64", "shared", "high"]);
+          // Weak unchanged donors are inspect-only. The same stored triple
+          // keeps its stronger evidence when browsing a different source.
+          await page.selectOption("#switchDonor","1ca6:0311");
+          assert.equal(await page.locator('[data-inspect-id="4736"]').count(),1);
+          assert.equal(await page.locator('[data-axis-v2-id="4736"]').count(),0);
+          await page.locator('[data-inspect-id="4736"]').click();
+          assert.match(await page.locator("#switchInspection").innerText(), /Too few matching profiles/);
+          await page.keyboard.press("Escape");
+          const policy = await page.evaluate(() => {
+            const current = switchCatalogEntry(4736);
+            const adjusted = switchForBoard(current, "1ca6:030f");
+            const uncertain = switchCatalogEntry(22752);
+            const stored = switchCatalogEntry(4736,current);
+            const native = [13665,13681].map(id => switchCatalogEntry(id));
+            const rows = [...native,current,adjusted,switchCatalogEntry(17280),uncertain];
+            return {scope:stored.scope, restored:rows.map(migrationSwitchAllowed),
+              valid:rows.map(r=>{try {verifyStagedSwitch(r);return true;} catch{return false;}})};
+          });
+          assert.deepEqual(policy,{scope:"high",restored:[true,true,true,false,false,false],
+            valid:[true,true,true,true,true,false]});
+          await page.selectOption("#switchDonor","1ca6:030f");
+          assert.equal(await page.locator('[data-axis-v2-id="4736"] [data-origin="converted"]').count(),1);
+          await page.selectOption("#switchDonor","1ca6:4520");
+          assert.equal(await page.locator('[data-axis-v2-id="4736"] [data-origin="high"]').count(),1);
+          await toggle("all", 422, all);
+          await toggle("converted", 421, ["ae64", "shared", "high", "unsupported"]);
+          await toggle("unsupported", 390, ["ae64", "shared", "high"]);
         }
         assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
         await noLeaks();

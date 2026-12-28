@@ -21,25 +21,83 @@ The AE64 Pro still lists 76 of 82 historical profiles. IDs 12336, 12352, 14240, 
 
 ### Experimental switch assignments
 
-Choose **All** to include every source and clear the search and brand filters. Clear **Hide potential duplicates** to show all 422 records. Toggle **AE64 Pro** (82 originals), **Imported** (191 profiles), **Converted** (120 estimates) and **Unsupported** (29 read-only records) independently. By default the first two groups are active. Turning off all four leaves the grid empty until you select a group.
+Choose **All** to include every source and clear the search and brand filters. Clear **Hide potential duplicates** to show all 422 records. The first three groups start enabled. Counts below use the default source selection.
 
-Hover or focus a source button to read its description. **Hide potential duplicates** starts checked, showing 266 of the 273 default profiles. It keeps one result per exact original XSYD brand and name among the current matches. Priority runs from AE64 Pro to Imported, Converted, then Unsupported. Ties use the lowest profile ID. With all sources and no other filters, this leaves 380 of 422 cards. Source buttons show the unfiltered totals. Search for an exact ID or clear the checkbox to see another calibration. The filter never changes assigned settings or the reference list.
+| Group | Profiles | How to interpret the label |
+| --- | ---: | --- |
+| Native | 82 | Original AE64 Pro settings, including six retained historical profiles |
+| Imported | 191 | Unchanged settings from a keyboard where every shared switch matches. Some sources share only one switch. |
+| Imported · High confidence | 117 | Unchanged settings from a keyboard where at least 95% of 30 or more shared switches match. This measures catalog agreement only. |
+| Estimated | 1 | The source adjustment changes travel or coefficient. Confirmation is required. |
+| Unverified | 31 | Inspect only. Includes alternate calibrations, insufficient evidence and uncertain identities. |
+
+Hover or focus a source button to read its description. **Hide potential duplicates** starts checked and shows 355 of the 390 default profiles. With **All** enabled, it shows 383 of 422 profiles. Source buttons show the unfiltered totals. Search for an exact ID such as `#16832` or clear the checkbox to see another entry. Neither action changes assigned settings or the reference list.
+
+### How the duplicate filter works
+
+Cards show travel in millimeters and the coefficient **C**. The selector groups profiles only when both values agree for the chosen source and their models match. It uses the original XSYD brand and name plus [reviewed aliases](../../scripts/build-switch-profiles.py) for translations and abbreviations. The currently selected calibration stays visible when it matches the filters. Otherwise, native profiles take priority, followed by direct imports, modeled profiles and read-only entries. Within a priority level the lowest ID wins.
+
+Across all 422 profiles, 238 share travel and coefficient with at least one other entry. Those values alone cannot identify a switch. For example, Ice Shine and Snow Shine share 3.200 mm and C 25728 but remain separate. Conversely, Huano Starry Pupil #16400 and #18560 have the same name and 3.600 mm travel but different coefficients (20480 and 20224). Both stay visible. The read-only #16401 has C 18688.
+
+The previous name-only filter hid some distinct calibrations. The revised filter shows 21 fewer cards in the default view and three more under **All**, where read-only variants with different curves are visible.
+
+<details>
+<summary>All 30 groups with matching travel and coefficient (39 redundant cards)</summary>
+
+The table uses **All** with the default source, no search and no selected profile. These are display groups. Each ID retains its own magnetic flux metadata, source keyboards and assignment permissions. The generic GravaStar UFO #5072 is a possible match to the purple version based on its family, purple product photo and identical curve. The separately calibrated Planet listing #13232 stays visible.
+
+| Model | Preferred ID | Other IDs | Travel (mm) | C |
+| --- | ---: | --- | ---: | ---: |
+| Everglide Cullinan | 19504 | 20640 | 3.600 | 19456 |
+| Gateron Jade Delta Dark | 4640 | 20608 | 3.450 | 19456 |
+| Gateron Jade Delta Light | 4656 | 20624 | 3.330 | 20608 |
+| Gateron KS-20 White | 16464 | 20672 | 3.430 | 22800 |
+| Gateron Magnetic Jade | 4112 | 16624, 16848 | 3.430 | 22800 |
+| Gateron Magnetic Jade Gaming | 4144 | 16480 | 3.400 | 19000 |
+| Gateron Magnetic Jade Max | 4224 | 4912, 16640 | 3.410 | 19500 |
+| Gateron Magnetic Jade Pro | 4128 | 16448, 16816 | 3.390 | 20000 |
+| Gateron Magnetic Jade Pro | 4896 | 4129 | 3.300 | 20000 |
+| Gateron Magnetic Jade Ultra | 5616 | 16976, 4673 | 3.200 | 26624 |
+| GEONWORKS Raw HE | 4848 | 16944 | 3.500 | 20480 |
+| GravaStar UFO Purple and generic UFO | 20064 | 5072, 16784 | 3.450 | 17152 |
+| GravaStar UFO Silver | 20080 | 16800 | 3.550 | 20480 |
+| Huano Latte | 15584 | 20592 | 3.600 | 20480 |
+| Kailh Aurora | 15200 | 20208 | 3.500 | 22944 |
+| KTEK Aquarius | 14640 | 16912 | 3.600 | 17664 |
+| Outemu Chixiao | 20224 | 4880 | 3.470 | 20480 |
+| Outemu Silent Peach | 4800 | 16928 | 3.440 | 19456 |
+| Owlab Ti HE | 12400 | 5024, 16832 | 3.340 | 20200 |
+| TTC Horse | 8576 | 5552 | 3.500 | 22608 |
+| TTC King (KOM) | 8208 | 16656, 16896 | 3.420 | 20500 |
+| TTC King (KOM) | 4928 | 8209 | 3.300 | 20500 |
+| TTC RGB King | 8224 | 16672 | 3.390 | 20100 |
+| TTC Uranus Esports | 4944 | 8369 | 3.300 | 20100 |
+| UR Studio Ice Extreme | 12432 | 5040, 16960 | 3.310 | 20500 |
+| White Star | 17056 | 17040 | 3.550 | 18600 |
+| Wuque Studio Babao L | 12352 | 16704 | 3.500 | 20200 |
+| Wuque Studio Cullinan | 14672 | 16720, 20656 | 3.534 | 24576 |
+| Wuque Studio Heart of the Ocean | 14656 | 16752 | 3.555 | 24576 |
+| Wuque Studio Poseidon | 14752 | 16736 | 3.500 | 24576 |
+
+</details>
 
 The **UR Studio**, **Huano**, **Outemu** and **OKT** filters group profiles by their name prefixes, including alternate calibrations. **UR** maps to **UR Studio**. Searching for **Otemu** or **高特** also finds Outemu switches. TTC Zero35 HE appears under **TTC**. Polar Crystal Blade, Polar Peach and Polar Lunar Rock appear under **Unionwell / Greetech**. Original names remain searchable.
 
-**Haimu** includes two imported and two converted profiles. **Hejin** includes three imported profiles. [Raesha RX-0183](https://rx-raesha.com/essay/143) (#15456) uses the manufacturer’s product photo, appears under **Other** and remains searchable as RX-0183 Magnetic.
+**Haimu** includes two exact and two high-confidence imports. **Hejin** includes three imported profiles. [Raesha RX-0183](https://rx-raesha.com/essay/143) (#15456) uses the manufacturer’s product photo, appears under **Other** and remains searchable as RX-0183 Magnetic.
 
 Brands with one or two selectable switches usually appear under **Other**. **UGAMING** has a dedicated filter for Mount Tai HE (#12304) and Mount Tai GT (#13504). The original display brand stays visible on the card and searchable. Counts for grouping use the full selectable catalog, so changing source filters cannot move a brand between tabs. The four UFO entries labeled ZLXQ (重力星球) are grouped under [GravaStar](https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches), with ZLXQ retained as a search alias.
 
-Open an **Unsupported** card to inspect the travel, coefficient, magnetic flux and source keyboards. This group contains 28 alternate calibrations and one KTC profile with no shared switch data. Inspection cannot assign a switch.
+Open an **Unverified** card to inspect travel, coefficient, magnetic flux and source keyboards. At the default source, this group contains 28 alternate calibrations, one KTC profile without shared switches, and two ambiguous 3.42 mm listings (#22752 and #22768). Existing settings stay readable. Use the native 3.20 mm Ice Shine (#13665) and Snow Shine (#13681) profiles for AE64 Pro. Both retain coefficient 25,728.
 
-A yellow triangle marks unchanged imports. A red diamond marks experimental estimates. Hover over the icon or focus a card to see the source keyboard and how many switches matched. Imported profiles come from keyboards with identical settings for every shared switch. Some share just one switch with the AE64 Pro. Physical compatibility is unverified.
+A yellow triangle marks exact imports, ≈ marks high-confidence imports and a red diamond marks estimates. Hover over the icon or focus a card to see the source keyboard and how many switches matched. Physical compatibility remains unverified.
 
-The source keyboard menu affects converted profiles only. Choose a source to see its correction or leave the default to use the keyboard with the most shared switches for each profile. The estimated settings can equal the original values. See the [model, validation and limits](../../docs/firmware-research/SWITCH_PROFILE_COMPATIBILITY.md#selectable-profiles).
+The source keyboard menu compares alternative settings for profiles with a source model. A different source can move a card between high-confidence, estimated and unverified. The driver checks the actual rounded travel and coefficient for each source. Unchanged values from a mixed source below the confidence threshold are view-only. Changing filters leaves existing assignments intact. See the [model, validation and limits](../../docs/firmware-research/SWITCH_PROFILE_COMPATIBILITY.md#selectable-profiles).
 
 Back up your settings first. Try a single key, apply the change and recalibrate. Check that the key releases reliably and that measured travel makes sense. A switch selection may affect multiple onboard profiles.
 
-[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 116 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 129 have images, some illustrating a product family. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+
+When a photo is missing or fails to load, the driver shows the [switch illustration](images/placeholder_switch.svg). The stem uses the entry’s color or the illustration’s original cyan if no color is listed.
 
 ### Brand and model review
 
@@ -57,6 +115,14 @@ Confidence applies to the brand and English name only. A Medium match can be a t
 </details>
 
 Five High matches gained product photos (#13616, #13648, #14928, #15632 and #18560). Each source is recorded in [switch-labels.json](switch-labels.json). Charts, candidate variants and family images from this review were excluded.
+
+### Follow-up review of 71 profiles
+
+The next 71 records added 28 High and 19 Medium brand and English name matches. All 47 are imported profiles. The other 24 retain their previous labels and artwork, including the unresolved 3.42 mm Ice Shine and Snow Shine listings. Search accepts earlier labels and original XSYD names.
+
+Each updated entry has a `review` record in [switch-labels.json](switch-labels.json). Its confidence describes product identification. The selector separately rates calibration agreement between keyboards. The review leaves the firmware values and assignment rules unchanged.
+
+Of the 47 matches, 13 gained artwork, four received replacements and 24 reuse local images. Six keep placeholders. Photos may represent a related variant. The selector frames the upper Pro switch in the Purple Glass chart (#20096) and the right-hand Silent switch in the POLARIS2 chart (#20512). The source files retain the full charts for comparison.
 
 The Wooting group includes Tikken 40, Tikken 60 and the separate Lekker Tikken profile. The [Light](https://wooting.io/product/wooting-lekker-tikken-light-switch) and [Medium](https://wooting.io/product/wooting-lekker-tikken-medium-switch) photos illustrate 40 and 60 respectively. Wooting does not document that numeric mapping. The XSYD names and calibration records remain unchanged.
 

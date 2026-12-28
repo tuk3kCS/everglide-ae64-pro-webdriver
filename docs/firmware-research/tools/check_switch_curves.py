@@ -124,7 +124,7 @@ def main():
     if parser.parse_args().assignments:
         rows = json.loads(subprocess.check_output(
             ["node", "tests/switch-extension-tests.cjs", "--json"], cwd=ROOT))
-        assert len(rows) == len(set(map(tuple, rows))) == 397
+        assert len(rows) == len(set(map(tuple, rows))) == 395
         assert all(4096 <= k <= 65535 and 1000 <= m <= 5000 and 4096 <= c <= 65535 for k, m, c in rows)
         print("Selectable combinations", len(rows))
     baseline = None

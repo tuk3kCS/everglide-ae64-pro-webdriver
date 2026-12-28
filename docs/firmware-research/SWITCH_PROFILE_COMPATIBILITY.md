@@ -1,6 +1,6 @@
 # AE64 Pro switch profile compatibility
 
-**All 340 additional XSYD records pass the native parameter checks in the tested images. Physical compatibility is unverified.** The experimental selector offers 82 original, 191 imported and 120 estimated profiles. The reference retains all calibration variants. No USB transactions, device calibration or flash writes were performed.
+**All 340 additional XSYD records pass the native parameter checks in the tested images. Physical compatibility is unverified.** The selector defaults to 82 native profiles, 191 exact imports and 117 high-confidence imports. The other groups contain one estimate and 31 view-only records at the default source. The reference retains all calibration variants. No USB transactions, device calibration or flash writes were performed.
 
 ## What the keyboard uses
 
@@ -54,15 +54,19 @@ All 3,424 switch-block cases passed, including same-ID, changed-ID and six bound
 The [offline generator](../../scripts/build-switch-profiles.py) pairs keyboards by the manufacturer's outer switch ID. The inner detail ID identifies the calibration variant. Only the 76 switches currently listed for USB `1ca6:300a` can establish a match. Six historical AE64 Pro profiles remain selectable. Imports never become evidence for further imports.
 
 - **Direct imports.** Across 189 keyboards, every shared switch had the same detail ID and parameters. These boards contribute 191 new switch identities. Six have only a single shared switch as evidence.
-- **Converted profiles.** Another 50 keyboards had one or more mismatches. Fifteen contribute the 120 additional switch identities. The selector favors direct matches, then the most shared identities. It keeps existing AE64 Pro assignments when other boards have different variants. Settings from a keyboard without overlap stay in the reference.
+- **Sources with different calibrations.** Another 50 keyboards had one or more mismatches. Fifteen contribute the 120 additional switch identities. The selector favors direct matches, then the most shared identities. It keeps existing AE64 Pro assignments when other boards have different variants. Settings from a keyboard without overlap stay in the reference.
 - **Model.** For paired switches, compute the median AE64 minus source travel and the exponential of the median log coefficient ratio. Add that offset to source travel and multiply the source coefficient by that factor. Round to integer firmware units. These robust estimates limit the impact of isolated variants. They cannot identify sensor geometry, polarity or magnet differences.
 - **Validation.** Hold out all samples with the same source curve, refit, and compare predicted travel with the known AE64 curve at 32 normalized positions. The two leading sources match 74 of 76 switches. Their median corrections are zero, so 119 default estimates retain their input values. The shared-switch error is 11.09 µm RMS and 101.57 µm worst case. These are errors against catalog curves, not measured switch accuracy. Profile #17280 has one shared switch, adding 120 µm to 3600 µm with no independent validation.
 
-The [selector](../../js/app/switches.js) offers alternate source models for the same detail. Four additional triples result. Run `python -B docs/firmware-research/tools/check_switch_curves.py --assignments` with Node.js and Unicorn to replay all 397 distinct selectable triples. The four images above produced identical travel results across 206,440 simulated samples and passed 3,224 writer cases. These figures are separate from the 422-record raw snapshot run.
+**Classification after source selection.** The [selector](../../js/app/switches.js) compares the rounded triple with that source’s original parameters. A nonzero change to travel or coefficient is an estimate. An unchanged mixed-source profile needs at least 30 shared identities and 95% exact agreement to qualify as a high-confidence import. Weaker unchanged alternatives are view-only. The existing native settings take priority over other calibration variants. Source selection affects the candidate card. Stored values are identified by the complete triple, which carries no donor ID.
+
+The AGX61Ultra and CLT60 lists agree on all 392 profiles. Their 74/76 matches against the AE64 Pro differ only on Ice Shine and Snow Shine. Both boards list #13664 and #13680 at 3.20 mm with coefficient 20,480. AE64 Pro retains #13665 and #13681 at 3.20 mm with coefficient 25,728. The other two similarly named records #22752 and #22768 are separate switch identities at 3.42 mm and 20,500. Their physical identity is unresolved. They stay view-only even though the default source meets the confidence threshold. That leaves 117 of the 119 unchanged modeled profiles in the high-confidence group.
+
+Four additional assignable triples result from alternate sources. Run `python -B docs/firmware-research/tools/check_switch_curves.py --assignments` with Node.js and Unicorn to replay all 395 distinct selectable triples. The four images above produced identical travel results across 205,400 simulated samples and passed 3,208 writer cases. These figures are separate from the 422-record raw snapshot run.
 
 ## Before using an imported profile
 
-The driver checks imported ID, travel and coefficient before writes and on readback. Converted profiles require confirmation and are excluded from automatic profile migration. A matching readback cannot establish physical compatibility.
+The driver checks imported ID, travel and coefficient before writes and on readback. Estimated profiles require confirmation. Automatic migration accepts only exact triples from native and imported profiles, including high-confidence imports. It skips estimates and unverified records. A matching readback cannot establish physical compatibility.
 
 1. Back up switch and tuning settings. Check thresholds, dead zones and controller travel limits across profiles. Try one nonessential key first.
 2. Check physical fit and magnet polarity. Recalibrate even if only the source keyboard changed. A same-ID update can retain calibration status.
