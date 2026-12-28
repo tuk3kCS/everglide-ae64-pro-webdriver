@@ -2,6 +2,891 @@
   "schema": 1,
   "device": "1ca6:300a",
   "captured": "2026-12-28",
+  "unsupported": [
+    {
+      "id": 4113,
+      "vendorId": 257,
+      "originalName": "磁玉轴",
+      "brand": "GATERON",
+      "travelUm": 3300,
+      "coefficient": 20736,
+      "flux": 451,
+      "boards": [
+        {
+          "usb": "1ca6:0103",
+          "label": "VGN Flash Keyboard"
+        },
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:1c20",
+          "label": "USB 1ca6:1c20"
+        },
+        {
+          "usb": "1ca6:1c33",
+          "label": "USB 1ca6:1c33"
+        },
+        {
+          "usb": "1ca6:3007",
+          "label": "SU75 Ultra"
+        },
+        {
+          "usb": "1ca6:3008",
+          "label": "USB 1ca6:3008"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4519",
+          "label": "DREAM 75"
+        },
+        {
+          "usb": "1ca6:5601",
+          "label": "USB 1ca6:5601"
+        },
+        {
+          "usb": "1ca6:5801",
+          "label": "USB 1ca6:5801"
+        },
+        {
+          "usb": "1ca6:7803",
+          "label": "USB 1ca6:7803"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 4129,
+      "vendorId": 258,
+      "originalName": "磁玉Pro",
+      "brand": "GATERON",
+      "travelUm": 3300,
+      "coefficient": 20000,
+      "flux": 458,
+      "boards": [
+        {
+          "usb": "1ca6:1c33",
+          "label": "USB 1ca6:1c33"
+        },
+        {
+          "usb": "1ca6:3d09",
+          "label": "USB 1ca6:3d09"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4525",
+          "label": "USB 1ca6:4525"
+        },
+        {
+          "usb": "1ca6:540e",
+          "label": "≈ AJAZZ 9094 Dual-LED"
+        },
+        {
+          "usb": "1ca6:541c",
+          "label": "≈ AJAZZ AK980 MAX V2 HE"
+        },
+        {
+          "usb": "1ca6:7803",
+          "label": "USB 1ca6:7803"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        },
+        {
+          "usb": "1ca6:7e01",
+          "label": "USB 1ca6:7e01"
+        }
+      ]
+    },
+    {
+      "id": 4193,
+      "vendorId": 262,
+      "originalName": "绿龙轴",
+      "brand": "GATERON",
+      "travelUm": 3300,
+      "coefficient": 21300,
+      "flux": 467,
+      "boards": [
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4525",
+          "label": "USB 1ca6:4525"
+        },
+        {
+          "usb": "1ca6:540e",
+          "label": "≈ AJAZZ 9094 Dual-LED"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 4257,
+      "vendorId": 266,
+      "originalName": "花火轴",
+      "brand": "GATERON",
+      "travelUm": 3400,
+      "coefficient": 18688,
+      "flux": 378,
+      "boards": [
+        {
+          "usb": "1ca6:030f",
+          "label": "USB 1ca6:030f"
+        },
+        {
+          "usb": "1ca6:0311",
+          "label": "K2610"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 4673,
+      "vendorId": 292,
+      "originalName": "磁玉Ultra",
+      "brand": "GATERON",
+      "travelUm": 3200,
+      "coefficient": 26624,
+      "flux": 330,
+      "boards": [
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7502",
+          "label": "X60-H"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8209,
+      "vendorId": 513,
+      "originalName": "万磁王",
+      "brand": "TTC",
+      "travelUm": 3300,
+      "coefficient": 20500,
+      "flux": 474,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:1c33",
+          "label": "USB 1ca6:1c33"
+        },
+        {
+          "usb": "1ca6:1c38",
+          "label": "USB 1ca6:1c38"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4525",
+          "label": "USB 1ca6:4525"
+        },
+        {
+          "usb": "1ca6:540e",
+          "label": "≈ AJAZZ 9094 Dual-LED"
+        },
+        {
+          "usb": "1ca6:541c",
+          "label": "≈ AJAZZ AK980 MAX V2 HE"
+        },
+        {
+          "usb": "1ca6:5e08",
+          "label": "USB 1ca6:5e08"
+        },
+        {
+          "usb": "1ca6:6002",
+          "label": "USB 1ca6:6002"
+        },
+        {
+          "usb": "1ca6:6003",
+          "label": "USB 1ca6:6003"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8225,
+      "vendorId": 514,
+      "originalName": "万磁王RGB",
+      "brand": "TTC",
+      "travelUm": 3300,
+      "coefficient": 20100,
+      "flux": 473,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4525",
+          "label": "USB 1ca6:4525"
+        },
+        {
+          "usb": "1ca6:540e",
+          "label": "≈ AJAZZ 9094 Dual-LED"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8241,
+      "vendorId": 515,
+      "originalName": "Pom万磁王",
+      "brand": "TTC",
+      "travelUm": 3400,
+      "coefficient": 21400,
+      "flux": 476,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:4525",
+          "label": "USB 1ca6:4525"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8257,
+      "vendorId": 516,
+      "originalName": "青蛇轴",
+      "brand": "TTC",
+      "travelUm": 3400,
+      "coefficient": 20600,
+      "flux": 471,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8273,
+      "vendorId": 517,
+      "originalName": "白蛇轴",
+      "brand": "TTC",
+      "travelUm": 3300,
+      "coefficient": 20800,
+      "flux": 457,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8289,
+      "vendorId": 518,
+      "originalName": "爱心万磁王",
+      "brand": "TTC",
+      "travelUm": 3400,
+      "coefficient": 20500,
+      "flux": 461,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8337,
+      "vendorId": 521,
+      "originalName": "太阳神轴",
+      "brand": "TTC",
+      "travelUm": 3400,
+      "coefficient": 17536,
+      "flux": 471,
+      "boards": [
+        {
+          "usb": "1ca6:0103",
+          "label": "VGN Flash Keyboard"
+        },
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:3503",
+          "label": "MG67HE"
+        },
+        {
+          "usb": "1ca6:3506",
+          "label": "USB 1ca6:3506"
+        },
+        {
+          "usb": "1ca6:3507",
+          "label": "USB 1ca6:3507"
+        },
+        {
+          "usb": "1ca6:3508",
+          "label": "USB 1ca6:3508"
+        },
+        {
+          "usb": "1ca6:350b",
+          "label": "USB 1ca6:350b"
+        },
+        {
+          "usb": "1ca6:350c",
+          "label": "USB 1ca6:350c"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 8369,
+      "vendorId": 523,
+      "originalName": "天王轴电竞",
+      "brand": "TTC",
+      "travelUm": 3300,
+      "coefficient": 20100,
+      "flux": 483,
+      "boards": [
+        {
+          "usb": "1ca6:1507",
+          "label": "MorkBlade Bold TKL S"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 12369,
+      "vendorId": 773,
+      "originalName": "冰皇轴",
+      "brand": "other",
+      "travelUm": 3300,
+      "coefficient": 20500,
+      "flux": 543,
+      "boards": [
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 13105,
+      "vendorId": 819,
+      "originalName": "极磁轴Pro",
+      "brand": "other",
+      "travelUm": 3600,
+      "coefficient": 16720,
+      "flux": 505,
+      "boards": [
+        {
+          "usb": "1ca6:3a04",
+          "label": "USB 1ca6:3a04"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7501",
+          "label": "USB 1ca6:7501"
+        },
+        {
+          "usb": "1ca6:7502",
+          "label": "X60-H"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 13393,
+      "vendorId": 837,
+      "originalName": "冰心轴",
+      "brand": "other",
+      "travelUm": 3400,
+      "coefficient": 17920,
+      "flux": 475,
+      "boards": [
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 13664,
+      "vendorId": 854,
+      "originalName": "冰曜轴",
+      "brand": "other",
+      "travelUm": 3200,
+      "coefficient": 20480,
+      "flux": 360,
+      "boards": [
+        {
+          "usb": "1ca6:086e",
+          "label": "USB 1ca6:086e"
+        },
+        {
+          "usb": "1ca6:1504",
+          "label": "MorkBlade mk60"
+        },
+        {
+          "usb": "1ca6:1506",
+          "label": "MK84"
+        },
+        {
+          "usb": "1ca6:150c",
+          "label": "USB 1ca6:150c"
+        },
+        {
+          "usb": "1ca6:150d",
+          "label": "MK60 Galaxy"
+        },
+        {
+          "usb": "1ca6:1a08",
+          "label": "IPI-AURORA65"
+        },
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:1b19",
+          "label": "USB 1ca6:1b19"
+        },
+        {
+          "usb": "1ca6:3006",
+          "label": "AE68"
+        },
+        {
+          "usb": "1ca6:4507",
+          "label": "AGX61Ultra"
+        },
+        {
+          "usb": "1ca6:4520",
+          "label": "CLT60"
+        },
+        {
+          "usb": "1ca6:5701",
+          "label": "GT29"
+        },
+        {
+          "usb": "1ca6:6a03",
+          "label": "USB 1ca6:6a03"
+        },
+        {
+          "usb": "1ca6:6a05",
+          "label": "Nexus 61 Aura"
+        },
+        {
+          "usb": "1ca6:6a08",
+          "label": "USB 1ca6:6a08"
+        },
+        {
+          "usb": "1ca6:6a0b",
+          "label": "USB 1ca6:6a0b"
+        }
+      ]
+    },
+    {
+      "id": 13680,
+      "vendorId": 855,
+      "originalName": "雪曜轴",
+      "brand": "other",
+      "travelUm": 3200,
+      "coefficient": 20480,
+      "flux": 360,
+      "boards": [
+        {
+          "usb": "1ca6:0552",
+          "label": "USB 1ca6:0552"
+        },
+        {
+          "usb": "1ca6:086e",
+          "label": "USB 1ca6:086e"
+        },
+        {
+          "usb": "1ca6:1504",
+          "label": "MorkBlade mk60"
+        },
+        {
+          "usb": "1ca6:1506",
+          "label": "MK84"
+        },
+        {
+          "usb": "1ca6:150c",
+          "label": "USB 1ca6:150c"
+        },
+        {
+          "usb": "1ca6:150d",
+          "label": "MK60 Galaxy"
+        },
+        {
+          "usb": "1ca6:1a08",
+          "label": "IPI-AURORA65"
+        },
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:1b19",
+          "label": "USB 1ca6:1b19"
+        },
+        {
+          "usb": "1ca6:3006",
+          "label": "AE68"
+        },
+        {
+          "usb": "1ca6:4507",
+          "label": "AGX61Ultra"
+        },
+        {
+          "usb": "1ca6:4520",
+          "label": "CLT60"
+        },
+        {
+          "usb": "1ca6:5701",
+          "label": "GT29"
+        },
+        {
+          "usb": "1ca6:6a05",
+          "label": "Nexus 61 Aura"
+        }
+      ]
+    },
+    {
+      "id": 13809,
+      "vendorId": 863,
+      "originalName": "冰磁Extreme",
+      "brand": "other",
+      "travelUm": 3329,
+      "coefficient": 20480,
+      "flux": 505,
+      "boards": [
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:7502",
+          "label": "X60-H"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 14049,
+      "vendorId": 878,
+      "originalName": "银耳轴",
+      "brand": "other",
+      "travelUm": 3300,
+      "coefficient": 20000,
+      "flux": 450,
+      "boards": [
+        {
+          "usb": "1ca6:090f",
+          "label": "≈ AJAZZ AK029"
+        },
+        {
+          "usb": "1ca6:4303",
+          "label": "HE72"
+        },
+        {
+          "usb": "1ca6:540b",
+          "label": "≈ AJAZZ 9013"
+        },
+        {
+          "usb": "1ca6:5422",
+          "label": "USB 1ca6:5422"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 14353,
+      "vendorId": 897,
+      "originalName": "熔岩八宝轴",
+      "brand": "WuqueStudio",
+      "travelUm": 3500,
+      "coefficient": 18560,
+      "flux": 500,
+      "boards": [
+        {
+          "usb": "1ca6:030d",
+          "label": "USB 1ca6:030d"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15169,
+      "vendorId": 948,
+      "originalName": "冰玉磁轴",
+      "brand": "Aula",
+      "travelUm": 3450,
+      "coefficient": 20480,
+      "flux": 425,
+      "boards": [
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15665,
+      "vendorId": 979,
+      "originalName": "碧海之梦",
+      "brand": "WuqueStudio",
+      "travelUm": 3500,
+      "coefficient": 22016,
+      "flux": 450,
+      "boards": [
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15681,
+      "vendorId": 980,
+      "originalName": "星河之吻",
+      "brand": "WuqueStudio",
+      "travelUm": 3500,
+      "coefficient": 24063,
+      "flux": 450,
+      "boards": [
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15697,
+      "vendorId": 981,
+      "originalName": "太阳之泪",
+      "brand": "WuqueStudio",
+      "travelUm": 3500,
+      "coefficient": 25088,
+      "flux": 450,
+      "boards": [
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15713,
+      "vendorId": 982,
+      "originalName": "皇家紫心",
+      "brand": "WuqueStudio",
+      "travelUm": 3500,
+      "coefficient": 23024,
+      "flux": 450,
+      "boards": [
+        {
+          "usb": "1ca6:1b0a",
+          "label": "60 he"
+        },
+        {
+          "usb": "1ca6:1b10",
+          "label": "Babao60 HE"
+        },
+        {
+          "usb": "1ca6:7b01",
+          "label": "KG60"
+        }
+      ]
+    },
+    {
+      "id": 15793,
+      "vendorId": 987,
+      "originalName": "极光轴",
+      "brand": "KaiHua",
+      "travelUm": 3350,
+      "coefficient": 20224,
+      "flux": 440,
+      "boards": [
+        {
+          "usb": "1ca6:7a03",
+          "label": "USB 1ca6:7a03"
+        },
+        {
+          "usb": "1ca6:8f01",
+          "label": "USB 1ca6:8f01"
+        }
+      ]
+    },
+    {
+      "id": 16401,
+      "vendorId": 1025,
+      "originalName": "星瞳磁轴",
+      "brand": "other",
+      "travelUm": 3600,
+      "coefficient": 18688,
+      "flux": 360,
+      "boards": [
+        {
+          "usb": "1ca6:5303",
+          "label": "USB 1ca6:5303"
+        }
+      ]
+    },
+    {
+      "id": 17264,
+      "vendorId": 1079,
+      "originalName": "KTC",
+      "brand": "other",
+      "travelUm": 3600,
+      "coefficient": 16896,
+      "flux": 340,
+      "boards": [
+        {
+          "usb": "1ca6:5e0b",
+          "label": "Ronin"
+        }
+      ]
+    }
+  ],
   "sources": {
     "1ca6:0104": {
       "label": "VGN Neon75 Keyboard",
@@ -4588,6 +5473,11 @@
       },
       "display": {
         "name": "UFO Phantom Purple",
+        "brand": "GravaStar",
+        "aliases": [
+          "ZLXQ",
+          "重力星球"
+        ],
         "image": "assets/hall-effect-switches/images/profile-20064.webp"
       },
       "sources": [
@@ -4608,7 +5498,12 @@
         "color": "#b7b7b7"
       },
       "display": {
-        "name": "UFO Silver Mist"
+        "name": "UFO Silver Mist",
+        "brand": "GravaStar",
+        "aliases": [
+          "ZLXQ",
+          "重力星球"
+        ]
       },
       "sources": [
         "1ca6:2c14"
@@ -5163,6 +6058,7 @@
       },
       "display": {
         "name": "GravaStar UFO Magnetic",
+        "brand": "GravaStar",
         "image": "assets/hall-effect-switches/images/profile-5072.webp"
       },
       "sources": [
@@ -6175,6 +7071,11 @@
       },
       "display": {
         "name": "GravaStar UFO Purple",
+        "brand": "GravaStar",
+        "aliases": [
+          "ZLXQ",
+          "重力星球"
+        ],
         "image": "assets/hall-effect-switches/images/profile-16784.jpg"
       },
       "sources": [
@@ -6198,7 +7099,12 @@
         "color": "#ffffff"
       },
       "display": {
-        "name": "UFO Silver"
+        "name": "UFO Silver",
+        "brand": "GravaStar",
+        "aliases": [
+          "ZLXQ",
+          "重力星球"
+        ]
       },
       "sources": [
         "1ca6:4507",

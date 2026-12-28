@@ -367,8 +367,25 @@ button { color: inherit; }
 .switch-catalog-card:has(.switch-warning) { padding-right: 36px; }
 .switch-warning { position: absolute; right: 4px; top: 50%; transform: translateY(-35%); display: grid; place-items: center; width: 30px; height: 32px; font-size: 15px; cursor: help; border-radius: 6px; }
 .switch-warning:hover { background: color-mix(in srgb, var(--amber) 14%, transparent); }
-#switchOriginTip { position: fixed; inset: auto; width: min(21rem, calc(100vw - 24px)); margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--amber) 60%, var(--line)); border-radius: 9px; color: var(--text); background: var(--panel); font-size: .8125rem; line-height: 1.5; box-shadow: 0 8px 24px #0004; pointer-events: none; }
+.switch-warning[data-origin="converted"] { isolation: isolate; color: var(--panel); font: 900 13px/1 sans-serif; }
+.switch-warning[data-origin="converted"]::before { content: ""; position: absolute; z-index: -1; width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--danger); }
+.switch-warning[data-origin="converted"]:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); }
+#switchOriginTip[data-origin="converted"] { --notice: var(--danger); }
+#switchOriginTip::first-line { color: var(--notice, var(--amber)); font-weight: 800; line-height: 2; }
+#switchOriginTip { white-space: pre-line; position: fixed; inset: auto; width: min(21rem, calc(100vw - 24px)); margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--notice, var(--amber)) 60%, var(--line)); border-radius: 9px; color: var(--text); background: var(--panel); font-size: .8125rem; line-height: 1.5; box-shadow: 0 8px 24px #0004; pointer-events: none; }
 
+.switch-inspect { border-style: dashed; }
+.switch-inspect .switch-card-copy { padding-top: 8px; }
+.switch-inspect .switch-card-copy b { white-space: normal; overflow-wrap: anywhere; }
+.switch-inspect .switch-card-copy small:last-child { color: var(--muted); font-weight: 700; }
+#switchInspection { color: var(--text); background: var(--panel); border-color: var(--line); }
+#switchInspection form { gap: 12px; }
+#switchInspection :is(h2, p, ul, .dialog-actions) { margin: 0; }
+#switchInspection p, #switchInspection ul { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+#switchInspection [data-reason] { color: var(--amber); }
+#switchInspection ul { padding-left: 1.125rem; max-height: 30vh; overflow: auto; color: var(--muted); }
+.switch-catalog-card .switch-converted { color: var(--danger); font-weight: 700; }
+.switch-catalog-toolbar[hidden] { display: none; }
 .switch-catalog-toolbar { display: grid; gap: 10px; margin: 14px 0; }
 .switch-brand-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 3px; }
 .switch-brand-tabs button { flex: none; min-height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--control-bg); color: var(--muted); font-size: .6875rem; font-weight: 800; cursor: pointer; }

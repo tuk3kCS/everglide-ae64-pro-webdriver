@@ -164,7 +164,8 @@
       "image": "https://media.dpqp.jp/media/products/keyswitch/gravastar-ufo-magnetic/2026/6d5b6001d45414f4.webp",
       "page": "https://dpqp.jp/keyswitch/gravastar-ufo-magnetic",
       "evidence": "DPQP product photo labeled GravaStar UFO Magnetic"
-    }
+    },
+    "brand": "GravaStar"
   },
   "5152": {
     "name": "White Jade HE"
@@ -1352,11 +1353,21 @@
       "image": "https://www.gravastar.com/cdn/shop/files/GravaStarUFOMagneticSwitch5.webp?v=1776236571&width=1200",
       "page": "https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches?sca_ref=6844958.ialvf89jhw",
       "evidence": "Product page title GravaStar UFO Magnetic Switch - Hall Effect Gaming Switches | Keyboard Switches. Manufacturer explicitly labels image as Purple."
-    }
+    },
+    "brand": "GravaStar",
+    "aliases": [
+      "ZLXQ",
+      "重力星球"
+    ]
   },
   "16800": {
     "name": "UFO Silver",
-    "color": "#ffffff"
+    "color": "#ffffff",
+    "brand": "GravaStar",
+    "aliases": [
+      "ZLXQ",
+      "重力星球"
+    ]
   },
   "16816": {
     "name": "Jade Pro HE",
@@ -1521,11 +1532,21 @@
       "image": "https://img.alicdn.com/bao/uploaded/i1/2219384055238/O1CN01dsOGYa1oZ3gmduFFm_!!4611686018427381190-0-item_pic.jpg",
       "page": "https://tao.hooos.com/goods_N2k5OwnH5tG6bbpmbkIxZOSRtB-0Rakk7F55W6GxVAuz.html",
       "evidence": "重力星球UFO磁轴RT0.005HIFI"
-    }
+    },
+    "brand": "GravaStar",
+    "aliases": [
+      "ZLXQ",
+      "重力星球"
+    ]
   },
   "20080": {
     "name": "UFO Silver Mist",
-    "color": "#b7b7b7"
+    "color": "#b7b7b7",
+    "brand": "GravaStar",
+    "aliases": [
+      "ZLXQ",
+      "重力星球"
+    ]
   },
   "20096": {
     "name": "Purple Glass",

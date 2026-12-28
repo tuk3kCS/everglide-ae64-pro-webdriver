@@ -76,10 +76,12 @@ def build():
         record = native[vendor]
         if ids != {record["axisV2Id"]} or curves[record["axisV2Id"]] != (record["axisRangeMax"], record["axisCoefficient"]):
             raise ValueError("Refresh the AE64 baseline first")
-    sources, candidates = {}, defaultdict(list)
+    sources, candidates, names = {}, defaultdict(list), {}
     for board in data["keyboards"]:
         usb = board["usb"]
         rows = listings[usb]
+        label = board.get("name") or ("≈ " + board["alias"] if board.get("alias") else "USB " + usb)
+        names[usb] = label
         shared = sorted(rows.keys() & anchor.keys())
         if usb == TARGET or not shared:
             continue
@@ -87,7 +89,6 @@ def build():
             raise ValueError("Review ambiguous variants on " + usb)
         pairs = [(curves[min(rows[v])], curves[min(anchor[v])]) for v in shared]
         matches = sum(rows[v] == anchor[v] for v in shared)
-        label = board.get("name") or ("≈ " + board["alias"] if board.get("alias") else "USB " + usb)
         info = dict(label=label, shared=len(shared), matched=matches)
         if matches != len(shared):
             offset, ratio = fit(pairs)
@@ -143,7 +144,16 @@ def build():
           sum("model" in s for s in sources.values()), "mixed")
     print("Switches:", sum("inputCurve" not in row for row in output), "direct,",
           sum("inputCurve" in row for row in output), "modeled")
-    return dict(schema=1, device=TARGET, captured=data["captured"],
+    # Keep raw variants outside the set of assignable firmware records.
+    assigned = {e["axisV2Id"] for e in local + output}
+    unsupported = []
+    for key in sorted(profiles.keys() - assigned):
+        item = profiles[key]
+        boards = [dict(usb=usb, label=names[usb]) for usb in data["groups"][item["support"]]]
+        unsupported.append(dict(id=key, vendorId=item["vendor"], originalName=item["name"],
+                                brand=item["brand"], travelUm=curves[key][0], coefficient=curves[key][1],
+                                flux=item["flux"], boards=boards))
+    return dict(schema=1, device=TARGET, captured=data["captured"], unsupported=unsupported,
                 sources={k: sources[k] for k in sorted(selected)}, switches=output)
 
 

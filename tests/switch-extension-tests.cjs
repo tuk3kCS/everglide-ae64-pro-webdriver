@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
-const {switchCatalogEntries, extendedSwitchEntries, switchReferenceIndex, switchForBoard} = require("../js/app/switches.js");
+const {switchCatalogEntries, extendedSwitchEntries, switchReferenceIndex, unsupportedSwitchEntries, switchBrandGroups, switchForBoard} = require("../js/app/switches.js");
 const catalog = require("../assets/hall-effect-switches/catalog.json");
 const ref = require("../assets/hall-effect-switches/compatibility.json");
 const ext = require("../assets/hall-effect-switches/extensions.json");
@@ -24,6 +24,26 @@ assert.equal(kailh.filter(row => row.scope === "converted").length, 4);
 assert.ok(kailh.every(row => row.aliases.includes("KaiHua") && row.aliases.includes("凯华")));
 assert.ok(!all.some(row => row.brand === "KaiHua"));
 assert.equal(index.rows.filter(row => row.brand === "Kailh" && row.search.includes("kaihua")).length, 14);
+const groupFor = switchBrandGroups(all);
+assert.equal(groupFor("Souleels"), "other");
+assert.equal(groupFor("AUSDOM"), "other");
+assert.equal(groupFor("Wooting"), "Wooting");
+assert.equal(groupFor("GravaStar"), "GravaStar");
+assert.equal(groupFor("other"), "other");
+const inspection = unsupportedSwitchEntries(ext.unsupported, all);
+assert.equal(inspection.length, 29);
+assert.equal(inspection.filter(e => e.relatedId).length, 28);
+assert.deepEqual(new Set(inspection.map(e => e.id)),
+  new Set(ref.profiles.filter(r => !all.some(e => e.axisV2Id === r.id)).map(r => r.id)));
+for (const item of inspection) {
+  assert.ok(!("axisV2Id" in item));
+  const src = ref.profiles.find(r => r.id === item.id);
+  assert.equal(item.travelUm, src.travelUm);
+  assert.equal(item.flux, src.flux);
+  assert.deepEqual(item.boards.map(board => board.usb), ref.groups[src.support]);
+}
+assert.throws(() => unsupportedSwitchEntries([...ext.unsupported, ext.unsupported[0]], all));
+assert.throws(() => unsupportedSwitchEntries([{...ext.unsupported[0], id:4112}], all));
 const triple = e => [e.axisV2Id, e.axisRangeMax, e.axisCoefficient];
 const direct = exact.map(triple).sort((a,b) => a[0]-b[0]);
 assert.equal(createHash("sha256").update(JSON.stringify(direct)).digest("hex"),
@@ -63,6 +83,12 @@ for (const [id, coefficient] of [[14400, 15584], [14384, 13696]]) {
   assert.ok(refRow.search.includes("lekker tikken"));
 }
 assert.equal(get(5536).brand, "Wooting");
+assert.equal(get(5072).brand, "GravaStar");
+for (const id of [16784,16800,20064,20080]) {
+  assert.equal(get(id).brand, "GravaStar");
+  assert.ok(get(id).aliases.includes("ZLXQ"));
+  assert.equal(index.rows.find(row => row.id === id).brand, "GravaStar");
+}
 assert.equal(get(39328).brand, "GATERON");
 assert.ok(get(18560).boards.some(b => b.usb === "1ca6:3009"));
 assert.equal(get(17264), undefined);

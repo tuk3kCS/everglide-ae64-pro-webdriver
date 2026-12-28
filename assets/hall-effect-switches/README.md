@@ -21,9 +21,15 @@ The AE64 Pro still lists 76 of 82 historical profiles. IDs 12336, 12352, 14240, 
 
 ### Experimental switch assignments
 
-**Switch catalog** includes the original 82 profiles and 191 imports. Use **Imported only** to see those 191. Hover over ⚠️ or focus it to see the source keyboard and how many switches matched. A matching catalog is evidence about the settings only. Some keyboards share just one switch with the AE64 Pro.
+Choose **All** to show all 422 records together and clear search, brand and source filters. Toggle **AE64 Pro** (82 originals), **Imported** (191 profiles), **Converted** (120 estimates) and **Unsupported** (29 read-only records) independently. By default the first two groups are active. Turning off all four leaves the grid empty until you select a group.
 
-**Converted profiles** contains 120 estimates. Choose a source keyboard to see its correction or leave the default to use the keyboard with the most shared switches for each profile. The estimated settings can equal the original values. See the [model, validation and limits](../../docs/firmware-research/SWITCH_PROFILE_COMPATIBILITY.md#selectable-profiles).
+The brand filters group brands with one or two selectable switches under **Other**. The original display brand stays visible on the card and searchable. Counts for grouping use the full selectable catalog, so changing source filters cannot move a brand between tabs. The four UFO entries labeled ZLXQ (重力星球) are grouped under [GravaStar](https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches), with ZLXQ retained as a search alias.
+
+Open an **Unsupported** card to inspect the travel, coefficient, magnetic flux and source keyboards. This group contains 28 alternate calibrations and one KTC profile with no shared switch data. Inspection cannot assign a switch.
+
+A yellow triangle marks unchanged imports. A red diamond marks experimental estimates. Hover over the icon or focus a card to see the source keyboard and how many switches matched. Imported profiles come from keyboards with identical settings for every shared switch. Some share just one switch with the AE64 Pro. Physical compatibility is unverified.
+
+The source keyboard menu affects converted profiles only. Choose a source to see its correction or leave the default to use the keyboard with the most shared switches for each profile. The estimated settings can equal the original values. See the [model, validation and limits](../../docs/firmware-research/SWITCH_PROFILE_COMPATIBILITY.md#selectable-profiles).
 
 Back up your settings first. Try a single key, apply the change and recalibrate. Check that the key releases reliably and that measured travel makes sense. A switch selection may affect multiple onboard profiles.
 

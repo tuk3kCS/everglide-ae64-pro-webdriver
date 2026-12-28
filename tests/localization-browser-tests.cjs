@@ -127,6 +127,8 @@ async function main() {
           return stacked;
         }));
         const panel = page.locator("#switchReference");
+        assert.ok(await panel.evaluate(el => el.matches(".switch-reference:last-child") &&
+          el.previousElementSibling.matches(".switch-selector-note")));
         const before = await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]);
         if (!await panel.evaluate(el => el.open)) await panel.locator(":scope > summary").click();
         await panel.locator(".reference-results article").first().waitFor();
@@ -164,14 +166,84 @@ async function main() {
           await page.fill("#switchSearch", "#18560");
           const caution = page.locator(".switch-warning");
           await caution.hover();
-          assert.match(await page.locator("#switchOriginTip").innerText(), /another keyboard/);
+          assert.match(await page.locator("#switchOriginTip").innerText(), /^Imported\s+Copied unchanged from another keyboard/);
           await caution.click();
           assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
-          await page.click('[data-switch-scope="converted"]');
-          assert.equal(await page.locator("[data-axis-v2-id]").count(), 120);
+          const toggle = async (group, total, active) => {
+            await page.click(`[data-switch-scope="${group}"]`);
+            const pressed = await page.locator(".switch-scopes [aria-pressed=true]").evaluateAll(
+              buttons => buttons.map(button => button.dataset.switchScope));
+            assert.deepEqual(pressed, active);
+            const ids = await page.locator(".switch-catalog-card").evaluateAll(cards => cards.map(card => card.dataset.axisV2Id ?? card.dataset.inspectId));
+            assert.equal(ids.length, total);
+            assert.equal(new Set(ids).size, total);
+          };
+          const all = ["all", "ae64", "shared", "converted", "unsupported"];
+          assert.deepEqual(await page.locator(".switch-scopes button").allTextContents(),
+            ["All 422", "AE64 Pro 82", "Imported 191", "Converted 120", "Unsupported 29"]);
+          await toggle("all", 422, all);
+          assert.equal(await page.locator("[data-axis-v2-id]").count(), 393);
+          assert.equal(await page.locator("[data-inspect-id]").count(), 29);
+          assert.equal(await page.locator("[data-inspect-id][data-axis-v2-id]").count(), 0);
+          assert.equal(await page.locator('[data-switch-brand="AUSDOM"], [data-switch-brand="BGX"]').count(), 0);
+          assert.equal(await page.locator('[data-switch-brand="Wooting"]').count(), 1);
+          await page.click('[data-switch-brand="other"]');
+          await page.fill("#switchSearch", "ausdom");
+          assert.equal(await page.locator(".switch-catalog-card").count(), 2);
+          assert.match(await page.locator(".switch-catalog-card em").first().innerText(), /AUSDOM/);
+          await page.fill("#switchSearch", "");
+          await page.click('[data-switch-brand="GravaStar"]');
+          assert.equal(await page.locator(".switch-catalog-card").count(), 5);
+          await page.fill("#switchSearch", "ZLXQ");
+          assert.equal(await page.locator(".switch-catalog-card").count(), 4);
+          await toggle("all", 422, all);
+          assert.equal(await page.locator(".switch-converted").count(), 120);
+          assert.equal(await page.locator('.switch-warning[data-origin="shared"]').count(), 191);
+          assert.equal(await page.locator('.switch-warning[data-origin="converted"]').count(), 120);
+          await toggle("ae64", 340, ["shared","converted","unsupported"]);
+          await toggle("converted", 220, ["shared","unsupported"]);
+          await toggle("shared", 29, ["unsupported"]);
+          for (const [id, reason] of [[4113, "#4112"], [17264, "No switches"]]) {
+            await page.fill("#switchSearch", "#" + id);
+            await page.click(`[data-inspect-id="${id}"]`);
+            const info = page.locator("#switchInspection");
+            assert.ok(await info.isVisible());
+            assert.ok((await info.innerText()).includes(reason));
+            assert.ok(await info.locator("li").count());
+            assert.equal(await page.evaluate(id => switchCatalogEntry(id) == null, id), true);
+            if (id === 4113) await page.keyboard.press("Escape");
+            else await info.locator("button").click();
+            await info.waitFor({state:"hidden"});
+          }
+          await page.fill("#switchSearch", "");
+          await toggle("shared", 220, ["shared","unsupported"]);
+          await toggle("unsupported", 191, ["shared"]);
+          await toggle("shared", 0, []);
+          assert.ok(await page.locator(".switch-catalog-empty").isVisible());
+          await toggle("ae64", 82, ["ae64"]);
+          await toggle("converted", 202, ["ae64","converted"]);
+          await toggle("shared", 393, ["ae64","shared","converted"]);
+          await toggle("unsupported", 422, all);
+          await page.selectOption("#switchDonor", "1ca6:030f");
+          assert.equal(await page.locator(".switch-catalog-card").count(), 303);
+          assert.equal(await page.locator("[data-axis-v2-id]").count(), 274);
+          const alt = page.locator('[data-axis-v2-id="4736"]');
+          assert.match(await alt.innerText(), /3\.200/);
+          const confirmation = page.waitForEvent("dialog").then(async dialog => {
+            const message = dialog.message();
+            await dialog.dismiss();
+            return message;
+          });
+          await alt.click();
+          assert.match(await confirmation, /3200.*20926/);
+          await toggle("all", 422, all);
+          await toggle("unsupported", 393, ["ae64","shared","converted"]);
+          await toggle("ae64", 311, ["shared","converted"]);
+          await toggle("shared", 120, ["converted"]);
           await page.selectOption("#switchDonor","1ca6:6003");
           assert.equal(await page.locator("[data-axis-v2-id]").count(), 1);
           await page.locator(".switch-warning").hover();
+          assert.match(await page.locator("#switchOriginTip").innerText(), /^Converted\s+Experimental estimate/);
           assert.match(await page.locator("#switchOriginTip").innerText(), /3600 → 3720.*One shared switch/);
           page.once("dialog", dialog => dialog.dismiss());
           await page.locator('[data-axis-v2-id="17280"]').click();
@@ -186,7 +258,9 @@ async function main() {
           });
           assert.deepEqual(cases,[true,3720,false,false]);
           await page.selectOption("#switchDonor","");
-          await page.click('[data-switch-scope="ae64"]');
+          await toggle("all", 422, all);
+          await toggle("converted", 302, ["ae64", "shared", "unsupported"]);
+          await toggle("unsupported", 273, ["ae64", "shared"]);
         }
         assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
         await noLeaks();

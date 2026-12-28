@@ -181,7 +181,7 @@ function setDeadZonesForSelection(enabled) {
   render();
 }
 function assignSwitchProfile(axisV2Id) {
-  const profile = switchForBoard(switchCatalogEntry(axisV2Id), state.switchScope === "converted" ? state.switchDonor : "");
+  const profile = switchForBoard(switchCatalogEntry(axisV2Id), state.switchDonor);
   if (!profile) return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
   if (profile.origin?.model) {
     const message = `⟦imports.confirm¦${profile.name}¦${profile.axisV2Id}¦${switchSourceNote(profile)}⟧`;
