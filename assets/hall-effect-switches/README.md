@@ -1,6 +1,6 @@
 # AE64 Pro Hall-effect switches
 
-- [catalog.json](catalog.json) is the webdriver database. It contains the firmware values used for switch assignment, vendor metadata, optional display edits, and resolved local image paths.
+- [catalog.json](catalog.json) holds the 82 original AE64 Pro profiles. It contains the firmware values used for switch assignment, vendor metadata, optional display edits, and resolved local image paths.
 - [raw-api-response.json](raw-api-response.json) and [source-metadata.json](source-metadata.json) retain the August 2026 factory-driver capture as historical evidence.
 
 The imported English names and WebP photos come from [NovaSeele/ae64-driver at `f37c2bd`](https://github.com/NovaSeele/ae64-driver/tree/f37c2bdc68ae08eac567d49db75bcd0722033dd7/src). The import matched the AE64 Pro detail axis ID, travel limit, and coefficient. Previous names remain searchable as aliases. The photos and [upstream MIT notice](../images/he_switch_images/NOVASEELE-LICENSE.txt) are in `assets/images/he_switch_images`. Where an existing WebP already used the numeric filename, the imported copy ends in `-extracted.webp` and is selected by the catalog’s `display.image` field.
@@ -11,13 +11,29 @@ Read the [catalog comparison and updater instructions](../../docs/SWITCH_CATALOG
 
 Open **Magnetic Switches** in Reloaded or **Performance → Magnetic Switch Selector** in Legacy. Expand **Switches by keyboard · XSYD** to search for a switch, keyboard, board ID, USB ID or exact profile number such as #4112. Expand a model list to see every keyboard XSYD lists for that profile. Names beginning with ≈ are possible USB matches from Let Me Drive. Each record includes the source URL when this secondary name is used.
 
-[compatibility.json](compatibility.json) is a read-only snapshot. It is loaded on demand. Only the AE64 Pro catalog above supplies values for a keyboard write. A listing describes the manufacturer's configuration options. It cannot confirm fit, magnetic polarity, travel accuracy or electrical compatibility. Original switch names are retained for searching. A matching AE64 profile also uses the local display name and artwork.
+[compatibility.json](compatibility.json) is a read-only snapshot. It is loaded on demand. The selector reads assignments from the local catalog and the reviewed extension below. A listing describes the manufacturer's configuration options. It cannot confirm fit, magnetic polarity, travel accuracy or electrical compatibility. Original switch names are retained for searching. A matching AE64 profile also uses the local display name and artwork.
 
 The 2026-12-28 UTC snapshot covers 529 of 587 online USB pairs. The other 58 lacked usable board IDs. Of the 529 checked, 359 had nonempty lists, 32 returned empty lists and 138 returned a non-success code. Of the 359 products, XSYD named 96, secondary listings suggested 31 more and 232 remain USB-only. These 6,324 product/profile associations cover 394 vendor switch IDs and 422 detail profiles. The reference adds 312 vendor switch IDs and 340 detail profiles beyond the 82 AE64 Pro records.
 
 [XSYD](https://xsyd.top/) redirects to [the same hub](https://hub.xsyd.top/). The [connection page](https://hub.xsyd.top/connect) supplies the current USB registry. For standard 1CA6 products we derived candidate board IDs by expanding the two PID bytes into two 16-bit fields, as in the [SDK example](https://sparklinkplayjoy.github.io/keyboard-docs/keyboardv2/api/performance.html). The [keyboard driver](https://hub.xsyd.top/keyboard) lists switch profiles via getAxisListV3. A primary name requires matching board metadata from getKeyboardFirmware. Rows without that confirmation use a USB identifier. Derived IDs without independent metadata carry more uncertainty. No hardware reads were used for this snapshot.
 
 The AE64 Pro still lists 76 of 82 historical profiles. IDs 12336, 12352, 14240, 14256, 14656 and 14672 remain available to existing configurations. The AE64-MAX also lists 76, with 75 in common. The Pro lists #13184 and the MAX lists #18560. Even switches sold under the same name can have multiple distinct calibrations.
+
+### Experimental switch assignments
+
+**Switch catalog** includes the original 82 profiles and 191 imports. Use **Imported only** to see those 191. Hover over ⚠️ or focus it to see the source keyboard and how many switches matched. A matching catalog is evidence about the settings only. Some keyboards share just one switch with the AE64 Pro.
+
+**Converted profiles** contains 120 estimates. Choose a source keyboard to see its correction or leave the default to use the keyboard with the most shared switches for each profile. The estimated settings can equal the original values. See the [model, validation and limits](../../docs/firmware-research/SWITCH_PROFILE_COMPATIBILITY.md#selectable-profiles).
+
+Back up your settings first. Try a single key, apply the change and recalibrate. Check that the key releases reliably and that measured travel makes sense. A switch selection may affect multiple onboard profiles.
+
+[extensions.json](extensions.json) is generated offline. [switch-labels.json](switch-labels.json) contains English display labels, including translations, and artwork sources. Of 311 additions, 108 have images, some illustrating a product family. Other cards use placeholders. No redistribution rights are assumed for third-party images. Review licensing before public distribution.
+
+After updating the reference, review the [curve fixture](../../docs/firmware-research/tools/xsyd-switch-curves.csv) and labels together. Run the following from the repository root, then review changed source counts, model errors and test expectations.
+
+    python scripts/build-switch-profiles.py --write
+    python scripts/build-switch-profiles.py
+    node tests/switch-extension-tests.cjs
 
 ### Refreshing the reference
 

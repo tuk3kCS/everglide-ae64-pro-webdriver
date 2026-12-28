@@ -1,0 +1,7601 @@
+{
+  "schema": 1,
+  "device": "1ca6:300a",
+  "captured": "2026-12-28",
+  "sources": {
+    "1ca6:0104": {
+      "label": "VGN Neon75 Keyboard",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0105": {
+      "label": "VGN Neon75 Extreme Wired Keyboard",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:030e": {
+      "label": "USB 1ca6:030e",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:030f": {
+      "label": "USB 1ca6:030f",
+      "shared": 1,
+      "matched": 0,
+      "model": {
+        "offsetUm": -250,
+        "multiplier": 1.4340753424657535,
+        "validation": null
+      }
+    },
+    "1ca6:0311": {
+      "label": "K2610",
+      "shared": 3,
+      "matched": 2,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 3,
+          "rmsUm": 193.59,
+          "unchangedRmsUm": 157.33,
+          "worstUm": 307.66
+        }
+      }
+    },
+    "1ca6:0409": {
+      "label": "SAMSARA 65HE",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0537": {
+      "label": "USB 1ca6:0537",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:053e": {
+      "label": "USB 1ca6:053e",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:0541": {
+      "label": "USB 1ca6:0541",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:0542": {
+      "label": "USB 1ca6:0542",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:0543": {
+      "label": "USB 1ca6:0543",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:054a": {
+      "label": "USB 1ca6:054a",
+      "shared": 8,
+      "matched": 8
+    },
+    "1ca6:054e": {
+      "label": "USB 1ca6:054e",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0552": {
+      "label": "USB 1ca6:0552",
+      "shared": 4,
+      "matched": 3,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 4,
+          "rmsUm": 34.18,
+          "unchangedRmsUm": 34.18,
+          "worstUm": 101.57
+        }
+      }
+    },
+    "1ca6:0553": {
+      "label": "USB 1ca6:0553",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:0554": {
+      "label": "USB 1ca6:0554",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:0557": {
+      "label": "USB 1ca6:0557",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:055a": {
+      "label": "USB 1ca6:055a",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0561": {
+      "label": "USB 1ca6:0561",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0562": {
+      "label": "USB 1ca6:0562",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0834": {
+      "label": "MorkBlade mk60",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:0838": {
+      "label": "USB 1ca6:0838",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:0849": {
+      "label": "USB 1ca6:0849",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:085f": {
+      "label": "USB 1ca6:085f",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0910": {
+      "label": "≈ AJAZZ LH-K201",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:0916": {
+      "label": "≈ AJAZZ AK029",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:0917": {
+      "label": "USB 1ca6:0917",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:0918": {
+      "label": "≈ AJAZZ AK029-V2",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:091d": {
+      "label": "≈ AJAZZ AK029",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:0e04": {
+      "label": "USB 1ca6:0e04",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:0e05": {
+      "label": "USB 1ca6:0e05",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:1107": {
+      "label": "USB 1ca6:1107",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1109": {
+      "label": "USB 1ca6:1109",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1508": {
+      "label": "MK60 EVO",
+      "shared": 75,
+      "matched": 75
+    },
+    "1ca6:1a0a": {
+      "label": "ESU63",
+      "shared": 11,
+      "matched": 11
+    },
+    "1ca6:1a11": {
+      "label": "AURORA65MATE",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:1b08": {
+      "label": "USB 1ca6:1b08",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:1b09": {
+      "label": "USB 1ca6:1b09",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1b0a": {
+      "label": "60 he",
+      "shared": 17,
+      "matched": 14,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 17,
+          "rmsUm": 29.84,
+          "unchangedRmsUm": 29.84,
+          "worstUm": 130.0
+        }
+      }
+    },
+    "1ca6:1b0b": {
+      "label": "USB 1ca6:1b0b",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:1b0c": {
+      "label": "USB 1ca6:1b0c",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:1b0d": {
+      "label": "USB 1ca6:1b0d",
+      "shared": 4,
+      "matched": 4
+    },
+    "1ca6:1b10": {
+      "label": "Babao60 HE",
+      "shared": 17,
+      "matched": 14,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 17,
+          "rmsUm": 29.84,
+          "unchangedRmsUm": 29.84,
+          "worstUm": 130.0
+        }
+      }
+    },
+    "1ca6:1b11": {
+      "label": "USB 1ca6:1b11",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1b13": {
+      "label": "USB 1ca6:1b13",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1b14": {
+      "label": "USB 1ca6:1b14",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:1c24": {
+      "label": "EWEADN ES68 Dawn",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1c2d": {
+      "label": "X75",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:1c2e": {
+      "label": "USB 1ca6:1c2e",
+      "shared": 4,
+      "matched": 4
+    },
+    "1ca6:1c2f": {
+      "label": "ES68",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1c35": {
+      "label": "USB 1ca6:1c35",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1c3a": {
+      "label": "USB 1ca6:1c3a",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:1c3b": {
+      "label": "USB 1ca6:1c3b",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1c3c": {
+      "label": "≈ EWEADN DK68 V2",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:1c4c": {
+      "label": "USB 1ca6:1c4c",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1c4e": {
+      "label": "USB 1ca6:1c4e",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:1c50": {
+      "label": "USB 1ca6:1c50",
+      "shared": 9,
+      "matched": 9
+    },
+    "1ca6:1e04": {
+      "label": "imk chase80rt pro",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:2602": {
+      "label": "USB 1ca6:2602",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:2605": {
+      "label": "USB 1ca6:2605",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:2802": {
+      "label": "WLKB HUAN 63",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:2b02": {
+      "label": "ZH360",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:2c08": {
+      "label": "GravaStar Mercury V60 Pro",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c09": {
+      "label": "GravaStar Mercury V60",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c0a": {
+      "label": "GravaStar Mercury V60 Plus",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c0d": {
+      "label": "GravaStar Mercury V60 Pro",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c0e": {
+      "label": "GravaStar Mercury V60 Pro",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c0f": {
+      "label": "GravaStar Mercury V60 Plus",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c12": {
+      "label": "GravaStar Mercury V60",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c13": {
+      "label": "GravaStar Mercury V60",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c14": {
+      "label": "GravaStar Mercury V60",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c20": {
+      "label": "GravaStar Mercury V60 Ultra",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c21": {
+      "label": "GravaStar Mercury V60 Ultra",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c22": {
+      "label": "GravaStar Mercury V98pro",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c24": {
+      "label": "GravaStar Mercury V98",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c29": {
+      "label": "GravaStar Mercury V60 Pro",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:2c2a": {
+      "label": "GravaStar Mercury V60",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:3001": {
+      "label": "Su64 Ultra",
+      "shared": 73,
+      "matched": 73
+    },
+    "1ca6:3007": {
+      "label": "SU75 Ultra",
+      "shared": 8,
+      "matched": 7,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 8,
+          "rmsUm": 26.91,
+          "unchangedRmsUm": 26.91,
+          "worstUm": 130.0
+        }
+      }
+    },
+    "1ca6:3009": {
+      "label": "Su66 Max",
+      "shared": 73,
+      "matched": 73
+    },
+    "1ca6:300b": {
+      "label": "AE61 Pro",
+      "shared": 74,
+      "matched": 74
+    },
+    "1ca6:300d": {
+      "label": "AE64-MAX",
+      "shared": 75,
+      "matched": 75
+    },
+    "1ca6:300e": {
+      "label": "≈ AE61 Max",
+      "shared": 75,
+      "matched": 75
+    },
+    "1ca6:3702": {
+      "label": "USB 1ca6:3702",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:3801": {
+      "label": "AGK68",
+      "shared": 69,
+      "matched": 69
+    },
+    "1ca6:3803": {
+      "label": "USB 1ca6:3803",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:3a06": {
+      "label": "ULTRA63X",
+      "shared": 11,
+      "matched": 11
+    },
+    "1ca6:3c01": {
+      "label": "SE68",
+      "shared": 29,
+      "matched": 29
+    },
+    "1ca6:3d0b": {
+      "label": "USB 1ca6:3d0b",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:3d0c": {
+      "label": "USB 1ca6:3d0c",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:3d0d": {
+      "label": "USB 1ca6:3d0d",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:3d0f": {
+      "label": "USB 1ca6:3d0f",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:4401": {
+      "label": "XSYD60",
+      "shared": 72,
+      "matched": 72
+    },
+    "1ca6:4402": {
+      "label": "XS60 PRO",
+      "shared": 72,
+      "matched": 72
+    },
+    "1ca6:4405": {
+      "label": "META60",
+      "shared": 74,
+      "matched": 74
+    },
+    "1ca6:4507": {
+      "label": "AGX61Ultra",
+      "shared": 76,
+      "matched": 74,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 76,
+          "rmsUm": 11.09,
+          "unchangedRmsUm": 11.09,
+          "worstUm": 101.57
+        }
+      }
+    },
+    "1ca6:4508": {
+      "label": "AGX61S",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:4509": {
+      "label": "DEFENDER68",
+      "shared": 7,
+      "matched": 7
+    },
+    "1ca6:450b": {
+      "label": "AGX61",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:4512": {
+      "label": "USB 1ca6:4512",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:451a": {
+      "label": "BK75C",
+      "shared": 7,
+      "matched": 7
+    },
+    "1ca6:4520": {
+      "label": "CLT60",
+      "shared": 76,
+      "matched": 74,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 76,
+          "rmsUm": 11.09,
+          "unchangedRmsUm": 11.09,
+          "worstUm": 101.57
+        }
+      }
+    },
+    "1ca6:4703": {
+      "label": "LINGJING 68Pro",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:4802": {
+      "label": "BGX60",
+      "shared": 10,
+      "matched": 10
+    },
+    "1ca6:4c08": {
+      "label": "USB 1ca6:4c08",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:4c0d": {
+      "label": "USB 1ca6:4c0d",
+      "shared": 71,
+      "matched": 71
+    },
+    "1ca6:5405": {
+      "label": "≈ AJAZZ 9013",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:5406": {
+      "label": "≈ AJAZZ SG8994",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:5411": {
+      "label": "≈ AJAZZ 9094",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:5424": {
+      "label": "USB 1ca6:5424",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:5501": {
+      "label": "USB 1ca6:5501",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:5701": {
+      "label": "GT29",
+      "shared": 73,
+      "matched": 71,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 73,
+          "rmsUm": 11.31,
+          "unchangedRmsUm": 11.31,
+          "worstUm": 101.57
+        }
+      }
+    },
+    "1ca6:5801": {
+      "label": "USB 1ca6:5801",
+      "shared": 3,
+      "matched": 2,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 3,
+          "rmsUm": 53.9,
+          "unchangedRmsUm": 43.94,
+          "worstUm": 130.0
+        }
+      }
+    },
+    "1ca6:5808": {
+      "label": "USB 1ca6:5808",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:5901": {
+      "label": "USB 1ca6:5901",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:5906": {
+      "label": "USB 1ca6:5906",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:5908": {
+      "label": "USB 1ca6:5908",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:5a01": {
+      "label": "≈ Weikav EG75",
+      "shared": 8,
+      "matched": 8
+    },
+    "1ca6:6003": {
+      "label": "USB 1ca6:6003",
+      "shared": 1,
+      "matched": 0,
+      "model": {
+        "offsetUm": 120,
+        "multiplier": 1.0,
+        "validation": null
+      }
+    },
+    "1ca6:6302": {
+      "label": "USB 1ca6:6302",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:6303": {
+      "label": "USB 1ca6:6303",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:6703": {
+      "label": "USB 1ca6:6703",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:6705": {
+      "label": "USB 1ca6:6705",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:6809": {
+      "label": "USB 1ca6:6809",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:6a05": {
+      "label": "Nexus 61 Aura",
+      "shared": 12,
+      "matched": 10,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 12,
+          "rmsUm": 27.91,
+          "unchangedRmsUm": 27.91,
+          "worstUm": 101.57
+        }
+      }
+    },
+    "1ca6:6e03": {
+      "label": "USB 1ca6:6e03",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:6f01": {
+      "label": "USB 1ca6:6f01",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:6f02": {
+      "label": "USB 1ca6:6f02",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:6f03": {
+      "label": "USB 1ca6:6f03",
+      "shared": 6,
+      "matched": 6
+    },
+    "1ca6:7202": {
+      "label": "colorful",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:7203": {
+      "label": "KB61",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:7204": {
+      "label": "KB61",
+      "shared": 3,
+      "matched": 3
+    },
+    "1ca6:7209": {
+      "label": "USB 1ca6:7209",
+      "shared": 4,
+      "matched": 4
+    },
+    "1ca6:7401": {
+      "label": "USB 1ca6:7401",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:7502": {
+      "label": "X60-H",
+      "shared": 5,
+      "matched": 4,
+      "model": {
+        "offsetUm": 0,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 5,
+          "rmsUm": 19.66,
+          "unchangedRmsUm": 19.66,
+          "worstUm": 61.17
+        }
+      }
+    },
+    "1ca6:7701": {
+      "label": "USB 1ca6:7701",
+      "shared": 2,
+      "matched": 2
+    },
+    "1ca6:7803": {
+      "label": "USB 1ca6:7803",
+      "shared": 3,
+      "matched": 1,
+      "model": {
+        "offsetUm": 90,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 3,
+          "rmsUm": 51.72,
+          "unchangedRmsUm": 58.2,
+          "worstUm": 110.0
+        }
+      }
+    },
+    "1ca6:7a01": {
+      "label": "DV63",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:7a02": {
+      "label": "DV63",
+      "shared": 5,
+      "matched": 5
+    },
+    "1ca6:7b05": {
+      "label": "USB 1ca6:7b05",
+      "shared": 1,
+      "matched": 1
+    },
+    "1ca6:7b07": {
+      "label": "BG66",
+      "shared": 73,
+      "matched": 73
+    },
+    "1ca6:7e01": {
+      "label": "USB 1ca6:7e01",
+      "shared": 2,
+      "matched": 1,
+      "model": {
+        "offsetUm": 45,
+        "multiplier": 1.0,
+        "validation": {
+          "heldOut": 2,
+          "rmsUm": 66.65,
+          "unchangedRmsUm": 46.74,
+          "worstUm": 90.0
+        }
+      }
+    },
+    "1ca6:8701": {
+      "label": "KC66",
+      "shared": 73,
+      "matched": 73
+    },
+    "1ca6:9301": {
+      "label": "USB 1ca6:9301",
+      "shared": 1,
+      "matched": 1
+    }
+  },
+  "switches": [
+    {
+      "axisV2Id": 4624,
+      "axisRangeMax": 3447,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 289,
+        "name": "磁玉Clear",
+        "brand": "GATERON",
+        "magneticFlux": 420,
+        "color": "#f5eaea"
+      },
+      "display": {
+        "name": "Magnetic Jade Clear"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 4640,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 290,
+        "name": "三角磁轴Dark",
+        "brand": "GATERON",
+        "magneticFlux": 405
+      },
+      "display": {
+        "name": "Magnetic Jade Delta Dark",
+        "image": "assets/hall-effect-switches/images/profile-4640.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3801",
+        "1ca6:1c24",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 4656,
+      "axisRangeMax": 3330,
+      "axisCoefficient": 20608,
+      "vendor": {
+        "id": 291,
+        "name": "三角磁轴Light",
+        "brand": "GATERON",
+        "magneticFlux": 405
+      },
+      "display": {
+        "name": "Magnetic Jade Delta Light",
+        "image": "assets/hall-effect-switches/images/profile-4656.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3801",
+        "1ca6:1c24",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2d",
+        "1ca6:1c4e",
+        "1ca6:0e04",
+        "1ca6:0e05"
+      ]
+    },
+    {
+      "axisV2Id": 4672,
+      "axisRangeMax": 3215,
+      "axisCoefficient": 26336,
+      "vendor": {
+        "id": 292,
+        "name": "磁玉Ultra",
+        "brand": "GATERON",
+        "magneticFlux": 330,
+        "color": "#12f27a"
+      },
+      "display": {
+        "name": "Magnetic Jade Ultra",
+        "image": "assets/hall-effect-switches/images/profile-4672.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:1a0a",
+        "1ca6:3a06",
+        "1ca6:0e04",
+        "1ca6:0e05"
+      ]
+    },
+    {
+      "axisV2Id": 4688,
+      "axisRangeMax": 3417,
+      "axisCoefficient": 20352,
+      "vendor": {
+        "id": 293,
+        "name": "磁玉双灯",
+        "brand": "GATERON",
+        "magneticFlux": 390,
+        "color": "#0df589"
+      },
+      "display": {
+        "name": "Magnetic Jade PRO Dual-SMD",
+        "image": "assets/hall-effect-switches/images/profile-4688.webp"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 5152,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 20736,
+      "vendor": {
+        "id": 322,
+        "name": "白玉磁轴",
+        "brand": "other",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "White Jade HE"
+      },
+      "sources": [
+        "1ca6:2b02"
+      ]
+    },
+    {
+      "axisV2Id": 8528,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 21000,
+      "vendor": {
+        "id": 533,
+        "name": "科泰新秀轴",
+        "brand": "TTC",
+        "magneticFlux": 487,
+        "color": "#fcc565"
+      },
+      "display": {
+        "name": "KTEK New Star",
+        "image": "assets/hall-effect-switches/images/profile-8528.png"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:4c0d",
+        "1ca6:3801"
+      ]
+    },
+    {
+      "axisV2Id": 8544,
+      "axisRangeMax": 3370,
+      "axisCoefficient": 20450,
+      "vendor": {
+        "id": 534,
+        "name": "科泰水瓶轴",
+        "brand": "TTC",
+        "magneticFlux": 460,
+        "color": "#373737"
+      },
+      "display": {
+        "name": "KTEK Aquarius HE",
+        "image": "assets/hall-effect-switches/images/profile-8544.png"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:4c0d",
+        "1ca6:3801"
+      ]
+    },
+    {
+      "axisV2Id": 8560,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 535,
+        "name": "万磁gaming",
+        "brand": "TTC",
+        "magneticFlux": 440,
+        "color": "#fee7e7"
+      },
+      "display": {
+        "name": "Magneto Gaming"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:3a06",
+        "1ca6:1c2d",
+        "1ca6:1c4e",
+        "1ca6:3d0b",
+        "1ca6:1c2e",
+        "1ca6:1c3a"
+      ]
+    },
+    {
+      "axisV2Id": 8576,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22608,
+      "vendor": {
+        "id": 536,
+        "name": "马轴",
+        "brand": "TTC",
+        "magneticFlux": 400,
+        "color": "#000000"
+      },
+      "display": {
+        "name": "Horse Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-5552.png"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:3c01",
+        "1ca6:5808"
+      ]
+    },
+    {
+      "axisV2Id": 8592,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 21376,
+      "vendor": {
+        "id": 537,
+        "name": "反斗万磁王轴",
+        "brand": "TTC",
+        "magneticFlux": 390,
+        "color": "#a117b7"
+      },
+      "display": {
+        "name": "Flip King of Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-8592.png"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:3c01",
+        "1ca6:7202",
+        "1ca6:7203",
+        "1ca6:7204"
+      ]
+    },
+    {
+      "axisV2Id": 12304,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 21900,
+      "vendor": {
+        "id": 769,
+        "name": "泰山轴",
+        "brand": "other",
+        "magneticFlux": 492,
+        "color": "#90e9ff"
+      },
+      "display": {
+        "name": "Mount Tai HE",
+        "aliases": [
+          "Taishan"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-12304.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:4c0d",
+        "1ca6:3801",
+        "1ca6:3c01",
+        "1ca6:1a0a",
+        "1ca6:5a01",
+        "1ca6:0916",
+        "1ca6:091d",
+        "1ca6:7202",
+        "1ca6:7203",
+        "1ca6:7204"
+      ]
+    },
+    {
+      "axisV2Id": 13200,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 20768,
+      "vendor": {
+        "id": 825,
+        "name": "闪雷轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#efeed8"
+      },
+      "display": {
+        "name": "Thunderflash"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:4508"
+      ]
+    },
+    {
+      "axisV2Id": 13216,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 826,
+        "name": "海木轴",
+        "brand": "other",
+        "magneticFlux": 420,
+        "color": "#e8dfdf"
+      },
+      "display": {
+        "name": "Haimu"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1b0d",
+        "1ca6:5906",
+        "1ca6:5908",
+        "1ca6:1b09",
+        "1ca6:1b11",
+        "1ca6:1b13",
+        "1ca6:1b14",
+        "1ca6:1b08",
+        "1ca6:1b0b",
+        "1ca6:1b0c",
+        "1ca6:5501",
+        "1ca6:7b05"
+      ]
+    },
+    {
+      "axisV2Id": 13232,
+      "axisRangeMax": 3640,
+      "axisCoefficient": 18842,
+      "vendor": {
+        "id": 827,
+        "name": "星球轴",
+        "brand": "other",
+        "magneticFlux": 600,
+        "color": "#959090"
+      },
+      "display": {
+        "name": "Planet"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:3801",
+        "1ca6:2c08",
+        "1ca6:2c09",
+        "1ca6:2c0a",
+        "1ca6:2c0d",
+        "1ca6:2c0e",
+        "1ca6:2c0f",
+        "1ca6:2c12",
+        "1ca6:2c13",
+        "1ca6:2c14",
+        "1ca6:2c20",
+        "1ca6:2c21",
+        "1ca6:2c22",
+        "1ca6:2c24",
+        "1ca6:2c29",
+        "1ca6:2c2a",
+        "1ca6:7b05"
+      ]
+    },
+    {
+      "axisV2Id": 13248,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 21300,
+      "vendor": {
+        "id": 828,
+        "name": "龙吟轴",
+        "brand": "GATERON",
+        "magneticFlux": 450,
+        "color": "#10804f"
+      },
+      "display": {
+        "name": "Magnetic Jade Emerald Heavy Tactile",
+        "aliases": [
+          "Dragon Roar"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-13248.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:3c01",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 13280,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 16384,
+      "vendor": {
+        "id": 830,
+        "name": "蝶翼轴",
+        "brand": "other",
+        "magneticFlux": 470,
+        "color": "#f4ebeb"
+      },
+      "display": {
+        "name": "Butterfly Wing"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:3702",
+        "1ca6:0910",
+        "1ca6:7b05"
+      ]
+    },
+    {
+      "axisV2Id": 13296,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 831,
+        "name": "蜜雪轴",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#feebeb"
+      },
+      "display": {
+        "name": "Honey Snow"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:085f",
+        "1ca6:7b05"
+      ]
+    },
+    {
+      "axisV2Id": 13312,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 832,
+        "name": "黑皇轴",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#959595"
+      },
+      "display": {
+        "name": "Black Emperor",
+        "image": "assets/hall-effect-switches/images/profile-13312.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:3c01",
+        "1ca6:4509",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13328,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 833,
+        "name": "海皇轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#52a9ff"
+      },
+      "display": {
+        "name": "Sea Emperor",
+        "image": "assets/hall-effect-switches/images/profile-13312.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:3c01",
+        "1ca6:4509",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13344,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 834,
+        "name": "玉皇轴",
+        "brand": "other",
+        "magneticFlux": 485,
+        "color": "#fed039"
+      },
+      "display": {
+        "name": "Jade Emperor",
+        "image": "assets/hall-effect-switches/images/profile-13312.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:3c01",
+        "1ca6:4509",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13360,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 835,
+        "name": "粉皇轴",
+        "brand": "other",
+        "magneticFlux": 468,
+        "color": "#ffbaf8"
+      },
+      "display": {
+        "name": "Pink Emperor"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:3c01",
+        "1ca6:4509",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13376,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 836,
+        "name": "超神轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#e3e2e2"
+      },
+      "display": {
+        "name": "Godlike"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512"
+      ]
+    },
+    {
+      "axisV2Id": 13392,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 837,
+        "name": "冰心轴",
+        "brand": "other",
+        "magneticFlux": 475,
+        "color": "#dcdcdc"
+      },
+      "display": {
+        "name": "Ice Heart"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13408,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 838,
+        "name": "星界轴",
+        "brand": "other",
+        "magneticFlux": 465,
+        "color": "#cae3f9"
+      },
+      "display": {
+        "name": "Astral Realm"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:085f"
+      ]
+    },
+    {
+      "axisV2Id": 13424,
+      "axisRangeMax": 3270,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 839,
+        "name": "天空轴",
+        "brand": "Souleels",
+        "magneticFlux": 520,
+        "color": "#4571eb"
+      },
+      "display": {
+        "name": "Sky"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01"
+      ]
+    },
+    {
+      "axisV2Id": 13440,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22016,
+      "vendor": {
+        "id": 840,
+        "name": "八宝轴鼓动版",
+        "brand": "WuqueStudio",
+        "magneticFlux": 480,
+        "color": "#f5e2e2"
+      },
+      "display": {
+        "name": "Babao Clacky"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:4c0d",
+        "1ca6:3801",
+        "1ca6:5a01",
+        "1ca6:0916",
+        "1ca6:091d",
+        "1ca6:1b0d",
+        "1ca6:1b08",
+        "1ca6:1b0c"
+      ]
+    },
+    {
+      "axisV2Id": 13456,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18560,
+      "vendor": {
+        "id": 841,
+        "name": "灭霸轴",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#e3a3fb"
+      },
+      "display": {
+        "name": "Thanos"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:0838",
+        "1ca6:2802",
+        "1ca6:0104",
+        "1ca6:0105",
+        "1ca6:0537"
+      ]
+    },
+    {
+      "axisV2Id": 13488,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 843,
+        "name": "星幻轴",
+        "brand": "WLxGATERON",
+        "magneticFlux": 400,
+        "color": "#f457ba"
+      },
+      "display": {
+        "name": "Star Mirage"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:2802"
+      ]
+    },
+    {
+      "axisV2Id": 13504,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 844,
+        "name": "泰山轴GT",
+        "brand": "other",
+        "magneticFlux": 477,
+        "color": "#e7e2e2"
+      },
+      "display": {
+        "name": "Mount Tai GT",
+        "aliases": [
+          "Taishan GT"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-13504.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:1a0a",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:5a01",
+        "1ca6:1c2d",
+        "1ca6:1c4e",
+        "1ca6:1e04"
+      ]
+    },
+    {
+      "axisV2Id": 13520,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17184,
+      "vendor": {
+        "id": 845,
+        "name": "欧米伽",
+        "brand": "other",
+        "magneticFlux": 470,
+        "color": "#636532"
+      },
+      "display": {
+        "name": "Huano Omega Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-13520.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:3d0b",
+        "1ca6:3d0c"
+      ]
+    },
+    {
+      "axisV2Id": 13536,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 846,
+        "name": "极磁轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#d3e811"
+      },
+      "display": {
+        "name": "Polar"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:451a"
+      ]
+    },
+    {
+      "axisV2Id": 13552,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 847,
+        "name": "极磁-晶刃轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#565576"
+      },
+      "display": {
+        "name": "Unionwell Polar Crystal Blade",
+        "image": "assets/hall-effect-switches/images/profile-13552.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:451a"
+      ]
+    },
+    {
+      "axisV2Id": 13568,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 848,
+        "name": "极磁-蜜桃轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#f99f9f"
+      },
+      "display": {
+        "name": "Unionwell Polar Peach",
+        "image": "assets/hall-effect-switches/images/profile-13568.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:451a"
+      ]
+    },
+    {
+      "axisV2Id": 13584,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 849,
+        "name": "白玉磁轴",
+        "brand": "other",
+        "magneticFlux": 472,
+        "color": "#ddd9d9"
+      },
+      "display": {
+        "name": "White Jade HE"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4703"
+      ]
+    },
+    {
+      "axisV2Id": 13600,
+      "axisRangeMax": 3385,
+      "axisCoefficient": 19100,
+      "vendor": {
+        "id": 850,
+        "name": "麒麟Pro",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#06ff38"
+      },
+      "display": {
+        "name": "Qilin Pro"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3d0d",
+        "1ca6:3d0f"
+      ]
+    },
+    {
+      "axisV2Id": 13616,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 851,
+        "name": "星磁轴",
+        "brand": "other",
+        "magneticFlux": 450
+      },
+      "display": {
+        "name": "Star Magnet"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13632,
+      "axisRangeMax": 2700,
+      "axisCoefficient": 28672,
+      "vendor": {
+        "id": 852,
+        "name": "玲珑轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#c4b2b2"
+      },
+      "display": {
+        "name": "Linglong"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1b0b"
+      ]
+    },
+    {
+      "axisV2Id": 13648,
+      "axisRangeMax": 3283,
+      "axisCoefficient": 22500,
+      "vendor": {
+        "id": 853,
+        "name": "FOCUS",
+        "brand": "other",
+        "magneticFlux": 403,
+        "color": "#fb7d00"
+      },
+      "display": {
+        "name": "Focus"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0409"
+      ]
+    },
+    {
+      "axisV2Id": 13696,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 856,
+        "name": "天使轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#9fd4eb"
+      },
+      "display": {
+        "name": "Angel"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4508"
+      ]
+    },
+    {
+      "axisV2Id": 13712,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 857,
+        "name": "玄铁轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#bfc8f6"
+      },
+      "display": {
+        "name": "Dark Iron"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4508"
+      ]
+    },
+    {
+      "axisV2Id": 13728,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 858,
+        "name": "黄金磁轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#A29350"
+      },
+      "display": {
+        "name": "Golden Magnetic"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4508"
+      ]
+    },
+    {
+      "axisV2Id": 13744,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 859,
+        "name": "磁王轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#f8f3f3"
+      },
+      "display": {
+        "name": "Magnetic King"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4508"
+      ]
+    },
+    {
+      "axisV2Id": 13760,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 860,
+        "name": "天霸轴",
+        "brand": "TTC",
+        "magneticFlux": 435,
+        "color": "#f591cd"
+      },
+      "display": {
+        "name": "Tianba"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0105",
+        "1ca6:0537"
+      ]
+    },
+    {
+      "axisV2Id": 13776,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 16960,
+      "vendor": {
+        "id": 861,
+        "name": "冰神磁轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#bef4ed"
+      },
+      "display": {
+        "name": "Ice God"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3d0b",
+        "1ca6:3d0c"
+      ]
+    },
+    {
+      "axisV2Id": 13808,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 17536,
+      "vendor": {
+        "id": 863,
+        "name": "冰磁Extreme",
+        "brand": "other",
+        "magneticFlux": 505,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "UR Studio Ice Extreme",
+        "image": "assets/hall-effect-switches/images/profile-5040.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1e04"
+      ]
+    },
+    {
+      "axisV2Id": 13824,
+      "axisRangeMax": 3480,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 864,
+        "name": "梨玉轴",
+        "brand": "other",
+        "magneticFlux": 380,
+        "color": "#f5e7e7"
+      },
+      "display": {
+        "name": "Pear Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13840,
+      "axisRangeMax": 3474,
+      "axisCoefficient": 20304,
+      "vendor": {
+        "id": 865,
+        "name": "极曜C1",
+        "brand": "other",
+        "magneticFlux": 485,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Radiance C1",
+        "image": "assets/hall-effect-switches/images/profile-13840.png"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13856,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 866,
+        "name": "锦云磁轴",
+        "brand": "GATERON",
+        "magneticFlux": 490,
+        "color": "#f18f8f"
+      },
+      "display": {
+        "name": "Jinyun Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-13856.jpg"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13872,
+      "axisRangeMax": 3530,
+      "axisCoefficient": 20736,
+      "vendor": {
+        "id": 867,
+        "name": "磁稻轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#e8e816"
+      },
+      "display": {
+        "name": "Rice Paddy"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5405",
+        "1ca6:5406"
+      ]
+    },
+    {
+      "axisV2Id": 13888,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 19072,
+      "vendor": {
+        "id": 868,
+        "name": "磁粉轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ff4281"
+      },
+      "display": {
+        "name": "Magnetic Pink"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5405"
+      ]
+    },
+    {
+      "axisV2Id": 13904,
+      "axisRangeMax": 3625,
+      "axisCoefficient": 18816,
+      "vendor": {
+        "id": 869,
+        "name": "磁霜轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#7f65ff"
+      },
+      "display": {
+        "name": "Magnetic Frost"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5405"
+      ]
+    },
+    {
+      "axisV2Id": 13920,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 19900,
+      "vendor": {
+        "id": 870,
+        "name": "白玉磁轴",
+        "brand": "other",
+        "magneticFlux": 520,
+        "color": "#d5c8c8"
+      },
+      "display": {
+        "name": "White Jade HE"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13936,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 871,
+        "name": "冰淇淋轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ffeed0"
+      },
+      "display": {
+        "name": "Kailh Ice Cream Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-13936.webp"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 13952,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18784,
+      "vendor": {
+        "id": 872,
+        "name": "糯米磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#d28875"
+      },
+      "display": {
+        "name": "Sticky Rice HE",
+        "aliases": [
+          "Glutinous Rice"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-13952.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3d0b",
+        "1ca6:3d0c",
+        "1ca6:3d0f"
+      ]
+    },
+    {
+      "axisV2Id": 13968,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17184,
+      "vendor": {
+        "id": 873,
+        "name": "冰魂磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#e8dfc1"
+      },
+      "display": {
+        "name": "Ice Soul HE"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3d0b",
+        "1ca6:3d0c"
+      ]
+    },
+    {
+      "axisV2Id": 13984,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 17184,
+      "vendor": {
+        "id": 874,
+        "name": "磁音轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#8dddff"
+      },
+      "display": {
+        "name": "Magnetic Sound"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14000,
+      "axisRangeMax": 3480,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 875,
+        "name": "昆仑轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Kunlun"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14016,
+      "axisRangeMax": 3560,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 876,
+        "name": "芭比轴",
+        "brand": "GATERON",
+        "magneticFlux": 450,
+        "color": "#e17070"
+      },
+      "display": {
+        "name": "Barbie"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0105"
+      ]
+    },
+    {
+      "axisV2Id": 14032,
+      "axisRangeMax": 3560,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 877,
+        "name": "神启轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#ee7373"
+      },
+      "display": {
+        "name": "Revelation"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0542",
+        "1ca6:0105"
+      ]
+    },
+    {
+      "axisV2Id": 14048,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 878,
+        "name": "银耳轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#cfcfcf"
+      },
+      "display": {
+        "name": "Silver Ear"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0917"
+      ]
+    },
+    {
+      "axisV2Id": 14064,
+      "axisRangeMax": 3720,
+      "axisCoefficient": 13312,
+      "vendor": {
+        "id": 879,
+        "name": "流光轴",
+        "brand": "BGX",
+        "magneticFlux": 522,
+        "color": "#1fcee1"
+      },
+      "display": {
+        "name": "Flowing Light"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:4802",
+        "1ca6:2602"
+      ]
+    },
+    {
+      "axisV2Id": 14080,
+      "axisRangeMax": 3585,
+      "axisCoefficient": 18500,
+      "vendor": {
+        "id": 880,
+        "name": "月岩轴",
+        "brand": "other",
+        "magneticFlux": 505,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Unionwell Polar Lunar Rock",
+        "image": "assets/hall-effect-switches/images/profile-14080.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06"
+      ]
+    },
+    {
+      "axisV2Id": 14096,
+      "axisRangeMax": 3490,
+      "axisCoefficient": 21328,
+      "vendor": {
+        "id": 881,
+        "name": "迈阿密",
+        "brand": "other",
+        "magneticFlux": 420,
+        "color": "#d69bd0"
+      },
+      "display": {
+        "name": "Titan Nation Miami Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-14096.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5a01"
+      ]
+    },
+    {
+      "axisV2Id": 14112,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20304,
+      "vendor": {
+        "id": 882,
+        "name": "封神轴",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#f45858"
+      },
+      "display": {
+        "name": "Fengshen",
+        "image": "assets/hall-effect-switches/images/profile-14112.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1a0a"
+      ]
+    },
+    {
+      "axisV2Id": 14128,
+      "axisRangeMax": 3285,
+      "axisCoefficient": 21888,
+      "vendor": {
+        "id": 883,
+        "name": "星岚轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#dab4d9"
+      },
+      "display": {
+        "name": "Star Mist"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14144,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 884,
+        "name": "均轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#638af5"
+      },
+      "display": {
+        "name": "Balance"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0910"
+      ]
+    },
+    {
+      "axisV2Id": 14160,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 885,
+        "name": "醉鹿1",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#b7a0a0"
+      },
+      "display": {
+        "name": "DrunkDeer 1"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14176,
+      "axisRangeMax": 3270,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 886,
+        "name": "醉鹿2",
+        "brand": "other",
+        "magneticFlux": 486,
+        "color": "#1d7093"
+      },
+      "display": {
+        "name": "DrunkDeer 2"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14192,
+      "axisRangeMax": 3330,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 887,
+        "name": "醉鹿3",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#bed645"
+      },
+      "display": {
+        "name": "DrunkDeer 3"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14208,
+      "axisRangeMax": 3315,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 888,
+        "name": "醉鹿4",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#e8e8e8"
+      },
+      "display": {
+        "name": "DrunkDeer 4"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14224,
+      "axisRangeMax": 4050,
+      "axisCoefficient": 14336,
+      "vendor": {
+        "id": 889,
+        "name": "乾轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#1e417d"
+      },
+      "display": {
+        "name": "DrunkDeer Qian",
+        "image": "assets/hall-effect-switches/images/profile-5568.webp"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14336,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18560,
+      "vendor": {
+        "id": 896,
+        "name": "八宝轴γ",
+        "brand": "WuqueStudio",
+        "magneticFlux": 420,
+        "color": "#f2f2de"
+      },
+      "display": {
+        "name": "Babao Gamma"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:1c3b",
+        "1ca6:5a01",
+        "1ca6:030e",
+        "1ca6:0916",
+        "1ca6:091d",
+        "1ca6:1b0d",
+        "1ca6:3d0f"
+      ]
+    },
+    {
+      "axisV2Id": 14352,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20544,
+      "vendor": {
+        "id": 897,
+        "name": "熔岩八宝轴",
+        "brand": "WuqueStudio",
+        "magneticFlux": 500,
+        "color": "#e81515"
+      },
+      "display": {
+        "name": "Babao Lava"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0916",
+        "1ca6:091d"
+      ]
+    },
+    {
+      "axisV2Id": 14384,
+      "axisRangeMax": 4000,
+      "axisCoefficient": 13696,
+      "vendor": {
+        "id": 899,
+        "name": "Tikken 60",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#9836e4"
+      },
+      "display": {
+        "name": "Tikken 60"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14400,
+      "axisRangeMax": 4000,
+      "axisCoefficient": 15584,
+      "vendor": {
+        "id": 900,
+        "name": "Tikken 40",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#128b7f"
+      },
+      "display": {
+        "name": "Tikken 40"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14416,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 901,
+        "name": "ESU磁轴",
+        "brand": "other",
+        "magneticFlux": 458,
+        "color": "#e0d9d9"
+      },
+      "display": {
+        "name": "ESU Magnetic"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1a0a"
+      ]
+    },
+    {
+      "axisV2Id": 14432,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 902,
+        "name": "高特轴",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#f5f1f1"
+      },
+      "display": {
+        "name": "Outemu"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:2605"
+      ]
+    },
+    {
+      "axisV2Id": 14448,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 903,
+        "name": "樱雪磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#eee9e9"
+      },
+      "display": {
+        "name": "Sakura Snow"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5a01"
+      ]
+    },
+    {
+      "axisV2Id": 14464,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 19600,
+      "vendor": {
+        "id": 904,
+        "name": "灵龙轴",
+        "brand": "GATERON",
+        "magneticFlux": 480,
+        "color": "#98df60"
+      },
+      "display": {
+        "name": "Spirit Dragon"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:6703",
+        "1ca6:6705"
+      ]
+    },
+    {
+      "axisV2Id": 14480,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20736,
+      "vendor": {
+        "id": 905,
+        "name": "雪刃磁轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#fffcfc"
+      },
+      "display": {
+        "name": "Snow Blade"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:5a01"
+      ]
+    },
+    {
+      "axisV2Id": 14496,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 906,
+        "name": "磁黄磁轴",
+        "brand": "other",
+        "magneticFlux": 440
+      },
+      "display": {
+        "name": "Magnetic Yellow"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5a01"
+      ]
+    },
+    {
+      "axisV2Id": 14512,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 907,
+        "name": "冰屿轴",
+        "brand": "other",
+        "magneticFlux": 650,
+        "color": "#ebdfdf"
+      },
+      "display": {
+        "name": "Ice Island"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5406"
+      ]
+    },
+    {
+      "axisV2Id": 14528,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 908,
+        "name": "灰木轴",
+        "brand": "Aula",
+        "magneticFlux": 500,
+        "color": "#a7a2a2"
+      },
+      "display": {
+        "name": "Grey Wood"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14560,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 910,
+        "name": "朝曦轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ede8cb"
+      },
+      "display": {
+        "name": "Dawn"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14576,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 911,
+        "name": "极磁-晶曜轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ede8cb"
+      },
+      "display": {
+        "name": "Polar Crystal Shine",
+        "aliases": [
+          "Polar Crystal Shine"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-14576.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3c01",
+        "1ca6:3d0d"
+      ]
+    },
+    {
+      "axisV2Id": 14592,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 912,
+        "name": "暮曜轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ede8cb"
+      },
+      "display": {
+        "name": "Twilight Glow"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14624,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 914,
+        "name": "天秤星轴",
+        "brand": "other",
+        "magneticFlux": 420,
+        "color": "#e8dfdf"
+      },
+      "display": {
+        "name": "Libra"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5901"
+      ]
+    },
+    {
+      "axisV2Id": 14640,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 915,
+        "name": "水瓶星轴",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#f5f1f1"
+      },
+      "display": {
+        "name": "Aquarius"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5901",
+        "1ca6:5906",
+        "1ca6:5908"
+      ]
+    },
+    {
+      "axisV2Id": 14688,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 16896,
+      "vendor": {
+        "id": 918,
+        "name": "光键轴",
+        "brand": "other",
+        "magneticFlux": 430,
+        "color": "#aaeaf4"
+      },
+      "display": {
+        "name": "Light Key"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14704,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 919,
+        "name": "喵喵轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#ff94cd"
+      },
+      "display": {
+        "name": "Meow Meow"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5405"
+      ]
+    },
+    {
+      "axisV2Id": 14720,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20496,
+      "vendor": {
+        "id": 920,
+        "name": "射手座磁轴",
+        "brand": "AUSDOM",
+        "magneticFlux": 470,
+        "color": "#a04646"
+      },
+      "display": {
+        "name": "Sagittarius",
+        "image": "assets/hall-effect-switches/images/xsyd-14720.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:6302",
+        "1ca6:6303"
+      ]
+    },
+    {
+      "axisV2Id": 14736,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 19600,
+      "vendor": {
+        "id": 921,
+        "name": "玄冰轴",
+        "brand": "other",
+        "magneticFlux": 480,
+        "color": "#d3caca"
+      },
+      "display": {
+        "name": "Mystic Ice"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0910"
+      ]
+    },
+    {
+      "axisV2Id": 14752,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 922,
+        "name": "海神轴",
+        "brand": "WuqueStudio",
+        "magneticFlux": 600,
+        "color": "#aeddf8"
+      },
+      "display": {
+        "name": "Poseidon"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:1a11"
+      ]
+    },
+    {
+      "axisV2Id": 14768,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 923,
+        "name": "磁皇轴",
+        "brand": "other",
+        "magneticFlux": 570
+      },
+      "display": {
+        "name": "Magnetic Emperor"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14848,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 28672,
+      "vendor": {
+        "id": 928,
+        "name": "黑耀磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#000000"
+      },
+      "display": {
+        "name": "Black Radiance"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0849"
+      ]
+    },
+    {
+      "axisV2Id": 14864,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 929,
+        "name": "035轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#ababab"
+      },
+      "display": {
+        "name": "TTC Zero35 HE",
+        "image": "assets/hall-effect-switches/images/profile-14864.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405",
+        "1ca6:3001",
+        "1ca6:7b07",
+        "1ca6:8701",
+        "1ca6:4401",
+        "1ca6:4402",
+        "1ca6:0834",
+        "1ca6:0838",
+        "1ca6:450b",
+        "1ca6:4512",
+        "1ca6:4c0d",
+        "1ca6:3801",
+        "1ca6:3c01"
+      ]
+    },
+    {
+      "axisV2Id": 14880,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 930,
+        "name": "XQK银磁",
+        "brand": "other",
+        "magneticFlux": 508,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "XQK Silver"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14896,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 931,
+        "name": "无极磁轴",
+        "brand": "other",
+        "magneticFlux": 458,
+        "color": "#55ea3e"
+      },
+      "display": {
+        "name": "Infinity"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c24",
+        "1ca6:1c2f",
+        "1ca6:1c35",
+        "1ca6:1c3b",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2e",
+        "1ca6:1c3a",
+        "1ca6:1c3c"
+      ]
+    },
+    {
+      "axisV2Id": 14912,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 932,
+        "name": "磁玉定制",
+        "brand": "GATERON",
+        "magneticFlux": 458,
+        "color": "#99f487"
+      },
+      "display": {
+        "name": "Magnetic Jade Custom"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c3a"
+      ]
+    },
+    {
+      "axisV2Id": 14928,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 933,
+        "name": "星河磁轴",
+        "brand": "other",
+        "magneticFlux": 470,
+        "color": "#62a8d7"
+      },
+      "display": {
+        "name": "Galaxy"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14944,
+      "axisRangeMax": 3460,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 934,
+        "name": "月琥磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#f1f0e3"
+      },
+      "display": {
+        "name": "Moon Amber"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 14960,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 935,
+        "name": "清灰磁轴",
+        "brand": "other",
+        "magneticFlux": 450
+      },
+      "display": {
+        "name": "Clear Grey"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:054a",
+        "1ca6:0543",
+        "1ca6:053e"
+      ]
+    },
+    {
+      "axisV2Id": 14976,
+      "axisRangeMax": 3358,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 936,
+        "name": "哪吒轴",
+        "brand": "other",
+        "magneticFlux": 460,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Nezha",
+        "aliases": [
+          "Ne Zha"
+        ]
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3009",
+        "1ca6:450b"
+      ]
+    },
+    {
+      "axisV2Id": 14992,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 937,
+        "name": "磁极pro",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#3964dc"
+      },
+      "display": {
+        "name": "Magnetic Pole Pro"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:6e03"
+      ]
+    },
+    {
+      "axisV2Id": 15008,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 938,
+        "name": "玄铁磁轴",
+        "brand": "other",
+        "magneticFlux": 560,
+        "color": "#4696cc"
+      },
+      "display": {
+        "name": "Dark Iron HE"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0541",
+        "1ca6:0542"
+      ]
+    },
+    {
+      "axisV2Id": 15024,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 939,
+        "name": "高特蓝冰轴",
+        "brand": "other",
+        "magneticFlux": 540,
+        "color": "#2173c5"
+      },
+      "display": {
+        "name": "Outemu Blue Ice Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-15024.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:6f01",
+        "1ca6:6f02",
+        "1ca6:6f03"
+      ]
+    },
+    {
+      "axisV2Id": 15040,
+      "axisRangeMax": 3440,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 940,
+        "name": "云磁轴",
+        "brand": "AUSDOM",
+        "magneticFlux": 550,
+        "color": "#a7c6c6"
+      },
+      "display": {
+        "name": "Cloud",
+        "image": "assets/hall-effect-switches/images/xsyd-15040.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:6302",
+        "1ca6:6303"
+      ]
+    },
+    {
+      "axisV2Id": 15056,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 941,
+        "name": "灵云磁轴",
+        "brand": "other",
+        "magneticFlux": 485,
+        "color": "#b8d8ee"
+      },
+      "display": {
+        "name": "Spirit Cloud"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15072,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 13568,
+      "vendor": {
+        "id": 942,
+        "name": "雷晶磁轴",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#f5f2f2"
+      },
+      "display": {
+        "name": "Thunder Crystal"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0918",
+        "1ca6:091d",
+        "1ca6:5411"
+      ]
+    },
+    {
+      "axisV2Id": 15088,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 943,
+        "name": "冰磁Ultra R2轴",
+        "brand": "other",
+        "magneticFlux": 410,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "UR Studio Ice Ultra R2",
+        "image": "assets/hall-effect-switches/images/profile-15088.webp"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15104,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 944,
+        "name": "星耀磁轴",
+        "brand": "Aula",
+        "magneticFlux": 544,
+        "color": "#a7a4f9"
+      },
+      "display": {
+        "name": "Starlight"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15120,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 945,
+        "name": "冰玄磁轴",
+        "brand": "Aula",
+        "magneticFlux": 509,
+        "color": "#a9a0a0"
+      },
+      "display": {
+        "name": "Mystic Ice"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15136,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 946,
+        "name": "冰音磁轴",
+        "brand": "Aula",
+        "magneticFlux": 442,
+        "color": "#c9d3d1"
+      },
+      "display": {
+        "name": "Ice Sound"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15152,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 947,
+        "name": "冰龙磁轴",
+        "brand": "Aula",
+        "magneticFlux": 539,
+        "color": "#d0c3c3"
+      },
+      "display": {
+        "name": "Ice Dragon"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15168,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 21376,
+      "vendor": {
+        "id": 948,
+        "name": "冰玉磁轴",
+        "brand": "Aula",
+        "magneticFlux": 425,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Ice Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15184,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 13568,
+      "vendor": {
+        "id": 949,
+        "name": "雷影磁轴",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#f5f2f2"
+      },
+      "display": {
+        "name": "Thunder Shadow"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5411"
+      ]
+    },
+    {
+      "axisV2Id": 15200,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22944,
+      "vendor": {
+        "id": 950,
+        "name": "极光磁轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#68e12a"
+      },
+      "display": {
+        "name": "Kailh Aurora Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-15200.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c2d",
+        "1ca6:1c4e",
+        "1ca6:1107",
+        "1ca6:1109"
+      ]
+    },
+    {
+      "axisV2Id": 15216,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 951,
+        "name": "龙驹轴",
+        "brand": "other",
+        "magneticFlux": 700,
+        "color": "#f5efef"
+      },
+      "display": {
+        "name": "Dragon Steed"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15232,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 952,
+        "name": "晶域轴",
+        "brand": "other",
+        "magneticFlux": 470,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Crystal Realm"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15248,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 953,
+        "name": "飓风磁轴",
+        "brand": "other",
+        "magneticFlux": 560
+      },
+      "display": {
+        "name": "Hurricane"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c3b"
+      ]
+    },
+    {
+      "axisV2Id": 15264,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 954,
+        "name": "琉璃轴",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#26ba75"
+      },
+      "display": {
+        "name": "Polar Evo Glass",
+        "image": "assets/hall-effect-switches/images/profile-15264.jpg"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15280,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 955,
+        "name": "钛灵磁轴",
+        "brand": "Aula",
+        "magneticFlux": 500,
+        "color": "#923c3c"
+      },
+      "display": {
+        "name": "Titanium Spirit"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15296,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 956,
+        "name": "钛晶磁轴",
+        "brand": "Aula",
+        "magneticFlux": 510,
+        "color": "#cbb4b4"
+      },
+      "display": {
+        "name": "Titanium Crystal"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15312,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 957,
+        "name": "飓风磁轴",
+        "brand": "other",
+        "magneticFlux": 520,
+        "color": "#c8b4b4"
+      },
+      "display": {
+        "name": "Hurricane"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c24",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15328,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 958,
+        "name": "辉月八宝轴",
+        "brand": "WuqueStudio",
+        "magneticFlux": 420,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Babao Moonlight"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:0916",
+        "1ca6:091d",
+        "1ca6:7701"
+      ]
+    },
+    {
+      "axisV2Id": 15344,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 22608,
+      "vendor": {
+        "id": 959,
+        "name": "马轴",
+        "brand": "TTC",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "Horse Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-5552.png"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3801"
+      ]
+    },
+    {
+      "axisV2Id": 15360,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 960,
+        "name": "星云磁轴",
+        "brand": "Aula",
+        "magneticFlux": 520,
+        "color": "#e76565"
+      },
+      "display": {
+        "name": "Nebula"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15376,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 961,
+        "name": "云青磁轴",
+        "brand": "other",
+        "magneticFlux": 560,
+        "color": "#5c2ef2"
+      },
+      "display": {
+        "name": "Cloud Cyan"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:030e"
+      ]
+    },
+    {
+      "axisV2Id": 15392,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 21888,
+      "vendor": {
+        "id": 962,
+        "name": "暴雪八宝轴",
+        "brand": "WuqueStudio",
+        "magneticFlux": 610,
+        "color": "#f4c9cc"
+      },
+      "display": {
+        "name": "Babao Blizzard"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c24",
+        "1ca6:1c4c",
+        "1ca6:1c50",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15408,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 963,
+        "name": "万磁V2",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#8df4e6"
+      },
+      "display": {
+        "name": "Magneto V2"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c35"
+      ]
+    },
+    {
+      "axisV2Id": 15424,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 19700,
+      "vendor": {
+        "id": 964,
+        "name": "神驹轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#ffc527"
+      },
+      "display": {
+        "name": "Divine Steed"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:7a01"
+      ]
+    },
+    {
+      "axisV2Id": 15440,
+      "axisRangeMax": 4000,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 965,
+        "name": "冰刃咕噜轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#ede2e2"
+      },
+      "display": {
+        "name": "Ice Blade Gulu"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15456,
+      "axisRangeMax": 4000,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 966,
+        "name": "RX-0183磁轴",
+        "brand": "other",
+        "magneticFlux": 580,
+        "color": "#ee0a0a"
+      },
+      "display": {
+        "name": "RX-0183 Magnetic"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3803"
+      ]
+    },
+    {
+      "axisV2Id": 15472,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 967,
+        "name": "九紫璃晶轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#d9c9c9"
+      },
+      "display": {
+        "name": "Jiuzi Glass Crystal"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15488,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 968,
+        "name": "海木冰玉轴",
+        "brand": "other",
+        "magneticFlux": 580,
+        "color": "#26c96d"
+      },
+      "display": {
+        "name": "Haimu Ice Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15504,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 17408,
+      "vendor": {
+        "id": 969,
+        "name": "冰魂轴",
+        "brand": "other",
+        "magneticFlux": 440,
+        "color": "#51f10d"
+      },
+      "display": {
+        "name": "Ice Soul"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15520,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 8192,
+      "vendor": {
+        "id": 970,
+        "name": "神马轴",
+        "brand": "other",
+        "magneticFlux": 375,
+        "color": "#ffc527"
+      },
+      "display": {
+        "name": "Divine Horse"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15536,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 17392,
+      "vendor": {
+        "id": 971,
+        "name": "豹富粉轴",
+        "brand": "KaiHua",
+        "magneticFlux": 430,
+        "color": "#eec4f7"
+      },
+      "display": {
+        "name": "Lucky Leopard Pink"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:7209"
+      ]
+    },
+    {
+      "axisV2Id": 15552,
+      "axisRangeMax": 3560,
+      "axisCoefficient": 18841,
+      "vendor": {
+        "id": 972,
+        "name": "夜魔轴",
+        "brand": "other",
+        "magneticFlux": 356
+      },
+      "display": {
+        "name": "Night Demon"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4c08"
+      ]
+    },
+    {
+      "axisV2Id": 15568,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 973,
+        "name": "静音磁轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#2431ee"
+      },
+      "display": {
+        "name": "Silent Magnetic"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15584,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 974,
+        "name": "拿铁磁轴",
+        "brand": "other",
+        "magneticFlux": 350
+      },
+      "display": {
+        "name": "Latte",
+        "image": "assets/hall-effect-switches/images/xsyd-15584.jpg"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15600,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 975,
+        "name": "棱镜磁轴",
+        "brand": "other",
+        "magneticFlux": 500
+      },
+      "display": {
+        "name": "Prism"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15616,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 24832,
+      "vendor": {
+        "id": 976,
+        "name": "双星磁轴",
+        "brand": "other",
+        "magneticFlux": 330
+      },
+      "display": {
+        "name": "Twin Stars"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15632,
+      "axisRangeMax": 3480,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 977,
+        "name": "七星轴",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Seven Stars"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15648,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 14592,
+      "vendor": {
+        "id": 978,
+        "name": "名龙晶磁",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#9efcff"
+      },
+      "display": {
+        "name": "Minglong Crystal"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:5908"
+      ]
+    },
+    {
+      "axisV2Id": 15664,
+      "axisRangeMax": 3560,
+      "axisCoefficient": 22016,
+      "vendor": {
+        "id": 979,
+        "name": "碧海之梦",
+        "brand": "WuqueStudio",
+        "magneticFlux": 450,
+        "color": "#4baa9a"
+      },
+      "display": {
+        "name": "Flux Dream of the Azure Sea",
+        "image": "assets/hall-effect-switches/images/profile-15664.jpg"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15680,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 24063,
+      "vendor": {
+        "id": 980,
+        "name": "星河之吻",
+        "brand": "WuqueStudio",
+        "magneticFlux": 450,
+        "color": "#e0baba"
+      },
+      "display": {
+        "name": "Flux Star Kiss",
+        "image": "assets/hall-effect-switches/images/profile-15680.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4405"
+      ]
+    },
+    {
+      "axisV2Id": 15696,
+      "axisRangeMax": 3460,
+      "axisCoefficient": 25088,
+      "vendor": {
+        "id": 981,
+        "name": "太阳之泪",
+        "brand": "WuqueStudio",
+        "magneticFlux": 450,
+        "color": "#dadab6"
+      },
+      "display": {
+        "name": "Flux Tears of the Sun",
+        "image": "assets/hall-effect-switches/images/profile-15696.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:4401",
+        "1ca6:4402"
+      ]
+    },
+    {
+      "axisV2Id": 15712,
+      "axisRangeMax": 3470,
+      "axisCoefficient": 23024,
+      "vendor": {
+        "id": 982,
+        "name": "皇家紫心",
+        "brand": "WuqueStudio",
+        "magneticFlux": 450,
+        "color": "#7258d9"
+      },
+      "display": {
+        "name": "Royal Purple Heart"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15728,
+      "axisRangeMax": 3560,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 983,
+        "name": "九紫白玉磁轴",
+        "brand": "other",
+        "magneticFlux": 356
+      },
+      "display": {
+        "name": "Jiuzi White Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15744,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20992,
+      "vendor": {
+        "id": 984,
+        "name": "墨羽轴",
+        "brand": "KaiHua",
+        "magneticFlux": 370,
+        "color": "#bebf8c"
+      },
+      "display": {
+        "name": "Ink Feather"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:7209"
+      ]
+    },
+    {
+      "axisV2Id": 15760,
+      "axisRangeMax": 3480,
+      "axisCoefficient": 19679,
+      "vendor": {
+        "id": 985,
+        "name": "白曜轴",
+        "brand": "KaiHua",
+        "magneticFlux": 350,
+        "color": "#caeff7"
+      },
+      "display": {
+        "name": "White Radiance"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:7209",
+        "1ca6:7203"
+      ]
+    },
+    {
+      "axisV2Id": 15776,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20992,
+      "vendor": {
+        "id": 986,
+        "name": "晶岚轴",
+        "brand": "KaiHua",
+        "magneticFlux": 370,
+        "color": "#dae1ac"
+      },
+      "display": {
+        "name": "Crystal Mist"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:7209",
+        "1ca6:7202"
+      ]
+    },
+    {
+      "axisV2Id": 15792,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 987,
+        "name": "极光轴",
+        "brand": "KaiHua",
+        "magneticFlux": 440,
+        "color": "#e69a9a"
+      },
+      "display": {
+        "name": "Aurora Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-15792.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:3a06",
+        "1ca6:7209",
+        "1ca6:7204"
+      ]
+    },
+    {
+      "axisV2Id": 15808,
+      "axisRangeMax": 3380,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 988,
+        "name": "暮光磁轴",
+        "brand": "other",
+        "magneticFlux": 338,
+        "color": "#7004ed"
+      },
+      "display": {
+        "name": "Twilight"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15824,
+      "axisRangeMax": 3350,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 989,
+        "name": "悟空pro磁轴",
+        "brand": "other",
+        "magneticFlux": 335,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Wukong Pro"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15840,
+      "axisRangeMax": 3210,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 990,
+        "name": "星光磁轴",
+        "brand": "other",
+        "magneticFlux": 321,
+        "color": "#fff4f4"
+      },
+      "display": {
+        "name": "Starlight HE"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15856,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 19968,
+      "vendor": {
+        "id": 991,
+        "name": "旋风磁轴",
+        "brand": "other",
+        "magneticFlux": 345,
+        "color": "#ffd3d3"
+      },
+      "display": {
+        "name": "Whirlwind"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:1c2d",
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 15872,
+      "axisRangeMax": 3720,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 992,
+        "name": "灵玉轴",
+        "brand": "other",
+        "magneticFlux": 372,
+        "color": "#f11d5c"
+      },
+      "display": {
+        "name": "Spirit Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15888,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 993,
+        "name": "灵音轴",
+        "brand": "other",
+        "magneticFlux": 345,
+        "color": "#6363f9"
+      },
+      "display": {
+        "name": "Spirit Sound"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15904,
+      "axisRangeMax": 3700,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 994,
+        "name": "灵石轴",
+        "brand": "other",
+        "magneticFlux": 370,
+        "color": "#eb9af8"
+      },
+      "display": {
+        "name": "Spirit Stone"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 15920,
+      "axisRangeMax": 3580,
+      "axisCoefficient": 18928,
+      "vendor": {
+        "id": 995,
+        "name": "灵晶轴",
+        "brand": "other",
+        "magneticFlux": 358,
+        "color": "#1d9ed5"
+      },
+      "display": {
+        "name": "Spirit Crystal",
+        "image": "assets/hall-effect-switches/images/xsyd-15920.jpg"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:7b07",
+        "1ca6:8701"
+      ]
+    },
+    {
+      "axisV2Id": 15936,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 996,
+        "name": "神马轴",
+        "brand": "other",
+        "magneticFlux": 345,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Divine Horse"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:7a02"
+      ]
+    },
+    {
+      "axisV2Id": 15952,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 997,
+        "name": "宝马磁轴",
+        "brand": "other",
+        "magneticFlux": 350
+      },
+      "display": {
+        "name": "Noble Horse",
+        "aliases": [
+          "BMW Magnetic"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-15952.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:7202",
+        "1ca6:7203",
+        "1ca6:7204"
+      ]
+    },
+    {
+      "axisV2Id": 15968,
+      "axisRangeMax": 3150,
+      "axisCoefficient": 25856,
+      "vendor": {
+        "id": 998,
+        "name": "玉龙轴",
+        "brand": "GATERON",
+        "magneticFlux": 315
+      },
+      "display": {
+        "name": "Magnetic Jade Dragon",
+        "image": "assets/hall-effect-switches/images/profile-15968.webp"
+      },
+      "sources": [
+        "1ca6:1508",
+        "1ca6:7202",
+        "1ca6:7203",
+        "1ca6:7204"
+      ]
+    },
+    {
+      "axisV2Id": 15984,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18784,
+      "vendor": {
+        "id": 999,
+        "name": "禾金轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#52ed10"
+      },
+      "display": {
+        "name": "Hejin"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 16000,
+      "axisRangeMax": 3330,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 1000,
+        "name": "禾金蓝玉轴",
+        "brand": "other",
+        "magneticFlux": 470
+      },
+      "display": {
+        "name": "Hejin Blue Jade"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 16016,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 18928,
+      "vendor": {
+        "id": 1001,
+        "name": "极磁轴v2",
+        "brand": "other",
+        "magneticFlux": 355
+      },
+      "display": {
+        "name": "Polar V2"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 16032,
+      "axisRangeMax": 3520,
+      "axisCoefficient": 18928,
+      "vendor": {
+        "id": 1002,
+        "name": "云玉磁轴",
+        "brand": "other",
+        "magneticFlux": 355
+      },
+      "display": {
+        "name": "Cloud Jade",
+        "image": "assets/hall-effect-switches/images/profile-16032.jpg"
+      },
+      "sources": [
+        "1ca6:054e"
+      ]
+    },
+    {
+      "axisV2Id": 16176,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1011,
+        "name": "HUANO SYRUP",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#cdb2b2"
+      },
+      "display": {
+        "name": "Huano Syrup"
+      },
+      "sources": [
+        "1ca6:0e04",
+        "1ca6:0e05"
+      ]
+    },
+    {
+      "axisV2Id": 16224,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20736,
+      "vendor": {
+        "id": 1014,
+        "name": "赤星轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#f55014"
+      },
+      "display": {
+        "name": "Red Star"
+      },
+      "sources": [
+        "1ca6:3a06"
+      ]
+    },
+    {
+      "axisV2Id": 16400,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1025,
+        "name": "星瞳磁轴",
+        "brand": "other",
+        "magneticFlux": 360
+      },
+      "display": {
+        "name": "Huano Starry Pupil HE",
+        "aliases": [
+          "Star Pupil"
+        ],
+        "image": "assets/hall-effect-switches/images/profile-16400.jpg"
+      },
+      "sources": [
+        "1ca6:300e"
+      ]
+    },
+    {
+      "axisV2Id": 16432,
+      "axisRangeMax": 3250,
+      "axisCoefficient": 26880,
+      "vendor": {
+        "id": 1027,
+        "name": "银摄政王轴",
+        "brand": "other",
+        "magneticFlux": 325
+      },
+      "display": {
+        "name": "Silver Regent"
+      },
+      "sources": [
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402"
+      ]
+    },
+    {
+      "axisV2Id": 16528,
+      "axisRangeMax": 3470,
+      "axisCoefficient": 21760,
+      "vendor": {
+        "id": 1033,
+        "name": "脉红轴",
+        "brand": "KaiHua",
+        "magneticFlux": 347,
+        "color": "#f20303"
+      },
+      "display": {
+        "name": "Pulse Red"
+      },
+      "sources": [
+        "1ca6:7209"
+      ]
+    },
+    {
+      "axisV2Id": 17008,
+      "axisRangeMax": 3610,
+      "axisCoefficient": 18100,
+      "vendor": {
+        "id": 1063,
+        "name": "Cyan Hill Switch",
+        "brand": "other",
+        "magneticFlux": 361,
+        "color": "#24ff02"
+      },
+      "display": {
+        "name": "Cyan Hill"
+      },
+      "sources": [
+        "1ca6:0554"
+      ]
+    },
+    {
+      "axisV2Id": 17056,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 18600,
+      "vendor": {
+        "id": 1066,
+        "name": "白星轴",
+        "brand": "other",
+        "magneticFlux": 355,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "White Star"
+      },
+      "sources": [
+        "1ca6:0557"
+      ]
+    },
+    {
+      "axisV2Id": 18560,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 1160,
+        "name": "星瞳轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Star Pupil"
+      },
+      "sources": [
+        "1ca6:300d",
+        "1ca6:3009",
+        "1ca6:5424",
+        "1ca6:9301"
+      ]
+    },
+    {
+      "axisV2Id": 20048,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 14080,
+      "vendor": {
+        "id": 1253,
+        "name": "澜轴",
+        "brand": "other",
+        "magneticFlux": 350
+      },
+      "display": {
+        "name": "Wave"
+      },
+      "sources": [
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402"
+      ]
+    },
+    {
+      "axisV2Id": 20064,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 1254,
+        "name": "UFO幻紫轴",
+        "brand": "ZLXQ",
+        "magneticFlux": 450,
+        "color": "#6c099d"
+      },
+      "display": {
+        "name": "UFO Phantom Purple",
+        "image": "assets/hall-effect-switches/images/profile-20064.webp"
+      },
+      "sources": [
+        "1ca6:4405",
+        "1ca6:4401",
+        "1ca6:4402"
+      ]
+    },
+    {
+      "axisV2Id": 20080,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1255,
+        "name": "UFO银雾轴",
+        "brand": "ZLXQ",
+        "magneticFlux": 500,
+        "color": "#b7b7b7"
+      },
+      "display": {
+        "name": "UFO Silver Mist"
+      },
+      "sources": [
+        "1ca6:2c14"
+      ]
+    },
+    {
+      "axisV2Id": 20224,
+      "axisRangeMax": 3470,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1264,
+        "name": "高特赤霄轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#f92323"
+      },
+      "display": {
+        "name": "Outemu Chixiao",
+        "image": "assets/hall-effect-switches/images/profile-4880.webp"
+      },
+      "sources": [
+        "1ca6:7401"
+      ]
+    },
+    {
+      "axisV2Id": 20256,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 1266,
+        "name": "暴风磁轴",
+        "brand": "other",
+        "magneticFlux": 345
+      },
+      "display": {
+        "name": "Storm"
+      },
+      "sources": [
+        "1ca6:1c4e"
+      ]
+    },
+    {
+      "axisV2Id": 20288,
+      "axisRangeMax": 3350,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1268,
+        "name": "禾金8.0磁轴",
+        "brand": "other",
+        "magneticFlux": 403
+      },
+      "display": {
+        "name": "Hejin 8.0"
+      },
+      "sources": [
+        "1ca6:0553"
+      ]
+    },
+    {
+      "axisV2Id": 20480,
+      "axisRangeMax": 2700,
+      "axisCoefficient": 10752,
+      "vendor": {
+        "id": 1280,
+        "name": "3D磁轴",
+        "brand": "XSYD",
+        "magneticFlux": 400,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "3D Magnetic"
+      },
+      "sources": [
+        "1ca6:1508"
+      ]
+    },
+    {
+      "axisV2Id": 21568,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1348,
+        "name": "Liora",
+        "brand": "AEONEX",
+        "magneticFlux": 380,
+        "color": "#f7f7f7"
+      },
+      "display": {
+        "name": "Liora"
+      },
+      "sources": [
+        "1ca6:0409"
+      ]
+    },
+    {
+      "axisV2Id": 21904,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 1369,
+        "name": "水晶海妖轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#f5f5f5"
+      },
+      "display": {
+        "name": "Crystal Siren",
+        "image": "assets/hall-effect-switches/images/xsyd-21904.png"
+      },
+      "sources": [
+        "1ca6:300b"
+      ]
+    },
+    {
+      "axisV2Id": 22816,
+      "axisRangeMax": 3534,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1426,
+        "name": "桃晶轴",
+        "brand": "other",
+        "magneticFlux": 473,
+        "color": "#ff27f1"
+      },
+      "display": {
+        "name": "Peach Crystal"
+      },
+      "sources": [
+        "1ca6:055a",
+        "1ca6:0561",
+        "1ca6:0562"
+      ]
+    },
+    {
+      "axisV2Id": 22832,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1427,
+        "name": "冰魄磁轴",
+        "brand": "other",
+        "magneticFlux": 530,
+        "color": "#00e5ff"
+      },
+      "display": {
+        "name": "Ice Spirit"
+      },
+      "sources": [
+        "1ca6:6809"
+      ]
+    },
+    {
+      "axisV2Id": 39376,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 2461,
+        "name": "磁王Pro",
+        "brand": "other",
+        "magneticFlux": 474
+      },
+      "display": {
+        "name": "Magnetic King Pro"
+      },
+      "sources": [
+        "1ca6:450b"
+      ]
+    },
+    {
+      "axisV2Id": 39392,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 2462,
+        "name": "桃夭轴",
+        "brand": "other",
+        "magneticFlux": 474,
+        "color": "#fb4848"
+      },
+      "display": {
+        "name": "Peach Blossom"
+      },
+      "sources": [
+        "1ca6:450b"
+      ]
+    },
+    {
+      "axisV2Id": 4736,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 14592,
+      "vendor": {
+        "id": 296,
+        "name": "麒麟MAX",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#b34b05"
+      },
+      "display": {
+        "name": "Qilin Max"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:0311",
+        "1ca6:030f"
+      ],
+      "inputCurve": [
+        3450,
+        14592
+      ]
+    },
+    {
+      "axisV2Id": 4768,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 298,
+        "name": "海木有声磁轴",
+        "brand": "other",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "Haimu Clicky HE"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 4784,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 21760,
+      "vendor": {
+        "id": 299,
+        "name": "Quicksilver SilentV2",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Preflow QuickSilver Silent V2",
+        "image": "assets/hall-effect-switches/images/profile-4784.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        21760
+      ]
+    },
+    {
+      "axisV2Id": 4800,
+      "axisRangeMax": 3440,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 300,
+        "name": "Otemu Silent Peach",
+        "brand": "other",
+        "magneticFlux": 380,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Outemu Magnetic Silent Peach",
+        "image": "assets/hall-effect-switches/images/profile-4800.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3440,
+        19456
+      ]
+    },
+    {
+      "axisV2Id": 4848,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 303,
+        "name": "GEON Raw HE",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "GEON Raw HE",
+        "image": "assets/hall-effect-switches/images/profile-4848.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 4880,
+      "axisRangeMax": 3470,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 305,
+        "name": "高特赤霄轴",
+        "brand": "other",
+        "magneticFlux": 600
+      },
+      "display": {
+        "name": "Outemu Chixiao",
+        "image": "assets/hall-effect-switches/images/profile-4880.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3470,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 4896,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 306,
+        "name": "Gateron Jade pro",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Gateron Magnetic Jade Pro",
+        "image": "assets/images/he_switch_images/4128.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 4912,
+      "axisRangeMax": 3410,
+      "axisCoefficient": 19500,
+      "vendor": {
+        "id": 307,
+        "name": "Gateron Jade  max",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Gateron Magnetic Jade Max",
+        "image": "assets/images/he_switch_images/4224.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3410,
+        19500
+      ]
+    },
+    {
+      "axisV2Id": 4928,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 308,
+        "name": "TTC KOM",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "TTC KOM",
+        "image": "assets/hall-effect-switches/images/profile-4928.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 4944,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 20100,
+      "vendor": {
+        "id": 309,
+        "name": "TTC Uranus E sports",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "TTC Uranus eSports",
+        "image": "assets/hall-effect-switches/images/profile-4944.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        20100
+      ]
+    },
+    {
+      "axisV2Id": 4976,
+      "axisRangeMax": 3650,
+      "axisCoefficient": 16128,
+      "vendor": {
+        "id": 311,
+        "name": "月光轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#c1ffd2"
+      },
+      "display": {
+        "name": "Moonlight"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3650,
+        16128
+      ]
+    },
+    {
+      "axisV2Id": 5008,
+      "axisRangeMax": 3620,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 313,
+        "name": "test",
+        "brand": "other",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "OEM Test Profile"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3620,
+        20224
+      ]
+    },
+    {
+      "axisV2Id": 5024,
+      "axisRangeMax": 3340,
+      "axisCoefficient": 20200,
+      "vendor": {
+        "id": 314,
+        "name": "Owlab Ti",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Owlab Ti HE",
+        "image": "assets/hall-effect-switches/images/profile-5024.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3340,
+        20200
+      ]
+    },
+    {
+      "axisV2Id": 5040,
+      "axisRangeMax": 3310,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 315,
+        "name": "UR Ice Extreme",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "UR Studio Ice Extreme",
+        "image": "assets/hall-effect-switches/images/profile-5040.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3310,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 5056,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 316,
+        "name": "Quicksilver V2S",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Preflow QuickSilver V2S",
+        "image": "assets/hall-effect-switches/images/profile-5056.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 5072,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 317,
+        "name": "Gravastar Ufo",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "GravaStar UFO Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-5072.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:1b0a",
+        "1ca6:1b10"
+      ],
+      "inputCurve": [
+        3450,
+        17152
+      ]
+    },
+    {
+      "axisV2Id": 5280,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 16896,
+      "vendor": {
+        "id": 330,
+        "name": "玉霜磁轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#fffbfb"
+      },
+      "display": {
+        "name": "Jade Frost"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        16896
+      ]
+    },
+    {
+      "axisV2Id": 5440,
+      "axisRangeMax": 3220,
+      "axisCoefficient": 23808,
+      "vendor": {
+        "id": 340,
+        "name": "极磁·暮曜轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#1505fe"
+      },
+      "display": {
+        "name": "Polar Twilight"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3220,
+        23808
+      ]
+    },
+    {
+      "axisV2Id": 5536,
+      "axisRangeMax": 4000,
+      "axisCoefficient": 13696,
+      "vendor": {
+        "id": 346,
+        "name": "Wooting Lekker Tikken",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Wooting Lekker Tikken",
+        "image": "assets/hall-effect-switches/images/profile-5536.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        4000,
+        13696
+      ]
+    },
+    {
+      "axisV2Id": 5552,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22608,
+      "vendor": {
+        "id": 347,
+        "name": "TTC Horse",
+        "brand": "TTC",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Horse Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-5552.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        22608
+      ]
+    },
+    {
+      "axisV2Id": 5568,
+      "axisRangeMax": 4050,
+      "axisCoefficient": 14336,
+      "vendor": {
+        "id": 348,
+        "name": "Drunkdeer Qian",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "DrunkDeer Qian",
+        "image": "assets/hall-effect-switches/images/profile-5568.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        4050,
+        14336
+      ]
+    },
+    {
+      "axisV2Id": 5584,
+      "axisRangeMax": 3285,
+      "axisCoefficient": 21888,
+      "vendor": {
+        "id": 349,
+        "name": "Keytock Nova",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "KeyTok NOVA",
+        "image": "assets/hall-effect-switches/images/profile-5584.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3285,
+        21888
+      ]
+    },
+    {
+      "axisV2Id": 5616,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 26624,
+      "vendor": {
+        "id": 351,
+        "name": "Gateron Jade Ultra",
+        "brand": "GATERON",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Magnetic Jade Ultra",
+        "image": "assets/hall-effect-switches/images/profile-4672.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3200,
+        26624
+      ]
+    },
+    {
+      "axisV2Id": 5696,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 356,
+        "name": "乾元轴",
+        "brand": "other",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "Qianyuan"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:5701"
+      ],
+      "inputCurve": [
+        3600,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 5824,
+      "axisRangeMax": 3220,
+      "axisCoefficient": 21248,
+      "vendor": {
+        "id": 364,
+        "name": "旋风磁轴V2",
+        "brand": "GATERON",
+        "magneticFlux": 300
+      },
+      "display": {
+        "name": "Whirlwind V2"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3220,
+        21248
+      ]
+    },
+    {
+      "axisV2Id": 8976,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 561,
+        "name": "胧玉磁轴",
+        "brand": "other",
+        "magneticFlux": 400
+      },
+      "display": {
+        "name": "Misty Jade"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:1b0a",
+        "1ca6:1b10"
+      ],
+      "inputCurve": [
+        3500,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 16048,
+      "axisRangeMax": 2800,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 1003,
+        "name": "Quicksilver Ghost",
+        "brand": "other",
+        "magneticFlux": 380,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Quicksilver Ghost",
+        "image": "assets/hall-effect-switches/images/xsyd-16048.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:0552"
+      ],
+      "inputCurve": [
+        2800,
+        22528
+      ]
+    },
+    {
+      "axisV2Id": 16064,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 1004,
+        "name": "Quicksilver SilentV3",
+        "brand": "other",
+        "magneticFlux": 600,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Quicksilver Silent V3",
+        "image": "assets/hall-effect-switches/images/xsyd-16064.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        18432
+      ]
+    },
+    {
+      "axisV2Id": 16080,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 1005,
+        "name": "Talon",
+        "brand": "other",
+        "magneticFlux": 570,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Talon",
+        "image": "assets/hall-effect-switches/images/xsyd-16080.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        19456
+      ]
+    },
+    {
+      "axisV2Id": 16096,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 16640,
+      "vendor": {
+        "id": 1006,
+        "name": "KTT云磁轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#e60b0b"
+      },
+      "display": {
+        "name": "KTT Cloud"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3450,
+        16640
+      ]
+    },
+    {
+      "axisV2Id": 16112,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1007,
+        "name": "月琥轴",
+        "brand": "other",
+        "magneticFlux": 440
+      },
+      "display": {
+        "name": "Moon Amber"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 16128,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 25728,
+      "vendor": {
+        "id": 1008,
+        "name": "玉衡轴",
+        "brand": "other",
+        "magneticFlux": 360
+      },
+      "display": {
+        "name": "Everglide YuHeng Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-16128.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:3007"
+      ],
+      "inputCurve": [
+        3200,
+        25728
+      ]
+    },
+    {
+      "axisV2Id": 16144,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1009,
+        "name": "水晶四方轴",
+        "brand": "other",
+        "magneticFlux": 580,
+        "color": "#d61818"
+      },
+      "display": {
+        "name": "Crystal Square"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 16160,
+      "axisRangeMax": 3300,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 1010,
+        "name": "水晶八仙轴",
+        "brand": "other",
+        "magneticFlux": 550,
+        "color": "#131aeb"
+      },
+      "display": {
+        "name": "Crystal Eight Immortals"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3300,
+        22528
+      ]
+    },
+    {
+      "axisV2Id": 16192,
+      "axisRangeMax": 3700,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1012,
+        "name": "十字水晶磁轴",
+        "brand": "other",
+        "magneticFlux": 550
+      },
+      "display": {
+        "name": "Crystal Cross"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3700,
+        17664
+      ]
+    },
+    {
+      "axisV2Id": 16208,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1013,
+        "name": "蓝天磁轴",
+        "brand": "other",
+        "magneticFlux": 530,
+        "color": "#0e46e0"
+      },
+      "display": {
+        "name": "Blue Sky"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 16240,
+      "axisRangeMax": 3620,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 1015,
+        "name": "通孔磁轴",
+        "brand": "other",
+        "magneticFlux": 470,
+        "color": "#e7310c"
+      },
+      "display": {
+        "name": "Through-Hole HE"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:0552"
+      ],
+      "inputCurve": [
+        3620,
+        20224
+      ]
+    },
+    {
+      "axisV2Id": 16416,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 19200,
+      "vendor": {
+        "id": 1026,
+        "name": "biga轴",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#32ee0c"
+      },
+      "display": {
+        "name": "Biga"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:7e01"
+      ],
+      "inputCurve": [
+        3500,
+        19200
+      ]
+    },
+    {
+      "axisV2Id": 16448,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 1028,
+        "name": "GJP Gateron jade pro",
+        "brand": "GATERON",
+        "magneticFlux": 339,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "GJP Magnetic Jade Pro",
+        "image": "assets/images/he_switch_images/4128.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 16464,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 22800,
+      "vendor": {
+        "id": 1029,
+        "name": "GWT Gateron KS-20 wo",
+        "brand": "GATERON",
+        "magneticFlux": 343,
+        "color": "#15fb05"
+      },
+      "display": {
+        "name": "GWT KS-20 White",
+        "image": "assets/hall-effect-switches/images/profile-16464.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3430,
+        22800
+      ]
+    },
+    {
+      "axisV2Id": 16480,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 19000,
+      "vendor": {
+        "id": 1030,
+        "name": "GG2 Gateron gaming",
+        "brand": "GATERON",
+        "magneticFlux": 340
+      },
+      "display": {
+        "name": "GG2 Gaming",
+        "image": "assets/images/he_switch_images/4144.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        19000
+      ]
+    },
+    {
+      "axisV2Id": 16496,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1031,
+        "name": "Veryperi",
+        "brand": "VARO",
+        "magneticFlux": 350,
+        "color": "#ffd0ff"
+      },
+      "display": {
+        "name": "Very Peri"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 16512,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 1032,
+        "name": "VA2 NC veryperi",
+        "brand": "GATERON",
+        "magneticFlux": 339,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "VA2 NC Very Peri"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 16544,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 18176,
+      "vendor": {
+        "id": 1034,
+        "name": "Lucent",
+        "brand": "other",
+        "magneticFlux": 340
+      },
+      "display": {
+        "name": "Lucent"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:7502"
+      ],
+      "inputCurve": [
+        3400,
+        18176
+      ]
+    },
+    {
+      "axisV2Id": 16560,
+      "axisRangeMax": 3470,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1035,
+        "name": "Pulse Red",
+        "brand": "KEYNETIX",
+        "magneticFlux": 347,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Pulse Red"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3470,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 16576,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 18688,
+      "vendor": {
+        "id": 1036,
+        "name": "Silent Storm",
+        "brand": "KEYNETIX",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Silent Storm"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        18688
+      ]
+    },
+    {
+      "axisV2Id": 16592,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1037,
+        "name": "HELIOS",
+        "brand": "TTC",
+        "magneticFlux": 342
+      },
+      "display": {
+        "name": "TTC Helios HE",
+        "image": "assets/hall-effect-switches/images/profile-16592.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16608,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1038,
+        "name": "POSEIDO",
+        "brand": "TTC",
+        "magneticFlux": 342
+      },
+      "display": {
+        "name": "Poseidon Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-16608.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16624,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 22800,
+      "vendor": {
+        "id": 1039,
+        "name": "GATERON Jade HE",
+        "brand": "GATERON",
+        "magneticFlux": 343,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Magnetic Jade HE",
+        "image": "assets/images/he_switch_images/4112.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3430,
+        22800
+      ]
+    },
+    {
+      "axisV2Id": 16640,
+      "axisRangeMax": 3410,
+      "axisCoefficient": 19500,
+      "vendor": {
+        "id": 1040,
+        "name": "GATERON Jade Max HE",
+        "brand": "GATERON",
+        "magneticFlux": 341,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Jade Max HE",
+        "image": "assets/images/he_switch_images/4224.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3410,
+        19500
+      ]
+    },
+    {
+      "axisV2Id": 16656,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1041,
+        "name": "TTC King",
+        "brand": "TTC",
+        "magneticFlux": 342,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "TTC KOM",
+        "image": "assets/hall-effect-switches/images/profile-4928.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16672,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20100,
+      "vendor": {
+        "id": 1042,
+        "name": "TTC RGB King HE",
+        "brand": "TTC",
+        "magneticFlux": 339,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "TTC KOM RGB",
+        "image": "assets/hall-effect-switches/images/profile-16672.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20100
+      ]
+    },
+    {
+      "axisV2Id": 16688,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22000,
+      "vendor": {
+        "id": 1043,
+        "name": "WS Flux       Clacky",
+        "brand": "WuqueStudio",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Flux Clacky",
+        "image": "assets/hall-effect-switches/images/profile-16688.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        22000
+      ]
+    },
+    {
+      "axisV2Id": 16704,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20200,
+      "vendor": {
+        "id": 1044,
+        "name": "WS Flux Babao L",
+        "brand": "WuqueStudio",
+        "magneticFlux": 350,
+        "color": "#fcfcfc"
+      },
+      "display": {
+        "name": "WS Flux Babao L"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        20200
+      ]
+    },
+    {
+      "axisV2Id": 16720,
+      "axisRangeMax": 3534,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 1045,
+        "name": "WS Flux      Culinan",
+        "brand": "WuqueStudio",
+        "magneticFlux": 353,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Wuque Studio WS Flux Cullinan",
+        "image": "assets/hall-effect-switches/images/profile-16720.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3534,
+        24576
+      ]
+    },
+    {
+      "axisV2Id": 16736,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 1046,
+        "name": "WS Flux Poseidon",
+        "brand": "WuqueStudio",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "WS Flux Poseidon"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        24576
+      ]
+    },
+    {
+      "axisV2Id": 16752,
+      "axisRangeMax": 3555,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 1047,
+        "name": "Heart of the Ocean",
+        "brand": "WuqueStudio",
+        "magneticFlux": 355,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Wuque Studio WS Flux Heart of the Ocean",
+        "image": "assets/hall-effect-switches/images/profile-16752.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3555,
+        24576
+      ]
+    },
+    {
+      "axisV2Id": 16768,
+      "axisRangeMax": 3310,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1048,
+        "name": "UR Studio ICE",
+        "brand": "other",
+        "magneticFlux": 331,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "UR Studio Ice"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3310,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16784,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 1049,
+        "name": "UFO (Purple)",
+        "brand": "ZLXQ",
+        "magneticFlux": 345,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "GravaStar UFO Purple",
+        "image": "assets/hall-effect-switches/images/profile-16784.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3450,
+        17152
+      ]
+    },
+    {
+      "axisV2Id": 16800,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1050,
+        "name": "UFO (Silver)",
+        "brand": "ZLXQ",
+        "magneticFlux": 355,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "UFO Silver"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3550,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 16816,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 1051,
+        "name": "GATERON Jade Pro HE",
+        "brand": "GATERON",
+        "magneticFlux": 339,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Jade Pro HE",
+        "image": "assets/images/he_switch_images/4128.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 16832,
+      "axisRangeMax": 3340,
+      "axisCoefficient": 20200,
+      "vendor": {
+        "id": 1052,
+        "name": "OWLAB Ti HE",
+        "brand": "other",
+        "magneticFlux": 334,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Owlab Ti HE",
+        "image": "assets/hall-effect-switches/images/profile-5024.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3340,
+        20200
+      ]
+    },
+    {
+      "axisV2Id": 16848,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 22800,
+      "vendor": {
+        "id": 1053,
+        "name": "Magnetic Jade Switch",
+        "brand": "GATERON",
+        "magneticFlux": 343,
+        "color": "#fcfcfc"
+      },
+      "display": {
+        "name": "Magnetic Jade",
+        "image": "assets/images/he_switch_images/4112.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3430,
+        22800
+      ]
+    },
+    {
+      "axisV2Id": 16864,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 22800,
+      "vendor": {
+        "id": 1054,
+        "name": "Magnetic Switch",
+        "brand": "GATERON",
+        "magneticFlux": 343,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Magnetic Switch"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3430,
+        22800
+      ]
+    },
+    {
+      "axisV2Id": 16880,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 1055,
+        "name": "Magnetic Pro Switch",
+        "brand": "GATERON",
+        "magneticFlux": 339,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Magnetic Pro"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 16896,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1056,
+        "name": "Magneto",
+        "brand": "TTC",
+        "magneticFlux": 342,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "TTC KOM",
+        "image": "assets/hall-effect-switches/images/profile-4928.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16912,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1057,
+        "name": "Aquarius Switch",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "TTC KTEK Aquarius",
+        "image": "assets/hall-effect-switches/images/profile-16912.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        17664
+      ]
+    },
+    {
+      "axisV2Id": 16928,
+      "axisRangeMax": 3440,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 1058,
+        "name": "Otemu Silent Peach",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Outemu Magnetic Silent Peach",
+        "image": "assets/hall-effect-switches/images/profile-4800.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3440,
+        19456
+      ]
+    },
+    {
+      "axisV2Id": 16944,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1059,
+        "name": "GEON Raw HE",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "GEON Raw HE",
+        "image": "assets/hall-effect-switches/images/profile-4848.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 16960,
+      "axisRangeMax": 3310,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1060,
+        "name": "UR Ice Extreme",
+        "brand": "other",
+        "magneticFlux": 331,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "UR Studio Ice Extreme",
+        "image": "assets/hall-effect-switches/images/profile-5040.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3310,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 16976,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 26624,
+      "vendor": {
+        "id": 1061,
+        "name": "Gateron Jade Ultra",
+        "brand": "GATERON",
+        "magneticFlux": 320,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "Magnetic Jade Ultra",
+        "image": "assets/hall-effect-switches/images/profile-4672.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3200,
+        26624
+      ]
+    },
+    {
+      "axisV2Id": 16992,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1062,
+        "name": "KING LITE Uranus",
+        "brand": "other",
+        "magneticFlux": 342,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "King Lite Uranus"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 17024,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 16896,
+      "vendor": {
+        "id": 1064,
+        "name": "曜光轴",
+        "brand": "other",
+        "magneticFlux": 340
+      },
+      "display": {
+        "name": "Yaoguang HE",
+        "image": "assets/images/he_switch_images/14608.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        16896
+      ]
+    },
+    {
+      "axisV2Id": 17040,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 18600,
+      "vendor": {
+        "id": 1065,
+        "name": "白星轴",
+        "brand": "other",
+        "magneticFlux": 355
+      },
+      "display": {
+        "name": "White Star"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3550,
+        18600
+      ]
+    },
+    {
+      "axisV2Id": 17072,
+      "axisRangeMax": 3530,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1067,
+        "name": "星光轴",
+        "brand": "other",
+        "magneticFlux": 353
+      },
+      "display": {
+        "name": "Starlight"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3530,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 17280,
+      "axisRangeMax": 3720,
+      "axisCoefficient": 14336,
+      "vendor": {
+        "id": 1080,
+        "name": "MP透明白磁轴",
+        "brand": "other",
+        "magneticFlux": 360
+      },
+      "display": {
+        "name": "MP Transparent White"
+      },
+      "sources": [
+        "1ca6:6003"
+      ],
+      "inputCurve": [
+        3600,
+        14336
+      ]
+    },
+    {
+      "axisV2Id": 18080,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 23808,
+      "vendor": {
+        "id": 1130,
+        "name": "极磁Ultra·晶曜磁轴",
+        "brand": "Unionwell",
+        "magneticFlux": 360,
+        "color": "#1008ff"
+      },
+      "display": {
+        "name": "Polar Ultra Crystal Shine"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3200,
+        23808
+      ]
+    },
+    {
+      "axisV2Id": 18576,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 21248,
+      "vendor": {
+        "id": 1161,
+        "name": "时空轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#c9c9c9"
+      },
+      "display": {
+        "name": "Spacetime"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        21248
+      ]
+    },
+    {
+      "axisV2Id": 18688,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 13568,
+      "vendor": {
+        "id": 1168,
+        "name": "青花轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#89eae3"
+      },
+      "display": {
+        "name": "Blue Porcelain"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:7803"
+      ],
+      "inputCurve": [
+        3600,
+        13568
+      ]
+    },
+    {
+      "axisV2Id": 18704,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 13312,
+      "vendor": {
+        "id": 1169,
+        "name": "极光静音磁轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#9cf1fb"
+      },
+      "display": {
+        "name": "Silent Aurora"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:7803"
+      ],
+      "inputCurve": [
+        3400,
+        13312
+      ]
+    },
+    {
+      "axisV2Id": 18800,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 16640,
+      "vendor": {
+        "id": 1175,
+        "name": "青玉磁轴",
+        "brand": "GUANZHUO",
+        "magneticFlux": 300,
+        "color": "#f9f8f8"
+      },
+      "display": {
+        "name": "Green Jade",
+        "image": "assets/hall-effect-switches/images/xsyd-18800.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        16640
+      ]
+    },
+    {
+      "axisV2Id": 18832,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 14720,
+      "vendor": {
+        "id": 1177,
+        "name": "烟云磁轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#ede360"
+      },
+      "display": {
+        "name": "Cloud Mist"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        14720
+      ]
+    },
+    {
+      "axisV2Id": 18912,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 14160,
+      "vendor": {
+        "id": 1182,
+        "name": "方衡轴",
+        "brand": "other",
+        "magneticFlux": 450,
+        "color": "#f2d336"
+      },
+      "display": {
+        "name": "Square Balance"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        14160
+      ]
+    },
+    {
+      "axisV2Id": 18928,
+      "axisRangeMax": 3390,
+      "axisCoefficient": 20000,
+      "vendor": {
+        "id": 1183,
+        "name": "双镜轴",
+        "brand": "other",
+        "magneticFlux": 339,
+        "color": "#0bfb23"
+      },
+      "display": {
+        "name": "Twin Mirrors"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3390,
+        20000
+      ]
+    },
+    {
+      "axisV2Id": 20096,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 18768,
+      "vendor": {
+        "id": 1256,
+        "name": "紫璃磁轴",
+        "brand": "other",
+        "magneticFlux": 495,
+        "color": "#e4aaaa"
+      },
+      "display": {
+        "name": "Purple Glass"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        18768
+      ]
+    },
+    {
+      "axisV2Id": 20112,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1257,
+        "name": "无极v3",
+        "brand": "other",
+        "magneticFlux": 340
+      },
+      "display": {
+        "name": "Infinity V3"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        17664
+      ]
+    },
+    {
+      "axisV2Id": 20128,
+      "axisRangeMax": 3550,
+      "axisCoefficient": 18928,
+      "vendor": {
+        "id": 1258,
+        "name": "曙光轴",
+        "brand": "other",
+        "magneticFlux": 355,
+        "color": "#b9ecf7"
+      },
+      "display": {
+        "name": "Daybreak"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3550,
+        18928
+      ]
+    },
+    {
+      "axisV2Id": 20144,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 16896,
+      "vendor": {
+        "id": 1259,
+        "name": "HaiMu",
+        "brand": "other",
+        "magneticFlux": 420
+      },
+      "display": {
+        "name": "Haimu"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        16896
+      ]
+    },
+    {
+      "axisV2Id": 20160,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20736,
+      "vendor": {
+        "id": 1260,
+        "name": "Capsule",
+        "brand": "Kailh",
+        "magneticFlux": 510,
+        "color": "#f2ddf2"
+      },
+      "display": {
+        "name": "Capsule"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        20736
+      ]
+    },
+    {
+      "axisV2Id": 20176,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1261,
+        "name": "Giant(635Gs)",
+        "brand": "Kailh",
+        "magneticFlux": 500,
+        "color": "#c6ddff"
+      },
+      "display": {
+        "name": "Giant 635 Gs"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 20192,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1262,
+        "name": "Giant(800Gs)",
+        "brand": "Kailh",
+        "magneticFlux": 500,
+        "color": "#b10aee"
+      },
+      "display": {
+        "name": "Giant 800 Gs"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 20208,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22944,
+      "vendor": {
+        "id": 1263,
+        "name": "Aurora",
+        "brand": "Kailh",
+        "magneticFlux": 590,
+        "color": "#4be81b"
+      },
+      "display": {
+        "name": "Aurora Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-15792.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        22944
+      ]
+    },
+    {
+      "axisV2Id": 20240,
+      "axisRangeMax": 3650,
+      "axisCoefficient": 18208,
+      "vendor": {
+        "id": 1265,
+        "name": "银翼轴",
+        "brand": "other",
+        "magneticFlux": 365
+      },
+      "display": {
+        "name": "Silver Wing"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:5801"
+      ],
+      "inputCurve": [
+        3650,
+        18208
+      ]
+    },
+    {
+      "axisV2Id": 20272,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1267,
+        "name": "白玉磁轴",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#06f555"
+      },
+      "display": {
+        "name": "White Jade"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3450,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 20496,
+      "axisRangeMax": 3520,
+      "axisCoefficient": 18432,
+      "vendor": {
+        "id": 1281,
+        "name": "Geon Freya",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "GEON Freya"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3520,
+        18432
+      ]
+    },
+    {
+      "axisV2Id": 20512,
+      "axisRangeMax": 3530,
+      "axisCoefficient": 20224,
+      "vendor": {
+        "id": 1282,
+        "name": "Polaris 2 Silent",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Polaris 2 Silent"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3530,
+        20224
+      ]
+    },
+    {
+      "axisV2Id": 20528,
+      "axisRangeMax": 3580,
+      "axisCoefficient": 17408,
+      "vendor": {
+        "id": 1283,
+        "name": "Tecsee EC HE",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Tecsee EC HE"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3580,
+        17408
+      ]
+    },
+    {
+      "axisV2Id": 20544,
+      "axisRangeMax": 3350,
+      "axisCoefficient": 22528,
+      "vendor": {
+        "id": 1284,
+        "name": "Offstudio X TNT Six Realms",
+        "brand": "other",
+        "magneticFlux": 335,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "OFF Studio x TNT Six Realms",
+        "image": "assets/hall-effect-switches/images/profile-20544.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3350,
+        22528
+      ]
+    },
+    {
+      "axisV2Id": 20560,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1285,
+        "name": "Gateron Magnetic Jade Delta Pink",
+        "brand": "other",
+        "magneticFlux": 340,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Magnetic Jade Delta Pink",
+        "image": "assets/hall-effect-switches/images/profile-20560.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 20576,
+      "axisRangeMax": 3800,
+      "axisCoefficient": 16384,
+      "vendor": {
+        "id": 1286,
+        "name": "Gateron Black lotus",
+        "brand": "other",
+        "magneticFlux": 380,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Magnetic Black Lotus",
+        "image": "assets/hall-effect-switches/images/profile-20576.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3800,
+        16384
+      ]
+    },
+    {
+      "axisV2Id": 20592,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 20480,
+      "vendor": {
+        "id": 1287,
+        "name": "Huano Latte",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Huano Latte Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-20592.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        20480
+      ]
+    },
+    {
+      "axisV2Id": 20608,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 1288,
+        "name": "Gateron Magnetic Jade Delta Dark",
+        "brand": "other",
+        "magneticFlux": 345,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Magnetic Jade Delta Dark",
+        "image": "assets/hall-effect-switches/images/profile-4640.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3450,
+        19456
+      ]
+    },
+    {
+      "axisV2Id": 20624,
+      "axisRangeMax": 3330,
+      "axisCoefficient": 20608,
+      "vendor": {
+        "id": 1289,
+        "name": "Gateron Magnetic Jade Delta Light",
+        "brand": "other",
+        "magneticFlux": 333
+      },
+      "display": {
+        "name": "Magnetic Jade Delta Light",
+        "image": "assets/hall-effect-switches/images/profile-4656.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3330,
+        20608
+      ]
+    },
+    {
+      "axisV2Id": 20640,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 19456,
+      "vendor": {
+        "id": 1290,
+        "name": "Everglide Cullinan",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Everglide Cullinan Magnetic",
+        "image": "assets/hall-effect-switches/images/profile-20640.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        19456
+      ]
+    },
+    {
+      "axisV2Id": 20656,
+      "axisRangeMax": 3534,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 1291,
+        "name": "Wuquestudio Diamond Cullinan",
+        "brand": "other",
+        "magneticFlux": 350,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Wuque Studio WS Flux Cullinan",
+        "image": "assets/hall-effect-switches/images/profile-16720.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3534,
+        24576
+      ]
+    },
+    {
+      "axisV2Id": 20672,
+      "axisRangeMax": 3430,
+      "axisCoefficient": 22800,
+      "vendor": {
+        "id": 1292,
+        "name": "Gateron KS-20 white",
+        "brand": "other",
+        "magneticFlux": 340,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Gateron KS-20 White",
+        "image": "assets/hall-effect-switches/images/profile-16464.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3430,
+        22800
+      ]
+    },
+    {
+      "axisV2Id": 20688,
+      "axisRangeMax": 3600,
+      "axisCoefficient": 16640,
+      "vendor": {
+        "id": 1293,
+        "name": "Huano Sakura",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Huano Sakura"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3600,
+        16640
+      ]
+    },
+    {
+      "axisV2Id": 20720,
+      "axisRangeMax": 3400,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1295,
+        "name": "Silent Didimdol HE",
+        "brand": "other",
+        "magneticFlux": 400,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Silent Didimdol HE",
+        "image": "assets/hall-effect-switches/images/xsyd-20720.png"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3400,
+        17664
+      ]
+    },
+    {
+      "axisV2Id": 20752,
+      "axisRangeMax": 3530,
+      "axisCoefficient": 17152,
+      "vendor": {
+        "id": 1297,
+        "name": "OKT透明磁轴",
+        "brand": "other",
+        "magneticFlux": 380
+      },
+      "display": {
+        "name": "OKT Transparent HE"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3530,
+        17152
+      ]
+    },
+    {
+      "axisV2Id": 22736,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 17920,
+      "vendor": {
+        "id": 1421,
+        "name": "White Flame HE",
+        "brand": "other",
+        "magneticFlux": 560,
+        "color": "#ffffff"
+      },
+      "display": {
+        "name": "White Flame HE"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        17920
+      ]
+    },
+    {
+      "axisV2Id": 22752,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1422,
+        "name": "冰耀轴",
+        "brand": "other",
+        "magneticFlux": 474,
+        "color": "#fb4848"
+      },
+      "display": {
+        "name": "Unionwell Ice Shine GT06",
+        "image": "assets/hall-effect-switches/images/profile-22752.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 22768,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1423,
+        "name": "雪耀轴",
+        "brand": "other",
+        "magneticFlux": 474,
+        "color": "#fb4848"
+      },
+      "display": {
+        "name": "Unionwell Polar Snow Shine",
+        "image": "assets/hall-effect-switches/images/profile-22768.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 22784,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1424,
+        "name": "八宝轴",
+        "brand": "other",
+        "magneticFlux": 474
+      },
+      "display": {
+        "name": "Babao"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 22800,
+      "axisRangeMax": 3420,
+      "axisCoefficient": 20500,
+      "vendor": {
+        "id": 1425,
+        "name": "混元轴",
+        "brand": "other",
+        "magneticFlux": 474,
+        "color": "#fb4848"
+      },
+      "display": {
+        "name": "Unionwell Primordial Unity GT06",
+        "image": "assets/hall-effect-switches/images/profile-22800.webp"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3420,
+        20500
+      ]
+    },
+    {
+      "axisV2Id": 22848,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 17664,
+      "vendor": {
+        "id": 1428,
+        "name": "极白轴",
+        "brand": "other",
+        "magneticFlux": 500,
+        "color": "#7cef09"
+      },
+      "display": {
+        "name": "Polar White"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        17664
+      ]
+    },
+    {
+      "axisV2Id": 22864,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 24576,
+      "vendor": {
+        "id": 1429,
+        "name": "珑轴",
+        "brand": "other",
+        "magneticFlux": 310,
+        "color": "#000000"
+      },
+      "display": {
+        "name": "Long"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:6a05"
+      ],
+      "inputCurve": [
+        3200,
+        24576
+      ]
+    },
+    {
+      "axisV2Id": 22880,
+      "axisRangeMax": 3700,
+      "axisCoefficient": 19712,
+      "vendor": {
+        "id": 1430,
+        "name": "幻象轴",
+        "brand": "other",
+        "magneticFlux": 375
+      },
+      "display": {
+        "name": "Phantom"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520",
+        "1ca6:0552"
+      ],
+      "inputCurve": [
+        3700,
+        19712
+      ]
+    },
+    {
+      "axisV2Id": 39328,
+      "axisRangeMax": 3895,
+      "axisCoefficient": 17200,
+      "vendor": {
+        "id": 2458,
+        "name": "Wooting Lekker",
+        "brand": "GATERON",
+        "magneticFlux": 505,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Wooting Lekker"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3895,
+        17200
+      ]
+    },
+    {
+      "axisV2Id": 39344,
+      "axisRangeMax": 3500,
+      "axisCoefficient": 22016,
+      "vendor": {
+        "id": 2459,
+        "name": "Wuquestudio Flux",
+        "brand": "WuqueStudio",
+        "magneticFlux": 4800,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Wuque Studio Flux",
+        "image": "assets/hall-effect-switches/images/profile-39344.jpg"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3500,
+        22016
+      ]
+    },
+    {
+      "axisV2Id": 39360,
+      "axisRangeMax": 3200,
+      "axisCoefficient": 25728,
+      "vendor": {
+        "id": 2460,
+        "name": "Union Well Polar",
+        "brand": "other",
+        "magneticFlux": 360,
+        "color": "#777777"
+      },
+      "display": {
+        "name": "Unionwell Polar"
+      },
+      "sources": [
+        "1ca6:4507",
+        "1ca6:4520"
+      ],
+      "inputCurve": [
+        3200,
+        25728
+      ]
+    }
+  ]
+}

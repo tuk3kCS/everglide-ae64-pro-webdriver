@@ -1,0 +1,1773 @@
+{
+  "4624": {
+    "name": "Magnetic Jade Clear",
+    "color": "#f5eaea"
+  },
+  "4640": {
+    "name": "Magnetic Jade Delta Dark",
+    "image": "assets/hall-effect-switches/images/profile-4640.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch2.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "evidence": "Gateron displays the dark green stem under Dark Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    }
+  },
+  "4656": {
+    "name": "Magnetic Jade Delta Light",
+    "image": "assets/hall-effect-switches/images/profile-4656.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "evidence": "Gateron displays the light green stem under Light Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    }
+  },
+  "4672": {
+    "name": "Magnetic Jade Ultra",
+    "color": "#12f27a",
+    "image": "assets/hall-effect-switches/images/profile-4672.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2511/05/products/gateron-magnetic-jade-ultra-switch4.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-ultra-switch-set",
+      "evidence": "Gateron product gallery for 磁玉Ultra. Its 3.2 mm stated travel is consistent with 3.215 mm in this profile."
+    }
+  },
+  "4688": {
+    "name": "Magnetic Jade PRO Dual-SMD",
+    "color": "#0df589",
+    "image": "assets/hall-effect-switches/images/profile-4688.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/29/products/gateron-magnetic-jade-pro-dual-smd-he-switch.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-pro-dual-smd-switch",
+      "evidence": "The distributor identifies 雙燈磁玉 as Jade PRO Dual-SMD at https://iqmore.com/gateron/gateron-jade-pro-dual-smd-switch/ . Gateron supplies the image."
+    }
+  },
+  "4736": {
+    "name": "Qilin Max",
+    "color": "#b34b05"
+  },
+  "4768": {
+    "name": "Haimu Clicky HE"
+  },
+  "4784": {
+    "name": "Preflow QuickSilver Silent V2",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4784.jpg",
+    "source": {
+      "image": "https://ecimg.cafe24img.com/pg2672b13591662073/preflow/web/product/big/20260818/3cb952f39b83a1bdb760656953b25b81.jpg",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%A0%80%EC%86%8C%EC%9D%8C-%ED%80%B5%EC%8B%A4%EB%B2%84-v2-quicksilver-silent-v2-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98/413/category/337/display/1/",
+      "evidence": "Product page title 프리플로우 저소음 퀵실버 V2 (QuickSilver Silent V2) 자석축 스위치 (10개)"
+    }
+  },
+  "4800": {
+    "name": "Outemu Magnetic Silent Peach",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4800.jpg",
+    "source": {
+      "image": "https://www.camkeys.com.au/cdn/shop/files/DSC01289-Edit-Edit.jpg?v=1780638049",
+      "page": "https://www.camkeys.com.au/products/outemu-magnetic-silent-peach",
+      "evidence": "Product page title Outemu Magnetic Silent Peach Hall Effect (HE) Linear Keyboard Switches\n – CamKeys"
+    }
+  },
+  "4848": {
+    "name": "GEON Raw HE",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4848.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/geon-raw-he-50g/2026/9e217685a8d0d5d8.webp",
+      "page": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
+      "evidence": "DPQP product photo labeled GEON Raw HE 50G. 50g variant shown. Profile does not specify force."
+    }
+  },
+  "4880": {
+    "name": "Outemu Chixiao",
+    "image": "assets/hall-effect-switches/images/profile-4880.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2214318874234/O1CN01CA8KTEa4z3I2vH2e_!!4611686018427387514-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_y5XxgKuRt2KY29Oz2ho53hvtA-rkOPPMuMW2MB5AeIk.html",
+      "evidence": "高特赤霄磁轴键程可调节瓦尔基里搭载适配特调十字轴心磁轴"
+    }
+  },
+  "4896": {
+    "name": "Gateron Magnetic Jade Pro",
+    "color": "#777777",
+    "image": "assets/images/he_switch_images/4128.webp",
+    "illustrationFrom": 4128
+  },
+  "4912": {
+    "name": "Gateron Magnetic Jade Max",
+    "color": "#777777",
+    "image": "assets/images/he_switch_images/4224.webp",
+    "illustrationFrom": 4224
+  },
+  "4928": {
+    "name": "TTC KOM",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4928.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-kom/2026/a0caf2d46f6d0129.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-kom",
+      "evidence": "DPQP product photo labeled TTC KOM"
+    }
+  },
+  "4944": {
+    "name": "TTC Uranus eSports",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4944.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-uranus-esports/2026/ca5b95fb9bc3e15c.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-uranus-esports",
+      "evidence": "DPQP product photo labeled TTC Uranus eSports"
+    }
+  },
+  "4976": {
+    "name": "Moonlight",
+    "color": "#c1ffd2"
+  },
+  "5008": {
+    "name": "OEM Test Profile"
+  },
+  "5024": {
+    "name": "Owlab Ti HE",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5024.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/owlab-ti-he-40g/2026/dba03eb9d42f7c5b.webp",
+      "page": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
+      "evidence": "DPQP product photo labeled OwLab Ti HE 40G. 40g and 50g product pages show identical photos."
+    }
+  },
+  "5040": {
+    "name": "UR Studio Ice Extreme",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5040.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ur-studio-ice-extreme/2026/aa745eb9be98351e.webp",
+      "page": "https://dpqp.jp/keyswitch/ur-studio-ice-extreme",
+      "evidence": "DPQP product photo labeled UR Studio Ice Extreme"
+    }
+  },
+  "5056": {
+    "name": "Preflow QuickSilver V2S",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5056.jpg",
+    "source": {
+      "image": "https://ecimg.cafe24img.com/pg2672b13591662073/preflow/web/product/big/20261021/25c2e3486a452c5cc1061974704b1a73.jpg",
+      "page": "https://www.preflow.co.kr/product/%ED%94%84%EB%A6%AC%ED%94%8C%EB%A1%9C%EC%9A%B0-%ED%80%B5%EC%8B%A4%EB%B2%84-v2s-quicksilver-v2s-%EC%9E%90%EC%84%9D%EC%B6%95-%EC%8A%A4%EC%9C%84%EC%B9%98-35g/10852/category/337/display/1/",
+      "evidence": "Product page title 프리플로우 퀵실버 V2S (QuickSilver V2S) 자석축 스위치 35g (10개)"
+    }
+  },
+  "5072": {
+    "name": "GravaStar UFO Magnetic",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5072.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/gravastar-ufo-magnetic/2026/6d5b6001d45414f4.webp",
+      "page": "https://dpqp.jp/keyswitch/gravastar-ufo-magnetic",
+      "evidence": "DPQP product photo labeled GravaStar UFO Magnetic"
+    }
+  },
+  "5152": {
+    "name": "White Jade HE"
+  },
+  "5280": {
+    "name": "Jade Frost",
+    "color": "#fffbfb"
+  },
+  "5440": {
+    "name": "Polar Twilight",
+    "color": "#1505fe"
+  },
+  "5536": {
+    "name": "Wooting Lekker Tikken",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5536.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/wooting-lekker-tikken-medium/2026/8fbbcd7ce619ea7f.webp",
+      "page": "https://dpqp.jp/keyswitch/wooting-lekker-tikken-medium",
+      "evidence": "DPQP product photo labeled Wooting Lekker Tikken Medium. Medium variant shown."
+    }
+  },
+  "5552": {
+    "name": "Horse Magnetic",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5552.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/aa76dd7c-f922-498b-b89b-3febf474facb.png",
+      "page": "https://en.ttc9.com/productdetails/104.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 马轴. TTC lists both colors together. The Horse profiles share a model name and both travel values fall within the published 3.45 ± 0.2 mm range."
+    }
+  },
+  "5568": {
+    "name": "DrunkDeer Qian",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5568.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/drunkdeer-qian-blue/2026/c035476864d2ba7d.webp",
+      "page": "https://dpqp.jp/keyswitch/drunkdeer-qian-blue",
+      "evidence": "DPQP product photo labeled DrunkDeer Qian Blue. Blue variant shown for generic Qian name."
+    }
+  },
+  "5584": {
+    "name": "KeyTok NOVA",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-5584.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/keytok-nova/2026/c6974ef3ef63e00a.webp",
+      "page": "https://dpqp.jp/keyswitch/keytok-nova",
+      "evidence": "DPQP product photo labeled KeyTok NOVA"
+    }
+  },
+  "5616": {
+    "name": "Magnetic Jade Ultra",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4672.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2511/05/products/gateron-magnetic-jade-ultra-switch4.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-ultra-switch-set",
+      "evidence": "Both manufacturer and input name the Gateron Jade Ultra. Both specify 3.2 mm travel."
+    }
+  },
+  "5696": {
+    "name": "Qianyuan"
+  },
+  "5824": {
+    "name": "Whirlwind V2"
+  },
+  "8528": {
+    "name": "KTEK New Star",
+    "color": "#fcc565",
+    "image": "assets/hall-effect-switches/images/profile-8528.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/129bba39-6fa7-41aa-8943-8a43397ab275.png",
+      "page": "https://en.ttc9.com/productdetails/90.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 科泰新秀轴."
+    }
+  },
+  "8544": {
+    "name": "KTEK Aquarius HE",
+    "color": "#373737",
+    "image": "assets/hall-effect-switches/images/profile-8544.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/ea820ea5-58ca-4ab8-9fab-e0fca7b69962.png",
+      "page": "https://en.ttc9.com/productdetails/23.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 科泰水瓶轴."
+    }
+  },
+  "8560": {
+    "name": "Magneto Gaming",
+    "color": "#fee7e7"
+  },
+  "8576": {
+    "name": "Horse Magnetic",
+    "color": "#000000",
+    "image": "assets/hall-effect-switches/images/profile-5552.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/aa76dd7c-f922-498b-b89b-3febf474facb.png",
+      "page": "https://en.ttc9.com/productdetails/104.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 马轴. TTC lists both colors together. The Horse profiles share a model name and both travel values fall within the published 3.45 ± 0.2 mm range."
+    }
+  },
+  "8592": {
+    "name": "Flip King of Magnetic",
+    "color": "#a117b7",
+    "image": "assets/hall-effect-switches/images/profile-8592.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/4f2ecc4d-a016-4838-94ee-362b3fe9a080.png",
+      "page": "https://en.ttc9.com/productdetails/103.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 反斗万磁王轴."
+    }
+  },
+  "8976": {
+    "name": "Misty Jade"
+  },
+  "12304": {
+    "name": "Mount Tai HE",
+    "color": "#90e9ff",
+    "image": "assets/hall-effect-switches/images/profile-12304.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2219152537289/O1CN01dXHrZEg4oEE2R3rs_!!2219152537289.jpg",
+      "page": "https://tao.hooos.com/goods_YD0KZg9CptX47XGJmRUW7bS2t6-rkOPPMubVvzXjWPsJ.html",
+      "evidence": "游众UGAMING极岳泰山磁轴响音又快又稳专业电竞磁轴"
+    },
+    "aliases": [
+      "Taishan"
+    ]
+  },
+  "13200": {
+    "name": "Thunderflash",
+    "color": "#efeed8"
+  },
+  "13216": {
+    "name": "Haimu",
+    "color": "#e8dfdf"
+  },
+  "13232": {
+    "name": "Planet",
+    "color": "#959090"
+  },
+  "13248": {
+    "name": "Magnetic Jade Emerald Heavy Tactile",
+    "color": "#10804f",
+    "image": "assets/hall-effect-switches/images/profile-13248.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-emerald-he-switch.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-emerald-switch-set",
+      "evidence": "The distributor explicitly pairs 龍吟軸 with Jade Emerald Heavy Tactile at https://iqmore.com/gateron/gateron-magnetic-jade-emerald-heavy-tactile-he-switch/ . Gateron supplies the image."
+    },
+    "aliases": [
+      "Dragon Roar"
+    ]
+  },
+  "13280": {
+    "name": "Butterfly Wing",
+    "color": "#f4ebeb"
+  },
+  "13296": {
+    "name": "Honey Snow",
+    "color": "#feebeb"
+  },
+  "13312": {
+    "name": "Black Emperor",
+    "color": "#959595",
+    "image": "assets/hall-effect-switches/images/profile-13312.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
+      "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
+    }
+  },
+  "13328": {
+    "name": "Sea Emperor",
+    "color": "#52a9ff",
+    "image": "assets/hall-effect-switches/images/profile-13312.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
+      "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
+    }
+  },
+  "13344": {
+    "name": "Jade Emperor",
+    "color": "#fed039",
+    "image": "assets/hall-effect-switches/images/profile-13312.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2215426057348/O1CN011Rsetg249RKCKT0Mp_!!4611686018427380868-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_3gGbr62HAtYeZYoK06c00rT9tJ-xzQZZ4sOeR4v7v3i4Y.html",
+      "evidence": "Family photo, left to right: Sea Emperor, Jade Emperor, Black Emperor. LEOBOG黑皇/海皇/玉皇磁轴粉皇磁轴玉帝磁轴麻将音机械键盘轴体"
+    }
+  },
+  "13360": {
+    "name": "Pink Emperor",
+    "color": "#ffbaf8"
+  },
+  "13376": {
+    "name": "Godlike",
+    "color": "#e3e2e2"
+  },
+  "13392": {
+    "name": "Ice Heart",
+    "color": "#dcdcdc"
+  },
+  "13408": {
+    "name": "Astral Realm",
+    "color": "#cae3f9"
+  },
+  "13424": {
+    "name": "Sky",
+    "color": "#4571eb"
+  },
+  "13440": {
+    "name": "Babao Clacky",
+    "color": "#f5e2e2"
+  },
+  "13456": {
+    "name": "Thanos",
+    "color": "#e3a3fb"
+  },
+  "13488": {
+    "name": "Star Mirage",
+    "color": "#f457ba"
+  },
+  "13504": {
+    "name": "Mount Tai GT",
+    "color": "#e7e2e2",
+    "image": "assets/hall-effect-switches/images/profile-13504.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/3381108597/O1CN01kEM09L2DNU2kYbCbI_!!3381108597.jpg",
+      "page": "https://tao.hooos.com/goods_R2kMgA9FZtjJBB6MBVIrX4cMt6-XNReeAC0ja3kYMKIB.html",
+      "evidence": "泰山磁轴GT精度0.001巨大按钮巨稳高精度高性能电竞游戏磁轴轴体"
+    },
+    "aliases": [
+      "Taishan GT"
+    ]
+  },
+  "13520": {
+    "name": "Huano Omega Magnetic",
+    "color": "#636532",
+    "image": "assets/hall-effect-switches/images/profile-13520.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/huano-omega-magnetic/2026/a801320d736d8ec8.webp",
+      "page": "https://dpqp.jp/keyswitch/huano-omega-magnetic",
+      "evidence": "欧米伽. Labeled image. 3.5 mm nominal, 3.4 mm profile. https://www.taouq.com/id-YZg0bxdSptX4g0O4AjhWWOs2t6-zzQnnaso6On772VHO/"
+    }
+  },
+  "13536": {
+    "name": "Polar",
+    "color": "#d3e811"
+  },
+  "13552": {
+    "name": "Unionwell Polar Crystal Blade",
+    "color": "#565576",
+    "image": "assets/hall-effect-switches/images/profile-13552.webp",
+    "source": {
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/05/crystal-blade-1.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-crystal-blade-gt06-series-copy/",
+      "evidence": "极磁·晶刃轴. GT06-C009-B, 3.5 mm. https://www.unionwellgroup.com/products_details01/814.html"
+    }
+  },
+  "13568": {
+    "name": "Unionwell Polar Peach",
+    "color": "#f99f9f",
+    "image": "assets/hall-effect-switches/images/profile-13568.webp",
+    "source": {
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/05/peach-1.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-peach-keyboard-switch-gt06-series/",
+      "evidence": "极磁·蜜桃轴. GT06-C008-B, 3.5 mm. https://www.unionwellgroup.com/products_details01/795.html"
+    }
+  },
+  "13584": {
+    "name": "White Jade HE",
+    "color": "#ddd9d9"
+  },
+  "13600": {
+    "name": "Qilin Pro",
+    "color": "#06ff38"
+  },
+  "13616": {
+    "name": "Star Magnet"
+  },
+  "13632": {
+    "name": "Linglong",
+    "color": "#c4b2b2"
+  },
+  "13648": {
+    "name": "Focus",
+    "color": "#fb7d00"
+  },
+  "13696": {
+    "name": "Angel",
+    "color": "#9fd4eb"
+  },
+  "13712": {
+    "name": "Dark Iron",
+    "color": "#bfc8f6"
+  },
+  "13728": {
+    "name": "Golden Magnetic",
+    "color": "#A29350"
+  },
+  "13744": {
+    "name": "Magnetic King",
+    "color": "#f8f3f3"
+  },
+  "13760": {
+    "name": "Tianba",
+    "color": "#f591cd"
+  },
+  "13776": {
+    "name": "Ice God",
+    "color": "#bef4ed"
+  },
+  "13808": {
+    "name": "UR Studio Ice Extreme",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-5040.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ur-studio-ice-extreme/2026/aa745eb9be98351e.webp",
+      "page": "https://dpqp.jp/keyswitch/ur-studio-ice-extreme",
+      "evidence": "冰磁Extreme. Model-labeled image and matching 3.5 ± 0.3 mm range."
+    }
+  },
+  "13824": {
+    "name": "Pear Jade",
+    "color": "#f5e7e7"
+  },
+  "13840": {
+    "name": "Radiance C1",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-13840.png",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i4/3247485954/O1CN01cpmgsQ1tqzHkpjeWQ_!!3247485954.png",
+      "page": "https://tao.hooos.com/goods_awRerw2totMJZMYdM3cQzacjty-xzQZZ4sOmqo9gQMtX.html",
+      "evidence": "极曜C1磁轴电磁触发电竞游戏键轴"
+    }
+  },
+  "13856": {
+    "name": "Jinyun Magnetic",
+    "color": "#f18f8f",
+    "image": "assets/hall-effect-switches/images/profile-13856.jpg",
+    "source": {
+      "image": "https://cdn.shopify.com/s/files/1/0723/4908/9929/files/39fa4a2e82e94199bb7dd4e984b44701_tplv-aphluv4xwc-origin-jpeg.jpg?v=1790229168",
+      "page": "https://www.infinitas.id/products/gateron-jinyun-magnetic-hall-effect-keyboard-switch-linear-by-jinyun-studio",
+      "evidence": "INFINITAS identifies Gateron as the manufacturer of the Jinyun magnetic switch. Keyshowtime identifies 佳达隆 as the partner on 锦云磁轴 at https://www.sohu.com/a/1049712156_122744860 ."
+    }
+  },
+  "13872": {
+    "name": "Rice Paddy",
+    "color": "#e8e816"
+  },
+  "13888": {
+    "name": "Magnetic Pink",
+    "color": "#ff4281"
+  },
+  "13904": {
+    "name": "Magnetic Frost",
+    "color": "#7f65ff"
+  },
+  "13920": {
+    "name": "White Jade HE",
+    "color": "#d5c8c8"
+  },
+  "13936": {
+    "name": "Kailh Ice Cream Magnetic",
+    "color": "#ffeed0",
+    "image": "assets/hall-effect-switches/images/profile-13936.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/kailh-ice-cream-magnetic/2026/104c2d85ff5cffb1.webp",
+      "page": "https://dpqp.jp/keyswitch/kailh-ice-cream-magnetic",
+      "evidence": "磁轴 version of 冰淇淋轴. https://www.bilibili.com/video/BV1VNkZBWEJg/"
+    }
+  },
+  "13952": {
+    "name": "Sticky Rice HE",
+    "color": "#d28875",
+    "image": "assets/hall-effect-switches/images/profile-13952.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i4/2210859013255/O1CN01Tjfz7u1ZuqGSjuXj0_!!4611686018427384967-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_4Dgaed7sgtNR0NwV9jCwwBTNtg-nMYPPWFxJ3R7Oo4t5.html",
+      "evidence": "糯米磁轴线性封底磁轴"
+    },
+    "aliases": [
+      "Glutinous Rice"
+    ]
+  },
+  "13968": {
+    "name": "Ice Soul HE",
+    "color": "#e8dfc1"
+  },
+  "13984": {
+    "name": "Magnetic Sound",
+    "color": "#8dddff"
+  },
+  "14000": {
+    "name": "Kunlun",
+    "color": "#ffffff"
+  },
+  "14016": {
+    "name": "Barbie",
+    "color": "#e17070"
+  },
+  "14032": {
+    "name": "Revelation",
+    "color": "#ee7373"
+  },
+  "14048": {
+    "name": "Silver Ear",
+    "color": "#cfcfcf"
+  },
+  "14064": {
+    "name": "Flowing Light",
+    "color": "#1fcee1"
+  },
+  "14080": {
+    "name": "Unionwell Polar Lunar Rock",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-14080.webp",
+    "source": {
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/05/lunar-rock-main-view-1.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-lunar-rock-gt06-series/",
+      "evidence": "极磁·月岩轴. GT06-C018-BD, 3.5 ± 0.2 mm. https://www.unionwellgroup.com/products_details01/816.html"
+    }
+  },
+  "14096": {
+    "name": "Titan Nation Miami Magnetic",
+    "color": "#d69bd0",
+    "image": "assets/hall-effect-switches/images/profile-14096.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/titan-nation-miami-magnetic/2026/35504a8ca0abefe5.webp",
+      "page": "https://dpqp.jp/keyswitch/titan-nation-miami-magnetic",
+      "evidence": "迈阿密. Model-labeled image. 3.5 ± 0.1 mm."
+    }
+  },
+  "14112": {
+    "name": "Fengshen",
+    "color": "#f45858",
+    "image": "assets/hall-effect-switches/images/profile-14112.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2217671256090/O1CN01u39eQq1urH8yfumY8_!!4611686018427381786-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_7pzG2Myh4t53N526DxCnn6FMtV-qKZqqrSX5GOyPyQF7W.html",
+      "evidence": "IPI封神磁轴键盘透明轴体开关HIFI麻将音键盘轴体"
+    }
+  },
+  "14128": {
+    "name": "Star Mist",
+    "color": "#dab4d9"
+  },
+  "14144": {
+    "name": "Balance",
+    "color": "#638af5"
+  },
+  "14160": {
+    "name": "DrunkDeer 1",
+    "color": "#b7a0a0"
+  },
+  "14176": {
+    "name": "DrunkDeer 2",
+    "color": "#1d7093"
+  },
+  "14192": {
+    "name": "DrunkDeer 3",
+    "color": "#bed645"
+  },
+  "14208": {
+    "name": "DrunkDeer 4",
+    "color": "#e8e8e8"
+  },
+  "14224": {
+    "name": "DrunkDeer Qian",
+    "color": "#1e417d",
+    "image": "assets/hall-effect-switches/images/profile-5568.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/drunkdeer-qian-blue/2026/c035476864d2ba7d.webp",
+      "page": "https://dpqp.jp/keyswitch/drunkdeer-qian-blue",
+      "evidence": "乾轴. Blue variant from the #1e417d profile, 4.0 ± 0.2 mm. https://wiki.smzdm.com/p/4xz7qry/"
+    }
+  },
+  "14336": {
+    "name": "Babao Gamma",
+    "color": "#f2f2de"
+  },
+  "14352": {
+    "name": "Babao Lava",
+    "color": "#e81515"
+  },
+  "14384": {
+    "name": "Tikken 60",
+    "color": "#9836e4"
+  },
+  "14400": {
+    "name": "Tikken 40",
+    "color": "#128b7f"
+  },
+  "14416": {
+    "name": "ESU Magnetic",
+    "color": "#e0d9d9"
+  },
+  "14432": {
+    "name": "Outemu",
+    "color": "#f5f1f1"
+  },
+  "14448": {
+    "name": "Sakura Snow",
+    "color": "#eee9e9"
+  },
+  "14464": {
+    "name": "Spirit Dragon",
+    "color": "#98df60"
+  },
+  "14480": {
+    "name": "Snow Blade",
+    "color": "#fffcfc"
+  },
+  "14496": {
+    "name": "Magnetic Yellow"
+  },
+  "14512": {
+    "name": "Ice Island",
+    "color": "#ebdfdf"
+  },
+  "14528": {
+    "name": "Grey Wood",
+    "color": "#a7a2a2"
+  },
+  "14560": {
+    "name": "Dawn",
+    "color": "#ede8cb"
+  },
+  "14576": {
+    "name": "Polar Crystal Shine",
+    "color": "#ede8cb",
+    "image": "assets/hall-effect-switches/images/profile-14576.webp",
+    "source": {
+      "image": "https://www.unionwellkeyswitch.com/wp-content/uploads/2026/04/crystal-shine-6.webp",
+      "page": "https://www.unionwellkeyswitch.com/product/polar-magnetic-keyboard-switch-crystal-shine-gt06-series/",
+      "evidence": "极磁·晶曜轴. GT06-C020-B. Manufacturer states 3.2 ± 0.1 mm vs profile 3.4 mm. https://www.unionwellgroup.com/products_details01/818.html"
+    },
+    "aliases": [
+      "Polar Crystal Shine"
+    ]
+  },
+  "14592": {
+    "name": "Twilight Glow",
+    "color": "#ede8cb"
+  },
+  "14624": {
+    "name": "Libra",
+    "color": "#e8dfdf"
+  },
+  "14640": {
+    "name": "Aquarius",
+    "color": "#f5f1f1"
+  },
+  "14688": {
+    "name": "Light Key",
+    "color": "#aaeaf4"
+  },
+  "14704": {
+    "name": "Meow Meow",
+    "color": "#ff94cd"
+  },
+  "14720": {
+    "name": "Sagittarius",
+    "color": "#a04646"
+  },
+  "14736": {
+    "name": "Mystic Ice",
+    "color": "#d3caca"
+  },
+  "14752": {
+    "name": "Poseidon",
+    "color": "#aeddf8"
+  },
+  "14768": {
+    "name": "Magnetic Emperor"
+  },
+  "14848": {
+    "name": "Black Radiance",
+    "color": "#000000"
+  },
+  "14864": {
+    "name": "TTC Zero35 HE",
+    "color": "#ababab",
+    "image": "assets/hall-effect-switches/images/profile-14864.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-zero35-he/2026/32c02155c96c5566.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-zero35-he",
+      "evidence": "035轴. Labeled image, 3.4 mm. https://item.jd.com/product/U5YMDk28vE8JENmMHt8A1Q.html"
+    }
+  },
+  "14880": {
+    "name": "XQK Silver",
+    "color": "#ffffff"
+  },
+  "14896": {
+    "name": "Infinity",
+    "color": "#55ea3e"
+  },
+  "14912": {
+    "name": "Magnetic Jade Custom",
+    "color": "#99f487"
+  },
+  "14928": {
+    "name": "Galaxy",
+    "color": "#62a8d7"
+  },
+  "14944": {
+    "name": "Moon Amber",
+    "color": "#f1f0e3"
+  },
+  "14960": {
+    "name": "Clear Grey"
+  },
+  "14976": {
+    "name": "Nezha",
+    "color": "#ffffff",
+    "aliases": [
+      "Ne Zha"
+    ]
+  },
+  "14992": {
+    "name": "Magnetic Pole Pro",
+    "color": "#3964dc"
+  },
+  "15008": {
+    "name": "Dark Iron HE",
+    "color": "#4696cc"
+  },
+  "15024": {
+    "name": "Outemu Blue Ice Magnetic",
+    "color": "#2173c5",
+    "image": "assets/hall-effect-switches/images/profile-15024.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/outemu-blue-ice-magnetic/2026/6f9ee83acb305d26.webp",
+      "page": "https://dpqp.jp/keyswitch/outemu-blue-ice-magnetic",
+      "evidence": "高特蓝冰轴. Labeled image, 3.5 mm."
+    }
+  },
+  "15040": {
+    "name": "Cloud",
+    "color": "#a7c6c6"
+  },
+  "15056": {
+    "name": "Spirit Cloud",
+    "color": "#b8d8ee"
+  },
+  "15072": {
+    "name": "Thunder Crystal",
+    "color": "#f5f2f2"
+  },
+  "15088": {
+    "name": "UR Studio Ice Ultra R2",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-15088.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ur-studio-ice-ultra-r2/2026/5ba59d517b55a42a.webp",
+      "page": "https://dpqp.jp/keyswitch/ur-studio-ice-ultra-r2",
+      "evidence": "冰磁Ultra R2轴. Model-labeled image, 3.5 mm nominal vs 3.3 mm profile."
+    }
+  },
+  "15104": {
+    "name": "Starlight",
+    "color": "#a7a4f9"
+  },
+  "15120": {
+    "name": "Mystic Ice",
+    "color": "#a9a0a0"
+  },
+  "15136": {
+    "name": "Ice Sound",
+    "color": "#c9d3d1"
+  },
+  "15152": {
+    "name": "Ice Dragon",
+    "color": "#d0c3c3"
+  },
+  "15168": {
+    "name": "Ice Jade",
+    "color": "#ffffff"
+  },
+  "15184": {
+    "name": "Thunder Shadow",
+    "color": "#f5f2f2"
+  },
+  "15200": {
+    "name": "Kailh Aurora Magnetic",
+    "color": "#68e12a",
+    "image": "assets/hall-effect-switches/images/profile-15200.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/kailh-aurora-magnetic/2026/adfb0f6e1cf60960.webp",
+      "page": "https://dpqp.jp/keyswitch/kailh-aurora-magnetic",
+      "evidence": "极光磁轴 3.5 mm, green matches #68e12a. https://www.ithome.com/0/921/426.htm"
+    }
+  },
+  "15216": {
+    "name": "Dragon Steed",
+    "color": "#f5efef"
+  },
+  "15232": {
+    "name": "Crystal Realm",
+    "color": "#ffffff"
+  },
+  "15248": {
+    "name": "Hurricane"
+  },
+  "15264": {
+    "name": "Polar Evo Glass",
+    "color": "#26ba75",
+    "image": "assets/hall-effect-switches/images/profile-15264.jpg",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2219865381915/O1CN01Q2MmnG1Q17c6byLma_!!2219865381915.png",
+      "page": "https://tao.hooos.com/goods_80wbgG2Snt9NQ9vabACgKoibt8-k5v00GfRj84vKa0hk2.html",
+      "evidence": "优力纬尔Unionwell冠泰极磁Evo·琉璃轴磁轴键盘轴体冠泰极磁轴"
+    }
+  },
+  "15280": {
+    "name": "Titanium Spirit",
+    "color": "#923c3c"
+  },
+  "15296": {
+    "name": "Titanium Crystal",
+    "color": "#cbb4b4"
+  },
+  "15312": {
+    "name": "Hurricane",
+    "color": "#c8b4b4"
+  },
+  "15328": {
+    "name": "Babao Moonlight",
+    "color": "#ffffff"
+  },
+  "15344": {
+    "name": "Horse Magnetic",
+    "image": "assets/hall-effect-switches/images/profile-5552.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/aa76dd7c-f922-498b-b89b-3febf474facb.png",
+      "page": "https://en.ttc9.com/productdetails/104.html",
+      "evidence": "TTC labels this image with the English model name in https://en.ttc9.com/Keyswitch.html . The Chinese catalog at https://www.ttc9.com/Products_1.html identifies 马轴. TTC lists both colors together. The Horse profiles share a model name and both travel values fall within the published 3.45 ± 0.2 mm range."
+    }
+  },
+  "15360": {
+    "name": "Nebula",
+    "color": "#e76565"
+  },
+  "15376": {
+    "name": "Cloud Cyan",
+    "color": "#5c2ef2"
+  },
+  "15392": {
+    "name": "Babao Blizzard",
+    "color": "#f4c9cc"
+  },
+  "15408": {
+    "name": "Magneto V2",
+    "color": "#8df4e6"
+  },
+  "15424": {
+    "name": "Divine Steed",
+    "color": "#ffc527"
+  },
+  "15440": {
+    "name": "Ice Blade Gulu",
+    "color": "#ede2e2"
+  },
+  "15456": {
+    "name": "RX-0183 Magnetic",
+    "color": "#ee0a0a"
+  },
+  "15472": {
+    "name": "Jiuzi Glass Crystal",
+    "color": "#d9c9c9"
+  },
+  "15488": {
+    "name": "Haimu Ice Jade",
+    "color": "#26c96d"
+  },
+  "15504": {
+    "name": "Ice Soul",
+    "color": "#51f10d"
+  },
+  "15520": {
+    "name": "Divine Horse",
+    "color": "#ffc527"
+  },
+  "15536": {
+    "name": "Lucky Leopard Pink",
+    "color": "#eec4f7"
+  },
+  "15552": {
+    "name": "Night Demon"
+  },
+  "15568": {
+    "name": "Silent Magnetic",
+    "color": "#2431ee"
+  },
+  "15584": {
+    "name": "Latte"
+  },
+  "15600": {
+    "name": "Prism"
+  },
+  "15616": {
+    "name": "Twin Stars"
+  },
+  "15632": {
+    "name": "Seven Stars",
+    "color": "#ffffff"
+  },
+  "15648": {
+    "name": "Minglong Crystal",
+    "color": "#9efcff"
+  },
+  "15664": {
+    "name": "Flux Dream of the Azure Sea",
+    "color": "#4baa9a",
+    "image": "assets/hall-effect-switches/images/profile-15664.jpg",
+    "source": {
+      "image": "https://diykey.net/cdn/shop/files/1-1_2a6f4fb0-2b9f-4659-95af-6d1a6db8c842.jpg?v=1792819386",
+      "page": "https://diykey.net/en-nz/collections/magnetic-switches/products/wuque-studio-flux-dream-of-the-azure-sea-linear-plate-mount-magnetic-he-switch",
+      "evidence": "DIYKEY lists Wuque Studio Flux Dream of the Azure Sea as a magnetic HE switch and labels this individual product image with that model. The name corresponds to 碧海之梦."
+    }
+  },
+  "15680": {
+    "name": "Flux Star Kiss",
+    "color": "#e0baba",
+    "image": "assets/hall-effect-switches/images/profile-15680.jpg",
+    "source": {
+      "image": "https://diykey.net/cdn/shop/files/2-1_3ec31e88-c29c-4554-9b34-83e266470e8e.jpg?v=1792819386",
+      "page": "https://diykey.net/en-gb/collections/linear-switches/products/wuque-studio-flux-star-kiss-linear-plate-mount-magnetic-he-switch",
+      "evidence": "DIYKEY lists Wuque Studio Flux Star Kiss as a magnetic HE switch and labels this individual product image with that model. The name corresponds to 星河之吻."
+    }
+  },
+  "15696": {
+    "name": "Flux Tears of the Sun",
+    "color": "#dadab6",
+    "image": "assets/hall-effect-switches/images/profile-15696.jpg",
+    "source": {
+      "image": "https://diykey.net/cdn/shop/files/3-1_c085803f-43a3-463e-9220-3e83da5c804c.jpg?v=1792819386",
+      "page": "https://diykey.net/products/wuque-studio-flux-tears-of-the-sun-linear-plate-mount-magnetic-he-switch?sca_ref=6787119.NLGpTHvIJe",
+      "evidence": "DIYKEY lists Wuque Studio Flux Tears of the Sun as a magnetic HE switch and labels this individual product image with that model. The name corresponds to 太阳之泪."
+    }
+  },
+  "15712": {
+    "name": "Royal Purple Heart",
+    "color": "#7258d9"
+  },
+  "15728": {
+    "name": "Jiuzi White Jade"
+  },
+  "15744": {
+    "name": "Ink Feather",
+    "color": "#bebf8c"
+  },
+  "15760": {
+    "name": "White Radiance",
+    "color": "#caeff7"
+  },
+  "15776": {
+    "name": "Crystal Mist",
+    "color": "#dae1ac"
+  },
+  "15792": {
+    "name": "Aurora Magnetic",
+    "color": "#e69a9a",
+    "image": "assets/hall-effect-switches/images/profile-15792.jpg",
+    "source": {
+      "image": "https://www.maxgaming.com/bilder/artiklar/39614.jpg?m=1779102302",
+      "page": "https://www.maxgaming.com/en/switches/kailh-aurora-magnetic-axis",
+      "evidence": "MaxGaming lists the Kailh Aurora Magnetic switch. The green model shown in the series matches the 极光 magnetic switch launch image at https://www.ithome.com/0/921/426.htm . The profile names the series without a color."
+    }
+  },
+  "15808": {
+    "name": "Twilight",
+    "color": "#7004ed"
+  },
+  "15824": {
+    "name": "Wukong Pro",
+    "color": "#ffffff"
+  },
+  "15840": {
+    "name": "Starlight HE",
+    "color": "#fff4f4"
+  },
+  "15856": {
+    "name": "Whirlwind",
+    "color": "#ffd3d3"
+  },
+  "15872": {
+    "name": "Spirit Jade",
+    "color": "#f11d5c"
+  },
+  "15888": {
+    "name": "Spirit Sound",
+    "color": "#6363f9"
+  },
+  "15904": {
+    "name": "Spirit Stone",
+    "color": "#eb9af8"
+  },
+  "15920": {
+    "name": "Spirit Crystal",
+    "color": "#1d9ed5"
+  },
+  "15936": {
+    "name": "Divine Horse",
+    "color": "#ffffff"
+  },
+  "15952": {
+    "name": "Noble Horse",
+    "image": "assets/hall-effect-switches/images/profile-15952.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i3/2459583338/O1CN01ghziAn1aWrCHGbETs_!!4611686018427380586-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_qdZx9zmF2t4O64m67McggVFWt0-QAnppRS9pKQQdnJhG.html",
+      "evidence": "TTC宝马磁轴创新内置声音包大圆按钮双灯位设计高精度TTC马轴RGB"
+    },
+    "aliases": [
+      "BMW Magnetic"
+    ]
+  },
+  "15968": {
+    "name": "Magnetic Jade Dragon",
+    "image": "assets/hall-effect-switches/images/profile-15968.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2605/08/products/gateron-jade-dragon-he-switch2.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-dragon-he-switch-set",
+      "evidence": "Gateron product gallery for 玉龍 / Jade Dragon. Its 3.2 ± 0.1 mm stated travel includes the 3.15 mm profile."
+    }
+  },
+  "15984": {
+    "name": "Hejin",
+    "color": "#52ed10"
+  },
+  "16000": {
+    "name": "Hejin Blue Jade"
+  },
+  "16016": {
+    "name": "Polar V2"
+  },
+  "16032": {
+    "name": "Cloud Jade",
+    "image": "assets/hall-effect-switches/images/profile-16032.jpg",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i4/2217655232513/O1CN01x27R23moL2B2vH2e_!!4611686018427381761-2-item_pic.png",
+      "page": "https://tao.hooos.com/goods_Y03gNjocptX47XnyN9fWa9h2t6-5Bmqq9U6a2rVpoBu4.html",
+      "evidence": "EPOMAKER云玉轴磁轴线性声优"
+    }
+  },
+  "16048": {
+    "name": "Quicksilver Ghost",
+    "color": "#777777"
+  },
+  "16064": {
+    "name": "Quicksilver Silent V3",
+    "color": "#777777"
+  },
+  "16080": {
+    "name": "Talon",
+    "color": "#777777"
+  },
+  "16096": {
+    "name": "KTT Cloud",
+    "color": "#e60b0b"
+  },
+  "16112": {
+    "name": "Moon Amber"
+  },
+  "16128": {
+    "name": "Everglide YuHeng Magnetic",
+    "image": "assets/hall-effect-switches/images/profile-16128.webp",
+    "source": {
+      "image": "https://keebforce.com/wp-content/uploads/2026/09/3-everglide-yuheng-magnetic-switch.webp",
+      "page": "https://keebforce.com/everglide-yuheng-magnetic-switch/",
+      "evidence": "Product page title Everglide YuHeng Magnetic Switch - KEEBFORCE. Matches 玉衡轴 3.2 mm."
+    }
+  },
+  "16144": {
+    "name": "Crystal Square",
+    "color": "#d61818"
+  },
+  "16160": {
+    "name": "Crystal Eight Immortals",
+    "color": "#131aeb"
+  },
+  "16176": {
+    "name": "Huano Syrup",
+    "color": "#cdb2b2"
+  },
+  "16192": {
+    "name": "Crystal Cross"
+  },
+  "16208": {
+    "name": "Blue Sky",
+    "color": "#0e46e0"
+  },
+  "16224": {
+    "name": "Red Star",
+    "color": "#f55014"
+  },
+  "16240": {
+    "name": "Through-Hole HE",
+    "color": "#e7310c"
+  },
+  "16400": {
+    "name": "Huano Starry Pupil HE",
+    "image": "assets/hall-effect-switches/images/profile-16400.jpg",
+    "source": {
+      "image": "https://keybay.tech/cdn/shop/files/684f3729-0359-49fd-beef-5f1bba3f0861.png?v=1793344805&width=1254",
+      "page": "https://keybay.tech/products/huano-starry-pupil-he-magnetic-switch",
+      "evidence": "环诺 星瞳磁轴. 3.6 mm travel. https://post.smzdm.com/p/apqmonr0/"
+    },
+    "aliases": [
+      "Star Pupil"
+    ]
+  },
+  "16416": {
+    "name": "Biga",
+    "color": "#32ee0c"
+  },
+  "16432": {
+    "name": "Silver Regent"
+  },
+  "16448": {
+    "name": "GJP Magnetic Jade Pro",
+    "color": "#ffffff",
+    "image": "assets/images/he_switch_images/4128.webp",
+    "illustrationFrom": 4128
+  },
+  "16464": {
+    "name": "GWT KS-20 White",
+    "color": "#15fb05",
+    "image": "assets/hall-effect-switches/images/profile-16464.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-ks20-magnetic-white-switch.webp",
+      "page": "https://www.gateron.com/products/gateron-ks-20-magnetic-white-switch-set?VariantsId=10680",
+      "evidence": "Gateron KS-20 Magnetic White. GWT KS-20 wo is an abbreviated listing with the same range and coefficient."
+    }
+  },
+  "16480": {
+    "name": "GG2 Gaming",
+    "image": "assets/images/he_switch_images/4144.webp",
+    "illustrationFrom": 4144
+  },
+  "16496": {
+    "name": "Very Peri",
+    "color": "#ffd0ff"
+  },
+  "16512": {
+    "name": "VA2 NC Very Peri",
+    "color": "#ffffff"
+  },
+  "16528": {
+    "name": "Pulse Red",
+    "color": "#f20303"
+  },
+  "16544": {
+    "name": "Lucent"
+  },
+  "16560": {
+    "name": "Pulse Red",
+    "color": "#ffffff"
+  },
+  "16576": {
+    "name": "Silent Storm",
+    "color": "#ffffff"
+  },
+  "16592": {
+    "name": "TTC Helios HE",
+    "image": "assets/hall-effect-switches/images/profile-16592.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-helios-he/2026/8932adcfa62c878a.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-helios-he",
+      "evidence": "DPQP product photo labeled TTC Helios HE"
+    }
+  },
+  "16608": {
+    "name": "Poseidon Magnetic",
+    "image": "assets/hall-effect-switches/images/profile-16608.png",
+    "source": {
+      "image": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025022719001426920/cms/image/396a13f4-20a8-4c72-a178-fcc508cf2207.png",
+      "page": "https://en.ttc9.com/productdetails/120.html",
+      "evidence": "The profile name POSEIDO corresponds to the TTC Poseidon magnetic switch listed at https://en.ttc9.com/Keyswitch.html . The profile omits the final N. Its 3.42 mm travel matches the range of 3.4 ± 0.2 mm specified by TTC."
+    }
+  },
+  "16624": {
+    "name": "Magnetic Jade HE",
+    "color": "#ffffff",
+    "image": "assets/images/he_switch_images/4112.webp",
+    "illustrationFrom": 4112
+  },
+  "16640": {
+    "name": "Jade Max HE",
+    "color": "#ffffff",
+    "image": "assets/images/he_switch_images/4224.webp",
+    "illustrationFrom": 4224
+  },
+  "16656": {
+    "name": "TTC KOM",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-4928.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-kom/2026/a0caf2d46f6d0129.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-kom",
+      "evidence": "DPQP product photo labeled TTC KOM"
+    }
+  },
+  "16672": {
+    "name": "TTC KOM RGB",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16672.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-kom-rgb/2026/d0dd59b0b958ce37.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-kom-rgb",
+      "evidence": "DPQP product photo labeled TTC KOM RGB"
+    }
+  },
+  "16688": {
+    "name": "Flux Clacky",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16688.jpg",
+    "source": {
+      "image": "https://diykey.net/cdn/shop/files/6-1.jpg?v=1776229235",
+      "page": "https://diykey.net/en-gb/products/wuque-studio-flux-clacky-magnetic-switch",
+      "evidence": "DIYKEY identifies this photo as Wuque Studio Flux Clacky, a magnetic HE switch. The converted profile explicitly names WS Flux Clacky."
+    }
+  },
+  "16704": {
+    "name": "WS Flux Babao L",
+    "color": "#fcfcfc"
+  },
+  "16720": {
+    "name": "Wuque Studio WS Flux Cullinan",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16720.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/wuque-studio-ws-flux-cullinan/2026/d4a680691e79728a.webp",
+      "page": "https://dpqp.jp/keyswitch/wuque-studio-ws-flux-cullinan",
+      "evidence": "DPQP product photo labeled Wuque Studio WS Flux Cullinan"
+    }
+  },
+  "16736": {
+    "name": "WS Flux Poseidon",
+    "color": "#ffffff"
+  },
+  "16752": {
+    "name": "Wuque Studio WS Flux Heart of the Ocean",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16752.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/wuque-studio-ws-flux-heart-of-the-ocean/2026/ecfa7c493b944bb9.webp",
+      "page": "https://dpqp.jp/keyswitch/wuque-studio-ws-flux-heart-of-the-ocean",
+      "evidence": "DPQP product photo labeled Wuque Studio WS Flux Heart of the Ocean"
+    }
+  },
+  "16768": {
+    "name": "UR Studio Ice",
+    "color": "#ffffff"
+  },
+  "16784": {
+    "name": "GravaStar UFO Purple",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16784.jpg",
+    "source": {
+      "image": "https://www.gravastar.com/cdn/shop/files/GravaStarUFOMagneticSwitch5.webp?v=1776236571&width=1200",
+      "page": "https://www.gravastar.com/products/gravastar-ufo-magnetic-switch-hall-effect-gaming-switches?sca_ref=6844958.ialvf89jhw",
+      "evidence": "Product page title GravaStar UFO Magnetic Switch - Hall Effect Gaming Switches | Keyboard Switches. Manufacturer explicitly labels image as Purple."
+    }
+  },
+  "16800": {
+    "name": "UFO Silver",
+    "color": "#ffffff"
+  },
+  "16816": {
+    "name": "Jade Pro HE",
+    "color": "#ffffff",
+    "image": "assets/images/he_switch_images/4128.webp",
+    "illustrationFrom": 4128
+  },
+  "16832": {
+    "name": "Owlab Ti HE",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-5024.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/owlab-ti-he-40g/2026/dba03eb9d42f7c5b.webp",
+      "page": "https://dpqp.jp/keyswitch/owlab-ti-he-40g",
+      "evidence": "DPQP product photo labeled OwLab Ti HE 40G. 40g and 50g product pages show identical photos."
+    }
+  },
+  "16848": {
+    "name": "Magnetic Jade",
+    "color": "#fcfcfc",
+    "image": "assets/images/he_switch_images/4112.webp",
+    "illustrationFrom": 4112
+  },
+  "16864": {
+    "name": "Magnetic Switch",
+    "color": "#ffffff"
+  },
+  "16880": {
+    "name": "Magnetic Pro",
+    "color": "#ffffff"
+  },
+  "16896": {
+    "name": "TTC KOM",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-4928.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ttc-kom/2026/a0caf2d46f6d0129.webp",
+      "page": "https://dpqp.jp/keyswitch/ttc-kom",
+      "evidence": "TTC Magneto = King of Magnetic. https://kprepublic.com/en-de/products/ttc-magneto-switch-king-of-magnetic-switch-linear-for-magnetic-mechanical-keyboard-35g-100m-3-5mm"
+    }
+  },
+  "16912": {
+    "name": "TTC KTEK Aquarius",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-16912.jpg",
+    "source": {
+      "image": "https://gamergear.net/content/product/2025/11/2498/KTEK-Aquarius-01.jpg",
+      "page": "https://gamergear.net/product.php?a=INFO&prod=2498",
+      "evidence": "Catalog lists TTC KTEK Aquarius 3.4 ± 0.2 mm. Brand unspecified in profile."
+    }
+  },
+  "16928": {
+    "name": "Outemu Magnetic Silent Peach",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-4800.jpg",
+    "source": {
+      "image": "https://www.camkeys.com.au/cdn/shop/files/DSC01289-Edit-Edit.jpg?v=1780638049",
+      "page": "https://www.camkeys.com.au/products/outemu-magnetic-silent-peach",
+      "evidence": "Product page title Outemu Magnetic Silent Peach Hall Effect (HE) Linear Keyboard Switches\n – CamKeys"
+    }
+  },
+  "16944": {
+    "name": "GEON Raw HE",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-4848.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/geon-raw-he-50g/2026/9e217685a8d0d5d8.webp",
+      "page": "https://dpqp.jp/keyswitch/geon-raw-he-50g",
+      "evidence": "DPQP product photo labeled GEON Raw HE 50G. 50g variant shown. Profile does not specify force."
+    }
+  },
+  "16960": {
+    "name": "UR Studio Ice Extreme",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-5040.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/ur-studio-ice-extreme/2026/aa745eb9be98351e.webp",
+      "page": "https://dpqp.jp/keyswitch/ur-studio-ice-extreme",
+      "evidence": "DPQP product photo labeled UR Studio Ice Extreme"
+    }
+  },
+  "16976": {
+    "name": "Magnetic Jade Ultra",
+    "color": "#ffffff",
+    "image": "assets/hall-effect-switches/images/profile-4672.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2511/05/products/gateron-magnetic-jade-ultra-switch4.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-ultra-switch-set",
+      "evidence": "Both manufacturer and input name the Gateron Jade Ultra. Both specify 3.2 mm travel."
+    }
+  },
+  "16992": {
+    "name": "King Lite Uranus",
+    "color": "#ffffff"
+  },
+  "17008": {
+    "name": "Cyan Hill",
+    "color": "#24ff02"
+  },
+  "17024": {
+    "name": "Yaoguang HE",
+    "image": "assets/images/he_switch_images/14608.webp",
+    "illustrationFrom": 14608
+  },
+  "17040": {
+    "name": "White Star"
+  },
+  "17056": {
+    "name": "White Star",
+    "color": "#ffffff"
+  },
+  "17072": {
+    "name": "Starlight"
+  },
+  "17280": {
+    "name": "MP Transparent White"
+  },
+  "18080": {
+    "name": "Polar Ultra Crystal Shine",
+    "color": "#1008ff"
+  },
+  "18560": {
+    "name": "Star Pupil",
+    "color": "#ffffff"
+  },
+  "18576": {
+    "name": "Spacetime",
+    "color": "#c9c9c9"
+  },
+  "18688": {
+    "name": "Blue Porcelain",
+    "color": "#89eae3"
+  },
+  "18704": {
+    "name": "Silent Aurora",
+    "color": "#9cf1fb"
+  },
+  "18800": {
+    "name": "Green Jade",
+    "color": "#f9f8f8"
+  },
+  "18832": {
+    "name": "Cloud Mist",
+    "color": "#ede360"
+  },
+  "18912": {
+    "name": "Square Balance",
+    "color": "#f2d336"
+  },
+  "18928": {
+    "name": "Twin Mirrors",
+    "color": "#0bfb23"
+  },
+  "20048": {
+    "name": "Wave"
+  },
+  "20064": {
+    "name": "UFO Phantom Purple",
+    "color": "#6c099d",
+    "image": "assets/hall-effect-switches/images/profile-20064.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2219384055238/O1CN01dsOGYa1oZ3gmduFFm_!!4611686018427381190-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_N2k5OwnH5tG6bbpmbkIxZOSRtB-0Rakk7F55W6GxVAuz.html",
+      "evidence": "重力星球UFO磁轴RT0.005HIFI"
+    }
+  },
+  "20080": {
+    "name": "UFO Silver Mist",
+    "color": "#b7b7b7"
+  },
+  "20096": {
+    "name": "Purple Glass",
+    "color": "#e4aaaa"
+  },
+  "20112": {
+    "name": "Infinity V3"
+  },
+  "20128": {
+    "name": "Daybreak",
+    "color": "#b9ecf7"
+  },
+  "20144": {
+    "name": "Haimu"
+  },
+  "20160": {
+    "name": "Capsule",
+    "color": "#f2ddf2"
+  },
+  "20176": {
+    "name": "Giant 635 Gs",
+    "color": "#c6ddff"
+  },
+  "20192": {
+    "name": "Giant 800 Gs",
+    "color": "#b10aee"
+  },
+  "20208": {
+    "name": "Aurora Magnetic",
+    "color": "#4be81b",
+    "image": "assets/hall-effect-switches/images/profile-15792.jpg",
+    "source": {
+      "image": "https://www.maxgaming.com/bilder/artiklar/39614.jpg?m=1779102302",
+      "page": "https://www.maxgaming.com/en/switches/kailh-aurora-magnetic-axis",
+      "evidence": "MaxGaming lists the Kailh Aurora Magnetic switch. The green model shown in the series matches the 极光 magnetic switch launch image at https://www.ithome.com/0/921/426.htm . The profile names the series without a color."
+    }
+  },
+  "20224": {
+    "name": "Outemu Chixiao",
+    "color": "#f92323",
+    "image": "assets/hall-effect-switches/images/profile-4880.webp",
+    "source": {
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2214318874234/O1CN01CA8KTEa4z3I2vH2e_!!4611686018427387514-0-item_pic.jpg",
+      "page": "https://tao.hooos.com/goods_y5XxgKuRt2KY29Oz2ho53hvtA-rkOPPMuMW2MB5AeIk.html",
+      "evidence": "高特赤霄磁轴键程可调节瓦尔基里搭载适配特调十字轴心磁轴"
+    }
+  },
+  "20240": {
+    "name": "Silver Wing"
+  },
+  "20256": {
+    "name": "Storm"
+  },
+  "20272": {
+    "name": "White Jade",
+    "color": "#06f555"
+  },
+  "20288": {
+    "name": "Hejin 8.0"
+  },
+  "20480": {
+    "name": "3D Magnetic",
+    "color": "#ffffff"
+  },
+  "20496": {
+    "name": "GEON Freya",
+    "color": "#777777"
+  },
+  "20512": {
+    "name": "Polaris 2 Silent",
+    "color": "#777777"
+  },
+  "20528": {
+    "name": "Tecsee EC HE",
+    "color": "#777777"
+  },
+  "20544": {
+    "name": "OFF Studio x TNT Six Realms",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-20544.jpg",
+    "source": {
+      "image": "https://keybay.tech/cdn/shop/files/DSC05472.jpg?v=1776055582&width=1500",
+      "page": "https://keybay.tech/collections/he-switches/products/off-studio-x-tnt-six-realms-silent-he-switch",
+      "evidence": "Product page title OFF Studio x TNT Six Realms Silent He Switch. Silent version shown."
+    }
+  },
+  "20560": {
+    "name": "Magnetic Jade Delta Pink",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-20560.png",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2605/05/products/561b8f3325.png",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "evidence": "The converted profile explicitly names Gateron Magnetic Jade Delta Pink. The pink product photo is from the Gateron gallery showing the three Delta colors."
+    }
+  },
+  "20576": {
+    "name": "Magnetic Black Lotus",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-20576.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2609/09/products/gateron-magnetic-black-lotus-switch-set.webp",
+      "page": "https://www.gateron.com/products/gateron-magnetic-black-lotus-he-switch-set",
+      "evidence": "The input explicitly identifies Gateron Black Lotus. Gateron supplies the corresponding magnetic model photograph. The 3.8 mm device profile differs from the 4.0 mm nominal product travel."
+    }
+  },
+  "20592": {
+    "name": "Huano Latte Magnetic",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-20592.jpg",
+    "source": {
+      "image": "https://kbdlegacy.jp/cdn/shop/files/HUANO_Latte.jpg?v=1771241587",
+      "page": "https://kbdlegacy.jp/products/huano-latte-magnetic-switch-%E7%A3%81%E6%B0%97%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81",
+      "evidence": "Manufacturer HUANO and product name Latte Magnetic Switch, 3.6 mm."
+    }
+  },
+  "20608": {
+    "name": "Magnetic Jade Delta Dark",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-4640.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch2.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "evidence": "The converted profile specifies Gateron Magnetic Jade Delta Dark. Gateron displays the dark green stem under Dark Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    }
+  },
+  "20624": {
+    "name": "Magnetic Jade Delta Light",
+    "image": "assets/hall-effect-switches/images/profile-4656.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-magnetic-jade-delta-he-switch.webp?x-oss-process=image/quality,q_100",
+      "page": "https://www.gateron.com/products/gateron-magnetic-jade-delta-switch",
+      "evidence": "The converted profile specifies Gateron Magnetic Jade Delta Light. Gateron displays the light green stem under Light Version in its comparison table. The bilingual distributor identifies 三角軸 as Jade Delta at https://iqmore.com/gateron/gateron-magnetic-jade-delta-light-dark-he-switch/"
+    }
+  },
+  "20640": {
+    "name": "Everglide Cullinan Magnetic",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-20640.webp",
+    "source": {
+      "image": "https://keebforce.com/wp-content/uploads/2026/08/7-everglide-cullinan-magnetic-switch-1024x1024.webp",
+      "page": "https://keebforce.com/everglide-cullinan-magnetic-switch/",
+      "evidence": "Image labeled Everglide Cullinan Magnetic Switch"
+    }
+  },
+  "20656": {
+    "name": "Wuque Studio WS Flux Cullinan",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-16720.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/wuque-studio-ws-flux-cullinan/2026/d4a680691e79728a.webp",
+      "page": "https://dpqp.jp/keyswitch/wuque-studio-ws-flux-cullinan",
+      "evidence": "DPQP product photo labeled Wuque Studio WS Flux Cullinan"
+    }
+  },
+  "20672": {
+    "name": "Gateron KS-20 White",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-16464.webp",
+    "source": {
+      "image": "https://ueeshop.ly200-cdn.com/u_file/UPAW/UPAW819/2512/30/products/gateron-ks20-magnetic-white-switch.webp",
+      "page": "https://www.gateron.com/products/gateron-ks-20-magnetic-white-switch-set?VariantsId=10680",
+      "evidence": "Gateron KS-20 Magnetic White. GWT KS-20 wo is an abbreviated listing with the same range and coefficient."
+    }
+  },
+  "20688": {
+    "name": "Huano Sakura",
+    "color": "#777777"
+  },
+  "20720": {
+    "name": "Silent Didimdol HE",
+    "color": "#777777"
+  },
+  "20752": {
+    "name": "OKT Transparent HE"
+  },
+  "21568": {
+    "name": "Liora",
+    "color": "#f7f7f7"
+  },
+  "21904": {
+    "name": "Crystal Siren",
+    "color": "#f5f5f5"
+  },
+  "22736": {
+    "name": "White Flame HE",
+    "color": "#ffffff"
+  },
+  "22752": {
+    "name": "Unionwell Ice Shine GT06",
+    "color": "#fb4848",
+    "image": "assets/hall-effect-switches/images/profile-22752.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/unionwell-ice-shine-gt06/2026/3300f1facaa1fb56.webp",
+      "page": "https://dpqp.jp/keyswitch/unionwell-ice-shine-gt06",
+      "evidence": "DPQP product photo labeled Unionwell Ice Shine GT06. Unionwell 冰曜轴 https://www.unionwellgroup.com/products_details01/812.html"
+    }
+  },
+  "22768": {
+    "name": "Unionwell Polar Snow Shine",
+    "color": "#fb4848",
+    "image": "assets/hall-effect-switches/images/profile-22768.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/unionwell-polar-snow-shine/2026/ae444bba6182a87e.webp",
+      "page": "https://dpqp.jp/keyswitch/unionwell-polar-snow-shine",
+      "evidence": "DPQP product photo labeled Unionwell Polar Snow Shine. Unionwell 雪曜轴 https://www.unionwellgroup.com/products_details01/811.html"
+    }
+  },
+  "22784": {
+    "name": "Babao"
+  },
+  "22800": {
+    "name": "Unionwell Primordial Unity GT06",
+    "color": "#fb4848",
+    "image": "assets/hall-effect-switches/images/profile-22800.webp",
+    "source": {
+      "image": "https://media.dpqp.jp/media/products/keyswitch/unionwell-primordial-unity-gt06/2026/90a195f79bba62be.webp",
+      "page": "https://dpqp.jp/keyswitch/unionwell-primordial-unity-gt06",
+      "evidence": "DPQP product photo labeled Unionwell Primordial Unity GT06. Unionwell 混元轴 https://www.unionwellgroup.com/products_details01/813.html"
+    }
+  },
+  "22816": {
+    "name": "Peach Crystal",
+    "color": "#ff27f1"
+  },
+  "22832": {
+    "name": "Ice Spirit",
+    "color": "#00e5ff"
+  },
+  "22848": {
+    "name": "Polar White",
+    "color": "#7cef09"
+  },
+  "22864": {
+    "name": "Long",
+    "color": "#000000"
+  },
+  "22880": {
+    "name": "Phantom"
+  },
+  "39328": {
+    "name": "Wooting Lekker",
+    "color": "#777777"
+  },
+  "39344": {
+    "name": "Wuque Studio Flux",
+    "color": "#777777",
+    "image": "assets/hall-effect-switches/images/profile-39344.jpg",
+    "source": {
+      "image": "https://shop.wuquestudio.com/cdn/shop/files/DSC09905.jpg?crop=center&height=1200&v=1746697845&width=1200",
+      "page": "https://shop.wuquestudio.com/products/ws-flux-switch",
+      "evidence": "Wuque Studio product page main image for Flux standard series. Profile does not specify variant."
+    }
+  },
+  "39360": {
+    "name": "Unionwell Polar",
+    "color": "#777777"
+  },
+  "39376": {
+    "name": "Magnetic King Pro"
+  },
+  "39392": {
+    "name": "Peach Blossom",
+    "color": "#fb4848"
+  }
+}

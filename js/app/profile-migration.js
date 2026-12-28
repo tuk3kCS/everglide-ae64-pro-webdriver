@@ -101,7 +101,7 @@ function migrationSwitchChanges(entry, target, skipped) {
   for (const { id } of keys) {
     const sw = entry.switches[id];
     if (migrationAxes.every(k => sw[k] === target.performance[id][k])) continue;
-    if (state.switchCatalog.some(item => migrationAxes.every(k => Number(item[k]) === sw[k])))
+    if (state.switchCatalog.some(item => !item.origin?.model && migrationAxes.every(k => Number(item[k]) === sw[k])))
       changes.set(id, sw);
     else skipped.add("⟦profile-migration.unknownSwitchSettings⟧");
   }
@@ -270,7 +270,7 @@ function migrationSummary(profiles, session) {
     const policy = profileImportPolicy(bundle, destination, { migration: true });
     for (const label of policy.skipped) skips.add(label);
 
-    if (switches?.some(sw => !state.switchCatalog.some(item => migrationAxes.every(k => Number(item[k]) === sw[k]))))
+    if (switches?.some(sw => !state.switchCatalog.some(item => !item.origin?.model && migrationAxes.every(k => Number(item[k]) === sw[k]))))
       skips.add("⟦profile-migration.SwitchesOutsideTheCurrentCatalog⟧");
     if ([bundle.profile.lighting, bundle.profile.lighting.decorative].some((light, area) =>
       light.base.mode >= lightingModeCount(area, area ? AE64_DECORATIVE_MODE_COUNT : AE64_MAIN_MODE_COUNT)))

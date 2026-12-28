@@ -134,7 +134,40 @@ async function main() {
         assert.match(await panel.locator(".reference-results").innerText(), /WS Babao L/);
         await search.fill("");
         assert.equal(await panel.locator("[data-axis-v2-id]").count(), 0);
-        assert.equal(await page.locator("[data-axis-v2-id]").count(), 82);
+        assert.equal(await page.locator("[data-axis-v2-id]").count(), 273);
+        assert.equal(await page.locator(".switch-catalog-card .switch-warning").count(), 191);
+        assert.equal(await page.locator('[data-axis-v2-id="4112"] .switch-warning').count(), 0);
+        if (lang === "en") {
+          await page.locator(".switch-warning").first().hover();
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+          assert.ok(await page.locator("#switchOriginTip").isVisible());
+          await page.fill("#switchSearch", "#18560");
+          const caution = page.locator(".switch-warning");
+          await caution.hover();
+          assert.match(await page.locator("#switchOriginTip").innerText(), /another keyboard/);
+          await caution.click();
+          assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
+          await page.click('[data-switch-scope="converted"]');
+          assert.equal(await page.locator("[data-axis-v2-id]").count(), 120);
+          await page.selectOption("#switchDonor","1ca6:6003");
+          assert.equal(await page.locator("[data-axis-v2-id]").count(), 1);
+          await page.locator(".switch-warning").hover();
+          assert.match(await page.locator("#switchOriginTip").innerText(), /3600 → 3720.*One shared switch/);
+          page.once("dialog", dialog => dialog.dismiss());
+          await page.locator('[data-axis-v2-id="17280"]').click();
+          assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
+          const cases = await page.evaluate(() => {
+            const row = switchCatalogEntry(17280);
+            const raw = { ...row, axisRangeMax:3600 };
+            const other = { ...row, axisCoefficient:14335 };
+            const check = {mode:0,normalPress:1,normalRelease:0,pressDeadStroke:0,releaseDeadStroke:0};
+            return [switchCatalogEntry(17280,raw) === null, switchCatalogEntry(17280,row)?.axisRangeMax,
+              ...[raw,other].map(candidate => performanceReadbackComparison({...check,...row},{...check,...candidate},true).valid)];
+          });
+          assert.deepEqual(cases,[true,3720,false,false]);
+          await page.selectOption("#switchDonor","");
+          await page.click('[data-switch-scope="ae64"]');
+        }
         assert.deepEqual(await page.evaluate(() => [state.dirty.performance.size, JSON.stringify(state.profile.performance)]), before);
         await noLeaks();
         await panel.locator(":scope > summary").click();

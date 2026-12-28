@@ -39,7 +39,8 @@ function gamepadPhysicalKey(key) {
 function gamepadSwitchTravel(key, reported = null) {
   const physical = gamepadPhysicalKey(key); if (!physical) return null;
   const configured = state.profile.performance[physical.id], actual = reported || state.hardware.performance.get(physical.id),
-    entry = state.switchCatalog.find((item) => Number(item.axisV2Id) === Number(configured?.axisV2Id || actual?.axisV2Id)),
+    candidate = state.switchCatalog.find((item) => Number(item.axisV2Id) === Number(configured?.axisV2Id || actual?.axisV2Id)),
+    entry = candidate?.origin ? switchForSettings(candidate, configured?.axisV2Id ? configured : actual) : candidate,
     usable = (value) => Number.isInteger(value) && value >= 10 && value <= 10000,
     selected = Number(entry?.axisRangeMax || configured?.axisRangeMax), device = Number(actual?.axisRangeMax),
     maximum = usable(selected) ? (usable(device) ? Math.min(selected, device) : selected) : device;

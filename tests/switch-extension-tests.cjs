@@ -1,0 +1,69 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {createHash} = require("node:crypto");
+const {switchCatalogEntries, extendedSwitchEntries, switchReferenceIndex, switchForBoard} = require("../js/app/switches.js");
+const catalog = require("../assets/hall-effect-switches/catalog.json");
+const ref = require("../assets/hall-effect-switches/compatibility.json");
+const ext = require("../assets/hall-effect-switches/extensions.json");
+const base = switchCatalogEntries(catalog);
+const extension = extendedSwitchEntries(ext, base);
+const exact = extension.filter(e => e.scope === "shared");
+const models = extension.filter(e => e.scope === "converted");
+const all = base.concat(extension);
+assert.equal(exact.length, 191);
+assert.equal(models.length, 120);
+assert.equal(new Set(all.map(e => e.vendorId)).size, 393);
+assert.equal(new Set(all.map(e => e.axisV2Id)).size, 393);
+assert.equal(switchReferenceIndex(ref, all).rows.length, 422);
+const triple = e => [e.axisV2Id, e.axisRangeMax, e.axisCoefficient];
+const direct = exact.map(triple).sort((a,b) => a[0]-b[0]);
+assert.equal(createHash("sha256").update(JSON.stringify(direct)).digest("hex"),
+  "b680856a4d7266b56d85b57751160690fd562eecbe365e946e1b04a124591877");
+// Cross-check every origin against the frozen native membership. Never chain imports.
+const byUSB = new Map(ref.keyboards.map(k => [k.usb, new Map()]));
+for (const row of ref.profiles) for (const usb of ref.groups[row.support]) {
+  const byVendor = byUSB.get(usb);
+  assert.ok(!byVendor.has(row.vendor));
+  byVendor.set(row.vendor, row.id);
+}
+const native = byUSB.get("1ca6:300a");
+assert.equal(native.size, 76);
+for (const entry of extension) {
+  assert.match(entry.name, /[a-z0-9]/i);
+  assert.doesNotMatch(entry.name, /[\u4e00-\u9fff]/);
+  if (entry.image) assert.ok(fs.statSync(path.join(__dirname,"..",entry.image)).size > 0);
+  for (const board of entry.boards) {
+    const donor = byUSB.get(board.usb);
+    assert.equal(donor.get(entry.vendorId), entry.axisV2Id);
+    const shared = [...native.keys()].filter(key => donor.has(key));
+    assert.ok(shared.length);
+    assert.equal(shared.length, board.shared);
+    assert.equal(shared.filter(key => donor.get(key) === native.get(key)).length, board.matched);
+    assert.equal(board.matched < board.shared, !!entry.origin.model);
+  }
+}
+const get = id => all.find(row => row.axisV2Id === id);
+assert.ok(get(18560).boards.some(b => b.usb === "1ca6:3009"));
+assert.equal(get(17264), undefined);
+assert.equal(get(4113), undefined);
+assert.equal(get(22784).scope, "converted");
+assert.ok(!exact.some(e => e.boards.some(board => board.usb === "1ca6:4507")));
+assert.equal(get(17280).origin.model.validation, null);
+assert.deepEqual(triple(get(17280)), [17280,3720,14336]);
+assert.deepEqual(triple(get(4736)), [4736,3450,14592]);
+assert.deepEqual(triple(switchForBoard(get(4736),"1ca6:030f")), [4736,3200,20926]);
+assert.equal(switchForBoard(get(4736),"1ca6:300a"), null);
+assert.equal(get(4736).origin.model.validation.rmsUm, 11.09);
+for(const patch of [
+  {axisV2Id:4112},{axisRangeMax:5001},{axisCoefficient:4095},{sources:[]},
+  {sources:["1ca6:300a"]},{sources:["1ca6:4507"]},{vendor:catalog.switches[0].vendor}
+]) assert.throws(()=>extendedSwitchEntries({...ext,switches:[{...ext.switches[0],...patch}]},base));
+// Exercise the exact values the browser stages, including nondefault sources.
+const choices = new Set([...base,...exact].map(e => JSON.stringify(triple(e))));
+for (const e of models) for (const b of e.boards)
+  choices.add(JSON.stringify(triple(switchForBoard(e, b.usb))));
+assert.equal(choices.size, 397);
+if (process.argv.includes("--json")) console.log(JSON.stringify([...choices].map(JSON.parse)));
+else console.log("PASS switch origin checks, 191 direct profiles, 120 conversions, negative tests and model selection.");

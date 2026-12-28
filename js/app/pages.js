@@ -44,10 +44,11 @@ function deadZonesEnabled(performance) {
     Number(performance?.releaseDeadStroke) > 0
   );
 }
-function switchCatalogEntry(axisV2Id) {
-  return state.switchCatalog.find(
+function switchCatalogEntry(axisV2Id, settings) {
+  const match = state.switchCatalog.find(
     (entry) => Number(entry.axisV2Id) === Number(axisV2Id),
   );
+  return match?.origin ? switchForSettings(match, settings) : match;
 }
 function advancedKeyMeta(key) {
   const draft = state.stagedAdvancedDraft ?? state.advancedDraft;
@@ -194,7 +195,7 @@ function keyboardHtml({ hero = false, lighting = false } = {}) {
               calibrationRange = Number(state.profile.performance[key.id]?.axisRangeMax) || 4000,
               calibrationPercent = calibrationState.className === "new" ? 100 : Math.min(100, Math.max(0, calibrationRoute / calibrationRange * 100)),
               performance = state.profile.performance[key.id],
-              switchProfile = switchCatalogEntry(performance?.axisV2Id),
+              switchProfile = switchCatalogEntry(performance?.axisV2Id, performance),
               switchRecordPending =
                 showSwitchProfiles &&
                 connected() &&
@@ -368,22 +369,27 @@ function performanceControls() {
 function switchSelectorControls() {
   const selected = selectedKey(),
     performance = state.profile.performance[selected.id],
-    current = switchCatalogEntry(performance.axisV2Id),
+    current = switchCatalogEntry(performance.axisV2Id, performance),
     currentPending =
       connected() &&
       ["idle", "loading"].includes(state.switchAssignmentsStatus) &&
       !state.hardware.performance.has(selected.id) &&
       !state.dirty.performance.has(selected.id),
     query = state.switchSearch.trim().toLowerCase(),
-    brands = [...new Set(state.switchCatalog.map((entry) => entry.brand))].sort(
+    scope = state.switchScope || "ae64",
+    rows = state.switchCatalog.filter(entry => scope === "ae64" ? entry.scope !== "converted" : entry.scope === scope)
+      .map(entry => switchForBoard(entry, scope === "converted" ? state.switchDonor : "")).filter(Boolean),
+    brands = [...new Set(rows.map((entry) => entry.brand))].sort(
       (a, b) => a.localeCompare(b),
     ),
-    visible = state.switchCatalog.filter((entry) => {
+    visible = rows.filter((entry) => {
       const inBrand = state.switchBrand === "all" || entry.brand === state.switchBrand,
-        haystack = [entry.name, entry.originalName, entry.brand, ...entry.aliases]
+        haystack = [entry.name, entry.originalName, entry.brand, ...entry.aliases,
+          ...(entry.boards || []).flatMap(board => [board.label, board.usb])]
           .join(" ")
           .toLowerCase();
-      return inBrand && (!query || haystack.includes(query));
+      return inBrand && (/^#?\d{4,5}$/.test(query)
+        ? entry.axisV2Id === Number(query.replace("#", "")) : !query || haystack.includes(query));
     });
   if (state.switchCatalogStatus === "loading")
     return `${selectedCard()}<div class="switch-catalog-state"><span class="spinner"></span><b>⟦switchCatalogLoading⟧</b></div>`;
@@ -391,19 +397,22 @@ function switchSelectorControls() {
     return `${selectedCard()}<div class="switch-catalog-state error"><b>⟦switchCatalogUnavailable⟧</b><small>${esc(state.switchCatalogError || "⟦switchCatalogLoadFailed⟧")}</small></div>`;
   const cards = visible
     .map((entry) => {
-      const active = Number(performance.axisV2Id) === Number(entry.axisV2Id),
+      const active = current?.axisV2Id === entry.axisV2Id && (!entry.origin ||
+        (current.axisRangeMax === entry.axisRangeMax && current.axisCoefficient === entry.axisCoefficient)),
         photo = entry.image ? `<img src="${esc(entry.image)}" alt="${esc(entry.name)}" loading="lazy" decoding="async" data-switch-image>` : "",
         placeholder = `<i class="switch-placeholder" data-switch-image-placeholder ${photo ? "hidden" : ""}><span></span></i>`,
         original = entry.name !== entry.originalName
           ? `<small title="⟦pages.VendorName⟧">${esc(entry.originalName)}</small>`
           : "";
-      return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}"><span class="switch-card-media">${photo}${placeholder}</span><span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}<em>⟦mpt.Mm2¦${esc(entry.brand)}¦${(entry.axisRangeMax / 1000).toFixed(3)}⟧</em></span><span class="switch-card-status">${active ? "⟦reference.selected⟧" : `⟦pages.Id¦${entry.axisV2Id}⟧`}</span></button>`;
+      const note = entry.origin ? esc(`⟦imports.warning⟧ ${switchSourceNote(entry)}`) : "";
+      const warning = note ? `<span class="switch-warning" role="img" aria-label="${note}" data-tooltip="${note}">⚠️</span>` : "";
+      return `<button class="switch-catalog-card ${active ? "active" : ""}" style="--switch-color:${esc(entry.color || "var(--mint)")}" type="button" data-axis-v2-id="${entry.axisV2Id}" aria-pressed="${active}"><span class="switch-card-media">${photo}${placeholder}</span><span class="switch-card-copy"><b>${esc(entry.name)}</b>${original}<em>⟦mpt.Mm2¦${entry.brand === "other" ? "⟦reference.other⟧" : esc(entry.brand)}¦${(entry.axisRangeMax / 1000).toFixed(3)}⟧</em></span>${warning}<span class="switch-card-status">${active ? "⟦reference.selected⟧" : `⟦pages.Id¦${entry.axisV2Id}⟧`}</span></button>`;
     })
     .join("");
   const readStatus = connected() && state.switchAssignmentsStatus !== "ready"
     ? `<div class="switch-assignment-read ${state.switchAssignmentsStatus}"><span class="spinner"></span><div><b>${state.switchAssignmentsStatus === "error" ? "⟦pages.SomeAssignmentsCouldNotBeRead⟧" : "⟦pages.ReadingAllSwitchAssignments⟧"}</b><small>${state.switchAssignmentsStatus === "error" ? esc(state.switchAssignmentsError) : "⟦pages.TheKeyboardMapWillUpdateOnceSelectingIndividual⟧"}</small></div></div>`
     : "";
-  return `${selectedCard()}${readStatus}<div class="switch-selector-summary"><div><span>⟦pages.CurrentSwitchProfile⟧</span><b>${currentPending ? "⟦pages.Reading⟧" : current ? esc(current.name) : `⟦pages.UnknownAxis¦${Number(performance.axisV2Id) || 0}⟧`}</b><small>${currentPending ? "⟦pages.LoadingTheSelectedKeySSwitchRecordFrom⟧" : current ? `⟦pages.MmTravelCoefficient¦${esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧` : "⟦pages.TheKeyboardReportedAxisIdIsNotPresent⟧"}</small></div><span class="badge ${current ? "ready" : "experimental"}">⟦pages.Key¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "S"}⟧</span></div>${switchReferencePanel()}<div class="switch-catalog-toolbar"><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${state.switchCatalog.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${esc(brand)} <span>${state.switchCatalog.filter((entry) => entry.brand === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${cards || '<div class="switch-catalog-empty"><b>⟦switchNoMatches⟧</b><small>⟦tryBrandSearch⟧</small></div>'}</div><div class="switch-selector-note"><b>⟦firmwareBehavior⟧</b><span>⟦pages.SelectingAProfileStagesItsDetailedAxisId⟧</span></div>`;
+  return `${selectedCard()}${readStatus}<div class="switch-selector-summary"><div><span>⟦pages.CurrentSwitchProfile⟧</span><b>${currentPending ? "⟦pages.Reading⟧" : current ? esc(current.name) : `⟦pages.UnknownAxis¦${Number(performance.axisV2Id) || 0}⟧`}</b><small>${currentPending ? "⟦pages.LoadingTheSelectedKeySSwitchRecordFrom⟧" : current ? `⟦pages.MmTravelCoefficient¦${esc(current.brand)}¦${(current.axisRangeMax / 1000).toFixed(3)}¦${current.axisCoefficient}⟧` : "⟦pages.TheKeyboardReportedAxisIdIsNotPresent⟧"}</small>${current?.origin ? `<small class="switch-source">${esc(switchSourceNote(current))}</small>` : ""}</div><span class="badge ${current ? "ready" : "experimental"}">⟦pages.Key¦${selectedKeyIds().length}¦${selectedKeyIds().length === 1 ? "" : "S"}⟧</span></div>${switchReferencePanel()}${switchSections(scope)}<div class="switch-catalog-toolbar"><input class="search-input" id="switchSearch" type="search" placeholder="⟦switchSearch⟧" value="${esc(state.switchSearch)}"><div class="switch-brand-tabs" role="tablist" aria-label="⟦pages.MagneticSwitchBrand⟧"><button type="button" data-switch-brand="all" class="${state.switchBrand === "all" ? "active" : ""}">⟦pages.All⟧ <span>${rows.length}</span></button>${brands.map((brand) => `<button type="button" data-switch-brand="${esc(brand)}" class="${state.switchBrand === brand ? "active" : ""}">${brand === "other" ? "⟦reference.other⟧" : esc(brand)} <span>${rows.filter((entry) => entry.brand === brand).length}</span></button>`).join("")}</div></div><div class="switch-catalog-grid">${cards || '<div class="switch-catalog-empty"><b>⟦switchNoMatches⟧</b><small>⟦tryBrandSearch⟧</small></div>'}</div><div id="switchOriginTip" role="tooltip" popover="auto"></div><div class="switch-selector-note"><b>⟦firmwareBehavior⟧</b><span>⟦pages.SelectingAProfileStagesItsDetailedAxisId⟧</span></div>`;
 }
 function performanceWorkspaceTabs() {
   const tabs = [
@@ -414,7 +423,7 @@ function performanceWorkspaceTabs() {
 }
 function keySwitchTravel(key) {
   const performance = state.profile.performance[key.id],
-    catalog = switchCatalogEntry(performance?.axisV2Id),
+    catalog = switchCatalogEntry(performance?.axisV2Id, performance),
     rawRange = Number(catalog?.axisRangeMax || performance?.axisRangeMax || 4000);
   return rawRange > 0 ? rawRange / 1000 : 4;
 }

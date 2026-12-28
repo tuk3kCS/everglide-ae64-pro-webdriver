@@ -539,10 +539,11 @@ function performanceReadbackComparison(expected, actual, verifyAxis = false) {
   );
   if (verifyAxis) {
     if (differs("axisV2Id")) hard.push(describe("axisV2Id"));
-    else
-      ["axisRangeMax", "axisCoefficient"].forEach((field) => {
-        if (differs(field)) normalized.push(describe(field));
-      });
+    else {
+      const destination = state.switchCatalog?.some(row => row.origin && row.axisV2Id === Number(expected.axisV2Id)) ? hard : normalized;
+      for (const field of ["axisRangeMax", "axisCoefficient"])
+        if (differs(field)) destination.push(describe(field));
+    }
   }
   return { valid: hard.length === 0, hard, normalized };
 }

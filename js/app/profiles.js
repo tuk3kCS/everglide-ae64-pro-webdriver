@@ -107,8 +107,10 @@ function summarizeChanges() {
     const assignments = new Map();
     [...state.switchAssignmentKeys].forEach((id) => {
       const performance = state.profile.performance[id],
-        profile = switchCatalogEntry(performance.axisV2Id),
-        label = profile?.name || `⟦mpt.Axis¦${performance.axisV2Id}⟧`;
+        profile = switchCatalogEntry(performance.axisV2Id, performance),
+        label = profile?.origin
+          ? `${profile.name} #${profile.axisV2Id} · ${switchSourceNote(profile)}`
+          : profile?.name || `⟦mpt.Axis¦${performance.axisV2Id}⟧`;
       assignments.set(label, (assignments.get(label) || 0) + 1);
     });
     changes.push(
@@ -266,6 +268,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
   );
   let profileWriteLease = null, nativeWriter;
   try {
+    for (const id of state.switchAssignmentKeys) verifyStagedSwitch(state.profile.performance[id]);
     const transport = state.transport, profileIndex = Number(state.profile.profileIndex), transfer = state.profileTransfer;
     const mappingCode = (token) => {
       const [layer, id] = token.split(":").map(Number);
@@ -330,6 +333,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
               axisCoefficient: current.axisCoefficient,
             }),
       };
+      if (state.switchAssignmentKeys.has(id)) verifyStagedSwitch(desired);
       await state.transport.setPerformance(position(key), desired);
       const verified = await state.transport.getPerformance(position(key)),
         comparison = performanceReadbackComparison(

@@ -1,10 +1,12 @@
 """Offline XS117 scanner replay. Requires unicorn==2.1.4. No USB or firmware writes."""
+import argparse
 import csv
 import hashlib
 import json
 import math
 from pathlib import Path
 import struct
+import subprocess
 
 from unicorn import Uc, UC_ARCH_RISCV, UC_MODE_RISCV32
 from unicorn import riscv_const as rv
@@ -116,6 +118,15 @@ def main():
     extra = [(m, c) for k, m, c in rows if k not in known]
     print("Additional records", len(extra), "distinct pairs", len(set(extra)),
           "matching local pairs", sum(pair in known.values() for pair in extra))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assignments", action="store_true",
+                        help="Replay selectable Web Driver triples instead of the raw manufacturer list")
+    if parser.parse_args().assignments:
+        rows = json.loads(subprocess.check_output(
+            ["node", "tests/switch-extension-tests.cjs", "--json"], cwd=ROOT))
+        assert len(rows) == len(set(map(tuple, rows))) == 397
+        assert all(4096 <= k <= 65535 and 1000 <= m <= 5000 and 4096 <= c <= 65535 for k, m, c in rows)
+        print("Selectable combinations", len(rows))
     baseline = None
     for name in IMAGES:
         results = replay(name, rows)

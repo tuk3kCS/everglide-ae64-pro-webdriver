@@ -1,6 +1,6 @@
 # AE64 Pro switch profile compatibility
 
-**All 340 additional XSYD records pass the native parameter checks in the tested images. Physical compatibility is unverified.** The Web Driver continues to offer 82 local switch assignments. The 340 additional records are available for reference. No USB transactions, device calibration or flash writes were performed.
+**All 340 additional XSYD records pass the native parameter checks in the tested images. Physical compatibility is unverified.** The experimental selector offers 82 original, 191 imported and 120 estimated profiles. The reference retains all calibration variants. No USB transactions, device calibration or flash writes were performed.
 
 ## What the keyboard uses
 
@@ -49,10 +49,21 @@ Run `python -B docs/firmware-research/tools/check_switch_curves.py` with Unicorn
 
 All 3,424 switch-block cases passed, including same-ID, changed-ID and six boundary/control triples per ID scenario. All 219,440 synthetic travel samples were monotonic, within the configured maximum, and identical between images. Each was within 1 µm of the independent formula. The harness uses one synthetic sensor span, 130 positions per record and a valid calibration flag. It does not emulate USB dispatch, persistent writes, power cycles, sensor noise, uncalibrated scanning, or the mechanical switch.
 
-## Recommended route to selectable profiles
+## Selectable profiles
 
-1. Start with a separate experimental list. Show the source keyboard, travel, coefficient and exact local equivalents. A label or color match is insufficient. Keep numeric triples versioned and validate the complete triple before any tuning writes.
-2. Back up the current switch and tuning. Check all profiles for thresholds, dead zones and analog gamepad endpoints outside the proposed travel. Use one nonessential key for initial testing. Keep a recovery path through an unaffected input.
-3. Require exact readback of ID, travel and coefficient. [Current verification](../../js/app/device.js#L540) treats range and coefficient changes as normalization when the ID matches. That is insufficient for approving new records.
-4. Check physical fit and magnet polarity. Calibrate, verify rest and bottom readings, compare intermediate readings with known physical depths, and test repeated presses, releases, Rapid Trigger and controller behavior. Verify after profile changes and reconnect. Restore the prior configuration and recalibrate if checks fail.
-5. Promote only the exact switch and board combinations supported by physical evidence. Firmware acceptance alone does not guarantee accurate travel or reliable input.
+The [offline generator](../../scripts/build-switch-profiles.py) pairs keyboards by the manufacturer's outer switch ID. The inner detail ID identifies the calibration variant. Only the 76 switches currently listed for USB `1ca6:300a` can establish a match. Six historical AE64 Pro profiles remain selectable. Imports never become evidence for further imports.
+
+- **Direct imports.** Across 189 keyboards, every shared switch had the same detail ID and parameters. These boards contribute 191 new switch identities. Six have only a single shared switch as evidence.
+- **Converted profiles.** Another 50 keyboards had one or more mismatches. Fifteen contribute the 120 additional switch identities. The selector favors direct matches, then the most shared identities. It keeps existing AE64 Pro assignments when other boards have different variants. Settings from a keyboard without overlap stay in the reference.
+- **Model.** For paired switches, compute the median AE64 minus source travel and the exponential of the median log coefficient ratio. Add that offset to source travel and multiply the source coefficient by that factor. Round to integer firmware units. These robust estimates limit the impact of isolated variants. They cannot identify sensor geometry, polarity or magnet differences.
+- **Validation.** Hold out all samples with the same source curve, refit, and compare predicted travel with the known AE64 curve at 32 normalized positions. The two leading sources match 74 of 76 switches. Their median corrections are zero, so 119 default estimates retain their input values. The shared-switch error is 11.09 µm RMS and 101.57 µm worst case. These are errors against catalog curves, not measured switch accuracy. Profile #17280 has one shared switch, adding 120 µm to 3600 µm with no independent validation.
+
+The [selector](../../js/app/switches.js) offers alternate source models for the same detail. Four additional triples result. Run `python -B docs/firmware-research/tools/check_switch_curves.py --assignments` with Node.js and Unicorn to replay all 397 distinct selectable triples. The four images above produced identical travel results across 206,440 simulated samples and passed 3,224 writer cases. These figures are separate from the 422-record raw snapshot run.
+
+## Before using an imported profile
+
+The driver checks imported ID, travel and coefficient before writes and on readback. Converted profiles require confirmation and are excluded from automatic profile migration. A matching readback cannot establish physical compatibility.
+
+1. Back up switch and tuning settings. Check thresholds, dead zones and controller travel limits across profiles. Try one nonessential key first.
+2. Check physical fit and magnet polarity. Recalibrate even if only the source keyboard changed. A same-ID update can retain calibration status.
+3. Check rest, intermediate and bottom readings, then test presses, releases and Rapid Trigger. Repeat after switching profiles and reconnecting. Restore the prior configuration and recalibrate if checks fail.

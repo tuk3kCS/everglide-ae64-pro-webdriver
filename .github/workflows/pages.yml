@@ -36,6 +36,8 @@ jobs:
           node smoke-test.cjs
           node tests/switch-catalog-tests.cjs
           node tests/switch-compatibility-tests.cjs
+          node tests/switch-extension-tests.cjs
+          python3 scripts/build-switch-profiles.py
           node tests/device-serial-tests.cjs
           node tests/performance/live-gauge-tests.cjs
           node tests/firmware/flasher-tests.cjs
@@ -96,6 +98,7 @@ jobs:
           mkdir -p _site/assets/profiles
           cp assets/profiles/typing.json _site/assets/profiles/
           cp -R assets/images/he_switch_images _site/assets/images/
+          cp assets/hall-effect-switches/extensions.json _site/assets/hall-effect-switches/
           cp assets/hall-effect-switches/compatibility.json _site/assets/hall-effect-switches/
           cp assets/hall-effect-switches/catalog.json _site/assets/hall-effect-switches/
           if [ -d assets/hall-effect-switches/images ]; then cp -R assets/hall-effect-switches/images _site/assets/hall-effect-switches/; fi

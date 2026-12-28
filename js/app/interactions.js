@@ -181,8 +181,12 @@ function setDeadZonesForSelection(enabled) {
   render();
 }
 function assignSwitchProfile(axisV2Id) {
-  const profile = switchCatalogEntry(axisV2Id);
+  const profile = switchForBoard(switchCatalogEntry(axisV2Id), state.switchScope === "converted" ? state.switchDonor : "");
   if (!profile) return showToast("⟦interactions.ThatSwitchProfileIsNoLongerAvailable⟧", true);
+  if (profile.origin?.model) {
+    const message = `⟦imports.confirm¦${profile.name}¦${profile.axisV2Id}¦${switchSourceNote(profile)}⟧`;
+    if (!window.confirm(translatePatternValue(message))) return;
+  }
   selectedKeyIds().forEach((id) => {
     Object.assign(state.profile.performance[id], {
       axisV2Id: profile.axisV2Id,
@@ -611,38 +615,7 @@ function bindPage() {
         render();
         showToast("⟦interactions.PerformanceSettingsStagedForAllKeys⟧");
       });
-    if (state.performanceWorkspace === "switches") bindSwitchReference();
-    document
-      .querySelector("#switchSearch")
-      ?.addEventListener("input", (event) => {
-        state.switchSearch = event.target.value;
-        render();
-        const search = document.querySelector("#switchSearch");
-        search?.focus();
-        search?.setSelectionRange(search.value.length, search.value.length);
-      });
-    document.querySelectorAll("[data-switch-brand]").forEach((button) =>
-      button.addEventListener("click", () => {
-        state.switchBrand = button.dataset.switchBrand;
-        render();
-      }),
-    );
-    document.querySelectorAll("[data-axis-v2-id]").forEach((button) =>
-      button.addEventListener("click", () =>
-        assignSwitchProfile(Number(button.dataset.axisV2Id)),
-      ),
-    );
-    document.querySelectorAll("[data-switch-image]").forEach((image) => {
-      const showPlaceholder = () => {
-        image.hidden = true;
-        const placeholder = image.parentElement?.querySelector(
-          "[data-switch-image-placeholder]",
-        );
-        if (placeholder) placeholder.hidden = false;
-      };
-      image.addEventListener("error", showPlaceholder, { once: true });
-      if (image.complete && !image.naturalWidth) showPlaceholder();
-    });
+    if (state.performanceWorkspace === "switches") bindSwitchSelector();
     document.querySelector("#calibrationToggle")?.addEventListener("click", () =>
       state.calibrationActive ? stopCalibration(true) : startCalibration(),
     );

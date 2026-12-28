@@ -1,6 +1,6 @@
 # Magnetic switch catalog and updater
 
-The webdriver reads [one local catalog](../assets/hall-effect-switches/catalog.json) for AE64 Pro board `0030000a`, USB VID `1ca6`, PID `300a`. Reloaded and Legacy use the same file. A separate [read-only XSYD index](../assets/hall-effect-switches/README.md) lists profiles on other keyboards. No IDs from that index are used to program AE64 keys.
+Both Reloaded and Legacy use the [AE64 Pro base catalog](../assets/hall-effect-switches/catalog.json) for board `0030000a`, USB `1ca6:300a`. The [experimental extension](../assets/hall-effect-switches/README.md#experimental-switch-assignments) adds imported and estimated profiles from other XSYD keyboards. The sync commands below update only the base catalog. Rebuild and review the extension after changing the base. The separate keyboard index remains read-only.
 
 ## Check and import
 

@@ -37,7 +37,8 @@ function multipointHostEligible(key) {
 }
 function multipointTravelLimit(key) {
   const performance = state.profile.performance[key.id],
-    catalog = state.switchCatalog.find((entry) => Number(entry.axisV2Id) === Number(performance?.axisV2Id)),
+    candidate = state.switchCatalog.find((entry) => Number(entry.axisV2Id) === Number(performance?.axisV2Id)),
+    catalog = candidate?.origin ? switchForSettings(candidate, performance) : candidate,
     millimeters = Number(catalog?.axisRangeMax || performance?.axisRangeMax || 4000) / 1000;
   return Math.max(0.3, Math.floor((millimeters + 0.0000001) * 10) / 10);
 }

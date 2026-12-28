@@ -35,6 +35,7 @@ function validateSwitchCatalog(catalog) {
 function switchCatalogEntries(catalog) {
   return validateSwitchCatalog(catalog).switches.map(({ vendor, display = {}, image, ...firmware }) => ({
     ...firmware,
+    vendorId: vendor.id,
     originalName: vendor.name,
     name: display.name || vendor.name,
     brand: display.brand || vendor.group || vendor.brand,
@@ -44,6 +45,232 @@ function switchCatalogEntries(catalog) {
   }));
 }
 
+const SWITCH_EXTENSION_PATH = "assets/hall-effect-switches/extensions.json";
+
+function extendedSwitchEntries(catalog, base) {
+  const invalid = () => { throw new Error("⟦imports.unavailable⟧"); };
+  if (catalog?.schema !== 1 || catalog.device !== AE64_USB || !catalog.sources) invalid();
+  const used = new Set(base.map(row => row.axisV2Id));
+  const vendors = new Set(base.map(row => row.vendorId));
+  const entries = switchCatalogEntries({ schema: 1, device: SWITCH_CATALOG_DEVICE, switches: catalog.switches });
+  return entries.map(entry => {
+    const { axisV2Id, axisRangeMax, axisCoefficient, sources, inputCurve } = entry;
+    if (used.has(axisV2Id) || vendors.has(entry.vendorId) || axisV2Id < 4096 ||
+        axisRangeMax < 1000 || axisRangeMax > 5000 || axisCoefficient < 4096 ||
+        !Array.isArray(sources) || !sources.length) invalid();
+    vendors.add(entry.vendorId);
+    const boards = sources.map(usb => {
+      const info = catalog.sources[usb];
+      if (!/^[a-f0-9]{4}:[a-f0-9]{4}$/.test(usb) || usb === AE64_USB ||
+          typeof info?.label !== "string" || !info.label || /[⟦⟧¦]/.test(info.label) ||
+          !Number.isInteger(info.shared) || !Number.isInteger(info.matched) ||
+          info.shared < 1 || info.matched < 0 || info.matched > info.shared ||
+          (info.matched < info.shared) !== Boolean(info.model) ||
+          Boolean(info.model) !== Boolean(inputCurve)) invalid();
+      return { ...info, usb };
+    });
+    const origin = boards[0];
+    if (origin.model) {
+      const { offsetUm, multiplier, validation } = origin.model;
+      if (!Array.isArray(inputCurve) || inputCurve.length !== 2 || !inputCurve.every(switchUInt16) ||
+          !Number.isInteger(offsetUm) || !Number.isFinite(multiplier) || multiplier <= 0 ||
+          inputCurve[0] + offsetUm !== axisRangeMax || Math.round(inputCurve[1] * multiplier) !== axisCoefficient ||
+          (validation !== null && (!Number.isFinite(validation?.rmsUm) || !Number.isFinite(validation?.worstUm)))) invalid();
+    }
+    const result = { ...entry, origin, boards, scope: origin.model ? "converted" : "shared" };
+    if (origin.model) for (const board of boards) {
+      const variant = switchForBoard(result, board.usb);
+      const check = board.model.validation;
+      if (!Number.isInteger(variant.axisRangeMax) || variant.axisRangeMax < 1000 || variant.axisRangeMax > 5000 ||
+          !switchUInt16(variant.axisCoefficient) || variant.axisCoefficient < 4096 ||
+          (check !== null && (!Number.isFinite(check?.rmsUm) || !Number.isFinite(check?.worstUm) || check.rmsUm < 0 || check.worstUm < check.rmsUm))) invalid();
+    }
+    return result;
+  });
+}
+
+function switchForBoard(entry, usb) {
+  if (!entry?.origin?.model || !usb) return entry;
+  const origin = entry.boards.find(source => source.usb === usb);
+  if (!origin) return null;
+  const { offsetUm, multiplier } = origin.model;
+  return { ...entry, origin,
+    axisRangeMax: entry.inputCurve[0] + offsetUm,
+    axisCoefficient: Math.round(entry.inputCurve[1] * multiplier) };
+}
+
+function switchForSettings(entry, settings) {
+  if (!entry?.origin || !settings) return entry;
+  const matches = item => item && Number(settings.axisRangeMax) === item.axisRangeMax &&
+    Number(settings.axisCoefficient) === item.axisCoefficient;
+  if (entry.origin.model) {
+    const preferred = switchForBoard(entry, state.switchDonor);
+    if (matches(preferred)) return preferred;
+    for (const board of entry.boards) {
+      const variant = switchForBoard(entry, board.usb);
+      if (matches(variant)) return variant;
+    }
+    return null;
+  }
+  return matches(entry) ? entry : null;
+}
+
+function switchDonorPicker() {
+  const sources = new Map();
+  for (const row of state.switchCatalog) {
+    if (row.scope === "converted")
+      for (const board of row.boards) sources.set(board.usb, board);
+  }
+  const options = [...sources.values()].sort((a, b) => b.shared - a.shared || a.label.localeCompare(b.label));
+  return `<label class="switch-donor">⟦imports.board⟧ <select id="switchDonor">
+    <option value="">⟦imports.best⟧</option>
+    ${options.map(b => `<option value="${b.usb}" ${state.switchDonor === b.usb ? "selected" : ""}>${esc(b.label)} · ${b.usb} · ${b.matched}/${b.shared}</option>`).join("")}
+  </select></label>`;
+}
+
+
+function verifyStagedSwitch(desired) {
+  const entry = switchCatalogEntry(desired.axisV2Id, desired);
+  if (!entry || entry.axisRangeMax !== desired.axisRangeMax ||
+      entry.axisCoefficient !== desired.axisCoefficient)
+    throw new Error("⟦imports.invalid⟧");
+}
+
+function switchSourceNote(entry) {
+  if (!entry?.origin) return "";
+  const { label, shared, matched, model } = entry.origin;
+  const summary = `⟦imports.source¦${label}¦${matched}¦${shared}⟧`;
+  if (!model) return summary;
+  const validation = model.validation;
+  const result = validation
+    ? `⟦imports.error¦${validation.rmsUm}¦${validation.worstUm}⟧`
+    : "⟦imports.uncertain⟧";
+  return `${summary} · ${entry.inputCurve[0]} → ${entry.axisRangeMax} µm · C ${entry.inputCurve[1]} → ${entry.axisCoefficient} · ${result}`;
+}
+
+function bindSwitchSelector() {
+  bindSwitchReference();
+  bindSwitchWarnings();
+  document.querySelector("#switchDonor")?.addEventListener("change", event => {
+    state.switchDonor = event.target.value;
+    state.switchBrand = "all";
+    state.switchSearch = "";
+    render();
+  });
+  document
+    .querySelector("#switchSearch")
+    ?.addEventListener("input", (event) => {
+      state.switchSearch = event.target.value;
+      render();
+      const search = document.querySelector("#switchSearch");
+      search?.focus();
+      search?.setSelectionRange(search.value.length, search.value.length);
+    });
+  document.querySelectorAll("[data-switch-scope]").forEach(button =>
+    button.addEventListener("click", () => {
+      state.switchScope = button.dataset.switchScope;
+      state.switchBrand = "all";
+      state.switchSearch = "";
+      render();
+    }),
+  );
+  document.querySelectorAll("[data-switch-brand]").forEach((button) =>
+    button.addEventListener("click", () => {
+      state.switchBrand = button.dataset.switchBrand;
+      render();
+    }),
+  );
+  document.querySelectorAll("[data-axis-v2-id]").forEach((button) =>
+    button.addEventListener("click", () =>
+      assignSwitchProfile(Number(button.dataset.axisV2Id)),
+    ),
+  );
+  document.querySelectorAll("[data-switch-image]").forEach((image) => {
+    const showPlaceholder = () => {
+      image.hidden = true;
+      const placeholder = image.parentElement?.querySelector(
+        "[data-switch-image-placeholder]",
+      );
+      if (placeholder) placeholder.hidden = false;
+    };
+    image.addEventListener("error", showPlaceholder, { once: true });
+    if (image.complete && !image.naturalWidth) showPlaceholder();
+  });
+}
+
+function bindSwitchWarnings() {
+  const tip = document.querySelector("#switchOriginTip");
+  if (!tip?.showPopover) {
+    document.querySelectorAll(".switch-warning").forEach(icon => {
+      icon.title = icon.dataset.tooltip;
+      icon.addEventListener("click", event => {
+        event.stopPropagation();
+        showToast(translatePatternValue(icon.dataset.tooltip));
+      });
+    });
+    return;
+  }
+  let activeIcon;
+  const hide = () => {
+    activeIcon = null;
+    tip.hidePopover();
+  };
+  function show(icon) {
+    activeIcon = icon;
+    tip.textContent = icon.dataset.tooltip;
+    tip.showPopover();
+    const box = icon.getBoundingClientRect();
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, box.right - tip.offsetWidth / 2);
+    const top = box.top - tip.offsetHeight - 8;
+    tip.style.left = Math.max(12, x) + "px";
+    tip.style.top = (top >= 8 ? top : box.bottom + 8) + "px";
+  }
+  const grid = tip.previousElementSibling;
+  grid.addEventListener("scroll", () => {
+    if (!activeIcon) return;
+    // Focusing a card can scroll it into view just after pointerover or focusin.
+    const area = grid.getBoundingClientRect();
+    const box = activeIcon.getBoundingClientRect();
+    if (box.bottom > area.top && box.top < area.bottom &&
+        (activeIcon.matches(":hover") || activeIcon.closest("button")?.matches(":focus-visible"))) show(activeIcon);
+    else hide();
+  }, { passive: true });
+  grid.addEventListener("keydown", event => {
+    if (event.key === "Escape") hide();
+  });
+  grid.addEventListener("pointerover", event => {
+    const icon = event.target.closest(".switch-warning");
+    if (icon) show(icon);
+  });
+  grid.addEventListener("pointerout", event => {
+    if (event.target.closest(".switch-warning")) hide();
+  });
+  grid.addEventListener("focusin", event => {
+    const icon = event.target.querySelector(".switch-warning");
+    if (icon && event.target.matches(":focus-visible")) show(icon);
+  });
+  grid.addEventListener("focusout", hide);
+  grid.addEventListener("click", event => {
+    const icon = event.target.closest(".switch-warning");
+    if (icon) {
+      event.stopPropagation();
+      show(icon);
+    }
+  }, true);
+}
+
+function switchSections(scope) {
+  const tabs = [["ae64", "⟦imports.catalog⟧"], ["shared", "⟦imports.shared⟧"], ["converted", "⟦imports.converted⟧"]];
+  if (!state.switchCatalog.some(row => row.origin))
+    return state.switchExtensionError ? '<p class="switch-source-warning">⟦imports.unavailable⟧</p>' : "";
+  const count = id => state.switchCatalog.filter(row => id === "ae64" ? row.scope !== "converted" : row.scope === id).length;
+  const hint = scope === "shared" ? "⟦imports.exactNote⟧" : scope === "converted" ? "⟦imports.modelNote⟧" : "";
+  return `<div class="switch-scopes" role="group" aria-label="⟦imports.scope⟧">${tabs.map(([value, title]) =>
+    `<button type="button" class="button secondary" data-switch-scope="${value}" aria-pressed="${scope === value}">${title} <span>${count(value)}</span></button>`
+  ).join("")}</div>${scope === "converted" ? switchDonorPicker() : ""}${hint ? `<p class="switch-source-warning">${hint}</p>` : ""}`;
+}
+
+
 async function loadSwitchCatalog() {
   state.switchCatalogStatus = "loading";
   state.switchCatalogError = "";
@@ -51,6 +278,17 @@ async function loadSwitchCatalog() {
     const response = await fetch(SWITCH_CATALOG_PATH);
     if (!response.ok) throw new Error(`⟦switches.SwitchCatalogHttp¦${response.status}⟧`);
     state.switchCatalog = switchCatalogEntries(await response.json());
+    state.switchExtensionError = false;
+    try {
+      const extra = await fetch(SWITCH_EXTENSION_PATH);
+      if (!extra.ok) throw new Error("⟦imports.unavailable⟧");
+      const rows = extendedSwitchEntries(await extra.json(), state.switchCatalog);
+      state.switchCatalog.push(...rows);
+    } catch {
+      state.switchExtensionError = true;
+      state.switchScope = "ae64";
+      state.switchBrand = "all";
+    }
     state.switchCatalogStatus = "ready";
   } catch (error) {
     state.switchCatalog = [];
@@ -97,10 +335,11 @@ function switchReferenceIndex(data, catalog) {
         (group.usb.includes(AE64_USB) && !linked) || Boolean(entry) !== Boolean(linked) ||
         (entry && (entry.originalName !== name || entry.axisRangeMax !== travelUm))) reject();
     seen.add(id);
-    const title = entry?.name || name;
+    const extension = !linked && local.get(id)?.origin ? local.get(id) : null;
+    const title = entry?.name || extension?.name || name;
     const search = [title, name, brand, entry?.brand, ...(entry?.aliases || []), id].join(" ").toLowerCase();
     return { id, name, title, brand: entry && entry.brand !== brand && brand !== "other" ? brand + " / " + entry.brand : entry?.brand || brand, group, travelUm, search,
-      image: entry?.image || (image ? "assets/hall-effect-switches/images/" + image : "") };
+      image: entry?.image || extension?.image || (image ? "assets/hall-effect-switches/images/" + image : "") };
   });
   rows.sort((a, b) => Number(a.group.usb.includes(AE64_USB)) - Number(b.group.usb.includes(AE64_USB)) ||
     a.brand.localeCompare(b.brand) || a.title.localeCompare(b.title));
@@ -199,4 +438,4 @@ function bindSwitchReference() {
 
 
 if (typeof module !== "undefined" && module.exports)
-  module.exports = { SWITCH_CATALOG_PATH, SWITCH_CATALOG_DEVICE, switchColor, validateSwitchCatalog, switchReferenceIndex, switchCatalogEntries };
+  module.exports = { SWITCH_CATALOG_PATH, SWITCH_CATALOG_DEVICE, switchColor, validateSwitchCatalog, switchReferenceIndex, switchCatalogEntries, extendedSwitchEntries, switchForBoard };
