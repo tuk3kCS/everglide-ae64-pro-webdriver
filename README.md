@@ -229,7 +229,7 @@ Choose **Configure** next to Dynamic Keystroke, Multi-Point Trigger, Mod-Tap, To
 
 In **RGB Settings**, hover over a switch or focus it with the keyboard to read its description. The main bar shows power, **Live hardware RGB** and, on compatible builds, **Per LED RGB**. Open **More settings** on **Main effects** to control the north and south LEDs. The light strip has its own power switch.
 
-The 5 × 5 grid includes 20 standard effects and three unlisted slots (L21–L23). The dashed tiles are experimental and may have no visible effect. The driver checks what the keyboard reads back. The strip normally offers five presets. Select a tile to see its description and supported adjustments. **Apply changes** saves the effect. **Live hardware RGB** reads actual colors from the keyboard.
+The 5 × 5 grid includes 20 standard effects and three unlisted slots (L21–L23). The dashed tiles are experimental and may have no visible effect. The driver checks what the keyboard reads back. The strip normally offers five presets. Select a tile to see its description and supported adjustments. **Apply changes** saves the effect. **Live hardware RGB** starts enabled and reads colors from the connected keyboard while you view RGB Settings. You can turn it off to use the local preview.
 
 In **Per-key RGB** and **Light strip**, drag to select a group or use Ctrl/⌘ to toggle individual selections. The standard per-key editor groups the five Space LEDs together.
 

@@ -103,6 +103,19 @@ async function main() {
         assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
         for (const name of ["overview", "performance", "lighting", "keymap", "advanced", "gamepad", "firmware", "diagnostics", "settings"]) {
           await page.evaluate(tab => { state.page = tab; render(); }, name);
+          if (name === "lighting") {
+            const live = page.locator("#lightingLive");
+            assert.equal(await live.isChecked(), true);
+            if (lang === "vi") {
+              await live.uncheck();
+              await page.evaluate(() => {
+                state.page = "overview"; render();
+                state.page = "lighting"; render();
+              });
+              assert.equal(await live.isChecked(), false);
+              await live.check();
+            }
+          }
           await noLeaks();
         }
         if (file === "index.html") await page.locator('#sideNav [data-view="switches"]').click();
@@ -111,6 +124,9 @@ async function main() {
           state.performanceWorkspace = "switches";
           render();
         });
+        const selectedScopes = page.locator('[data-switch-scope][aria-pressed="true"]');
+        assert.deepEqual(await selectedScopes.evaluateAll(buttons => buttons.map(b => b.dataset.switchScope)),
+          ["ae64", "shared"]);
         const row = page.locator(".switch-selection-row");
         const keyBox = await row.locator(".selected-key-card").boundingBox();
         const profileBox = await row.locator(".switch-selector-summary").boundingBox();

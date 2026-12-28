@@ -648,7 +648,7 @@ const state = {
   lightingSelectedKeys: new Set(),
   stripSelection: new Set([0]),
   selectionDrag: null,
-  liveLighting: false, livePressDistance: false, livePressSelectionOnly: false, calibrationActive: false, calibrationBusy: false, theme: "mint",
+  liveLighting: true, livePressDistance: false, livePressSelectionOnly: false, calibrationActive: false, calibrationBusy: false, theme: "mint",
   mappingGroup: "keyboard",
   mappingSearch: "",
   rtIndependentKeys: new Set(), advancedDraft: defaultSocdDraft(), stagedAdvancedDraft: null, socdPickerSlot: 0,
