@@ -62,6 +62,77 @@ async function checkDistanceField(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkMappingDiscard(page) {
+  assert.ok(await page.evaluate(() => connectKeyboard(keyboard, {silent:true})));
+  assert.deepEqual(await page.evaluate(async () => {
+    const t = state.transport, key = keys.find(k => k.n === "A"), addr = position(key);
+    const token = "1:" + key.id, layout = t.getKeyLayout.bind(t), history = [];
+    let saved = 30; // Fn1+A sends 1, not the preview's default A.
+    t.getKeyLayout = async (layer, row) => {
+      const record = await layout(layer, row);
+      if (layer === 1 && row === addr.row) record.keycodes[addr.col] = saved;
+      return record;
+    };
+    await selectMappingLayer(1);
+    state.page = "advanced";
+    render();
+    setAutoApply(true);
+    const before = state.original.keycodes[1][key.id];
+    state.combinationDraft = {hostId:key.id, layer:1, modifiers:[1], trigger:4};
+    stageCombination();
+    t.setKeyCode = async (pos, code) => {
+      saved = code;
+      history.push(code);
+      if (history.length === 1) {
+        // A read before the acknowledgement must not advance the baseline.
+        await readKeymapLayer(1);
+        document.querySelector('[data-remove-combination="' + token + '"]').click();
+      }
+    };
+    t.getKeyCode = async (pos, layer) => ({...pos, layer, keycode:saved});
+    await flushAutoApply();
+    const correcting = state.dirty.mapping.has(token);
+    await flushAutoApply();
+    return [before, correcting, history, saved, state.original.keycodes[1][key.id], pendingChangeCount()];
+  }), [30, true, [260, 30], 30, 30, 0]);
+  await page.evaluate(() => { state.profile.layer = 0; state.page = "overview"; render(); });
+}
+
+async function checkPollingRate(page) {
+  assert.ok(await page.evaluate(() => connectKeyboard(keyboard, {silent:true})));
+  assert.deepEqual(await page.evaluate(async () => {
+    window.restarted = new keyboard.constructor();
+    restarted.currentConfig = keyboard.currentConfig;
+    setAutoApply(true);
+    stageSetting("reportRate", 3);
+    const success = await applyChanges();
+    return [success, keyboard.reportRate, state.transport.device === restarted, !!saveUI.issue?.uncertain];
+  }), [false, 3, true, true]);
+  await page.click("#checkSave");
+  await page.waitForFunction(() => !state.connecting && saveUI.restored);
+  assert.deepEqual(await page.evaluate(() => [state.original.settings.reportRate,
+    state.profile.settings.reportRate, buildReviewRows().map(row => row.manual),
+    saveUI.hold, state.timers.autoApply, restarted.reportRate]), [0, 3, [true], true, null, 0]);
+  await page.click("#applyButton");
+  await page.click("#confirmApplyButton");
+  await page.waitForFunction(() => !state.writeInFlight && !activeReview);
+  assert.deepEqual(await page.evaluate(() => [saveUI.issue, pendingChangeCount(),
+    state.original.settings.reportRate, restarted.reportRate]), [null, 0, 3, 3]);
+  // A matching rate in a different slot cannot verify the original request.
+  assert.deepEqual(await page.evaluate(async () => {
+    const slot = state.profile.profileIndex;
+    window.restarted = new keyboard.constructor();
+    restarted.currentConfig = (slot + 1) % 4;
+    stageSetting("reportRate", 0);
+    const success = await applyChanges();
+    await checkSavedChanges();
+    const held = saveUI.parked?.target.slot === slot && saveUI.parked?.profile.settings.reportRate === 0;
+    restarted.currentConfig = slot;
+    await checkSavedChanges();
+    return [success, held, pendingChangeCount(), state.original.settings.reportRate, saveUI.issue];
+  }), [false, true, 0, 0, null]);
+}
+
 async function checkSave(page) {
   const run = fn => page.evaluate(fn);
   assert.ok(await run(() => connectKeyboard(keyboard, {silent:true})));
@@ -93,33 +164,40 @@ async function checkSave(page) {
   await page.waitForFunction(()=>writes.length===1 && !state.writeInFlight);
   assert.deepEqual(await run(()=>writes),[16],"A fresh edit after discard can autosave");
 
-  // Let the device accept the write, edit back to the old value, lose the
-  // acknowledgement and read a different, unrelated field on reconnect.
-  await run(async () => {
-    const t = state.transport, write = t.setPerformance.bind(t);
-    state.selectedKeys = new Set([W]);
-    t.setPerformance = async (addr, value) => {
-      await write(addr, value);
-      stagePerformance("normalPress",2);
-      throw new Error("Lost acknowledgement");
-    };
-    stagePerformance("normalPress",1.37);
-    await flushAutoApply();
-    // Simulate an independent device-side change before the next read.
-    const pos = position(keys[W]);
-    await write(pos, {...await t.getPerformance(pos),rtRelease:0.28});
-  });
-  assert.ok(await run(()=>saveUI.issue?.uncertain));
-  await page.click("#checkSave");
-  await page.waitForFunction(()=>!state.connecting && saveUI.restored);
-  assert.deepEqual(await run(()=>[state.original.performance[W].normalPress,
-    state.profile.performance[W].normalPress, state.profile.performance[W].rtRelease,
-    state.dirty.performance.size, state.dirty.performance.has(W), saveUI.hold,state.timers.autoApply]),[1.37,2,0.28,1,true,true,null]);
-  await page.click("#applyButton");
-  assert.match(await page.locator("#applyReviewList").innerText(),/1\.37.*2 mm/);
-  await page.click("#confirmApplyButton");
-  await page.waitForFunction(()=>!state.writeInFlight && !pendingChangeCount());
-  assert.equal(await run(async()=> (await state.transport.getPerformance(position(keys[W]))).normalPress),2);
+  // Correct an accepted write before the timeout (automatic) or after the
+  // failure (manual). An unrelated keyboard-side edit must survive both.
+  for (const automatic of [true, false]) {
+    const rtRelease = automatic ? 0.28 : 0.31;
+    await page.evaluate(async ({automatic, rtRelease}) => {
+      const t = state.transport, write = t.setPerformance.bind(t);
+      setAutoApply(automatic);
+      state.selectedKeys = new Set([W]);
+      t.setPerformance = async (addr, value) => {
+        await write(addr, value);
+        if (automatic) stagePerformance("normalPress",2);
+        throw new Error("Lost acknowledgement");
+      };
+      stagePerformance("normalPress",1.37);
+      if (automatic) await flushAutoApply();
+      else {
+        await applyChanges();
+        stagePerformance("normalPress",2);
+      }
+      const pos = position(keys[W]);
+      await write(pos, {...await t.getPerformance(pos),rtRelease});
+    }, {automatic, rtRelease});
+    assert.ok(await run(()=>saveUI.issue?.uncertain));
+    await page.click("#checkSave");
+    await page.waitForFunction(()=>!state.connecting && saveUI.restored);
+    assert.deepEqual(await run(()=>[state.original.performance[W].normalPress,
+      state.profile.performance[W].normalPress, state.profile.performance[W].rtRelease,
+      state.dirty.performance.size, state.dirty.performance.has(W), saveUI.hold,state.timers.autoApply]),[1.37,2,rtRelease,1,true,true,null]);
+    await page.click("#applyButton");
+    assert.match(await page.locator("#applyReviewList").innerText(),/1\.37.*2 mm/);
+    await page.click("#confirmApplyButton");
+    await page.waitForFunction(()=>!state.writeInFlight && !pendingChangeCount());
+    assert.equal(await run(async()=> (await state.transport.getPerformance(position(keys[W]))).normalPress),2);
+  }
 
   // The same uncertain request must leave no work if the device never
   // applied it and already agrees with the user's latest edit.
@@ -136,6 +214,30 @@ async function checkSave(page) {
   assert.ok(await run(()=>saveUI.issue?.uncertain));
   assert.ok(await run(()=>connectKeyboard(keyboard,{silent:true})));
   assert.deepEqual(await run(()=>[pendingChangeCount(),state.profile.performance[W].normalPress]),[0,2]);
+
+  // Equal base and palette flags are redundant for routine edits, but a full
+  // import and a correction to an uncertain write must remain reviewable.
+  assert.deepEqual(await run(async () => {
+    setAutoApply(false);
+    const area = state.profile.lighting.base, old = area.brightness;
+    const flags = ["lightingBase", "lightingPalette", "decorativeBase", "decorativePalette"];
+    for (const flag of flags) state.dirty[flag] = true;
+    for (const key of keys) state.dirty.customLighting.add(key.id);
+    renderStatus();
+    const bulk = flags.every(flag => state.dirty[flag]);
+    state.dirty.customLighting.clear();
+    renderStatus();
+    const clean = pendingChangeCount();
+    area.brightness = 42;
+    state.dirty.lightingBase = true;
+    state.transport.setLightingBase = async () => { throw new Error("Manual lighting timeout"); };
+    await applyChanges();
+    area.brightness = old;
+    renderStatus();
+    const result = [bulk, clean, state.dirty.lightingBase, saveUI.issue?.sent.lightingBase?.brightness];
+    discardAll();
+    return result;
+  }), [true, 0, true, 42]);
 
   // A lost lighting acknowledgement uses the same field merge. Reverting
   // brightness must not overwrite a speed change made outside the driver.
@@ -238,7 +340,12 @@ async function checkSave(page) {
       const errors=[];
       page.on("pageerror",e=>{ console.error(e); errors.push(e.message); });
       page.setDefaultTimeout(10000);
-      await page.addInitScript({content:fake+'\nwindow.keyboard = new FakeDevice(); Object.defineProperty(navigator,"hid",{value:undefined});'});
+      await page.addInitScript({content:fake+`
+        window.keyboard = new FakeDevice();
+        const hid = new EventTarget();
+        hid.getDevices = async () => window.restarted ? [restarted] : [];
+        Object.defineProperty(navigator, "hid", {value:hid});
+      `});
       await page.route("**/*", route=>{
         const url=new URL(route.request().url()), file=path.resolve(root,"."+decodeURIComponent(url.pathname));
         return url.origin==="http://localhost" && file.startsWith(root+path.sep) &&
@@ -253,9 +360,11 @@ async function checkSave(page) {
       await checkNavigation(page, layout==="index.html");
       await checkDistanceField(page);
       await page.evaluate(()=>{state.page="overview";render();});
+      await checkMappingDiscard(page);
+      await checkPollingRate(page);
       await checkSave(page);
       assert.deepEqual(errors,[]);
-      console.log(layout,"PASS navigation, reduced motion, cancel hold, interrupted corrections and manual gamepad import");
+      console.log(layout,"PASS navigation, reduced motion, Fn discard, rate retry, cancel hold, interrupted corrections and manual gamepad import");
       await page.close();
     }
   } finally {await browser.close();}

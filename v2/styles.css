@@ -146,7 +146,7 @@ button, input, select, textarea { font-family: inherit; }
 /* The board stays ahead of the settings, with a low-profile case and flat caps. */
 .page .layout-board, .page .unified-lighting-preview { padding: 0; background: transparent; border: 0; box-shadow: none; }
 /* Keep all six physical boards aligned. The case is also the drag start area. */
-.page :is(.layout-board, .reloaded-gamepad-keyboard) .keyboard-wrap {
+.page .layout-board .keyboard-wrap {
   --case-padding: clamp(14px, 3cqw, 24px);
   width: var(--board-width); margin: 0 auto;
   padding: var(--case-padding) var(--case-padding) calc(var(--case-padding) + 4px);
@@ -159,10 +159,10 @@ button, input, select, textarea { font-family: inherit; }
   --unit: clamp(1.25rem, var(--fit-unit), 3.12rem);
   margin: 0 auto; gap: var(--key-gap);
 }
-.page :is(.layout-board, .reloaded-gamepad-keyboard) .keyboard {
+.page .layout-board .keyboard {
   --unit: clamp(1.25rem, var(--fit-unit), 4.5rem);
 }
-.page :is(.layout-board, .reloaded-gamepad-keyboard) .key { min-height: 1.875rem; }
+.page .layout-board .key { min-height: 1.875rem; }
 .page .key, #welcome .key {
   height: var(--unit); padding: 3px; border-radius: 3px; text-align: center;
   font-size: clamp(.6rem, 1.59cqw, .84rem); box-shadow: inset 0 -2px #0003;
@@ -402,12 +402,7 @@ button, input, select, textarea { font-family: inherit; }
   .rgb-switches:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
 }
 
-.gamepad-studio { --radius: 8px; padding-inline: 0; }
-.gamepad-studio input, .gamepad-studio select, .gamepad-studio .button,
-.gamepad-studio .profilebar { background: var(--control-bg); }
-.gamepad-studio .button.primary { background: var(--mint); color: #1c1c1d; }
-.gamepad-studio .button:hover:not(:disabled) { background: var(--active-surface); transform: none; }
-.gamepad-studio .button.primary:hover:not(:disabled) { background: var(--mint-strong); }
+
 
 [data-view="profiles"] .settings-usb,
 [data-view="profiles"] .settings-hero,
@@ -535,40 +530,6 @@ button, input, select, textarea { font-family: inherit; }
   border: 1px solid var(--line); border-radius: 7px; cursor: pointer;
 }
 .reloaded-segments button[aria-pressed="true"] { border-color: var(--mint); }
-.reloaded-gamepad .reloaded-panel-heading { margin: 0 0 12px; justify-content: space-between; gap: 8px 16px; }
-.reloaded-gamepad .reloaded-segments button { min-height: 40px; font-size: .875rem; }
-.reloaded-gamepad .reloaded-segments button[aria-pressed="true"] { background: var(--active-surface); font-weight: 650; }
-.reloaded-gamepad .reloaded-segments button:focus-visible,
-.reloaded-gamepad :is(.reloaded-gamepad-board, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
-.reloaded-gamepad .gp-device-bar #connect { display: none; }
-.reloaded-gamepad-keyboard { width: var(--board-width); min-width: 0; margin: 0 auto 17px; }
-.reloaded-gamepad-keyboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; }
-.gamepad-studio .reloaded-gamepad-keyboard-heading h3 { margin: 0; font-size: .875rem; font-weight: 650; }
-.gamepad-studio .reloaded-gamepad-keyboard-heading .keyboard-legend { margin: 0; }
-.reloaded-gamepad-setup, .reloaded-gamepad-configuration {
-  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); align-items: start; gap: 15px;
-}
-.gamepad-studio .reloaded-gamepad-setup > .card,
-.gamepad-studio .reloaded-gamepad-configuration > .card { grid-column: auto; min-width: 0; padding: var(--panel-padding); }
-.gamepad-studio .reloaded-enable-gamepad .profilebar { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; border: 0; background: transparent; }
-.gamepad-studio .reloaded-enable-gamepad .profilebar label { min-width: 0; gap: 5px; }
-.gamepad-studio .reloaded-enable-gamepad .profilebar :is(select, input) { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); }
-.reloaded-gamepad-options summary { cursor: pointer; color: var(--text); }
-.reloaded-gamepad-options { grid-column: 1 / -1; }
-.reloaded-gamepad-options .solution-grid { margin: 14px 0 0; }
-.reloaded-gamepad-options .hardware-solution-info { margin: 12px 0 0; }
-.gamepad-studio .gamepad-travel-note { margin: 12px 0; color: var(--muted); font-size: .8125rem; }
-.reloaded-gamepad-tester { min-height: 15rem; }
-.tester-signals { display: grid; gap: 12px; }
-.tester-device { display: grid; gap: 12px; padding: 12px; border-radius: 6px; background: var(--panel-3); overflow-wrap: anywhere; }
-.tester-axes { display: grid; gap: 6px; }
-.tester-axes label { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 3.2rem; align-items: center; }
-.tester-axes meter { width: 100%; }
-.tester-axes label span { text-align: right; }
-.tester-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
-.tester-buttons span { padding: 4px 7px; border-radius: 4px; background: var(--control-bg); }
-.tester-buttons span.pressed { color: #171819; background: var(--mint); }
-
 .rgb-workspace { container: rgb-page / inline-size; gap: 12px; }
 .reloaded-lighting-board { display: grid; gap: 10px; min-width: 0; }
 .rgb-workspace .lighting-command-copy > h2,
@@ -742,7 +703,6 @@ button, input, select, textarea { font-family: inherit; }
 
 @container workspace-page (max-width: 44rem) {
   .page .keymap-page,
-  .reloaded-gamepad-setup, .reloaded-gamepad-configuration { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container workspace-page (max-width: 51rem) {

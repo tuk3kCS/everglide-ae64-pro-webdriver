@@ -137,7 +137,7 @@
   }
   function updateCompatibility() {
     updateUsbSwitch();
-    $("connect").hidden = Boolean(transport?.connected);
+    $("connect").hidden = Boolean(options.sharedApply || transport?.connected);
     $("deviceStatus").hidden = !profileLoaded || !transport?.connected;
     if (!options.sharedApply) $("apply").disabled = !compatible() || busy;
     const banner = $("compatibility"); banner.classList.remove("warning");
@@ -176,13 +176,21 @@
   function renderControls() {
     const focused = M.CONTROL.get(document.activeElement?.closest?.("#controlPicker [data-control]")?.dataset.control);
     const picker = $("controlPicker");
-    const groups = [["⟦studio.Triggers⟧", "trigger"], ["⟦studio.Thumbsticks⟧", "stick"], ["⟦studio.ButtonsAndDPad⟧", "button"]];
-    picker.innerHTML = groups.map(([title, kind]) => `<div class="control-group" role="group" aria-label="${title}">
-      <span>${title}</span>
-      <div class="control-actions">${M.CONTROLS.filter((entry) => entry.kind === kind).map((entry) => {
+    // Ordered as on a controller. The centre of each stick is its press action.
+    const groups = [
+      ["⟦studio.Stick¦⟦stick.left⟧⟧", ["LY+","LX-","L3","LX+","LY-"]],
+      ["⟦studio.Stick¦⟦stick.right⟧⟧", ["RY+","RX-","R3","RX+","RY-"]],
+      ["⟦gp.dpad⟧", ["DPAD_UP","DPAD_LEFT","DPAD_RIGHT","DPAD_DOWN"]],
+      ["⟦gp.buttons⟧", ["Y","X","B","A"]],
+      ["⟦gp.shoulders⟧", ["LT","RT","LB","RB","BACK","START"]],
+    ];
+    picker.innerHTML = groups.map(([title, ids]) => `<div class="panel control-group" role="group" aria-label="${title}">
+      <h3>${title}</h3>
+      <div class="control-actions gp-count-${ids.length}">${ids.map(id => {
+        const entry = M.CONTROL.get(id);
         const binding = config.bindings.find((item) => item.control === entry.id);
         const key = binding.key === null ? null : M.KEYS[binding.key];
-        return `<button type="button" data-control="${entry.id}" data-keyboard-input="allow" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `⟦studio.AssignedTo¦${escape(key.label)}⟧` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}<span>${escape(entry.label)}</span>${key ? `<kbd>${escape(key.label)}</kbd>` : ""}</button>`;
+        return `<button type="button" data-control="${entry.id}" data-keyboard-input="allow" draggable="true" class="control-action${selectedControl === entry.id ? " active" : ""}${key ? " assigned" : ""}" title="${escape(entry.label)}" aria-label="${escape(entry.label)}${key ? `⟦studio.AssignedTo¦${escape(key.label)}⟧` : ""}" aria-pressed="${selectedControl === entry.id}">${icon(entry.id)}${key ? `<kbd>${escape(key.label === "Backspace" ? "Bksp" : key.label)}</kbd>` : ""}</button>`;
       }).join("")}</div>
     </div>`).join("");
     if (focused) picker.querySelector(`[data-control="${focused.id}"]`)?.focus({ preventScroll: true });
@@ -220,7 +228,7 @@
     const focused = document.activeElement?.closest?.("#stickSettings :is(input, select)")?.id;
     $("stickSettings").innerHTML = config.sticks.map((s, i) => `<div class="stick-setting">
       <strong>⟦studio.Stick¦${i ? "⟦stick.right⟧" : "⟦stick.left⟧"}⟧</strong>
-      <label><input id="stickCircle${i}" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>⟦studio.CircularGate⟧</label>
+      <label><input id="stickCircle${i}" class="toggle" type="checkbox" data-stick-circle="${i}" data-keyboard-input="allow" ${s.circular ? "checked" : ""}>⟦studio.CircularGate⟧</label>
       <label class="setting-policy">⟦studio.OpposingDirections⟧<select id="stickPolicy${i}" data-stick-policy="${i}" data-keyboard-input="allow">
         <option value="difference" ${s.opposition === "difference" ? "selected" : ""}>⟦studio.SubtractTravelLevels⟧</option>
         <option value="neutral" ${s.opposition === "neutral" ? "selected" : ""}>⟦studio.NeutralWhenBothPressed⟧</option>

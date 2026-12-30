@@ -2633,6 +2633,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Profile and travel limits are read automatically after connecting.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Connect the keyboard to read its switch range.</string>
     <string key="template.ControllerMapping">Controller mapping</string>
+    <string key="gp.mapping">Mapping</string>
+    <string key="gp.dpad">D-pad</string>
+    <string key="gp.buttons">Face buttons</string>
+    <string key="gp.shoulders">Triggers &amp; buttons</string>
+    <string key="gp.drag">Click an action to assign it, or drag it onto a key. Right-click a mapped key to clear it.</string>
     <string key="template.SelectAKeyboardKeyThenChooseItsController">Select a keyboard key, then choose its controller action.</string>
     <string key="template.Assigned">0 assigned</string>
     <string key="template.PhysicalAe64ProKeyboard">Physical AE64 Pro keyboard</string>
@@ -6179,6 +6184,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Hồ sơ và giới hạn hành trình được đọc tự động sau khi kết nối.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Kết nối bàn phím để đọc phạm vi hành trình switch.</string>
     <string key="template.ControllerMapping">Gán phím tay cầm</string>
+    <string key="gp.mapping">Gán phím</string>
+    <string key="gp.dpad">D-pad</string>
+    <string key="gp.buttons">Nút mặt trước</string>
+    <string key="gp.shoulders">Cò và nút</string>
+    <string key="gp.drag">Chọn thao tác để gán hoặc kéo thả lên phím. Nhấp chuột phải vào phím đã gán để xóa.</string>
     <string key="template.SelectAKeyboardKeyThenChooseItsController">Chọn một phím trên bàn phím, sau đó chọn thao tác tay cầm tương ứng.</string>
     <string key="template.Assigned">Đã gán 0 phím</string>
     <string key="template.PhysicalAe64ProKeyboard">Bàn phím vật lý AE64 Pro</string>
@@ -9725,6 +9735,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">O perfil e os limites de curso são lidos automaticamente após a conexão.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Conecte o teclado para ler a faixa de curso dos switches.</string>
     <string key="template.ControllerMapping">Mapeamento do controle</string>
+    <string key="gp.mapping">Mapeamento</string>
+    <string key="gp.dpad">Direcional</string>
+    <string key="gp.buttons">Botões frontais</string>
+    <string key="gp.shoulders">Gatilhos e botões</string>
+    <string key="gp.drag">Clique em uma ação para atribuir ou arraste-a até uma tecla. Clique com o botão direito para remover.</string>
     <string key="template.SelectAKeyboardKeyThenChooseItsController">Selecione uma tecla e escolha a ação do controle correspondente.</string>
     <string key="template.Assigned">0 atribuições</string>
     <string key="template.PhysicalAe64ProKeyboard">Teclado físico AE64 Pro</string>
@@ -13271,6 +13286,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Профиль и пределы хода считываются автоматически после подключения.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Подключите клавиатуру для чтения диапазона хода переключателя.</string>
     <string key="template.ControllerMapping">Назначения контроллера</string>
+    <string key="gp.mapping">Назначения</string>
+    <string key="gp.dpad">Крестовина</string>
+    <string key="gp.buttons">Кнопки</string>
+    <string key="gp.shoulders">Триггеры и кнопки</string>
+    <string key="gp.drag">Выберите действие или перетащите его на клавишу. Чтобы убрать назначение, щёлкните правой кнопкой.</string>
     <string key="template.SelectAKeyboardKeyThenChooseItsController">Выберите клавишу клавиатуры, затем действие контроллера.</string>
     <string key="template.Assigned">Назначено: 0</string>
     <string key="template.PhysicalAe64ProKeyboard">Физическая клавиатура AE64 Pro</string>

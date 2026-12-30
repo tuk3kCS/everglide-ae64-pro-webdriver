@@ -73,6 +73,21 @@ function pruneCleanEdits() {
   const dirty = state.dirty, draft = state.profile, before = state.original;
   for (const field of dirty.settings)
     if (draft.settings[field] === before.settings[field]) dirty.settings.delete(field);
+  // Only compare lighting against a completed read for this slot. Full imports
+  // deliberately stage whole lighting tables, including unchanged records.
+  if (connected() && lightingReadState.transport === state.transport &&
+      lightingReadState.profile === draft.profileIndex && lightingReadState.loaded &&
+      !lightingReadState.errors.length && dirty.customLighting.size < keys.length &&
+      dirty.decorativeLighting.size < DECORATIVE_COLS) {
+    for (const strip of [false, true]) {
+      const current = strip ? draft.lighting.decorative : draft.lighting;
+      const original = strip ? before.lighting.decorative : before.lighting;
+      const base = strip ? "decorativeBase" : "lightingBase";
+      const palette = strip ? "decorativePalette" : "lightingPalette";
+      if (dirty[base] && saveEqual(current.base, original.base)) dirty[base] = false;
+      if (dirty[palette] && saveEqual(current.palette, original.palette)) dirty[palette] = false;
+    }
+  }
   if (!dirty.macro && dirty.mapping.size < keys.length) {
     for (const token of dirty.mapping) {
       const [layer,id] = token.split(":").map(Number);

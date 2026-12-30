@@ -197,7 +197,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
             }),
       };
       if (work.switchAssignmentKeys.has(id)) verifyStagedSwitch(desired);
-      if (automatic) (batch.sent.performance ??= {})[id] = desired;
+      (batch.sent.performance ??= {})[id] = clone(desired);
       await transport.setPerformance(position(key), desired);
       const verified = await transport.getPerformance(position(key)),
         comparison = performanceReadbackComparison(
@@ -242,7 +242,6 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       const verified = await transport.getKeyCode(position(key), layer);
       if (verified.keycode !== expected)
         throw new Error(`⟦profiles.MappingVerificationFailedFor¦${key.n}⟧`);
-      state.hardware.keycodes.set(`${layer}:${id}`, expected);
     }
     if (mappingTokens.length) {
       if (transfer || profileCycleAvailable()) await assertProfileTransferTarget(transport, profileIndex);
@@ -408,7 +407,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     if (work.dirty.lightingBase || work.dirty.lightingPalette) {
       batch.start("⟦lighting⟧");
       if (work.dirty.lightingBase) {
-        if (automatic) batch.sent.lightingBase = work.profile.lighting.base;
+        batch.sent.lightingBase = clone(work.profile.lighting.base);
         await transport.setLightingBase(work.profile.lighting.base, 0);
         const verified = await transport.getLightingBase(0);
         if (!verifyLightingBase(work.profile.lighting.base, verified)) {
@@ -429,7 +428,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         };
       }
       if (work.dirty.lightingPalette) {
-        if (automatic) batch.sent.lightingPalette = clone(work.profile.lighting.palette);
+        batch.sent.lightingPalette = clone(work.profile.lighting.palette);
         await writeProfilePalette(transport, 0, work.profile.lighting.palette, transfer);
       }
       await transport.saveParameters(SAVE_GROUP.LIGHTING);
@@ -475,7 +474,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       batch.start("⟦lightingDecorative⟧");
       const decorative = work.profile.lighting.decorative;
       if (work.dirty.decorativeBase) {
-        if (automatic) batch.sent.decorativeBase = decorative.base;
+        batch.sent.decorativeBase = clone(decorative.base);
         await transport.setLightingBase(decorative.base, 1);
         const verified = await transport.getLightingBase(1);
         if (!verifyLightingBase(decorative.base, verified))
@@ -483,7 +482,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
         decorative.base = { ...decorative.base, ...verified };
       }
       if (work.dirty.decorativePalette) {
-        if (automatic) batch.sent.decorativePalette = clone(decorative.palette);
+        batch.sent.decorativePalette = clone(decorative.palette);
         await writeProfilePalette(transport, 1, decorative.palette, transfer);
       }
       await transport.saveParameters(SAVE_GROUP.LIGHTING);
@@ -565,7 +564,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     }
     for (const {layer, value} of batch.layers) {
       batch.start("Fn" + layer + " RGB");
-      if (automatic) batch.sent.fn = {layer, value};
+      batch.sent.fn = {layer, value};
       await applyFnLighting(transport, profileIndex, [layer], automatic ? value : null);
       batch.done();
     }
@@ -593,14 +592,16 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     }
     if (pollingRateChanged) {
       batch.start("⟦save.rate⟧");
+      // Restart replaces the working profile, even when the new rate is wrong.
+      const request = snapshotDraft();
+      request.target = saveTarget(restartIdentity);
       await transport.setReportRate(requestedRate);
-      state.dirty.settings.delete("reportRate");
       if (state.transport === transport) state.transport = null;
       await transport.close().catch((error) =>
         log("Polling-rate session close failed", error.message),
       );
       log("Polling rate changed; reconnect required");
-      const reconnected = await reconnectAfterPollingRateChange(restartIdentity, transport.device, requestedRate);
+      const reconnected = await reconnectAfterPollingRateChange(restartIdentity, transport.device, request);
       if (!reconnected) throw new Error("⟦profiles.TheRequestedPollingRateCouldNotBeVerified⟧");
       saveUI.issue = null;
       return true;

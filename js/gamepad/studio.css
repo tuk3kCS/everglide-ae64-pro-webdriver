@@ -1,267 +1,172 @@
-.gamepad-studio{--card:var(--panel);--card2:var(--panel-2);--mint2:var(--mint-strong);--warn:var(--amber);--radius:16px;color:var(--text);font:inherit}
-.gamepad-studio *{box-sizing:border-box}
-.gamepad-studio button:where(:not(.key)),.gamepad-studio input,.gamepad-studio select{font:inherit}
-.gamepad-studio button,.gamepad-studio a,.gamepad-studio input,.gamepad-studio select{-webkit-tap-highlight-color:transparent}
-.gamepad-studio button{cursor:pointer}
-.gamepad-studio button:disabled{opacity:.42;cursor:not-allowed}
-.gamepad-studio a{color:inherit;text-decoration:none}
-.gamepad-studio button:focus-visible,.gamepad-studio a:focus-visible,.gamepad-studio input:focus-visible,.gamepad-studio select:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
-.gamepad-studio button:not(.key):focus:not(:focus-visible){outline:none}
-.gamepad-studio input,.gamepad-studio select{min-width:0;color:var(--text);background:#111a16;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
-.gamepad-studio input[type=range]{padding:0;accent-color:var(--mint);width:100%;cursor:pointer}
-.gamepad-studio input[type=checkbox]{accent-color:var(--mint);width:16px;height:16px;flex:none}
-.gamepad-studio .topbar{height:88px;border-bottom:1px solid #ffffff0b;display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,24px);gap:20px}
-.gamepad-studio .brand{display:flex;gap:12px;align-items:center;font-size:12px;letter-spacing:.11em;font-weight:750}
-.gamepad-studio .brand small{display:block;font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:5px}
-.gamepad-studio .brand-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #668674;border-radius:12px;color:var(--mint);letter-spacing:-.05em;font-size:17px}
-.gamepad-studio .header-actions{display:flex;align-items:center;gap:24px}
-.gamepad-studio .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.gamepad-studio .status i{width:6px;height:6px;background:#82918a;border-radius:50%}
-.gamepad-studio .status.connected i{background:var(--mint)}
-.gamepad-studio .button{border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:#233029;color:var(--text);font-size:12px;font-weight:650;white-space:nowrap;transition:background .15s,transform .15s}
-.gamepad-studio .button:hover:not(:disabled){background:#34493c;transform:translateY(-1px)}
-.gamepad-studio .button.primary{background:var(--mint);color:#123323;border-color:var(--mint)}
-.gamepad-studio .button.primary:hover:not(:disabled){background:#d1ffe1}
-.gamepad-studio .button.quiet{background:transparent}
-.gamepad-studio{max-width:1500px;margin:auto;padding:0 4vw}
-.gamepad-studio .intro{display:grid;grid-template-columns:1.35fr .65fr;align-items:end;gap:80px;padding:60px 0 40px}
-.gamepad-studio .eyebrow{font-size:10px;letter-spacing:.17em;font-weight:750;color:var(--mint2);margin:0 0 14px}
-.gamepad-studio h1{font-size:clamp(40px,4.2vw,64px);font-weight:550;letter-spacing:-.065em;line-height:1.06;margin:0 0 20px}
-.gamepad-studio h1 em{font-family:Georgia,serif;font-weight:400;color:var(--mint);letter-spacing:-.045em}
-.gamepad-studio h2{font-weight:550;letter-spacing:-.03em;font-size:22px;margin:0 0 8px}
-.gamepad-studio h3{font-size:16px;font-weight:550;margin:0 0 10px}
-.gamepad-studio .lead{max-width:560px;color:var(--muted);font-size:14px;line-height:1.8;margin:0}
-.gamepad-studio .intro-note{max-width:340px;margin:0 0 8px auto;padding-left:24px;border-left:1px solid #69826c;position:relative}
-.gamepad-studio .note-mark{display:block;color:var(--mint);font-size:30px;margin-bottom:16px}
-.gamepad-studio .intro-note strong{font-size:14px;font-weight:550}
-.gamepad-studio .intro-note p{font-size:12px;color:var(--muted);line-height:1.8}
-.gamepad-studio .intro-note a{display:flex;justify-content:space-between;gap:20px;color:var(--mint);font-size:12px;margin-top:22px}
-.gamepad-studio .profilebar{border:1px solid var(--line);background:#1a251f;padding:17px 20px;margin-bottom:16px;border-radius:14px;display:flex;align-items:end;gap:24px}
-.gamepad-studio .profilebar label{display:flex;flex-direction:column;gap:8px}
-.gamepad-studio .profilebar label span{font-size:.8125rem;font-weight:700;color:var(--muted)}
-.gamepad-studio .profilebar select{background:transparent;padding:2px 22px 2px 0;border:none;border-radius:0;font-size:12px}
-.gamepad-studio .profile-name{flex:1;min-width:145px}
-.gamepad-studio .profile-name input{font-weight:550;border:0;border-radius:0;padding:0;background:none;font-size:14px}
-.gamepad-studio .profile-actions{display:flex;gap:8px}
-.gamepad-studio .usb-device-control{flex:0 1 18rem;min-width:0;display:grid;gap:4px;margin-inline-start:auto;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
-.gamepad-studio .usb-device-label{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
-.gamepad-studio .usb-device-label strong{font-size:14px;color:var(--text)}
-.gamepad-studio .usb-device-control p{margin:0;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
-.gamepad-studio .usb-device-label input[type=checkbox]{position:relative;appearance:none;flex:none;width:44px;height:24px;margin:0;padding:0;border:0;border-radius:99px;background:#2a4153;cursor:pointer}
-.gamepad-studio .usb-device-label input[type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .2s}
-.gamepad-studio .usb-device-label input[type=checkbox]:checked{background:var(--mint)}
-.gamepad-studio .usb-device-label input[type=checkbox]:checked::before{transform:translateX(20px)}
-.gamepad-studio .usb-device-label input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
-.gamepad-studio .usb-device-label input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-.gamepad-studio #usbDeviceStatus{color:var(--text)}
-.gamepad-studio .compatibility{margin:0;display:flex;align-items:start;gap:9px;color:var(--muted)}
-.gamepad-studio .compat-icon{width:8px;height:8px;flex:none;margin-top:7px;border-radius:50%;background:var(--mint)}
-.gamepad-studio .compatibility strong{font-size:.875rem;color:var(--text);font-weight:650}
-.gamepad-studio .compatibility p{font-size:.8125rem;line-height:1.5;margin:3px 0 0}
-.gamepad-studio .compatibility.warning .compat-icon{background:var(--warn)}
-.gamepad-studio .workspace-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:20px}
-.gamepad-studio .card{background:linear-gradient(145deg,#1b272266,#18211e),var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;overflow:hidden}
-.gamepad-studio .card-head{display:flex;justify-content:space-between;align-items:start;gap:15px}
-.gamepad-studio .card-head p:not(.eyebrow){font-size:12px;line-height:1.7;color:var(--muted);margin:0}
-.gamepad-studio .pill{font-size:10px;color:var(--mint);background:#b9f6d00c;border:1px solid #b9f6d02b;padding:6px 10px;border-radius:99px;white-space:nowrap;line-height:1.2}
-.gamepad-studio .pill.muted{color:var(--muted);border-color:var(--line);background:none}
-.gamepad-studio .keyboard-wrap{margin-top:16px}
-.gamepad-studio .key{min-width:0;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.gamepad-studio .physical-label{max-width:100%}
-@container (max-width:30rem){
-  .gamepad-studio .key{padding-inline:0}
-  .gamepad-studio .key > .physical-label{font-size:clamp(7px,2.1cqw,1em);letter-spacing:-.035em}
+/* Both layouts share the page shell, key geometry, controls, theme and save bar. */
+.gamepad-studio {
+  container: gamepad / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  min-width: 0;
+  --gp-active: color-mix(in srgb,var(--mint) 10%,var(--panel));
 }
-.gamepad-studio .key::before{content:"";position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:var(--travel,0%);background:color-mix(in srgb,var(--mint) 20%,transparent);transition:height .08s}
-.gamepad-studio .key.bound:not(.selected){border-color:color-mix(in srgb,var(--mint) 55%,var(--key-border));background:color-mix(in srgb,var(--mint) 14%,var(--key-end))}
-.gamepad-studio .key:focus-visible{outline:2px solid var(--key-text);outline-offset:-3px}
-.gamepad-studio .key.pressed{box-shadow:inset 0 0 0 1px var(--mint)}
-.gamepad-studio .keyboard-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:.8125rem;color:var(--muted);margin-top:14px}
-.gamepad-studio .keyboard-legend span{display:flex;align-items:center;gap:6px}
-.gamepad-studio .keyboard-legend i{width:7px;height:7px;border-radius:2px}
-.gamepad-studio .legend-bound{background:color-mix(in srgb,var(--mint) 55%,var(--key-border))}
-.gamepad-studio .legend-selected{background:var(--mint)}
-.gamepad-studio .keyboard-legend small{font-size:.75rem;flex:1;text-align:right}
-.gamepad-studio .assignment-head{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.gamepad-studio .assignment-head>kbd{border:1px solid var(--control-border);min-width:42px;min-height:40px;padding-inline:6px;display:grid;place-items:center;border-radius:6px;font-size:1rem;background:var(--control-bg)}
-.gamepad-studio .assignment-head>div{flex:1;min-width:7rem}
-.gamepad-studio .assignment-head strong{font-size:.875rem;font-weight:650}
-.gamepad-studio .assignment-head small{display:block;color:var(--muted);font-size:.8125rem;margin-top:3px}
-.gamepad-studio .remove-assignment{flex:none;min-height:40px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--danger) 55%,var(--line));border-radius:7px;background:color-mix(in srgb,var(--danger) 9%,var(--panel));color:var(--danger);font-size:.75rem;font-weight:700}
-.gamepad-studio .remove-assignment:hover:not(:disabled){border-color:var(--danger);background:color-mix(in srgb,var(--danger) 18%,var(--panel))}
-.gamepad-studio .remove-assignment:focus-visible{outline-color:var(--danger)}
-.gamepad-studio .control-picker{display:grid;gap:14px;margin-top:16px}
-.gamepad-studio .control-group{display:grid;gap:6px}
-.gamepad-studio .control-group>span{color:var(--muted);font-size:.8125rem;font-weight:700}
-.gamepad-studio .control-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:8px}
-.gamepad-studio .control-actions .control-action{display:flex;justify-content:start;gap:6px;min-width:0;min-height:44px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--control-bg);color:var(--text);font-size:.8125rem;line-height:1.25;text-align:left}
-.gamepad-studio .control-actions .control-action:hover,.gamepad-studio .control-actions .control-action.assigned{border-color:var(--control-border)}
-.gamepad-studio .control-actions .control-action.active{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--control-bg))}
-.gamepad-studio .control-actions .control-action span{flex:1;min-width:0;overflow-wrap:anywhere}
-.gamepad-studio .control-actions .control-action .controller-icon{width:25px;height:25px}
-.gamepad-studio .control-action kbd{padding:2px 4px;border:1px solid var(--control-border);border-radius:4px;color:var(--text);background:var(--panel);font-size:.75rem}
-.gamepad-studio .preview-card{display:flex;flex-direction:column}
-.gamepad-studio .preview-sticks{display:flex;justify-content:space-around;gap:20px;margin:30px 0 25px}
-.gamepad-studio .stick-preview{text-align:center}
-.gamepad-studio .stick-circle{width:115px;height:115px;border:1px solid #56695a;background:#101b14;border-radius:50%;position:relative;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
-.gamepad-studio .stick-grid{position:absolute;inset:20%;border:1px dashed #425446;border-radius:50%;opacity:.7}
-.gamepad-studio .stick-circle::before,.gamepad-studio .stick-circle::after{content:"";position:absolute;background:#3c4a40}
-.gamepad-studio .stick-circle::before{width:1px;height:100%}
-.gamepad-studio .stick-circle::after{height:1px;width:100%}
-.gamepad-studio .stick-circle>span{color:#4d6654;font-size:34px;z-index:0}
-.gamepad-studio .stick-circle>i{width:17px;height:17px;background:var(--mint);border:3px solid #5f9872;border-radius:50%;z-index:2;position:absolute;left:calc(50% - 8.5px);top:calc(50% - 8.5px);box-shadow:0 0 20px #b9f6d035}
-.gamepad-studio .stick-preview strong{display:block;font-size:11px;font-weight:500}
-.gamepad-studio .stick-preview small{display:block;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:5px}
-.gamepad-studio .trigger-preview{display:flex;flex-direction:column;gap:14px}
-.gamepad-studio .trigger-preview>div{display:flex;align-items:center;gap:12px;font-size:11px}
-.gamepad-studio .trigger-preview>div>span{width:20px;font-weight:650}
-.gamepad-studio .trigger-preview strong{width:26px;text-align:right;font-size:12px;font-weight:450;color:var(--mint);font-variant-numeric:tabular-nums}
-.gamepad-studio .trigger-track{background:#101b14;height:7px;flex:1;border-radius:99px;overflow:hidden}
-.gamepad-studio .trigger-track>i{height:100%;width:0;display:block;background:linear-gradient(90deg,#47785a,var(--mint));border-radius:99px}
-.gamepad-studio .preview-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:25px 0}
-.gamepad-studio .preview-button{border:1px solid #3f5145;border-radius:50%;height:29px;min-width:29px;display:grid;place-items:center;font-size:10px;color:#8eac98;padding:0 5px}
-.gamepad-studio .preview-button.on{color:#153120;background:var(--mint);border-color:var(--mint)}
-.gamepad-studio .simulation{margin-top:auto;border-top:1px solid var(--line);padding-top:19px}
-.gamepad-studio .simulation-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;font-size:11px}
-.gamepad-studio .simulation-title strong{font-weight:500}
-.gamepad-studio .simulation-title>span{color:var(--mint);font-variant-numeric:tabular-nums}
-.gamepad-studio .digital-simulation{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:10px;margin:13px 0;color:var(--text)}
-.gamepad-studio .digital-simulation small{width:100%;color:var(--muted);font-size:9px;margin-left:24px}
-.gamepad-studio .simulation-actions{display:flex;gap:8px;margin-top:15px}
-.gamepad-studio .simulation-actions button{font-size:10px;padding:9px 11px;flex:1}
-.gamepad-studio .preview-caption{color:var(--muted);font-size:9px;line-height:1.7;margin:15px 0 0;text-align:center}
-.gamepad-studio .range-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
-.gamepad-studio .range-inputs label>span{font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:650}
-.gamepad-studio .unit-input{display:flex;align-items:center;border-bottom:1px solid #627966;margin-top:7px}
-.gamepad-studio .unit-input input{background:transparent;border:0;border-radius:0;padding:7px 0;font-size:27px;letter-spacing:-.05em;width:100%;font-weight:400}
-.gamepad-studio .unit-input b{font-weight:400;font-size:11px;color:var(--muted)}
-.gamepad-studio .range-inputs small{display:block;font-size:9px;color:var(--muted);margin-top:8px}
-.gamepad-studio .curve-section{display:grid;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);--curve-accent:var(--mint)}
-.gamepad-studio .curve-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gamepad-studio .curve-header h3{margin:0;font-size:1.05rem}
-.gamepad-studio .curve-header span{color:var(--curve-accent);font-size:.8rem}
-.gamepad-studio .curve-figure{margin:0;padding:8px;border-radius:6px;background:var(--control-bg, #172820)}
-.gamepad-studio .curve-figure svg{display:block;width:100%;max-height:250px;overflow:visible}
-.gamepad-studio .chart-grid{fill:none;stroke:var(--muted);stroke-opacity:.35;stroke-width:.7}
-.gamepad-studio #curveShade stop{stop-color:var(--curve-accent)}
-.gamepad-studio #curveLine{fill:none;stroke:var(--curve-accent);stroke-width:2;stroke-linejoin:round}
-.gamepad-studio .curve-figure text{font-size:9px;fill:var(--muted);pointer-events:none}
-.gamepad-studio [data-curve-point]{fill:var(--curve-accent);stroke:var(--control-bg, #172820);stroke-width:1.5;cursor:grab;touch-action:none}
-.gamepad-studio [data-curve-point]:active{cursor:grabbing}
-.gamepad-studio [data-curve-point]:is(.active,:focus-visible){stroke:var(--text);stroke-width:2}
-.gamepad-studio .curve-point-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gamepad-studio .curve-point-fields label{display:grid;gap:4px;color:var(--muted);font-size:.72rem}
-.gamepad-studio .curve-point-fields :is(select,input){width:100%;min-width:0;font-variant-numeric:tabular-nums}
-.gamepad-studio #curvePointTravel{appearance:textfield}
-.gamepad-studio #curvePointTravel::-webkit-inner-spin-button{appearance:none}
-.gamepad-studio .curve-preset-header{color:var(--muted);font-size:.78rem}
-.gamepad-studio .curve-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
-.gamepad-studio .curve-presets button{display:grid;justify-items:center;gap:4px;min-width:0;padding:6px 3px;font-size:.72rem}
-.gamepad-studio .curve-presets button.active{border-color:var(--curve-accent);color:var(--curve-accent)}
-.gamepad-studio .curve-presets svg{width:34px;color:var(--curve-accent)}
-.gamepad-studio .curve-presets polyline{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-.gamepad-studio .digital-inheritance{display:flex;gap:18px;align-items:start;padding:28px 0 8px}
-.gamepad-studio .digital-inheritance>span{font-size:35px;color:var(--mint)}
-.gamepad-studio .digital-inheritance p{font-size:12px;line-height:1.8;color:var(--muted);max-width:500px}
-.gamepad-studio .digital-inheritance a{font-size:11px;color:var(--mint)}
-.gamepad-studio .digital-inheritance[hidden]{display:none}
-.gamepad-studio .inline-error{color:#ffb7a9;font-size:11px;margin-bottom:0;min-height:14px}
-.gamepad-studio .stick-settings{display:flex;flex-direction:column;gap:22px;margin-top:24px}
-.gamepad-studio .stick-setting{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
-.gamepad-studio .stick-setting>strong{font-size:12px;font-weight:550;color:var(--mint)}
-.gamepad-studio .stick-setting label{font-size:10px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:space-between}
-.gamepad-studio .stick-setting .setting-policy{grid-column:1/-1}
-.gamepad-studio .stick-setting select{font-size:11px;padding:8px;max-width:180px}
-.gamepad-studio .stick-setting .setting-deadzone{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0}
-.gamepad-studio .setting-deadzone input{flex:1;max-width:150px}
-.gamepad-studio .setting-deadzone output{min-width:30px;font-variant-numeric:tabular-nums}
-.gamepad-studio #toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9;background:#d0fce0;color:#193b24;border-radius:10px;padding:13px 22px;box-shadow:0 12px 50px #0008;max-width:min(90vw,600px);font-size:12px;transition:.2s}
-.gamepad-studio #toast.show{opacity:1;transform:translate(-50%,0)}
-.gamepad-studio #toast.error{background:#ffd3c7;color:#582b23}
-@media(min-width:1500px){.gamepad-studio{padding:0 55px}
+.gamepad-studio [hidden], .gamepad-studio :empty.inline-error { display: none !important; }
+.gamepad-studio :is(h2,h3,p) { margin: 0; }
+#gamepadTuning h2, #gamepadTester h2 { font-size: 1rem; }
+.gamepad-studio h3 { font-size: .875rem; }
+.gamepad-studio :is(p,small) { color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.gamepad-studio :is(button,summary,.keyboard-wrap):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.gamepad-studio .button { white-space: normal; }
+.gamepad-studio :is(input:not([type=checkbox]),select) { width: 100%; min-width: 0; font-size: .85rem; }
+.gamepad-studio .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gamepad-studio input:is([type=number],#profileName) { border: 1px solid var(--line); border-radius: 7px; background: var(--control-bg); color: var(--text); }
+.gamepad-studio :is(#profileName,.curve-point-fields input) { padding: 8px; }
+.gamepad-studio label { color: var(--text); font-size: .825rem; min-width: 0; }
+.gp-toolbar, .gp-tabs, .gp-options, .gp-options label, .gamepad-studio .compatibility, .assignment-head, .gamepad-studio .card-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
-@media(max-width:1150px){.gamepad-studio .profilebar{gap:16px;flex-wrap:wrap}
-.gamepad-studio .profile-name{min-width:180px}
-.gamepad-studio .profile-actions{margin-left:auto}
-.gamepad-studio .workspace-grid{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}
-.gamepad-studio .card{padding:22px}
-.gamepad-studio .preview-sticks{gap:12px}
-.gamepad-studio .stick-circle{width:100px;height:100px}
-.gamepad-studio .intro{gap:35px}
+.gp-toolbar, .gamepad-studio .card-head { justify-content: space-between; }
+.gp-tabs { gap: 6px; }
+.gp-tabs .button { min-height: 36px; padding: 7px 13px; font-size: .825rem; }
+.gp-tabs .button[aria-pressed=true], .gamepad-studio .control-action.active, .gamepad-studio .curve-presets button.active {
+  color: var(--mint); border-color: var(--mint); background: var(--gp-active);
 }
-@media(max-width:850px){.gamepad-studio .workspace-grid{grid-template-columns:1fr}
-.gamepad-studio .preview-card{grid-row:3}
-.gamepad-studio .intro{grid-template-columns:1fr;padding-top:38px;gap:28px}
-.gamepad-studio .intro-note{max-width:none;margin:0;display:none}
-.gamepad-studio .profilebar label{flex:1;min-width:180px}
-.gamepad-studio .profilebar .profile-actions{width:100%;margin-left:0;justify-content:end}
-.gamepad-studio .preview-sticks{justify-content:center;gap:65px}
-.gamepad-studio .preview-buttons{max-width:430px;align-self:center}
-.gamepad-studio .header-actions{gap:10px}
-.gamepad-studio .status{display:none}
-.gamepad-studio .topbar{height:76px}
-.gamepad-studio .card-head h2{font-size:21px}
-.gamepad-studio .intro h1 br{display:none}
-.gamepad-studio .intro h1 em{margin-left:8px}
-.gamepad-studio .preview-card{padding-bottom:22px}
-.gamepad-studio .preview-caption{margin-top:20px}
-.gamepad-studio .preview-sticks{margin-bottom:30px}
+.gp-device-summary { min-width: 0; max-width: 100%; }
+.gamepad-studio .compatibility { margin: 0; flex-wrap: nowrap; font-size: .8rem; color: var(--muted); }
+.gamepad-studio .compatibility.warning { color: var(--amber,var(--mint)); }
+.gamepad-studio .compat-icon { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+.gamepad-studio .gp-settings, .gamepad-studio .assignment-head, .gamepad-studio .gp-help { padding: 10px 14px; }
+.gp-options { gap: 10px 22px; }
+.gp-options label { font-weight: 700; }
+.gp-options #outputMode { flex: 1 1 auto; width: auto; max-width: 100%; min-height: 36px; padding-block: 5px; }
+.gp-expand { margin-inline-start: auto; }
+.gp-expand[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.gp-settings > p { margin-top: 6px; }
+.gp-settings .profilebar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.gp-settings .profilebar label { display: grid; gap: 6px; }
+.gamepad-studio summary { cursor: pointer; font-weight: 650; font-size: .875rem; }
+.gamepad-studio .gp-alternative, .gamepad-studio .hardware-solution-info {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0 4px;
 }
-@media(max-width:520px){.gamepad-studio{padding:0 16px}
-.gamepad-studio .topbar{padding:0 16px}
-.gamepad-studio .brand{font-size:10px;gap:8px}
-.gamepad-studio .brand-icon{width:34px;height:34px}
-.gamepad-studio .header-actions .button{font-size:10px;padding:10px}
-.gamepad-studio .intro{padding:32px 0 25px}
-.gamepad-studio h1{font-size:40px}
-.gamepad-studio .intro h1 br{display:block}
-.gamepad-studio .intro h1 em{margin-left:0}
-.gamepad-studio .lead{font-size:12px}
-.gamepad-studio .profilebar{padding:17px;gap:15px}
-.gamepad-studio .profilebar label{min-width:125px}
-.gamepad-studio .profile-name{width:100%;flex-basis:100%!important}
-.gamepad-studio .profile-actions{gap:6px}
-.gamepad-studio .profile-actions .button{padding:10px 12px;font-size:10px}
-.gamepad-studio .card{padding:20px}
-.gamepad-studio .card-head p:not(.eyebrow){font-size:11px}
-.gamepad-studio .range-inputs{gap:12px}
-.gamepad-studio .unit-input input{font-size:24px}
-.gamepad-studio .range-inputs label>span{font-size:8px}
-.gamepad-studio .range-inputs small{font-size:8px}
-.gamepad-studio .keyboard-legend small{width:100%;flex-basis:100%;text-align:left}
-.gamepad-studio .preview-sticks{gap:50px}
-.gamepad-studio .stick-setting select{max-width:160px}
+.gamepad-studio .gp-help .button { flex-shrink: 0; text-decoration: none; }
+.gamepad-studio .gp-help p { margin: 4px 0 0; font-size: .825rem; }
+.gamepad-studio .gp-board { min-width: 0; margin-bottom: 5px; }
+.gamepad-studio .keyboard { margin-block: 0; }
+.gamepad-studio .key { min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.gamepad-studio .key .physical-label { max-width: 100%; font-weight: 750; }
+.gamepad-studio .key.bound:not(.selected) { border-color: var(--mint); background: color-mix(in srgb,var(--mint) 18%,var(--key-end)); }
+.gamepad-studio .key:focus-visible { outline-color: var(--key-text); outline-offset: -3px; }
+.gamepad-studio .key.gp-drop { outline: 2px dashed var(--mint); outline-offset: -3px; }
+@container (max-width: 36rem) {
+  .gamepad-studio .key > .physical-label { font-size: clamp(7px,2.1cqw,1em); letter-spacing: -.035em; }
 }
-.gamepad-studio .keyboard-travel-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:-10px 0 24px}
-.gamepad-studio .keyboard-travel-tools p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
-.gamepad-studio .inline-error{white-space:pre-line}
+.gamepad-studio .assignment-head { gap: 8px 12px; }
+.assignment-head kbd { padding: 6px 10px; min-width: 40px; text-align: center; border-radius: 6px; font-size: 1rem; font-weight: 800; line-height: 1.5; color: var(--mint); background: var(--gp-active); border: 1px solid color-mix(in srgb,var(--mint) 30%,transparent); }
+.gp-selection { flex: 1 1 12rem; font-size: .9rem; }
+.gp-selection small { display: block; }
+.gamepad-studio .inline-error { white-space: pre-line; color: var(--danger,var(--text)); }
+.gamepad-studio .control-picker { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
+.gamepad-studio .control-group { padding: 10px 8px 12px; display: grid; grid-template-rows: 1fr auto; gap: 10px; min-width: 0; text-align: center; }
+.gamepad-studio .control-group h3 { align-self: center; }
+.control-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; width: 100%; max-width: 170px; margin: auto; }
+.control-actions.gp-count-6 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.control-actions:not(.gp-count-6) > :first-child { grid-area: 1 / 2; }
+.control-actions:not(.gp-count-6) > :nth-child(2) { grid-area: 2 / 1; }
+.gp-count-5 > :nth-child(3) { grid-area: 2 / 2; }
+.control-actions:not(.gp-count-6) > :nth-last-child(2) { grid-area: 2 / 3; }
+.control-actions:not(.gp-count-6) > :last-child { grid-area: 3 / 2; }
+.gamepad-studio .control-picker .control-action {
+  position: relative; min-width: 0; min-height: clamp(36px,3.8cqw,44px); padding: 3px;
+  cursor: grab; background: var(--control-bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px;
+}
+.gamepad-studio .control-picker .control-action:hover { background: var(--gp-active); border-color: var(--mint); }
+.gamepad-studio .control-picker .control-action.assigned { border-color: color-mix(in srgb,var(--mint) 65%,var(--line)); }
+.gamepad-studio .control-picker .control-action.active { border-color: var(--mint); background: var(--gp-active); box-shadow: inset 0 0 0 1px var(--mint); }
+.control-action kbd { position: absolute; bottom: -3px; right: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bg); background: var(--mint); border-radius: 4px; padding: 1px 4px; font: 800 10px/1.35 system-ui; z-index: 1; }
+.gamepad-studio .gp-hint { margin-top: 10px; }
 
-.gamepad-studio{max-width:none!important;padding:0!important;container:gamepad-studio / inline-size}
-.gamepad-studio .gp-device-bar{display:flex;gap:12px 16px;align-items:center;margin:0 0 14px;padding:10px 14px;color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.gamepad-studio .gp-device-summary{flex:1 1 15rem;min-width:0}
-.gamepad-studio .gp-device-summary #connect{margin-top:8px}
-.gamepad-studio .reloaded-gamepad-diagnostics{margin-top:12px;border-top:1px solid var(--line)}
-.gamepad-studio .reloaded-gamepad-diagnostics:not(:has(:is(#readControllerDiagnostics,#controllerReportSettings):not([hidden]))){display:none}
-.gamepad-studio .reloaded-gamepad-diagnostics summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--text);font-size:.85rem;font-weight:650}
-.gamepad-studio .controller-tools-body{display:grid;gap:10px}
-.gamepad-studio .controller-diagnostic-read:has(#readControllerDiagnostics[hidden]){display:none}
-.gamepad-studio .controller-diagnostic-read,.gamepad-studio #controllerReportSettings{display:grid;justify-items:start;gap:6px}
-.gamepad-studio #controllerReportSettings > label{font-size:.8125rem;color:var(--muted)}
-.gamepad-studio .controller-diagnostic-read > button{min-height:44px}
-.gamepad-studio #controllerDiagnosticsStatus{width:100%;margin:0;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
-.gamepad-studio #controllerDiagnosticsStatus dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:5px 10px;margin:8px 0 0;padding:10px 12px;background:var(--control-bg);border-radius:6px}
-.gamepad-studio #controllerDiagnosticsStatus dd{margin:0;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
-.gamepad-studio .controller-rate-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.gamepad-studio .controller-rate-actions select{flex:1 1 7rem;min-width:0;min-height:44px}
-.gamepad-studio .controller-rate-actions button{flex:0 0 auto;min-height:44px;max-width:100%;white-space:normal}
-@container gamepad-studio (max-width:34rem){
-  .gamepad-studio .gp-device-bar{display:grid;grid-template-columns:minmax(0,1fr)}
-  .gamepad-studio .usb-device-control{margin:0;padding:8px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
+#gamepadTuning { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(17rem,1fr); gap: 14px; align-items: start; }
+#gamepadTuning > section { min-width: 0; }
+.gamepad-studio .card-head > div { flex: 1 1 12rem; }
+.gamepad-studio .card-head p, #gamepadTester p { margin-top: 4px; }
+#deviceTravel { margin: 10px 0; }
+.gamepad-studio .range-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.gamepad-studio .range-inputs small { font-size: .745rem; }
+.gamepad-studio .unit-input { position: relative; margin: 5px 0; }
+.gamepad-studio .unit-input input { font-variant-numeric: tabular-nums; padding: 9px 32px 9px 8px; appearance: textfield; }
+.gamepad-studio .unit-input input::-webkit-inner-spin-button { appearance: none; }
+.gamepad-studio .unit-input b { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .72rem; pointer-events: none; }
+.gamepad-studio .curve-presets button { border: 1px solid var(--line); border-radius: 6px; background: var(--control-bg); color: var(--text); cursor: pointer; }
+.gamepad-studio .curve-presets span { max-width: 100%; overflow-wrap: anywhere; }
+.gamepad-studio .curve-presets button:hover { border-color: var(--mint); }
+.gamepad-studio .digital-inheritance { display: flex; gap: 12px; margin-top: 16px; }
+.digital-inheritance a { display: inline-block; margin-top: 10px; color: var(--mint); }
+.gamepad-studio .stick-setting { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; font-size: .875rem; }
+.gamepad-studio .stick-setting > label:first-of-type { display: flex; align-items: center; gap: 6px; }
+.gamepad-studio .setting-policy, .gamepad-studio .setting-deadzone { grid-column: 1/-1; display: grid; gap: 6px; }
+.gamepad-studio .setting-deadzone { grid-template-columns: 1fr auto; align-items: center; }
+.gamepad-studio .setting-deadzone label { grid-column: 1/-1; }
+.gamepad-studio .setting-deadzone output { font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+.tester-signals { display: grid; gap: 12px; margin-top: 14px; }
+.tester-device { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 14px; overflow-wrap: anywhere; font-size: .875rem; }
+.tester-axes { display: grid; gap: 8px 24px; grid-template-columns: repeat(auto-fit,minmax(min(20rem,100%),1fr)); }
+.tester-axes label { display: grid; gap: 6px; align-items: center; grid-template-columns: 5em 1fr 3em; }
+.tester-axes meter { width: 100%; accent-color: var(--mint); }
+.tester-axes output { text-align: right; }
+.tester-buttons { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(118px,1fr)); }
+.tester-buttons > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px; border-radius: 6px; background: var(--control-bg); font-variant-numeric: tabular-nums; }
+.tester-buttons > span.pressed { color: var(--bg); background: var(--mint); }
+@container gamepad (max-width: 52rem) {
+  .gamepad-studio .control-picker { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #gamepadTuning { grid-template-columns: minmax(0,1fr); }
+  .gp-options label { flex: 1 1 100%; justify-content: space-between; }
+  .gp-expand { margin-inline-start: 0; }
+  .gamepad-studio .gp-alternative, .gamepad-studio .hardware-solution-info { flex-direction: column; align-items: start; }
 }
-.gamepad-studio .card{background:var(--panel);border-color:var(--line)}
-.gamepad-studio .profilebar{flex-wrap:wrap;background:var(--panel-2)}
-.gamepad-studio .workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.gamepad-studio .mapping-card{grid-column:1/-1}
-.gamepad-studio input,.gamepad-studio select{background:var(--control-bg);color:var(--text)}
-.gamepad-studio .profile-actions{flex-wrap:wrap}
-@media(max-width:1150px){.gamepad-studio .workspace-grid{grid-template-columns:1fr}.gamepad-studio .preview-card{grid-row:auto}}
+@container gamepad (max-width: 34rem) {
+  .gamepad-studio .control-picker { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gamepad-studio .control-group:last-child { grid-column: 1/-1; }
+  .control-actions.gp-count-6 { max-width: none; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .gp-settings .profilebar, .gamepad-studio .range-inputs { grid-template-columns: minmax(0,1fr); }
+  .gamepad-studio .range-inputs label { display: grid; align-items: center; grid-template-columns: 1fr 7rem; gap: 3px; }
+  .gamepad-studio .range-inputs small { grid-column: 1/-1; }
+  .gamepad-studio .control-group { padding-inline: 5px; }
+  .gamepad-studio .control-action img { max-width: 100%; height: auto; }
+  .gp-tabs .button { padding-inline: 8px; }
+  .assignment-head .button { margin-left: auto; }
+}
+.gamepad-studio .curve-section { display: grid; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); --curve-accent: var(--mint); }
+.gamepad-studio .curve-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gamepad-studio .curve-header h3 { margin: 0; font-size: 1.05rem; }
+.gamepad-studio .curve-header span { color: var(--curve-accent); font-size: .8rem; }
+.gamepad-studio .curve-figure { margin: 0; padding: 8px; border-radius: 6px; background: var(--control-bg, #172820); }
+.gamepad-studio .curve-figure svg { display: block; width: 100%; max-height: 250px; overflow: visible; }
+.gamepad-studio .chart-grid { fill: none; stroke: var(--muted); stroke-opacity: .35; stroke-width: .7; }
+.gamepad-studio #curveShade stop { stop-color: var(--curve-accent); }
+.gamepad-studio #curveLine { fill: none; stroke: var(--curve-accent); stroke-width: 2; stroke-linejoin: round; }
+.gamepad-studio .curve-figure text { font-size: 9px; fill: var(--muted); pointer-events: none; }
+.gamepad-studio [data-curve-point] { fill: var(--curve-accent); stroke: var(--control-bg, #172820); stroke-width: 1.5; cursor: grab; touch-action: none; }
+.gamepad-studio [data-curve-point]:active { cursor: grabbing; }
+.gamepad-studio [data-curve-point]:is(.active,:focus-visible) { stroke: var(--text); stroke-width: 2; }
+.gamepad-studio .curve-point-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.gamepad-studio .curve-point-fields label { display: grid; gap: 4px; color: var(--muted); font-size: .72rem; }
+.gamepad-studio .curve-point-fields :is(select,input) { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+.gamepad-studio #curvePointTravel { appearance: textfield; }
+.gamepad-studio #curvePointTravel::-webkit-inner-spin-button { appearance: none; }
+.gamepad-studio .curve-preset-header { color: var(--muted); font-size: .78rem; }
+.gamepad-studio .curve-presets { display: grid; grid-template-columns: repeat(auto-fit,minmax(85px,1fr)); gap: 6px; }
+.gamepad-studio .curve-presets button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 6px 3px; font-size: .72rem; }
+.gamepad-studio .curve-presets button.active { border-color: var(--curve-accent); color: var(--curve-accent); }
+.gamepad-studio .curve-presets svg { width: 34px; color: var(--curve-accent); }
+.gamepad-studio .curve-presets polyline { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.gamepad-studio .reloaded-gamepad-diagnostics { margin-top: 12px; border-top: 1px solid var(--line); }
+.gamepad-studio .reloaded-gamepad-diagnostics:not(:has(:is(#readControllerDiagnostics,#controllerReportSettings):not([hidden]))) { display: none; }
+.gamepad-studio .reloaded-gamepad-diagnostics summary { min-height: 44px; padding: 12px 0; cursor: pointer; color: var(--text); font-size: .85rem; font-weight: 650; }
+.gamepad-studio .controller-tools-body { display: grid; gap: 10px; }
+.gamepad-studio .controller-diagnostic-read:has(#readControllerDiagnostics[hidden]) { display: none; }
+.gamepad-studio .controller-diagnostic-read,.gamepad-studio #controllerReportSettings { display: grid; justify-items: start; gap: 6px; }
+.gamepad-studio #controllerReportSettings > label { font-size: .8125rem; color: var(--muted); }
+.gamepad-studio .controller-diagnostic-read > button { min-height: 44px; }
+.gamepad-studio #controllerDiagnosticsStatus { width: 100%; margin: 0; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.gamepad-studio #controllerDiagnosticsStatus dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,auto); gap: 5px 10px; margin: 8px 0 0; padding: 10px 12px; background: var(--control-bg); border-radius: 6px; }
+.gamepad-studio #controllerDiagnosticsStatus dd { margin: 0; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.gamepad-studio .controller-rate-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.gamepad-studio .controller-rate-actions select { flex: 1 1 7rem; min-width: 0; min-height: 44px; }
+.gamepad-studio .controller-rate-actions button { flex: 0 0 auto; min-height: 44px; max-width: 100%; white-space: normal; }

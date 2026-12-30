@@ -153,6 +153,9 @@ async function main() {
   await vm.runInContext(`selectCatalogFirmware(${JSON.stringify(stable.id)})`, context);
   // The hardware shortcut resets the previous selection to a custom release.
   context.driverStorage = {};
+  Object.assign(node("#gamepadHardware"), { querySelector: node, querySelectorAll: () => [] });
+  node("#gamepadTester").querySelector = node;
+  node("#gamepadTester").hidden = true;
   vm.runInContext("state.page = 'gamepad'; bindGamepadPage()", context);
   node("#openHardwareFirmware").listeners.click();
   assert.equal(vm.runInContext("firmwareView.prepared", context), null);

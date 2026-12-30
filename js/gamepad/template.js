@@ -1,6 +1,11 @@
-/* Hardware controller assignment workspace. Edit the HTML layout below. */
+/* Shared controller workspace for Reloaded and Legacy. */
 window.AE64GamepadTemplate = `
-<div class="gp-device-bar">
+<div class="gp-toolbar">
+  <div class="gp-tabs" role="group" aria-label="⟦panels.GamepadViews⟧">
+    <button class="button ghost" type="button" data-gamepad-view="setup" data-keyboard-input="allow" aria-controls="gamepadSetup">⟦gp.mapping⟧</button>
+    <button class="button ghost" type="button" data-gamepad-view="configuration" data-keyboard-input="allow" aria-controls="gamepadTuning">⟦template.AnalogTuning⟧</button>
+    <button class="button ghost" type="button" data-gamepad-view="tester" data-keyboard-input="allow" aria-controls="gamepadTester">⟦panels.Tester⟧</button>
+  </div>
   <div class="gp-device-summary">
     <div id="compatibility" class="compatibility" role="status" aria-atomic="true">
       <span class="compat-icon" aria-hidden="true"></span>
@@ -10,106 +15,102 @@ window.AE64GamepadTemplate = `
       </div>
     </div>
     <p id="deviceStatus" class="sr-only" role="status" hidden></p>
-    <button id="connect" class="button quiet" type="button" data-keyboard-input="allow">⟦connectKeyboard⟧</button>
+    <button id="connect" type="button" data-keyboard-input="allow" hidden>⟦connectKeyboard⟧</button>
   </div>
-  <section class="usb-device-control" aria-labelledby="usbDeviceTitle">
+</div>
+<div class="panel gp-settings">
+  <div class="gp-options">
     <label class="usb-device-label" for="usbDeviceEnabled">
       <strong id="usbDeviceTitle">⟦template.XboxControllerDevice⟧</strong>
-      <input data-keyboard-input="allow" id="usbDeviceEnabled" type="checkbox" role="switch" aria-describedby="usbDeviceStatus usbDeviceHint" disabled>
+      <input data-keyboard-input="allow" id="usbDeviceEnabled" class="toggle" type="checkbox" role="switch" aria-describedby="usbDeviceStatus usbDeviceHint" disabled>
     </label>
-    <p id="usbDeviceStatus" role="status" hidden></p>
-    <p id="usbDeviceHint" hidden></p>
-  </section>
-</div>
-
-<details class="reloaded-gamepad-diagnostics">
-  <summary data-keyboard-input="allow">⟦template.ControllerTools⟧</summary>
-  <div class="controller-tools-body">
-    <div id="controllerReportSettings" class="hidden" hidden>
-      <label for="controllerReportRate">⟦template.SessionReportRate⟧</label>
-      <div class="controller-rate-actions">
-        <select id="controllerReportRate" data-keyboard-input="allow">
-          <option value="" disabled selected>⟦template.SelectARate⟧</option>
-          <option value="250">⟦template.Hz⟧</option>
-          <option value="500">⟦template.Hz2⟧</option>
-          <option value="1000">⟦template.Hz3⟧</option>
+    <label>
+      <span>⟦template.OutputMode⟧</span>
+      <select data-keyboard-input="allow" id="outputMode">
+        <option value="controller">⟦gamepad-overview.ControllerAssignmentsOnly⟧</option>
+        <option value="mixed">⟦gamepad-overview.KeyboardController⟧</option>
+        <option value="off">⟦gamepad-overview.GamepadOff2⟧</option>
+      </select>
+    </label>
+    <button type="button" class="button ghost small gp-expand" id="gpExpand" data-keyboard-input="allow" aria-expanded="false" aria-controls="gpMore">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+      ⟦template.ProfileSettings⟧
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
+  </div>
+  <p id="usbDeviceStatus" role="status" hidden></p>
+  <p id="usbDeviceHint" hidden></p>
+  <div id="gpMore" hidden>
+    <div class="profilebar">
+      <label class="profile-name">
+        <span>⟦profileName⟧</span>
+        <input data-keyboard-input="allow" id="profileName" maxlength="64" value="Analog essentials" aria-label="⟦profileName⟧">
+      </label>
+      <label>
+        <span>⟦template.ControllerType⟧</span>
+        <select data-keyboard-input="allow" id="transportMode">
+          <option value="xinput">⟦firmware-page.XboxXinput⟧</option>
+          <option value="hid">⟦protocol.UsbHidGamepad⟧</option>
         </select>
-        <button id="setControllerReportRate" class="button ghost small" type="button" data-keyboard-input="allow" disabled>⟦template.SetRate⟧</button>
+      </label>
+      <div class="profile-actions">
+        <button id="apply" class="button primary" disabled>⟦template.ApplyToKeyboard⟧ <span>↗</span></button>
       </div>
     </div>
-    <div class="controller-diagnostic-read">
-      <button id="readControllerDiagnostics" type="button" class="button ghost small" data-keyboard-input="allow" hidden>⟦template.ReadDiagnostics⟧</button>
-      <div id="controllerDiagnosticsStatus" role="status" hidden></div>
-    </div>
+    <details class="reloaded-gamepad-diagnostics">
+      <summary data-keyboard-input="allow">⟦template.ControllerTools⟧</summary>
+      <div class="controller-tools-body">
+        <div id="controllerReportSettings" class="hidden" hidden>
+          <label for="controllerReportRate">⟦template.SessionReportRate⟧</label>
+          <div class="controller-rate-actions">
+            <select id="controllerReportRate" data-keyboard-input="allow">
+              <option value="" disabled selected>⟦template.SelectARate⟧</option>
+              <option value="250">⟦template.Hz⟧</option>
+              <option value="500">⟦template.Hz2⟧</option>
+              <option value="1000">⟦template.Hz3⟧</option>
+            </select>
+            <button id="setControllerReportRate" class="button ghost small" type="button" data-keyboard-input="allow" disabled>⟦template.SetRate⟧</button>
+          </div>
+        </div>
+        <div class="controller-diagnostic-read">
+          <button id="readControllerDiagnostics" type="button" class="button ghost small" data-keyboard-input="allow" hidden>⟦template.ReadDiagnostics⟧</button>
+          <div id="controllerDiagnosticsStatus" role="status" hidden></div>
+        </div>
+      </div>
+    </details>
   </div>
-</details>
-
-<section class="profilebar" aria-label="⟦template.ProfileSettings⟧">
-  <label class="profile-name">
-    <span>⟦profileName⟧</span>
-    <input data-keyboard-input="allow" id="profileName" maxlength="64" value="Analog essentials" aria-label="⟦profileName⟧">
-  </label>
-  <label>
-    <span>⟦template.OutputMode⟧</span>
-    <select data-keyboard-input="allow" id="outputMode">
-      <option value="controller">⟦gamepad-overview.ControllerAssignmentsOnly⟧</option>
-      <option value="mixed">⟦gamepad-overview.KeyboardController⟧</option>
-      <option value="off">⟦gamepad-overview.GamepadOff2⟧</option>
-    </select>
-  </label>
-  <label>
-    <span>⟦template.ControllerType⟧</span>
-    <select data-keyboard-input="allow" id="transportMode">
-      <option value="xinput">⟦firmware-page.XboxXinput⟧</option>
-      <option value="hid">⟦protocol.UsbHidGamepad⟧</option>
-    </select>
-  </label>
-  <div class="profile-actions">
-    <button id="apply" class="button primary" disabled>⟦template.ApplyToKeyboard⟧ <span>↗</span></button>
-  </div>
-</section>
-
-<div class="keyboard-travel-tools" style="display: none;">
-  <p id="travelSyncStatus" role="status">⟦template.ProfileAndTravelLimitsAreReadAutomaticallyAfter⟧</p>
-  <p id="deviceTravel" role="status">⟦template.ConnectTheKeyboardToReadItsSwitchRange⟧</p>
 </div>
-
-<div class="workspace-grid">
-  <section class="card mapping-card">
-    <div class="card-head">
-      <div>
-        <h2>⟦template.ControllerMapping⟧</h2>
-        <p>⟦template.SelectAKeyboardKeyThenChooseItsController⟧</p>
-      </div>
-      <span id="mappedCount" class="pill" role="status" aria-atomic="true">⟦template.Assigned⟧</span>
-    </div>
-    <div class="keyboard-wrap">
-      <div id="keyboard" class="keyboard" aria-label="⟦template.PhysicalAe64ProKeyboard⟧"></div>
-    </div>
-    <div class="keyboard-legend">
-      <span><i class="legend-bound"></i>⟦template.Assigned2⟧</span>
-      <span><i class="legend-selected"></i>⟦selected⟧</span>
-      <small>⟦template.AssignmentsReferToPhysicalKeysIndependentOfKeyboard⟧</small>
-    </div>
-    <div class="assignment-head">
-      <kbd id="selectedKeyName">Q</kbd>
-      <div>
-        <strong id="selectedAction">⟦studio.UnassignedKey⟧</strong>
-        <small id="selectedHint">⟦template.ChooseAControllerActionForQ⟧</small>
-      </div>
-      <button id="clearBinding" class="remove-assignment" type="button" data-keyboard-input="allow">⟦template.RemoveAssignment⟧</button>
-    </div>
-    <div id="controlPicker" class="control-picker" aria-label="⟦template.ControllerAction⟧"></div>
-  </section>
-  <section class="card tuning-card">
+<p id="travelSyncStatus" class="sr-only" role="status"></p>
+<div class="gp-board layout-board">
+  <div class="keyboard-wrap" tabindex="0" role="region" aria-label="⟦panels.PhysicalKeyboard⟧" data-keyboard-input="allow">
+    <div id="keyboard" class="keyboard" aria-label="⟦template.PhysicalAe64ProKeyboard⟧"></div>
+  </div>
+</div>
+<div class="panel assignment-head">
+  <kbd id="selectedKeyName"></kbd>
+  <div class="gp-selection" aria-live="polite">
+    <strong id="selectedAction"></strong>
+    <small id="selectedHint"></small>
+  </div>
+  <span id="mappedCount" class="badge"></span>
+  <button id="clearBinding" class="button ghost small" type="button" data-keyboard-input="allow">⟦template.RemoveAssignment⟧</button>
+</div>
+<p id="editorError" class="inline-error" role="alert"></p>
+<section id="gamepadSetup" aria-label="⟦template.ControllerMapping⟧">
+  <div id="controlPicker" class="control-picker" aria-label="⟦template.ControllerAction⟧"></div>
+  <p class="gp-hint">⟦gp.drag⟧</p>
+</section>
+<div id="gamepadTuning" hidden>
+  <section class="panel tuning-card">
     <div class="card-head">
       <div>
         <h2>⟦template.AnalogTuning⟧</h2>
         <p id="tuningLead">⟦studio.SelectAnAssignedKeyOrChooseAController⟧</p>
       </div>
-      <span id="tuningControl" class="pill">—</span>
+      <span id="tuningControl" class="badge">—</span>
     </div>
     <div id="analogEditor" hidden>
+      <p id="deviceTravel" role="status"></p>
       <div class="range-inputs">
         <label>
           <span>⟦template.Start⟧</span>
@@ -175,12 +176,12 @@ window.AE64GamepadTemplate = `
       <div>
         <h3>⟦template.DigitalButtonTiming⟧</h3>
         <p>⟦template.DigitalControllerButtonsFollowThisKeySNormal⟧</p>
-        <a href="#performance" data-gamepad-performance>⟦template.OpenKeyboardSettings⟧</a>
+        <a href="#performance" data-keyboard-input="allow" data-gamepad-performance>⟦template.OpenKeyboardSettings⟧</a>
       </div>
     </div>
-    <p id="editorError" class="inline-error" role="alert"></p>
+
   </section>
-  <section class="card behavior-card">
+  <section class="panel behavior-card">
     <div class="card-head">
       <div>
         <h2>⟦template.StickResponse⟧</h2>
@@ -190,5 +191,9 @@ window.AE64GamepadTemplate = `
     <div id="stickSettings" class="stick-settings"></div>
   </section>
 </div>
-
+<section class="panel" id="gamepadTester" hidden>
+  <h2>⟦panels.ControllerTester⟧</h2>
+  <p role="status">⟦panels.PressAButtonOnYourControllerToBegin⟧</p>
+  <div class="tester-signals"></div>
+</section>
 `;

@@ -275,13 +275,13 @@ Open **Gamepad** from the keyboard workspace sidebar.
 
 Compatible custom firmware exposes native Xbox/XInput controller output on Windows while retaining keyboard configuration. After verifying support, the driver reads the active onboard gamepad profile and the travel limits for all 64 keys. Unsaved edits stay in the local draft.
 
-In the Reloaded workspace, Gamepad has three tabs.
+Gamepad has three views in both Reloaded and Legacy.
 
-- **Setup & mapping** shows the physical keyboard, the selected assignment, and labeled groups for triggers, thumbsticks, buttons, and D-pad. Select a key and choose an action, or drag an action onto the key. Use **Remove assignment** to clear the selected key.
-- **Analog tuning** keeps the keyboard visible so you can select another assigned key without returning to Setup. Tune the travel window, curve, and stick response here. Each analog assignment has its own curve. Drag its four points, use the arrow keys, or enter a point’s travel in millimeters and output from 0 to 255. Digital buttons use the key’s normal actuation and Rapid Trigger settings.
+- **Mapping** shows all 64 keys and 24 controller actions. Select a key and choose an action, or drag an action onto the key. To clear a mapping, right-click the key or select **Remove assignment**.
+- **Analog tuning** keeps the keyboard visible so you can select another assigned key without returning to Mapping. Tune the travel window, curve, and stick response here. Each analog assignment has its own curve. Drag its four points, use the arrow keys, or enter a point’s travel in millimeters and output from 0 to 255. Digital buttons use the key’s normal actuation and Rapid Trigger settings.
 - **Tester** shows the axes and button values reported by the browser when you press a controller button.
 
-**Review changes** → **Apply changes** saves to the active onboard profile. **Auto Apply** saves after you release a curve point. The **Xbox controller device** switch is on the right of the connection bar. Supported builds expose controller diagnostics and the session report rate under **Profile settings** in Reloaded.
+**Review changes** → **Apply changes** saves to the active onboard profile. **Auto Apply** saves after you release a curve point. The **Xbox controller device** switch sits beside **Output mode**. Supported builds expose controller diagnostics and the session report rate under **Profile settings** → **Controller tools**.
 
 **Upgrading to v0.10** starts each onboard gamepad slot with no assignments. Export older mappings using the earlier driver before flashing and load the JSON through **My Profiles → Import**. Main RGB, Fn colors, and the Xbox USB preference keep their existing formats. See the [curve investigation and firmware format](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
@@ -388,6 +388,7 @@ node tests/gamepad/automatic-sync-tests.cjs
 node tests/gamepad/overview-selection-tests.cjs
 node tests/gamepad/usb-switch-tests.cjs
 node tests/gamepad/usb-reconnect-tests.cjs
+node tests/gamepad/workspace-browser-tests.cjs
 node tests/lighting/fn-ui-tests.cjs
 node tests/lighting/automatic-read-tests.cjs
 node tests/lighting/fn-selection-tests.cjs

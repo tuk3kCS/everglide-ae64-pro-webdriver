@@ -292,10 +292,13 @@ async function run() {
       const original = await upper.isChecked();
       await upper.press("Space");
       assert.equal(await upper.isChecked(), !original);
+      assert.equal(await page.evaluate(() => pendingChangeCount()), 1);
       assert(await upper.evaluate(el => el === document.activeElement));
       await upper.press("Escape");
       assert.equal(await bar.locator('[role="tooltip"]:visible').count(), 0);
       await upper.press("Space");
+      assert.equal(await upper.isChecked(), original);
+      assert.deepEqual(await page.evaluate(() => [pendingChangeCount(), buildReviewRows().length]), [0, 0]);
       await more.click();
       assert.equal(await page.locator(".lighting-mode-grid button").count(), 23);
       await page.click('[data-lighting-tab="perKey"]');
@@ -344,6 +347,10 @@ async function run() {
     assert.equal(await page.locator(".lighting-mode-grid button:focus").getAttribute("data-lighting-mode"), "3");
     assert.equal(await page.locator(".lighting-mode-grid .active").getAttribute("data-lighting-mode"), "3");
     assert.deepEqual(await page.evaluate(() => keyboard.custom), []);
+    // Finish the factory preset session before simulating another firmware.
+    assert.deepEqual(await page.evaluate(() => [state.dirty.lightingBase, state.dirty.decorativeBase]), [true, true]);
+    await page.evaluate(() => discardAll());
+    assert.equal(await page.evaluate(() => pendingChangeCount()), 0);
     await connect([0,19,2,0]);
     await nav("diagnostics");
     assert.equal(await page.locator("#snapshotKey option").count(), 64);

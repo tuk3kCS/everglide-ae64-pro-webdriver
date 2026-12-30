@@ -167,7 +167,6 @@ function paintReloadedKeyPreview(board) {
     if (state.page === "performance") paintPerformance(view);
     if (state.page === "keymap") paintRemap();
     if (state.page === "lighting") paintReloadedLighting(content);
-    if (state.page === "gamepad") paintReloadedGamepad(content);
     if (state.page === "firmware") paintReloadedFirmware(content);
     if (state.page === "recovery") paintReloadedRecovery(content);
     if (view === "profiles") paintReloadedProfiles(content);

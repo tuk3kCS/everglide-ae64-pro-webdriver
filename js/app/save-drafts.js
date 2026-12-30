@@ -1,8 +1,7 @@
 "use strict";
 
 // Drafts live in this tab. Keep data only, never a copied transport or a USB client.
-function saveTarget() {
-  const info = state.hardware.info;
+function saveTarget(info = state.hardware.info) {
   const rawId = info?.uidHex || info?.serialHex;
   const id = rawId ? (/^(?:0+|f+)$/i.test(rawId) ? null : rawId) : info?.serial;
   return {device: state.transport?.device, id,

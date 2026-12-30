@@ -19,11 +19,19 @@ async function selectKey(id) {
     showToast(error.message, true);
   }
 }
+function recordKeycodeRead(layer, id, keycode) {
+  const token = `${layer}:${id}`;
+  state.hardware.keycodes.set(token, keycode);
+  // Dirty tokens keep their pre-edit baseline until the layout save commits.
+  if (state.dirty.mapping.has(token)) return;
+  state.profile.keycodes[layer][id] = keycode;
+  // A connection or slot change adopts the full profile only after validation.
+  if (!state.connecting && !state.profileNeedsReload) state.original.keycodes[layer][id] = keycode;
+}
 async function readFnLayerTarget() {
   if (!connected()) return null;
   const fn = keys.find((key) => key.n === "Fn"), result = await state.transport.getKeyCode(position(fn), 0);
-  state.profile.keycodes[0][fn.id] = result.keycode;
-  state.hardware.keycodes.set(`0:${fn.id}`, result.keycode);
+  recordKeycodeRead(0, fn.id, result.keycode);
   return result.keycode;
 }
 function stopProfilePolling() {
@@ -351,7 +359,8 @@ async function detectKnownKeyboard() {
     log("Keyboard detection failed", error.message);
   }
 }
-async function reconnectAfterPollingRateChange(original, preferred, expectedRate) {
+async function reconnectAfterPollingRateChange(original, preferred, request) {
+  const expectedRate = Number(request.profile.settings.reportRate);
   showProgress(
     "⟦device.ReconnectingAe64Pro⟧",
     "⟦device.WaitingForTheKeyboardToRestartAfterThe⟧",
@@ -368,12 +377,23 @@ async function reconnectAfterPollingRateChange(original, preferred, expectedRate
     await transport.close();
     if (!await connectKeyboard(device, { silent: true, restarting: true }))
       throw new Error("⟦device.TheOriginalKeyboardCouldNotFinishReconnecting⟧");
-    if (await state.transport.getReportRate() !== expectedRate)
+    const observed = await state.transport.getReportRate();
+    if (!matchesSaveTarget(request.target))
+      throw new Error("⟦save.wrongTarget¦" + (request.target.slot + 1) + "⟧");
+    state.original.settings.reportRate = state.profile.settings.reportRate = observed;
+    if (observed !== expectedRate)
       throw new Error("⟦device.TheKeyboardReconnectedWithADifferentPollingRate⟧");
     showToast("⟦device.PollingRateChangedAndVerifiedOnTheKeyboard⟧");
     return true;
   } catch (error) {
     log("Automatic polling-rate reconnect failed", error.message);
+    if (connected() && matchesSaveTarget(request.target)) {
+      state.profile.settings.reportRate = expectedRate;
+      state.dirty.settings.add("reportRate");
+    } else {
+      request.reason = error.message;
+      saveUI.parked = request;
+    }
     render();
     showToast(connected() ? error.message : "⟦device.PollingRateCouldNotBeVerifiedReconnectThe⟧", true);
     return false;
@@ -384,20 +404,18 @@ async function reconnectAfterPollingRateChange(original, preferred, expectedRate
 async function readSelectedKey() {
   if (!connected()) return;
   const key = selectedKey(), transport = state.transport, profile = state.profile.profileIndex,
-    layer = state.profile.layer, token = `${layer}:${key.id}`;
+    layer = state.profile.layer;
   const [performance, keyRecord] = await Promise.all([
     transport.getPerformance(position(key)),
     transport.getKeyCode(position(key), layer),
   ]);
   if (transport !== state.transport || profile !== state.profile.profileIndex) return;
   state.hardware.performance.set(key.id, performance);
-  state.hardware.keycodes.set(token, keyRecord.keycode);
+  recordKeycodeRead(layer, key.id, keyRecord.keycode);
   if (!state.dirty.performance.has(key.id)) {
     state.profile.performance[key.id] = { ...performance };
     state.original.performance[key.id] = { ...performance };
   }
-  if (!state.dirty.mapping.has(token))
-    state.profile.keycodes[layer][key.id] = keyRecord.keycode;
   log("Selected key read", {
     key: key.n,
     row: key.row,
@@ -477,10 +495,7 @@ async function readKeymapLayer(layer = state.profile.layer) {
     keys.filter((key) => position(key).row === row).forEach((key) => {
       const keycode = keycodes[position(key).col];
       if (!Number.isInteger(keycode)) return;
-      const token = `${resolvedLayer}:${key.id}`;
-      state.hardware.keycodes.set(token, keycode);
-      if (!state.dirty.mapping.has(token))
-        state.profile.keycodes[resolvedLayer][key.id] = keycode;
+      recordKeycodeRead(resolvedLayer, key.id, keycode);
       loaded += 1;
     });
   });
