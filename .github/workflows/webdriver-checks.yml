@@ -1,0 +1,31 @@
+name: Web Driver browser checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  save-and-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install the project's locked Playwright and browser
+        run: |
+          npm ci --prefix cloud-worker --ignore-scripts --no-audit --no-fund
+          node cloud-worker/node_modules/playwright/cli.js install --with-deps --no-shell chromium
+      - name: Exercise Reloaded and Legacy with simulated hardware
+        env:
+          NODE_PATH: ${{ github.workspace }}/cloud-worker/node_modules
+          BROWSER_CHANNEL: chromium
+        run: |
+          node tests/profiles/change-review-browser-tests.cjs
+          node tests/profiles/save-flow-browser-tests.cjs
+          node tests/profiles/save-reliability-browser-tests.cjs
+          node tests/remap-browser-tests.cjs

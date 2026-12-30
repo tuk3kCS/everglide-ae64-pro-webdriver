@@ -2,7 +2,7 @@
 
 const saveUI = {
   hold: false, background: false, progress: "", issue: null, undo: null,
-  parked: null, detached: null, restored: false, saved: false, home: false
+  parked: null, detached: null, restored: false, saved: false, home: false, uploadingGamepad: false
 };
 const AUTO_APPLY_DELAY = 750;
 const saveEqual = (a,b) => JSON.stringify(a) === JSON.stringify(b);

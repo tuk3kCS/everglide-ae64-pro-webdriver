@@ -307,8 +307,11 @@ function openChangeReview() {
   const dialog = document.querySelector('#applyReviewDialog');
   const rows = buildReviewRows();
   if (!rows.length) return;
-  clearTimeout(state.timers.autoApply);
-  state.timers.autoApply = null;
+  // Acquire the hold before opening. The capturing dialog-close listener
+  // runs before onclose for both Escape and Cancel.
+  pauseAutoApply();
+  saveUI.hold = true;
+  renderSaveControls();
   const excluded = new Set(), history = [];
   activeReview = {rows, snapshot: reviewSnapshot(rows), excluded, history, transport:state.transport, profile:state.profile,
     slot:state.profile.profileIndex, original:state.original, transfer:state.profileTransfer};

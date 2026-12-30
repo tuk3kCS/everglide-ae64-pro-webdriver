@@ -27,7 +27,7 @@
   try {
     const saved = storage.getItem(STORAGE);
     if (saved) {
-      const value = JSON.parse(saved); config = M.validate(value); hasLocalDraft = !value.keyboardFingerprint || profileFingerprint(config) !== value.keyboardFingerprint;
+      const value = JSON.parse(saved); config = M.validate(value); hasLocalDraft = options.preserveDraft || !value.keyboardFingerprint || profileFingerprint(config) !== value.keyboardFingerprint;
       automaticTravel = new Set(config.bindings.filter((b) => Array.isArray(value.automaticTravel)
         ? value.automaticTravel.some((item) => item?.control === b.control && JSON.stringify(item.values) === JSON.stringify(signature(b)))
         : legacyDefault(b)).map((b) => b.control));

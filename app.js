@@ -202,14 +202,30 @@ document.querySelector("#checkSave")?.addEventListener("click", () => checkSaved
 document
   .querySelector("#autoApplyToggle")
   .addEventListener("change", (event) => setAutoApply(event.target.checked));
+// Only animate explicit navigation. The same section also re-renders on
+// selection changes, HID reads and saves, which should stay still.
+let sectionEntrance = null;
+function animateWorkArea(content) {
+  sectionEntrance?.cancel();
+  if (!content.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  sectionEntrance = content.animate([
+    { opacity: 0.25, transform: "translateY(8px)" },
+    { opacity: 1, transform: "translateY(0)" }
+  ], { id: "section-enter", duration: 190, easing: "cubic-bezier(.2,.75,.25,1)" });
+}
 document.querySelector("#sideNav").addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-page]");
   if (button) {
     if (toolOperationBusy()) return;
     if (state.calibrationActive && button.dataset.page !== "performance") await stopCalibration(true);
+    const content = document.querySelector("#pageContent");
+    const previousPage = state.page, previousView = content.dataset.view;
     state.page = button.dataset.page;
     if (state.page === "lighting" && typeof nsLedActive === "function" && nsLedActive()) state.lightingTab = "perKey";
     render();
+    // Reloaded shares a page between Quick Settings and Magnetic Switches,
+    // and another between My Profiles and Settings.
+    if (previousPage !== state.page || previousView !== content.dataset.view) animateWorkArea(content);
   }
 });
 document

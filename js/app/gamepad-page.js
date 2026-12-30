@@ -68,6 +68,8 @@ function bindGamepadPage() {
   activeGamepadStudio = window.AE64GamepadStudio.mount(document.querySelector("#gamepadHardware"), {
     storage: driverStorage,
     sharedApply: true,
+    // A reverted edit can match the old fingerprint after a lost acknowledgement.
+    preserveDraft: typeof matchesGamepadDraftTarget === "function" && matchesGamepadDraftTarget(),
     onKeyboardRender: window.paintReloadedKeyPreview,
     selection: inspectorKey != null ? { key: inspectorKey } : sameTarget ? gamepadStudioSelection?.editor : null,
     onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),

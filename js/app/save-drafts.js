@@ -156,10 +156,15 @@ async function compareParkedDraft() {
   const profile = state.profile, source = d.profile, before = d.before;
   // Only replay fields the user edited. For example, an offline actuation edit
   // must not replace the switch, calibration or the device's other thresholds.
-  function merge(target, old, edited, fields = Object.keys(edited)) {
+  const sent = d.issue?.sent;
+  function merge(target, old, edited, fields = Object.keys(edited), attempted) {
     let changed = false;
     for (const key of fields) {
-      if (saveEqual(edited[key],old[key]) || saveEqual(target[key],edited[key])) continue;
+      if (saveEqual(target[key],edited[key])) continue;
+      // An explicit reversion differs from the attempted write even when
+      // it matches the last acknowledged state. Leave unrelated fields alone.
+      if (saveEqual(edited[key],old[key]) &&
+          (!attempted || !Object.hasOwn(attempted,key) || saveEqual(attempted[key],old[key]))) continue;
       target[key] = clone(edited[key]);
       changed = true;
     }
@@ -168,7 +173,7 @@ async function compareParkedDraft() {
   for (const id of dirty.performance) {
     const fields = ["mode","normalPress","normalRelease","rtFirstTouch","rtPress","rtRelease","pressDeadStroke","releaseDeadStroke"];
     if (d.switches.has(id)) fields.push("axisV2Id","axisRangeMax","axisCoefficient");
-    if (!merge(profile.performance[id], before.performance[id], source.performance[id], fields)) {
+    if (!merge(profile.performance[id], before.performance[id], source.performance[id], fields, sent?.performance?.[id])) {
       dirty.performance.delete(id); d.switches.delete(id);
     }
   }
@@ -191,7 +196,7 @@ async function compareParkedDraft() {
     const live = area(profile), was = area(before), edited = area(source);
     for (const field of ["base","palette"]) {
       const flag = (strip ? "decorative" : "lighting") + (field === "base" ? "Base" : "Palette");
-      if (dirty[flag]) dirty[flag] = merge(live[field],was[field],edited[field]);
+      if (dirty[flag]) dirty[flag] = merge(live[field],was[field],edited[field],undefined,sent?.[flag]);
     }
     const colors = strip ? "perLed" : "perKey";
     const ids = strip ? dirty.decorativeLighting : dirty.customLighting;
@@ -208,8 +213,9 @@ async function compareParkedDraft() {
   }
   for (const [key,fn] of d.fn) {
     const live = fnLightingView.drafts.get(key);
-    if (fn.enabled !== fn.originalEnabled) live.enabled = fn.enabled;
-    live.dirty = merge(live.colors, fn.originalColors, fn.colors) || live.enabled !== live.originalEnabled;
+    const attempted = sent?.fn && key === d.target.slot + ":" + sent.fn.layer ? sent.fn.value : null;
+    if (fn.enabled !== fn.originalEnabled || (attempted && attempted.enabled !== fn.enabled)) live.enabled = fn.enabled;
+    live.dirty = merge(live.colors, fn.originalColors, fn.colors, undefined, attempted?.colors) || live.enabled !== live.originalEnabled;
   }
   state.dirty = dirty;
   restoreDraftObjects(d);

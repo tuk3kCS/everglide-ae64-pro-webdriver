@@ -197,6 +197,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
             }),
       };
       if (work.switchAssignmentKeys.has(id)) verifyStagedSwitch(desired);
+      if (automatic) (batch.sent.performance ??= {})[id] = desired;
       await transport.setPerformance(position(key), desired);
       const verified = await transport.getPerformance(position(key)),
         comparison = performanceReadbackComparison(
@@ -407,6 +408,7 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     if (work.dirty.lightingBase || work.dirty.lightingPalette) {
       batch.start("⟦lighting⟧");
       if (work.dirty.lightingBase) {
+        if (automatic) batch.sent.lightingBase = work.profile.lighting.base;
         await transport.setLightingBase(work.profile.lighting.base, 0);
         const verified = await transport.getLightingBase(0);
         if (!verifyLightingBase(work.profile.lighting.base, verified)) {
@@ -426,8 +428,10 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
           ...verified,
         };
       }
-      if (work.dirty.lightingPalette)
+      if (work.dirty.lightingPalette) {
+        if (automatic) batch.sent.lightingPalette = clone(work.profile.lighting.palette);
         await writeProfilePalette(transport, 0, work.profile.lighting.palette, transfer);
+      }
       await transport.saveParameters(SAVE_GROUP.LIGHTING);
       await rememberAppliedPalette(transport, 0, work.profile.lighting, state.original.lighting, work.dirty.lightingPalette);
       batch.lighting(false, false);
@@ -471,14 +475,17 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
       batch.start("⟦lightingDecorative⟧");
       const decorative = work.profile.lighting.decorative;
       if (work.dirty.decorativeBase) {
+        if (automatic) batch.sent.decorativeBase = decorative.base;
         await transport.setLightingBase(decorative.base, 1);
         const verified = await transport.getLightingBase(1);
         if (!verifyLightingBase(decorative.base, verified))
           throw new Error("⟦profiles.Decorative1BaseReadBackVerificationFailed⟧");
         decorative.base = { ...decorative.base, ...verified };
       }
-      if (work.dirty.decorativePalette)
+      if (work.dirty.decorativePalette) {
+        if (automatic) batch.sent.decorativePalette = clone(decorative.palette);
         await writeProfilePalette(transport, 1, decorative.palette, transfer);
+      }
       await transport.saveParameters(SAVE_GROUP.LIGHTING);
       await rememberAppliedPalette(transport, 1, decorative, state.original.lighting.decorative, work.dirty.decorativePalette);
       batch.lighting(true, false);
@@ -558,12 +565,19 @@ async function applyChanges({ automatic = false, restoringProfile = false } = {}
     }
     for (const {layer, value} of batch.layers) {
       batch.start("Fn" + layer + " RGB");
+      if (automatic) batch.sent.fn = {layer, value};
       await applyFnLighting(transport, profileIndex, [layer], automatic ? value : null);
       batch.done();
     }
     if (batch.gamepad || (!automatic && typeof pendingGamepad !== "undefined" && pendingGamepad && canApplyGamepadChange())) {
       batch.start("⟦diagnostics.Gamepad⟧");
-      await applyGamepadChange(transport, profileIndex, batch.gamepad);
+      batch.sent.gamepad = true;
+      saveUI.uploadingGamepad = true;
+      try {
+        await applyGamepadChange(transport, profileIndex, batch.gamepad);
+      } finally {
+        saveUI.uploadingGamepad = false;
+      }
       batch.done();
     }
     if (transfer) {

@@ -5,14 +5,17 @@ const gamepadDraftKey = (globalThis.AE64_STORAGE_PREFIX || "") + "ae64-gamepad-s
 let pendingGamepad = null;
 
 function stageGamepadChange(config, previous, { automatic = true } = {}) {
+  // The device writes a whole profile. A later slider or binding edit must
+  // never promote a pending import (or a restored draft) to automatic.
+  if (pendingGamepad && !automatic) pendingGamepad.auto = false;
   if (gamepadConfigurationEqual(config, previous)) return;
   const current = gamepadOverview.transport === state.transport && gamepadOverview.profileIndex === Number(state.profile.profileIndex) ? gamepadOverview.config : null;
   if (!pendingGamepad) {
     pendingGamepad = { original: current || previous, profile: connected() ? Number(state.profile.profileIndex) : null,
-      serial: connected() ? state.hardware.info?.serial || null : null, device: state.transport?.device, auto: false };
+      serial: connected() ? state.hardware.info?.serial || null : null, device: state.transport?.device, auto: automatic };
   }
-  pendingGamepad.auto ||= automatic;
-  if (gamepadConfigurationEqual(config, current || pendingGamepad.original)) pendingGamepad = null;
+  if (!saveUI.uploadingGamepad && !saveUI.issue?.sent?.gamepad &&
+      gamepadConfigurationEqual(config, current || pendingGamepad.original)) pendingGamepad = null;
   renderStatus();
 }
 
@@ -92,7 +95,7 @@ function gamepadDraftHasChanges(draft) {
 }
 function gamepadOverviewSnapshot() {
   const active = connected() && gamepadOverview.transport === state.transport && gamepadOverview.profileIndex === Number(state.profile?.profileIndex || 0) ? gamepadOverview.config : null,
-    draft = gamepadDraft(), config = active && !gamepadDraftHasChanges(draft) ? active : draft || active,
+    draft = gamepadDraft(), config = active && !matchesGamepadDraftTarget() && !gamepadDraftHasChanges(draft) ? active : draft || active,
     source = active && gamepadConfigurationEqual(config, active) ? "active" : draft ? "draft" : "none";
   return { config, source, disabled: config?.mode === "off" };
 }
@@ -115,6 +118,7 @@ function bindGamepadDraftTarget(transport) {
 async function refreshGamepadOverview(force = false) {
   const transport = state.transport, profileIndex = Number(state.profile?.profileIndex || 0);
   if (!connected() || state.hardware?.info && !state.hardware.info.customFirmware || state.firmwareBusy || state.gamepadBusy || state.fnLightingBusy || state.writeInFlight || state.profileSyncInFlight || state.profileNeedsReload || gamepadOverview.pending || !force && gamepadOverview.transport === transport && gamepadOverview.profileIndex === profileIndex) return;
+  const hadDraft = Boolean(pendingGamepad);
   const generation = ++gamepadOverview.generation;
   gamepadOverview.pending = true;gamepadOverview.transport = transport;gamepadOverview.config = null;gamepadOverview.error = "";
   gamepadOverview.profileIndex = profileIndex;
@@ -129,7 +133,7 @@ async function refreshGamepadOverview(force = false) {
     if (generation === gamepadOverview.generation) {
       gamepadOverview.pending = false;
       if (state.page === "overview" && transport === state.transport) render();
-      else if (pendingGamepad && transport === state.transport) renderStatus();
+      else if ((hadDraft || pendingGamepad) && transport === state.transport) renderStatus();
     }
   }
 }

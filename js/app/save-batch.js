@@ -13,7 +13,8 @@ function beginSaveBatch(automatic) {
     layer, value: clone(fnLightingView.drafts.get(slot + ":" + layer))
   }));
   const gamepad = automatic && automaticGamepadReady() ? gamepadDraft() : null;
-  const batch = { work, layers, gamepad, confirmed: 0, attempting: "", setting: null, transfer: state.profileTransfer };
+  const batch = { work, layers, gamepad, confirmed: 0, attempting: "", setting: null,
+    transfer: state.profileTransfer, sent: {} };
   const current = () => state.transport === transport && slot === state.profile.profileIndex;
   const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
   function check() {
@@ -29,6 +30,7 @@ function beginSaveBatch(automatic) {
   batch.done = () => {
     check();
     batch.confirmed++;
+    batch.sent = {};
     batch.attempting = "";
     batch.setting = null;
   };
@@ -121,7 +123,9 @@ function beginSaveBatch(automatic) {
       Object.assign(saveUI, {issue:null, saved:true, hold:false});
       return;
     }
-    saveUI.issue = { message: error.message, confirmed: batch.confirmed,
+    // Keep only the unacknowledged group. A user may have changed a value
+    // back to its old baseline while this request was in flight.
+    saveUI.issue = { message: error.message, confirmed: batch.confirmed, sent: batch.sent,
       uncertain: batch.attempting || (batch.transfer ? "⟦import⟧" : ""), transfer: Boolean(batch.transfer) };
     saveUI.hold = true;
   };

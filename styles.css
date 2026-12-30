@@ -465,6 +465,8 @@ button { color: inherit; }
 .field input[type="number"], .field input[type="text"], .field select, .field textarea, .search-input { width: 100%; min-height: clamp(2.25rem, 5vw, 2.4375rem); padding: .5rem .625rem; border: 1px solid #36546a; border-radius: .5rem; background: #091722; color: var(--text); }
 .field input[type="range"] { width: 100%; accent-color: var(--mint); }
 .range-pair { display: grid; grid-template-columns: 1fr clamp(3.75rem, 8vw, 4.375rem); align-items: center; gap: .5625rem; }
+/* Leave room for three decimal places and the browser's number arrows. */
+.actuation-tuning-columns .range-pair { grid-template-columns: minmax(0, 1fr) 5.75rem; }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
 .performance-tuning .switch-row > span { display: grid; gap: 5px; min-width: 0; }
 .performance-tuning .switch-row > span > b { font-size: .9375rem; line-height: 1.4; }
@@ -759,7 +761,8 @@ button { color: inherit; }
 .strip-editor-grid { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1fr); align-items: center; gap: 18px; }
 .strip-editor-grid .switch-row, .strip-editor-grid .key-color-editor { margin: 0; }
 
-.page-grid.advanced-page { gap: 16px; grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); align-items: start; }
+.page-grid.keymap-page, .page-grid.advanced-page { gap: 16px; }
+.page-grid.advanced-page { grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); align-items: start; }
 .page-grid.advanced-page > .advanced-feature-panel, .page-grid.advanced-page > .advanced-assignments { grid-column: auto; min-width: 0; }
 .advanced-feature-panel { container: advanced-features / inline-size; }
 .advanced-grid, .advanced-assignment-list { display: grid; gap: 8px; }

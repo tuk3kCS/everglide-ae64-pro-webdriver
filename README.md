@@ -139,7 +139,9 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 1. Connect and let the driver read the keyboard’s settings.
 2. Select the active onboard profile in the sidebar. Each of the four profiles has Main, Fn1, Fn2, and Fn3 keymap layers.
-3. Select **Review changes** to see edits across tabs. Use **×** to exclude a change and **Undo removal** to put it back. Removing a new Rapid Trigger activation also removes its linked sensitivities for that key. **Cancel** keeps the draft. **Apply changes** writes the remaining edits to the keyboard.
+3. Select **Review changes** to see edits across tabs. Use **×** to exclude a change and **Undo removal** to put it back. Removing a new Rapid Trigger activation also removes its linked sensitivities for that key. **Apply changes** writes the remaining edits to the keyboard.
+
+**Cancel** or **Esc** keeps the whole draft, including excluded changes, and pauses Auto Apply until you apply or discard the draft. Editing an imported gamepad profile still requires manual review.
 
 **Discard edits** clears unsaved changes. **Undo discard** restores the draft for review until you edit again or change the keyboard, profile or session. Settings already verified on the keyboard stay in place.
 

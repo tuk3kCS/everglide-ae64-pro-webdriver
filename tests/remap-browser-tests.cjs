@@ -13,6 +13,15 @@ async function checkPickerLayout(page, edition) {
   const dialog = page.locator("#mappingPickerDialog");
   for (const [width, height] of [[1440, 960], [1024, 600], [375, 720]]) {
     await page.setViewportSize({ width, height });
+    const gaps = await page.evaluate(() => ["advanced", "keymap"].map(section => {
+      state.page = section;
+      render();
+      const bounds = selector => document.querySelector("#pageContent " + selector).getBoundingClientRect();
+      const bottom = bounds(".layer-tabs").bottom;
+      return { panel: bounds(".layout-board").top - bottom, keyboard: bounds(".keyboard-wrap").top - bottom };
+    }));
+    assert.equal(gaps[0].panel, 16, edition + " layer spacing at " + width);
+    assert.deepEqual(gaps[1], gaps[0], edition + " Remap and Advanced keyboard spacing at " + width);
     await page.evaluate(() => { state.mappingSearch = ""; openMappingPicker(); });
     const bounds = await dialog.boundingBox();
     const check = async () => {
