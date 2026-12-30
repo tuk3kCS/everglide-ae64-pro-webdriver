@@ -68,6 +68,7 @@ function bindGamepadPage() {
   activeGamepadStudio = window.AE64GamepadStudio.mount(document.querySelector("#gamepadHardware"), {
     storage: driverStorage,
     sharedApply: true,
+    onKeyboardRender: window.paintReloadedKeyPreview,
     selection: inspectorKey != null ? { key: inspectorKey } : sameTarget ? gamepadStudioSelection?.editor : null,
     onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),
     canEdit: () => !state.writeInFlight && gamepadDraftCanBeEdited(),

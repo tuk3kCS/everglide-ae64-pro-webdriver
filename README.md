@@ -234,6 +234,10 @@ In **RGB Settings**, hover over a switch or focus it with the keyboard to read i
 
 The 5 × 5 grid includes 20 standard effects and three unlisted slots (L21–L23). The dashed tiles are experimental and may have no visible effect. The driver checks what the keyboard reads back. The strip normally offers five presets. Select a tile to see its description and supported adjustments. **Apply changes** saves the effect. **Live hardware RGB** starts enabled and reads colors from the connected keyboard while you view RGB Settings. You can turn it off to use the local preview.
 
+**Main effects** previews L1–L20 before you apply changes. Select a preset or turn off **Live hardware RGB** to see the local preview. Click virtual keys to try L17–L20. You can pause the animation, and reduced-motion settings start it paused. The five Space LEDs show the effect at five separate positions. Per-key overrides stay in place.
+
+The preview uses the lighting routines from a bundled firmware image in an isolated browser worker. No firmware is sent to the keyboard. A disconnected preview uses factory v0.1.3.0. Stock v0.1.0.0 and NozySlay report the same identity, so select **NozySlay** on L20 to preview overlapping ripples. Actual LED brightness, hardware timing, Fn overlays and random patterns can differ from the preview. L21–L23 have no local animation.
+
 In **Per-key RGB** and **Light strip**, drag to select a group or use Ctrl/⌘ to toggle individual selections. The standard per-key editor groups the five Space LEDs together.
 
 Both v0.20.1 builds retain the two v0.20 switches under **More settings**. Each starts off and is saved to the active profile with **Apply changes**.
@@ -384,6 +388,7 @@ node tests/lighting/fn-selection-tests.cjs
 node tests/lighting/fn-mapping-tests.cjs
 node tests/lighting/fn-protocol-tests.cjs
 node tests/lighting/effect-preview-tests.cjs
+node tests/lighting/main-replay-tests.cjs
 ~~~
 
 These checks use simulated transports and do not open a real keyboard. Optional compiled-C harnesses provide additional protocol verification. Firmware build requirements, commands, symbols, and image audits are documented in the [custom firmware guide](firmware/custom/ae64-xinput/README.md).

@@ -43,4 +43,21 @@ state.dirty.customLighting.add(0);
 state.dirty.decorativeLighting.add(0);
 paint();
 assert.equal(painted.length, 2);
-console.log("PASS: 20 keyboard + 5 strip presets, control masks, no browser animations, hardware reads and draft isolation.");
+context.AE64Protocol = require("../../protocol.js");
+state.page = "lighting";
+state.lightingTab = "main";
+state.profile = {lighting:{base:{mode:0}}};
+state.dirty.lightingBase = true;
+for (let mode=0;mode<23;mode++) {
+  state.profile.lighting.base.mode=mode;
+  assert.equal(context.lightingEffectPreviewSource().kind,mode<20?"replay":"static");
+}
+for (const customFirmware of context.AE64Protocol.ENDGAME_013.all) {
+  const info={firmware:"0.1.3.0",customFirmware};
+  assert.equal(context.mainReplayReference(info,17),"0.1.3.0");
+  for(const i of [18,19]) assert.equal(context.mainReplayReference(info,i),"overlap");
+}
+assert.equal(context.mainReplayReference({firmware:"0.1.0.0"},19),"0.1.0.0");
+assert.equal(context.mainReplayReference({firmware:"0.1.0.0"},19,true),"nozy");
+assert.equal(context.mainReplayReference({firmware:"0.1.0.0",nsLed:true},19),"max");
+console.log("PASS: 20 keyboard + 5 strip presets, reference selection, control masks, live reads and draft isolation.");

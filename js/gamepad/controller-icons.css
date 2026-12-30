@@ -3,16 +3,13 @@
 .gamepad-studio .control-action .controller-icon { width: 30px; height: 30px; }
 .gamepad-studio .keyboard-row { min-width: 0; }
 .gamepad-studio .key small { display: flex; align-items: center; justify-content: center; margin-top: 2px; }
-.gamepad-studio .key .controller-icon { width: 23px; height: 23px; }
-/* Keyboard width, key dimensions, gaps and centering share Overview rules. */
-@media (max-width: 1280px) {
-  .gamepad-studio .key { padding-block: 2px; }
-  .gamepad-studio .key .controller-icon { width: clamp(10px, calc(var(--unit) * .96 - 21px), 23px); height: clamp(10px, calc(var(--unit) * .96 - 21px), 23px); }
+.gamepad-studio .key .controller-icon {
+  --icon-size: clamp(10px, calc(var(--unit) * .96 - 24px), 23px);
+  width: var(--icon-size); height: var(--icon-size);
 }
-@media (max-width: 640px) {
-  .gamepad-studio .key { flex-direction: row; gap: 2px; padding-inline: 3px; }
+@container (max-width: 36rem) {
+  .gamepad-studio .key.bound { padding: 0; line-height: 1; }
   .gamepad-studio .key small { margin-top: 0; }
-  .gamepad-studio .key .controller-icon { width: clamp(10px, 2vw, 16px); height: clamp(10px, 2vw, 16px); }
 }
 .gamepad-studio .preview-button { width: 37px; height: 37px; padding: 3px; border-radius: 8px; }
 .gamepad-studio .preview-button .controller-icon { width: 28px; height: 28px; }

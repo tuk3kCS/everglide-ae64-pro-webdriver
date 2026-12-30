@@ -158,10 +158,19 @@ async function exercise(browser, file) {
     assert.equal(await panel.locator(".inspector-key.dim").count(), 0);
     await page.evaluate(previous => { state.profile.performance[29] = previous; render(); }, original);
     await mode("remap").click();
-    for (const layer of [1, 2, 3, 0]) {
-      await panel.locator(`[data-layer="${layer}"]`).click();
-      assert.deepEqual(await page.evaluate(() => [state.profile.layer, selectedKey().id]), [layer, 29]);
+    const tabs = page.locator(".layer-tabs [data-layer]");
+    for (const tab of ["overview", "keymap", "advanced"]) {
+      if (tab !== "overview") await page.locator(`#sideNav [data-page="${tab}"]`).click();
+      assert.deepEqual(await tabs.allTextContents(), ["Main", "Fn1", "Fn2", "Fn3"]);
+      for (const layer of [1, 2, 3, 0]) {
+        await tabs.nth(layer).click();
+        assert.equal(await tabs.nth(layer).getAttribute("aria-selected"), "true");
+        assert.equal(await page.evaluate(() => state.profile.layer), layer);
+        if (tab === "overview") assert.equal(await page.evaluate(() => selectedKey().id), 29);
+      }
     }
+    assert.ok(await page.locator(".advanced-configure-button.primary").first().isVisible());
+    await page.locator('#sideNav [data-page="overview"]').click();
     assert.deepEqual(await snapshot(), initial);
 
     // Simulate an existing unsaved performance edit. Inspecting, translating or
@@ -252,6 +261,22 @@ async function exercise(browser, file) {
         [state.lightingTab, ...state.lightingSelectedKeys]), ["perKey", 40]);
     }
     assert.deepEqual(await snapshot(), edited);
+    // A studio key has only a physical legend. Keep it visible even at widths
+    // where the other boards hide their secondary assignment text.
+    await page.locator('#sideNav [data-page="gamepad"]').click();
+    const board = page.locator("#gamepadHardware #keyboard");
+    await board.locator('[data-key="16"]').click();
+    await page.locator('#controlPicker [data-control="LT"]').first().click();
+    await board.locator('[data-key="17"]').click();
+    assert.equal(await board.locator(".selected").getAttribute("data-key"), "17");
+    assert.equal(await board.locator(".bound .controller-icon").count(), 1);
+    if (file === "index.html") {
+      assert.equal(await board.locator('[style*="--demo-color"]').count(), 63);
+    }
+    await page.setViewportSize({ width: 375, height: 810 });
+    assert.equal(await board.locator(".physical-label:visible").count(), 64);
+    assert.ok(await board.locator(".bound").evaluate(key => key.scrollHeight <= key.clientHeight + 1));
+    await page.setViewportSize({ width: 1440, height: 920 });
     await cachedHardware(page);
     assert.deepEqual(errors, []);
   } finally {

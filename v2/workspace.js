@@ -1,5 +1,19 @@
 "use strict";
 
+// The studio rebuilds its keys on selection and assignment as well as page changes.
+function paintReloadedKeyPreview(board) {
+  if (connected() || state.calibrationActive) return;
+  for (const node of board.querySelectorAll(".keyboard-row")) {
+    let offset = 0;
+    for (const key of node.querySelectorAll("[data-key]")) {
+      const { u } = keys[Number(key.dataset.key)];
+      const hue = 323 * (1 - (offset + u / 2) / 15);
+      if (!key.classList.contains("bound")) key.style.setProperty("--demo-color", `hsl(${hue} 86% 39%)`);
+      offset += u;
+    }
+  }
+}
+
 // Reloaded composes the same device editors inside its own navigation shell.
 (() => {
   const titles = {
@@ -71,19 +85,6 @@
     select.value = state.profile.profileIndex;
   };
 
-  function paintPreview(board) {
-    if (connected() || state.calibrationActive) return;
-    for (const node of board.querySelectorAll(".keyboard-row")) {
-      let offset = 0;
-      for (const key of node.querySelectorAll("[data-key]")) {
-        const { u } = keys[Number(key.dataset.key)];
-        const hue = 323 * (1 - (offset + u / 2) / 15);
-        key.style.setProperty("--demo-color", `hsl(${hue} 86% 39%)`);
-        offset += u;
-      }
-    }
-  }
-
   function paintPerformance(view) {
     const tuning = content.querySelector(".performance-tuning");
     const heading = tuning.querySelector(".panel-head");
@@ -107,7 +108,7 @@
       const calibration = board.querySelector(".calibration-board-action");
       if (calibration) selection.append(calibration);
     }
-    if (view === "quick") paintPreview(board);
+    if (view === "quick") paintReloadedKeyPreview(board);
     selection.querySelector("[data-select-all]").addEventListener("click", () => {
       commitKeySelection(new Set(keys.map((key) => key.id)), selectedKey().id);
       render();
@@ -133,10 +134,7 @@
     top.className = "remap-board";
     grid.prepend(top);
     top.append(layers, board);
-    paintPreview(board);
-    layers.querySelectorAll("[data-layer]").forEach((button) => {
-      button.textContent = Number(button.dataset.layer) === 0 ? "⟦workspace.MainLayer⟧" : `⟦workspace.FnLayer¦${button.dataset.layer}⟧`;
-    });
+    paintReloadedKeyPreview(board);
 
     const heading = document.createElement("h2");
     heading.className = "remap-title";

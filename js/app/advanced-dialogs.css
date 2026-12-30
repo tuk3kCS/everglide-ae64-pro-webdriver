@@ -304,10 +304,6 @@
   .advanced-board .key:has(.advanced-pair-label) > b { display: none; }
 }
 
-@container workspace-page (max-width: 45rem) {
-  .advanced-page .layer-bar { flex-direction: column; gap: 7px; align-items: stretch; }
-  .advanced-page .layer-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @container (max-width: 42rem) {
   .advanced-page .layout-board .key > b { font-size: .74rem; color: var(--key-text); }
   .advanced-page .layout-board .key > .mapped { display: none; }

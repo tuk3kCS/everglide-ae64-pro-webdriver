@@ -701,20 +701,27 @@ function chooseExportScope() {
   const transport = state.transport, slot = Number(state.profile.profileIndex);
   const layout = Number(state.profile.settings.systemMode) === 1 ? "macOS" : "Windows";
   const dialog = document.createElement("dialog");
-  dialog.className = "app-dialog";
+  dialog.className = "app-dialog export-scope-dialog";
   dialog.setAttribute("aria-labelledby", "exportScopeTitle");
+  dialog.setAttribute("aria-describedby", "exportScopeDescription exportScopeHint");
   dialog.setAttribute("data-keyboard-input", "allow");
   dialog.innerHTML = `<form method="dialog">
     <div class="dialog-copy">
       <h2 id="exportScopeTitle">⟦profile-files.ExportKeyboardSettings⟧</h2>
-      <p>⟦profile-files.BothOptionsIncludeSavedKeymapsTuningMacrosLighting⟧</p>
+      <p id="exportScopeDescription">⟦profile-files.BothOptionsIncludeSavedKeymapsTuningMacrosLighting⟧</p>
     </div>
-    <fieldset class="typing-restore-scope">
+    <fieldset>
       <legend>⟦profile-files.ChooseAJsonBackup⟧</legend>
-      <label><input type="radio" name="scope" value="active" checked><span><strong>⟦activeProfile⟧</strong><br>⟦profile-files.Slot¦${slot + 1}¦${esc(localeLiteral(state.hardware.configNames[slot]) || "⟦profile⟧ " + (slot + 1))}⟧</span></label>
-      <label><input type="radio" name="scope" value="full"><span><strong>⟦profile-files.FullKeyboard⟧</strong><br>⟦profile-files.AllFourProfilesSwitchAssignmentsAndDeviceWide¦${layout}⟧</span></label>
+      <label>
+        <input type="radio" name="scope" value="active" checked>
+        <span><strong>⟦activeProfile⟧</strong>⟦profile-files.Slot¦${slot + 1}¦${esc(localeLiteral(state.hardware.configNames[slot]) || "⟦profile⟧ " + (slot + 1))}⟧</span>
+      </label>
+      <label>
+        <input type="radio" name="scope" value="full">
+        <span><strong>⟦profile-files.FullKeyboard⟧</strong>⟦profile-files.AllFourProfilesSwitchAssignmentsAndDeviceWide¦${layout}⟧</span>
+      </label>
     </fieldset>
-    <p class="form-hint">⟦profile-files.ExportEachOsLayoutSeparatelyCalibrationAndRecovery⟧</p>
+    <p id="exportScopeHint" class="form-hint">⟦profile-files.ExportEachOsLayoutSeparatelyCalibrationAndRecovery⟧</p>
     <div class="dialog-actions">
       <button class="button ghost" value="cancel">⟦cancel⟧</button>
       <button class="button primary" value="export">⟦pages.DownloadJson⟧</button>

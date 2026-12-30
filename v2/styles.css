@@ -55,6 +55,9 @@ body { background: var(--bg); }
 button, input, select, textarea { font-family: inherit; }
 .button { border-radius: 6px; font-weight: 750; }
 .button.primary { color: #1c1c1d; box-shadow: none; }
+:root[data-theme="light"] .export-scope-dialog { --scope-accent: #795000; color-scheme: light; }
+:root[data-theme="light"] .mapping-picker-dialog { --mint: #795000; color-scheme: light; }
+:root[data-theme="light"] :is(.export-scope-dialog, .advanced-card-actions) .button.primary { color: #1c1c1d; }
 .button.ghost { background: var(--control-bg); border-color: transparent; }
 .button.ghost:hover:not(:disabled) { background: var(--active-surface); border-color: var(--control-border); }
 .button:focus-visible, .key:focus-visible, nav button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
@@ -164,7 +167,7 @@ button, input, select, textarea { font-family: inherit; }
   height: var(--unit); padding: 3px; border-radius: 3px; text-align: center;
   font-size: clamp(.6rem, 1.59cqw, .84rem); box-shadow: inset 0 -2px #0003;
 }
-.key > .mapped { font-weight: 750; }
+.key > :is(.mapped, .physical-label) { font-weight: 750; }
 .key > b { margin-top: 3px; }
 .key.selected { outline: 2px solid var(--mint); outline-offset: -2px; }
 .page .key:hover { transform: none; filter: brightness(1.12); }
@@ -293,10 +296,6 @@ button, input, select, textarea { font-family: inherit; }
 
 .page .keymap-page { grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr); align-items: start; }
 .remap-board { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.remap-board .layer-bar { width: var(--board-width); margin-inline: auto; padding: 0; background: transparent; border: 0; }
-.remap-board .layer-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
-.remap-board .layer-tabs button { background: var(--control-bg); }
-.remap-board .layer-bar > span { display: none; }
 .remap-title { margin: 0; }
 .remap-title-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 0; }
 .page .keymap-assignment-workspace { grid-column: auto; }
@@ -547,10 +546,6 @@ button, input, select, textarea { font-family: inherit; }
 .reloaded-gamepad-keyboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; }
 .gamepad-studio .reloaded-gamepad-keyboard-heading h3 { margin: 0; font-size: .875rem; font-weight: 650; }
 .gamepad-studio .reloaded-gamepad-keyboard-heading .keyboard-legend { margin: 0; }
-.gamepad-studio .reloaded-gamepad-board .key { color: #f0f1f2; background: #2d3032; border-color: #464a4d; }
-.gamepad-studio .reloaded-gamepad-board .key.bound { background: color-mix(in srgb,var(--mint) 14%,#2d3032); border-color: color-mix(in srgb,var(--mint) 52%,#464a4d); }
-.gamepad-studio .reloaded-gamepad-board .key.selected { border-color: var(--mint); background: color-mix(in srgb,var(--mint) 21%,#2d3032); }
-.gamepad-studio .reloaded-gamepad-keyboard .legend-bound { background: color-mix(in srgb,var(--mint) 52%,#464a4d); }
 .reloaded-gamepad-setup, .reloaded-gamepad-configuration {
   display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); align-items: start; gap: 15px;
 }
@@ -588,7 +583,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .reloaded-lighting-board .lighting-tabs button.active { border-color: var(--mint); background: var(--active-surface); }
 .reloaded-lighting-board .unified-lighting-preview { min-width: 0; }
-.reloaded-lighting-board .effect-preview-note:not([data-preview-kind="unlisted"]) { display: none; }
+.reloaded-lighting-board .effect-preview-note:not([data-preview-kind]) { display: none; }
 .reloaded-lighting-board .board-footer { max-width: none; margin: 8px 0 0; }
 .reloaded-lighting-board #lightingSelectionSummary { flex: 0 0 auto; }
 .reloaded-lighting-board .unified-preview-scroll { container-type: inline-size; }
@@ -803,7 +798,6 @@ button, input, select, textarea { font-family: inherit; }
   .header-actions { justify-content: space-between; }
   .header-actions .button { min-height: 40px; padding: 7px 9px; font-size: .8rem; }
   .work-actions .auto-apply-control { min-height: 40px; }
-  .layer-tabs button { padding-inline: 6px; gap: 5px; }
 }
 @media (max-width: 520px) {
   .work-actions { width: 100%; display: grid; grid-template-columns: auto auto 1fr; }
@@ -811,7 +805,6 @@ button, input, select, textarea { font-family: inherit; }
   .work-actions .toggle { width: 38px; }
   .work-actions .toggle:checked::before { transform: translateX(14px); }
   #connectButton { width: 100%; }
-  .layer-tabs button span { display: none; }
 }
 @media (max-width: 360px) {
   .work-actions { grid-template-columns: 1fr 1fr; }

@@ -44,8 +44,6 @@ html:not([data-edition="reloaded"]) .inspector-title { display: none; }
 .inspector-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
 .inspector-legend i,.inspector-change { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--tone); }
 .inspector-change { background: var(--amber); margin-left: auto; }
-.inspector-board .layer-bar { padding: 12px 0 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; flex-wrap: wrap; }
-.inspector-board .layer-tabs { flex-wrap: wrap; }
 .inspector-details { display: grid; min-width: 0; padding: 0 16px; font-size: 13px; overflow-wrap: anywhere; }
 .inspector-key-heading { padding: 14px 0; }
 .inspector-key-heading kbd {
@@ -86,5 +84,4 @@ html:not([data-edition="reloaded"]) .inspector-title { display: none; }
 @container (max-width: 36rem) {
   .inspector-details { grid-template-columns: minmax(0,1fr); }
   .inspector-modes button { padding: 8px; font-size: 12px; }
-  .inspector-board .layer-tabs button { min-width: 0; padding-inline: 8px; }
 }

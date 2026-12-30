@@ -453,7 +453,13 @@ function performancePage() {
 }
 function layerBar(description) {
   const layers = ["⟦label.main⟧", "Fn1", "Fn2", "Fn3"];
-  return `<div class="layer-bar full-span"><div class="layer-tabs" role="tablist" aria-label="⟦pages.KeyboardLayer⟧">${layers.map((label, layer) => `<button type="button" role="tab" data-layer="${layer}" aria-selected="${layer === Number(state.profile.layer)}" class="${layer === Number(state.profile.layer) ? "active" : ""}"><span>0${layer + 1}</span>${label}</button>`).join("")}</div><span>${description}</span></div>`;
+  return `<div class="layer-bar full-span">
+    <div class="layer-heading"><strong>⟦pages.KeyboardLayer⟧</strong><span>${description}</span></div>
+    <div class="layer-tabs" role="tablist" aria-label="⟦pages.KeyboardLayer⟧">${layers.map((label, layer) => {
+      const active = layer === Number(state.profile.layer);
+      return `<button type="button" role="tab" data-layer="${layer}" aria-selected="${active}" class="${active ? "active" : ""}">${label}</button>`;
+    }).join("")}</div>
+  </div>`;
 }
 function lightingArea(index) {
   return (
@@ -837,7 +843,7 @@ function advancedPage() {
         <svg class="advanced-card-symbol" aria-hidden="true" focusable="false"><use href="v2/advanced-icons.svg#${feature.code}"></use></svg>
         <div class="advanced-card-copy"><h3>${esc(feature.title)}</h3><p>${esc(feature.body)}</p></div>
         <div class="advanced-card-actions">
-          ${feature.ready ? `<button class="button ghost advanced-configure-button" type="button" data-advanced-config="${feature.code}" data-keyboard-input="allow" aria-label="⟦mt-end-toggle.Configure¦${esc(feature.title)}⟧">⟦configure⟧</button>` : ""}
+          ${feature.ready ? `<button class="button primary advanced-configure-button" type="button" data-advanced-config="${feature.code}" data-keyboard-input="allow" aria-label="⟦mt-end-toggle.Configure¦${esc(feature.title)}⟧">⟦configure⟧</button>` : ""}
           <button class="button ghost advanced-info-button" type="button" data-feature-info="${feature.code}" data-keyboard-input="allow" aria-haspopup="dialog" aria-label="⟦pages.About¦${esc(feature.title)}⟧" title="⟦pages.HowWorks¦${esc(feature.title)}⟧">?</button>
         </div>
       </article>`).join("")}</div>
@@ -858,6 +864,7 @@ function render() {
     state.selectedKeys = new Set([selectedKey().id]);
   }
   disposeGamepadPage();
+  if (typeof stopMainReplay === "function") stopMainReplay();
   stopPolling();
   if (state.page !== "lighting" || !state.liveLighting) {
     state.hardware.fnPressed = false;

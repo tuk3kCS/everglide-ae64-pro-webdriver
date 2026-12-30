@@ -4,3 +4,22 @@
   font-size: .89rem;
   line-height: 1.5;
 }
+.lighting-context-main .lighting-preview .key { transition: none; }
+.lighting-context-main .key:has(.spacebar-lighting-leds) > .mapped { display: none; }
+.lighting-context-main .key:has(.spacebar-lighting-leds) > b { margin-bottom: 8px; }
+.main-preview-controls .button[hidden] { display: none; }
+.lighting-context-main .unified-lighting-preview.reactive-preview [data-key] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.main-preview-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.main-preview-controls .button { padding: 6px 10px; font-size: inherit; }
+.main-preview-controls label { display: inline-flex; align-items: center; gap: .35rem; }

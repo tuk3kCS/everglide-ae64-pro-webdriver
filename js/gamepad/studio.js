@@ -166,8 +166,10 @@
     keyboard.innerHTML = M.ROWS.map((_, row) => `<div class="keyboard-row">${M.KEYS.filter((k) => k.uiRow === row).map((k) => {
       const control = assignments.get(k.id);
       const name = control ? M.CONTROL.get(control).label : "⟦controller.unassigned⟧";
-      return `<button type="button" class="key${control ? " bound" : ""}${selectedKey === k.id ? " selected" : ""}" style="--u:${k.width}" data-key="${k.id}" data-keyboard-input="allow" aria-label="${escape(k.label)}, ${escape(name)}" aria-pressed="${selectedKey === k.id}"><span>${escape(k.label)}</span><small>${control ? icon(control) : " "}</small></button>`;
+      const label = k.label === "Backspace" ? "Bksp" : k.label;
+      return `<button type="button" class="key${control ? " bound" : ""}${selectedKey === k.id ? " selected" : ""}" style="--u:${k.width}" data-key="${k.id}" data-keyboard-input="allow" aria-label="${escape(k.label)}, ${escape(name)}" aria-pressed="${selectedKey === k.id}"><span class="physical-label">${escape(label)}</span>${control ? `<small>${icon(control)}</small>` : ""}</button>`;
     }).join("")}</div>`).join("");
+    options.onKeyboardRender?.(keyboard);
     if (focused !== undefined) keyboard.querySelector(`[data-key="${Number(focused)}"]`)?.focus({ preventScroll: true });
     updateLabel(count, `⟦pages.Assigned¦${assignments.size}⟧`);
   }

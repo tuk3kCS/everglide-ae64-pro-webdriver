@@ -43,6 +43,14 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
         await page.evaluate(() => { state.page="settings"; state.view="profiles"; render(); });
         await page.evaluate(() => document.querySelector("#exportProfile").click());
         await page.check('dialog:has(#exportScopeTitle) [value="' + scope + '"]');
+        assert.ok(await page.locator(".export-scope-dialog").evaluate(dialog => {
+          const form = dialog.querySelector("form");
+          const options = form.querySelector("fieldset");
+          const copy = form.querySelector(".dialog-copy").getBoundingClientRect();
+          return Math.abs(options.offsetWidth - copy.width) <= 1 &&
+            options.getBoundingClientRect().top >= copy.bottom &&
+            dialog.scrollWidth <= dialog.clientWidth;
+        }), "Export choices must use the full row below the description");
         await page.click('dialog:has(#exportScopeTitle) [value="export"]');
       };
       const singleDownload = page.waitForEvent("download");

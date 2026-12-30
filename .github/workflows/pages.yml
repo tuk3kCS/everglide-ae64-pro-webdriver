@@ -74,6 +74,7 @@ jobs:
           node tests/lighting/fn-protocol-tests.cjs
           node tests/lighting/ns-led-tests.cjs
           node tests/lighting/effect-preview-tests.cjs
+          node tests/lighting/main-replay-tests.cjs
 
       - name: Package public site
         shell: bash

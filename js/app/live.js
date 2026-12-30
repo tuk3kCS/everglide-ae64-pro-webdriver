@@ -656,7 +656,8 @@ function updateFnLightingState(status, targetLayer = 0, triggerId = null) {
 function updateLiveStatus(message, error = false) {
   const node = document.querySelector("#liveRgbStatus");
   if (!node) return;
-  node.textContent = !error && lightingEffectPreviewSource().draft ? "⟦lighting-preview.StagedStatic⟧" : message;
+  const source = lightingEffectPreviewSource();
+  node.textContent = !error && source.draft ? source.kind === "replay" ? "⟦lighting-preview.MainDraft⟧" : "⟦lighting-preview.StagedStatic⟧" : message;
   node.title = message;
   node.classList.toggle("ready", !error);
   node.classList.toggle("experimental", error);

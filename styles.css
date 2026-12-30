@@ -181,7 +181,7 @@ button { color: inherit; }
 .recent-lighting-colors h3 { margin: 6px 0; font-size: .85rem; }
 .recent-lighting-colors p { margin: 4px 0; color: var(--muted); font-size: .8rem; }
 .recent-lighting-colors .preset-color-row { margin-top: 0; }
-.layout-board .keyboard-wrap { padding: clamp(.875rem, 1.5vw, 1.25rem); border: 1px solid color-mix(in srgb, var(--key-border) 45%, transparent); border-radius: 13px; background: var(--keyboard-deck); box-shadow: inset 0 10px 30px rgb(0 0 0 / 8%); }
+.layout-board .keyboard-wrap, .gamepad-studio .keyboard-wrap { padding: clamp(.875rem, 1.5vw, 1.25rem); border: 1px solid color-mix(in srgb, var(--key-border) 45%, transparent); border-radius: 13px; background: var(--keyboard-deck); box-shadow: inset 0 10px 30px rgb(0 0 0 / 8%); }
 .key-selection-marquee { position: absolute; z-index: 4; display: none; border: 1px solid var(--mint); border-radius: 5px; background: rgb(115 240 192 / 13%); box-shadow: 0 0 14px rgb(115 240 192 / 16%); pointer-events: none; }
 .key-selection-marquee.active { display: block; }
 .keyboard {
@@ -208,7 +208,7 @@ button { color: inherit; }
 .key.live-press-key > b, .key.live-press-key > .mapped { position: relative; z-index: 2; }
 .key .press-distance-fill { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: var(--press-depth, 0%); border-top: 1px solid rgb(115 240 192 / 72%); background: linear-gradient(0deg, rgb(115 240 192 / 38%), rgb(112 165 255 / 23%)); pointer-events: none; transition: height 24ms linear; }
 .key.live-press-key.pressed { border-color: rgb(115 240 192 / 70%); box-shadow: inset 0 -3px rgb(0 0 0 / 25%), 0 0 13px rgb(115 240 192 / 18%); }
-.key > .mapped { display: block; margin-top: 0; overflow: hidden; color: var(--key-text); font-size: inherit; font-weight: bolder; text-overflow: ellipsis; white-space: nowrap; }
+.key > :is(.mapped, .physical-label) { display: block; margin-top: 0; overflow: hidden; color: var(--key-text); font-size: inherit; font-weight: bolder; text-overflow: ellipsis; white-space: nowrap; }
 .key > b { display: block; margin-top: .1875rem; overflow: hidden; color: var(--key-muted); font-size: .7em; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .key .color-dot { position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border: 1px solid rgb(255 255 255 / 50%); border-radius: 50%; background: var(--key-color, transparent); }
 .lighting-preview .key .spacebar-lighting-leds { position: absolute; z-index: 4; right: 18px; bottom: 5px; left: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; pointer-events: none; }
@@ -480,25 +480,28 @@ button { color: inherit; }
 .tab-bar button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0a1824; color: var(--muted); font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .tab-bar button.active { border-color: rgb(115 240 192 / 40%); background: rgb(115 240 192 / 8%); color: var(--mint); }
 
-.layer-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 86%, transparent); }
-.layer-bar > span { padding-right: 7px; color: var(--muted); font-size: 11px; }
-.layer-tabs { display: grid; grid-template-columns: repeat(4, minmax(6.5rem, 1fr)); gap: 6px; }
-.layer-tabs button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--control-bg); color: var(--muted); font-size: 11px; font-weight: 850; cursor: pointer; }
-.layer-tabs button span { color: color-mix(in srgb, var(--muted) 75%, transparent); font: 800 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.layer-tabs button:hover { border-color: var(--control-hover); color: var(--text); }
-.layer-tabs button.active { border-color: color-mix(in srgb, var(--mint) 55%, var(--line)); background: color-mix(in srgb, var(--mint) 10%, var(--control-bg)); color: var(--mint); box-shadow: inset 0 -2px color-mix(in srgb, var(--mint) 32%, transparent); }
-.layer-tabs button.active span { color: var(--mint); }
+.layer-bar { width: var(--board-width, 100%); min-width: 0; margin-inline: auto; }
+.layer-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
+.layer-heading strong { font-size: .875rem; }
+.layer-heading span { color: var(--muted); font-size: .8rem; }
+.layer-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--rail, var(--control-bg)); }
+.layer-tabs button { min-height: 36px; padding: 6px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: .875rem; font-weight: 800; cursor: pointer; }
+.layer-tabs button:hover { background: var(--active-surface, var(--panel-2)); color: var(--text); }
+.layer-tabs button.active { background: var(--mint); color: #1c1c1d; }
+:root[data-theme="light"]:not([data-edition="reloaded"]) .layer-tabs button.active { color: white; }
+.layer-tabs button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+@media (max-width: 28rem) {
+  .layer-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .mapping-browser { display: grid; gap: 11px; }
 .mapping-launcher { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line-soft); border-radius: .8rem; background: color-mix(in srgb, var(--panel) 86%, transparent); }
 .mapping-launcher p { margin: 0; color: var(--muted); font-size: .82rem; }
-.mapping-picker-dialog { width: min(58rem, calc(100vw - 2rem)); max-width: 58rem; }
 .mapping-picker-summary { display: grid; gap: .25rem; margin-bottom: .85rem; }
 .mapping-picker-summary p { margin: 0; color: var(--muted); }
 .mapping-picker-groups, .mapping-keyboard-groups { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .65rem; }
 .mapping-picker-groups button, .mapping-keyboard-groups button { border: 1px solid var(--line-soft); border-radius: 999px; padding: .42rem .7rem; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: .75rem; }
 .mapping-picker-groups button.active, .mapping-keyboard-groups button.active, .mapping-picker-groups button:hover, .mapping-keyboard-groups button:hover { border-color: var(--mint); color: var(--mint); background: color-mix(in srgb, var(--mint) 10%, transparent); }
-.mapping-picker-list { max-height: min(46svh, 26rem); }
 .mapping-picker-empty { grid-column: 1 / -1; margin: 1rem; color: var(--muted); text-align: center; }
 .keymap-assignment-workspace { grid-column: 1 / -1; display: grid; gap: 15px; padding: clamp(1rem, 1.8vw, 1.45rem); border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, color-mix(in srgb, var(--panel) 92%, transparent), color-mix(in srgb, var(--blue) 4%, var(--panel-end))); box-shadow: var(--shadow); }
 .keymap-workspace-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
@@ -507,9 +510,6 @@ button { color: inherit; }
 .keymap-workspace-code { display: grid; justify-items: end; gap: 5px; flex: none; }
 .keymap-workspace-code span { color: var(--muted); font: 850 8px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; }
 .keymap-workspace-code strong { color: var(--mint); font: 900 13px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.mapping-picker-dialog { width: min(70rem, calc(100vw - 2rem)); max-width: 70rem; }
-.mapping-picker-dialog form, .advanced-key-picker-dialog form { display: block; padding: 22px; }
-.mapping-picker-dialog #mappingPickerBody, .advanced-key-picker-dialog #advancedKeyPickerBody { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .mapping-picker-shell, .advanced-picker-shell { display: grid; grid-template-columns: minmax(12.5rem, .32fr) minmax(0, 1fr); min-height: min(67svh, 36rem); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--control-bg); }
 .mapping-picker-sidebar, .advanced-picker-sidebar { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-right: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 80%, transparent), var(--panel-3)); }
 .mapping-picker-summary, .advanced-picker-context { display: grid; gap: 6px; margin: 0; padding: 12px; border: 1px solid var(--line-soft); border-radius: 11px; background: color-mix(in srgb, var(--panel) 70%, transparent); }
@@ -523,22 +523,35 @@ button { color: inherit; }
 .mapping-picker-groups button:hover, .mapping-picker-groups button.active, .advanced-picker-tabs button:hover, .advanced-picker-tabs button.active { border-color: color-mix(in srgb, var(--picker-accent, var(--mint)) 45%, var(--line)); background: color-mix(in srgb, var(--picker-accent, var(--mint)) 9%, var(--panel)); color: var(--picker-accent, var(--mint)); }
 .advanced-picker-tabs button.active b { background: color-mix(in srgb, var(--picker-accent, var(--mint)) 18%, transparent); color: var(--picker-accent, var(--mint)); }
 .advanced-picker-clear { width: 100%; margin-top: auto; }
-.mapping-picker-catalog, .advanced-picker-catalog { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 16px; }
-.mapping-picker-catalog { grid-template-rows: auto auto auto minmax(0, 1fr); }
+.mapping-picker-catalog, .advanced-picker-catalog { min-width: 0; gap: 12px; padding: 16px; }
+.advanced-picker-catalog { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.mapping-picker-shell { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.mapping-picker-sidebar { overflow: auto; overflow-wrap: anywhere; }
+/* The keyboard subgroups and Safe Mode hint are optional. Give the remaining space to results. */
+.mapping-picker-catalog { display: flex; flex-direction: column; overflow: auto; }
+.mapping-picker-catalog > :not(.mapping-picker-list) { flex: none; }
+.mapping-picker-catalog > .mapping-picker-empty { margin: 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.mapping-picker-summary span, .mapping-picker-catalog-head span, .mapping-picker-search > span { font-size: .6875rem; line-height: 1.25; }
+.mapping-picker-summary small { font-size: .8125rem; overflow-wrap: anywhere; }
+.mapping-picker-groups button { font-size: .875rem; }
 .mapping-picker-catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mapping-picker-catalog-head div { display: grid; gap: 5px; }
 .mapping-picker-catalog-head strong { font-size: 18px; }
-.mapping-picker-catalog-head > b { padding: 6px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font: 850 8px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.mapping-picker-catalog-head > b { padding: 6px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font: 750 .6875rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .mapping-keyboard-groups { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
-.mapping-keyboard-groups button { min-height: 31px; padding: 6px 9px; border-radius: 7px; font-size: 9px; }
+.mapping-keyboard-groups button { min-height: 34px; padding: 6px 9px; border-radius: 7px; font-size: .8125rem; font-weight: 700; }
 .mapping-picker-search, .advanced-picker-search { display: grid; gap: 6px; }
 .mapping-picker-search input, .advanced-picker-search input { min-height: 41px; }
 .mapping-picker-list, .advanced-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 7px; max-height: none; overflow: auto; padding: 1px 3px 3px 1px; }
-.mapping-picker-list.search-results { max-height: min(43svh, 26rem); }
+.mapping-picker-list { flex: 1 1 0; min-height: 5rem; grid-auto-rows: max-content; scrollbar-gutter: stable; }
 .mapping-picker-list button, .advanced-picker-grid button { min-width: 0; min-height: 67px; display: grid; align-content: center; gap: 5px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 9px; background: color-mix(in srgb, var(--panel-3) 82%, transparent); color: var(--text); text-align: left; cursor: pointer; }
 .mapping-picker-list button span, .advanced-picker-grid button span { color: var(--muted); font: 850 7px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .07em; }
-.mapping-picker-list button b, .advanced-picker-grid button b { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.advanced-picker-grid button b { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .mapping-picker-list button small, .advanced-picker-grid button small { color: var(--muted); font: 750 7px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.mapping-picker-list button { gap: 4px; overflow-wrap: anywhere; }
+.mapping-picker-list button span { font-size: .625rem; line-height: 1.2; }
+.mapping-picker-list button b { font-size: .875rem; line-height: 1.25; text-wrap: balance; }
+.mapping-picker-list button small { font-size: .6875rem; }
 .mapping-picker-list button:hover, .mapping-picker-list button.active, .advanced-picker-grid button:hover, .advanced-picker-grid button.active { border-color: var(--picker-accent, var(--mint)); background: color-mix(in srgb, var(--picker-accent, var(--mint)) 9%, var(--panel-3)); color: var(--picker-accent, var(--mint)); box-shadow: 0 7px 18px color-mix(in srgb, var(--picker-accent, var(--mint)) 8%, transparent); }
 .advanced-picker-grid button:disabled { opacity: .42; cursor: not-allowed; }
 .advanced-picker-exclusion { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
@@ -720,7 +733,7 @@ button { color: inherit; }
 .dual-lighting-switches .switch-row span { display: grid; gap: 5px; }
 .dual-lighting-switches .switch-row b { font-size: 11px; }
 .dual-lighting-switches .switch-row small { color: var(--muted); font-size: 10px; }
-.lighting-preview .key.fn-layer-inherited { --key-color: #000000 !important; opacity: .24; box-shadow: inset 0 -3px rgb(0 0 0 / 34%); }
+.lighting-page:not(.lighting-context-main) .lighting-preview .key.fn-layer-inherited { --key-color: #000000 !important; opacity: .24; box-shadow: inset 0 -3px rgb(0 0 0 / 34%); }
 .lighting-preview .key.fn-layer-override { opacity: 1; border-color: color-mix(in srgb, var(--key-color) 62%, white); }
 .decorative-frame { display: grid; grid-template-areas: ". top ." "left keyboard right" ". bottom ."; grid-template-columns: 23px max-content 23px; grid-template-rows: 23px max-content 23px; gap: 3px; width: max-content; margin: 0 auto; padding: 5px; border-radius: 12px; background: var(--keyboard-deck); user-select: none; }
 .decorative-side { display: grid; gap: 3px; }
@@ -765,6 +778,8 @@ button { color: inherit; }
 .advanced-card-copy p, .advanced-assignment-copy p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .advanced-card-actions { display: flex; align-items: center; gap: 8px; }
 .advanced-card-actions .button { min-height: 40px; padding: 6px 10px; font-size: .8rem; }
+.advanced-card-actions .advanced-configure-button { padding-inline: 14px; box-shadow: none; }
+.advanced-card-actions .advanced-configure-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .advanced-card-actions .advanced-info-button { width: 40px; padding: 0; font-size: .95rem; }
 .advanced-assignments .panel-head { align-items: center; margin-bottom: 8px; }
 .advanced-assignments .badge { flex: none; }
@@ -1118,9 +1133,21 @@ button { color: inherit; }
 .feature-info-dialog form { display: block; padding: 24px; }
 .mpt-key-picker-dialog form { display: block; padding: 24px; }
 .mpt-key-picker-dialog { width: min(760px, calc(100vw - 34px)); }
-.app-dialog.mapping-picker-dialog { width: min(70rem, calc(100vw - 2rem)); max-width: 70rem; }
+.app-dialog.mapping-picker-dialog {
+  width: min(70rem, calc(100vw - 2rem));
+  max-width: 70rem;
+  height: min(49rem, calc(100dvh - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+.app-dialog.mapping-picker-dialog form {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 22px;
+}
+.mapping-picker-dialog #mappingPickerBody { min-height: 0; overflow: auto; }
 .app-dialog.advanced-key-picker-dialog { width: min(64rem, calc(100vw - 2rem)); max-width: 64rem; }
-.app-dialog.mapping-picker-dialog form, .app-dialog.advanced-key-picker-dialog form { display: block; padding: 22px; }
+.app-dialog.advanced-key-picker-dialog form { display: block; padding: 22px; }
 .app-dialog.mapping-picker-dialog #mappingPickerBody, .app-dialog.advanced-key-picker-dialog #advancedKeyPickerBody { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .dialog-heading-row { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
 .dialog-heading-row .dialog-copy h2 { margin-bottom: 0; }
@@ -1143,6 +1170,45 @@ button { color: inherit; }
 .typing-restore-scope label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .typing-restore-scope label:has(:checked) { background: var(--control-bg); border-color: var(--mint); }
 .typing-restore-scope input { accent-color: var(--mint); }
+.export-scope-dialog {
+  --scope-accent: var(--mint);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.export-scope-dialog form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+.export-scope-dialog .dialog-copy p:last-child,
+.export-scope-dialog label span { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.export-scope-dialog fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.export-scope-dialog legend { margin: 0 0 .5rem; padding: 0; font-size: .875rem; font-weight: 750; }
+.export-scope-dialog label {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  padding: .75rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.export-scope-dialog label + label { margin-top: .5rem; }
+.export-scope-dialog label:hover { background: var(--panel-2); }
+.export-scope-dialog label:has(:checked) {
+  border-color: var(--scope-accent);
+  background: color-mix(in srgb, var(--mint) 8%, var(--panel));
+}
+.export-scope-dialog input { width: 1rem; height: 1rem; margin: .2rem 0 0; accent-color: var(--scope-accent); cursor: pointer; }
+.export-scope-dialog label strong { display: block; margin-bottom: .125rem; color: var(--text); font-size: .9375rem; }
+.export-scope-dialog .form-hint { margin: 0; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+.export-scope-dialog .dialog-actions { flex-wrap: wrap; margin: 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.export-scope-dialog .button:focus-visible { outline: 2px solid var(--scope-accent); outline-offset: 2px; }
+@media (max-width: 26rem) {
+  .export-scope-dialog .dialog-actions .button { flex: 1 1 auto; }
+}
 .app-dialog.firmware-showcase-dialog { width: min(50rem, calc(100% - 2rem)); }
 .firmware-showcase-dialog form {
   display: flex;
@@ -1317,10 +1383,8 @@ body { background: radial-gradient(circle at 88% 2%, var(--body-glow) 0, transpa
   .socd-tutorial-grid { grid-template-columns: 1fr; }
   .combination-builder { grid-template-columns: 1fr; }
   .live-press-layout { grid-template-columns: 1fr; }
-  .performance-tuning > .panel-head, .layer-bar, .calibration-board-guide { align-items: stretch; flex-direction: column; }
+  .performance-tuning > .panel-head, .calibration-board-guide { align-items: stretch; flex-direction: column; }
   .performance-tuning .live-press-toggle { width: 100%; min-width: 0; }
-  .layer-tabs { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .layer-bar > span { padding: 0 4px 3px; }
   .mapping-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mapping-picker-shell, .advanced-picker-shell { grid-template-columns: 11rem minmax(0, 1fr); }
   .mapping-picker-list, .advanced-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1371,11 +1435,16 @@ body { background: radial-gradient(circle at 88% 2%, var(--body-glow) 0, transpa
   .mapping-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .keymap-workspace-head, .per-key-color-meta { align-items: stretch; flex-direction: column; }
   .keymap-workspace-code { justify-items: start; padding: 9px 0 0; border-top: 1px solid var(--line); border-left: 0; }
-  .mapping-picker-dialog form, .advanced-key-picker-dialog form { padding: 15px; }
-  .mapping-picker-shell, .advanced-picker-shell { grid-template-columns: 1fr; max-height: none; }
+  .advanced-key-picker-dialog form { padding: 15px; }
+  .advanced-picker-shell { grid-template-columns: 1fr; max-height: none; }
+  .mapping-picker-shell { height: auto; min-height: 100%; grid-template: auto 1fr / minmax(0, 1fr); }
+  .mapping-picker-sidebar, .mapping-picker-catalog { padding: 10px; gap: 8px; }
+  .mapping-picker-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 6px 8px; }
+  .mapping-picker-groups button { min-height: 34px; padding: 5px 8px; }
+  .mapping-picker-groups button i { display: none; }
   .mapping-picker-sidebar, .advanced-picker-sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
   .mapping-picker-groups, .advanced-picker-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mapping-picker-list, .advanced-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 43svh; }
+  .advanced-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 43svh; }
   .custom-color-sv { min-height: 155px; }
   .key-color-presets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mpt-host-heading { align-items: start; flex-direction: column; }
@@ -1408,6 +1477,19 @@ body { background: radial-gradient(circle at 88% 2%, var(--body-glow) 0, transpa
   .decorative-side { gap: 2px; }
 }
 
+@media (max-width: 44em) {
+  .mapping-picker-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 32em), (max-width: 35em) and (max-height: 43em) {
+  /* Short screens scroll the catalog as one area instead of nesting a tiny list. */
+  .mapping-picker-list { flex-basis: auto; overflow: visible; }
+}
+@media (max-width: 35em), (max-height: 40rem) {
+  .app-dialog.mapping-picker-dialog form { padding: 12px; }
+  .app-dialog.mapping-picker-dialog #mappingPickerBody { margin-top: 8px; padding-top: 8px; }
+  .mapping-picker-dialog .dialog-actions { margin-top: 10px; }
+  .mapping-picker-dialog .eyebrow { display: none; }
+}
 @media (max-width: 48rem) {
   .workspace:has(> .sidebar) { grid-template-columns: minmax(0, 1fr); }
   .workspace > .sidebar {
@@ -1419,5 +1501,5 @@ body { background: radial-gradient(circle at 88% 2%, var(--body-glow) 0, transpa
   .workspace > .sidebar nav button { width: auto; flex: none; white-space: nowrap; }
   .workspace > .sidebar :is(.sidebar-profile, .sidebar-preferences) { margin: 0; }
   .workspace > .sidebar .sidebar-note { display: none; }
-  .workspace > .sidebar + .work-area .layout-board .keyboard-wrap { padding-inline: 5px; }
+  .workspace > .sidebar + .work-area :is(.layout-board, .gamepad-studio) .keyboard-wrap { padding-inline: 5px; }
 }

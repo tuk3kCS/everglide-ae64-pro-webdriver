@@ -6,6 +6,44 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/class FakeDevice \{[\s\S]*?\n\}/)[0];
 
+async function checkPickerLayout(page, edition) {
+  await page.goto("http://localhost/" + edition);
+  await page.waitForFunction(() => !document.documentElement.hasAttribute("data-locale-loading"));
+  await page.evaluate(() => { openWorkspace(); state.page = "keymap"; render(); });
+  const dialog = page.locator("#mappingPickerDialog");
+  for (const [width, height] of [[1440, 960], [1024, 600], [375, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => { state.mappingSearch = ""; openMappingPicker(); });
+    const bounds = await dialog.boundingBox();
+    const check = async () => {
+      assert.deepEqual(await dialog.boundingBox(), bounds, "Changing catalogs moved or resized the picker");
+      assert.ok(await dialog.evaluate(d => {
+        const footer = d.querySelector(".dialog-actions").getBoundingClientRect();
+        return d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1 &&
+          footer.bottom <= innerHeight && footer.top >= 0 &&
+          [...d.querySelectorAll(".mapping-picker-list button b")].every(name =>
+            name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth + 1);
+      }), "Footer and key names should fit without clipping");
+    };
+    for (const group of ["media", "mouse", "firmware", "lighting", "keyboard"]) {
+      await dialog.locator('[data-mapping-picker-group="' + group + '"]').click();
+      await check();
+    }
+    const last = dialog.locator("[data-mapping-picker-keycode]").last();
+    await last.scrollIntoViewIfNeeded();
+    await last.click({ trial: true });
+    for (const group of ["function", "navigation", "numpad", "modifiers", "basic"]) {
+      await dialog.locator('[data-mapping-keyboard-group="' + group + '"]').click();
+      await check();
+    }
+    for (const query of ["a", "no_such_mapping", ""]) {
+      await dialog.locator("#mappingPickerSearch").fill(query);
+      await check();
+    }
+    await dialog.locator(".dialog-actions button").click();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
   try {
@@ -122,7 +160,8 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
     assert.equal((await chosen()).length, 1);
     await key("A").click();
     assert.equal(await chosen(), "A");
+    for (const edition of ["index.html", "legacy/index.html"]) await checkPickerLayout(p, edition);
     assert.deepEqual(errors, []);
-    console.log("PASS Remap rectangle, modifiers, HID writes, layers, both catalogs, drops, reset and selection isolation.");
+    console.log("PASS Remap rectangle, modifiers, HID writes, layers, both catalogs, picker sizing in both editions, drops, reset and selection isolation.");
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
