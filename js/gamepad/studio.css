@@ -24,6 +24,14 @@
 }
 .gp-toolbar, .gamepad-studio .card-head { justify-content: space-between; }
 .gp-tabs { gap: 6px; }
+.gp-demo .compatibility { color: var(--mint); }
+.gp-demo :is(.usb-device-label, #usbDeviceStatus, #usbDeviceHint, .reloaded-gamepad-diagnostics) { display: none; }
+.gp-demo-note {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px 14px; padding: 10px 14px; border-radius: 8px; background: var(--gp-active);
+}
+.gp-demo-note p { flex: 1 1 22rem; color: var(--text); }
+.gamepad-studio [inert] { opacity: .55; }
 .gp-tabs .button { min-height: 36px; padding: 7px 13px; font-size: .825rem; }
 .gp-tabs .button[aria-pressed=true], .gamepad-studio .control-action.active, .gamepad-studio .curve-presets button.active {
   color: var(--mint); border-color: var(--mint); background: var(--gp-active);

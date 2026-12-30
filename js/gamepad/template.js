@@ -18,6 +18,10 @@ window.AE64GamepadTemplate = `
     <button id="connect" type="button" data-keyboard-input="allow" hidden>⟦connectKeyboard⟧</button>
   </div>
 </div>
+<div class="gp-demo-note" id="gamepadDemo" hidden>
+  <p>⟦gp.demoHint⟧</p>
+  <button type="button" class="button ghost small" id="resetGamepadDemo" data-keyboard-input="allow">⟦gp.resetDemo⟧</button>
+</div>
 <div class="panel gp-settings">
   <div class="gp-options">
     <label class="usb-device-label" for="usbDeviceEnabled">

@@ -21,6 +21,9 @@ const c = { window: null, state: { transport, page: "overview" }, connected: () 
 c.window = c;c.driverStorage = c.localStorage;vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(root, "js/app/gamepad-overview.js"), "utf8"), c);
 const run = (code) => vm.runInContext(code, c);
 async function main() {
+  assert.equal(run("gamepadOverviewSnapshot().source"), "none", "Stored defaults are not a pending edit");
+  c.state.profile = {profileIndex:0};
+  run("pendingGamepad = {profile:0, device:state.transport.device}");
   assert.equal(run("gamepadOverviewSnapshot().source"), "draft");
   assert.match(english(run("gamepadOverviewPanel()")), /LOCAL DRAFT/);
   assert.match(english(run("gamepadOverviewPanel()")), /gamepad-overview hidden/);
@@ -30,11 +33,13 @@ async function main() {
   assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Local draft/);
   run("rememberGamepadProfile(gamepadDraft(),state.transport)");assert.equal(run("gamepadOverviewSnapshot().source"), "active");
   assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Read from keyboard/);
-  c.state.profile = { profileIndex: 1 };assert.equal(run("gamepadOverviewSnapshot().source"), "draft", "Another onboard profile cannot inherit a confirmed mapping badge");
+  c.state.profile = { profileIndex: 1 };assert.equal(run("gamepadOverviewSnapshot().source"), "none", "Another onboard profile cannot inherit a confirmed mapping badge");
   c.state.profile.profileIndex = 0;assert.equal(run("gamepadOverviewSnapshot().source"), "active");
   saved.name = "Local name only";assert.equal(run("gamepadOverviewSnapshot().source"), "active");
+  run("pendingGamepad = {profile:0, device:state.transport.device}");
   saved.mode = "off";assert.equal(run("gamepadOverviewSnapshot().source"), "draft");assert.match(english(run("gamepadOverviewPanel()")), /output disabled/);assert.match(english(run("overviewGamepadKeyBadge(physicalQ)")), /inactive/);
   assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /output disabled/);
+  run("pendingGamepad = null");
   const clean = M.emptyProfile();saved = { ...clean, keyboardFingerprint: JSON.stringify([clean.mode, clean.transport, clean.bindings, clean.sticks]) };
   assert.equal(run("gamepadOverviewSnapshot().source"), "active", "A confirmed old profile does not override the newly read keyboard profile");
   assert.match(english(run("overviewGamepadSelectedKey(physicalQ)")), /Left trigger/);

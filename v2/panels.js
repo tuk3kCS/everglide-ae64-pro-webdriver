@@ -237,6 +237,8 @@ function paintReloadedProfiles(page) {
 }
 
 function paintReloadedFirmware(page) {
+  // Selecting a preset during catalog loading can render the same page twice.
+  if (page.querySelector(".reloaded-firmware-connect")) return;
   const grid = page.querySelector(".firmware-page .page-grid");
   const [image, flash] = grid.children;
   image.querySelector("h2").textContent = "⟦panels.ChooseFirmware⟧";

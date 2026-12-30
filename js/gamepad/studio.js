@@ -3,6 +3,12 @@
   "use strict";
   function mount(root, options = {}) {
   let disposed = false;
+  // Demo edits live only in this mount. A connected editor needs an onboard
+  // baseline before any change can replace the complete controller profile.
+  const demo = Boolean(options.demo);
+  let initializing = options.sharedApply && !demo;
+  const editorLocked = () => options.sharedApply && !demo &&
+    (!profileLoaded || !transport?.connected || transport !== getTransport());
   const getTransport = options.getTransport || (() => null);
   const storage = options.storage || localStorage;
   const M = window.AE64GamepadModel, $ = (id) => root.querySelector(`#${id}`), STORAGE = (globalThis.AE64_STORAGE_PREFIX || "") + "ae64-gamepad-studio-v1";
@@ -25,7 +31,8 @@
   let automaticTravel = new Set(M.CONTROLS.map((c) => c.id));
   let automaticMaximum = new Set(automaticTravel);
   try {
-    const saved = storage.getItem(STORAGE);
+    // Only restore an explicitly pending edit for this device and slot.
+    const saved = !demo && (!options.sharedApply || options.preserveDraft) && storage.getItem(STORAGE);
     if (saved) {
       const value = JSON.parse(saved); config = M.validate(value); hasLocalDraft = options.preserveDraft || !value.keyboardFingerprint || profileFingerprint(config) !== value.keyboardFingerprint;
       automaticTravel = new Set(config.bindings.filter((b) => Array.isArray(value.automaticTravel)
@@ -45,7 +52,9 @@
   function notify(message, error = false) { if (!disposed) options.notify?.(message, error); }
   function setBusy(value) { busy = value; if (!disposed) options.onBusy?.(value); }
 
-  function persist() { try { storage.setItem(STORAGE, JSON.stringify({ ...config, keyboardFingerprint: hardwareProfile ? profileFingerprint(hardwareProfile) : null, automaticTravel: config.bindings.filter((b) => automaticTravel.has(b.control)).map((b) => ({ control: b.control, values: signature(b) })), automaticMaximum: config.bindings.filter((b) => automaticMaximum.has(b.control)).map((b) => ({ control: b.control, key: b.key, maxTravelMm: b.maxTravelMm })) })); } catch (_) { notify("⟦studio.ThisBrowserCouldNotSaveTheGamepadDraft⟧", true); } }
+  function persist() {
+    if (disposed || demo || (options.sharedApply && (!hardwareProfile || transport !== getTransport()))) return;
+    try { storage.setItem(STORAGE, JSON.stringify({ ...config, keyboardFingerprint: hardwareProfile ? profileFingerprint(hardwareProfile) : null, automaticTravel: config.bindings.filter((b) => automaticTravel.has(b.control)).map((b) => ({ control: b.control, values: signature(b) })), automaticMaximum: config.bindings.filter((b) => automaticMaximum.has(b.control)).map((b) => ({ control: b.control, key: b.key, maxTravelMm: b.maxTravelMm })) })); } catch (_) { notify("⟦studio.ThisBrowserCouldNotSaveTheGamepadDraft⟧", true); } }
   function keyTravel(key) {
     if (key === null) return null;
     const selected = options.getKeyTravel?.(M.KEYS[key]), known = deviceLimits.find((item) => item.key === key) || selected;
@@ -142,7 +151,15 @@
     if (!options.sharedApply) $("apply").disabled = !compatible() || busy;
     const banner = $("compatibility"); banner.classList.remove("warning");
     let title = "⟦studio.KeyboardDisconnected⟧", text = "";
-    if (transport?.connected && !capabilities?.verified) { title = "⟦studio.CustomGamepadFirmwareRequired⟧"; banner.classList.add("warning"); }
+    if (options.sharedApply) {
+      for (const area of root.querySelectorAll(".gp-settings, .gp-board, .assignment-head, #gamepadSetup, #gamepadTuning"))
+        area.inert = editorLocked();
+    }
+    if (demo) title = "⟦gp.demo⟧";
+    else if (editorLocked()) {
+      title = initializing ? "⟦gp.loading⟧" : "⟦gp.readFailed⟧";
+      banner.classList.toggle("warning", !initializing);
+    } else if (transport?.connected && !capabilities?.verified) { title = "⟦studio.CustomGamepadFirmwareRequired⟧"; banner.classList.add("warning"); }
     else if (capabilities?.verified && capabilities.curvePoints !== true) { title = "⟦studio.FourPointCurvesRequireCustomFirmwareV0Or⟧"; banner.classList.add("warning"); }
     else if (capabilities?.verified && !compatible()) { title = "⟦studio.ThisControllerTypeIsUnavailableOnTheConnected⟧"; text = config.transport === "xinput" ? "⟦studio.NativeXboxXinputSupportIsRequiredForThis⟧" : "⟦studio.TheConnectedFirmwareDoesNotAdvertiseAUsb⟧"; banner.classList.add("warning"); }
     else if (compatible()) {
@@ -284,6 +301,7 @@
     renderKeyboard(); renderControls(); renderEditor(); renderSticks(); updateCompatibility();
   }
   function change(mutator, fullRender = false) {
+    if (disposed || editorLocked()) return false;
     if (options.canEdit?.() === false) { notify("⟦studio.RevertTheDraftForThePreviousKeyboardOr⟧", true); render(); return false; }
     const previous = config, next = JSON.parse(JSON.stringify(config)); mutator(next);
     try { config = M.validate(next); hasLocalDraft = true; persist(); options.onDraft?.(config, previous); if (fullRender) render(); else { renderKeyboard(); renderControls(); renderEditor(); updateCompatibility(); } return true; }
@@ -366,7 +384,7 @@
       options.onCapabilities?.(capabilities);
       if (!preserveDraft) {
         config = M.validate(observed); automaticTravel = new Set(config.bindings.filter(legacyDefault).map((b) => b.control)); automaticMaximum = new Set(config.bindings.filter((b) => b.maxTravelMm === 4).map((b) => b.control));
-        if (selectedControl) selectedControl = config.bindings.find((b) => b.key === selectedKey)?.control || null;
+        if (options.sharedApply || selectedControl) selectedControl = config.bindings.find((b) => b.key === selectedKey)?.control || null;
       }
       hasLocalDraft = draftDiffersFromKeyboard();
       if (usbSwitchSupported() && typeof window.AE64GamepadProtocol.readUsbState === "function" && !usbState) {
@@ -387,7 +405,7 @@
   }
   $("keyboard").addEventListener("click", (event) => { const key = event.target.closest("[data-key]"); if (!key) return; selectedKey = Number(key.dataset.key); const current = config.bindings.find((b) => b.key === selectedKey); selectedControl = current?.control || null; renderKeyboard(); renderControls(); renderEditor(); });
   function assignControl(control, key = selectedKey) {
-    if (disposed || !M.KEYS[key] || !M.CONTROL.has(control)) return;
+    if (disposed || editorLocked() || !M.KEYS[key] || !M.CONTROL.has(control)) return;
     selectedKey = key;
     selectedControl = control;
     change((next) => {
@@ -407,7 +425,7 @@
     refreshTravelDefaults();
   }
   function removeAssignment(key = selectedKey) {
-    if (disposed || !M.KEYS[key] || !config.bindings.some((item) => item.key === key)) return;
+    if (disposed || editorLocked() || !M.KEYS[key] || !config.bindings.some((item) => item.key === key)) return;
     const restoreFocus = document.activeElement === $("clearBinding");
     selectedKey = key;
     selectedControl = null;
@@ -576,7 +594,13 @@
   navigator.hid?.addEventListener("disconnect", onDisconnect);
   root.querySelectorAll("[data-gamepad-performance]").forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); options.onNavigate?.("performance"); }));
   try { useAutomaticTravel(); } catch (error) { travelError = error.message; } render();
-  const ready = (async () => { await refreshCapabilities(); if (!disposed && !profileLoaded) await refreshTravelDefaults(); })();
+  const ready = (async () => {
+    await refreshCapabilities();
+    initializing = false;
+    if (disposed) return;
+    updateCompatibility();
+    if (!profileLoaded && !editorLocked()) await refreshTravelDefaults();
+  })();
   return {
     ready,
     assignControl,
@@ -584,14 +608,14 @@
     getSelection: () => ({ key: selectedKey, control: selectedControl, point: selectedPoint }),
     isBusy: () => busy,
     acceptBackgroundSave(saved, connection) {
-      if (disposed || connection !== getTransport()) return;
+      if (disposed || demo || connection !== getTransport()) return;
       hardwareProfile = M.validate(saved);
       hasLocalDraft = draftDiffersFromKeyboard();
       persist();
       updateCompatibility();
     },
     acceptSettingsRefresh(result, usb, connection) {
-      if (disposed || busy || !connection?.connected || connection !== getTransport() || curveDrag) return;
+      if (disposed || demo || initializing || busy || !connection?.connected || connection !== getTransport() || curveDrag) return;
       const previousLimits = deviceLimits, previousError = travelError, priorUsb = usbState;
       const before = profileFingerprint(config), previousHardware = hardwareProfile && profileFingerprint(hardwareProfile);
       if (options.getKeyTravel) {

@@ -1155,7 +1155,7 @@
     <string key="gamepad-page.WindowsApp">WINDOWS APP</string>
     <string key="gamepad-page.UseHallAnalogMapperToTurnKeyboardTravel">Use Hall Analog Mapper to turn keyboard travel into a virtual Xbox 360 controller while keeping factory firmware.</string>
     <string key="gamepad-page.OpenTheGithubProject">Open the GitHub project ↗</string>
-    <string key="gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad">Four-point curves require custom firmware v0.10. Gamepad changes save to the active onboard profile. Export earlier onboard mappings using the previous driver before upgrading.</string>
+    <string key="gp.hardwareHelp">Compatible custom firmware enables Xbox input and saves mappings to the active keyboard profile. Back up your settings before upgrading.</string>
     <string key="gamepad-page.ChooseHardwareFirmware">Choose hardware firmware</string>
     <string key="gamepad-page.HardwareSolutionControllerConfiguration">Hardware Solution controller configuration</string>
     <!-- gamepad-usb -->
@@ -2633,6 +2633,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Profile and travel limits are read automatically after connecting.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Connect the keyboard to read its switch range.</string>
     <string key="template.ControllerMapping">Controller mapping</string>
+    <string key="gp.demo">Gamepad demo</string>
+    <string key="gp.demoHint">Try mappings and analog curves without sending input to games. Changes reset when you leave Gamepad.</string>
+    <string key="gp.resetDemo">Reset demo</string>
+    <string key="gp.loading">Reading gamepad profile…</string>
+    <string key="gp.readFailed">Profile unavailable. Reopen Gamepad to retry.</string>
     <string key="gp.mapping">Mapping</string>
     <string key="gp.dpad">D-pad</string>
     <string key="gp.buttons">Face buttons</string>
@@ -4706,7 +4711,7 @@
     <string key="gamepad-page.WindowsApp">ỨNG DỤNG WINDOWS</string>
     <string key="gamepad-page.UseHallAnalogMapperToTurnKeyboardTravel">Dùng Hall Analog Mapper để biến hành trình phím thành tín hiệu của tay cầm Xbox 360 ảo mà vẫn giữ firmware gốc.</string>
     <string key="gamepad-page.OpenTheGithubProject">Mở dự án trên GitHub ↗</string>
-    <string key="gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad">Đường cong bốn điểm yêu cầu firmware tùy chỉnh v0.10. Các thay đổi về tay cầm được lưu vào hồ sơ đang dùng trên bàn phím. Trước khi nâng cấp, hãy dùng trình điều khiển cũ để xuất các thiết lập gán phím đã lưu trên bàn phím.</string>
+    <string key="gp.hardwareHelp">Firmware tùy chỉnh tương thích cho phép xuất tín hiệu Xbox và lưu gán phím vào hồ sơ đang dùng trên bàn phím. Hãy sao lưu cài đặt trước khi nâng cấp.</string>
     <string key="gamepad-page.ChooseHardwareFirmware">Chọn firmware cho phần cứng</string>
     <string key="gamepad-page.HardwareSolutionControllerConfiguration">Cấu hình tay cầm bằng phần cứng</string>
     <!-- gamepad-usb -->
@@ -6184,6 +6189,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Hồ sơ và giới hạn hành trình được đọc tự động sau khi kết nối.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Kết nối bàn phím để đọc phạm vi hành trình switch.</string>
     <string key="template.ControllerMapping">Gán phím tay cầm</string>
+    <string key="gp.demo">Thử tay cầm</string>
+    <string key="gp.demoHint">Thử gán phím và chỉnh đường cong analog. Khi bạn rời trang Tay cầm, các thay đổi sẽ bị xóa. Bản thử không gửi tín hiệu đến trò chơi.</string>
+    <string key="gp.resetDemo">Đặt lại bản thử</string>
+    <string key="gp.loading">Đang đọc hồ sơ tay cầm…</string>
+    <string key="gp.readFailed">Không đọc được hồ sơ. Mở lại trang Tay cầm để thử lại.</string>
     <string key="gp.mapping">Gán phím</string>
     <string key="gp.dpad">D-pad</string>
     <string key="gp.buttons">Nút mặt trước</string>
@@ -8257,7 +8267,7 @@
     <string key="gamepad-page.WindowsApp">APLICATIVO PARA WINDOWS</string>
     <string key="gamepad-page.UseHallAnalogMapperToTurnKeyboardTravel">Use o Hall Analog Mapper para transformar o curso das teclas em comandos de um controle virtual de Xbox 360, mantendo o firmware de fábrica.</string>
     <string key="gamepad-page.OpenTheGithubProject">Abrir projeto no GitHub ↗</string>
-    <string key="gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad">As curvas de quatro pontos exigem o firmware personalizado v0.10. As alterações do controle são salvas no perfil interno ativo. Antes de atualizar, use o driver anterior para exportar os mapeamentos já salvos no teclado.</string>
+    <string key="gp.hardwareHelp">Um firmware personalizado compatível permite enviar comandos Xbox e salvar os mapeamentos no perfil ativo do teclado. Faça um backup antes de atualizar.</string>
     <string key="gamepad-page.ChooseHardwareFirmware">Escolher firmware do dispositivo</string>
     <string key="gamepad-page.HardwareSolutionControllerConfiguration">Configuração do controle por hardware</string>
     <!-- gamepad-usb -->
@@ -9735,6 +9745,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">O perfil e os limites de curso são lidos automaticamente após a conexão.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Conecte o teclado para ler a faixa de curso dos switches.</string>
     <string key="template.ControllerMapping">Mapeamento do controle</string>
+    <string key="gp.demo">Demonstração do controle</string>
+    <string key="gp.demoHint">Experimente os mapeamentos e as curvas analógicas. Ao sair desta página, as alterações serão descartadas. A demonstração não envia comandos aos jogos.</string>
+    <string key="gp.resetDemo">Reiniciar demonstração</string>
+    <string key="gp.loading">Lendo perfil do controle…</string>
+    <string key="gp.readFailed">Perfil indisponível. Reabra a página do controle para tentar novamente.</string>
     <string key="gp.mapping">Mapeamento</string>
     <string key="gp.dpad">Direcional</string>
     <string key="gp.buttons">Botões frontais</string>
@@ -11808,7 +11823,7 @@
     <string key="gamepad-page.WindowsApp">ПРИЛОЖЕНИЕ ДЛЯ WINDOWS</string>
     <string key="gamepad-page.UseHallAnalogMapperToTurnKeyboardTravel">Hall Analog Mapper преобразует ход клавиш в сигналы виртуального контроллера Xbox 360 с сохранением заводской прошивки.</string>
     <string key="gamepad-page.OpenTheGithubProject">Открыть проект на GitHub ↗</string>
-    <string key="gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad">Для четырёхточечных кривых нужна модифицированная прошивка v0.10. Настройки геймпада сохраняются в активном встроенном профиле. Перед обновлением экспортируйте старые назначения из клавиатуры через предыдущий драйвер.</string>
+    <string key="gp.hardwareHelp">Совместимая модифицированная прошивка включает ввод Xbox и сохраняет назначения в активном профиле клавиатуры. Перед обновлением создайте резервную копию настроек.</string>
     <string key="gamepad-page.ChooseHardwareFirmware">Выбрать прошивку для устройства</string>
     <string key="gamepad-page.HardwareSolutionControllerConfiguration">Аппаратная настройка контроллера</string>
     <!-- gamepad-usb -->
@@ -13286,6 +13301,11 @@
     <string key="template.ProfileAndTravelLimitsAreReadAutomaticallyAfter">Профиль и пределы хода считываются автоматически после подключения.</string>
     <string key="template.ConnectTheKeyboardToReadItsSwitchRange">Подключите клавиатуру для чтения диапазона хода переключателя.</string>
     <string key="template.ControllerMapping">Назначения контроллера</string>
+    <string key="gp.demo">Деморежим геймпада</string>
+    <string key="gp.demoHint">Попробуйте назначить кнопки и настроить кривые. При выходе из раздела изменения сбросятся. В деморежиме команды не передаются в игры.</string>
+    <string key="gp.resetDemo">Сбросить демо</string>
+    <string key="gp.loading">Чтение профиля геймпада…</string>
+    <string key="gp.readFailed">Профиль недоступен. Откройте раздел геймпада ещё раз.</string>
     <string key="gp.mapping">Назначения</string>
     <string key="gp.dpad">Крестовина</string>
     <string key="gp.buttons">Кнопки</string>

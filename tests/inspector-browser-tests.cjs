@@ -49,9 +49,7 @@ async function cachedHardware(page) {
     state.hardware.info.customFirmware = "0.20.0.1";
     state.hardware.advancedByKey.set(29, { mode: 10, members: [30, 31] });
     const model = window.AE64GamepadModel;
-    // Discard the preview draft from the preceding editor visit in this
-    // isolated browser context so the mock's active assignment is visible.
-    driverStorage.removeItem(gamepadDraftKey);
+    if (driverStorage.getItem(gamepadDraftKey) !== null) throw new Error("Demo stored a controller profile");
     Object.assign(gamepadOverview, { transport: state.transport, profileIndex: Number(state.profile.profileIndex),
       config: { ...model.defaults(), mode: "controller" } });
     show(29, "advanced");

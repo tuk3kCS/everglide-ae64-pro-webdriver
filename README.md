@@ -269,11 +269,11 @@ See the [Fn RGB guide](docs/firmware-research/fn-rgb/README.md) for firmware evi
 
 ## Gamepad mode
 
-Open **Gamepad** from the keyboard workspace sidebar.
+Open **Gamepad** from the keyboard workspace sidebar. Offline or on factory firmware, **Gamepad demo** lets you try assignments and analog curves. Demo edits stay on this page, never enter Review changes or Auto Apply, and disappear when you leave or connect a keyboard. **Reset demo** clears the board. The demo sends no controller input to games. **Tester** shows real controllers detected by the browser.
 
 ### Hardware Solution
 
-Compatible custom firmware exposes native Xbox/XInput controller output on Windows while retaining keyboard configuration. After verifying support, the driver reads the active onboard gamepad profile and the travel limits for all 64 keys. Unsaved edits stay in the local draft.
+Compatible custom firmware exposes native Xbox/XInput controller output on Windows while retaining keyboard configuration. After verifying support, the driver reads the active onboard gamepad profile and the travel limits for all 64 keys. Editing becomes available after the profile loads. Unsaved edits use the shared review and save controls for the connected keyboard and profile.
 
 Gamepad has three views in both Reloaded and Legacy.
 
@@ -285,7 +285,7 @@ Gamepad has three views in both Reloaded and Legacy.
 
 **Upgrading to v0.10** starts each onboard gamepad slot with no assignments. Export older mappings using the earlier driver before flashing and load the JSON through **My Profiles → Import**. Main RGB, Fn colors, and the Xbox USB preference keep their existing formats. See the [curve investigation and firmware format](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
-Controller icons appear in the assignment picker, mapped keys, and Overview. Overview identifies local drafts and keyboard-confirmed assignments. Gamepad off dims preserved mappings.
+Controller icons appear in the assignment picker, mapped keys and Keyboard Inspector. The inspector distinguishes pending edits from keyboard-confirmed assignments. Gamepad off dims preserved mappings.
 
 #### Output modes
 
@@ -303,11 +303,11 @@ From **v0.3** onward, the separate **Xbox controller device** switch removes or 
 
 Defaults use each physical key’s selected switch profile and catalog range, capped by its known keyboard-reported limit. Mixed-switch keyboards are supported. For **UR Ice Magnetic**, the default switch travel and full-output point are **3.31 mm**, with a **0.50 mm** start.
 
-New assignments and restored examples use those per-key limits. Legacy 4.00 mm defaults, including factory-default gamepad ranges read from the keyboard, are adapted in the local draft. Custom windows such as 1–3 mm, explicit maximum overrides, and imported profiles are preserved where applicable. Automatically managed windows are shortened when needed to fit a smaller range.
+New assignments and restored examples use those per-key limits. Legacy 4.00 mm defaults, including factory-default gamepad ranges read from the keyboard, are adapted in the editor. Custom windows such as 1–3 mm, explicit maximum overrides, and imported profiles are preserved where applicable. Automatically managed windows are shortened when needed to fit a smaller range.
 
-The driver reads the onboard gamepad profile and switch travel on connection. Later reads follow **Device Settings → Settings refresh interval** and preserve local drafts. Apply checks the keyboard’s actual travel limits before uploading. Use **My Profiles** for JSON backups.
+The driver reads the onboard gamepad profile and switch travel on connection. Later reads follow **Device Settings → Settings refresh interval** and preserve pending edits for the same keyboard and profile. Apply checks the keyboard’s actual travel limits before uploading. Use **My Profiles** for JSON backups.
 
-**v0.4 and newer save applied gamepad mappings in the active onboard profile.** Apply once after upgrading, then the saved assignments, output mode, ranges and stick settings are restored after power loss. A profile without a valid saved mapping starts empty. v0.2/v0.3 remain session-only. Browser drafts are kept separately and automatic connection reads no longer overwrite them; Apply activates/saves the draft, while an explicit Read replaces it with the keyboard’s settings. See the [v0.4 reconnect fix](docs/firmware-research/gamepad/RECONNECT_FIX_V04.md). **v0.5 fixes simultaneous controller keys and release updates** by preserving the native scanner’s event history around keyboard suppression; see the [rollover investigation](docs/firmware-research/gamepad/ROLLOVER_FIX_V05.md). **v0.6 adds explicit normal-key releases** and keeps suppression active through sensor faults and pending USB changes; see the [keyboard-release fix](docs/firmware-research/gamepad/KEYBOARD_RELEASE_FIX_V06.md). **v0.7 adds exact physical keyboard-output gates, momentary Fn press ownership and a real millisecond clock.** It also stages Transparent above Fn triggers and requests a prompt LED frame on layer changes. See the [input/Fn/timing report](docs/firmware-research/gamepad/INPUT_FN_TIMING_FIX_V07.md). **v0.8 removes repeated scan/release processing, caches controller calculations and corrects the sparse physical matrix.** See the [optimization report](docs/firmware-research/gamepad/SCAN_FN_OPTIMIZATION_V08.md); physical LED latency remains to be measured.
+**v0.4 and newer save applied gamepad mappings in the active onboard profile.** Apply once after upgrading, then the saved assignments, output mode, ranges and stick settings are restored after power loss. A profile without a valid saved mapping starts empty. v0.2/v0.3 remain session-only. The editor starts from the connected keyboard. It ignores older browser drafts from previous sessions. Apply pending edits before exporting or closing the tab. See the [v0.4 reconnect fix](docs/firmware-research/gamepad/RECONNECT_FIX_V04.md). **v0.5 fixes simultaneous controller keys and release updates** by preserving the native scanner’s event history around keyboard suppression; see the [rollover investigation](docs/firmware-research/gamepad/ROLLOVER_FIX_V05.md). **v0.6 adds explicit normal-key releases** and keeps suppression active through sensor faults and pending USB changes; see the [keyboard-release fix](docs/firmware-research/gamepad/KEYBOARD_RELEASE_FIX_V06.md). **v0.7 adds exact physical keyboard-output gates, momentary Fn press ownership and a real millisecond clock.** It also stages Transparent above Fn triggers and requests a prompt LED frame on layer changes. See the [input/Fn/timing report](docs/firmware-research/gamepad/INPUT_FN_TIMING_FIX_V07.md). **v0.8 removes repeated scan/release processing, caches controller calculations and corrects the sparse physical matrix.** See the [optimization report](docs/firmware-research/gamepad/SCAN_FN_OPTIMIZATION_V08.md); physical LED latency remains to be measured.
 
 ### Software Solution
 

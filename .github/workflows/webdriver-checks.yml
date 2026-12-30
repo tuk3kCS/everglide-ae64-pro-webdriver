@@ -29,3 +29,4 @@ jobs:
           node tests/profiles/save-flow-browser-tests.cjs
           node tests/profiles/save-reliability-browser-tests.cjs
           node tests/remap-browser-tests.cjs
+          node tests/gamepad/workspace-browser-tests.cjs

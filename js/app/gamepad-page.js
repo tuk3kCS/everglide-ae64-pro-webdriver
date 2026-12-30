@@ -27,13 +27,18 @@ function updateToolShell() {
   if (!document.querySelector("#workspace")?.classList.contains?.("hidden") && window.location && window.location.hash !== `#${route}`)
     window.history?.replaceState(null, "", `${window.location.pathname || ""}${window.location.search || ""}#${route}`);
 }
+function isGamepadDemo() {
+  const firmware = state.hardware.info?.customFirmware;
+  return !connected() || !firmware || !profileHasCurves(firmware);
+}
 function gamepadPage() {
-  return `<section class="gamepad-studio" id="gamepadHardware" aria-label="⟦gamepad-page.HardwareSolutionControllerConfiguration⟧">
+  const demo = isGamepadDemo();
+  return `<section class="gamepad-studio${demo ? " gp-demo" : ""}" id="gamepadHardware" aria-label="⟦gamepad-page.HardwareSolutionControllerConfiguration⟧">
     ${window.AE64GamepadTemplate}
     <details class="panel gp-help">
       <summary data-keyboard-input="allow">⟦panels.FirmwareAndSoftwareOptions⟧</summary>
       <div class="hardware-solution-info">
-        <div><h3>⟦hardwareSolution⟧</h3><p>⟦gamepad-page.FourPointCurvesRequireCustomFirmwareV0Gamepad⟧</p></div>
+        <div><h3>⟦hardwareSolution⟧</h3><p>⟦gp.hardwareHelp⟧</p></div>
         <button class="button ghost small" type="button" id="openHardwareFirmware" data-keyboard-input="allow">⟦gamepad-page.ChooseHardwareFirmware⟧</button>
       </div>
       <div class="gp-alternative">
@@ -62,7 +67,13 @@ function updateHardwareSolutionInfo(capabilities) {
   if (panel) { panel.hidden = supported; panel.classList.toggle("hidden", supported); }
 }
 function bindGamepadPage() {
-  if (typeof offerSavedGamepadDraft === "function") offerSavedGamepadDraft();
+  const root = document.querySelector("#gamepadHardware");
+  const demo = isGamepadDemo();
+  root.querySelector("#gamepadDemo").hidden = !demo;
+  if (demo) root.querySelector("#resetGamepadDemo").addEventListener("click", () => {
+    gamepadView = "setup";
+    render();
+  });
   document.querySelector("#openHardwareFirmware")?.addEventListener("click", () => {
     firmwareView.selectedId = "v0.16.2-Safe-Mode";
     firmwareView.loadGeneration++; firmwareView.loading = false; firmwareView.prepared = null; firmwareView.selectionError = "";
@@ -73,16 +84,17 @@ function bindGamepadPage() {
     gamepadStudioSelection?.profile === gamepadStudioTarget.profile;
   const inspectorKey = inspectorGamepadKey;
   inspectorGamepadKey = null;
-  activeGamepadStudio = window.AE64GamepadStudio.mount(document.querySelector("#gamepadHardware"), {
+  activeGamepadStudio = window.AE64GamepadStudio.mount(root, {
+    demo,
     storage: driverStorage,
     sharedApply: true,
     // A reverted edit can match the old fingerprint after a lost acknowledgement.
     preserveDraft: typeof matchesGamepadDraftTarget === "function" && matchesGamepadDraftTarget(),
     onKeyboardRender: window.paintReloadedKeyPreview,
     selection: inspectorKey != null ? { key: inspectorKey } : sameTarget ? gamepadStudioSelection?.editor : null,
-    onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),
-    canEdit: () => (!state.writeInFlight || saveUI.background) && gamepadDraftCanBeEdited(),
-    canProbeGamepad: () => Boolean(state.hardware?.info?.customFirmware),
+    onDraft: demo ? null : stageGamepadChange,
+    canEdit: () => demo || ((!state.writeInFlight || saveUI.background) && gamepadDraftCanBeEdited()),
+    canProbeGamepad: () => !demo,
     getTransport: () => state.firmwareBusy || state.bootloaderConnected || state.profileNeedsReload || state.profileSyncInFlight ? null : state.transport,
     getKeyTravel: gamepadSwitchTravel,
     onRead: rememberGamepadProfile, onApplied: rememberGamepadProfile,

@@ -941,7 +941,9 @@ function renderStatus() {
     : "offline";
   renderSaveControls();
   const pageContent = document.querySelector("#pageContent");
-  if (pageContent) pageContent.inert = Boolean(writing || (saveUI.parked && !isFirmwarePage()) || state.recoveryBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight || state.profileNeedsReload && connected() && !isFirmwarePage());
+  // A parked edit for another keyboard blocks writes, but the demo has no save path.
+  const demo = state.page === "gamepad" && document.querySelector("#gamepadHardware.gp-demo");
+  if (pageContent) pageContent.inert = Boolean(writing || (saveUI.parked && !isFirmwarePage() && !demo) || state.recoveryBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight || state.profileNeedsReload && connected() && !isFirmwarePage());
   const restore = document.querySelector("#restoreTypingProfile");
   if (restore) restore.disabled = !connected() || toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy;
   document.querySelector("#connectionLabel").textContent = state.bootloaderConnected ? (state.transport?.connected ? "⟦pages.RecoveryModeFirmwareRequired⟧" : "⟦pages.RecoveryKeyboardDisconnected⟧") : connected()

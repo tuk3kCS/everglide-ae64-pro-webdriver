@@ -44,13 +44,6 @@ function revertGamepadChange() {
   if (pendingGamepad) saveGamepadBaseline(canApplyGamepadChange() ? gamepadOverview.config : pendingGamepad.original);
 }
 
-function offerSavedGamepadDraft() {
-  if (pendingGamepad) return;
-  const draft = gamepadDraft();
-  if (gamepadDraftHasChanges(draft) && !gamepadConfigurationEqual(draft, window.AE64GamepadModel.emptyProfile()))
-    pendingGamepad = { original: window.AE64GamepadModel.emptyProfile(), profile: null, serial: null, device: null, auto: false };
-}
-
 function gamepadDraftCanBeEdited() {
   return !pendingGamepad || !connected() || matchesGamepadDraftTarget();
 }
@@ -86,17 +79,12 @@ function gamepadConfigurationEqual(a, b) {
   const fields = (c) => [c.mode, c.transport, c.bindings, c.sticks];
   return JSON.stringify(fields(a)) === JSON.stringify(fields(b));
 }
-function gamepadDraftHasChanges(draft) {
-  if (!draft) return false;
-  try {
-    const saved = JSON.parse(driverStorage.getItem(gamepadDraftKey));
-    return saved.keyboardFingerprint !== JSON.stringify([draft.mode, draft.transport, draft.bindings, draft.sticks]);
-  } catch (_) { return true; }
-}
 function gamepadOverviewSnapshot() {
-  const active = connected() && gamepadOverview.transport === state.transport && gamepadOverview.profileIndex === Number(state.profile?.profileIndex || 0) ? gamepadOverview.config : null,
-    draft = gamepadDraft(), config = active && !matchesGamepadDraftTarget() && !gamepadDraftHasChanges(draft) ? active : draft || active,
-    source = active && gamepadConfigurationEqual(config, active) ? "active" : draft ? "draft" : "none";
+  const active = connected() && gamepadOverview.transport === state.transport &&
+    gamepadOverview.profileIndex === Number(state.profile?.profileIndex || 0) ? gamepadOverview.config : null;
+  const draft = matchesGamepadDraftTarget() ? gamepadDraft() : null;
+  const config = draft || active;
+  const source = active && gamepadConfigurationEqual(config, active) ? "active" : draft ? "draft" : "none";
   return { config, source, disabled: config?.mode === "off" };
 }
 function rememberGamepadProfile(config, transport) {
