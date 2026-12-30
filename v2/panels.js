@@ -514,7 +514,7 @@ function paintStripColorWindow(layout) {
   const apply = document.createElement("button");
   apply.type = "button";
   apply.className = "button primary strip-color-apply";
-  apply.textContent = "⟦applyChanges⟧";
+  apply.textContent = "⟦save.review⟧";
   apply.disabled = document.querySelector("#applyButton").disabled;
   apply.setAttribute("data-keyboard-input", "allow");
   apply.addEventListener("click", () => {

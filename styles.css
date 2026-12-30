@@ -1123,8 +1123,19 @@ button { color: inherit; }
 .app-dialog .dialog-copy p:last-child { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .dialog-icon { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid rgb(255 195 109 / 42%); border-radius: 50%; background: rgb(255 195 109 / 10%); color: var(--amber); font-size: 20px; font-weight: 900; }
 .change-review-list { grid-column: 1 / -1; display: grid; gap: 7px; max-height: 280px; overflow: auto; margin: 20px 0 0; padding: 13px 13px 13px 34px; border: 1px solid var(--line-soft); border-radius: 10px; background: #07141f; }
-.change-review-list li { color: #c7d8e2; font-size: 12px; line-height: 1.5; }
-.change-review-list li::marker { color: var(--mint); }
+#applyReviewDialog { width: min(610px, calc(100vw - 24px)); }
+#applyReviewDialog form { grid-template-columns: auto minmax(0,1fr); }
+.review-hint, .review-footer { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.review-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; min-height: 32px; }
+#undoReviewRemoval[hidden] { display: none; }
+#applyReviewDialog .change-review-list { padding: 4px 12px; gap: 0; margin-top: 10px; max-height: min(46vh, 460px); background: var(--panel); }
+.change-review-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.change-review-list li + li { border-top: 1px solid var(--line-soft); }
+.change-review-list small { display: block; font-size: 12px; color: var(--muted); }
+.change-review-list .review-child { padding-left: 19px; border-left: 2px solid var(--mint); font-size: 13px; }
+.change-review-list button { flex: none; height: 34px; width: 34px; border-radius: 7px; background: transparent; color: var(--muted); border: 1px solid transparent; cursor: pointer; font-size: 21px; line-height: 1; }
+.change-review-list button:is(:hover,:focus-visible) { color: var(--text); background: rgb(235 95 85 / 18%); border-color: #e36661; }
+#applyReviewDialog .dialog-actions { flex-wrap: wrap; margin-top: 12px; }
 .dialog-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 19px; }
 .compact-dialog { width: min(450px, calc(100vw - 34px)); }
 .compact-dialog form { grid-template-columns: 1fr; }
@@ -1165,6 +1176,19 @@ button { color: inherit; }
 .socd-tutorial-grid strong { color: var(--mint); font-size: 12px; }
 .socd-tutorial-grid p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .calibration-recommendation-dialog .dialog-copy p + p { margin-top: 7px; color: var(--amber); }
+.status-strip { flex-wrap: wrap; height: auto; }
+.status-strip button[hidden], #reviewOffline[hidden] { display: none; }
+.status-strip #dirtyStatus { overflow-wrap: anywhere; }
+.status-strip #dirtyStatus.save-error { color: var(--amber); }
+.status-strip #undoDiscard, .status-strip #checkSave { color: var(--mint); min-height: 28px; padding: 3px 9px; }
+#discardDialog .dialog-actions { flex-wrap: wrap; }
+.typing-restore-dialog { width: min(32rem, calc(100vw - 1.5rem)); }
+.typing-restore-dialog .typing-restore-scope { display: grid; gap: .625rem; }
+.typing-restore-dialog .typing-restore-scope label { align-items: center; }
+.typing-restore-dialog .typing-restore-scope label span { color: var(--text); font-weight: 600; }
+.typing-restore-dialog .typing-restore-scope input { margin: 0; }
+.typing-restore-dialog .typing-restore-scope label:focus-within { outline: 2px solid var(--mint); outline-offset: 2px; }
+.typing-restore-dialog .typing-restore-scope label:has([value="all"]:checked) { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 8%, var(--panel)); }
 .typing-restore-scope { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; }
 .typing-restore-scope legend { padding: 0 0 8px; font-weight: 650; }
 .typing-restore-scope label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }

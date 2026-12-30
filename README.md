@@ -139,9 +139,13 @@ After connecting, the driver shows the custom firmware showcase if due, then rec
 
 1. Connect and let the driver read the keyboard’s settings.
 2. Select the active onboard profile in the sidebar. Each of the four profiles has Main, Fn1, Fn2, and Fn3 keymap layers.
-3. Make changes, review the staged edits, then use **Apply changes** to write and verify them. **Revert** discards ordinary staged keyboard edits.
+3. Select **Review changes** to see edits across tabs. Use **×** to exclude a change and **Undo removal** to put it back. Removing a new Rapid Trigger activation also removes its linked sensitivities for that key. **Cancel** keeps the draft. **Apply changes** writes the remaining edits to the keyboard.
 
-**Apply changes** and **Revert** cover keyboard settings, Gamepad mappings, and custom Fn colors. **Auto apply** saves completed edits as soon as the keyboard is ready. Firmware flashing and the Xbox USB device toggle use their own controls.
+**Discard edits** clears unsaved changes. **Undo discard** restores the draft for review until you edit again or change the keyboard, profile or session. Settings already verified on the keyboard stay in place.
+
+**Auto Apply** waits 750 ms after a routine edit, including actuation, ordinary remaps, gamepad tuning and lighting. The status bar separates automatic edits from those awaiting review. Imports, Per LED RGB, USB polling rate, advanced assignments, macros and OS changes require review. Enabling Auto Apply with a pending draft holds that draft for review. Firmware flashing and the Xbox USB device toggle use their own controls.
+
+Keep the tab open while editing offline. On reconnect, the driver compares the draft with the matching keyboard, profile and OS before you review it. After a partial save, use **Review & retry** for remaining edits or **Check keyboard** if a write could not be confirmed. An interrupted full profile import must be imported again.
 
 ### Remap several keys at once
 
@@ -151,7 +155,7 @@ Choose **Unassigned** to clear the regular key output on the selected layer. Sep
 
 ### Where to save spare profiles
 
-In **My Profiles**, drag an onboard profile to the storage location you want. Copying another onboard slot temporarily activates it, then restores the slot you were using. Apply or revert pending edits first.
+In **My Profiles**, drag an onboard profile to the storage location you want. Copying another onboard slot temporarily activates it, then restores the slot you were using. Apply or discard pending edits first.
 
 | Destination | Where the copy lives | How to use it |
 | --- | --- | --- |
@@ -164,7 +168,7 @@ On [ae64pro.pages.dev](https://ae64pro.pages.dev/), open **My Profiles** to see 
 
 **Anyone who knows your serial can read, replace or delete your cloud profiles, including macros.** The same collection follows a keyboard to its next owner. Avoid saving sensitive macros and keep an independent JSON export.
 
-- Apply or revert pending edits, then drag an onboard card into a cloud slot or use **Save to Cloud**. Reading an inactive profile temporarily activates it.
+- Apply or discard pending edits, then drag an onboard card into a cloud slot or use **Save to Cloud**. Reading an inactive profile temporarily activates it.
 - **Edit** changes a cloud draft. Rename the profile, change brightness and colors, or edit individual settings as JSON. **Delete** removes only the cloud copy.
 - Drag a cloud card onto an onboard slot or use **Load to Keyboard**. Review firmware compatibility and shared changes before confirming. The outgoing profile is backed up in **Inactive profiles** in this browser. Download its JSON to retain the original shared settings.
 - If the service is unavailable, you can still use onboard profiles. Use **Retry** to reconnect. The [API and testing guide](cloud-worker/README.md) covers storage and deployment.
@@ -175,7 +179,7 @@ Backups from v0.20 and v0.20.1 include the two profile lighting switches when su
 
 Switching from the v0.1.0.0 base to v0.1.3.0, including **v0.19.4, v0.20 and v0.20.1 Endgame**, can reset profiles and calibration. The Web Driver converts saved settings locally using the connected keyboard’s controls. It never copies raw flash pages.
 
-1. Connect in normal mode, apply or revert pending edits, then open **Firmware → Back up four profiles**. Leave the keyboard connected while the driver visits each slot and returns to the starting profile. Check that the JSON file downloaded before flashing. If you use both Windows and macOS layouts, repeat in the other layout and keep both files.
+1. Connect in normal mode, apply or discard pending edits, then open **Firmware → Back up four profiles**. Leave the keyboard connected while the driver visits each slot and returns to the starting profile. Check that the JSON file downloaded before flashing. If you use both Windows and macOS layouts, repeat in the other layout and keep both files.
 2. Review and install the firmware separately. The backup button closes the flash review without starting an update. Recovery mode cannot read profiles.
 3. Reconnect in the same OS layout. Open **Firmware → Convert and restore** and select your backup. A four-profile backup replaces the corresponding slots. A single version 2 profile export targets the active slot.
 4. Review the destination, skipped settings and device-wide values. Confirm only if you trust the file. Keep the keyboard connected and avoid switching profiles. If verification fails, check the completed slots and the last attempted slot before retrying.
@@ -186,7 +190,7 @@ The backup includes profile names, four keymap layers, actuation and Rapid Trigg
 
 ### My Profiles
 
-Connect the keyboard, apply or revert pending edits, then choose **My Profiles → Export**. Both options download one JSON file.
+Connect the keyboard, apply or discard pending edits, then choose **My Profiles → Export**. Both options download one JSON file.
 
 | Export option | What it saves | What Import does |
 | --- | --- | --- |
@@ -254,7 +258,7 @@ The experimental **XInput + Fn RGB** firmware adds independent static per-key co
 - Keyboard and light-strip settings, per-key colors, and all three supported Fn color profiles are read automatically on connection and profile changes. A Refresh lighting button retries failed reads without replacing staged colors.
 - Choose the active profile in the sidebar, then select a Fn lighting button. There is no additional profile or layer dropdown inside the editor.
 - The shared keyboard switches to that Fn layer’s color draft. Drag on it to select keys, then choose a color; black turns a selected key off.
-- Enable the layer’s custom colors and use **Apply changes** in the top bar to save them, or enable **Auto apply**.
+- Enable the layer’s custom colors and use **Review changes** → **Apply changes** to save them, or enable **Auto Apply**.
 - Holding a key mapped to that Fn layer displays the saved static colors on the keyboard. Releasing Fn restores the normal effect. Disabling custom colors restores the factory Fn action-group colors.
 
 Fn colors persist in the keyboard’s profile storage. They use the factory Fn intensity convention rather than the normal effect’s brightness slider. During editing, the preview shows the selected color draft, not a live reading of the physical Fn overlay. The perimeter strip keeps its normal settings and is not selectable in the Fn editor.
@@ -275,7 +279,7 @@ In the Reloaded workspace, Gamepad has three tabs.
 - **Analog tuning** keeps the keyboard visible so you can select another assigned key without returning to Setup. Tune the travel window, curve, and stick response here. Each analog assignment has its own curve. Drag its four points, use the arrow keys, or enter a point’s travel in millimeters and output from 0 to 255. Digital buttons use the key’s normal actuation and Rapid Trigger settings.
 - **Tester** shows the axes and button values reported by the browser when you press a controller button.
 
-The shared top-bar **Apply changes** saves to the active onboard profile. **Auto apply** saves after you release a curve point. The **Xbox controller device** switch is on the right of the connection bar. Supported builds expose controller diagnostics and the session report rate under **Profile settings** in Reloaded.
+**Review changes** → **Apply changes** saves to the active onboard profile. **Auto Apply** saves after you release a curve point. The **Xbox controller device** switch is on the right of the connection bar. Supported builds expose controller diagnostics and the session report rate under **Profile settings** in Reloaded.
 
 **Upgrading to v0.10** starts each onboard gamepad slot with no assignments. Export older mappings using the earlier driver before flashing and load the JSON through **My Profiles → Import**. Main RGB, Fn colors, and the Xbox USB preference keep their existing formats. See the [curve investigation and firmware format](docs/firmware-research/gamepad/ANALOG_CURVES_V010.md).
 
@@ -289,7 +293,7 @@ Controller icons appear in the assignment picker, mapped keys, and Overview. Ove
 | Keyboard + Controller | Send both inputs, each according to its own travel/actuation settings. | Work as keyboard keys. |
 | Gamepad off | Send normal keyboard input; controller output is neutral and mappings are preserved. | Work as keyboard keys. |
 
-Use the top-bar **Apply changes** after changing modes or mappings, or enable **Auto apply**. Gamepad off mutes controller output. The Xbox USB device switch controls whether Windows sees the controller.
+Use **Review changes** → **Apply changes** after changing modes or mappings, or enable **Auto Apply**. Gamepad off mutes controller output. The Xbox USB device switch controls whether Windows sees the controller.
 
 From **v0.3** onward, the separate **Xbox controller device** switch removes or restores the controller interface through a brief USB reconnect. The driver verifies the same keyboard and requested state before reporting success. In v0.8.1 and newer, this choice is saved across power loss and applies across onboard profiles. After upgrading from v0.8, turn it off once to save the disabled preference. Earlier builds keep the choice until power loss. A keyboard without a saved preference starts enabled. Windows may retain historical hidden device entries. v0.2 keeps the switch disabled. See the [USB persistence report](docs/firmware-research/gamepad/USB_PERSISTENCE_V081.md).
 

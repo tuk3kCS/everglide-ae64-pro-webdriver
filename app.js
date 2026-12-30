@@ -153,6 +153,8 @@ function keyboardInputAllowed(target) {
 }
 
 function suppressPageKeyboardInput(event) {
+  // Allow navigation and dismissal without letting test keystrokes confirm a write.
+  if (["Escape", "Tab"].includes(event.key) && event.target?.closest?.("#applyReviewDialog[open], #discardDialog[open], .work-actions, #statusStrip")) return;
   if (keyboardInputAllowed(event.target)) return;
   event.preventDefault();
   if (typeof event.stopImmediatePropagation === "function")
@@ -179,6 +181,9 @@ for (const type of ["pointerup", "pointercancel"]) {
   }, true);
 }
 document.addEventListener("close", () => scheduleAutoApply(), true);
+document.addEventListener("focusout", event => {
+  if (event.target?.matches?.('#pageContent input[type="number"]')) queueMicrotask(scheduleAutoApply);
+});
 
 document
   .querySelectorAll("#connectButton,#heroConnect")
@@ -191,7 +196,9 @@ document
   .addEventListener("click", requestApplyChanges);
 document
   .querySelector("#revertButton")
-  .addEventListener("click", revertChanges);
+  .addEventListener("click", () => requestDiscard());
+document.querySelector("#undoDiscard")?.addEventListener("click", () => undoDiscard());
+document.querySelector("#checkSave")?.addEventListener("click", () => checkSavedChanges());
 document
   .querySelector("#autoApplyToggle")
   .addEventListener("change", (event) => setAutoApply(event.target.checked));
@@ -214,8 +221,7 @@ document
   .querySelector("#quickProfileRename")
   .addEventListener("click", openProfileRename);
 document.querySelector("#confirmApplyButton").addEventListener("click", () => {
-  closeDialog(document.querySelector("#applyReviewDialog"));
-  applyChanges();
+  confirmApplyReview();
 });
 document
   .querySelector("#advancedInfoDialog")
@@ -260,6 +266,7 @@ if (navigator.hid) {
     if (event.device === state.knownDevice) state.knownDevice = null;
     if (event.device === state.transport?.device) {
       const disconnected = state.transport;
+      if (!state.firmwareBusy && !state.recoveryBusy) detachSaveDraft();
       globalThis.AE64Cloud?.disconnect();
       state.transport = null;
       state.hardware.recovery = null;
@@ -298,7 +305,7 @@ Promise.allSettled([loadLanguages(), loadSwitchCatalog()]).finally(
 );
 
 document.querySelector("#openFirmwareTools")?.addEventListener("click", () => { state.page = "firmware"; openWorkspace(); });
-window.addEventListener("beforeunload", (event) => { if (state.firmwareBusy || state.fnLightingBusy || state.writeInFlight || state.profileRestoreInFlight) { event.preventDefault(); event.returnValue = ""; } });
+window.addEventListener("beforeunload", (event) => { if (state.firmwareBusy || state.fnLightingBusy || state.writeInFlight || state.profileRestoreInFlight || pendingChangeCount()) { event.preventDefault(); event.returnValue = ""; } });
 const toolRoute = window.location?.hash?.slice(1);
 if (["overview", "keymap", "performance", "advanced", "lighting", "settings", "diagnostics", "about", "gamepad", "firmware"].includes(toolRoute)) { state.page = toolRoute; openWorkspace(); }
 

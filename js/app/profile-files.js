@@ -755,7 +755,7 @@ function openTypingRestoreDialog() {
   const transport = state.transport, slot = Number(state.profile.profileIndex), bank = Number(state.profile.settings.systemMode);
   const name = state.hardware.configNames[slot] || `Profile ${slot + 1}`;
   const dialog = document.createElement("dialog");
-  dialog.className = "app-dialog";
+  dialog.className = "app-dialog export-scope-dialog typing-restore-dialog";
   dialog.setAttribute("aria-labelledby", "typingRestoreTitle");
   dialog.setAttribute("aria-describedby", "typingRestoreNote");
   dialog.setAttribute("data-keyboard-input", "allow");
@@ -876,7 +876,6 @@ async function importProfileBundle(data) {
   });
   const note = skipped.length ? " ⟦profile-files.Skipped2⟧ " + skipped.join(", ") + "." : "";
   showToast((!pendingChangeCount() ? "⟦profile-files.CompatibleSettingsAlreadyMatch⟧" :
-    state.autoApply && state.profileTransfer?.auto !== false ? "⟦profile-files.CompatibleSettingsAreReadyForAutoApply⟧" :
     "⟦profile-files.CompatibleSettingsAreStagedReviewAndApplyThem⟧") + note);
 }
 
@@ -896,7 +895,7 @@ async function importGamepadBackup(data) {
     await assertProfileTransferTarget(transport, slot);
     driverStorage.setItem(gamepadDraftKey, JSON.stringify(config));
     rememberGamepadProfile(onboard.config, transport);
-    stageGamepadChange(config, onboard.config);
+    stageGamepadChange(config, onboard.config, {automatic:false});
     return true;
   });
   showToast(staged ? "⟦profile-files.GamepadSettingsStagedForTheActiveProfile⟧" : "⟦profile-files.TheOnboardGamepadAlreadyMatchesThisBackup⟧");

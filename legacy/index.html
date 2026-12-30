@@ -42,7 +42,7 @@
       ]
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=remap-multi-1">
+  <link rel="stylesheet" href="styles.css?v=save-flow-1">
   <link rel="stylesheet" href="js/app/inspector.css">
   <link rel="stylesheet" href="js/gamepad/studio.css">
   <link rel="stylesheet" href="js/gamepad/controller-icons.css">
@@ -118,7 +118,7 @@
         <button data-page="diagnostics" type="button"><span>≋</span><b data-i18n="diagnostics">⟦diagnostics⟧</b></button>
         <button data-page="about" type="button"><span>ⓘ</span><b data-i18n="about">⟦about⟧</b></button>
       </nav>
-      <div class="sidebar-note"><i></i><p><strong data-i18n="stagedEdits">⟦stagedEdits⟧</strong><br><span id="stagedEditsBody" data-i18n="stagedEditsBody">⟦stagedEditsBody⟧</span></p></div>
+      <div class="sidebar-note"><i></i><p><strong data-i18n="stagedEdits">⟦stagedEdits⟧</strong><br><span id="stagedEditsBody">⟦stagedEditsBody⟧</span></p></div>
       <section class="sidebar-controls sidebar-preferences" aria-label="⟦index.LanguageAndAppearance⟧">
         <label><span data-i18n="language">⟦language⟧</span><select class="language-select"></select></label>
         <label><span>⟦theme⟧</span><select id="sidebarThemeSelect" aria-label="⟦index.AppearanceTheme⟧"><option value="mint">⟦mintTheme⟧</option><option value="dark">⟦darkTheme⟧</option><option value="light">⟦lightTheme⟧</option></select></label>
@@ -137,18 +137,20 @@
             <h1 id="pageTitle">⟦overview⟧</h1>
           </div>
           <div class="work-actions">
-            <label class="auto-apply-control" title="⟦index.ExperimentalWriteEachCompletedEditToTheKeyboard⟧">
+            <label class="auto-apply-control" title="⟦save.hint⟧">
               <span><b data-i18n="autoApply">⟦autoApply⟧</b></span>
-              <input class="toggle" id="autoApplyToggle" type="checkbox" aria-describedby="autoApplyHint">
-              <span class="sr-only" id="autoApplyHint" data-i18n="autoApplyHint">⟦autoApplyHint⟧</span>
+              <input class="toggle" id="autoApplyToggle" data-keyboard-input="allow" type="checkbox" aria-describedby="autoApplyHint">
+              <span class="sr-only" id="autoApplyHint" data-i18n="save.hint">⟦save.hint⟧</span>
             </label>
-            <button class="button ghost" id="revertButton" type="button" data-i18n="revert">⟦revert⟧</button>
-            <button class="button primary" id="applyButton" type="button" data-i18n="applyChanges">⟦applyChanges⟧</button>
+            <button class="button ghost" id="revertButton" type="button" data-keyboard-input="allow">⟦save.discard⟧</button>
+            <button class="button primary" id="applyButton" type="button" data-keyboard-input="allow">⟦save.review⟧</button>
           </div>
         </header>
         <div class="status-strip" id="statusStrip">
           <span><i id="connectionDot"></i><b id="connectionStatus" data-i18n="offline">⟦offline⟧</b></span>
-          <span id="dirtyStatus" data-i18n="noPendingChanges">⟦noPendingChanges⟧</span>
+          <span id="dirtyStatus" role="status" aria-live="polite">⟦noPendingChanges⟧</span>
+          <button type="button" class="button ghost small" id="undoDiscard" data-keyboard-input="allow" hidden>⟦save.undo⟧</button>
+          <button type="button" class="button ghost small" id="checkSave" data-keyboard-input="allow" hidden>⟦save.checkButton⟧</button>
         </div>
       </div>
       <div class="page" id="pageContent"></div>
@@ -156,18 +158,36 @@
   </section>
 
   <input class="hidden" id="profileFileInput" type="file" accept="application/json,.json">
+  <dialog class="app-dialog compact-dialog" id="discardDialog" aria-labelledby="discardTitle">
+    <form method="dialog">
+      <div class="dialog-copy">
+        <h2 id="discardTitle">⟦save.discardTitle⟧</h2>
+        <p>⟦save.discardNote⟧</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel" autofocus>⟦cancel⟧</button>
+        <button class="button danger" value="discard">⟦save.discard⟧</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="app-dialog" id="applyReviewDialog" aria-labelledby="applyReviewTitle">
     <form method="dialog">
       <div class="dialog-icon warning" aria-hidden="true">!</div>
       <div class="dialog-copy">
-        <p class="eyebrow" data-i18n="writeToKeyboard">⟦writeToKeyboard⟧</p>
+        <p class="eyebrow">⟦writeToKeyboard⟧</p>
         <h2 id="applyReviewTitle" data-i18n="applyReviewTitle">⟦applyReviewTitle⟧</h2>
         <p data-i18n="applyReviewWarning">⟦applyReviewWarning⟧</p>
       </div>
-      <ul class="change-review-list" id="applyReviewList"></ul>
+      <p class="review-hint" id="reviewOffline" hidden>⟦save.offlineReview⟧</p>
+      <p class="review-hint" data-i18n="review.hint">⟦review.hint⟧</p>
+      <ul class="change-review-list" id="applyReviewList" data-keyboard-input="allow"></ul>
+      <div class="review-footer">
+        <span id="reviewStatus" role="status"></span>
+        <button type="button" class="button small ghost" hidden id="undoReviewRemoval" data-keyboard-input="allow" data-i18n="undoRemoval">⟦undoRemoval⟧</button>
+      </div>
       <div class="dialog-actions">
         <button class="button ghost" type="submit" value="cancel" data-i18n="cancel">⟦cancel⟧</button>
-        <button class="button primary" id="confirmApplyButton" type="button" data-i18n="writeNow">⟦writeNow⟧</button>
+        <button class="button primary" id="confirmApplyButton" type="button">⟦writeNow⟧</button>
       </div>
     </form>
   </dialog>
@@ -308,7 +328,7 @@
   <script src="js/gamepad/icons.js"></script>
   <script src="js/gamepad/protocol.js?v=v0201-identity"></script>
   <script src="js/gamepad/template.js"></script>
-  <script src="js/gamepad/studio.js?v=v017-safe-mode"></script>
+  <script src="js/gamepad/studio.js?v=save-flow-1"></script>
   <script src="js/firmware/flasher.js?v=v0201-identity"></script>
   <script src="js/firmware/reconnect.js"></script>
   <script src="js/lighting/fn-rgb.js"></script>
@@ -327,29 +347,33 @@
   <script src="js/lighting/ns-led.js?v=v0201"></script>
   <script src="js/lighting/max-preview.js?v=v019"></script>
   <script src="js/app/max-led.js?v=v0191"></script>
-  <script src="js/app/ns-led.js?v=v0193"></script>
+  <script src="js/app/ns-led.js?v=save-flow-1"></script>
   <script src="js/app/lighting-color.js?v=v019"></script>
   <script src="js/app/gamepad-usb.js?v=v017-safe-mode"></script>
-  <script src="js/app/gamepad-page.js?v=v0161-qualification"></script>
-  <script src="js/app/gamepad-overview.js"></script>
+  <script src="js/app/gamepad-page.js?v=save-flow-1"></script>
+  <script src="js/app/gamepad-overview.js?v=save-flow-1"></script>
   <script src="js/app/firmware-page.js?v=v0201-identity"></script>
-  <script src="js/app/fn-lighting.js"></script>
+  <script src="js/app/fn-lighting.js?v=save-flow-1"></script>
   <script src="js/app/lighting-preview.js?v=main-replay"></script>
   <script src="js/app/flash-inventory.js?v=diagnostics-dashboard"></script>
   <script src="js/app/recovery-setup.js?v=v0201-identity"></script>
   <script src="js/app/diagnostics.js?v=v0201-identity"></script>
   <script src="js/app/socd3.js?v=v019"></script>
   <script src="js/app/inspector.js"></script>
-  <script src="js/app/pages.js?v=remap-multi-1"></script>
+  <script src="js/app/pages.js?v=save-flow-1"></script>
   <script src="js/app/runtime-diagnostics.js?v=v0147-keyboard"></script>
   <script src="js/app/scan-rate.js?v=v0193"></script>
   <script src="js/app/interactions.js?v=remap-multi-1"></script>
-  <script src="js/app/device.js?v=v019"></script>
+  <script src="js/app/device.js?v=save-flow-1"></script>
   <script src="js/app/live.js"></script>
-  <script src="js/app/profiles.js?v=profile-scope"></script>
-  <script src="js/app/profile-files.js?v=v0193"></script>
+  <script src="js/app/save-controls.js?v=save-flow-1"></script>
+  <script src="js/app/save-drafts.js?v=save-flow-1"></script>
+  <script src="js/app/save-batch.js?v=save-flow-1"></script>
+  <script src="js/app/profiles.js?v=save-flow-1"></script>
+  <script src="js/app/change-review.js?v=save-flow-1"></script>
+  <script src="js/app/profile-files.js?v=save-flow-1"></script>
   <script src="js/app/profile-migration.js?v=v0201-profiles"></script>
-  <script src="js/app/profile-refresh.js"></script>
-  <script src="app.js?v=stable-releases"></script>
+  <script src="js/app/profile-refresh.js?v=save-flow-1"></script>
+  <script src="app.js?v=save-flow-1"></script>
 </body>
 </html>

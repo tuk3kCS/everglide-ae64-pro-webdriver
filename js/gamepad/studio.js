@@ -575,6 +575,13 @@
     removeAssignment,
     getSelection: () => ({ key: selectedKey, control: selectedControl, point: selectedPoint }),
     isBusy: () => busy,
+    acceptBackgroundSave(saved, connection) {
+      if (disposed || connection !== getTransport()) return;
+      hardwareProfile = M.validate(saved);
+      hasLocalDraft = draftDiffersFromKeyboard();
+      persist();
+      updateCompatibility();
+    },
     acceptSettingsRefresh(result, usb, connection) {
       if (disposed || busy || !connection?.connected || connection !== getTransport() || curveDrag) return;
       const previousLimits = deviceLimits, previousError = travelError, priorUsb = usbState;

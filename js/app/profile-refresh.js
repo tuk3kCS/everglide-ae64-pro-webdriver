@@ -111,7 +111,7 @@ function applySettingsRefresh(snapshot, deviceSettings, names, transport, slot) 
   const profile = clone(state.profile), lighting = bundle.profile.lighting,
     mainMatrix = bundle.custom.mainRgb || bundle.sharedMain;
   profile.keycodes = bundle.profile.keycodes;
-  profile.performance = tuned;
+  profile.performance = clone(tuned);
   profile.settings = { ...profile.settings, ...deviceSettings, systemMode: bundle.systemMode };
   adoptRefreshedLighting(profile.lighting, lighting, mainMatrix, true);
   adoptRefreshedLighting(profile.lighting.decorative, lighting.decorative, bundle.sharedStrip, false);

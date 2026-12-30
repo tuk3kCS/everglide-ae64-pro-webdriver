@@ -72,6 +72,7 @@ function startProfilePolling() {
   read();
 }
 function openWorkspace() {
+  saveUI.home = false;
   document.querySelector("#topbar").classList.add("hidden");
   document.querySelector("main").classList.add("hidden");
   document.querySelector("#workspace").classList.remove("hidden");
@@ -80,6 +81,8 @@ function openWorkspace() {
 }
 async function returnHome() {
   if (toolOperationBusy()) return;
+  saveUI.home = true;
+  pauseAutoApply();
   disposeGamepadPage();
   if (state.calibrationActive || state.calibrationBusy) await stopCalibration(true);
   stopPolling();
@@ -115,7 +118,8 @@ async function optional(label, operation, fallback = null) {
   }
 }
 
-async function connectKeyboard(device = null, { silent = false, choose = false } = {}) {
+async function connectKeyboard(device = null, { silent = false, choose = false, restarting = false } = {}) {
+  if (state.writeInFlight && !restarting) return false;
   if (firmwareView.detecting) await firmwareView.detectionDone;
   if (state.firmwareBusy || state.gamepadBusy || state.fnLightingBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight) return false;
   if (!choose && state.bootloaderConnected && state.transport?.connected && (!device || state.transport.device === device)) return true;
@@ -132,6 +136,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     );
   try {
     stopProfilePolling();
+    if (!restarting) parkBeforeConnect();
     resetFnLightingCapability();
     if (typeof nsLedSession !== "undefined") nsLedSession = null;
     if (state.transport) await state.transport.close();
@@ -250,6 +255,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     });
     if (!state.hardware.configIndexes.includes(currentConfig))
       throw new Error("⟦device.TheKeyboardReportedAnInvalidOnboardProfile⟧");
+    state.hardware.keycodes.clear();
     state.profile.profileIndex = currentConfig;
     state.profileNeedsReload = false;
     state.profileTransfer = null;
@@ -290,6 +296,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
       throw new Error("⟦device.TheOnboardProfileChangedWhileConnectingReconnectTo⟧");
     state.original = clone(state.profile);
     clearDirty();
+    if (!restarting) await compareParkedDraft();
     log("Connected", {
       boardId: info.boardIdHex,
       firmware: info.firmware,
@@ -308,7 +315,7 @@ async function connectKeyboard(device = null, { silent = false, choose = false }
     if (typeof pendingGamepad !== "undefined" && pendingGamepad && state.page !== "gamepad")
       refreshGamepadOverview(true);
     globalThis.AE64Cloud?.open();
-    showConnectionRecommendations();
+    if (!saveUI.parked && !saveUI.restored) showConnectionRecommendations();
     showToast(`⟦device.Ae64ProConnectedFirmware¦${info.firmwareDisplay || info.firmware}⟧`);
     return true;
   } catch (error) {
@@ -359,7 +366,7 @@ async function reconnectAfterPollingRateChange(original, preferred, expectedRate
     const { transport } = await reconnector.wait({ mode: 0, original, preferred });
     const device = transport.device;
     await transport.close();
-    if (!await connectKeyboard(device, { silent: true }))
+    if (!await connectKeyboard(device, { silent: true, restarting: true }))
       throw new Error("⟦device.TheOriginalKeyboardCouldNotFinishReconnecting⟧");
     if (await state.transport.getReportRate() !== expectedRate)
       throw new Error("⟦device.TheKeyboardReconnectedWithADifferentPollingRate⟧");
@@ -385,8 +392,10 @@ async function readSelectedKey() {
   if (transport !== state.transport || profile !== state.profile.profileIndex) return;
   state.hardware.performance.set(key.id, performance);
   state.hardware.keycodes.set(token, keyRecord.keycode);
-  if (!state.dirty.performance.has(key.id))
-    state.profile.performance[key.id] = performance;
+  if (!state.dirty.performance.has(key.id)) {
+    state.profile.performance[key.id] = { ...performance };
+    state.original.performance[key.id] = { ...performance };
+  }
   if (!state.dirty.mapping.has(token))
     state.profile.keycodes[layer][key.id] = keyRecord.keycode;
   log("Selected key read", {
@@ -430,8 +439,10 @@ async function readAllPerformanceRecords({ renderDuringLoad = true } = {}) {
       }
       const [key, performance] = result.value;
       state.hardware.performance.set(key.id, performance);
-      if (!state.dirty.performance.has(key.id))
-        state.profile.performance[key.id] = performance;
+      if (!state.dirty.performance.has(key.id)) {
+        state.profile.performance[key.id] = { ...performance };
+        state.original.performance[key.id] = { ...performance };
+      }
       loaded += 1;
     });
     if (failed.length)

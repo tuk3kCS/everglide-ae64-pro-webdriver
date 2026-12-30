@@ -56,6 +56,7 @@ function fixture() {
     localStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     openDialog: (dialog) => { dialog.open = true; },
     navigator: { hid: { getDevices: async () => authorized, requestDevice: async (options) => { requests.push(options);return selected ? [selected] : []; }, addEventListener: (type, fn) => hidListeners.set(type, fn) } },
+    saveUI: {}, parkBeforeConnect: no, compareParkedDraft: no, detachSaveDraft: no, pauseAutoApply: no,
     window: null, stopPolling: no, stopTravelPolling: no, stopLightingPolling: no, resetCalibrationSession: no, resetFnLightingCapability: no,
     render: () => { renders++; }, renderStatus: no, log: (...args) => logs.push(args), dirtyCount: () => 0, esc: String,
     connected: () => Boolean(state.transport?.connected && !state.bootloaderConnected),

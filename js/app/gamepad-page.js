@@ -71,7 +71,7 @@ function bindGamepadPage() {
     onKeyboardRender: window.paintReloadedKeyPreview,
     selection: inspectorKey != null ? { key: inspectorKey } : sameTarget ? gamepadStudioSelection?.editor : null,
     onDraft: (config, previous, options) => stageGamepadChange(config, previous, options),
-    canEdit: () => !state.writeInFlight && gamepadDraftCanBeEdited(),
+    canEdit: () => (!state.writeInFlight || saveUI.background) && gamepadDraftCanBeEdited(),
     canProbeGamepad: () => Boolean(state.hardware?.info?.customFirmware),
     getTransport: () => state.firmwareBusy || state.bootloaderConnected || state.profileNeedsReload || state.profileSyncInFlight ? null : state.transport,
     getKeyTravel: gamepadSwitchTravel,

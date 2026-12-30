@@ -30,7 +30,11 @@ function fixture() {
     setTimeout, clearTimeout, console };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, "js/app/mapping.js"), "utf8"), context);
-  vm.runInContext(fs.readFileSync(path.join(root, "js/app/profiles.js"), "utf8"), context);
+  for (const file of ["save-controls", "save-batch", "profiles"])
+    vm.runInContext(fs.readFileSync(path.join(root, "js/app/" + file + ".js"), "utf8"), context);
+  state.original = context.clone(state.profile);
+  context.renderSaveControls = () => {};
+  context.pendingFnLighting = () => [];
   state.transport = { async getCurrentConfig() { return 0; }, async setKeyCode(address, keycode, layer) { writes.push({ ...address, layer, keycode }); },
     async getKeyCode(address, layer) { return { keycode: writes.findLast((item) => item.col === address.col && item.layer === layer).keycode }; }, async saveParameters() {} };
   return { state, writes, stored, notices, context, run: (code) => vm.runInContext(code, context), connect: () => { isConnected = true; } };

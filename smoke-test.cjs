@@ -51,7 +51,11 @@ const APP_FILES = [
   "js/app/interactions.js",
   "js/app/device.js",
   "js/app/live.js",
+  "js/app/save-controls.js",
+  "js/app/save-drafts.js",
+  "js/app/save-batch.js",
   "js/app/profiles.js",
+  "js/app/change-review.js",
   "app.js",
 ];
 const equal = (actual, expected, message) => {
@@ -494,7 +498,7 @@ async function main() {
   const renderedKeys = (elements.get("#heroKeyboard").innerHTML.match(/class="key /g) || []).length;
   if (renderedKeys !== 64) throw new Error(`Browser bootstrap rendered ${renderedKeys} keys instead of 64.`);
   const autoToggleState = vm.runInContext(`(state.dirty.lightingBase = true, setAutoApply(true), [state.autoApply, document.querySelector("#autoApplyToggle").checked, document.querySelector("#applyButton").disabled])`, browser);
-  equal(autoToggleState, [true, true, true], "Enabling experimental auto apply must update its state and disable manual Apply.");
+  equal(autoToggleState, [true, true, false], "Enabling Auto Apply keeps pending edits available for manual review.");
   vm.runInContext("clearDirty(); setAutoApply(false)", browser);
   const advancedMarkup = english(vm.runInContext("advancedPage()", browser));
   if ((advancedMarkup.match(/data-feature-info=/g) || []).length !== 9)

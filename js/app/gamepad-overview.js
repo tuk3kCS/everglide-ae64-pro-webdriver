@@ -52,9 +52,9 @@ function gamepadDraftCanBeEdited() {
   return !pendingGamepad || !connected() || matchesGamepadDraftTarget();
 }
 
-async function applyGamepadChange(transport, profile) {
+async function applyGamepadChange(transport, profile, snapshot = null) {
   if (!canApplyGamepadChange()) return;
-  const config = gamepadDraft();
+  const config = snapshot || gamepadDraft();
   if (!config) throw new Error("⟦gamepad-overview.TheStagedGamepadProfileIsUnavailable⟧");
   const result = await window.AE64GamepadProtocol.upload(transport, config, {
     profileIndex: profile, resolvePosition: (key) => position(gamepadPhysicalKey(key)),
@@ -62,6 +62,15 @@ async function applyGamepadChange(transport, profile) {
   if (!result?.verified || transport !== state.transport) throw new Error("⟦gamepad-overview.TheGamepadSaveCouldNotBeVerified⟧");
   if (state.profileTransfer && !result.persistent) throw new Error("⟦gamepad-overview.TheImportedGamepadProfileCouldNotBeVerified⟧");
   rememberGamepadProfile(config, transport);
+  if (snapshot) {
+    activeGamepadStudio?.acceptBackgroundSave?.(config, transport);
+    const next = gamepadDraft();
+    if (next && !gamepadConfigurationEqual(config, next)) {
+      // The user may even have returned to the old baseline during upload.
+      stageGamepadChange(next, config);
+      return;
+    }
+  }
   saveGamepadBaseline(config);
 }
 

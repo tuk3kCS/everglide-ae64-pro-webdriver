@@ -268,7 +268,14 @@ function boardPanel(options = {}) {
     calibrationGuide = options.performance && calibration
       ? `<div class="calibration-board-guide"><div class="calibration-legend" aria-label="⟦pages.CalibrationStatusColors⟧"><span><i class="uncalibrated"></i>⟦uncalibrated⟧</span><span><i class="calibrated"></i>⟦calibrated⟧</span><span><i class="new"></i>⟦newCalibration⟧</span></div><div class="calibration-board-stats"><span><small>⟦calibrated⟧</small><b id="calibrationKnown">${calibrated}</b></span><span><small>⟦pages.New⟧</small><b id="calibrationFresh">${fresh}</b></span><span><small>⟦maxRoute⟧</small><b id="calibrationMaxRoute">${maxRoute}</b></span></div></div>`
       : "";
-  return `<section class="panel layout-board ${options.full ? "full-span" : ""} ${options.performance ? "performance-board" : ""} ${calibration ? "calibration-active" : ""}"><i class="key-selection-marquee" aria-hidden="true"></i><div class="panel-head"><div><h2>${title}</h2><p>${description}</p></div>${headAction}</div><div class="keyboard-wrap ${options.lighting ? "lighting-preview" : ""}">${keyboardHtml({ lighting: options.lighting })}</div>${calibrationGuide}<div class="board-footer"><span>⟦layerNumber¦${Number(state.profile.layer) + 1}⟧</span><span>⟦fn-lighting.Selected⟧ <b class="selected-name">${esc(selectionLabel)}</b></span></div></section>`;
+  const showHeader = options.showHeader !== false;
+  return `<section class="panel layout-board ${options.full ? "full-span" : ""} ${options.performance ? "performance-board" : ""} ${calibration ? "calibration-active" : ""}"${showHeader ? "" : ` aria-label="${esc(title)}"`}>
+    <i class="key-selection-marquee" aria-hidden="true"></i>
+    ${showHeader ? `<div class="panel-head"><div><h2>${title}</h2><p>${description}</p></div>${headAction}</div>` : ""}
+    <div class="keyboard-wrap ${options.lighting ? "lighting-preview" : ""}">${keyboardHtml({ lighting: options.lighting })}</div>
+    ${calibrationGuide}
+    <div class="board-footer"><span>⟦layerNumber¦${Number(state.profile.layer) + 1}⟧</span><span>⟦fn-lighting.Selected⟧ <b class="selected-name">${esc(selectionLabel)}</b></span></div>
+  </section>`;
 }
 // Compare the values that govern this mode, excluding dormant RT or fixed settings.
 function mixedTuning(ids) {
@@ -836,7 +843,7 @@ ADVANCED_FEATURE_INFO.SOCD3={title:"⟦firmware-page.ThreeKeySocd⟧",body:"<p>�
 function advancedPage() {
   return `<div class="page-grid advanced-page">
     ${layerBar("⟦pages.ChooseALayerToInspectOrUseFor⟧")}
-    ${boardPanel({ full: true, title: "⟦advancedMap⟧", description: "⟦pages.ColorMarkersIdentifyAssignedFeaturesOnTheVirtual⟧" })}
+    ${boardPanel({ full: true, title: "⟦advancedMap⟧", showHeader: false })}
     <section class="panel advanced-feature-panel" aria-labelledby="advancedFeaturesTitle">
       <div class="panel-head"><h2 id="advancedFeaturesTitle">⟦advancedFeatures⟧</h2></div>
       <div class="advanced-grid">${(typeof supportsTriple==="function" && supportsTriple() ? [...ADVANCED_FEATURES,tripleFeature] : ADVANCED_FEATURES).map((feature) => `<article class="advanced-card" style="--advanced-color:${feature.color}">
@@ -925,40 +932,18 @@ function renderStatus() {
     notice.hidden = !boot?.safe || Boolean(state.bootloaderConnected);
     notice.textContent = notice.hidden ? "" : powerOnSafeModeSummary(boot) + " · ⟦pages.ReconnectUsbWithoutHoldingARecoveryKeyTo⟧";
   }
-  const count = pendingChangeCount(),
-    writable = pendingChangeCount({ writable: true }),
-    queued = Boolean(state.autoApply && connected() && pendingChangeCount({ writable: true, automatic: true })),
-    autoApply = Boolean(state.autoApply),
-    writing = Boolean(state.writeInFlight);
+  const writing = state.writeInFlight && !saveUI.background;
   document.querySelector("#connectionStatus").textContent = state.bootloaderConnected ? (state.transport?.connected ? "⟦pages.RecoveryModeSelectFirmware⟧" : "⟦pages.RecoveryKeyboardDisconnected⟧") : connected()
     ? `⟦pages.ConnectedFw¦${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}⟧`
     : t("offline");
   document.querySelector("#connectionDot").className = connected() || state.bootloaderConnected && state.transport?.connected
     ? ""
     : "offline";
-  document.querySelector("#dirtyStatus").textContent = state.profileSyncInFlight
-    ? "⟦pages.ReadingOnboardProfile⟧"
-    : state.profileNeedsReload && connected()
-      ? "⟦pages.WaitingForTheOnboardProfileToFinishLoading⟧"
-      : writing
-    ? "⟦pages.WritingToKeyboard⟧"
-    : count
-      ? `⟦pages.Change¦${count}¦${queued ? "⟦state.queued⟧" : "⟦state.staged⟧"}¦${count === 1 ? "" : "⟦grammar.pluralSuffix⟧"}⟧`
-      : autoApply
-        ? t("autoApplyActive")
-        : t("noPendingChanges");
-  document.querySelector("#applyButton").disabled = !writable || !connected() || queued || toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy;
+  renderSaveControls();
   const pageContent = document.querySelector("#pageContent");
-  if (pageContent) pageContent.inert = Boolean(writing || state.recoveryBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight || state.profileNeedsReload && connected() && !isFirmwarePage());
+  if (pageContent) pageContent.inert = Boolean(writing || (saveUI.parked && !isFirmwarePage()) || state.recoveryBusy || state.connecting || state.profileSyncInFlight || state.profileRestoreInFlight || state.profileNeedsReload && connected() && !isFirmwarePage());
   const restore = document.querySelector("#restoreTypingProfile");
   if (restore) restore.disabled = !connected() || toolOperationBusy() || state.profileNeedsReload || state.calibrationActive || state.calibrationBusy;
-  document.querySelector("#revertButton").disabled = count === 0 || toolOperationBusy();
-  const autoApplyToggle = document.querySelector("#autoApplyToggle");
-  autoApplyToggle.checked = autoApply;
-  autoApplyToggle.disabled = writing || state.fnLightingBusy;
-  document.querySelector("#stagedEditsBody").textContent = autoApply
-    ? t("autoApplyHint")
-    : t("stagedEditsBody");
   document.querySelector("#connectionLabel").textContent = state.bootloaderConnected ? (state.transport?.connected ? "⟦pages.RecoveryModeFirmwareRequired⟧" : "⟦pages.RecoveryKeyboardDisconnected⟧") : connected()
     ? `⟦pages.ConnectedFw¦${state.hardware.info?.firmwareDisplay || state.hardware.info?.firmware || "?"}⟧`
     : t("offlineWorkspace");

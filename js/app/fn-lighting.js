@@ -121,10 +121,10 @@ function pendingFnLighting() {
   return [1, 2, 3].filter((layer) => fnLightingView.drafts.get(`${profile}:${layer}`)?.dirty);
 }
 
-function revertFnLighting() {
+function revertFnLighting(layers = pendingFnLighting()) {
   let needsRead = false;
   fnLightingView.suspended = null;
-  for (const layer of pendingFnLighting()) {
+  for (const layer of layers) {
     const key = `${fnLightingProfile()}:${layer}`, draft = fnLightingView.drafts.get(key);
     if (draft.originalColors.length === 126 && !draft.needsRecheck)
       fnLightingView.drafts.set(key, fnLightingNormalizeProfile({ ...draft, enabled: draft.originalEnabled, colors: draft.originalColors }));
@@ -151,14 +151,15 @@ function acceptFnLightingSave(profile, layer, value, previous) {
     commitFnLightingSelection(fnLightingView.selected, [...fnLightingView.selected].at(-1));
 }
 
-async function applyFnLighting(transport, profile, layers) {
+async function applyFnLighting(transport, profile, layers, snapshot = null) {
   if (!layers.length) return;
   if (!fnLightingAvailable() || transport !== fnLightingView.transport)
     throw new Error("⟦fn-lighting.ReconnectAKeyboardWithCompatibleFnLightingFirmware⟧");
   for (const layer of layers) {
     if (transport !== state.transport || await transport.getCurrentConfig() !== profile)
       throw new Error("⟦fn-lighting.TheOnboardProfileChangedBeforeSavingFnColors⟧");
-    const draft = fnLightingView.drafts.get(`${profile}:${layer}`);
+    const live = fnLightingView.drafts.get(`${profile}:${layer}`);
+    const draft = snapshot ? {...snapshot, revision:live.revision} : live;
     if (draft.needsRecheck) {
       const observed = fnLightingNormalizeProfile(await fnLightingView.client.read(profile, layer));
       if (observed.enabled === draft.enabled && observed.colors.every((color, index) => color === draft.colors[index])) {
@@ -170,10 +171,16 @@ async function applyFnLighting(transport, profile, layers) {
       draft.revision = observed.revision;
       draft.needsRecheck = false;
     }
-    draft.needsRecheck = true;
+    live.needsRecheck = true;
     const saved = await fnLightingView.client.write(profile, layer, draft);
     if (transport !== state.transport) throw new Error("⟦fn-lighting.TheKeyboardDisconnectedWhileSavingFnColors⟧");
     acceptFnLightingSave(profile, layer, saved, draft);
+    if (snapshot) {
+      const next = fnLightingView.drafts.get(`${profile}:${layer}`);
+      if (draft.enabled !== live.enabled) next.enabled = live.enabled;
+      live.colors.forEach((color,i) => { if (color !== draft.colors[i]) next.colors[i] = color; });
+      next.dirty = next.enabled !== next.originalEnabled || next.colors.some((c,i) => c !== next.originalColors[i]);
+    }
   }
 }
 function fnLightingTabButton() {
@@ -248,6 +255,7 @@ function stageFnLightingBackup(value, layer) {
   draft.originalEnabled = previous.originalEnabled;
   draft.revision = previous.revision;
   draft.dirty = true;
+  if (typeof saveUI !== "undefined") saveUI.hold = true;
   fnLightingView.drafts.set(key, draft);
   fnLightingView.errors.delete(key);
   if (fnLightingDraftKey() === key) commitFnLightingSelection(fnLightingView.selected, [...fnLightingView.selected].at(-1));
