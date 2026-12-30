@@ -38,7 +38,7 @@ globalThis.AE64Cloud = (() => {
     const serial = state.hardware.info.serialHex;
     if (!/^[a-f0-9]{24}$/.test(serial) || /^(?:0{24}|f{24})$/.test(serial)) return;
     current = {serial, transport:state.transport, abort:new AbortController(), cards:[], ready:false};
-    run(ctx => list(ctx,true));
+    run(ctx => list(ctx, "open?event=connected"));
   }
 
   async function api(ctx, path, method = "GET", card, bundle) {
@@ -73,8 +73,8 @@ globalThis.AE64Cloud = (() => {
     }
     return data;
   }
-  async function list(ctx, register = false) {
-    const {cards} = await api(ctx, register ? "open" : "cloud-slots", register ? "POST" : "GET");
+  async function list(ctx, path = "cloud-slots") {
+    const {cards} = await api(ctx, path, path === "cloud-slots" ? "GET" : "POST");
     guard(ctx);
     if (!Array.isArray(cards) || cards.some(c => !slots.includes(c?.slot) || !c.revision))
       throw new Error("⟦cloud-configs.InvalidCloudResponse⟧");
@@ -292,7 +292,8 @@ globalThis.AE64Cloud = (() => {
       '<p class="cloud-warning">' + esc(warning) + '</p><div class="cloud-grid"></div>';
     const reload = panel.querySelector("[data-refresh]"), upload = panel.querySelector("[data-save]");
     reload.disabled = !ctx || ctx.busy;
-    reload.onclick = () => run(c => list(c,!c.ready));
+    // A cloud retry reopens the workspace without reporting another HID connection.
+    reload.onclick = () => run(c => list(c, c.ready ? "cloud-slots" : "open"));
     upload.disabled = !enabled;
     upload.onclick = () => run(async c => {
       const slot = await dialog("⟦cloud-configs.SaveToCloud⟧",warning,"⟦cloud-configs.ChooseCloudSlot⟧",

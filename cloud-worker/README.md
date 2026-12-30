@@ -24,7 +24,8 @@ Under `/v1/keyboards/{serial}`, all responses are no-store. Slot numbers run fro
 
 | Operation | Result |
 | --- | --- |
-| POST /open | Register once and return occupied cards |
+| POST /open?event=connected | Register a normal keyboard connection and return occupied cards |
+| POST /open | Open or retry the workspace without recording a new connection |
 | GET /cloud-slots | List cards without the settings |
 | GET /cloud-slots/{slot} | Read bundle and revision |
 | PUT /cloud-slots/{slot} | Send the JSON bundle with `If-None-Match: *` for creation or a quoted `If-Match` revision for replacement |
@@ -35,6 +36,8 @@ A stale revision returns 409. Refresh and review the current card. Every insert 
 The Worker validates the version 2 driver export with the same parser used in the browser. `prepare.js` builds the ignored parser module from repository sources. The bundle adds `sourceLabel`, 64 device-wide `switches`, and a separate `reference` for preferences. Shared Main RGB and strip colors are separate from per-profile data. Absent optional blocks indicate unsupported features. Empty arrays represent cleared banks. Failed reads stop an upload. Calibration, recovery commands and USB changes are outside restore.
 
 The 4 MiB cap covers the bundled Typing export expanded to 64 advanced records, all lighting blocks, gamepad and 16 macros. The test fixture measured 83,672 bytes with 64 actions each and 2,953,432 with 3,840 each. The latter is a synthetic protocol ceiling. Physical firmware can impose a smaller total bank.
+
+MongoDB sets `ae64.keyboards.lastConnectedAt` to the UTC server date on each accepted connection event. Existing records gain the field on the next connection. Cloud retries and profile operations leave it alone. This records the last online connection reported by the driver, including automatic reconnects. It cannot prove possession, detect offline connections, or tell whether the keyboard remains connected. The API does not expose this field.
 
 ## Test and deploy
 

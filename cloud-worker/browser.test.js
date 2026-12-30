@@ -21,7 +21,7 @@ const waitForStatus = (page, text) => page.locator(".cloud-configs [role=status]
 function mockApi() {
   const records = new Map(), requests = [];
   return {
-    records, requests, offline:false,
+    records, requests, opens:[], offline:false,
     async route(route) {
       const req = route.request(), url = new URL(req.url());
       if (url.origin === site) {
@@ -37,6 +37,7 @@ function mockApi() {
       if (method === "OPTIONS") return reply({});
       const [, serial, resource, slot] = /^\/v1\/keyboards\/([0-9a-f]{24})\/(open|cloud-slots)(?:\/([1-8]))?$/.exec(url.pathname);
       requests.push([method, serial, resource, slot]);
+      if (resource === "open") this.opens.push(url.search);
       if (!slot) {
         const cards = [...records.values()].filter(r => r.serial === serial).map(r => r.card);
         return reply({cards});
@@ -215,6 +216,24 @@ test("browser copies work with cloud offline and reject foreign drags, pending e
   await drop();
   assert.match(await page.locator("#toast").innerText(),/quota exceeded/i);
   assert.deepEqual(await page.evaluate(()=>[board.slot,board.writes,inactiveProfiles().map(r=>r.bundle.name)]),[1,[],["Four"]]);
+  assert.deepEqual(errors,[]);
+});
+
+test("only a new keyboard session marks the cloud open as a connection",async t=>{
+  const api=mockApi(), errors=[];
+  const page=await browserPage(t,api,errors);
+  await connect(page,serialA);
+  await waitForStatus(page,"0 of 8");
+  api.offline=true;
+  const reload=page.locator(".cloud-configs [data-refresh]");
+  await reload.click();
+  await waitForStatus(page,"Cloud Configs unavailable");
+  api.offline=false;
+  await reload.click();
+  await waitForStatus(page,"0 of 8");
+  await connect(page,serialA);
+  await waitForStatus(page,"0 of 8");
+  assert.deepEqual(api.opens,["?event=connected","","?event=connected"]);
   assert.deepEqual(errors,[]);
 });
 

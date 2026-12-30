@@ -28,7 +28,7 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   const origin="https://ae64pro.pages.dev", body=JSON.stringify(fixture()), create={"If-None-Match":"*"};
   const match=revision=>({"If-Match":'"'+revision+'"'});
   async function send(method,slot,headers={},data,serial=id,country) {
-    const route = slot==="open" ? slot : "cloud-slots"+(slot===null?"":"/"+slot);
+    const route = String(slot).startsWith("open") ? slot : "cloud-slots"+(slot===null?"":"/"+slot);
     const req=new Request("https://api.test/v1/keyboards/"+serial+"/"+route,
       {method,headers:{Origin:origin,"Content-Type":"application/json",...headers},body:data});
     if (country !== undefined) Object.defineProperty(req,"cf",{value:{country}});
@@ -39,9 +39,16 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   const open=country=>send("POST","open",{},undefined,id,country);
   const keyboards=db.collection("keyboards");
   const getRecord=()=>keyboards.findOne({_id:id});
+  const connected="open?event=connected";
+  const since=Date.now();
+  for (const r of await Promise.all([1,2].map(()=>send("POST",connected,{},'{"lastConnectedAt":"2099-01-01"}',other))))
+    assert.deepEqual(r,{status:200,cards:[]});
+  const firstConnection=await keyboards.findOne({_id:other});
+  assert.ok(firstConnection.lastConnectedAt instanceof Date);
+  assert.ok(+firstConnection.lastConnectedAt >= since && +firstConnection.lastConnectedAt <= Date.now());
   for(const r of await Promise.all([open("VN"),open("US"),open("VN")]))
     assert.deepEqual(r,{status:200,cards:[]});
-  assert.equal(await keyboards.countDocuments(),1);
+  assert.equal(await keyboards.countDocuments(),2);
   const initial=await getRecord();
   assert.deepEqual(initial.countries.slice().sort(),["US","VN"]);
   assert.deepEqual(Object.keys(initial).sort(),["_id","countries","createdAt"]);
@@ -54,6 +61,8 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   await keyboards.insertOne({_id:oldId,createdAt});
   await send("POST","open",{},undefined,oldId,"JP");
   assert.deepEqual(await keyboards.findOne({_id:oldId}),{_id:oldId,createdAt,countries:["JP"]});
+  await keyboards.updateOne({_id:id},{$set:{lastConnectedAt:createdAt}});
+  assert.equal((await send("POST",connected,{Origin:"https://evil.invalid"})).status,403);
   assert.equal((await send("POST","open",{},undefined,"AB".repeat(12))).status,404);
   assert.equal((await send("GET",null,{Origin:"https://evil.invalid"})).status,403);
   for (const n of [0,9,"01",-1]) assert.equal((await send("PUT",n,create,body)).status,404);
@@ -77,6 +86,14 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   const updated=await getRecord();
   assert.deepEqual(updated.countries.sort(),["CA","US","VN"]);
   assert.deepEqual(updated.createdAt,initial.createdAt);
+  assert.deepEqual(updated.lastConnectedAt,createdAt,"profile operations and plain opens leave the connection date alone");
+  const reconnected=await send("POST",connected);
+  assert.deepEqual(reconnected,{status:200,cards});
+  const latest=await getRecord();
+  assert.ok(latest.lastConnectedAt > createdAt);
+  assert.deepEqual(latest.createdAt,initial.createdAt);
+  assert.deepEqual(latest.countries.sort(),updated.countries);
+  assert.deepEqual(await keyboards.findOne({_id:other}),firstConnection);
   assert.equal(cards.length,8);
   assert.ok(!cards.some(card=>"bundle" in card));
   assert.deepEqual((await send("GET",8)).bundle,JSON.parse(body));
@@ -84,6 +101,8 @@ test("MongoDB atomic registration, listing, conflicts, deletion and isolation",a
   assert.equal((await send("GET",8,{},undefined,other)).status,404);
   assert.deepEqual((await keyboards.findOne({_id:other})).countries,[]);
   env.OPEN_LIMIT.limit=async()=>({success:false});
+  assert.equal((await send("POST",connected)).status,429);
+  assert.deepEqual((await getRecord()).lastConnectedAt,latest.lastConnectedAt);
   assert.equal((await open("JP")).status,429);
   assert.deepEqual((await getRecord()).countries.sort(),updated.countries);
   env.SLOT_LIMIT.limit=async()=>({success:false});

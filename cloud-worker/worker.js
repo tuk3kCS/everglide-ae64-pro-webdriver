@@ -47,7 +47,8 @@ export async function handle(request, env, connect) {
   headers.set("Access-Control-Allow-Origin",origin);
   headers.set("Access-Control-Allow-Headers","Content-Type, If-Match, If-None-Match");
   headers.set("Access-Control-Allow-Methods","POST, GET, PUT, DELETE, OPTIONS");
-  const match = /^\/v1\/keyboards\/([a-f0-9]{24})\/(open|cloud-slots(?:\/([1-8]))?)$/.exec(new URL(request.url).pathname);
+  const url = new URL(request.url);
+  const match = /^\/v1\/keyboards\/([a-f0-9]{24})\/(open|cloud-slots(?:\/([1-8]))?)$/.exec(url.pathname);
   if (!match || /^(0{24}|f{24})$/.test(match[1])) return error(404,"Invalid workspace or slot");
   const [,keyboardId,route,num] = match, slot = Number(num), method = request.method;
   if (method === "OPTIONS") return new Response(null,{status:204,headers});
@@ -76,6 +77,8 @@ export async function handle(request, env, connect) {
       const observed = countries.has(country) ? [country] : [];
       await keyboards.updateOne({_id:keyboardId}, {
         $setOnInsert:{createdAt:new Date()},
+        // Timestamp only normal connection events. MongoDB supplies the UTC date.
+        ...(url.searchParams.get("event") === "connected" ? {$currentDate:{lastConnectedAt:true}} : {}),
         $addToSet:{countries:{$each:observed}}
       }, {upsert:true});
     }
