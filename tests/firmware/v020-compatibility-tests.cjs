@@ -75,11 +75,11 @@ async function oemSettings(version, triples = true) {
     "05020000030102030000", "060201020a020102031a0004000700320002",
     "060202010a0102020304001a000700320001", "060202030a02010102070004001a00320002", "070202010300040001"
   ]);
-  for (const version of ["0.19.4.0","0.19.5.0","0.20.0.0"])
+  for (const version of ["0.19.4.0","0.19.5.0","0.20.0.0","0.20.1.0"])
     assert.deepEqual(await oemSettings(version), stock);
-  for (const version of ["0.19.4.1","0.20.0.1"])
+  for (const version of ["0.19.4.1","0.20.0.1","0.20.1.1"])
     assert.deepEqual(await oemSettings(version, false), stock.filter(p => !p.startsWith("0602")));
-  for (const version of ["0.19.5.0","0.20.0.0","0.20.0.1"]) {
+  for (const version of ["0.19.5.0","0.20.0.0","0.20.0.1","0.20.1.0","0.20.1.1"]) {
     const wrongBase = await fixture(deviceInfo(version, 0));
     assert.equal(wrongBase.info.customFirmware, null);
     assert.ok(!wrongBase.features.some(Boolean));
@@ -90,15 +90,15 @@ async function oemSettings(version, triples = true) {
       assert.equal(gp.supportsRecovery(info), false);
     }
     const entries = updater.experimentalBuilds.filter(e => e.customFirmware === version);
-    assert.equal(entries.length, version === "0.19.5.0" ? 0 : 1);
+    assert.equal(entries.length, ["0.20.1.0", "0.20.1.1"].includes(version) ? 1 : 0);
     for (const e of entries) {
       assert.equal(e.kind, "development");
-      assert.equal(e.listingGroup, version === "0.20.0.0" ? "custom" : "experimental");
+      assert.equal(e.listingGroup, version === "0.20.1.0" ? "custom" : "experimental");
       assert.ok(updater.requiresRecovery(e));
     }
     assert.notEqual(updater.endgame194.customFirmware, version);
   }
-  for (const version of ["0.20.0.2", "0.20.1.0", "0.20.1.1"]) {
+  for (const version of ["0.20.0.2", "0.20.1.2", "0.20.2.0", "0.20.2.1"]) {
     const unknown = await fixture(deviceInfo(version));
     assert.ok(!unknown.features.slice(0,7).some(Boolean));
     assert.equal(unknown.info.nsLedMax, undefined);

@@ -1,0 +1,112 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>AE64 Pro · USB wake check</title>
+<style>
+body{max-width:800px;margin:5vh auto;padding:1em;color:#d8e5f1;background:#0a121c;font:16px/1.55 system-ui}h1{margin:0;color:white}small{color:#72edc7;letter-spacing:.1em;font-weight:bold}li{margin:.5em 0}button{border:1px solid #34536a;border-radius:9px;font:600 15px system-ui;background:#1a3347;color:#fff;padding:12px 16px;margin:4px;cursor:pointer}button:first-child{background:#79f1c4;color:#081521}button:disabled{opacity:.5}p,li{color:#adc5da}strong{color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111f2d;padding:1em;border-radius:12px}#msg{color:#8af4d0}
+</style>
+<small>AE64 PRO &nbsp; / &nbsp; USB DIAGNOSTICS</small><h1>Sleep and wake check</h1>
+<p>Windows 11 · Edge or Chrome · v0.20 and v0.20.1 · Local only. Close the Web Driver first. Each check reads status once, then closes the USB handle. No settings are changed. The local log includes the profile number and standalone lighting status. It excludes serial numbers and keystrokes.</p>
+<ol><li>Click <strong>Before sleep</strong> and select the AE64 Pro. Wait for the check to finish. Leave this tab open.</li>
+<li>Put the PC to sleep as usual. For the first long sleep, wake it with the <strong>PC power button</strong> without touching the keyboard. For a second long sleep, try the <strong>AE64 first</strong>. If necessary use the power button after 10 seconds.</li>
+<li>Observe lighting and typing. Use the mouse to capture the matching result <strong>before unplugging</strong>. If there is no keyboard in the chooser, cancel it. Download the log even if the check fails.</li></ol>
+<div><button data-test="before">Before sleep</button><button data-test="PC first">PC woke first</button><button data-test="AE64 first">AE64 tried first</button><button id=save>Save JSON</button></div>
+<p id=msg role=status>Ready. Use the same USB port throughout.</p><pre id=log>No samples yet.</pre>
+<details><summary>How to read v0.20.1 wake counters</summary>
+<p>Compare two samples from one power cycle. <strong>signals</strong> counts requests sent to the controller. <strong>resumes</strong> counts host resume callbacks. A request alone cannot confirm that Windows woke. <strong>denied</strong> indicates missing wake permission. <strong>busy</strong> means a previous signal was still active. <strong>invalid</strong> counts requests blocked by state checks. <strong>droppedPortEvents</strong> counts port changes that could not confirm a resume.</p>
+<p>Power loss resets these counters. If the keyboard is unresponsive the page may only be able to record a timeout.</p></details>
+<details><summary>Optional Windows power and device report</summary>
+<p>Run this in Windows PowerShell before sleep and again immediately after startup from sleep, before the browser check. It saves a timestamped JSON file on your Desktop. It includes the AE64 device status, supported sleep states, wake-enabled device names and recent power events. Review it before sharing. No settings are changed.</p>
+<pre>$ae = @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -match '^(USB|HID)\\VID_1CA6&amp;PID_300A' } | ForEach-Object {
+  $part = $_.InstanceId.Split('\')[1]
+  [pscustomobject]@{Interface=$part; Class=$_.Class; Status=$_.Status; Problem=[string]$_.Problem}
+})
+$events = @(Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'; Id=42,107,506,507} -MaxEvents 12 -ErrorAction SilentlyContinue | ForEach-Object {
+  [pscustomobject]@{Time=$_.TimeCreated.ToString('o'); Id=$_.Id; Event=$_.Message}
+})
+$report = [ordered]@{Time=(Get-Date).ToString('o'); AE64=$ae; SleepStates=@(powercfg /a); WakeEnabled=@(powercfg /devicequery wake_armed); PowerEvents=$events}
+$file = Join-Path ([Environment]::GetFolderPath('Desktop')) ('AE64-power-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.json')
+$report | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $file -Encoding UTF8
+Write-Output $file</pre></details>
+<script>
+"use strict";
+const msg=document.querySelector("#msg"), log=document.querySelector("#log"), rows=[], buttons=[...document.querySelectorAll("[data-test]")];
+const filter={vendorId:0x1ca6,productId:0x300a,usagePage:0xffb0,usage:1};
+const valid=d=>d.vendorId===filter.vendorId&&d.productId===filter.productId&&d.collections.some(c=>c.usagePage===filter.usagePage&&c.usage===1);
+function add(data){rows.push({time:new Date().toISOString(),...data});log.textContent=JSON.stringify([...rows].reverse(),null,2)}
+if(navigator.hid)for(const type of ["connect","disconnect"])navigator.hid.addEventListener(type,e=>{if(valid(e.device))add({event:type})});
+function limit(p,what,ms=2200){let token;return Promise.race([p,new Promise((_,reject)=>{token=setTimeout(()=>reject(Error(what+" timed out")),ms)})]).finally(()=>clearTimeout(token))}
+let seq=0;
+async function read(d,bytes){
+ const q=new Uint8Array(64);q.set(bytes);
+ let handler;
+ const rx=new Promise(resolve=>{handler=e=>{
+  const b=new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength);
+  if(b.length!==64||b[0]!==q[0]||b[1]!==q[1])return;
+  if(q[0]===16&&!q.slice(2,8).every((v,i)=>v===b[i+2]))return;
+  resolve(b.slice())
+ };d.addEventListener("inputreport",handler)});
+ try{return (await limit(Promise.all([d.sendReport(0,q),rx]),"USB reply "+q[0]+"/"+q[1]))[1]}
+ finally{d.removeEventListener("inputreport",handler)}
+}
+async function capture(d,r){
+ const b=await read(d,[1,2]);
+ if(new DataView(b.buffer).getUint32(4,true)!==0x0030000a||b[16]!==0||b.slice(8,12).join(".")!=="0.1.3.0"||b.slice(48,53).join()!=="65,69,54,52,1")throw Error("Unexpected application identity");
+ r.firmware=b.slice(53,57).join(".");
+ if(!["0.20.0.0","0.20.0.1","0.20.1.0","0.20.1.1"].includes(r.firmware))throw Error("Choose an AE64 running v0.20 or v0.20.1");
+ async function agp(cmd,n){
+  const a=await read(d,[16,cmd,1,++seq&255,65,71,80,49,0,0]);
+  if(a[8]||a[9]!==n)throw Error("Unsupported status "+cmd);
+  return a.slice(10,10+n)
+ }
+ if(r.firmware.startsWith("0.20.1.")){
+  const wake=new DataView((await agp(66,44)).buffer);
+  if(wake.getUint32(0,true)!==1)throw Error("Unknown wake diagnostics version");
+  const names=["suspends","attempts","signals","denied","busy","invalid","resumes","resets","retries","droppedPortEvents"];
+  r.wake=Object.fromEntries(names.map((name,i)=>[name,wake.getUint32(4+i*4,true)]));
+ }
+ const p=await agp(63,24);
+ if(p[0]!==2||![1,2].includes(p[17]))throw Error("Unexpected USB state");
+ r.active=p[17]===2?"Managed":"Factory";r.bootReason=["normal","assigned","Esc + Space","indeterminate"][p[19]];
+ const scan=await agp(56,36),v=new DataView(scan.buffer);r.tickMs=v.getUint32(24,true);r.fullScans=v.getUint32(16,true);
+ if(p[17]===2){
+  const raw=await agp(57,54),view=new DataView(raw.buffer);
+  if(raw[0]!==2)throw Error("Unexpected transport version");
+  for(let i=0;i<2;i++){
+   const flags=raw[1]>>i,o=10+i*20;
+   r[i?"shared":"boot"]={depth:view.getUint16(2+4*i,true),quarantined:!!(flags&1),recovering:!!(flags&64),accepted:view.getUint16(o+2,true),completed:view.getUint16(o+6,true),errors:view.getUint16(o+8,true),timeouts:view.getUint16(o+12,true)};
+  }
+ }
+ const slot=await read(d,[2,3,1]);if(slot[2]!==1||slot[3]>3)throw Error("Unexpected profile");
+ const tag=[76,71,84,49],a=await read(d,[17,0,slot[3],0,0,78,83,76,50,...tag]);
+ r.profile=slot[3]+1;
+ r.lamp=a[2]===slot[3]&&!a[5]&&a[6]===78&&a[7]===83&&a[8]===2&&tag.every((n,i)=>a[16+i]===n)?!!(a[20]&2):null;
+}
+for(const el of buttons)el.onclick=async()=>{
+ let d,opening,r={step:el.dataset.test};buttons.forEach(b=>b.disabled=true);
+ try{
+  if(!navigator.hid)throw Error("WebHID unavailable. Open the file in Chrome or Edge on Windows.");
+  msg.textContent="Select the AE64 if prompted.";
+  if(el.dataset.test!=="before"){
+   const matches=(await limit(navigator.hid.getDevices(),"Device list")).filter(valid);
+   if(matches.length===1)d=matches[0];
+  }
+  if(!d){r.chooser=true;[d]=await navigator.hid.requestDevice({filters:[filter]})}
+  if(!d||!valid(d))throw Error("No matching device selected or visible");
+  msg.textContent="Reading the vendor interface…";r.detected=true;
+  opening=d.open();await limit(opening,"Open");r.opened=true;await capture(d,r);r.result="Device replied";
+ }catch(e){r.result=e.name+": "+e.message}
+ finally{
+  if(opening&&!r.opened&&!d.opened){
+   // Timing out WebHID does not cancel open(). Block retries while it settles.
+   add({...r,openPending:true});
+   msg.textContent=r.result+". Waiting for the USB handle. Close this tab before sleeping if this persists.";
+   try{await opening}catch{}
+  }
+  if(d?.opened)try{await limit(d.close(),"Close")}catch{r.closeFailed=true}
+  add(r);
+  msg.textContent=r.result+(r.closeFailed?". Close the tab before sleeping.":"");
+  if(!r.closeFailed)buttons.forEach(b=>b.disabled=false)
+ }
+};
+document.querySelector("#save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:"application/json"}));a.download="ae64-wake.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></html>

@@ -104,16 +104,19 @@ function generate() {
   }
   // The v0.20 replay uses 25 standard-mode frames. Keep the earlier
   // 32-frame results separate so their instruction counts are never mixed.
-  const census = require("../firmware/custom/v020/replay/census.json").images;
+  const census = {
+    ...require("../firmware/custom/v020/replay/census.json").images,
+    ...require("../firmware/custom/v0201/scanner-replay.json").images,
+  };
   const replay20 = {};
-  const targets = { "0.1.3.0": "factory013", "0.19.4": "v0194", "0.20": "v020", "0.20-non-SOCDv2": "v020_non_socdv2" };
+  const targets = { "0.1.3.0": "factory013", "0.19.4": "v0194", "0.20.1": "0.20.1.0", "0.20.1-non-SOCDv2": "0.20.1.1" };
   for (const [key, source] of Object.entries(targets)) {
     const entry = [scannerImages[0], F.endgame194, ...F.experimentalBuilds].find(e =>
       (e.kind === "stock" ? e.appVersion : e.id.slice(1)) === key);
     const result = census[source], frame = result.frameFixture;
     if (result.sha256 !== entry.sha256 || result.bytes !== entry.bytes || frame.frames !== 25 ||
         ![frame.idle[0], frame.moving[0], frame.scan].every(n => Number.isSafeInteger(n) && n > 0))
-      throw new Error("Stale v0.20 scanner replay for " + key);
+      throw new Error("Stale 25-frame scanner replay for " + key);
     replay20[key] = { sha256: result.sha256, imageBytes: result.bytes, idleScan: frame.idle[0],
       movingScan: frame.moving[0], total: frame.scan };
   }

@@ -86,8 +86,9 @@ function parseMigration(data, session) {
     const triples = bundle.native.advanced.filter(record => record.mode === 10);
     // Each group occupies three distinct, reciprocal rows checked by
     // profileAdvancedRecords. Keep the old limit on unqualified targets.
-    const maxTripleRows = target.family === "custom" && target.version === "0.20.0.0" &&
-      target.baseVersion === "0.1.3.0" ? 63 : 12;
+    const maxTripleRows = target.family === "custom" && target.baseVersion === "0.1.3.0" &&
+      AE64Protocol.ENDGAME_013.v020.includes(target.version) &&
+      !AE64Protocol.ENDGAME_013.withoutTriples.includes(target.version) ? 63 : 12;
     if (triples.length && (from.baseVersion !== "0.1.3.0" || triples.length > maxTripleRows ||
         (target.baseVersion === "0.1.3.0" && !supportsTriple())))
       throw new Error("⟦profile-migration.TheThreeKeySocdGroupsCannotBeTransferred⟧");

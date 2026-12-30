@@ -1,6 +1,6 @@
 # AE64 Pro v0.20 · SOCDv2 and non-SOCDv2 builds
 
-**XS117 only. Offline verification only.** Select **v0.20 - SOCDv2** under **Custom firmware** or **v0.20 - non-SOCDv2** under **Experimental builds**. Both require development image review, an exact SHA-256 match and recovery checks. Neither has general release approval. No keyboard was connected by the test harness. The unmodified factory application is XS117 C048P010 0.1.3.0 with SHA-256 `f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81`.
+**XS117 only. Offline verification only.** These archived builds are the parents of [v0.20.1](../v0201/README.md), which replaces both entries in the flasher. Neither has general release approval. No keyboard was connected by the test harness. The unmodified factory application is XS117 C048P010 0.1.3.0 with SHA-256 `f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81`.
 
 [Build manifest](build-manifest.json) · [Patch ledger](PATCHES.md) · [Runtime](board/board_port.c) · [Boundary audit](audit/boundary-results.json) · [Verification](verify_gate.py)
 
@@ -114,7 +114,7 @@ With no groups, this test fell from 6,662 to 6,647 instructions. Both variants o
 
 ## Driver compatibility
 
-The [Web Driver](../../../protocol.js) recognizes both v0.20 variants and the v0.19.5 reference explicitly. Stock devices use their existing paths. The current driver offers both candidates on supported origins. It checks each candidate against the manual development allowlist. Ordinary release preparation still rejects both images. Back up all profiles. Save a USB preference and verify both Esc + Space tests in Diagnostics on profile 1 before flashing either variant. The driver reads the recovery proof twice and requires the results to agree.
+The [Web Driver](../../../protocol.js) recognizes both v0.20 variants and the v0.19.5 reference explicitly. Stock devices use their existing paths. The driver recognizes installed v0.20 firmware. Both v0.20 candidates have been retired from the flash allowlists. Back up all profiles. Save a USB preference and verify both Esc + Space tests in Diagnostics on profile 1 before flashing either v0.20.1 variant. The driver reads the recovery proof twice and requires the results to agree.
 
 [Protocol and recovery evidence](audit/boundary-results.json) covers 978 OEM and 141 custom exchanges, 53 command pairs in total. The comparator permits a custom identity tail at bytes 48–56 of 01 02 relative to stock and two version bytes at 54–55 relative to v0.19.5. It compares linked firmware replies using synthetic RAM, a synthetic UID and modeled USB. [Web packet tests](../../../tests/firmware/v020-compatibility-tests.cjs) compare request encoding. This does not verify the manufacturer website on real hardware or every possible device state.
 

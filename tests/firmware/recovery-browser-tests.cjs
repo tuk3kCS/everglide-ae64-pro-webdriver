@@ -43,7 +43,7 @@ async function run() {
           if (p[0] === 1 && p[1] === 2) {
             const r = new Uint8Array(64);
             r.set([1,2,0,0,0,0x30,0,0x0a,0,1,0,0]); r[17] = 42;
-            if (this.version?.[1] === 19 || (!this.version && this.factory13)) r[10] = 3;
+            if ([19,20].includes(this.version?.[1]) || (!this.version && this.factory13)) r[10] = 3;
             if (this.version) r.set([65,69,54,52,1,...this.version],48);
             this.reply(r); return;
           }
@@ -118,17 +118,21 @@ async function run() {
         gs.map(g => [g.label, Array.from(g.children, o => o.value)]));
       assert.deepEqual(groups.map(([label]) => label),
         ["Custom firmware", "Specialized firmware", "Factory firmware", "Experimental builds"]);
-      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode", "v0.19.4", "v0.20"]);
+      assert.deepEqual(groups[0][1], ["AE64-Pro-v0.16-input-pipeline.bin", "v0.16.2-Safe-Mode", "v0.19.4", "v0.20.1"]);
       assert.deepEqual(groups[1][1], ["v0.1.0.0-NozySlay", "v0.1.0.0-NzySL-Max"]);
       assert.equal(groups[2][1].length, 6);
-      assert.deepEqual(groups[3][1], [id, "v0.20-non-SOCDv2"]);
+      assert.deepEqual(groups[3][1], [id, "v0.20.1-non-SOCDv2"]);
       assert.equal(await page.locator("#firmwareSelect option:checked").evaluate(o => o.parentElement.label), "Experimental builds");
       assert.equal(await page.locator("[data-factory-013-caution]").count(), 0);
       await page.click("#openFirmwareHelp");
       const tables = page.locator("#firmwareHelpDialog[open] table");
       assert.equal(await tables.count(), 7);
       assert.deepEqual(await tables.nth(0).locator("thead th").allTextContents(),
-        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"]);
+        ["Item", "Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20.1 - SOCDv2", "v0.20.1 - non-SOCDv2"]);
+      assert.deepEqual(await tables.nth(0).locator("tbody tr").filter({hasText:"Three-key SOCD"}).locator("th,td").allTextContents(),
+        ["Three-key SOCD", "No", "Four rules", "Four rules", "No", "Up to 21 groups", "No"]);
+      assert.deepEqual(await tables.nth(0).locator("tbody tr").filter({hasText:"USB wake retry"}).locator("th,td").allTextContents(),
+        ["USB wake retry after 250 ms", "No", "No", "No", "No", "Yes", "Yes"]);
       assert.deepEqual(await tables.nth(1).locator("thead th").allTextContents(),
         ["Item", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"]);
       assert.deepEqual(await tables.nth(4).locator("thead th").allTextContents(), ["Item", "v0.16", "v0.16.2"]);
@@ -376,10 +380,10 @@ async function run() {
     await connect([0,19,1,0]);
     await nav("diagnostics");
     assert.equal(await page.locator("#snapshotKey").count(), 0);
-    for (const [patch,revision] of [[3,0],[4,0],[4,1]]) {
-      // Each verified release keeps the Endgame transport selector while accepting device boot observations.
+    for (const version of [[0,19,3,0],[0,19,4,0],[0,19,4,1],[0,20,1,0],[0,20,1,1]]) {
+      // Keep the Endgame transport selector while accepting device boot observations.
       await records({...initial,p:28000,r:48000,revision:25,pref:2,boot:2,progress:1,reason:0,confirmable:1});
-      await connect([0,19,patch,revision]);
+      await connect(version);
       await nav("diagnostics");
       assert.equal(await page.locator("#snapshotKey option").count(),64);
       const confirm=page.locator("[data-confirm-boot]");
@@ -396,7 +400,7 @@ async function run() {
       await confirm.waitFor({state:"detached"});
       assert.equal(await page.evaluate(()=>keyboard.records.active),1);
       await records({reason:2,confirmable:2});
-      await connect([0,19,patch,revision]);
+      await connect(version);
       await nav("diagnostics");
       await confirm.waitFor();
       assert.match(await confirm.innerText(),/Esc \+ Space recovery boot/);
@@ -405,12 +409,12 @@ async function run() {
       assert.equal(await page.evaluate(()=>keyboard.records.active),1);
       assert.match(await page.innerText(".recovery-step"),/reconnect with both keys released/);
       await records({reason:0,active:2});
-      await connect([0,19,patch,revision]);
+      await connect(version);
       await nav("diagnostics");
       assert.match(await page.innerText(".transport-facts"),/Managed USB/);
       assert.equal(await page.isVisible("#recoveryBanner"),false);
       await records({progress:1,active:1,rearm:true});
-      await connect([0,19,patch,revision]);
+      await connect(version);
       await nav("diagnostics");
       await page.getByRole("button",{name:"Restart verification",exact:true}).click();
       await page.waitForFunction(()=>!keyboard.records.rearm);

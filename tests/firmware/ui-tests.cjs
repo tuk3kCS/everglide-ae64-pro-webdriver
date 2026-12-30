@@ -51,7 +51,7 @@ async function main() {
   const [stable, native] = catalog.firmwares;
   const featured = native;
   const [developmentBuild] = F.experimentalBuilds;
-  assert.deepEqual(F.experimentalBuilds.map(e => e.id), ["v0.19.4-non-SOCDv2", "v0.20", "v0.20-non-SOCDv2"]);
+  assert.deepEqual(F.experimentalBuilds.map(e => e.id), ["v0.19.4-non-SOCDv2", "v0.20.1", "v0.20.1-non-SOCDv2"]);
   assert.equal(developmentBuild.customFirmware, "0.19.4.1");
   assert.deepEqual(Object.keys(catalog.performance).sort(), ["0.1.0.0", "0.16", "0.16.2"]);
   assert.deepEqual(Object.keys(catalog.scannerComparison).sort(), ["0.1.3.0", "0.19.4", "0.19.4-non-SOCDv2"]);
@@ -59,8 +59,8 @@ async function main() {
   const retired = ["v0.17.5.2-Endgame", "v0.17.6-beta", "v0.18", "v0.19.1", "v0.19.2", "v0.19.3"];
   const firmwareIds = [...catalog.firmwares, ...catalog.factoryReleases].map(({ id }) => id);
   const hostedIds = [...firmwareIds];
-  hostedIds.splice(3, 0, "v0.20");
-  hostedIds.push("v0.19.4-non-SOCDv2", "v0.20-non-SOCDv2");
+  hostedIds.splice(3, 0, "v0.20.1");
+  hostedIds.push("v0.19.4-non-SOCDv2", "v0.20.1-non-SOCDv2");
   const localFile = (bytes, name) => ({ name, arrayBuffer: async () => Uint8Array.from(bytes).buffer });
   const chooseLocal = (file) => node("#firmwareFileInput").listeners.change({ target: { files: [file] } });
   context.customId = featured.id;
@@ -95,11 +95,13 @@ async function main() {
   assert.equal(comparison(recoveryMarkup), comparison(markup));
   assert.match(comparison(markup), /Factory v0\.1\.3\.0.*v0\.19\.4 - SOCDv2.*v0\.19\.4-non-SOCDv2/);
   assert.ok(markup.includes("Before flashing, click <strong>?</strong>"));
-  const baseNote = "Both v0.20 builds use factory v0.1.3.0 as their base.";
+  const baseNote = "Both v0.20.1 builds use factory v0.1.3.0 as their base.";
   assert.ok(comparison(markup).includes(baseNote));
   assert.match(comparison(markup), /25-frame replay/);
   assert.match(comparison(markup), /10,903.*10,306/);
   assert.match(comparison(markup), /Keep lights on when PC is off/);
+  assert.ok(comparison(markup).includes("USB wake retry after 250 ms</th>" + "<td>No</td>".repeat(4) + "<td>Yes</td>".repeat(2)));
+  assert.match(comparison(markup), /release the key, wait at least 250 ms/);
   assert.doesNotMatch(comparison(markup).replace(baseNote, ""), /v0\.17\.|v0\.18\b|v0\.19\.[123]\b/);
   assert.ok(!visible(markup).includes("v0.19.3"));
   assert.match(comparison(markup), /Three-key SOCD/);

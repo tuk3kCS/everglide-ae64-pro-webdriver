@@ -15,7 +15,7 @@ export function validate(data) {
   if (firmware.family === "custom" && firmware.version !== "0.18.0.0") {
     requireField(custom.fnLighting && (!profileHasCurves(firmware.version) || custom.gamepad));
   }
-  const v020 = firmware.family === "custom" && ["0.20.0.0", "0.20.0.1"].includes(firmware.version);
+  const v020 = firmware.family === "custom" && globalThis.AE64Protocol.ENDGAME_013.v020.includes(firmware.version);
   // The shared parser has already verified unique keys and reciprocal rows.
   // Both v0.20 variants can back up 21 groups. On the non-SOCDv2 build
   // inherited groups remain readable but the driver forbids restoring them.

@@ -39,19 +39,20 @@
   });
   // Both listings use the manual, exact-digest development path. The display
   // group is independent of image approval and never authorizes a transfer.
-  function endgame20(nonSocd, sha256) {
+  function endgame201(nonSocd, sha256) {
     const suffix = nonSocd ? "-non-SOCDv2" : "";
     const label = nonSocd ? "non-SOCDv2" : "SOCDv2";
     return Object.freeze({
-      id: "v0.20" + suffix, releaseName: "v0.20" + suffix, name: "v0.20 - " + label,
+      id: "v0.20.1" + suffix, releaseName: "v0.20.1" + suffix, name: "v0.20.1 - " + label,
       kind: "development", listingGroup: nonSocd ? "experimental" : "custom",
-      appVersion: "0.1.3.0", customFirmware: nonSocd ? "0.20.0.1" : "0.20.0.0",
-      nsLed: true, nsLedMax: true, bytes: 208880, sha256,
-      file: "custom/v020/AE64-Pro-v0.20" + suffix + ".candidate",
+      appVersion: "0.1.3.0", customFirmware: nonSocd ? "0.20.1.1" : "0.20.1.0",
+      nsLed: true, nsLedMax: true, bytes: 210096, sha256,
+      file: "custom/v0201/AE64-Pro-v0.20.1" + suffix + ".candidate",
       description: (nonSocd ? "⟦flasher.TwoKeySocdOnlyRemoveThreeKeyGroups⟧ " :
         "⟦flasher.TwoKeySocdAndUpToThreeKey⟧ ") +
         "⟦flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd⟧",
       changelog: Object.freeze([
+        "⟦flasher.UsbWake201⟧",
         nonSocd ? "⟦flasher.SkipsThreeKeyProcessingUseTheSocdv2Build⟧" :
           "⟦flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration⟧",
         "⟦flasher.FixesPressConfirmationAtTheMsBoundaryMod⟧",
@@ -62,8 +63,8 @@
   }
   const experimentalBuilds = Object.freeze([
     nonSocdV2,
-    endgame20(false, "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9"),
-    endgame20(true, "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a"),
+    endgame201(false, "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875"),
+    endgame201(true, "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b"),
   ]);
   function isLoopback() {
     return ["127.0.0.1", "localhost", "[::1]"].includes(root.location?.hostname);

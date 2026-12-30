@@ -1,0 +1,119 @@
+{
+  "hardware": false,
+  "images": {
+    "0.20.1.0": {
+      "sha256": "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875",
+      "bytes": 210096,
+      "frameFixture": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 93874,
+          "other": 1860,
+          "extension": 26393,
+          "actuation_and_event": 126542,
+          "travel": 559,
+          "group_and_layer": 1500,
+          "dispatch": 19839
+        },
+        "idle": [
+          10903,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          4901,
+          6999,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            4771,
+            6198,
+            51,
+            0,
+            1
+          ],
+          [
+            4794,
+            6489,
+            51,
+            0,
+            1
+          ],
+          [
+            4352,
+            6185,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 244696,
+        "dispatch": 25871
+      }
+    },
+    "0.20.1.1": {
+      "sha256": "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b",
+      "bytes": 210096,
+      "frameFixture": {
+        "exclusive_pc_bands": {
+          "acquisition_and_filter": 93874,
+          "other": 1860,
+          "extension": 7964,
+          "actuation_and_event": 126542,
+          "travel": 559,
+          "group_and_layer": 96,
+          "dispatch": 19839
+        },
+        "idle": [
+          10306,
+          0,
+          126,
+          1,
+          0
+        ],
+        "moving": [
+          4304,
+          5772,
+          51,
+          0,
+          1
+        ],
+        "edges": [
+          [
+            4174,
+            4971,
+            51,
+            0,
+            1
+          ],
+          [
+            4197,
+            5262,
+            51,
+            0,
+            1
+          ],
+          [
+            3755,
+            4958,
+            51,
+            0,
+            1
+          ]
+        ],
+        "frames": 25,
+        "full": 21,
+        "dispatches": 4,
+        "scan": 229771,
+        "dispatch": 20963
+      }
+    }
+  }
+}

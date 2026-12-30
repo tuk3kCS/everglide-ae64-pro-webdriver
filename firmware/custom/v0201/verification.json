@@ -1,0 +1,760 @@
+{
+  "hardware": false,
+  "candidates": {
+    "0.20.1.0": "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875",
+    "0.20.1.1": "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b"
+  },
+  "verify_compare201": {
+    "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875": {
+      "parent": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+      "sleep_ms": 28800000,
+      "lamp": [
+        false,
+        true
+      ],
+      "transports": [
+        1,
+        2
+      ],
+      "parent_cases": 12,
+      "candidate_cases": 12,
+      "diagnostic_requests": 20,
+      "parent_observed": [
+        "forced_online",
+        "reinit_entry",
+        "halt_0x10b"
+      ],
+      "candidate_observed": "offline until clean host port interrupt"
+    },
+    "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b": {
+      "parent": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a",
+      "sleep_ms": 28800000,
+      "lamp": [
+        false,
+        true
+      ],
+      "transports": [
+        1,
+        2
+      ],
+      "parent_cases": 12,
+      "candidate_cases": 12,
+      "diagnostic_requests": 20,
+      "parent_observed": [
+        "forced_online",
+        "reinit_entry",
+        "halt_0x10b"
+      ],
+      "candidate_observed": "offline until clean host port interrupt"
+    }
+  },
+  "verify_startup201": {
+    "result": "PASS",
+    "hardware": false,
+    "grace_ms": 5000,
+    "images": {
+      "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875": {
+        "version": "0.20.1.0",
+        "transports": [
+          1,
+          2
+        ],
+        "cases": 12,
+        "rollover": 6,
+        "addressed_resumes": 8,
+        "zero_address_resets": 4,
+        "configured": 8,
+        "grace_deadlines": 4,
+        "premature_online_writes": 0,
+        "force_resume_writes": 0
+      },
+      "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b": {
+        "version": "0.20.1.1",
+        "transports": [
+          1,
+          2
+        ],
+        "cases": 12,
+        "rollover": 6,
+        "addressed_resumes": 8,
+        "zero_address_resets": 4,
+        "configured": 8,
+        "grace_deadlines": 4,
+        "premature_online_writes": 0,
+        "force_resume_writes": 0
+      }
+    },
+    "scope": "Linked USB setup, suspend and port-change IRQs, connection task and scheduler in Unicorn."
+  },
+  "verify_wake201": {
+    "result": "PASS",
+    "hardware": false,
+    "parent_symbols_from": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+    "images": {
+      "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875": {
+        "version": "0.20.1.0",
+        "transports": [
+          1,
+          2
+        ],
+        "retries": 4,
+        "rollover": 2,
+        "stale_reconnects": 2,
+        "rejected": 18,
+        "held_ms": 600001,
+        "invalid_port_irqs": 16,
+        "clean_resumes": 4,
+        "ep0_clear_denials": 2,
+        "ep0_regrants": 2,
+        "ep0_before_config": 2,
+        "ep0_suspended_clear": 2
+      },
+      "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b": {
+        "version": "0.20.1.1",
+        "transports": [
+          1,
+          2
+        ],
+        "retries": 4,
+        "rollover": 2,
+        "stale_reconnects": 2,
+        "rejected": 18,
+        "held_ms": 600001,
+        "invalid_port_irqs": 16,
+        "clean_resumes": 4,
+        "ep0_clear_denials": 2,
+        "ep0_regrants": 2,
+        "ep0_before_config": 2,
+        "ep0_suspended_clear": 2
+      }
+    },
+    "scope": "Unicorn with modeled ADC, timer, controller status and DMA activity."
+  },
+  "verify_races201": {
+    "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875": {
+      "preemptions": 36,
+      "consecutive_cycles_per_mode": 100,
+      "online_scans_per_cycle": 64,
+      "sleep_ms": [
+        3000,
+        3600000,
+        28800000,
+        86400000
+      ],
+      "transports": [
+        1,
+        2
+      ]
+    },
+    "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b": {
+      "preemptions": 36,
+      "consecutive_cycles_per_mode": 100,
+      "online_scans_per_cycle": 64,
+      "sleep_ms": [
+        3000,
+        3600000,
+        28800000,
+        86400000
+      ],
+      "transports": [
+        1,
+        2
+      ]
+    }
+  },
+  "verify_usb201": {
+    "0.20.1.0": {
+      "waits": {
+        "sha256": "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875",
+        "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
+        "sites": 10,
+        "timeout_ticks": 480000,
+        "independent_cap": 1048576,
+        "stages": [
+          "reset_prime",
+          "reset_flush",
+          "reset_stat",
+          "close_prime",
+          "close_flush",
+          "close_stat",
+          "phy_200",
+          "phy_224",
+          "command_reset",
+          "setup",
+          "resume",
+          "clock",
+          "post_controller_idle",
+          "early_usb_clock"
+        ],
+        "patterns": [
+          "immediate",
+          "slow",
+          "before",
+          "at",
+          "after",
+          "stuck"
+        ],
+        "early_clock_cases": 6,
+        "early_no_timer_or_ram": true,
+        "ep0_builder_cases": 4,
+        "close_caller_cases": 4,
+        "timer_cases": 144,
+        "control_init_cases": 10,
+        "endpoint_direction_cases": 64,
+        "stale_completion_rejections": 16,
+        "lifecycle_cases": 4,
+        "stopped_timer_complete_cap": true,
+        "lifecycle": "Factory and managed, EP5 recovery, suspend/resume, disconnect/reconfigure, bus reset",
+        "masks_tested": [
+          8,
+          0
+        ],
+        "fault_ram": "0x8c234",
+        "instructions_stock_then_guarded": {
+          "reset_prime": [
+            112,
+            151
+          ],
+          "reset_flush": [
+            112,
+            151
+          ],
+          "reset_stat": [
+            112,
+            151
+          ],
+          "close_prime": [
+            31,
+            72
+          ],
+          "close_flush": [
+            31,
+            72
+          ],
+          "close_stat": [
+            31,
+            72
+          ],
+          "phy_200": [
+            3,
+            20
+          ],
+          "phy_224": [
+            2,
+            19
+          ],
+          "command_reset": [
+            3,
+            20
+          ],
+          "setup": [
+            3,
+            20
+          ],
+          "resume": [
+            5,
+            22
+          ],
+          "clock": [
+            41,
+            32
+          ]
+        },
+        "hardware_verified": false,
+        "parent_layout_elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029"
+      },
+      "dma": [
+        "builder",
+        "write",
+        "completion",
+        "linked_preemption"
+      ],
+      "xinput": {
+        "usb_modes": 2,
+        "safe_chords": 2,
+        "live_reports": 2,
+        "in_flight_preserved": true
+      },
+      "boot_persona_cases": 45,
+      "loader_rejections": 4,
+      "schedule_modes": 2,
+      "scheduler_races": 12,
+      "standalone": {
+        "animated_profiles": 4,
+        "rejected": 8,
+        "sleep_timers": 5,
+        "split_frames": 2,
+        "adc_sequences": 2,
+        "usb_routes": 12,
+        "wake_slots": 64,
+        "direct_guards": 4
+      }
+    },
+    "0.20.1.1": {
+      "waits": {
+        "sha256": "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b",
+        "scope": "Linked RV32 replay with modeled timer, USB registers and DMA. No hardware.",
+        "sites": 10,
+        "timeout_ticks": 480000,
+        "independent_cap": 1048576,
+        "stages": [
+          "reset_prime",
+          "reset_flush",
+          "reset_stat",
+          "close_prime",
+          "close_flush",
+          "close_stat",
+          "phy_200",
+          "phy_224",
+          "command_reset",
+          "setup",
+          "resume",
+          "clock",
+          "post_controller_idle",
+          "early_usb_clock"
+        ],
+        "patterns": [
+          "immediate",
+          "slow",
+          "before",
+          "at",
+          "after",
+          "stuck"
+        ],
+        "early_clock_cases": 6,
+        "early_no_timer_or_ram": true,
+        "ep0_builder_cases": 4,
+        "close_caller_cases": 4,
+        "timer_cases": 144,
+        "control_init_cases": 10,
+        "endpoint_direction_cases": 64,
+        "stale_completion_rejections": 16,
+        "lifecycle_cases": 4,
+        "stopped_timer_complete_cap": true,
+        "lifecycle": "Factory and managed, EP5 recovery, suspend/resume, disconnect/reconfigure, bus reset",
+        "masks_tested": [
+          8,
+          0
+        ],
+        "fault_ram": "0x8c234",
+        "instructions_stock_then_guarded": {
+          "reset_prime": [
+            112,
+            151
+          ],
+          "reset_flush": [
+            112,
+            151
+          ],
+          "reset_stat": [
+            112,
+            151
+          ],
+          "close_prime": [
+            31,
+            72
+          ],
+          "close_flush": [
+            31,
+            72
+          ],
+          "close_stat": [
+            31,
+            72
+          ],
+          "phy_200": [
+            3,
+            20
+          ],
+          "phy_224": [
+            2,
+            19
+          ],
+          "command_reset": [
+            3,
+            20
+          ],
+          "setup": [
+            3,
+            20
+          ],
+          "resume": [
+            5,
+            22
+          ],
+          "clock": [
+            41,
+            32
+          ]
+        },
+        "hardware_verified": false,
+        "parent_layout_elf_sha256": "ead2914a45672c5984e2e73bfbaea761c46c24667d1d411f7e7b62e98e08b029"
+      },
+      "dma": [
+        "builder",
+        "write",
+        "completion",
+        "linked_preemption"
+      ],
+      "xinput": {
+        "usb_modes": 2,
+        "safe_chords": 2,
+        "live_reports": 2,
+        "in_flight_preserved": true
+      },
+      "boot_persona_cases": 45,
+      "loader_rejections": 4,
+      "schedule_modes": 2,
+      "scheduler_races": 12,
+      "standalone": {
+        "animated_profiles": 4,
+        "rejected": 8,
+        "sleep_timers": 5,
+        "split_frames": 2,
+        "adc_sequences": 2,
+        "usb_routes": 12,
+        "wake_slots": 64,
+        "direct_guards": 4
+      }
+    }
+  },
+  "verify_recovery201": {
+    "result": "PASS",
+    "hardware": false,
+    "loader_sha256": "29dc1a39f1ee6c0cacde9a3f9f0d24e36cd147730ae9821ef90199ef5ac90a86",
+    "images": {
+      "0.1.0.0": "3f99093d07426db7c0a4329f3b171eafe2544c92cf5d1e1c99faa358e5b61a1d",
+      "0.1.3.0": "f0ca339b8db04cdbbfff8c5a47dd245aa75be3189b5879569edfd326428a4d81",
+      "0.20.0.0": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
+      "0.20.1.0": "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875",
+      "0.20.0.1": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a",
+      "0.20.1.1": "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b"
+    },
+    "linked_backup_blocks": 1024,
+    "transfers": 14,
+    "routes": {
+      "0.1.0.0 -> 0.20.1.0": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.0 -> 0.1.0.0": {
+        "packets": 2121,
+        "sectors": 29,
+        "blocks": 464,
+        "last_erase_byte": "0x8003cfff",
+        "entry": "0x80021000"
+      },
+      "0.1.3.0 -> 0.20.1.0": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.0 -> 0.1.3.0": {
+        "packets": 2266,
+        "sectors": 31,
+        "blocks": 496,
+        "last_erase_byte": "0x8003efff",
+        "entry": "0x80021000"
+      },
+      "0.20.0.0 -> 0.20.1.0": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.0 -> 0.20.0.0": {
+        "packets": 3730,
+        "sectors": 51,
+        "blocks": 816,
+        "last_erase_byte": "0x80052fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.1 -> 0.20.1.0": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.0 -> 0.20.1.1": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.1.0.0 -> 0.20.1.1": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.1 -> 0.1.0.0": {
+        "packets": 2121,
+        "sectors": 29,
+        "blocks": 464,
+        "last_erase_byte": "0x8003cfff",
+        "entry": "0x80021000"
+      },
+      "0.1.3.0 -> 0.20.1.1": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.1 -> 0.1.3.0": {
+        "packets": 2266,
+        "sectors": 31,
+        "blocks": 496,
+        "last_erase_byte": "0x8003efff",
+        "entry": "0x80021000"
+      },
+      "0.20.0.1 -> 0.20.1.1": {
+        "packets": 3752,
+        "sectors": 52,
+        "blocks": 821,
+        "last_erase_byte": "0x80053fff",
+        "entry": "0x80021000"
+      },
+      "0.20.1.1 -> 0.20.0.1": {
+        "packets": 3730,
+        "sectors": 51,
+        "blocks": 816,
+        "last_erase_byte": "0x80052fff",
+        "entry": "0x80021000"
+      }
+    },
+    "interrupted_restores": 38,
+    "interruptions": {
+      "0.20.0.0 -> 0.20.1.0": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1876,
+          "sectors": 26,
+          "blocks": 410
+        },
+        {
+          "packets": 3730,
+          "sectors": 51,
+          "blocks": 815
+        },
+        {
+          "packets": 3734,
+          "sectors": 51,
+          "blocks": 816
+        },
+        {
+          "packets": 3735,
+          "sectors": 52,
+          "blocks": 817
+        },
+        {
+          "packets": 3751,
+          "sectors": 52,
+          "blocks": 820
+        },
+        {
+          "packets": 3752,
+          "sectors": 52,
+          "blocks": 820
+        }
+      ],
+      "0.20.1.0 -> 0.20.0.0": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1865,
+          "sectors": 26,
+          "blocks": 407
+        },
+        {
+          "packets": 3729,
+          "sectors": 51,
+          "blocks": 815
+        },
+        {
+          "packets": 3730,
+          "sectors": 51,
+          "blocks": 815
+        }
+      ],
+      "0.1.3.0 -> 0.20.1.0": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1876,
+          "sectors": 26,
+          "blocks": 410
+        },
+        {
+          "packets": 3751,
+          "sectors": 52,
+          "blocks": 820
+        },
+        {
+          "packets": 3752,
+          "sectors": 52,
+          "blocks": 820
+        }
+      ],
+      "0.20.1.0 -> 0.1.3.0": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1133,
+          "sectors": 16,
+          "blocks": 247
+        },
+        {
+          "packets": 2265,
+          "sectors": 31,
+          "blocks": 495
+        },
+        {
+          "packets": 2266,
+          "sectors": 31,
+          "blocks": 495
+        }
+      ],
+      "0.20.0.1 -> 0.20.1.1": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1876,
+          "sectors": 26,
+          "blocks": 410
+        },
+        {
+          "packets": 3730,
+          "sectors": 51,
+          "blocks": 815
+        },
+        {
+          "packets": 3734,
+          "sectors": 51,
+          "blocks": 816
+        },
+        {
+          "packets": 3735,
+          "sectors": 52,
+          "blocks": 817
+        },
+        {
+          "packets": 3751,
+          "sectors": 52,
+          "blocks": 820
+        },
+        {
+          "packets": 3752,
+          "sectors": 52,
+          "blocks": 820
+        }
+      ],
+      "0.20.1.1 -> 0.20.0.1": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1865,
+          "sectors": 26,
+          "blocks": 407
+        },
+        {
+          "packets": 3729,
+          "sectors": 51,
+          "blocks": 815
+        },
+        {
+          "packets": 3730,
+          "sectors": 51,
+          "blocks": 815
+        }
+      ],
+      "0.1.3.0 -> 0.20.1.1": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1876,
+          "sectors": 26,
+          "blocks": 410
+        },
+        {
+          "packets": 3751,
+          "sectors": 52,
+          "blocks": 820
+        },
+        {
+          "packets": 3752,
+          "sectors": 52,
+          "blocks": 820
+        }
+      ],
+      "0.20.1.1 -> 0.1.3.0": [
+        {
+          "packets": 1,
+          "sectors": 0,
+          "blocks": 0
+        },
+        {
+          "packets": 1133,
+          "sectors": 16,
+          "blocks": 247
+        },
+        {
+          "packets": 2265,
+          "sectors": 31,
+          "blocks": 495
+        },
+        {
+          "packets": 2266,
+          "sectors": 31,
+          "blocks": 495
+        }
+      ]
+    },
+    "bad_crc_restores": 2,
+    "both_invalid_stayed_in_recovery": 2,
+    "low_unchanged": true,
+    "backup_unchanged": true,
+    "scope": "Unicorn with modeled NOR and resets. Handoff stops at application entry."
+  },
+  "test_sources": {
+    "verify201.py": "abeba103887e074a45b5bbdbfa77237270072bb45c171ca8e6df528b94ea3cbf",
+    "verify_compare201.py": "046037a06cc2da1d18221f2129946f9789a0c99795c15b5d96bd13f6122c0dcf",
+    "verify_races201.py": "5d5db7b3b30e598227b8f5683c18f4a35e6160c301c79fa8ce90220f5625b9a3",
+    "verify_recovery201.py": "b29cbc89a2d276105531e38bf3c7b80fec8437949f8c67e1ae4dce760b5a7845",
+    "verify_startup201.py": "80b4ac5257690143147a404cc036b824e9ce0c7fcacc15b2fb3e4be476339618",
+    "verify_usb201.py": "07f40b186d9fabe0442f8a379337a4c15695c535cb384732eb58e5afc6b32d50",
+    "verify_wake201.py": "bea1400dcbf1e1dbfe8bd36b85ccffcc44b833c6f6352c555da0d5c5175cf81c"
+  },
+  "result": "PASS"
+}

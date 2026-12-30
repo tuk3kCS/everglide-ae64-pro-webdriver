@@ -25,7 +25,7 @@
   const rates = Object.freeze([60,75,90,120]);
   const tag = [76, 71, 84, 49]; // LGT1 in the reserved NSL2 status tail.
   function client(transport, profile, check, max = false, canSetRate = false, firmware = "") {
-    const lighting = max && ["0.20.0.0","0.20.0.1"].includes(firmware);
+    const lighting = max && root.AE64Protocol.ENDGAME_013.v020.includes(firmware);
     function flags(packet) {
       if (!lighting || !tag.every((v, i) => packet[16+i] === v)) return undefined;
       if (packet[20] > 3) throw new Error("⟦ns-led.UnknownLightingOptions⟧");

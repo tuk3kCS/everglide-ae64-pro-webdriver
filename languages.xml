@@ -798,6 +798,8 @@
     <string key="firmware-page.WStaysDown">W stays down</string>
     <string key="firmware-page.XboxXinput">Xbox / XInput</string>
     <string key="firmware-page.UsbTransport">USB transport</string>
+    <string key="firmware-page.UsbWakeRetry">USB wake retry after 250 ms</string>
+    <string key="firmware-page.UsbWakeRetryHelp">If a keypress fails to wake the PC on v0.20.1, release the key, wait at least 250 ms, then press it again. Both Factory and Managed USB support this retry when the PC supplies power and permits USB wake.</string>
     <string key="firmware-page.Selectable">Selectable</string>
     <string key="firmware-page.CustomFnLighting">Custom Fn lighting</string>
     <string key="firmware-page.Fn1Fn3">Fn1–Fn3</string>
@@ -858,10 +860,10 @@
     <string key="firmware-page.FirstScanWithKeyMovement">First scan with key movement</string>
     <string key="firmware-page.Kib2">KiB</string>
     <string key="firmware-page.CompareFirmware">Compare firmware</string>
-    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Both v0.20 builds use factory v0.1.3.0 as their base. Choose SOCDv2 for three-key groups. Remove those groups before switching to a two-key build. Both v0.20 images have only been tested offline.</string>
+    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Both v0.20.1 builds use factory v0.1.3.0 as their base. Choose SOCDv2 for three-key groups. Remove those groups before switching to a two-key build. Both v0.20.1 images have only been tested offline.</string>
     <string key="firmware-page.OpenRgbSettingsMoreSettingsForFnAnd">Open RGB Settings → More settings for Fn and shutdown lighting. The USB port must stay powered. USB suspend turns off the lights.</string>
     <string key="firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd">Changing between factory bases can reset settings and calibration. Export profiles first. Remapped two-key SOCD actions can stick across Fn changes on factory v0.1.3.0.</string>
-    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Both v0.20 builds require a saved USB preference and verified Esc + Space startup tests in Diagnostics. Complete setup on profile 1 before flashing.</string>
+    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">v0.19.4 accepts direct upgrades from custom v0.16.2 or newer. Both v0.20.1 builds require a saved USB preference and verified Esc + Space startup tests in Diagnostics. Complete setup on profile 1 before flashing.</string>
     <string key="firmware-page.V0Nozyslay">v0.1.0.0-NozySlay</string>
     <string key="firmware-page.KeepsFactoryFeaturesAndAddsOverlappingRipplesTo">keeps factory features and adds overlapping ripples to the Main L20 lighting effect.</string>
     <string key="firmware-page.V0NzyslMax">v0.1.0.0-NzySL-Max</string>
@@ -873,7 +875,7 @@
     <string key="firmware-page.PoweredUsbPort">Powered USB port</string>
     <string key="firmware-page.ScannerInstructionsVsFactoryV0">Scanner instructions vs. factory v0.1.3.0</string>
     <string key="firmware-page.OfflineReplayOfTheSameSensorFramesCounts">Offline replay of the same 32 sensor frames. Counts cover one idle scan and the first scan after a key starts moving. They do not measure USB latency or physical scan rate.</string>
-    <string key="firmware-page.V0ScannerInstructionsFrameReplay">v0.20 scanner instructions · 25-frame replay</string>
+    <string key="firmware-page.V0ScannerInstructionsFrameReplay">v0.20.1 scanner instructions · 25-frame replay</string>
     <string key="firmware-page.CompareWithinThisTableTheFrameReplayUses">Compare within this table. The 25-frame replay uses one moving key in standard mode with no RGB or controller service. It measures instructions, not physical scan rate or USB polling rate.</string>
     <string key="firmware-page.FactoryVsXinputCustomFirmware">Factory vs. XInput custom firmware</string>
     <string key="firmware-page.FeaturesByCustomVersion">Features by custom version</string>
@@ -2312,6 +2314,7 @@
     <string key="flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd">Includes Continuous Rapid Trigger, XInput, Managed USB and Per LED RGB. Back up all profiles and verify Esc + Space in Diagnostics. Tested offline only.</string>
     <string key="flasher.SkipsThreeKeyProcessingUseTheSocdv2Build">Skips three-key processing. Use the SOCDv2 build to edit or restore three-key groups.</string>
     <string key="flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration">Updates three-key groups on input or configuration changes and when a pending action is due.</string>
+    <string key="flasher.UsbWake201">Improves USB wake after sleep. Release the key and press again to retry. The keyboard waits for the host to resume.</string>
     <string key="flasher.FixesPressConfirmationAtTheMsBoundaryMod">Fixes press confirmation at the 2 ms boundary, Mod-Tap releases at the hold threshold and timer rollover.</string>
     <string key="flasher.RgbSettingsMoreSettingsAddsKeepEffectOn">RGB Settings → More settings adds Keep effect on Fn and Keep lights on when PC is off. The USB port must stay powered after shutdown.</string>
     <string key="flasher.ChecksProfilesBeforeErasingAndVerifiesKeymapWrites">Checks profiles before erasing and verifies keymap writes. Keep power connected throughout the save.</string>
@@ -4302,6 +4305,8 @@
     <string key="firmware-page.WStaysDown">W vẫn được giữ</string>
     <string key="firmware-page.XboxXinput">Xbox / XInput</string>
     <string key="firmware-page.UsbTransport">Cơ chế truyền dữ liệu USB</string>
+    <string key="firmware-page.UsbWakeRetry">Thử đánh thức lại qua USB sau 250 ms</string>
+    <string key="firmware-page.UsbWakeRetryHelp">Nếu nhấn phím trên v0.20.1 mà máy tính vẫn ngủ, hãy nhả phím, đợi ít nhất 250 ms rồi nhấn lại. Cả USB gốc và USB được quản lý đều hỗ trợ thử lại khi máy tính vẫn cấp nguồn và cho phép đánh thức qua USB.</string>
     <string key="firmware-page.Selectable">Có thể chọn</string>
     <string key="firmware-page.CustomFnLighting">Đèn Fn tùy chỉnh</string>
     <string key="firmware-page.Fn1Fn3">Fn1–Fn3</string>
@@ -4362,10 +4367,10 @@
     <string key="firmware-page.FirstScanWithKeyMovement">Lần quét đầu tiên khi phím chuyển động</string>
     <string key="firmware-page.Kib2">KiB</string>
     <string key="firmware-page.CompareFirmware">So sánh firmware</string>
-    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Cả hai bản v0.20 đều dựa trên firmware gốc v0.1.3.0. Hãy chọn SOCDv2 để dùng nhóm ba phím. Xóa các nhóm đó trước khi chuyển sang bản hai phím. Cả hai bản v0.20 mới chỉ được kiểm thử ngoại tuyến.</string>
+    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Cả hai bản v0.20.1 đều dựa trên firmware gốc v0.1.3.0. Hãy chọn SOCDv2 để dùng nhóm ba phím. Xóa các nhóm đó trước khi chuyển sang bản hai phím. Cả hai bản v0.20.1 mới chỉ được kiểm thử ngoại tuyến.</string>
     <string key="firmware-page.OpenRgbSettingsMoreSettingsForFnAnd">Vào Cài đặt RGB → Cài đặt khác để thiết lập đèn khi nhấn Fn và khi tắt máy. Cổng USB phải tiếp tục cấp điện. Đèn sẽ tắt khi USB chuyển sang trạng thái tạm ngưng.</string>
     <string key="firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd">Khi chuyển sang bản dựa trên firmware gốc khác, bạn có thể mất cài đặt và dữ liệu hiệu chuẩn. Hãy xuất hồ sơ trước. Trên firmware gốc v0.1.3.0, các thao tác SOCD hai phím đã gán lại có thể bị kẹt khi chuyển lớp Fn.</string>
-    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">Có thể nâng cấp trực tiếp lên v0.19.4 từ firmware tùy chỉnh v0.16.2 trở lên. Trước khi nạp một trong hai bản v0.20, hãy chuyển sang hồ sơ 1, lưu lựa chọn USB và xác minh các lần kiểm tra Esc + Space khi khởi động trong mục Chẩn đoán.</string>
+    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">Có thể nâng cấp trực tiếp lên v0.19.4 từ firmware tùy chỉnh v0.16.2 trở lên. Trước khi nạp một trong hai bản v0.20.1, hãy chuyển sang hồ sơ 1, lưu lựa chọn USB và xác minh các lần kiểm tra Esc + Space khi khởi động trong mục Chẩn đoán.</string>
     <string key="firmware-page.V0Nozyslay">v0.1.0.0-NozySlay</string>
     <string key="firmware-page.KeepsFactoryFeaturesAndAddsOverlappingRipplesTo">giữ nguyên các tính năng gốc và bổ sung các gợn sóng chồng lên nhau cho hiệu ứng đèn L20 trên lớp Chính.</string>
     <string key="firmware-page.V0NzyslMax">v0.1.0.0-NzySL-Max</string>
@@ -4377,7 +4382,7 @@
     <string key="firmware-page.PoweredUsbPort">Cổng USB còn cấp điện</string>
     <string key="firmware-page.ScannerInstructionsVsFactoryV0">Số lệnh của bộ quét so với firmware gốc v0.1.3.0</string>
     <string key="firmware-page.OfflineReplayOfTheSameSensorFramesCounts">Phát lại ngoại tuyến cùng 32 khung dữ liệu cảm biến. Số lệnh được đếm trong một lần quét khi không thao tác và lần quét đầu tiên sau khi một phím bắt đầu chuyển động. Các số liệu này không phản ánh độ trễ USB hay tần số quét thực tế.</string>
-    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Số lệnh của bộ quét v0.20 · phát lại 25 khung</string>
+    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Số lệnh của bộ quét v0.20.1 · phát lại 25 khung</string>
     <string key="firmware-page.CompareWithinThisTableTheFrameReplayUses">Chỉ so sánh các số liệu trong bảng này. Lần phát lại 25 khung dùng một phím chuyển động ở chế độ tiêu chuẩn, không chạy tác vụ RGB hay tay cầm. Phép đo này đếm số lệnh, không đo tần số quét thực tế hoặc tần số thăm dò USB.</string>
     <string key="firmware-page.FactoryVsXinputCustomFirmware">So sánh firmware gốc và firmware tùy chỉnh có XInput</string>
     <string key="firmware-page.FeaturesByCustomVersion">Tính năng theo phiên bản firmware tùy chỉnh</string>
@@ -5816,6 +5821,7 @@
     <string key="flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd">Bao gồm Continuous Rapid Trigger, XInput, Managed USB và RGB từng LED. Sao lưu tất cả hồ sơ và xác minh Esc + Space trong mục Chẩn đoán. Mới chỉ kiểm thử ngoại tuyến.</string>
     <string key="flasher.SkipsThreeKeyProcessingUseTheSocdv2Build">Bỏ qua việc xử lý nhóm ba phím. Dùng bản SOCDv2 để chỉnh sửa hoặc khôi phục các nhóm ba phím.</string>
     <string key="flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration">Cập nhật nhóm ba phím khi tín hiệu đầu vào hoặc cấu hình thay đổi và khi đến hạn thực hiện một thao tác đang chờ.</string>
+    <string key="flasher.UsbWake201">Cải thiện khả năng đánh thức máy tính qua USB sau khi ngủ. Thả phím rồi nhấn lại để thử lại. Bàn phím chờ máy tính xác nhận tiếp tục kết nối.</string>
     <string key="flasher.FixesPressConfirmationAtTheMsBoundaryMod">Sửa lỗi xác nhận nhấn phím ở mốc 2 ms, nhả Mod-Tap đúng ngưỡng giữ và tràn bộ đếm thời gian.</string>
     <string key="flasher.RgbSettingsMoreSettingsAddsKeepEffectOn">Mục Cài đặt RGB → Cài đặt khác bổ sung hai tùy chọn Giữ hiệu ứng khi nhấn Fn và Giữ đèn sáng khi tắt máy tính. Cổng USB phải tiếp tục cấp điện sau khi tắt máy.</string>
     <string key="flasher.ChecksProfilesBeforeErasingAndVerifiesKeymapWrites">Kiểm tra hồ sơ trước khi xóa và xác minh sơ đồ gán phím sau khi ghi. Hãy giữ nguyên nguồn điện cho bàn phím trong suốt quá trình lưu.</string>
@@ -7806,6 +7812,8 @@
     <string key="firmware-page.WStaysDown">W continua pressionado</string>
     <string key="firmware-page.XboxXinput">Xbox / XInput</string>
     <string key="firmware-page.UsbTransport">Transporte USB</string>
+    <string key="firmware-page.UsbWakeRetry">Nova tentativa de ativação por USB após 250 ms</string>
+    <string key="firmware-page.UsbWakeRetryHelp">Se o PC não sair da suspensão ao pressionar uma tecla na v0.20.1, solte a tecla, aguarde pelo menos 250 ms e pressione novamente. Os modos USB de fábrica e gerenciado permitem essa nova tentativa quando o PC fornece energia e autoriza a ativação por USB.</string>
     <string key="firmware-page.Selectable">Selecionável</string>
     <string key="firmware-page.CustomFnLighting">Iluminação Fn personalizada</string>
     <string key="firmware-page.Fn1Fn3">Fn1–Fn3</string>
@@ -7866,10 +7874,10 @@
     <string key="firmware-page.FirstScanWithKeyMovement">Primeira varredura com movimento de tecla</string>
     <string key="firmware-page.Kib2">KiB</string>
     <string key="firmware-page.CompareFirmware">Comparar firmwares</string>
-    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">As duas versões v0.20 usam o firmware de fábrica v0.1.3.0 como base. Escolha SOCDv2 para grupos de três teclas. Remova esses grupos antes de trocar para uma versão de duas teclas. As duas imagens v0.20 só foram testadas offline.</string>
+    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">As duas versões v0.20.1 usam o firmware de fábrica v0.1.3.0 como base. Escolha SOCDv2 para grupos de três teclas. Remova esses grupos antes de trocar para uma versão de duas teclas. As duas imagens v0.20.1 só foram testadas offline.</string>
     <string key="firmware-page.OpenRgbSettingsMoreSettingsForFnAnd">Acesse Configurações RGB → Mais configurações para ajustar a iluminação da camada Fn e do teclado com o PC desligado. A porta USB precisa continuar alimentada. A suspensão do USB apaga as luzes.</string>
     <string key="firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd">Trocar a versão base de fábrica pode redefinir as configurações e a calibração. Exporte os perfis primeiro. No firmware de fábrica v0.1.3.0, ações SOCD remapeadas de duas teclas podem ficar presas ao trocar de camada Fn.</string>
-    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">A v0.19.4 aceita atualizações diretas a partir do firmware personalizado v0.16.2 ou posterior. Para instalar qualquer uma das duas versões v0.20, salve a preferência USB e confirme os testes de inicialização com Esc + Espaço em Diagnóstico. Conclua a configuração no perfil 1 antes de instalar.</string>
+    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">A v0.19.4 aceita atualizações diretas a partir do firmware personalizado v0.16.2 ou posterior. Para instalar qualquer uma das duas versões v0.20.1, salve a preferência USB e confirme os testes de inicialização com Esc + Espaço em Diagnóstico. Conclua a configuração no perfil 1 antes de instalar.</string>
     <string key="firmware-page.V0Nozyslay">v0.1.0.0-NozySlay</string>
     <string key="firmware-page.KeepsFactoryFeaturesAndAddsOverlappingRipplesTo">mantém os recursos de fábrica e adiciona ondas sobrepostas ao efeito de iluminação L20 da camada Principal.</string>
     <string key="firmware-page.V0NzyslMax">v0.1.0.0-NzySL-Max</string>
@@ -7881,7 +7889,7 @@
     <string key="firmware-page.PoweredUsbPort">Porta USB com alimentação</string>
     <string key="firmware-page.ScannerInstructionsVsFactoryV0">Instruções da varredura em comparação com a v0.1.3.0 de fábrica</string>
     <string key="firmware-page.OfflineReplayOfTheSameSensorFramesCounts">Reprodução offline dos mesmos 32 quadros dos sensores. As contagens abrangem uma varredura em repouso e a primeira após o início do movimento de uma tecla. Elas não medem a latência USB nem a taxa de varredura física.</string>
-    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Instruções da varredura na v0.20 · reprodução de 25 quadros</string>
+    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Instruções da varredura na v0.20.1 · reprodução de 25 quadros</string>
     <string key="firmware-page.CompareWithinThisTableTheFrameReplayUses">Compare apenas os dados desta tabela. A reprodução de 25 quadros usa uma tecla em movimento no modo padrão, sem os serviços RGB e de controle. Ela mede instruções, sem medir a taxa de varredura física ou de polling USB.</string>
     <string key="firmware-page.FactoryVsXinputCustomFirmware">Firmware de fábrica e firmware personalizado com XInput</string>
     <string key="firmware-page.FeaturesByCustomVersion">Recursos por versão personalizada</string>
@@ -9320,6 +9328,7 @@
     <string key="flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd">Inclui Rapid Trigger contínuo, XInput, USB gerenciado e RGB por LED. Faça backup de todos os perfis e verifique Esc + Espaço em Diagnóstico. Testado apenas offline.</string>
     <string key="flasher.SkipsThreeKeyProcessingUseTheSocdv2Build">Ignora o processamento de três teclas. Use a versão SOCDv2 para editar ou restaurar grupos de três teclas.</string>
     <string key="flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration">Atualiza os grupos de três teclas quando há mudanças de entrada ou de configuração e quando chega a hora de uma ação pendente.</string>
+    <string key="flasher.UsbWake201">Melhora a reativação por USB após a suspensão. Solte a tecla e pressione novamente para tentar de novo. O teclado aguarda a retomada do computador.</string>
     <string key="flasher.FixesPressConfirmationAtTheMsBoundaryMod">Corrige a confirmação de pressionamento no limite de 2 ms, as liberações do Mod-Tap no limite de pressão longa e o reinício da contagem do temporizador.</string>
     <string key="flasher.RgbSettingsMoreSettingsAddsKeepEffectOn">Configurações RGB → Mais configurações agora inclui Manter efeito com Fn e Manter luzes acesas com o PC desligado. A porta USB precisa continuar alimentada após o desligamento.</string>
     <string key="flasher.ChecksProfilesBeforeErasingAndVerifiesKeymapWrites">Verifica os perfis antes de apagar os dados e confere a gravação dos mapeamentos. Mantenha a alimentação conectada até terminar de salvar.</string>
@@ -11310,6 +11319,8 @@
     <string key="firmware-page.WStaysDown">W остаётся нажатой</string>
     <string key="firmware-page.XboxXinput">Xbox / XInput</string>
     <string key="firmware-page.UsbTransport">Передача по USB</string>
+    <string key="firmware-page.UsbWakeRetry">Повторное пробуждение по USB через 250 мс</string>
+    <string key="firmware-page.UsbWakeRetryHelp">Если на v0.20.1 компьютер не вышел из сна, отпустите клавишу, подождите не менее 250 мс и нажмите её снова. В заводском и управляемом режимах USB повторная попытка возможна, если компьютер подаёт питание и разрешает пробуждение по USB.</string>
     <string key="firmware-page.Selectable">На выбор</string>
     <string key="firmware-page.CustomFnLighting">Своя подсветка Fn</string>
     <string key="firmware-page.Fn1Fn3">Fn1–Fn3</string>
@@ -11370,10 +11381,10 @@
     <string key="firmware-page.FirstScanWithKeyMovement">Первое сканирование при движении клавиши</string>
     <string key="firmware-page.Kib2">КиБ</string>
     <string key="firmware-page.CompareFirmware">Сравнить прошивки</string>
-    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Обе сборки v0.20 основаны на заводской v0.1.3.0. Для групп из трёх клавиш выберите SOCDv2. Перед переходом на сборку для двух клавиш удалите такие группы. Оба образа v0.20 проверялись только без подключения устройства.</string>
+    <string key="firmware-page.BothV0BuildsUseFactoryV0AsTheir">Обе сборки v0.20.1 основаны на заводской v0.1.3.0. Для групп из трёх клавиш выберите SOCDv2. Перед переходом на сборку для двух клавиш удалите такие группы. Оба образа v0.20.1 проверялись только без подключения устройства.</string>
     <string key="firmware-page.OpenRgbSettingsMoreSettingsForFnAnd">Откройте «Настройки RGB» → «Другие настройки», чтобы настроить подсветку Fn и подсветку при выключении. Питание порта USB должно сохраняться. При приостановке USB подсветка гаснет.</string>
     <string key="firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd">При смене базовой заводской версии могут сброситься настройки и калибровка. Сначала экспортируйте профили. В заводской v0.1.3.0 переназначенные действия SOCD для двух клавиш могут залипать при смене слоя Fn.</string>
-    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">До v0.19.4 можно обновиться напрямую с модифицированной v0.16.2 или новее. Для обеих сборок v0.20 нужно сохранить выбор USB и пройти проверки запуска с Esc и пробелом в разделе «Диагностика». Завершите настройку в профиле 1 до установки.</string>
+    <string key="firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or">До v0.19.4 можно обновиться напрямую с модифицированной v0.16.2 или новее. Для обеих сборок v0.20.1 нужно сохранить выбор USB и пройти проверки запуска с Esc и пробелом в разделе «Диагностика». Завершите настройку в профиле 1 до установки.</string>
     <string key="firmware-page.V0Nozyslay">v0.1.0.0-NozySlay</string>
     <string key="firmware-page.KeepsFactoryFeaturesAndAddsOverlappingRipplesTo">сохраняет заводские функции и добавляет пересекающиеся волны в эффект L20 основного слоя.</string>
     <string key="firmware-page.V0NzyslMax">v0.1.0.0-NzySL-Max</string>
@@ -11385,7 +11396,7 @@
     <string key="firmware-page.PoweredUsbPort">USB-порт с питанием</string>
     <string key="firmware-page.ScannerInstructionsVsFactoryV0">Число инструкций сканера по сравнению с заводской v0.1.3.0</string>
     <string key="firmware-page.OfflineReplayOfTheSameSensorFramesCounts">Автономное воспроизведение тех же 32 кадров датчиков. Подсчитаны инструкции одного сканирования в покое и первого сканирования после начала движения клавиши. Задержка USB и фактическая частота сканирования не измерялись.</string>
-    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Инструкции сканера v0.20 · воспроизведение 25 кадров</string>
+    <string key="firmware-page.V0ScannerInstructionsFrameReplay">Инструкции сканера v0.20.1 · воспроизведение 25 кадров</string>
     <string key="firmware-page.CompareWithinThisTableTheFrameReplayUses">Сравнивайте результаты только в пределах таблицы. В 25 кадрах движется одна клавиша в стандартном режиме, без обслуживания RGB и контроллера. Измерено число инструкций, а не фактическая частота сканирования или опроса USB.</string>
     <string key="firmware-page.FactoryVsXinputCustomFirmware">Заводская и модифицированная прошивки с XInput</string>
     <string key="firmware-page.FeaturesByCustomVersion">Возможности модифицированных версий</string>
@@ -12824,6 +12835,7 @@
     <string key="flasher.IncludesContinuousRapidTriggerXinputManagedUsbAnd">Включает непрерывный Rapid Trigger, XInput, управляемый USB и RGB для каждого светодиода. Сохраните копии всех профилей и проверьте Esc + пробел в разделе «Диагностика». Проверено только без устройства.</string>
     <string key="flasher.SkipsThreeKeyProcessingUseTheSocdv2Build">Пропускает обработку троек. Для изменения или восстановления групп из трёх клавиш используйте сборку SOCDv2.</string>
     <string key="flasher.UpdatesThreeKeyGroupsOnInputOrConfiguration">Обновляет тройки при изменении ввода, конфигурации или наступлении времени отложенного действия.</string>
+    <string key="flasher.UsbWake201">Улучшено пробуждение по USB после сна. Для повторной попытки отпустите клавишу и нажмите её ещё раз. Клавиатура ждёт возобновления связи с компьютером.</string>
     <string key="flasher.FixesPressConfirmationAtTheMsBoundaryMod">Исправлены подтверждение нажатия на границе 2 мс, отпускание Mod-Tap на пороге удержания и переполнение таймера.</string>
     <string key="flasher.RgbSettingsMoreSettingsAddsKeepEffectOn">В разделе «Настройки RGB» → «Другие настройки» добавлены «Сохранять эффект при нажатии Fn» и «Оставлять подсветку при выключении ПК». USB-порт должен сохранять питание после выключения.</string>
     <string key="flasher.ChecksProfilesBeforeErasingAndVerifiesKeymapWrites">Проверяет профили перед стиранием и контролирует запись назначений. Не отключайте питание до завершения сохранения.</string>

@@ -45,7 +45,8 @@ async function loadWorker() {
     change(copy);
     assert.throws(() => validate(copy), /Invalid or incomplete profile/, b.firmware.version);
   }
-  for (const version of ["0.19.1.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", "0.20.0.0", "0.20.0.1"]) {
+  const v020 = ["0.20.0.0", "0.20.0.1", "0.20.1.0", "0.20.1.1"];
+  for (const version of ["0.19.1.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", ...v020]) {
     const profile = custom(version);
     assert.deepEqual(validate(profile), profile);
     reject(profile, b => { b.firmware.baseVersion = "0.1.0.0"; });
@@ -65,13 +66,14 @@ async function loadWorker() {
     }
     return profile;
   }
-  for (const version of ["0.20.0.0", "0.20.0.1"]) {
+  for (const version of v020) {
     for (const n of [1, 4, 5, 21]) {
       const profile = triples(version, n);
       assert.deepEqual(validate(profile), profile);
     }
   }
-  assert.throws(() => validate(triples("0.20.0.2", 5)), /Invalid or incomplete profile/);
+  for (const version of ["0.20.0.2", "0.20.1.2", "0.20.2.0"])
+    assert.throws(() => validate(triples(version, 5)), /Invalid or incomplete profile/);
   const maximum = triples("0.20.0.0", 21);
   for (const corrupt of [
     rows => rows.pop(),

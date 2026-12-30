@@ -162,6 +162,16 @@ for (const file of [
   assert.throws(()=>run("profileImportPolicy(oneTriple,v020Non,{swap:true})"),englishError(/three-key SOCD/));
   assert.equal(run("profileImportPolicy(v020,v020Non,{swap:true}).custom.perLedRgb.fps"),90);
   assert.equal(run("profileImportPolicy(dormantBackup,v020).native.advanced.length"),63);
+  run(`
+    const session0201 = {...session020,firmware:{...v020.firmware,version:"0.20.1.0"}};
+    const session0201Non = {...session020,firmware:{...v020Non.firmware,version:"0.20.1.1"}};
+    state.hardware.info.customFirmware=session0201.firmware.version;
+  `);
+  assert.equal(run("parseMigration(denseBackup,session0201).every(p=>p.bundle.native.advanced.length===63)"),true);
+  run("state.hardware.info.customFirmware=session0201Non.firmware.version;");
+  assert.throws(()=>run("parseMigration(oneTriple,session0201Non)"),englishError(/three-key SOCD/));
+  assert.throws(()=>run("profileImportPolicy(oneTriple,session0201Non,{swap:true})"),englishError(/three-key SOCD/));
+  assert.equal(run("parseMigration(v020,session0201Non)[0].bundle.custom.perLedRgb.fps"),90);
   run("state.transport=priorTransport;state.hardware.info=priorInfo;");
   assert.deepEqual(run("profileImportPolicy(v020,v194,{swap:true}).custom"),run("profileImportPolicy(v194,v020,{swap:true}).custom"));
   assert.equal(run("profileImportPolicy(v194,v020,{swap:true}).custom.perLedRgb.fps"),90);

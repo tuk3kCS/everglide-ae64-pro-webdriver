@@ -1,0 +1,5 @@
+*.py text eol=lf
+*.S text eol=lf
+*.json text eol=lf
+*.candidate binary
+*.elf binary

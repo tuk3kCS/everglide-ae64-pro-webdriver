@@ -149,6 +149,8 @@ async function main() {
     "custom/v0191/AE64-Pro-v0.19.1.candidate",
     "custom/v0192/AE64-Pro-v0.19.2.candidate",
     "custom/v0193/AE64-Pro-v0.19.3.candidate",
+    "custom/v020/AE64-Pro-v0.20.candidate",
+    "custom/v020/AE64-Pro-v0.20-non-SOCDv2.candidate",
   ];
   async function checkRetiredFiles() {
     for (const file of retiredFiles) {
@@ -177,7 +179,7 @@ async function main() {
   try {
     equal(catalog.developmentDownloads, undefined);
     globalThis.location = new URL("http://127.0.0.1:4173/");
-    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20", "v0.20-non-SOCDv2"]);
+    equal(F.localTestFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20.1", "v0.20.1-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const version of [[0, 17, 0, 0], [0, 17, 2, 56], [0, 17, 3, 57], [0, 17, 4, 58]]) {
       const retired = fixtureImage();
@@ -216,11 +218,11 @@ async function main() {
     for (const target of F.localTestFirmwares()) {
       const preparedUpgrade = await F.prepareTest(readImage(target), target.file);
       if (target.customFirmware.startsWith("0.20.")) {
-        // Both v0.20 variants require two matching proof reads before entering recovery.
-        for (const [preference, mismatch] of [[0,false],[2,true],[2,false]]) {
+        // Both v0.20.1 variants require two matching proof reads before entering recovery.
+        for (const [source, preference, mismatch] of [[[0,19,4,1],2,false], [[0,20,0,0],0,false], [[0,20,0,0],2,true], [[0,20,0,0],2,false], [[0,20,0,1],2,false]]) {
           const k = new Keyboard();
           k.applicationVersion = [0,1,3,0];
-          k.customVersion = [0,19,4,1];
+          k.customVersion = source;
           k.restartVersion = target.customFirmware.split(".").map(Number);
           k.restartAppVersion = [0,1,3,0];
           let reads=0;
@@ -280,7 +282,7 @@ async function main() {
       await assert.rejects(F.prepareTest(hostedImage, hostedCandidate.file), englishError(/not approved/));checks++;
     }
     globalThis.location = new URL("https://tuk3kcs.github.io/everglide-ae64-pro-webdriver/#firmware");
-    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20", "v0.20-non-SOCDv2"]);
+    equal(F.testFirmwares().map(({ id }) => id), ["v0.19.4-non-SOCDv2", "v0.20.1", "v0.20.1-non-SOCDv2"]);
     await checkRetiredFiles();
     for (const candidate of F.experimentalBuilds) {
       const bytes = readImage(candidate);

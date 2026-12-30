@@ -15,16 +15,16 @@
       "movingScan": 5546,
       "total": 282959
     },
-    "0.20": {
-      "sha256": "e9bc385d1447895d4f9c112924dc146c2b0f087a86e6d31c654011dbefb5fda9",
-      "imageBytes": 208880,
+    "0.20.1": {
+      "sha256": "be40f73b1ab0353d09e481af5adb79dbe8711ac920959226bf3aa78608424875",
+      "imageBytes": 210096,
       "idleScan": 10903,
       "movingScan": 4901,
       "total": 244696
     },
-    "0.20-non-SOCDv2": {
-      "sha256": "9f6a25206fb7b61efd72ede300f87ac9cb7ba63a48219989b121351eb07ee25a",
-      "imageBytes": 208880,
+    "0.20.1-non-SOCDv2": {
+      "sha256": "cff7405ac753d7defc7b4d8f107f2bc7b8c71c143c1e648c2c22e4acff4f502b",
+      "imageBytes": 210096,
       "idleScan": 10306,
       "movingScan": 4304,
       "total": 229771

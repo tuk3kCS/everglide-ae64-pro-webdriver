@@ -18,6 +18,8 @@ class Device {
     if (this.dropReply) return;
     if (this.mode === 255) assert.deepEqual(Array.from(bytes.slice(0, 2)), [1, 2], "Recovery only reads identity, never app settings or handshake.");
     const response = new Uint8Array(64);response.set(bytes.slice(0, 2));
+    // Configuration reads echo the selector before the value at offset 3.
+    if (bytes[0] === 2 && bytes[1] === 3) response[2] = bytes[2];
     if (bytes[0] === 1 && bytes[1] === 2) { new DataView(response.buffer).setUint32(4, this.board, false);response.set([0, 1, 0, 0], 8);response[16] = this.mode;response[17] = 47;response.set(this.marker, 48); }
     if (this.safeMode && bytes[0] === 1 && bytes[1] === 2)
       response.set([0x41, 0x45, 0x36, 0x34, 1, 0, 17, 0, 18], 48);
@@ -46,7 +48,7 @@ function fixture() {
   const storage = new Map();
   let showcase;
   const c = { state, console, URL, TextDecoder, Uint8Array, ArrayBuffer, DataView, queueMicrotask, clearTimeout,
-    setTimeout: (fn, ms) => { const timer = setTimeout(fn, ms);timer.unref?.();pendingTimers.add(timer);return timer; },
+    setTimeout: (fn, ms) => { const timer = setTimeout(fn, ms);pendingTimers.add(timer);return timer; },
     document: { baseURI: "https://example.test/driver/", querySelector: node, querySelectorAll: () => [], addEventListener: no,
       createElement: () => ({ listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute: no,
         remove() { nodes.delete("#" + this.id); this.open = false; } }),
@@ -126,7 +128,7 @@ async function main() {
     assert.ok(showcase?.open);
     assert.match(english(showcase.innerHTML), /v0\.1\.0\.0-NS-LED.*v0\.1\.0\.0-NzySL-Max.*v0\.19\.1/);
     for (const html of [showcase.innerHTML, f.run("firmwarePage()")]) {
-      assert.match(english(html), /stable releases are v0\.16, v0\.16\.1 and v0\.17\.5\.2\. The v0\.16\.1 release is archived/);
+      assert.match(english(html), /The current stable release is v0\.16\. The v0\.16\.1 release is archived\./);
     }
     assert.equal(f.run("localStorage.getItem(FIRMWARE_SHOWCASE_RELEASE_KEY)"), "release-a");
     assert.equal(await f.run("connectKeyboard()"), true);
@@ -205,4 +207,4 @@ async function main() {
     console.log("PASS: recovery connection, identity-only preflight, reconnect prompts, and ordered showcase, update and calibration recommendations. No hardware accessed.");
   } finally { if (f.state.transport) await f.state.transport.close();f.dispose(); }
 }
-main().catch((e) => { console.error(e);process.exitCode = 1; });
+require("node:test").test("recovery connection and recommendations", { timeout: 10_000 }, main);

@@ -63,7 +63,7 @@ async function main(){
   try {
     globalThis.location = new URL("http://127.0.0.1/");
     const endgames = [F.endgame194,...F.testFirmwares()].filter(F.requiresRecovery);
-    assert.deepEqual(endgames.map(e=>e.id),["v0.19.4","v0.19.4-non-SOCDv2","v0.20","v0.20-non-SOCDv2"]);
+    assert.deepEqual(endgames.map(e=>e.id),["v0.19.4","v0.19.4-non-SOCDv2","v0.20.1","v0.20.1-non-SOCDv2"]);
     for (const endgame of endgames) {
       let prompted = false;
       const f = await fixture({endgame,onPoll:async({c,world})=>{

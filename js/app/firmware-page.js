@@ -160,7 +160,7 @@ function firmwareHelpDialog(performance, scanner, replay20) {
         ["⟦firmware-page.FirmwareImage⟧", ...measuredVersions.map((version) => `⟦firmware-page.Kib¦${(performance[version].imageBytes / 1024).toFixed(1)}⟧`)],
       ]
     : [];
-  const paired = ["0.1.3.0", "0.19.4", "0.20", "0.20-non-SOCDv2"];
+  const paired = ["0.1.3.0", "0.19.4", "0.20.1", "0.20.1-non-SOCDv2"];
   const pairedRows = paired.every(v => replay20?.[v]) ? [
     ...[["⟦firmware-page.IdleScan⟧", "idleScan"], ["⟦firmware-page.FirstScanWithKeyMovement⟧", "movingScan"], ["⟦timing.scans25⟧", "total"]].map(([label, field]) =>
       [label, ...paired.map(v => formatCount(replay20[v][field], replay20["0.1.3.0"][field]))]),
@@ -177,18 +177,20 @@ function firmwareHelpDialog(performance, scanner, replay20) {
       <header class="firmware-review-header"><h2 id="firmwareHelpTitle">⟦firmware-page.CompareFirmware⟧</h2>
         <form method="dialog"><button class="button ghost small" autofocus>⟦close⟧</button></form>
       </header>
-      ${firmwareComparisonTable("⟦firmware-page.FactoryAndEndgameBuilds⟧", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], [
-        ...current.map(row => row[0] === "Three-key SOCD" ? [...row, "⟦diagnostics.No⟧", "⟦firmware-page.UpToGroups⟧", "⟦diagnostics.No⟧"] : [...row, row[3], row[3], row[3]]),
+      ${firmwareComparisonTable("⟦firmware-page.FactoryAndEndgameBuilds⟧", ["Factory v0.1.0.0", "Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2", "v0.20.1 - SOCDv2", "v0.20.1 - non-SOCDv2"], [
+        ...current.map(row => row[0] === "⟦firmware-page.ThreeKeySocd⟧" ? [...row, "⟦diagnostics.No⟧", "⟦firmware-page.UpToGroups⟧", "⟦diagnostics.No⟧"] : [...row, row[3], row[3], row[3]]),
+        ["⟦firmware-page.UsbWakeRetry⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧", "⟦diagnostics.Yes⟧"],
         ["⟦firmware-page.KeepEffectOnFn⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.Yes⟧", "⟦diagnostics.Yes⟧"],
         ["⟦firmware-page.KeepLightsOnWhenPcIsOff⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦diagnostics.No⟧", "⟦firmware-page.PoweredUsbPort⟧", "⟦firmware-page.PoweredUsbPort⟧"],
       ])}
       <p class="form-hint firmware-comparison-note">⟦firmware-page.BothV0BuildsUseFactoryV0AsTheir⟧</p>
+      <p class="form-hint firmware-comparison-note">⟦firmware-page.UsbWakeRetryHelp⟧</p>
       <p class="form-hint firmware-comparison-note">⟦firmware-page.OpenRgbSettingsMoreSettingsForFnAnd⟧</p>
       <p class="form-hint firmware-comparison-note">⟦firmware-page.ChangingBetweenFactoryBasesCanResetSettingsAnd⟧</p>
       <p class="form-hint firmware-comparison-note">⟦firmware-page.V0AcceptsDirectUpgradesFromCustomV0Or⟧</p>
       ${scanRows.length ? firmwareComparisonTable("⟦firmware-page.ScannerInstructionsVsFactoryV0⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.19.4-non-SOCDv2"], scanRows) +
         '<p class="form-hint firmware-comparison-note">⟦firmware-page.OfflineReplayOfTheSameSensorFramesCounts⟧</p>' : ""}
-      ${pairedRows.length ? firmwareComparisonTable("⟦firmware-page.V0ScannerInstructionsFrameReplay⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20 - SOCDv2", "v0.20 - non-SOCDv2"], pairedRows) +
+      ${pairedRows.length ? firmwareComparisonTable("⟦firmware-page.V0ScannerInstructionsFrameReplay⟧", ["Factory v0.1.3.0", "v0.19.4 - SOCDv2", "v0.20.1 - SOCDv2", "v0.20.1 - non-SOCDv2"], pairedRows) +
         '<p class="form-hint firmware-comparison-note">⟦firmware-page.CompareWithinThisTableTheFrameReplayUses⟧</p>' : ""}
       ${firmwareComparisonTable("⟦firmware-page.FactoryVsXinputCustomFirmware⟧", ["Factory v0.1.0.0", "⟦timing.versions16⟧"], factoryComparison)}
       ${firmwareComparisonTable("⟦firmware-page.FeaturesByCustomVersion⟧", labels, features)}

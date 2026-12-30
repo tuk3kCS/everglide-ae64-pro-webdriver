@@ -13,13 +13,14 @@
   // Exact custom protocol capabilities on the 0.1.3.0 base. These lists
   // identify connected devices only and never approve firmware for flashing.
   const ENDGAME_013 = (() => {
-    const onboardSetup = Object.freeze(["0.19.3.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", "0.20.0.0", "0.20.0.1"]);
+    const v020 = Object.freeze(["0.20.0.0", "0.20.0.1", "0.20.1.0", "0.20.1.1"]);
+    const onboardSetup = Object.freeze(["0.19.3.0", "0.19.4.0", "0.19.4.1", "0.19.5.0", ...v020]);
     const timing = Object.freeze(["0.19.2.0", ...onboardSetup]);
     const perLedRates = Object.freeze(["0.19.1.0", ...timing]);
     const all = Object.freeze(["0.19.0.0", ...perLedRates]);
     // These builds retain existing triple records for backup or removal only.
-    const withoutTriples = Object.freeze(["0.19.4.1", "0.20.0.1"]);
-    return Object.freeze({ all, perLedRates, timing, onboardSetup, withoutTriples });
+    const withoutTriples = Object.freeze(["0.19.4.1", "0.20.0.1", "0.20.1.1"]);
+    return Object.freeze({ all, perLedRates, timing, onboardSetup, withoutTriples, v020 });
   })();
   function decodeCustomFirmware(data, boardId) {
     if (boardId !== 0x0030000a || data[16] !== 0 || data.length !== REPORT_LENGTH ||
@@ -292,6 +293,8 @@
       const nsLedMax = endgame013 || native18 || (nsLed && data[53] === 2);
       const basePerformanceFirmware = decodeBasePerformanceFirmware(data, boardId);
       const customName = {
+        "0.20.1.1": "v0.20.1-non-SOCDv2 · Development candidate",
+        "0.20.1.0": "v0.20.1 · Development candidate",
         "0.20.0.1": "v0.20-non-SOCDv2 · Development candidate",
         "0.20.0.0": "v0.20 · Development candidate",
         "0.19.5.0": "v0.19.5 Endgame · Scan candidate",

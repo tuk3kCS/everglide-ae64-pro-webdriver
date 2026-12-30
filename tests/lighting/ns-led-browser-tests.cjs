@@ -38,7 +38,7 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
          if(p[8]!==48+v)throw Error("Unexpected LED protocol");
          r.set([17,op,slot,n,this.mode,0,78,83,v]);
          if(op===5||op===6){
-           if(!["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1"].includes(state.hardware.info.customFirmware))throw Error("Unqualified refresh command");
+           if(!["0.19.1.0","0.19.2.0","0.19.3.0", "0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1","0.20.1.0","0.20.1.1"].includes(state.hardware.info.customFirmware))throw Error("Unqualified refresh command");
            r[4]=0;
            if(op===6){
              if(AE64NSLed.crc32(p.slice(1,10))!==new DataView(p.buffer,p.byteOffset).getUint32(10,true))r[5]=4;
@@ -181,18 +181,19 @@ const mock = fs.readFileSync(path.join(root, "smoke-test.cjs"), "utf8").match(/c
      return keyboard.calls;
    },{version,uid});
    const uid="2a0000000000000000000000";
-   for(const version of ["0.19.0.0","0.19.5.1","0.20.0.2","0.20.1.1",null]){
+   for(const version of ["0.19.0.0","0.19.5.1","0.20.0.2","0.20.1.2","0.20.2.1",null]){
      const calls=await loadRates(version,uid);
      assert(!calls.includes(5)&&!calls.includes(6));
      assert.equal(await rate(60).count(),0);
    }
    assert((await loadRates("0.19.3.0",uid)).includes(5));
-   for(const version of ["0.19.4.0","0.19.4.1","0.19.5.0","0.20.0.0","0.20.0.1"])
+   const v020 = ["0.20.0.0","0.20.0.1","0.20.1.0","0.20.1.1"];
+   for(const version of ["0.19.4.0","0.19.4.1","0.19.5.0",...v020])
      assert((await loadRates(version,uid)).includes(5));
    const flag=bit=>p.locator('[data-light-option="'+bit+'"]');
    assert.equal(await flag(1).count(),0); // Earlier v0.20 lacks the capability.
    await p.evaluate(()=>{keyboard.lgt=true;keyboard.bits=0;});
-   for(const version of ["0.20.0.0","0.20.0.1"]){
+   for(const version of v020){
      await loadRates(version,uid);
      const more=p.locator(".rgb-more");
      assert.equal(await more.getAttribute("aria-expanded"),"false");

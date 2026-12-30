@@ -50,20 +50,22 @@ The previous v0.16.1.1 and v0.17.5.1 builds are archived. Existing keyboards ret
 
 **v0.10** remains bundled. It saves each trigger and stick direction’s four-point response in the active onboard profile. Upgrading starts the gamepad slots empty. Export older mappings from the earlier driver before flashing. Main per-key RGB, Fn colors, and Xbox USB visibility retain their existing formats. See the [custom firmware guide](custom/ae64-xinput/README.md) and [physical keyboard testing](../docs/firmware-research/VALIDATION.md#physical-keyboard-testing).
 
-Firmware and Recovery offer 14 images on the official sites.
+Firmware and Recovery offer 14 images in this checkout.
 
 | Group | Builds |
 | --- | --- |
-| Custom firmware | v0.16, v0.16.2, v0.19.4 - SOCDv2, v0.20 - SOCDv2 |
+| Custom firmware | v0.16, v0.16.2, v0.19.4 - SOCDv2, v0.20.1 - SOCDv2 |
 | Specialized firmware | NozySlay, NzySL-Max |
 | Factory firmware | The six releases above |
-| Experimental builds | [v0.19.4-non-SOCDv2](custom/v0194-non-socdv2/README.md), v0.20 - non-SOCDv2 |
+| Experimental builds | [v0.19.4-non-SOCDv2](custom/v0194-non-socdv2/README.md), v0.20.1 - non-SOCDv2 |
 
-[Both v0.20 builds](custom/v020/README.md) use XS117 factory v0.1.3.0 and occupy 208,880 bytes each. They add per-profile Fn lighting continuity and standalone lighting with USB power. Choose SOCDv2 for three-key groups. Both are manual development images with exact digest checks, backup guidance and recovery checks. Their menu positions do not imply hardware qualification. The [25-frame replay](custom/v020/replay/census.json) uses different inputs from the older comparison below.
+[Both v0.20.1 builds](custom/v0201/README.md) replace the v0.20 listings. Each uses the XS117 factory v0.1.3.0 base and occupies 210,096 bytes. They change USB wake and retry behavior in Factory and Managed USB. Choose SOCDv2 for three-key groups. Both require manual development review, an exact digest match and verified recovery settings. Physical wake and recovery testing are pending.
+
+Run [scanner_replay.py](custom/v0201/scanner_replay.py) to reproduce the [25-frame comparison](custom/v0201/scanner-replay.json) for the two candidates. The older comparison below uses different inputs.
 
 The picker and manual uploads accept only the listed images. Older builds remain available in Git history. Historical source, test reports and build instructions may reference retired binaries.
 
-The **?** button compares factory v0.1.0.0 and v0.1.3.0 with both v0.19.4 builds. The [scanner replay](../docs/firmware-research/tools/bench_picker_013.py) uses 32 matching sensor frames and checks the full key state after each frame. It counts instructions on frames 16 and 17. Run with Unicorn 2.1.4 and compare the output with [scanner-comparison.json](scanner-comparison.json). The [older sensor benchmarks](performance-comparison.json) retain their [v0.1.0.0 baseline](../docs/firmware-research/tools/bench_firmware_picker_rv32.py).
+The **?** button compares factory v0.1.0.0 and v0.1.3.0 with both variants of v0.19.4 and v0.20.1. Only the two v0.20.1 builds include the 250 ms USB wake retry. The [v0.19.4 scanner replay](../docs/firmware-research/tools/bench_picker_013.py) uses 32 matching sensor frames and checks the full key state after each frame. It counts instructions on frames 16 and 17. Run with Unicorn 2.1.4 and compare the output with [scanner-comparison.json](scanner-comparison.json). The [older sensor benchmarks](performance-comparison.json) retain their [v0.1.0.0 baseline](../docs/firmware-research/tools/bench_firmware_picker_rv32.py).
 
 Run `node scripts/build-firmware-catalog.cjs` from the repository root to regenerate the catalog. The script checks the board, payload CRC and pinned SHA-256. GitHub Pages regenerates the catalog and copies the listed binaries into the deployment. The local `stock firmware/` folder is excluded from Git and deployment because device readbacks can contain saved settings.
 
